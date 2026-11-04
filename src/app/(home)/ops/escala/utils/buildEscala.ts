@@ -18,6 +18,9 @@ function buildTripStatus(trip: EscalaTripEntry, dateRef: Date): TripStatus {
    const cemalRestricao = restricoesDerivadas.find(
       (restricao) => restricao.origem === "cemal"
    );
+   const bloqueiosDerivados = restricoesDerivadas.filter(
+      (restricao) => restricao.efeito === "bloqueio"
+   );
    const desadapt = restricoesDerivadas.some(
       (restricao) => restricao.codigo === "desadaptacao"
    );
@@ -30,6 +33,21 @@ function buildTripStatus(trip: EscalaTripEntry, dateRef: Date): TripStatus {
             ? "CEMAL ausente"
             : `CEMAL vencido em ${formatPeriodoSemAno(trip.cemal_date!, trip.cemal_date!)}`;
       reasons.push({ kind: "cemal", label });
+   }
+
+   for (const restricao of bloqueiosDerivados) {
+      if (restricao.origem === "cemal") continue;
+
+      reasons.push({
+         kind: "operacao",
+         label: restricao.rotulo
+            ? `Operação ${restricao.rotulo}`
+            : "Em operação",
+         detail:
+            restricao.inicio && restricao.fim
+               ? formatPeriodoSemAno(restricao.inicio, restricao.fim)
+               : undefined,
+      });
    }
 
    for (const indisp of trip.indisps) {
@@ -56,7 +74,7 @@ function buildTripStatus(trip: EscalaTripEntry, dateRef: Date): TripStatus {
       isDesadaptado: desadapt,
       dsvDias,
       cemalValid: !cemalRestricao,
-      isAvailable: !cemalRestricao && trip.indisps.length === 0,
+      isAvailable: bloqueiosDerivados.length === 0 && trip.indisps.length === 0,
       reasons,
    };
 }

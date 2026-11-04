@@ -11,7 +11,7 @@ export interface EscalaFiltersState {
 }
 
 export interface BlockReason {
-   kind: "cemal" | "indisp";
+   kind: "cemal" | "indisp" | "operacao";
    label: string;
    detail?: string;
 }
