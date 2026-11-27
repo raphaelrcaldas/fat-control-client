@@ -4,7 +4,7 @@ import { Button, Checkbox, Label, Select } from "flowbite-react";
 import Link from "next/link";
 import { HiOutlineUpload } from "react-icons/hi";
 import { TbChartAreaLine, TbHistory } from "react-icons/tb";
-import { YEAR_OPTIONS } from "../constants";
+import { getYearOptions } from "@/../utils/years";
 import { PermBased } from "../../../hooks/usePermBased";
 
 interface EsfAerHeaderProps {
@@ -22,9 +22,7 @@ export function EsfAerHeader({
    onShowSimuladorChange,
    onImport,
 }: EsfAerHeaderProps) {
-   const yearOptions = YEAR_OPTIONS.includes(anoRef)
-      ? YEAR_OPTIONS
-      : [...YEAR_OPTIONS, anoRef].sort((a, b) => a - b);
+   const yearOptions = getYearOptions({ incluir: [anoRef] });
 
    return (
       <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">

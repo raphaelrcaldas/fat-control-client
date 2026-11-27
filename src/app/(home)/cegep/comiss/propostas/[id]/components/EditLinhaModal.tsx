@@ -41,9 +41,6 @@ interface EditLinhaModalProps {
  */
 const QTDS_AJUDA = [0.5, 1, 1.5, 2] as const;
 
-/** Exercícios oferecidos — os mesmos do resto do módulo de comissionamentos. */
-const ANOS_FISCAIS = getFiscalYears();
-
 const formatQtd = (q: number): string => q.toLocaleString("pt-BR");
 
 /**
@@ -122,6 +119,8 @@ function LinhaFormContent({
    );
    const [qtdFc, setQtdFc] = useState(linha.qtd_fc ?? 0);
    const [anoFc, setAnoFc] = useState(linha.ano_fc || anoRef);
+   // Exercícios oferecidos — os mesmos do resto do módulo de comissionamentos.
+   // Lido no render: a lista não pode ficar velha na virada do ano.
 
    const valorAb = (baseAbCents / 100) * qtdAb;
    const valorFc = (baseFcCents / 100) * qtdFc;
@@ -332,6 +331,9 @@ function PernaFieldset({
    inputRef,
 }: PernaFieldsetProps) {
    const noExercicio = ano === anoSelecionado;
+   // Exercícios oferecidos — os mesmos do resto do módulo de comissionamentos.
+   // Lido no render: a lista não pode ficar velha na virada do ano.
+   const anosFiscais = getFiscalYears(ano ? [ano] : []);
 
    return (
       <fieldset className="rounded border border-slate-200 bg-white p-4 shadow-sm">
@@ -436,13 +438,13 @@ function PernaFieldset({
                      <option value="" disabled>
                         Selecione
                      </option>
-                     {ANOS_FISCAIS.filter((y) => !anoMin || y >= anoMin).map(
-                        (y) => (
+                     {anosFiscais
+                        .filter((y) => !anoMin || y >= anoMin)
+                        .map((y) => (
                            <option key={y} value={y}>
                               {y}
                            </option>
-                        )
-                     )}
+                        ))}
                   </Select>
                )}
             </div>

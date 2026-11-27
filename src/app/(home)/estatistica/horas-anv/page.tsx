@@ -5,7 +5,7 @@ import { Button, Select, Label } from "flowbite-react";
 import { TbPlaneInflight } from "react-icons/tb";
 import clsx from "clsx";
 import { useHorasAnv } from "@/hooks/queries";
-import { YEAR_OPTIONS } from "./constants";
+import { getYearOptions } from "@/../utils/years";
 import { HorasAnvTable } from "./components/HorasAnvTable";
 import { HorasAnvStats } from "./components/HorasAnvStats";
 import { HorasAnvSkeleton } from "./components/HorasAnvSkeleton";
@@ -75,7 +75,7 @@ export default function HorasAnvPage() {
                      onChange={(e) => setAnoRef(Number(e.target.value))}
                      className="w-24"
                   >
-                     {YEAR_OPTIONS.map((year) => (
+                     {getYearOptions().map((year) => (
                         <option key={year} value={year}>
                            {year}
                         </option>

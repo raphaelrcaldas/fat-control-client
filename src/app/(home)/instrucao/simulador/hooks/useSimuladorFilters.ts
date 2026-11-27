@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { todayIso } from "@/../utils/dateHandler";
+import { getYearOptions } from "@/../utils/years";
 import { useSimuladorDuplas } from "./useSimuladorDuplas";
 
 function getCurrentYear(): number {
@@ -123,19 +124,7 @@ export function useSimuladorFilters() {
 
    const { displayed: duplas, matched } = filteredDuplas;
 
-   const yearOptions = useMemo(
-      () =>
-         Array.from(
-            new Set([
-               currentYear - 2,
-               currentYear - 1,
-               currentYear,
-               currentYear + 1,
-               anoRef,
-            ])
-         ).sort((a, b) => a - b),
-      [anoRef, currentYear]
-   );
+   const yearOptions = getYearOptions({ incluir: [anoRef] });
 
    const anoActive = anoRef !== currentYear;
    const pilotoActive = urlPiloto.trim().length > 0;

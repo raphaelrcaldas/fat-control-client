@@ -1,6 +1,6 @@
-import { useMemo } from "react";
 import { Select } from "flowbite-react";
 import { splitMonthInput } from "@/../utils/dateHandler";
+import { getYearOptions } from "@/../utils/years";
 import { MESES_PT } from "../constants/bancos";
 
 interface MesAnoPickerProps {
@@ -18,14 +18,9 @@ interface MesAnoPickerProps {
 export function MesAnoPicker({ value, onChange, error }: MesAnoPickerProps) {
    const { ano, mes } = splitMonthInput(value);
 
-   const anos = useMemo(() => {
-      const atual = new Date().getFullYear();
-      const lista = Array.from({ length: 6 }, (_, i) => atual - i);
-      // Registro mais antigo que a janela continua aparecendo selecionado.
-      const salvo = Number(ano);
-      if (salvo && !lista.includes(salvo)) lista.push(salvo);
-      return lista.sort((a, b) => b - a);
-   }, [ano]);
+   // Registro mais antigo que a janela continua aparecendo selecionado.
+   const salvo = Number(ano);
+   const anos = getYearOptions({ incluir: salvo ? [salvo] : [] });
 
    const emit = (novoAno: string, novoMes: string) =>
       onChange(novoAno || novoMes ? `${novoAno}-${novoMes}` : "");

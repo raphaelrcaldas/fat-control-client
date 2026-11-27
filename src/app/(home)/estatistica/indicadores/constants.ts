@@ -13,12 +13,6 @@ export const MONTH_LABELS = [
    "dez",
 ];
 
-const currentYear = new Date().getFullYear();
-export const YEAR_OPTIONS = Array.from(
-   { length: 4 },
-   (_, i) => currentYear - 2 + i
-);
-
 /**
  * Regime de voo — `OIEtapa.reg` no backend. Rampa de um só tom da marca da
  * organização (`--primary-<shade>`), do claro ao escuro: quanto menos luz no

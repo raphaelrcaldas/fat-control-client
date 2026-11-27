@@ -12,9 +12,3 @@ export const MONTH_LABELS = [
    "nov",
    "dez",
 ];
-
-const currentYear = new Date().getFullYear();
-export const YEAR_OPTIONS = Array.from(
-   { length: 4 },
-   (_, i) => currentYear - 2 + i
-);

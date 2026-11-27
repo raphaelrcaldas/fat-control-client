@@ -6,7 +6,7 @@ import { MdInsights } from "react-icons/md";
 import clsx from "clsx";
 import { useIndicadores } from "@/hooks/queries";
 import { useOrgProjetos } from "@/hooks/queries/useAeronaves";
-import { YEAR_OPTIONS } from "./constants";
+import { getYearOptions } from "@/../utils/years";
 import { IndicadoresKpis } from "./components/IndicadoresKpis";
 import { IndicadoresMatriz } from "./components/IndicadoresMatriz";
 import { IndicadoresQuebras } from "./components/IndicadoresQuebras";
@@ -90,7 +90,7 @@ export default function IndicadoresPage() {
                         onChange={(e) => setAnoRef(Number(e.target.value))}
                         className="w-24"
                      >
-                        {YEAR_OPTIONS.map((year) => (
+                        {getYearOptions().map((year) => (
                            <option key={year} value={year}>
                               {year}
                            </option>

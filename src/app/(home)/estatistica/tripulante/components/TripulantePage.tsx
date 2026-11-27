@@ -5,6 +5,7 @@ import { Button, Select, Tabs, TabItem, type TabsRef } from "flowbite-react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { MdHail } from "react-icons/md";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { getYearOptions, PRIMEIRO_ANO } from "@/../utils/years";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import PermDenied from "@/app/components/permDenied";
 import { TripulanteSearchModal } from "./TripulanteSearchModal";
@@ -66,7 +67,9 @@ export function TripulantePage() {
    const { searchParams, setParams } = useSearchParamsUpdater();
    const anoParam = Number(searchParams.get("ano"));
    const ano =
-      Number.isInteger(anoParam) && anoParam >= 2026 && anoParam <= currentYear
+      Number.isInteger(anoParam) &&
+      anoParam >= PRIMEIRO_ANO &&
+      anoParam <= currentYear
          ? anoParam
          : currentYear;
    const tripId = parseTripId(searchParams.get("trip_id"));
@@ -148,14 +151,11 @@ export function TripulantePage() {
                   sizing="sm"
                   value={ano}
                   onChange={(event) => setParams({ ano: event.target.value })}
-                  disabled={currentYear <= 2026}
+                  disabled={currentYear <= PRIMEIRO_ANO}
                   theme={anoSelectTheme}
                   clearTheme={{ field: { select: { sizes: { sm: true } } } }}
                >
-                  {Array.from(
-                     { length: currentYear - 2026 + 1 },
-                     (_, i) => currentYear - i
-                  ).map((year) => (
+                  {getYearOptions().map((year) => (
                      <option key={year} value={year}>
                         {year}
                      </option>

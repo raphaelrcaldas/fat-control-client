@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Label, Select } from "flowbite-react";
 import { TbArrowLeft, TbChartHistogram } from "react-icons/tb";
-import { YEAR_OPTIONS } from "../../constants";
+import { getYearOptions } from "@/../utils/years";
 
 interface HistoricoHeaderProps {
    anoRef: number;
@@ -15,9 +15,7 @@ export function HistoricoHeader({
    onAnoRefChange,
 }: HistoricoHeaderProps) {
    // Links históricos mantêm seu ano disponível sem mudar o catálogo do painel.
-   const yearOptions = Array.from(new Set([...YEAR_OPTIONS, anoRef])).sort(
-      (a, b) => a - b
-   );
+   const yearOptions = getYearOptions({ incluir: [anoRef] });
 
    return (
       <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">

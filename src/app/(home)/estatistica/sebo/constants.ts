@@ -32,8 +32,3 @@ export const FUNC_OPTIONS: { value: string; label: string }[] = [
    { value: "os", label: "Obs SAR" },
    { value: "oe", label: "OE" },
 ];
-
-/** Anos do filtro, do corrente até 2026; chamar no render, não no módulo. */
-export function yearOptions(current = new Date().getFullYear()): number[] {
-   return Array.from({ length: current - 2026 + 1 }, (_, i) => current - i);
-}
