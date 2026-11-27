@@ -8,10 +8,37 @@ import type { EtapaExportItem } from "services/routes/estatistica/etapas";
 
 const FLIGHT_DATA = "Dados do Voo";
 const AIR_EFFORT = "Esforço Aéreo";
+const SPECIFICS = "Específicos";
 const CREW = "Tripulação";
+
+// Subgrupos dos especificos: grupo, nome e cor declarados uma vez e
+// espalhados nas colunas. A cor e a do bloco no detalhe da etapa.
+const PQD = {
+   group: SPECIFICS,
+   subgroup: "PQD",
+   subgroupTone: "green",
+} as const;
+const REVO = {
+   group: SPECIFICS,
+   subgroup: "REVO",
+   subgroupTone: "amber",
+} as const;
+const HEAVY_CDS = {
+   group: SPECIFICS,
+   subgroup: "Heavy/CDS",
+   subgroupTone: "red",
+} as const;
 
 function joinValues(values: string[]): string | null {
    return values.length > 0 ? values.join(" / ") : null;
+}
+
+/**
+ * Total da etapa — sempre numero, para o SUM da planilha nao ignorar a
+ * celula. Sem lancamento, celula vazia.
+ */
+function sumNumbers(values: number[]): number | null {
+   return values.length > 0 ? values.reduce((total, v) => total + v, 0) : null;
 }
 
 /** Preserva a ordenacao cronologica que o antigo exportador da API aplicava. */
@@ -193,5 +220,63 @@ export const etapasExportColumns: ExportColumn<EtapaExportItem>[] = [
       uppercase: true,
       samples: ["ABC / DEF", "GHI / JKL", "MNO / PQR"],
       get: (etapa) => joinValues(etapa.tripulantes.map((trip) => trip.trig)),
+   },
+   {
+      key: "pqd_tipo",
+      label: "Tipo PQD",
+      ...PQD,
+      uppercase: true,
+      align: "center",
+      samples: ["VTC(12)", "LV(8)", "VTC(10) / PREC(4)"],
+      // Qtd de cada lancamento junto do tipo; o total da etapa e a coluna
+      // "Total PQD". Branco sai "(0)".
+      get: (etapa) => joinValues(etapa.pqd.map((p) => `${p.tipo}(${p.qtd})`)),
+   },
+   {
+      key: "qtd_pqd",
+      label: "Total PQD",
+      ...PQD,
+      align: "right",
+      samples: ["12", "8", "14"],
+      get: (etapa) => sumNumbers(etapa.pqd.map((p) => p.qtd)),
+   },
+   {
+      key: "revo_comb_transf",
+      label: "Comb. Transf. (L)",
+      ...REVO,
+      align: "right",
+      samples: ["15000", "12000", "9000"],
+      get: (etapa) => sumNumbers(etapa.revo.map((r) => r.comb_transf)),
+   },
+   {
+      key: "heavy_cds_tipo",
+      label: "Tipo Heavy/CDS",
+      ...HEAVY_CDS,
+      uppercase: true,
+      align: "center",
+      samples: [
+         "HEAVY(120°/50)",
+         "CDS(090°/30)",
+         "HEAVY(270°/80) / CDS(005°/40)",
+      ],
+      // Ponto de impacto junto do tipo: (radial/distancia). Em branco (peso
+      // 0) nao houve largada, entao nao ha ponto de impacto: sai so o tipo.
+      get: (etapa) =>
+         joinValues(
+            etapa.heavy_cds.map((h) =>
+               h.peso === 0
+                  ? h.tipo
+                  : `${h.tipo}(${String(h.radial).padStart(3, "0")}°/${h.dist})`
+            )
+         ),
+   },
+   {
+      key: "heavy_cds_total_lancado",
+      label: "Total Lançado (kg)",
+      ...HEAVY_CDS,
+      align: "right",
+      samples: ["4500", "1200", "4700"],
+      // O mesmo `peso_lancado` dos indicadores (branco = 0).
+      get: (etapa) => sumNumbers(etapa.heavy_cds.map((h) => h.peso)),
    },
 ];

@@ -46,4 +46,21 @@ export interface ExportColumn<T> {
     * nome do seu proprio bloco.
     */
    group?: string;
+   /**
+    * Subdivisao discreta dentro do `group` no seletor — ex.: PQD, REVO e
+    * Heavy/CDS dentro de "Especificos". Nao afeta a planilha: o `label` da
+    * coluna precisa se explicar sozinho no cabecalho.
+    *
+    * Cada sequencia contigua de colunas com o mesmo subgrupo vira uma faixa.
+    */
+   subgroup?: string;
+   /**
+    * Cor da faixa do subgrupo no seletor (vale a da primeira coluna da
+    * faixa). Espelha a cor que o dominio ja usa para aquele bloco na propria
+    * tela. Declare `subgroup` e `subgroupTone` juntos, num objeto espalhado
+    * nas colunas, para nao divergirem.
+    */
+   subgroupTone?: SubgroupTone;
 }
+
+export type SubgroupTone = "green" | "amber" | "red";
