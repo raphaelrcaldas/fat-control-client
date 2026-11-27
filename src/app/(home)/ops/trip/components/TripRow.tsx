@@ -51,7 +51,10 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
          <TableCell className="font-medium text-slate-800 capitalize">
             {/* Truncar com `title` em vez de deixar quebrar: nome longo em duas
                 linhas desalinhava a altura de uma linha em cada cinco. */}
-            <span className="block max-w-40 truncate" title={user.nome_guerra}>
+            <span
+               className="block max-w-40 truncate"
+               title={user.nome_guerra.toUpperCase()}
+            >
                {user.nome_guerra}
             </span>
          </TableCell>

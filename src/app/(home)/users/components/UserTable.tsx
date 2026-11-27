@@ -133,7 +133,7 @@ export function UserTable({ usuarios, cart }: UserTableProps) {
                         <TableCell className="font-medium text-gray-800 capitalize dark:text-white">
                            <span
                               className="block max-w-36 truncate"
-                              title={user.nome_guerra}
+                              title={user.nome_guerra.toUpperCase()}
                            >
                               {user.nome_guerra}
                            </span>

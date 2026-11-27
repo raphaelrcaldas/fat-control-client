@@ -49,7 +49,7 @@ export function GestaoFiscalRowCard({
          <div className="flex items-center gap-2">
             <span
                className="min-w-0 flex-1 truncate font-semibold text-slate-800 uppercase"
-               title={nome}
+               title={nome.toUpperCase()}
             >
                {nome}
             </span>

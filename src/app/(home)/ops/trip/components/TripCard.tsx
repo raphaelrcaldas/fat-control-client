@@ -28,7 +28,7 @@ export function TripCard({ trip }: TripCardProps) {
          <span className="min-w-0 flex-1">
             <span
                className="block truncate font-semibold text-slate-800 capitalize"
-               title={user.nome_guerra}
+               title={user.nome_guerra.toUpperCase()}
             >
                {user.nome_guerra}
             </span>

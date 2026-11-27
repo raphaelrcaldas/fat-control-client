@@ -159,7 +159,7 @@ const TableComissRow = memo(function TableComissRow({
          >
             <span
                className="block max-w-40 truncate uppercase xl:max-w-72"
-               title={nomeMilitar}
+               title={nomeMilitar.toUpperCase()}
             >
                {nomeMilitar}
             </span>

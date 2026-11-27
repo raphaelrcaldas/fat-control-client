@@ -196,7 +196,7 @@ export const UsersTable = memo(function UsersTable({
                                              ? "max-w-[80px]"
                                              : "max-w-[60px]"
                                        )}
-                                       title={ur.user.nome_guerra}
+                                       title={ur.user.nome_guerra.toUpperCase()}
                                     >
                                        {ur.user.nome_guerra}
                                     </span>
