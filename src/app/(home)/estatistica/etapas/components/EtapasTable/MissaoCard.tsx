@@ -36,11 +36,14 @@ export const MissaoCard = memo(function MissaoCard({
       <div className="mx-0.5 overflow-hidden rounded border border-gray-300 bg-white shadow">
          {/* Header da missao */}
          <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white py-1.5 pr-1.5">
-            {/* Coluna w-7 espelhando a 1ª célula (w-7) das linhas de etapa, para
-                o checkbox da missão cair exatamente sobre os das etapas. */}
-            <div className="flex w-7 shrink-0 items-center justify-center">
-               {/* Glifo compacto e discreto (17.5px), sem alvo de 44px —
-                   densidade priorizada sobre a ergonomia de toque nesta lista.
+            {/* Coluna w-10 espelhando a 1ª célula (w-10) das linhas de etapa, para
+                o checkbox da missão cair exatamente sobre os das etapas. A
+                folga de 7.5px de cada lado comporta o anel de foco (ring-2 +
+                offset-2 = 4px), que o `overflow-hidden` do card cortava. */}
+            <div className="flex w-10 shrink-0 items-center justify-center">
+               {/* Tamanho do tema (20px), sem `size-*` local: o mesmo das
+                   etapas. Sem alvo de 44px — densidade priorizada sobre a
+                   ergonomia de toque nesta lista.
                    Sempre montado: `list_etapas` parte de `Etapa` com join em
                    `Missao`, então uma missão sem etapa nunca chega até aqui
                    (invariante em docs/ai/notes/dominio.md). */}
@@ -52,7 +55,7 @@ export const MissaoCard = memo(function MissaoCard({
                   }}
                   onChange={() => onToggleMissao(etapaIds)}
                   aria-label={`Selecionar todas as etapas de ${missao.titulo ?? `Missão #${missao.id}`}`}
-                  className="size-5 cursor-pointer"
+                  className="cursor-pointer"
                />
             </div>
             <span className="text-sm font-medium text-slate-800">

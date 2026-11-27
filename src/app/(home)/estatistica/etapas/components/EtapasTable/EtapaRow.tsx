@@ -151,13 +151,14 @@ export const EtapaRow = memo(function EtapaRow({
                : !parte1 && "bg-emerald-50 hover:bg-emerald-100"
          )}
       >
-         {/* px-0 + caixa w-7 ancorada à esquerda: em `table-layout: auto` o
-             `w-7` da célula é só preferência — sobrando espaço, o navegador
-             estica a coluna (chega a 42px) e um checkbox centrado escorrega
-             para a direita, saindo do eixo dos checkboxes de missão/página.
-             Com a caixa flush à esquerda o eixo fica fixo em 12.25px. */}
-         <TableCell className="w-7 px-0">
-            <div className="flex w-7 items-center justify-center">
+         {/* px-0 + caixa w-10 ancorada à esquerda: em `table-layout: auto` o
+             `w-10` da célula é só preferência — sobrando espaço, o navegador
+             estica a coluna e um checkbox centrado escorrega para a direita,
+             saindo do eixo dos checkboxes de missão/página. Com a caixa flush
+             à esquerda o eixo fica fixo em 17.5px. A folga de 7.5px à esquerda
+             comporta o anel de foco (4px), que o `overflow-x-auto` cortava. */}
+         <TableCell className="w-10 px-0">
+            <div className="flex w-10 items-center justify-center">
                {/* Glifo compacto e discreto (17.5px), abaixo do piso de 24px
                    do WCAG — densidade priorizada nesta lista densa. */}
                <Checkbox

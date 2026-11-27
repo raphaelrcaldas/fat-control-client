@@ -19,9 +19,9 @@ function Bar({ className }: { className?: string }) {
 function EtapaRowSkeleton() {
    return (
       <TableRow>
-         <TableCell className="w-7 px-0">
-            <div className="flex w-7 items-center justify-center">
-               <Bar className="size-5" />
+         <TableCell className="w-10 px-0">
+            <div className="flex w-10 items-center justify-center">
+               <Bar className="size-[20px]" />
             </div>
          </TableCell>
          <TableCell className="w-12 sm:w-20">
@@ -93,8 +93,8 @@ function MissaoCardSkeleton({ rows }: { rows: number }) {
    return (
       <div className="mx-0.5 overflow-hidden rounded border border-gray-300 bg-white shadow">
          <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white py-1.5 pr-1.5">
-            <div className="flex w-7 shrink-0 items-center justify-center">
-               <Bar className="size-5" />
+            <div className="flex w-10 shrink-0 items-center justify-center">
+               <Bar className="size-[20px]" />
             </div>
             <Bar className="h-5 w-32" />
          </div>
@@ -108,8 +108,8 @@ export function EtapasTableSkeleton() {
       <div role="status" className="space-y-2">
          <span className="sr-only">Carregando etapas…</span>
          <div className="mx-0.5 flex h-9 flex-wrap items-center gap-2 pr-1 pl-px">
-            <div className="flex w-7 shrink-0 items-center justify-center">
-               <Bar className="size-5" />
+            <div className="flex w-10 shrink-0 items-center justify-center">
+               <Bar className="size-[20px]" />
             </div>
             <Bar className="h-5 w-64" />
          </div>
