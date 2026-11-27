@@ -124,7 +124,7 @@ export function FuncGroupDropZone({
                   <button
                      type="button"
                      onClick={() => onRemove(t.tripId)}
-                     title={`Remover ${t.nomeGuerra}`}
+                     title={`Remover ${t.nomeGuerra.toUpperCase()}`}
                      aria-label={`Remover ${t.nomeGuerra} da função ${funcLabel}`}
                      className="-my-1 ml-0.5 grid size-7 shrink-0 place-items-center text-gray-400 hover:text-red-500"
                   >

@@ -102,7 +102,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
                <Link
                   href={href}
                   aria-label={`Detalhes de ${user.nome_guerra}`}
-                  title={`Detalhes de ${user.nome_guerra}`}
+                  title={`Detalhes de ${user.nome_guerra.toUpperCase()}`}
                   className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1.5 text-[0.7rem] text-slate-500 uppercase transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
                >
                   <HiChevronRight className="h-4 w-4" />

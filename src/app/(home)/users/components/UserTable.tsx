@@ -191,7 +191,7 @@ export function UserTable({ usuarios, cart }: UserTableProps) {
                            <Link
                               href={`/users/${user.id}`}
                               aria-label={`Detalhes de ${user.nome_guerra}`}
-                              title={`Detalhes de ${user.nome_guerra}`}
+                              title={`Detalhes de ${user.nome_guerra.toUpperCase()}`}
                               className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1.5 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
                            >
                               <HiChevronRight className="h-4 w-4" />
