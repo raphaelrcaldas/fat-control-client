@@ -41,6 +41,7 @@ export function QuadsBoard({
    const erroSemDado = (isError && quads.length === 0) || typesError;
    const mostrandoLinhas =
       !isLoading && !loadingTypes && !erroSemDado && quads.length > 0;
+   const totalQuads = quads.reduce((soma, item) => soma + item.quads_len, 0);
 
    return (
       <div
@@ -50,7 +51,11 @@ export function QuadsBoard({
          )}
       >
          {/* Subheader — identifica o grupo/tipo do quadro */}
-         <div className="relative flex items-center border-b border-slate-200 bg-slate-50 py-2.5 pr-4 pl-5">
+         {/* `flex-wrap`: no celular o contador (tripulantes · quadrinhos ·
+             média) não cabe ao lado do grupo/tipo e espremia os dois até
+             "SO… P…". Quebrando, o contador desce para uma linha só dele e o
+             nome do quadro volta a ser lido inteiro. */}
+         <div className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-50 py-2.5 pr-4 pl-5">
             {/* Espinha de marca — ecoa a espinha dos cards e do masthead */}
             <span
                aria-hidden
@@ -84,10 +89,24 @@ export function QuadsBoard({
                 e no vazio ele contaria zero e diria uma coisa falsa sobre a
                 função. `ml-auto` para encostar na direita, onde o olho termina
                 a varredura do cabeçalho. */}
+            {/* Total e média vêm de `quads_len`, não de `quads.length`: a API
+                fatia a lista de cada linha (corta o que todos já têm em comum),
+                então o array em tela não é a contagem real do tripulante. */}
             {mostrandoLinhas && (
-               <span className="ml-auto shrink-0 pl-3 text-xs text-slate-500 tabular-nums">
+               <span className="ml-auto shrink-0 text-xs text-slate-500 tabular-nums">
                   {quads.length}{" "}
                   {quads.length === 1 ? "tripulante" : "tripulantes"}
+                  <span aria-hidden className="mx-1.5 text-slate-300">
+                     ·
+                  </span>
+                  {totalQuads} {totalQuads === 1 ? "quadrinho" : "quadrinhos"}
+                  <span aria-hidden className="mx-1.5 text-slate-300">
+                     ·
+                  </span>
+                  média{" "}
+                  {(totalQuads / quads.length).toLocaleString("pt-BR", {
+                     maximumFractionDigits: 1,
+                  })}
                </span>
             )}
          </div>
