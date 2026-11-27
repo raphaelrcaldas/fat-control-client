@@ -14,6 +14,7 @@ import {
    type DiariaFormErrors,
 } from "../schemas/diariaFormSchema";
 import { diariaFieldErrors, formatDiariaSaveError } from "../diariaErrors";
+import { toastSucesso } from "utils/toastSucesso";
 
 interface UseDiariaFormReturn {
    // Modal state
@@ -150,21 +151,17 @@ export function useDiariaForm(): UseDiariaFormReturn {
 
          try {
             if (isCreating) {
-               await createMutation.mutateAsync({
+               const res = await createMutation.mutateAsync({
                   valor: valorNumerico,
                   data_inicio: formData.data_inicio,
                   data_fim: formData.data_fim || null,
                   grupo_cid: formData.grupo_cid,
                   grupo_pg: formData.grupo_pg,
                });
-               push({
-                  title: "Sucesso!",
-                  message: "Diaria criada com sucesso",
-                  type: "success",
-               });
+               push(toastSucesso(res.message, "Diaria criada com sucesso"));
             } else {
                if (!editingValor) return;
-               await updateMutation.mutateAsync({
+               const res = await updateMutation.mutateAsync({
                   id: editingValor.id,
                   data: {
                      valor: valorNumerico,
@@ -172,11 +169,7 @@ export function useDiariaForm(): UseDiariaFormReturn {
                      data_fim: formData.data_fim || null,
                   },
                });
-               push({
-                  title: "Sucesso!",
-                  message: "Valor atualizado com sucesso",
-                  type: "success",
-               });
+               push(toastSucesso(res.message, "Valor atualizado com sucesso"));
             }
 
             handleCloseModal();
@@ -188,6 +181,8 @@ export function useDiariaForm(): UseDiariaFormReturn {
                title: "Erro",
                message: formatDiariaSaveError(err, "Erro ao salvar"),
                type: "error",
+               // A falta de valor vigente lista uma missão por linha.
+               duration: 12000,
             });
          }
       },
@@ -217,18 +212,16 @@ export function useDiariaForm(): UseDiariaFormReturn {
       if (!deletingId) return;
 
       try {
-         await deleteMutation.mutateAsync(deletingId);
-         push({
-            title: "Sucesso!",
-            message: "Diaria excluida com sucesso",
-            type: "success",
-         });
+         const res = await deleteMutation.mutateAsync(deletingId);
+         push(toastSucesso(res.message, "Diaria excluida com sucesso"));
          handleCloseDeleteModal();
       } catch (err: unknown) {
          push({
             title: "Erro",
             message: formatDiariaSaveError(err, "Erro ao excluir"),
             type: "error",
+            // A falta de valor vigente lista uma missão por linha.
+            duration: 12000,
          });
       }
    }, [deletingId, deleteMutation, push, handleCloseDeleteModal]);

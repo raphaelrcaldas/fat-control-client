@@ -1,5 +1,5 @@
 import request, { ApiError, readApiData } from "../../Api";
-import type { ApiResponse } from "@/types/api";
+import type { ApiMutation, ApiResponse } from "@/types/api";
 
 const soldosRoute = "admin/soldos/";
 
@@ -97,7 +97,9 @@ export async function getSoldoById(soldo_id: number): Promise<SoldoPublic> {
 }
 
 // POST - Cria novo soldo
-export async function createSoldo(data: SoldoCreate): Promise<SoldoPublic> {
+export async function createSoldo(
+   data: SoldoCreate
+): Promise<ApiMutation<SoldoPublic>> {
    const response = await request("POST", soldosRoute, data);
 
    const json: ApiResponse<SoldoPublic> = await response.json();
@@ -105,14 +107,14 @@ export async function createSoldo(data: SoldoCreate): Promise<SoldoPublic> {
       throw new ApiError(json.message || "Erro ao criar soldo", json.errors);
    }
 
-   return json.data as SoldoPublic;
+   return { data: json.data as SoldoPublic, message: json.message };
 }
 
 // PUT - Atualiza soldo existente
 export async function updateSoldo(
    soldo_id: number,
    data: SoldoUpdate
-): Promise<SoldoPublic> {
+): Promise<ApiMutation<SoldoPublic>> {
    const response = await request("PUT", `${soldosRoute}${soldo_id}`, data);
 
    const json: ApiResponse<SoldoPublic> = await response.json();
@@ -123,15 +125,17 @@ export async function updateSoldo(
       );
    }
 
-   return json.data as SoldoPublic;
+   return { data: json.data as SoldoPublic, message: json.message };
 }
 
 // DELETE - Deleta soldo
-export async function deleteSoldo(soldo_id: number): Promise<void> {
+export async function deleteSoldo(soldo_id: number): Promise<ApiMutation> {
    const response = await request("DELETE", `${soldosRoute}${soldo_id}`);
 
    const json: ApiResponse<null> = await response.json();
    if (!response.ok) {
       throw new ApiError(json.message || "Erro ao deletar soldo", json.errors);
    }
+
+   return { data: null, message: json.message };
 }

@@ -36,6 +36,7 @@ export default function NovaMissaoPage() {
             custo: undefined,
          })),
          custo_inconsistente: false,
+         situacao_custo: "ok",
          logs: [],
       };
    }, [cloneSource]);

@@ -1,8 +1,9 @@
 "use client";
 import { Modal, ModalBody, Badge } from "flowbite-react";
-import { HiX, HiCalendar, HiExclamation, HiCheckCircle } from "react-icons/hi";
+import { HiX, HiCalendar } from "react-icons/hi";
 import { MisPntsTable } from "./MisPntsTable";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
+import { SituacaoCustoAviso } from "../SituacaoCustoAviso";
 import { formatNaiveDateTime } from "utils/dateHandler";
 
 interface UserMissionDetailModalProps {
@@ -110,15 +111,10 @@ export function UserMissionDetailModal({
             </div>
 
             <ModalBody className="flex-1 overflow-y-auto p-4">
-               {missao.custo_inconsistente && (
-                  <div className="mb-4 flex items-start gap-2 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-                     <HiExclamation className="mt-0.5 h-5 w-5 shrink-0 animate-pulse text-red-500" />
-                     <span>
-                        Integridade comprometida: os valores desta missão podem
-                        estar desatualizados.
-                     </span>
-                  </div>
-               )}
+               <SituacaoCustoAviso
+                  situacao={missao.situacao_custo}
+                  className="mb-4"
+               />
                <MisPntsTable
                   pernoites={pnts}
                   acDeslocSede={missao.acrec_desloc}

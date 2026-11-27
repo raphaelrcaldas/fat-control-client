@@ -99,8 +99,10 @@ function ErroBanner({
       <div className="flex flex-wrap items-start justify-between gap-2 rounded border border-red-200 bg-red-50 px-3 py-2">
          <div className="flex items-start gap-1.5 text-sm text-red-800">
             <HiExclamation className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-               <p>{erro.message}</p>
+            <div className="min-w-0">
+               {/* O 400 de falta de valor vigente vem multilinha
+                   ("Não há valores vigentes para simular:\n- ..."). */}
+               <p className="whitespace-pre-line">{erro.message}</p>
                {erro.detalhes.length > 0 && (
                   <ul className="list-disc pl-4">
                      {erro.detalhes.map((d, i) => (
@@ -146,13 +148,6 @@ function ResultadoConteudo({
                <IoMdInformationCircleOutline className="h-4 w-4 text-slate-400" />
             </Tooltip>
          </div>
-
-         {resultado.valores_zerados && (
-            <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-               Há diárias sem valor vigente para o período simulado — resultado
-               pode estar incompleto.
-            </div>
-         )}
 
          {/* Resumo por combinação — nota fiscal (colunas alinhadas) */}
          <div className="rounded border border-slate-200 bg-slate-50 p-3">

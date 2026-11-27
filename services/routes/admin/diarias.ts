@@ -1,5 +1,5 @@
 import request, { ApiError, readApiData } from "../../Api";
-import type { ApiResponse } from "@/types/api";
+import type { ApiMutation, ApiResponse } from "@/types/api";
 
 // ============================================
 // TIPOS - Grupos (fonte: banco via API)
@@ -104,7 +104,7 @@ export async function getDiariaValorById(
 
 export async function createDiariaValor(
    data: DiariaValorCreate
-): Promise<DiariaValorPublic> {
+): Promise<ApiMutation<DiariaValorPublic>> {
    const response = await request("POST", `${diariasRoute}valores/`, data);
 
    const json: ApiResponse<DiariaValorPublic> = await response.json();
@@ -115,13 +115,13 @@ export async function createDiariaValor(
       );
    }
 
-   return json.data as DiariaValorPublic;
+   return { data: json.data as DiariaValorPublic, message: json.message };
 }
 
 export async function updateDiariaValor(
    valorId: number,
    data: DiariaValorUpdate
-): Promise<DiariaValorPublic> {
+): Promise<ApiMutation<DiariaValorPublic>> {
    const response = await request(
       "PUT",
       `${diariasRoute}valores/${valorId}`,
@@ -136,10 +136,10 @@ export async function updateDiariaValor(
       );
    }
 
-   return json.data as DiariaValorPublic;
+   return { data: json.data as DiariaValorPublic, message: json.message };
 }
 
-export async function deleteDiariaValor(valorId: number): Promise<void> {
+export async function deleteDiariaValor(valorId: number): Promise<ApiMutation> {
    const response = await request(
       "DELETE",
       `${diariasRoute}valores/${valorId}`
@@ -152,6 +152,8 @@ export async function deleteDiariaValor(valorId: number): Promise<void> {
          json.errors
       );
    }
+
+   return { data: null, message: json.message };
 }
 
 // ============================================

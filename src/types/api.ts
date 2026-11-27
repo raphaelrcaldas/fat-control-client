@@ -26,3 +26,9 @@ export interface ApiResult<T = unknown> {
    message: string | null;
    errors: Record<string, unknown> | null;
 }
+
+/** Retorno de uma escrita: o recurso e a mensagem de sucesso do servidor. */
+export interface ApiMutation<T = null> {
+   data: T;
+   message: string | null;
+}

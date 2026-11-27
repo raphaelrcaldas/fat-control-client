@@ -18,7 +18,7 @@ import { PeriodoSection } from "./sections/PeriodoSection";
 import { ObservacoesSection } from "./sections/ObservacoesSection";
 import { PernoitesSection } from "./sections/PernoitesSection";
 import { MilitaresSection } from "./sections/MilitaresSection";
-import { HiExclamation } from "react-icons/hi";
+import { SituacaoCustoAviso } from "../../components/SituacaoCustoAviso";
 
 interface MissionPageProps {
    missao?: Missao | null;
@@ -72,7 +72,7 @@ export function MissionPage({
                   tipoDoc={form.tipoDoc}
                   nDoc={form.nDoc}
                   isNew={form.isNew}
-                  cache_inconsistente={missao?.custo_inconsistente}
+                  situacaoCusto={missao?.situacao_custo}
                   onBack={onClose}
                   actions={
                      <MissionActionBar
@@ -89,15 +89,7 @@ export function MissionPage({
                />
 
                <div className="space-y-2">
-                  {missao?.custo_inconsistente && (
-                     <div className="flex items-start gap-2 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-                        <HiExclamation className="mt-0.5 h-5 w-5 shrink-0 animate-pulse text-red-500" />
-                        <span>
-                           Integridade comprometida: os parâmetros em cache
-                           desta missão podem estar desatualizados.
-                        </span>
-                     </div>
-                  )}
+                  <SituacaoCustoAviso situacao={missao?.situacao_custo} />
 
                   <EtiquetasSection
                      etiquetasMissao={form.etiquetasMissao}

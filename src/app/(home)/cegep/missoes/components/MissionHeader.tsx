@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
-import { HiArrowLeft, HiCheckCircle, HiExclamation } from "react-icons/hi";
+import { HiArrowLeft, HiCheckCircle } from "react-icons/hi";
+import type { SituacaoCusto } from "services/routes/cegep/missoes";
+import {
+   SituacaoCustoAviso,
+   textoSituacaoCusto,
+} from "../../components/SituacaoCustoAviso";
 
 interface MissionHeaderProps {
    tipoDoc: string;
    nDoc: string;
    isNew: boolean;
-   cache_inconsistente?: boolean;
+   situacaoCusto?: SituacaoCusto;
    onBack: () => void;
    /**
     * Ações da missão (editar, clonar, deletar, salvar). Ficam aqui, e não numa
@@ -19,7 +24,7 @@ interface MissionHeaderProps {
 export function MissionHeader({
    tipoDoc,
    nDoc,
-   cache_inconsistente,
+   situacaoCusto,
    isNew,
    onBack,
    actions,
@@ -49,7 +54,14 @@ export function MissionHeader({
 
          {/* Integridade do cache de custos verificada ao abrir a missão.
              Missão nova ainda não foi persistida, logo não há o que verificar. */}
-         {!isNew && !cache_inconsistente && (
+         {!isNew && textoSituacaoCusto(situacaoCusto) && (
+            <SituacaoCustoAviso
+               situacao={situacaoCusto}
+               variant="icone"
+               className="shrink-0"
+            />
+         )}
+         {!isNew && !textoSituacaoCusto(situacaoCusto) && (
             <div
                className="flex shrink-0 items-center gap-1.5 text-xs text-green-700"
                title="Integridade verificada"

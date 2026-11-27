@@ -75,6 +75,8 @@ export default function SoldoFormModal({
          push({
             title: "Erro",
             type: "error",
+            // A falta de valor vigente lista uma missão por linha.
+            duration: 12000,
             message: formatSoldoSaveError(err, "Erro ao salvar soldo"),
          });
       }

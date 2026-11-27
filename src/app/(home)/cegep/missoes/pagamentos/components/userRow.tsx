@@ -2,11 +2,12 @@
 import { memo, useMemo } from "react";
 import { Checkbox, Button, Badge, TableRow, TableCell } from "flowbite-react";
 import { IoMdInformationCircleOutline } from "react-icons/io";
-import { HiExternalLink, HiExclamation } from "react-icons/hi";
+import { HiExternalLink } from "react-icons/hi";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
 import { formatNaiveDateTime } from "utils/dateHandler";
+import { SituacaoCustoAviso } from "../../../components/SituacaoCustoAviso";
 
 interface UserRowProps {
    record: PagamentoRecord;
@@ -126,11 +127,10 @@ export const UserRow = memo(function UserRow({
          </TableCell>
          <TableCell className="text-center font-mono text-sm font-bold whitespace-nowrap text-emerald-700 tabular-nums">
             <div className="flex items-center justify-center gap-1">
-               {record.missao.custo_inconsistente && (
-                  <span title="Custo possivelmente desatualizado. Reabra e salve a missão para recalcular.">
-                     <HiExclamation className="h-4 w-4 text-amber-500" />
-                  </span>
-               )}
+               <SituacaoCustoAviso
+                  situacao={record.missao.situacao_custo}
+                  variant="icone"
+               />
                {Number(record.missao.valor_total).toLocaleString("pt-BR", {
                   style: "currency",
                   currency: "BRL",
@@ -240,11 +240,10 @@ export const UserCard = memo(function UserCard({
                   Valor
                </span>
                <span className="flex items-center justify-center gap-1 font-mono text-sm font-bold text-emerald-700 tabular-nums">
-                  {record.missao.custo_inconsistente && (
-                     <span title="Custo possivelmente desatualizado. Reabra e salve a missão para recalcular.">
-                        <HiExclamation className="h-4 w-4 text-amber-500" />
-                     </span>
-                  )}
+                  <SituacaoCustoAviso
+                     situacao={record.missao.situacao_custo}
+                     variant="icone"
+                  />
                   {Number(record.missao.valor_total).toLocaleString("pt-BR", {
                      style: "currency",
                      currency: "BRL",

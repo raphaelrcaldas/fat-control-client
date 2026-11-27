@@ -83,7 +83,7 @@ export function ImpactoComissPanel({
                   className="mt-0.5 size-3.5 shrink-0"
                   aria-hidden
                />
-               <span>{erro}</span>
+               <span className="whitespace-pre-line">{erro}</span>
             </p>
          )}
 

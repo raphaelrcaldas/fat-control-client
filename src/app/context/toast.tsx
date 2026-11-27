@@ -102,7 +102,10 @@ function ToastItem({
                         {toast.title}
                      </h3>
                   )}
-                  <p className="text-sm break-words whitespace-pre-line text-gray-800 dark:text-gray-100">
+                  {/* Altura limitada: a lista de missões sem valor vigente pode
+                      passar da tela. O conteúdo rola e o X (irmão deste bloco)
+                      fica sempre visível. */}
+                  <p className="max-h-[60vh] overflow-y-auto text-sm break-words whitespace-pre-line text-gray-800 dark:text-gray-100">
                      {toast.message}
                   </p>
                </div>

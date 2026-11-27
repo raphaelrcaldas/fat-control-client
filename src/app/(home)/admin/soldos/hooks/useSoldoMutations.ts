@@ -7,6 +7,7 @@ import {
 import { SoldoPublic } from "services/routes/admin/soldos";
 import { SoldoFormData } from "../schemas/soldoSchema";
 import { formatSoldoSaveError } from "../soldoErrors";
+import { toastSucesso } from "utils/toastSucesso";
 
 /**
  * Orquestra a escrita de soldos (criar/atualizar/excluir) com toast, mantendo
@@ -34,36 +35,29 @@ export function useSoldoMutations() {
       };
 
       if (editing) {
-         await updateMutation.mutateAsync({ id: editing.id, data: payload });
-         push({
-            title: "Sucesso!",
-            message: "Soldo atualizado com sucesso",
-            type: "success",
+         const res = await updateMutation.mutateAsync({
+            id: editing.id,
+            data: payload,
          });
+         push(toastSucesso(res.message, "Soldo atualizado com sucesso"));
       } else {
-         await createMutation.mutateAsync(payload);
-         push({
-            title: "Sucesso!",
-            message: "Soldo cadastrado com sucesso",
-            type: "success",
-         });
+         const res = await createMutation.mutateAsync(payload);
+         push(toastSucesso(res.message, "Soldo cadastrado com sucesso"));
       }
    };
 
    const remove = async (soldo: SoldoPublic): Promise<boolean> => {
       try {
-         await deleteMutation.mutateAsync(soldo.id);
-         push({
-            title: "Sucesso!",
-            message: "Soldo excluído com sucesso",
-            type: "success",
-         });
+         const res = await deleteMutation.mutateAsync(soldo.id);
+         push(toastSucesso(res.message, "Soldo excluído com sucesso"));
          return true;
       } catch (err: unknown) {
          push({
             title: "Erro",
             message: formatSoldoSaveError(err, "Erro ao excluir soldo"),
             type: "error",
+            // A falta de valor vigente lista uma missão por linha.
+            duration: 12000,
          });
          return false;
       }

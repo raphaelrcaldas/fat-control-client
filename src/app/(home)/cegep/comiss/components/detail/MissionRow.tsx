@@ -2,11 +2,12 @@
 
 import { Button } from "flowbite-react";
 import { IoMdInformationCircleOutline } from "react-icons/io";
-import { HiExternalLink, HiExclamation } from "react-icons/hi";
+import { HiExternalLink } from "react-icons/hi";
 import { realCurrency } from "utils/financeiro";
 import { formatNaiveDate } from "utils/dateHandler";
 import { Missao } from "services/routes/cegep/missoes";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { SituacaoCustoAviso } from "../../../components/SituacaoCustoAviso";
 
 interface MissionRowProps {
    mis: Missao;
@@ -76,11 +77,10 @@ export function MissionRow({
             </div>
             <div className="shrink-0 text-right sm:w-24">
                <span className="inline-flex items-center justify-end gap-1 text-sm font-semibold text-gray-900 tabular-nums">
-                  {mis.custo_inconsistente && (
-                     <span title="Custo possivelmente desatualizado. Reabra e salve a missão para recalcular.">
-                        <HiExclamation className="h-4 w-4 text-amber-500" />
-                     </span>
-                  )}
+                  <SituacaoCustoAviso
+                     situacao={mis.situacao_custo}
+                     variant="icone"
+                  />
                   {diasPrev
                      ? `${mis.dias ?? 0} dia${(mis.dias ?? 0) > 1 ? "s" : ""}`
                      : realCurrency(mis.valor_total ?? 0)}

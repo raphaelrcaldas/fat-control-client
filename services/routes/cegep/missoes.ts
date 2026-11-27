@@ -88,6 +88,10 @@ export interface MissaoLog {
    timestamp: string;
 }
 
+/** Situação do cache de custo de uma missão (calculada pela API na leitura). */
+export type SituacaoCusto =
+   "ok" | "dados_alterados" | "estrutura_invalida" | "formula_anterior";
+
 export interface Missao {
    id?: number;
    tipo_doc: string;
@@ -105,9 +109,11 @@ export interface Missao {
    diarias?: number;
    valor_total?: number;
    qtd_ac?: number;
-   // true quando o cache de custos não cobre o pg+sit lido (valor pode
-   // estar desatualizado — exige recálculo da missão)
+   // true quando `situacao_custo` não é `ok` (o valor lido pode não refletir
+   // os dados atuais da missão)
    custo_inconsistente?: boolean;
+   // Estado do cache de custo da missão, avaliado pela API na leitura.
+   situacao_custo?: SituacaoCusto;
    etiquetas?: Etiqueta[];
    logs?: MissaoLog[];
 }
@@ -180,7 +186,6 @@ export interface SimulacaoResultado {
    total_dias: number;
    total_diarias: number;
    acrec_desloc_missao: number;
-   valores_zerados: boolean;
    combinacoes: SimulacaoCombinacaoResultado[];
    pernoites: SimulacaoPernoiteResultado[];
 }

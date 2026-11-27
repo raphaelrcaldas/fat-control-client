@@ -57,6 +57,8 @@ export function useComissDelete(comiss: ComissWithMiss, onDeleted: () => void) {
                   title: "Erro",
                   message: err?.message || "Erro ao excluir comissionamento",
                   type: "error",
+                  // O 409 do E8 lista uma missão por linha.
+                  duration: 12000,
                });
             },
          }
