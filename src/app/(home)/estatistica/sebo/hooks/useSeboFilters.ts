@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
-import { useFuncoes } from "@/hooks/queries/useFuncoes";
 import { useSebo } from "@/hooks/queries/useSebo";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { defaultInfoCols } from "../constants";
@@ -8,12 +7,11 @@ import type { InfoColumn } from "../types";
 
 /**
  * Centraliza o estado de filtros do Pau de Sebo (persistido + efêmero),
- * deriva os parâmetros da API (oper/func_bordo) e expõe a query (a API já
+ * deriva os parâmetros da API (oper/pos) e expõe a query (a API já
  * ordena por horas no ano).
  * Mantém a `page.tsx` enxuta (só layout + seleção de UI).
  */
 export function useSeboFilters() {
-   const { posicoes: posicoesDe, isLoading: funcoesLoading } = useFuncoes();
    const [opIn, setOpIn] = usePersistedState("estatistica.seboOpIn", true);
    const [opOp, setOpOp] = usePersistedState("estatistica.seboOpOp", true);
    const [opBa, setOpBa] = usePersistedState("estatistica.seboOpBa", true);
@@ -52,19 +50,9 @@ export function useSeboFilters() {
    const allActive = opIn && opOp && opBa && opAl;
    const hasOper = operParams.length > 0;
 
-   // func_bordo: derivado das posições da função selecionada.
-   const funcBordo = useMemo(() => {
-      if (seboFunc === "pil") {
-         // pilotos: toggle OE filtra apenas O3; default exclui O3.
-         if (soO3) return ["O3"];
-         return posicoesDe("pil")
-            .filter((p) => p.cod !== "O3")
-            .map((p) => p.cod);
-      }
-      const posicoes = posicoesDe(seboFunc);
-      if (posicoes.length === 0) return undefined;
-      return posicoes.map((p) => p.cod);
-   }, [seboFunc, soO3, posicoesDe]);
+   // As posições a bordo que somam vêm do catálogo, na API. O piloto que
+   // também opera como OE-3 pede só essa posição.
+   const pos = seboFunc === "pil" && soO3 ? ["O3"] : undefined;
 
    const {
       data: rawTrips,
@@ -77,12 +65,10 @@ export function useSeboFilters() {
       {
          func: seboFunc,
          oper: allActive ? undefined : operParams,
-         func_bordo: funcBordo,
+         pos,
          ano,
       },
-      // Sem o catálogo, `func_bordo` sai vazio e a API soma todas as posições
-      // (O3 incluída para pilotos): a primeira resposta viria errada.
-      hasOper && !funcoesLoading
+      hasOper
    );
 
    // A API já ordena por horas. Sem operacionalidades, nem o cache é exibido.
@@ -109,7 +95,7 @@ export function useSeboFilters() {
       setInfoCols,
       trips,
       hasOper,
-      isLoading: hasOper && (funcoesLoading || isLoading),
+      isLoading: hasOper && isLoading,
       isFetching: hasOper && isFetching,
       isPlaceholderData: hasOper && isPlaceholderData,
       isError: hasOper && isError,
