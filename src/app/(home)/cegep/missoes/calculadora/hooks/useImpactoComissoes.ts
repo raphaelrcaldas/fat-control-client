@@ -188,6 +188,11 @@ export function useImpactoComissoes({
       },
       enabled: habilitada,
       placeholderData: keepPreviousData,
+      // Sem cache: o resultado depende das tabelas de diária e soldo, que
+      // podem mudar (nesta aba ou por outro usuário). Cada payload é
+      // recalculado na API; `keepPreviousData` só evita o painel piscar.
+      staleTime: 0,
+      gcTime: 0,
    });
 
    const resultado = habilitada ? (query.data ?? null) : null;

@@ -192,7 +192,15 @@ export function useSimulacao() {
       [acrecDesloc, pernoitesValidos, combinacoes]
    );
 
-   const debounced = useDebounced(payload, DEBOUNCE_MS);
+   // Payload e validade atrasam juntos: liberar a consulta pela validade de
+   // agora mandaria à API o payload de 400 ms atrás, ainda incompleto, no
+   // instante em que o formulário fica válido.
+   const entrada = useMemo(
+      () => ({ payload, podeSimular }),
+      [payload, podeSimular]
+   );
+   const atrasada = useDebounced(entrada, DEBOUNCE_MS);
+   const debounced = atrasada.payload;
 
    const query = useQuery({
       queryKey: ["calculadora", "simulacao", debounced],
@@ -206,8 +214,13 @@ export function useSimulacao() {
          }
          return result.data as SimulacaoResultado;
       },
-      enabled: podeSimular,
+      enabled: podeSimular && atrasada.podeSimular,
       placeholderData: keepPreviousData,
+      // Sem cache: o resultado depende das tabelas de diária e soldo, que
+      // podem mudar (nesta aba ou por outro usuário). Cada payload é
+      // recalculado na API; `keepPreviousData` só evita o painel piscar.
+      staleTime: 0,
+      gcTime: 0,
    });
 
    // Enquanto o formulário está incompleto não há resultado: exibir o último
