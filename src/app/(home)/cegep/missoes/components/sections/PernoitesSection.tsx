@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { HiPlus } from "react-icons/hi";
+import { Alert } from "flowbite-react";
+import { HiExclamation, HiPlus } from "react-icons/hi";
 import { Pernoite } from "services/routes/cegep/missoes";
 import { MissionPernoite } from "../../registros/components/missionDetail/pernoite/missionPernoite";
 import { FormPernoite } from "../../registros/components/missionDetail/pernoite/formPernoite";
 import { SectionWrapper } from "../../../components/SectionWrapper";
+import { erroMeiaDiaria, type RegraMeiaDiaria } from "../../meiaDiariaMesmoDia";
 
 interface PernoitesSectionProps {
    sortedPnts: Pernoite[];
@@ -12,6 +14,7 @@ interface PernoitesSectionProps {
    afast: string;
    regres: string;
    editMode: boolean;
+   regraMeiaDiaria: RegraMeiaDiaria;
 }
 
 export function PernoitesSection({
@@ -21,8 +24,11 @@ export function PernoitesSection({
    afast,
    regres,
    editMode,
+   regraMeiaDiaria,
 }: PernoitesSectionProps) {
    const [formPnt, setFormPnt] = useState(false);
+   // Só orienta quem está editando: o histórico continua legível sem alarme.
+   const erroMeia = editMode ? erroMeiaDiaria(regraMeiaDiaria) : null;
 
    return (
       <SectionWrapper
@@ -58,9 +64,21 @@ export function PernoitesSection({
                   regres={regres}
                   pnts={pnts}
                   setPnts={setPnts}
+                  regraMeiaDiaria={regraMeiaDiaria}
                />
             ))}
          </div>
+
+         {erroMeia && (
+            <Alert
+               color="failure"
+               icon={HiExclamation}
+               id="missao-meia-diaria-erro"
+               className="mt-2 p-3 text-sm"
+            >
+               {erroMeia}
+            </Alert>
+         )}
 
          <FormPernoite
             afast={afast}
@@ -69,6 +87,7 @@ export function PernoitesSection({
             setShowFormPnt={setFormPnt}
             pnts={pnts}
             setPnts={setPnts}
+            regraMeiaDiaria={regraMeiaDiaria}
          />
       </SectionWrapper>
    );

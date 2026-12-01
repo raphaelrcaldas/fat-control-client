@@ -4,9 +4,11 @@ import {
    ModalHeader,
    Button,
    Checkbox,
+   HelperText,
    Label,
    TextInput,
 } from "flowbite-react";
+import clsx from "clsx";
 import { IoMdSearch } from "react-icons/io";
 import { HiArrowRight } from "react-icons/hi";
 import { useState, useMemo } from "react";
@@ -20,6 +22,12 @@ import { SearchLocal } from "@/components/location/SearchLocal";
 import { DeletePernoiteModal } from "../deletePernoiteModal";
 import { ValidationModal } from "../../../../../components/ValidationModal";
 import { formatNaiveDate } from "utils/dateHandler";
+import {
+   MSG_MEIA_GRATIFICACAO,
+   MSG_MEIA_OBRIGATORIA,
+   meiaDiariaExigida,
+   type RegraMeiaDiaria,
+} from "../../../../../meiaDiariaMesmoDia";
 
 export function FormPernoite({
    showFormPnt,
@@ -29,6 +37,7 @@ export function FormPernoite({
    afast,
    regres,
    setPnts,
+   regraMeiaDiaria,
 }: {
    showFormPnt: boolean;
    setShowFormPnt: React.Dispatch<React.SetStateAction<boolean>>;
@@ -37,6 +46,8 @@ export function FormPernoite({
    pnt?: Pernoite;
    pnts: Pernoite[];
    setPnts?: React.Dispatch<React.SetStateAction<any>>;
+   /** Estado da missão inteira; o editor só orienta, não força a marcação. */
+   regraMeiaDiaria: RegraMeiaDiaria;
 }) {
    const [showSearchLocal, setShowSearchLocal] = useState(false);
    const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -61,6 +72,14 @@ export function FormPernoite({
    const [acDesloc, setAcDesloc] = useState(defaultValues.acDesloc);
    const [obs, setObs] = useState(defaultValues.obs);
    const [local, setLocal] = useState<Cidade | null>(defaultValues.local);
+
+   const meiaExigida = meiaDiariaExigida(regraMeiaDiaria);
+   const meiaPendente = meiaExigida && !meiaDiaria;
+   const ajudaMeia = meiaExigida
+      ? MSG_MEIA_OBRIGATORIA
+      : regraMeiaDiaria === "somente_g"
+        ? MSG_MEIA_GRATIFICACAO
+        : null;
 
    // Verifica se houve alteração em relação aos valores padrões
    const isChanged =
@@ -335,7 +354,10 @@ export function FormPernoite({
                      </div>
 
                      <div
-                        className="cursor-pointer rounded border border-slate-200 bg-white p-4 hover:border-amber-300"
+                        className={clsx(
+                           "cursor-pointer rounded border bg-white p-4 hover:border-amber-300",
+                           meiaPendente ? "border-red-300" : "border-slate-200"
+                        )}
                         onClick={() => setMeiaDiaria(!meiaDiaria)}
                      >
                         <div className="flex items-center justify-between">
@@ -351,10 +373,24 @@ export function FormPernoite({
                               checked={meiaDiaria}
                               color="yellow"
                               onChange={(e) => setMeiaDiaria(e.target.checked)}
+                              aria-label="Meia Diária"
+                              aria-describedby={
+                                 ajudaMeia ? "pnt-meia-ajuda" : undefined
+                              }
+                              aria-invalid={meiaPendente || undefined}
                            />
                         </div>
                      </div>
                   </div>
+                  {ajudaMeia && (
+                     <HelperText
+                        id="pnt-meia-ajuda"
+                        color={meiaPendente ? "failure" : "gray"}
+                        className="mt-3"
+                     >
+                        {ajudaMeia}
+                     </HelperText>
+                  )}
                </div>
 
                {/* Botões de Ação */}

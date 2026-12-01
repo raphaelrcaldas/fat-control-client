@@ -142,6 +142,7 @@ export function MissionPage({
                      afast={form.afast}
                      regres={form.regres}
                      editMode={form.editMode}
+                     regraMeiaDiaria={form.regraMeiaDiaria}
                   />
 
                   <MilitaresSection

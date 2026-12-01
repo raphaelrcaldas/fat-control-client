@@ -28,6 +28,7 @@ export function CalculadoraPage() {
       setCombinacoes,
       invalidPernoites,
       duplicateIdx,
+      regraMeiaDiaria,
       resultado,
       motivoBloqueio,
       calculandoPrimeiro,
@@ -48,6 +49,7 @@ export function CalculadoraPage() {
                pnts={pnts}
                setPnts={setPnts}
                invalidIdx={invalidPernoites}
+               regraMeiaDiaria={regraMeiaDiaria}
             />
 
             <CombinacoesCard

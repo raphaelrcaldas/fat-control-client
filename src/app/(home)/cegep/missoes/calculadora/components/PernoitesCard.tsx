@@ -2,6 +2,7 @@
 
 import {
    Checkbox,
+   HelperText,
    Table,
    TableBody,
    TableCell,
@@ -15,12 +16,22 @@ import { HiInformationCircle, HiLink, HiPlus, HiX } from "react-icons/hi";
 import { Pernoite } from "services/routes/cegep/missoes";
 import { CidadeInlineSearch } from "./CidadeInlineSearch";
 import { PernoiteRow } from "../hooks/useSimulacao";
+import {
+   MSG_MEIA_GRATIFICACAO,
+   MSG_MEIA_OBRIGATORIA,
+   meiaDiariaExigida,
+   type RegraMeiaDiaria,
+} from "../../meiaDiariaMesmoDia";
+
+const AJUDA_MEIA_ID = "sim-meia-ajuda";
 
 interface PernoitesCardProps {
    pnts: PernoiteRow[];
    setPnts: React.Dispatch<React.SetStateAction<PernoiteRow[]>>;
    /** Índices com conflito de data (fim<início ou sobreposição), do hook. */
    invalidIdx: Set<number>;
+   /** Meia diária obrigatória numa única data com `c/d` (ver o hook). */
+   regraMeiaDiaria: RegraMeiaDiaria;
 }
 
 // Pernoites são uma cadeia sequencial: o início de cada perna é o fim da
@@ -41,8 +52,19 @@ export function PernoitesCard({
    pnts,
    setPnts,
    invalidIdx,
+   regraMeiaDiaria,
 }: PernoitesCardProps) {
    const temIncompleto = pnts.some(pernoiteIncompleto);
+   const meiaPendente = regraMeiaDiaria === "sem_meia";
+   const ajudaMeia = meiaDiariaExigida(regraMeiaDiaria)
+      ? MSG_MEIA_OBRIGATORIA
+      : regraMeiaDiaria === "somente_g"
+        ? MSG_MEIA_GRATIFICACAO
+        : null;
+   const meiaA11y = {
+      describedBy: ajudaMeia ? AJUDA_MEIA_ID : undefined,
+      invalid: meiaPendente,
+   };
    function addRow() {
       setPnts((prev) => {
          const anterior = prev[prev.length - 1];
@@ -174,6 +196,7 @@ export function PernoitesCard({
                                           updateRow(idx, { meia_diaria })
                                        }
                                        ariaLabel="Meia diária"
+                                       {...meiaA11y}
                                     />
                                  </div>
                               </TableCell>
@@ -273,6 +296,7 @@ export function PernoitesCard({
                               onChange={(meia_diaria) =>
                                  updateRow(idx, { meia_diaria })
                               }
+                              {...meiaA11y}
                            />
                            <ToggleRow
                               label="Acréscimo de deslocamento"
@@ -287,6 +311,16 @@ export function PernoitesCard({
                   );
                })}
             </ul>
+         )}
+
+         {ajudaMeia && (
+            <HelperText
+               id={AJUDA_MEIA_ID}
+               color={meiaPendente ? "failure" : "gray"}
+               className="mt-2 text-xs"
+            >
+               {ajudaMeia}
+            </HelperText>
          )}
 
          {invalidIdx.size > 0 && (
@@ -373,11 +407,15 @@ function ToggleCheckbox({
    checked,
    onChange,
    ariaLabel,
+   describedBy,
+   invalid,
 }: {
    color: "yellow" | "green";
    checked: boolean;
    onChange: (checked: boolean) => void;
    ariaLabel: string;
+   describedBy?: string;
+   invalid?: boolean;
 }) {
    return (
       <label className="inline-flex cursor-pointer items-center justify-center">
@@ -386,6 +424,8 @@ function ToggleCheckbox({
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
             aria-label={ariaLabel}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
          />
       </label>
    );
@@ -397,11 +437,15 @@ function ToggleRow({
    color,
    checked,
    onChange,
+   describedBy,
+   invalid,
 }: {
    label: string;
    color: "yellow" | "green";
    checked: boolean;
    onChange: (checked: boolean) => void;
+   describedBy?: string;
+   invalid?: boolean;
 }) {
    return (
       <label className="flex cursor-pointer items-center justify-between gap-2">
@@ -410,6 +454,8 @@ function ToggleRow({
             color={color}
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
          />
       </label>
    );

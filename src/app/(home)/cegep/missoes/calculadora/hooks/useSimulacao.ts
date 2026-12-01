@@ -14,6 +14,11 @@ import {
    formatSimulacaoError,
    type SimulacaoErrorInfo,
 } from "../simulacaoErrors";
+import {
+   avaliarMeiaDiariaMesmoDia,
+   dataUnicaPernoites,
+   erroMeiaDiaria,
+} from "../../meiaDiariaMesmoDia";
 
 /** Linha de pernoite com key estável (React) — não vem da API, só do form. */
 export type PernoiteRow = Pernoite & { _key: string };
@@ -160,16 +165,30 @@ export function useSimulacao() {
       [pnts]
    );
 
+   // Simulação de uma única data com `c/d` exige meia diária, como o
+   // cadastro. O período é o envelope dos pernoites (não há afast/regres).
+   const regraMeiaDiaria = useMemo(
+      () =>
+         avaliarMeiaDiariaMesmoDia(
+            dataUnicaPernoites(pnts),
+            combinacoes.map((c) => c.sit),
+            pnts
+         ),
+      [pnts, combinacoes]
+   );
+   const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
+
    // O cálculo só roda quando TODOS os pernoites estão completos (cidade + as
-   // duas datas), há ≥1 combinação, nenhuma duplicada e nenhum conflito de
-   // datas — não se aceita pernoite pela metade (espelha as regras do
-   // backend).
+   // duas datas), há ≥1 combinação, nenhuma duplicada, nenhum conflito de
+   // datas e a meia diária exigida está marcada — não se aceita pernoite
+   // pela metade (espelha as regras do backend).
    const podeSimular =
       pnts.length > 0 &&
       pnts.every(pernoiteCompleto) &&
       combinacoes.length > 0 &&
       invalidPernoites.size === 0 &&
-      duplicateIdx.size === 0;
+      duplicateIdx.size === 0 &&
+      erroMeia === null;
 
    // Payload explícito (não spread) para o `_key` interno (React) não vazar
    // para a API — e serializável, que é o que a queryKey precisa.
@@ -194,7 +213,9 @@ export function useSimulacao() {
 
    // Payload e validade atrasam juntos: liberar a consulta pela validade de
    // agora mandaria à API o payload de 400 ms atrás, ainda incompleto, no
-   // instante em que o formulário fica válido.
+   // instante em que o formulário fica válido. A meia diária obrigatória está
+   // em `podeSimular`, então também é validada sobre o payload atrasado: ao
+   // remarcá-la, o payload antigo (sem meia diária) não sai nos 400 ms.
    const entrada = useMemo(
       () => ({ payload, podeSimular }),
       [payload, podeSimular]
@@ -244,8 +265,8 @@ export function useSimulacao() {
       if (combinacoes.length === 0)
          return "Adicione ao menos uma combinação de militar";
       if (duplicateIdx.size > 0) return "Remova as combinações duplicadas";
-      return null;
-   }, [pnts, combinacoes, invalidPernoites, duplicateIdx]);
+      return erroMeia;
+   }, [pnts, combinacoes, invalidPernoites, duplicateIdx, erroMeia]);
 
    // Erro pronto para o banner do ResultadoPanel — abort (cancelado por um
    // novo cálculo) nunca é um erro real, então não vira mensagem.
@@ -263,6 +284,7 @@ export function useSimulacao() {
       setCombinacoes,
       invalidPernoites,
       duplicateIdx,
+      regraMeiaDiaria,
       resultado,
       motivoBloqueio,
       /** Primeiro cálculo em voo, sem nada anterior para segurar a tela. */

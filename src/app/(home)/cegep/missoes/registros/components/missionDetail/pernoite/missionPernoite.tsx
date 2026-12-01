@@ -6,6 +6,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import { formatDayMonthShort } from "utils/dateHandler";
 import { MdCalendarToday } from "react-icons/md";
+import type { RegraMeiaDiaria } from "../../../../meiaDiariaMesmoDia";
 
 interface MissionPernoiteProps {
    pnt: Pernoite;
@@ -14,6 +15,7 @@ interface MissionPernoiteProps {
    afast: string;
    regres: string;
    setPnts: React.Dispatch<React.SetStateAction<Pernoite[]>>;
+   regraMeiaDiaria: RegraMeiaDiaria;
 }
 
 export const MissionPernoite = memo(function MissionPernoite({
@@ -23,6 +25,7 @@ export const MissionPernoite = memo(function MissionPernoite({
    regres,
    edit,
    setPnts,
+   regraMeiaDiaria,
 }: MissionPernoiteProps) {
    const [showFormPnt, setShowFormPnt] = useState<boolean>(false);
 
@@ -100,6 +103,7 @@ export const MissionPernoite = memo(function MissionPernoite({
                pnt={pnt}
                pnts={pnts}
                setPnts={setPnts}
+               regraMeiaDiaria={regraMeiaDiaria}
             />
          )}
       </>

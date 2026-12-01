@@ -10,6 +10,11 @@ import {
 import { useComissList } from "@/hooks/queries/useComiss";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { pernoiteCompleto, type PernoiteRow } from "./useSimulacao";
+import {
+   avaliarMeiaDiariaMesmoDia,
+   dataUnicaPernoites,
+   erroMeiaDiaria,
+} from "../../meiaDiariaMesmoDia";
 
 /** Dias consecutivos que fecham um módulo (`DIAS_MODULO` em services/comis.py). */
 const DIAS_MODULO = 16;
@@ -60,6 +65,14 @@ function useDebounced<T>(value: T, delay: number): T {
       return () => clearTimeout(id);
    }, [value, delay]);
    return debounced;
+}
+
+function erroMeiaPara(
+   pernoites: { data_ini: string; data_fim: string; meia_diaria: boolean }[]
+) {
+   return erroMeiaDiaria(
+      avaliarMeiaDiariaMesmoDia(dataUnicaPernoites(pernoites), ["c"], pernoites)
+   );
 }
 
 interface UseImpactoComissoesOptions {
@@ -163,8 +176,15 @@ export function useImpactoComissoes({
    );
    const debounced = useDebounced(entrada, DEBOUNCE_MS);
 
+   // A projeção simula só `c`: numa única data, sem meia diária, a API
+   // recusa — orienta em vez de disparar um pedido inválido. A mensagem
+   // segue o formulário atual; a trava, o payload que de fato sairia.
+   const bloqueioMeia = erroMeiaPara(pernoites);
+
    const habilitada =
-      debounced.pgs.length > 0 && debounced.pernoites.length > 0;
+      debounced.pgs.length > 0 &&
+      debounced.pernoites.length > 0 &&
+      erroMeiaPara(debounced.pernoites) === null;
 
    const query = useQuery({
       queryKey: ["calculadora", "impacto-comiss", debounced],
@@ -195,7 +215,10 @@ export function useImpactoComissoes({
       gcTime: 0,
    });
 
-   const resultado = habilitada ? (query.data ?? null) : null;
+   // A trava segue o payload atrasado; o resultado some já pelo formulário
+   // atual, para não exibir a projeção anterior junto do bloqueio.
+   const resultado =
+      habilitada && bloqueioMeia === null ? (query.data ?? null) : null;
 
    const impactos = useMemo<ImpactoComiss[]>(() => {
       if (!resultado) return [];
@@ -276,6 +299,8 @@ export function useImpactoComissoes({
       erro: query.isError
          ? ((query.error as Error).message ?? "Não foi possível projetar")
          : null,
+      /** Regra de meia diária pendente: a projeção espera a correção. */
+      bloqueioMeia: pgs.length > 0 ? bloqueioMeia : null,
       /** Falta pernoite completo para projetar o que já foi acoplado. */
       aguardandoPernoite: pgs.length > 0 && pernoites.length === 0,
    };

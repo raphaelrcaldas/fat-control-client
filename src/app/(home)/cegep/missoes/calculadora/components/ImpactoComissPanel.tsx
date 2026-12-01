@@ -34,6 +34,7 @@ export function ImpactoComissPanel({
       impactos,
       projetando,
       erro,
+      bloqueioMeia,
    } = useImpactoComissoes({ pnts, acrecDesloc });
 
    const porId = new Map(impactos.map((i) => [i.comiss.id, i]));
@@ -77,7 +78,17 @@ export function ImpactoComissPanel({
             onAcoplar={acoplar}
          />
 
-         {erro && (
+         {bloqueioMeia && (
+            <p className="mt-3 flex items-start gap-1.5 rounded border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-800">
+               <HiExclamationCircle
+                  className="mt-0.5 size-3.5 shrink-0"
+                  aria-hidden
+               />
+               <span>{bloqueioMeia}</span>
+            </p>
+         )}
+
+         {erro && !bloqueioMeia && (
             <p className="mt-3 flex items-start gap-1.5 rounded border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-800">
                <HiExclamationCircle
                   className="mt-0.5 size-3.5 shrink-0"

@@ -12,6 +12,11 @@ import {
 import { useToast } from "@/app/context/toast";
 import { sanitizeLinha, sanitizeBloco } from "utils/sanitize";
 import { formatMissaoSaveError } from "../missaoErrors";
+import {
+   avaliarMeiaDiariaMesmoDia,
+   dataUnicaMissao,
+   erroMeiaDiaria,
+} from "../meiaDiariaMesmoDia";
 
 interface UseMissionFormOptions {
    missao?: Missao | null;
@@ -80,6 +85,18 @@ export function useMissionForm({
                new Date(pntAft.data_ini).valueOf()
          ),
       [pnts]
+   );
+
+   // Reavaliada a cada mudança de período, militares ou pernoites, em
+   // qualquer ordem de preenchimento — inclusive na edição de um histórico.
+   const regraMeiaDiaria = useMemo(
+      () =>
+         avaliarMeiaDiariaMesmoDia(
+            dataUnicaMissao(afast, regres),
+            mils.map((m) => m.sit),
+            pnts
+         ),
+      [afast, regres, mils, pnts]
    );
 
    const isChanged = useMemo(
@@ -202,6 +219,9 @@ export function useMissionForm({
          }
       });
 
+      const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
+      if (erroMeia) errors.push(`- ${erroMeia}`);
+
       if (errors.length > 0) {
          setValidationErrors(errors);
          setShowValidationModal(true);
@@ -319,6 +339,7 @@ export function useMissionForm({
 
       // Derivados
       sortedPnts,
+      regraMeiaDiaria,
       isChanged,
       isLoading,
       isDeleting: deleteMutation.isPending,
