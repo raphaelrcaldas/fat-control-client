@@ -13,20 +13,18 @@ import {
    Missao,
 } from "services/routes/cegep/missoes";
 import { ApiError } from "services/Api";
-import { comissKeys } from "./useComiss";
+import { pagamentoKeys } from "./usePagamentos";
+import {
+   comissKeys,
+   invalidateFinanceiro,
+   missaoKeys,
+} from "./financeiroInvalidation";
 
 // ========================================
 // Query Keys - Centralizadas
 // ========================================
 
-export const missaoKeys = {
-   all: ["missoes-cegep"] as const,
-   lists: () => [...missaoKeys.all, "list"] as const,
-   list: (filters?: Partial<MissoesRequest>) =>
-      [...missaoKeys.lists(), filters] as const,
-   details: () => [...missaoKeys.all, "detail"] as const,
-   detail: (id: number) => [...missaoKeys.details(), id] as const,
-};
+export { missaoKeys };
 
 // ========================================
 // Queries
@@ -76,18 +74,9 @@ export function useCreateUpdateMissao() {
          }
          return result;
       },
-      onSuccess: async (response, data) => {
-         queryClient.invalidateQueries({ queryKey: missaoKeys.lists() });
-         queryClient.invalidateQueries({
-            queryKey: [...comissKeys.all, "summary"],
-         });
-         // Invalida o detalhe (inclui logs) ao editar uma missão existente
-         if (data.id) {
-            queryClient.invalidateQueries({
-               queryKey: missaoKeys.detail(data.id),
-            });
-         }
-         return response;
+      onSuccess: () => {
+         // Também invalida o detalhe (inclui logs) da missão editada
+         invalidateFinanceiro(queryClient);
       },
    });
 }
@@ -110,11 +99,10 @@ export function useDeleteMissao() {
          return result;
       },
       onSuccess: () => {
-         // Invalida todas as listas de missoes
+         // Sem missaoKeys.all: refaria o detalhe da missão excluída (404)
          queryClient.invalidateQueries({ queryKey: missaoKeys.lists() });
-         queryClient.invalidateQueries({
-            queryKey: [...comissKeys.all, "summary"],
-         });
+         queryClient.invalidateQueries({ queryKey: comissKeys.all });
+         queryClient.invalidateQueries({ queryKey: pagamentoKeys.all });
       },
    });
 }

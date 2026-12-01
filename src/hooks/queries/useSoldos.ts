@@ -15,6 +15,7 @@ import {
    type SoldoCreate,
    type SoldoUpdate,
 } from "services/routes/admin/soldos";
+import { invalidateFinanceiro } from "./financeiroInvalidation";
 
 // ========================================
 // Query Keys - Centralizadas
@@ -84,8 +85,7 @@ export function useCreateSoldo() {
    return useMutation({
       mutationFn: (data: SoldoCreate) => createSoldo(data),
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: soldoKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: soldoKeys.all });
+         invalidateFinanceiro(queryClient, soldoKeys.all);
       },
    });
 }
@@ -99,10 +99,8 @@ export function useUpdateSoldo() {
    return useMutation({
       mutationFn: ({ id, data }: { id: number; data: SoldoUpdate }) =>
          updateSoldo(id, data),
-      onSuccess: (_, { id }) => {
-         queryClient.invalidateQueries({ queryKey: soldoKeys.detail(id) });
-         queryClient.invalidateQueries({ queryKey: soldoKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: soldoKeys.all });
+      onSuccess: () => {
+         invalidateFinanceiro(queryClient, soldoKeys.all);
       },
    });
 }
@@ -116,8 +114,7 @@ export function useDeleteSoldo() {
    return useMutation({
       mutationFn: (id: number) => deleteSoldo(id),
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: soldoKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: soldoKeys.all });
+         invalidateFinanceiro(queryClient, soldoKeys.all);
       },
    });
 }

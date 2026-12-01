@@ -16,18 +16,13 @@ import {
    Comiss,
 } from "services/routes/cegep/comiss";
 import { ApiError } from "services/Api";
+import { comissKeys, invalidateFinanceiro } from "./financeiroInvalidation";
 
 // ========================================
 // Query Keys - Centralizadas
 // ========================================
 
-export const comissKeys = {
-   all: ["comiss"] as const,
-   lists: () => [...comissKeys.all, "list"] as const,
-   list: (filters?: ComissFilters) => [...comissKeys.lists(), filters] as const,
-   details: () => [...comissKeys.all, "detail"] as const,
-   detail: (id: number) => [...comissKeys.details(), id] as const,
-};
+export { comissKeys };
 
 // ========================================
 // Queries
@@ -90,10 +85,7 @@ export function useCreateComiss() {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: comissKeys.lists() });
-         queryClient.invalidateQueries({
-            queryKey: [...comissKeys.all, "summary"],
-         });
+         invalidateFinanceiro(queryClient);
       },
    });
 }
@@ -115,16 +107,9 @@ export function useUpdateComiss() {
          }
          return result;
       },
-      onSuccess: (_, data) => {
-         if (data.id) {
-            queryClient.invalidateQueries({
-               queryKey: comissKeys.detail(data.id),
-            });
-         }
-         queryClient.invalidateQueries({ queryKey: comissKeys.lists() });
-         queryClient.invalidateQueries({
-            queryKey: [...comissKeys.all, "summary"],
-         });
+      // Fechar/reabrir recalcula missões no backend
+      onSuccess: () => {
+         invalidateFinanceiro(queryClient);
       },
    });
 }
@@ -156,10 +141,7 @@ export function useDeleteComiss() {
       },
       onSuccess: (result) => {
          if (!result.data) {
-            queryClient.invalidateQueries({ queryKey: comissKeys.lists() });
-            queryClient.invalidateQueries({
-               queryKey: [...comissKeys.all, "summary"],
-            });
+            invalidateFinanceiro(queryClient);
          }
       },
    });

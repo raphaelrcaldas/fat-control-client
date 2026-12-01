@@ -16,6 +16,7 @@ import {
    type DiariaValorCreate,
    type DiariaValorUpdate,
 } from "services/routes/admin/diarias";
+import { invalidateFinanceiro } from "./financeiroInvalidation";
 
 // ========================================
 // Query Keys - Centralizadas
@@ -110,7 +111,7 @@ export function useCreateDiariaValor() {
    return useMutation({
       mutationFn: (data: DiariaValorCreate) => createDiariaValor(data),
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: diariaValorKeys.lists() });
+         invalidateFinanceiro(queryClient, diariaValorKeys.all);
       },
    });
 }
@@ -124,11 +125,8 @@ export function useUpdateDiariaValor() {
    return useMutation({
       mutationFn: ({ id, data }: { id: number; data: DiariaValorUpdate }) =>
          updateDiariaValor(id, data),
-      onSuccess: (_, { id }) => {
-         queryClient.invalidateQueries({
-            queryKey: diariaValorKeys.detail(id),
-         });
-         queryClient.invalidateQueries({ queryKey: diariaValorKeys.lists() });
+      onSuccess: () => {
+         invalidateFinanceiro(queryClient, diariaValorKeys.all);
       },
    });
 }
@@ -142,7 +140,7 @@ export function useDeleteDiariaValor() {
    return useMutation({
       mutationFn: (id: number) => deleteDiariaValor(id),
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: diariaValorKeys.lists() });
+         invalidateFinanceiro(queryClient, diariaValorKeys.all);
       },
    });
 }
