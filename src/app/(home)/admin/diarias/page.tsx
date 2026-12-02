@@ -9,7 +9,7 @@ import { DiariaHeader } from "./components/DiariaHeader";
 import { DiariaMobileCard } from "./components/DiariaMobileCard";
 import { DiariaTable } from "./components/DiariaTable";
 import { DiariaFormModal } from "./components/DiariaFormModal";
-import { DeleteConfirmModal } from "./components/DeleteConfirmModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DiariaSkeleton } from "./components/DiariaSkeleton";
 
 export default function DiariasPage() {
@@ -183,9 +183,12 @@ export default function DiariasPage() {
          />
 
          {/* Delete Confirmation Modal */}
-         <DeleteConfirmModal
+         <ConfirmModal
             show={showDeleteModal}
-            isDeleting={isDeleting}
+            title="Excluir diária"
+            description="Deseja realmente excluir esta diária?"
+            confirmButtonText="Excluir"
+            isLoading={isDeleting}
             onClose={handleCloseDeleteModal}
             onConfirm={handleConfirmDelete}
          />

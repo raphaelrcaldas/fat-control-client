@@ -22,6 +22,8 @@ interface ConfirmModalProps {
     */
    description?: ReactNode;
    isLoading?: boolean;
+   /** Desabilita só o botão de confirmar (ex: sem nada a confirmar). */
+   confirmDisabled?: boolean;
    onClose: () => void;
    onConfirm: () => void;
    icon?: IconType;
@@ -36,6 +38,7 @@ export function ConfirmModal({
    title,
    description,
    isLoading = false,
+   confirmDisabled = false,
    onClose,
    onConfirm,
    icon: Icon = FaTriangleExclamation,
@@ -118,7 +121,7 @@ export function ConfirmModal({
                   <Button
                      color={confirmButtonColor}
                      onClick={onConfirm}
-                     disabled={isLoading}
+                     disabled={isLoading || confirmDisabled}
                      aria-busy={isLoading}
                      // Em voo o rótulo visível muda para "Processando…"; manter
                      // o aria-label antigo divergiria do texto na tela.
