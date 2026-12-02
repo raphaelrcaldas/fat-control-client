@@ -111,7 +111,6 @@ export function ExportCartDrawer<T>({
       (botao ?? panelRef.current)?.focus();
       // `cart.count` e o gatilho: muda exatamente quando uma linha entra ou
       // sai. `cart.items`/`getId` sao lidos do render corrente.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [cart.count]);
 
    if (!target || !montado) return null;

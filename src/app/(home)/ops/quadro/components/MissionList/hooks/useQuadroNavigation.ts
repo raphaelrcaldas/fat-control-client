@@ -103,7 +103,6 @@ export function useQuadroNavigation(dayCount: number) {
       // `searchParams` fora das dependências de propósito: ele muda como
       // consequência deste próprio efeito, e incluí-lo o reexecutaria em
       // cascata. O que deve disparar o espelho é a posição mudar.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [refIso, router]);
 
    const dates = useMemo(
@@ -113,7 +112,6 @@ export function useQuadroNavigation(dayCount: number) {
          ),
       // `refAtual` é derivado; a identidade muda a cada render, então a
       // dependência é o valor em ms.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       [refAtual.getTime(), dayCount]
    );
 

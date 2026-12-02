@@ -40,7 +40,6 @@ function HydrateAndRender({
          payload: { missao, selectEtapaServerId },
       });
       // Run only once on mount; payload comes from a one-shot fetch.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 
    return <MissaoEditor mode="edit" />;

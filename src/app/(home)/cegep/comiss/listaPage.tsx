@@ -113,7 +113,6 @@ export function ListaPage() {
       if (deferredSearch !== urlSearch) {
          setParams({ search: deferredSearch || undefined, page: undefined });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [deferredSearch]);
 
    // Sync URL -> local state (navegação externa)
@@ -121,7 +120,6 @@ export function ListaPage() {
       if (urlSearch !== searchUser && urlSearch !== deferredSearch) {
          setSearchUser(urlSearch);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [urlSearch]);
 
    const [filtersExpanded, setFiltersExpanded] = useState(false);

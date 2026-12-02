@@ -122,7 +122,6 @@ export default function CartoesSaudePage() {
       if (debouncedSearch !== urlSearch) {
          updateParams({ search: debouncedSearch || undefined });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedSearch]);
 
    // --- Sincroniza URL de volta ao input em navegação ---
@@ -130,7 +129,6 @@ export default function CartoesSaudePage() {
       if (urlSearch !== searchUser && urlSearch !== debouncedSearch) {
          setSearchUser(urlSearch);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [urlSearch]);
 
    // Filtro de tripulante enviado ao backend

@@ -80,7 +80,6 @@ export function PermissionFormModal({
          setFormData({ resource_id: "", name: "", description: "" });
       }
       setFormErrors({});
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [show, editingPermission?.id]);
 
    const validateForm = (): boolean => {

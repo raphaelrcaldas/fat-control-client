@@ -108,7 +108,6 @@ export function useUsersFilters(): UsersFilters {
       if (debouncedFilter !== urlSearch) {
          updateParams({ search: debouncedFilter || undefined });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedFilter]);
 
    // --- Sincroniza o param da URL de volta para o input (ex.: navegação) ---
@@ -116,7 +115,6 @@ export function useUsersFilters(): UsersFilters {
       if (urlSearch !== filterName && urlSearch !== debouncedFilter) {
          setFilterName(urlSearch);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [urlSearch]);
 
    // --- Handlers ---

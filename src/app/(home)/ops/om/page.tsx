@@ -117,7 +117,6 @@ export default function OrdensMissao() {
       if (debouncedBusca !== current) {
          setParams({ busca: debouncedBusca || undefined, page: undefined });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedBusca]);
 
    // Ressincroniza o input quando a URL muda por fora (voltar/avançar do
@@ -127,7 +126,6 @@ export default function OrdensMissao() {
       if (filtros.busca !== debouncedBusca) {
          setBuscaInput(filtros.busca);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [filtros.busca]);
 
    // Ressincroniza a tab quando a URL muda por fora (voltar/avançar).
@@ -225,7 +223,6 @@ export default function OrdensMissao() {
                   : undefined,
          });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [activeQuery.isPlaceholderData, activeQuery.data, currentPage]);
 
    // ========================================

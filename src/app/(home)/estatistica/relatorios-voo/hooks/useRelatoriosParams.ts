@@ -36,7 +36,6 @@ export function useRelatoriosParams() {
    // padrão em vez de deixar a URL divergente do que a tela mostra.
    useEffect(() => {
       if (!datasValidas) setParams({ data_ini, data_fim });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [dataIniUrl, dataFimUrl]);
 
    // --- Gravação otimista (a cada tecla) ---

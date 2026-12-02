@@ -58,7 +58,6 @@ export function usePassaporteForm(item: TripPassaporteOut, show: boolean) {
          setFormData(initial);
          setInitialData(initial);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [show, item.trip_id]);
 
    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

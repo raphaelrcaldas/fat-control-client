@@ -62,7 +62,6 @@ export function useHistoricoFilters(): HistoricoFilters {
       if (searchParams.get("ano") !== String(anoRef)) {
          updateParams({ ano: String(anoRef) });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [searchParams]);
 
    // --- Sincroniza a busca (debounced) com a URL ---
@@ -70,7 +69,6 @@ export function useHistoricoFilters(): HistoricoFilters {
       if (debouncedQuery !== urlSearch) {
          updateParams({ search: debouncedQuery || undefined });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedQuery]);
 
    // --- Sincroniza o param da URL de volta para o input (ex.: navegação) ---
@@ -78,7 +76,6 @@ export function useHistoricoFilters(): HistoricoFilters {
       if (urlSearch !== query && urlSearch !== debouncedQuery) {
          setQueryState(urlSearch);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [urlSearch]);
 
    // --- Handlers ---

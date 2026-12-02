@@ -36,7 +36,6 @@ export function useCrmForm(item: TripCrmOut, show: boolean) {
 
    useEffect(() => {
       if (show) setFormData(buildInitialFormData(item));
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [show, item.trip_id]);
 
    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

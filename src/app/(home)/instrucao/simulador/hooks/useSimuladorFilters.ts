@@ -22,7 +22,6 @@ function useSyncDebouncedParam(
          updateParams({ [paramKey]: debouncedValue || undefined });
       // O efeito deve reagir ao valor estabilizado, não a cada nova identidade
       // do helper causada pela própria atualização dos search params.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedValue]);
 }
 
@@ -37,7 +36,6 @@ function useSyncParamToState(
          setter(paramValue);
       // Sincroniza apenas navegação externa (voltar/avançar); incluir o estado
       // local faria a digitação disputar com o debounce.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [paramValue]);
 }
 
@@ -60,7 +58,6 @@ export function useSimuladorFilters() {
       updateParams({ ano: urlAno });
       // Semeia o default somente na primeira montagem. Mudanças posteriores
       // são feitas pelos handlers ou pela navegação do navegador.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 
    const [filterPiloto, setFilterPiloto] = useState(urlPiloto);

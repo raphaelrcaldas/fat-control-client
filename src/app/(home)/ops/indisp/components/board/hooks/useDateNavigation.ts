@@ -50,7 +50,6 @@ export function useDateNavigation(dayCount: number) {
          ),
       // refAtual é derivado; a identidade muda a cada render, então a
       // dependência é o valor em ms.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       [refAtual.getTime(), dayCount]
    );
 

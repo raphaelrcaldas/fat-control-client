@@ -53,7 +53,6 @@ export function TripFilters({
 
    useEffect(() => {
       if (debouncedSearch !== urlSearch) updateSearch(debouncedSearch);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedSearch]);
 
    // Navegação para trás muda a URL sem passar pelo input.
@@ -61,7 +60,6 @@ export function TripFilters({
       if (urlSearch !== search && urlSearch !== debouncedSearch) {
          setSearch(urlSearch);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [urlSearch]);
 
    const postoLabel = (short: string) =>

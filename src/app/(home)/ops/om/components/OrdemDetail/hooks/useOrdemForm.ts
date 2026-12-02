@@ -178,7 +178,6 @@ export const useOrdemForm = ({
       } else {
          setIsReadOnlyMode(ordem.status !== "rascunho");
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [ordem, isCloning, codigosFunc]);
 
    const isEditable = !isReadOnlyMode;

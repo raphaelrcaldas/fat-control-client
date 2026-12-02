@@ -71,7 +71,6 @@ export function OrganizacoesTable({
                         <TableCell>
                            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
                               {brasao ? (
-                                 // eslint-disable-next-line @next/next/no-img-element
                                  <img
                                     src={brasao}
                                     alt={`Brasão de ${org.sigla.toUpperCase()}`}

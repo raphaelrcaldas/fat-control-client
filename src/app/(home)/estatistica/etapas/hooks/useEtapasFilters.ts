@@ -91,7 +91,6 @@ function useSyncDebouncedParam(
    useEffect(() => {
       if (debouncedValue !== urlValue)
          updateParams({ [paramKey]: debouncedValue || undefined });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [debouncedValue]);
 }
 
@@ -104,7 +103,6 @@ function useSyncParamToState(
    useEffect(() => {
       if (paramValue !== localValue && paramValue !== debouncedValue)
          setter(paramValue);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [paramValue]);
 }
 
@@ -140,14 +138,9 @@ export function useEtapasFilters() {
    }, [spString]);
 
    // --- Read URL params ---
-   const urlAnv = useMemo(
-      () => searchParams.getAll("anv"),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [spString]
-   );
+   const urlAnv = useMemo(() => searchParams.getAll("anv"), [spString]);
    const urlTipoMissao = useMemo(
       () => searchParams.getAll("tipo_missao_cod"),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       [spString]
    );
    const urlOrigem = searchParams.get("origem") ?? "";
@@ -208,7 +201,6 @@ export function useEtapasFilters() {
       const qs = params.toString();
       latestQsRef.current = qs;
       router.replace(`?${qs}`, { scroll: false });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [spString]);
 
    // --- Local state (text inputs with debounce) ---
@@ -388,7 +380,6 @@ export function useEtapasFilters() {
 
    useEffect(() => {
       if (urlFuncao !== filterFuncao) setFilterFuncao(urlFuncao);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [urlFuncao]);
 
    useEffect(() => {
@@ -400,7 +391,6 @@ export function useEtapasFilters() {
          setFilterFuncao("");
       }
       if (Object.keys(updates).length > 0) updateParams(updates);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [filterTrip]);
 
    const clearFilters = useCallback(() => {

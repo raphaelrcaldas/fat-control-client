@@ -93,7 +93,6 @@ export function RelatoriosFiltros(props: Props) {
    // carregando) — o conjunto pode passar a caber, ou deixar de caber.
    useEffect(() => {
       atualizarNoFim();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [props.frota, props.contagem]);
 
    // Reavalia também quando o próprio elemento muda de tamanho (redimensionar
@@ -105,7 +104,6 @@ export function RelatoriosFiltros(props: Props) {
       const ro = new ResizeObserver(atualizarNoFim);
       ro.observe(el);
       return () => ro.disconnect();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 
    // Rastreia qual dos dois campos está com foco: usado abaixo para o efeito
@@ -135,7 +133,6 @@ export function RelatoriosFiltros(props: Props) {
    useEffect(() => {
       if (campoComFoco.current !== "data_ini") setLocalIni(props.dataIni);
       if (campoComFoco.current !== "data_fim") setLocalFim(props.dataFim);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [props.periodoKey]);
 
    return (

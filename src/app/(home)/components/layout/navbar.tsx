@@ -58,7 +58,6 @@ export default function Navbar({
             {/* Logo */}
             <div className="flex items-center gap-2">
                {brasao ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                      src={brasao}
                      alt={`Brasão ${activeOrg?.toUpperCase() ?? ""}`.trim()}
