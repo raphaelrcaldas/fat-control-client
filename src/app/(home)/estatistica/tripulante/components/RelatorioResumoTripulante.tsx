@@ -38,7 +38,7 @@ export function RelatorioResumoTripulante({
             </div>
             {trip.nome_completo && (
                <p
-                  className="truncate text-xs text-slate-600 uppercase"
+                  className="truncate text-xs text-slate-600 capitalize"
                   title={trip.nome_completo}
                >
                   {trip.nome_completo}

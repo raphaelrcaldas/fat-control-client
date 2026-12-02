@@ -152,7 +152,7 @@ export function TripulanteSearchResults({
                                              </span>
                                              {trip.user.nome_completo && (
                                                 <span
-                                                   className="block truncate text-xs font-normal text-slate-600 uppercase"
+                                                   className="block truncate text-xs font-normal text-slate-600 capitalize"
                                                    title={
                                                       trip.user.nome_completo
                                                    }
