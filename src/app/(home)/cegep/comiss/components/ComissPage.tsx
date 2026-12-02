@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Spinner } from "flowbite-react";
+import { Alert, Button, Spinner } from "flowbite-react";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { Missao } from "services/routes/cegep/missoes";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
@@ -145,14 +145,23 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                <ComissMilitarCard comiss={comiss} />
 
                {/* Integridade dos valores computados (verificada no backend) */}
+               {/* Vermelho só se alguma missão tem a estrutura do cache inválida
+                   (mesma convenção do SituacaoCustoAviso); o resto é âmbar. */}
                {comiss.cache_inconsistente && (
-                  <div className="flex items-start gap-2 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-                     <HiExclamation className="mt-0.5 h-5 w-5 shrink-0 animate-pulse text-red-500" />
-                     <span>
-                        Os valores deste comissionamento podem estar
-                        desatualizados.
-                     </span>
-                  </div>
+                  <Alert
+                     color={
+                        comiss.missoes?.some(
+                           (m) => m.situacao_custo === "estrutura_invalida"
+                        )
+                           ? "failure"
+                           : "warning"
+                     }
+                     icon={HiExclamation}
+                     role="status"
+                  >
+                     Os valores deste comissionamento podem estar
+                     desatualizados.
+                  </Alert>
                )}
 
                <ComissDocumentos

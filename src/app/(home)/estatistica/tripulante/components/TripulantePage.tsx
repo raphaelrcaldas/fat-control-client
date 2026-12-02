@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import clsx from "clsx";
 import { Button, Select, Tabs, TabItem, type TabsRef } from "flowbite-react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { MdHail } from "react-icons/md";
@@ -122,9 +123,12 @@ export function TripulantePage() {
                </div>
             </div>
          </header>
+         {/* Mensal + ano + botão numa linha só: a 360px (Galaxy S25) cabem com
+             larguras justas aos textos (mês mais longo: Novembro) e gap menor;
+             abaixo de 357px (mensal) o rótulo do botão vira sr-only. */}
          <section
             aria-label="Filtros do relatório"
-            className="flex flex-wrap items-end gap-x-3 gap-y-2 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm"
+            className="flex flex-wrap items-end gap-x-2 gap-y-2 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:gap-x-3"
          >
             {mensal && (
                <Select
@@ -135,7 +139,7 @@ export function TripulantePage() {
                   onChange={(event) => setParams({ mes: event.target.value })}
                   theme={anoSelectTheme}
                   clearTheme={{ field: { select: { sizes: { sm: true } } } }}
-                  className="w-32"
+                  className="w-28 sm:w-32"
                >
                   {MESES.map((nome, i) => (
                      <option key={nome} value={i + 1}>
@@ -170,7 +174,9 @@ export function TripulantePage() {
                className="shrink-0 gap-2"
             >
                <HiOutlineSearch aria-hidden className="h-4 w-4 shrink-0" />
-               {tripId ? "Trocar tripulante" : "Buscar tripulante"}
+               <span className={clsx(mensal && "max-[356px]:sr-only")}>
+                  {tripId ? "Trocar tripulante" : "Buscar tripulante"}
+               </span>
             </Button>
          </section>
          <div
