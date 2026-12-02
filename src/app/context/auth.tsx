@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { deleteCookie, setCookie } from "cookies-next";
+import { setCookie } from "cookies-next";
+import { clearSessionCookies } from "@/lib/sessionCookies";
 import { getMe, type OrgScope } from "services/routes/users";
 import { AppLoadingScreen } from "src/app/(home)/components/appLoadingScreen";
 import {
@@ -154,7 +155,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                   </button>
                   <button
                      onClick={() => {
-                        deleteCookie("token", { path: "/" });
+                        clearSessionCookies();
                         window.location.href = "/";
                      }}
                      className="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"

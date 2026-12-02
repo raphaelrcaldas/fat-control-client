@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { deleteCookie } from "cookies-next";
+import { clearSessionCookies } from "@/lib/sessionCookies";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import Navbar from "./components/layout/navbar";
 import SidebarWithFooter from "./components/layout/sidebar";
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
    const handleLogout = async () => {
       getQueryClient().clear();
-      deleteCookie("token", { path: "/" });
+      clearSessionCookies();
       router.refresh();
    };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { deleteCookie } from "cookies-next";
+import { clearSessionCookies } from "@/lib/sessionCookies";
 import { getQueryClient } from "@/lib/queryClient";
 import { ChangePassword } from "./changePassword";
 
@@ -13,7 +13,7 @@ const ChangePasswordPage = () => {
    // o proxy redireciona para o FATLOGIN ao não encontrar o cookie.
    const handleBackToLogin = () => {
       getQueryClient().clear();
-      deleteCookie("token", { path: "/" });
+      clearSessionCookies();
       router.refresh();
    };
 

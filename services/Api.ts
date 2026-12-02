@@ -1,4 +1,4 @@
-import { deleteCookie } from "cookies-next";
+import { clearSessionCookies } from "@/lib/sessionCookies";
 import type { ApiResult } from "@/types/api";
 
 export const baseUrl = process.env.NEXT_PUBLIC_API_URL || "";
@@ -34,7 +34,7 @@ const REDIRECT_RULES: RedirectRule[] = [
    {
       status: 401,
       redirect: "/",
-      before: () => deleteCookie("token", { path: "/" }),
+      before: () => clearSessionCookies(),
    },
    // Troca de senha pendente (sinalizada pelo middleware do backend).
    {
