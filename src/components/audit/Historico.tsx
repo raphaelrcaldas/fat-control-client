@@ -11,9 +11,8 @@ import { TIMELINE_DENSO } from "./timelineTheme";
 
 /**
  * `before`/`after` chegam como texto cru do backend. A maioria é objeto JSON
- * (`{"campo": "valor"}`), mas alguns eventos gravam texto livre (ex.: o
- * `access_denied` de `security.py`) — e texto que não é JSON derrubava a aba
- * inteira em `JSON.parse`. Aqui qualquer coisa que não seja objeto (string,
+ * (`{"campo": "valor"}`), mas alguns eventos gravam texto livre — e texto
+ * que não é JSON derrubava a aba inteira em `JSON.parse`. Aqui qualquer coisa que não seja objeto (string,
  * array, JSON inválido) vira `{}` em vez de propagar o erro ou virar
  * `Object.keys` de caractere em caractere.
  */

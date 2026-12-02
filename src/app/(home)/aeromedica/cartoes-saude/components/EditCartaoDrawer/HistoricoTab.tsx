@@ -7,7 +7,6 @@ import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
 import type { IconType } from "react-icons";
 import {
-   HiBan,
    HiClock,
    HiDocumentAdd,
    HiDocumentRemove,
@@ -59,15 +58,6 @@ const ACTION_CONFIG: Record<
       label: "Ata removida",
       tom: "delete",
       Icon: HiDocumentRemove,
-   },
-   // Gravada pelo gate de permissão (security.py), não pelos endpoints do
-   // domínio, mas cai no mesmo par resource/resource_id — e uma tentativa
-   // barrada de ver dado de saúde é exatamente o que a trilha existe para
-   // mostrar. Sem esta linha o identificador cru vazaria para a tela.
-   access_denied: {
-      label: "Acesso negado",
-      tom: "delete",
-      Icon: HiBan,
    },
 };
 
