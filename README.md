@@ -56,10 +56,6 @@ LOGIN_REDIRECT="http://localhost:3000"
 
 # Só em desenvolvimento: pula o fluxo de login usando um token fixo.
 DEV_TOKEN=""
-
-# Integrações opcionais
-NEXT_PUBLIC_AISWEB_ICAO=""
-REDEMET_API_KEY=""
 ```
 
 ## Comandos
