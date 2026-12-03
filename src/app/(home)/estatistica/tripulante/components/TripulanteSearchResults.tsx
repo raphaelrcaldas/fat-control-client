@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Button } from "flowbite-react";
 import clsx from "clsx";
 import {
@@ -31,10 +31,13 @@ export function TripulanteSearchResults({
    onSelect: (trip: TripSearchItem) => void;
    onRetry: () => void;
 }) {
+   const statusRef = useRef<HTMLDivElement>(null);
    return (
       <div className="flex h-80 flex-col overflow-hidden rounded border border-slate-200 bg-white sm:h-96">
          <div
-            className="flex h-9 shrink-0 items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 text-xs font-medium text-slate-600"
+            ref={statusRef}
+            tabIndex={-1}
+            className="flex h-9 shrink-0 items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 text-xs font-medium text-slate-600 outline-none"
             role="status"
          >
             <HiOutlineUserGroup aria-hidden className="size-4 shrink-0" />
@@ -66,7 +69,13 @@ export function TripulanteSearchResults({
                      color="light"
                      size="xs"
                      disabled={loading}
-                     onClick={onRetry}
+                     onClick={() => {
+                        // A nova busca desmonta este botão (o estado de erro
+                        // cede ao de carregamento): o foco vai antes para o
+                        // cabeçalho de status, que continua montado.
+                        statusRef.current?.focus();
+                        onRetry();
+                     }}
                   >
                      Tentar novamente
                   </Button>

@@ -46,6 +46,20 @@ const customTheme = createTheme({
             "bg-primary-700 text-white hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800",
       },
    },
+   alert: {
+      // Aviso em âmbar, não no amarelo default do Flowbite: alinha com o âmbar
+      // dos ícones de aviso por missão do CEGEP (`text-amber-500`).
+      color: {
+         warning:
+            "border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-200 dark:text-amber-800",
+      },
+      closeButton: {
+         color: {
+            warning:
+               "bg-amber-50 text-amber-700 hover:bg-amber-100 focus:ring-amber-400 dark:bg-amber-200 dark:text-amber-700 dark:hover:bg-amber-300",
+         },
+      },
+   },
    badge: {
       root: {
          // Chip de identidade/marca tematizado (ex.: unidade do usuário).

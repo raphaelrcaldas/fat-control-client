@@ -98,6 +98,14 @@ export function TripulantePage() {
          });
    }, [indice]);
    const [showSearch, setShowSearch] = useState(false);
+   const buscarRef = useRef<HTMLButtonElement>(null);
+   // O botão do estado vazio de cada painel desmonta quando a seleção carrega
+   // o relatório, e o modal devolve o foco a quem o abriu. Abrindo a partir
+   // dele, o foco passa antes ao botão do cabeçalho, que sempre está montado.
+   function abrirBuscaDoPainel() {
+      buscarRef.current?.focus();
+      setShowSearch(true);
+   }
    const { hasPerm } = usePermBased();
    const permitido = hasPerm("ops.tripulantes", "view");
    if (!permitido) return <PermDenied />;
@@ -168,6 +176,7 @@ export function TripulantePage() {
             </div>
             <Button
                id="selecionar-tripulante"
+               ref={buscarRef}
                color="light"
                size="sm"
                onClick={() => setShowSearch(true)}
@@ -232,7 +241,7 @@ export function TripulantePage() {
                         tripId={tripId}
                         ano={ano}
                         mes={mes}
-                        onBuscar={() => setShowSearch(true)}
+                        onBuscar={abrirBuscaDoPainel}
                      />
                   )}
                </TabItem>
@@ -241,7 +250,7 @@ export function TripulantePage() {
                      <RelatorioAnualPanel
                         tripId={tripId}
                         ano={ano}
-                        onBuscar={() => setShowSearch(true)}
+                        onBuscar={abrirBuscaDoPainel}
                      />
                   )}
                </TabItem>

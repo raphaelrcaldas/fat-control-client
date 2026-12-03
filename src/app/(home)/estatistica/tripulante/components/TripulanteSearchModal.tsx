@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
    Button,
    Modal,
@@ -28,6 +28,11 @@ export function TripulanteSearchModal({
    selectedTripId?: number | null;
 }) {
    const inputRef = useRef<HTMLInputElement>(null);
+   const prevRef = useRef<HTMLButtonElement>(null);
+   const nextRef = useRef<HTMLButtonElement>(null);
+   // Botão que o usuário acionou e que vira limite (fica `disabled`): o foco
+   // passa para o outro botão de página assim que o novo `page` é aplicado.
+   const focusAfterPage = useRef<"prev" | "next" | null>(null);
    const {
       search,
       setSearch,
@@ -40,6 +45,26 @@ export function TripulanteSearchModal({
       items,
       reset,
    } = useTripulanteSearch(show);
+
+   useEffect(() => {
+      const target = focusAfterPage.current;
+      focusAfterPage.current = null;
+      (target === "prev"
+         ? prevRef
+         : target === "next"
+           ? nextRef
+           : null
+      )?.current?.focus();
+   }, [page]);
+
+   // `aria-disabled` (e não `disabled`) durante a busca: o botão acionado
+   // mantém o foco do teclado. `disabled` real só no limite da paginação.
+   function goToPage(next: number, from: "prev" | "next", pages: number) {
+      if (loading) return;
+      if (next <= 1 || next >= pages)
+         focusAfterPage.current = from === "prev" ? "next" : "prev";
+      setPage(next);
+   }
 
    function close() {
       reset();
@@ -100,10 +125,15 @@ export function TripulanteSearchModal({
                            aria-label="Paginação da busca"
                         >
                            <Button
+                              ref={prevRef}
                               color="light"
                               size="xs"
-                              disabled={page === 1 || loading}
-                              onClick={() => setPage(page - 1)}
+                              disabled={page === 1}
+                              aria-disabled={loading || undefined}
+                              className="aria-disabled:cursor-wait aria-disabled:opacity-50"
+                              onClick={() =>
+                                 goToPage(page - 1, "prev", query.data.pages)
+                              }
                            >
                               <HiChevronLeft
                                  aria-hidden
@@ -112,10 +142,15 @@ export function TripulanteSearchModal({
                               Anterior
                            </Button>
                            <Button
+                              ref={nextRef}
                               color="light"
                               size="xs"
-                              disabled={page >= query.data.pages || loading}
-                              onClick={() => setPage(page + 1)}
+                              disabled={page >= query.data.pages}
+                              aria-disabled={loading || undefined}
+                              className="aria-disabled:cursor-wait aria-disabled:opacity-50"
+                              onClick={() =>
+                                 goToPage(page + 1, "next", query.data.pages)
+                              }
                            >
                               Próxima
                               <HiChevronRight
