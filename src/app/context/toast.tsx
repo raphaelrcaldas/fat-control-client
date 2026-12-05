@@ -11,6 +11,11 @@ import {
 
 type Toast = {
    id: string;
+   /**
+    * Chave de substituicao: um `push` com `key` remove antes o toast que ja
+    * tem a mesma `key`, em vez de empilhar outro igual. Sem `key`, empilha.
+    */
+   key?: string;
    title?: string;
    message: string;
    type?: "info" | "success" | "warning" | "error";
@@ -141,7 +146,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
    const push = useCallback((t: Omit<Toast, "id">) => {
       const id = String(Date.now()) + Math.random().toString(36).slice(2, 8);
       const toast: Toast = { id, ...t };
-      setToasts((s) => [toast, ...s]);
+      setToasts((s) => [
+         toast,
+         ...(t.key ? s.filter((x) => x.key !== t.key) : s),
+      ]);
 
       // Auto-remove apos `duration` ms; `0`/negativo = persistente (so fecha
       // no clique do usuario).

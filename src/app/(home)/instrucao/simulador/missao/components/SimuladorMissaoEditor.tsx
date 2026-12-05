@@ -150,6 +150,11 @@ export function SimuladorMissaoEditor({
             return;
          }
          editor.remove(selected.localId, true);
+         // A URL ainda apontava a sessão excluída; o rascunho já selecionou
+         // a vizinha.
+         router.replace(`/instrucao/simulador/missao/${missao.id}`, {
+            scroll: false,
+         });
       } catch (error) {
          setConfirmDelete(false);
          push({

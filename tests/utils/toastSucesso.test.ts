@@ -22,6 +22,7 @@ describe("toastSucesso", () => {
       const msg =
          "Soldo atualizado com sucesso\nMissões que continuam sem valor vigente (não recalculadas):\n- OS 12 (11GT)";
       expect(toastSucesso(msg, "Soldo salvo")).toEqual({
+         key: "pendencias-escrita",
          title: "Concluído com pendências",
          message: msg,
          type: "warning",
