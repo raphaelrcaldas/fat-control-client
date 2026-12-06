@@ -604,15 +604,8 @@ export function OrdemFormContent({
                   </FormSection>
 
                   {/* Auditoria: só existe para OM já salva (na criação não há
-                      resource_id para consultar) e só para quem edita */}
-                  {!isNew && ordem?.id && (
-                     <PermBased
-                        resource={"ops.ordem_missao"}
-                        requiredPerm={"update"}
-                     >
-                        <OrdemHistorico ordemId={ordem.id} />
-                     </PermBased>
-                  )}
+                      OM para consultar); o gate por `view` é do componente */}
+                  {!isNew && ordem?.id && <OrdemHistorico ordemId={ordem.id} />}
                </form>
             </div>
          </div>

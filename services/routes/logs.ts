@@ -54,7 +54,7 @@ export async function getUserActionLogs(
 /**
  * Versão paginada da listagem — expõe o envelope (total/page/pages) que o
  * backend já devolve. `getUserActionLogs` continua devolvendo só a lista
- * para os consumidores que não paginam (histórico do indisp, home).
+ * para os consumidores que não paginam (home).
  */
 export async function getUserActionLogsPage(
    filters: LogFilters = {},
@@ -83,35 +83,6 @@ export async function getUserActionLogsPage(
       per_page: json.per_page,
       pages: json.pages,
    };
-}
-
-/**
- * Carrega o histórico completo de um recurso, respeitando a paginação do
- * backend. A listagem administrativa continua paginada; esta função é para
- * timelines individuais, que não podem omitir eventos antigos em silêncio.
- */
-export async function getAllUserActionLogs(
-   filters: LogFilters = {},
-   signal?: AbortSignal
-): Promise<UserActionLog[]> {
-   const firstPage = await getUserActionLogsPage(
-      { ...filters, page: 1, per_page: 100 },
-      signal
-   );
-   // `Map` por `id`: um log inserido entre a busca da página 1 e da página 2
-   // desloca um item de uma página para a outra e ele viria duplicado — key
-   // repetida no React e evento contado duas vezes na trilha.
-   const byId = new Map(firstPage.items.map((item) => [item.id, item]));
-
-   for (let page = 2; page <= firstPage.pages; page += 1) {
-      const nextPage = await getUserActionLogsPage(
-         { ...filters, page, per_page: 100 },
-         signal
-      );
-      nextPage.items.forEach((item) => byId.set(item.id, item));
-   }
-
-   return [...byId.values()];
 }
 
 export async function deleteUserActionLog(id: number): Promise<void> {

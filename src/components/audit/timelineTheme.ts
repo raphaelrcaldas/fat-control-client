@@ -30,8 +30,10 @@ export const TIMELINE_DENSO = {
       content: {
          title: { base: "text-sm font-semibold text-slate-800" },
          body: { base: "mb-0 text-sm font-normal text-slate-600" },
+         // `slate-500` (~4,8:1 sobre branco): `slate-400` reprovava AA em
+         // texto pequeno (axe `color-contrast`).
          time: {
-            base: "mb-0.5 text-xs font-normal leading-none text-slate-400",
+            base: "mb-0.5 text-xs font-normal leading-none text-slate-500",
          },
       },
    },

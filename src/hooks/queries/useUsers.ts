@@ -7,6 +7,7 @@ import {
 import {
    getUsers,
    getUserById,
+   getUserLogs,
    addUser,
    updateUser,
    resetPassword,
@@ -19,7 +20,7 @@ import {
    UserUpdate,
    UserPromoCreate,
 } from "services/routes/users";
-import { getAllUserActionLogs } from "services/routes/logs";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { ApiError } from "services/Api";
 
 // ========================================
@@ -91,20 +92,17 @@ export function useUser(id: number | null | undefined) {
 }
 
 /**
- * Logs de auditoria de um usuário
+ * Logs de auditoria de um usuário (lista completa do backend, sem
+ * paginação). Só consulta com `users.view` — o backend não abre exceção para
+ * o próprio usuário, e sem a permissão o 403 levaria a seção a erro.
  */
 export function useUserLogs(id: number | null | undefined) {
+   const { hasPerm } = usePermBased();
+
    return useQuery({
       queryKey: userKeys.logs(id!),
-      queryFn: ({ signal }) =>
-         getAllUserActionLogs(
-            {
-               resource: "users",
-               resource_id: id!,
-            },
-            signal
-         ),
-      enabled: !!id,
+      queryFn: ({ signal }) => getUserLogs(id!, signal),
+      enabled: !!id && hasPerm("users", "view"),
    });
 }
 

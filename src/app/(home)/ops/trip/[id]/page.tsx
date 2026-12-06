@@ -15,7 +15,7 @@ import {
 } from "react-icons/hi";
 import { useTrip, usePatchTrip } from "@/hooks/queries/useTrips";
 import { useToast } from "@/app/context/toast";
-import { PermBased } from "../../../hooks/usePermBased";
+import { PermBased, usePermBased } from "../../../hooks/usePermBased";
 import { TripReadView } from "./components/TripReadView";
 import { TripAudit } from "./components/TripAudit";
 import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
@@ -32,6 +32,12 @@ export default function TripDetailsPage() {
    const router = useRouter();
    const tripId = Number(params.id);
    const [activeTab, setActiveTab] = useState<TabKey>("dados");
+   // Sem `ops.tripulantes.view` o backend recusa o histórico com 403 e a aba
+   // cairia em erro: ela nem aparece.
+   const { hasPerm } = usePermBased();
+   const tabs = TABS.filter(
+      (tab) => tab.key !== "historico" || hasPerm("ops.tripulantes", "view")
+   );
 
    const {
       data: trip,
@@ -212,7 +218,7 @@ export default function TripDetailsPage() {
                   className="flex gap-0 overflow-x-auto px-6"
                   aria-label="Abas do tripulante"
                >
-                  {TABS.map((tab) => (
+                  {tabs.map((tab) => (
                      <button
                         key={tab.key}
                         onClick={() => setActiveTab(tab.key)}

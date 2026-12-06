@@ -1,6 +1,7 @@
 import request, { ApiError, readApiData } from "../Api";
 import type { IndispMtv } from "@/constants/ops/indisponibilidades";
 import type { ApiResponse } from "@/types/api";
+import type { UserActionLog } from "./logs";
 import { UserPublic } from "./users";
 import {
    RestricoesDerivadasEntrySchema,
@@ -90,6 +91,27 @@ export async function getIndispByUser(
       signal
    );
    const json = await readApiData<ApiResponse<IndispType[]>>(response);
+   return json.data || [];
+}
+
+/**
+ * Histórico de auditoria de uma indisponibilidade: lista completa (sem
+ * paginação), do mais recente ao mais antigo. Exige ser o dono ou ter
+ * `ops.indisp.view`; quem chama só deve consultar quando pode ler, porque sem
+ * a permissão o backend responde 403 e a seção cairia em erro.
+ */
+export async function getIndispLogs(
+   id: number,
+   signal?: AbortSignal
+): Promise<UserActionLog[]> {
+   const response = await request(
+      "GET",
+      `${indispRoute}${id}/logs`,
+      null,
+      null,
+      signal
+   );
+   const json = await readApiData<ApiResponse<UserActionLog[]>>(response);
    return json.data || [];
 }
 

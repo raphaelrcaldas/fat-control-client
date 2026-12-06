@@ -12,12 +12,13 @@ import {
    addTrip,
    updateTrip,
    getTrip,
+   getTripLogs,
    patchTrip,
    GetTripsParams,
    CreateTripData,
    UpdateTripData,
 } from "services/routes/trips";
-import { getAllUserActionLogs } from "services/routes/logs";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { ApiError } from "services/Api";
 import { indispKeys } from "./useIndisps";
 import { escalaKeys } from "./useEscala";
@@ -118,23 +119,17 @@ export function useTrip(id: number | null | undefined) {
 }
 
 /**
- * Logs de auditoria de um tripulante. `getAllUserActionLogs` — não
- * `getUserActionLogs` — porque a trilha é reordenada ascendente por
- * `Historico`: truncar em 25 eventos fazia a trilha parecer começar no
- * 26º evento em vez do mais antigo.
+ * Logs de auditoria de um tripulante (lista completa do backend, sem
+ * paginação). Só consulta com `ops.tripulantes.view`: sem a permissão o
+ * backend responde 403 e a seção cairia em erro.
  */
 export function useTripLogs(id: number | null | undefined) {
+   const { hasPerm } = usePermBased();
+
    return useQuery({
       queryKey: tripKeys.logs(id!),
-      queryFn: ({ signal }) =>
-         getAllUserActionLogs(
-            {
-               resource: "ops.tripulantes",
-               resource_id: id!,
-            },
-            signal
-         ),
-      enabled: !!id,
+      queryFn: ({ signal }) => getTripLogs(id!, signal),
+      enabled: !!id && hasPerm("ops.tripulantes", "view"),
    });
 }
 

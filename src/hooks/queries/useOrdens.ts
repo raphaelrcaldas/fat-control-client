@@ -8,6 +8,7 @@ import { ApiError } from "services/Api";
 import {
    listOrdens,
    getOrdem,
+   getOrdemLogs,
    createOrdem,
    updateOrdem,
    deleteOrdem,
@@ -35,6 +36,8 @@ export const ordemKeys = {
    list: (filters?: OrdemFilters) => [...ordemKeys.lists(), filters] as const,
    details: () => [...ordemKeys.all, "detail"] as const,
    detail: (id: number) => [...ordemKeys.details(), id] as const,
+   // Sob `detail(id)`: editar a OM invalida a trilha junto com o detalhe.
+   logs: (id: number) => [...ordemKeys.detail(id), "logs"] as const,
    routeSuggestion: (origem: string, dest: string) =>
       [...ordemKeys.all, "route-suggestion", origem, dest] as const,
 };
@@ -76,6 +79,20 @@ export function useOrdem(id: number | null | undefined) {
             err.status !== undefined &&
             err.status < 500
          ) && count < 1,
+   });
+}
+
+/**
+ * Histórico de auditoria de uma OM (lista completa do backend, sem
+ * paginação). `enabled` deve carregar a permissão `ops.ordem_missao.view`:
+ * sem a permissão o backend responde 403 e a seção cairia em erro.
+ */
+export function useOrdemLogs(id: number | null | undefined, enabled: boolean) {
+   return useQuery({
+      queryKey: ordemKeys.logs(id!),
+      queryFn: ({ signal }) => getOrdemLogs(id!, signal),
+      enabled: !!id && enabled,
+      staleTime: 30_000,
    });
 }
 

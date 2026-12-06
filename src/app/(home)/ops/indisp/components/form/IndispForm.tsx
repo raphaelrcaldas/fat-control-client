@@ -79,6 +79,10 @@ export function IndispForm({
    // Sem nenhuma das duas, editar campo não leva a lugar nenhum: a tela
    // assume a consulta em vez de oferecer um formulário que não salva.
    const somenteLeitura = readOnly || (!podeGravar && !podeExcluir);
+   // Espelha o gate de `GET /indisp/{id}/logs` (dono OU `ops.indisp.view`), mais
+   // restrito que o do `GET /indisp/{id}`. Sem ele o backend responde 403 e a
+   // seção de histórico cairia em erro.
+   const podeVerHistorico = isOwner || hasPerm("ops.indisp", "view");
 
    const createMutation = useCreateIndisp();
    const updateMutation = useUpdateIndisp();
@@ -98,7 +102,7 @@ export function IndispForm({
       isError: isErrorLogs,
       isFetching: isFetchingLogs,
       refetch: refetchLogs,
-   } = useIndispLogs(indisp?.id, open);
+   } = useIndispLogs(indisp?.id, open && podeVerHistorico);
 
    const closeModal = () => setOpen(false);
 
@@ -210,9 +214,12 @@ export function IndispForm({
                   readOnly={somenteLeitura || !podeGravar || isMutating}
                />
             </form>
-            {indisp && (
+            {indisp && podeVerHistorico && (
                <Historico
                   headingLevel="h3"
+                  // No celular o corpo do modal já rola; um teto próprio na
+                  // trilha criaria duas barras aninhadas.
+                  maxHeight="max-h-none sm:max-h-48"
                   logs={logs}
                   createdAt={indisp.created_at}
                   createdBy={indisp.user_created}

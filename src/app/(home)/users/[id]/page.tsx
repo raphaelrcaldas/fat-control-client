@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button, Spinner } from "flowbite-react";
 import { useUser, useUpdateUser, useDeleteUser } from "@/hooks/queries";
 import { useToast } from "@/app/context/toast";
 import { useAuth } from "@/app/context/auth";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { isNotFoundError } from "utils/apiErrors";
 import { formatUserSaveError } from "../userErrors";
 import { UserReadView } from "./components/UserReadView";
@@ -62,7 +62,15 @@ export default function UserDetailsPage() {
    // aba evita o 403 SCOPE_FORBIDDEN que redireciona a página inteira para
    // /403 (services/Api.ts). Mesmo padrão de RoleBasedRoute/useRoleBased.
    const isAdmin = role === "admin";
-   const tabs = TABS.filter((tab) => tab.key !== "senha" || isAdmin);
+   // `GET /users/{id}/logs` exige `users.view`, inclusive do próprio usuário;
+   // sem a permissão o backend responde 403 e a aba cairia em erro.
+   const { hasPerm } = usePermBased();
+   const podeVerHistorico = hasPerm("users", "view");
+   const tabs = TABS.filter(
+      (tab) =>
+         (tab.key !== "senha" || isAdmin) &&
+         (tab.key !== "historico" || podeVerHistorico)
+   );
 
    // A aba vive na URL (`?tab=`), como em ops/om e cegep/missoes: link
    // compartilhável e voltar/avançar coerentes com o resto do app. "dados" é
@@ -75,6 +83,33 @@ export default function UserDetailsPage() {
       : "dados";
    const handleTabChange = (key: TabKey) =>
       setParams({ tab: key === "dados" ? undefined : key });
+
+   // No celular a nav rola na horizontal: traz a aba ativa (ex.: aberta por
+   // `?tab=historico`) para a vista em vez de deixá-la cortada na borda. Ajusta
+   // só o `scrollLeft` da nav (instantâneo, sem animação): `scrollIntoView`
+   // também rolaria a página e os ancestrais. Sem estouro (desktop) não há o
+   // que rolar. Refaz quando o conjunto de abas muda (permissões chegam depois
+   // do mount).
+   const navRef = useRef<HTMLElement>(null);
+   const activeTabRef = useRef<HTMLButtonElement>(null);
+   const tabsCount = tabs.length;
+   useEffect(() => {
+      const centralizar = () => {
+         const nav = navRef.current;
+         const btn = activeTabRef.current;
+         if (!nav || !btn) return;
+         const navRect = nav.getBoundingClientRect();
+         const btnRect = btn.getBoundingClientRect();
+         nav.scrollTo({
+            left:
+               nav.scrollLeft +
+               (btnRect.left - navRect.left) -
+               (navRect.width - btnRect.width) / 2,
+            behavior: "instant",
+         });
+      };
+      centralizar();
+   }, [activeTab, tabsCount]);
 
    async function handleDelete() {
       try {
@@ -272,12 +307,14 @@ export default function UserDetailsPage() {
             {/* Tabs */}
             <div className="border-b border-slate-200">
                <nav
-                  className="flex gap-0 overflow-x-auto px-6"
+                  ref={navRef}
+                  className="flex [scrollbar-width:none] gap-0 overflow-x-auto px-6 [&::-webkit-scrollbar]:hidden"
                   aria-label="Abas do usuário"
                >
                   {tabs.map((tab) => (
                      <button
                         key={tab.key}
+                        ref={activeTab === tab.key ? activeTabRef : undefined}
                         onClick={() => handleTabChange(tab.key)}
                         className={clsx(
                            "flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors",
@@ -302,7 +339,9 @@ export default function UserDetailsPage() {
                      <UserDetailSkeleton />
                   ))}
                {activeTab === "promocoes" && <UserPromotions userId={userId} />}
-               {activeTab === "historico" && <UserAudit userId={userId} />}
+               {activeTab === "historico" && podeVerHistorico && (
+                  <UserAudit userId={userId} />
+               )}
                {activeTab === "senha" && isAdmin && (
                   <ResetPassword userId={userId} />
                )}

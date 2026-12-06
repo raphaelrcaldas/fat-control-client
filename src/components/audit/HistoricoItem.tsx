@@ -54,7 +54,14 @@ export function HistoricoItem({
    user,
    changes,
 }: HistoricoItemProps) {
-   const temMudancas = type !== "delete" && changes && changes.length > 0;
+   // Mudança com os dois lados vazios ("" → null, ex.: Observações) não diz
+   // nada e deixava o rótulo órfão, sem valor. Só um lado vazio continua: é
+   // um campo preenchido ou limpo.
+   const mudancas =
+      type === "delete"
+         ? []
+         : (changes ?? []).filter((c) => c.oldValue || c.newValue);
+   const temMudancas = mudancas.length > 0;
 
    return (
       <AuditTimelineItem
@@ -65,7 +72,7 @@ export function HistoricoItem({
       >
          {temMudancas && (
             <ul className="space-y-0.5">
-               {changes.map((change) => (
+               {mudancas.map((change) => (
                   <li key={change.field} className="text-slate-600">
                      <span className="font-medium text-slate-700">
                         {change.label}:

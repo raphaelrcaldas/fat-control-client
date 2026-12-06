@@ -7,6 +7,7 @@ import {
 import {
    getCrewIndisps,
    getIndispByUser,
+   getIndispLogs,
    addIndisp,
    updateIndisp,
    deleteIndisp,
@@ -27,6 +28,8 @@ export const indispKeys = {
       [...indispKeys.all, "func", func, from, to] as const,
    byUser: (userId: number, filters?: IndispFilters) =>
       [...indispKeys.all, "user", userId, filters] as const,
+   // Sob `all`: toda mutação de indisp (criar/editar/excluir) invalida a trilha.
+   logs: (id: number) => [...indispKeys.all, "logs", id] as const,
 };
 
 // ========================================
@@ -69,6 +72,24 @@ export function useUserIndisps(
       enabled: !!userId && enabled,
       staleTime: 0,
       placeholderData: keepPreviousData,
+   });
+}
+
+/**
+ * Histórico de auditoria de uma indisponibilidade (lista completa do
+ * backend, sem paginação). `enabled` deve carregar a permissão de leitura
+ * (dono ou `ops.indisp.view`): sem a permissão o backend responde 403 e a
+ * seção cairia em erro.
+ */
+export function useIndispActionLogs(
+   id: number | null | undefined,
+   enabled: boolean
+) {
+   return useQuery({
+      queryKey: indispKeys.logs(id!),
+      queryFn: ({ signal }) => getIndispLogs(id!, signal),
+      enabled: !!id && enabled,
+      staleTime: 30_000,
    });
 }
 

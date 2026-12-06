@@ -96,19 +96,55 @@ export function Historico({
    // não carregou.
    if (!hasContent && !isLoading && !isError) return null;
 
+   // Erro com dado em tela (refetch que falhou): a trilha fica e o aviso é
+   // discreto. O bloco `alert` é só para falha sem dado — sem logs, mesmo que
+   // `createdAt` exista, mostrar só a criação diria "nunca foi alterado".
+   const erroSemDado = isError && logs.length === 0;
+   const erroComDado = isError && logs.length > 0;
+
    return (
       <section className="space-y-2">
          <Heading className="text-sm font-semibold text-slate-700">
             {title}
          </Heading>
-         <div className={`${maxHeight} min-h-20 overflow-y-auto`}>
+         {!isLoading && erroComDado && (
+            <p
+               role="status"
+               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
+            >
+               <HiExclamationCircle aria-hidden className="size-3.5 shrink-0" />
+               <span className="min-w-0 flex-1 truncate">
+                  Não foi possível atualizar o histórico
+               </span>
+               {onRetry && (
+                  <button
+                     type="button"
+                     onClick={onRetry}
+                     disabled={isRetrying}
+                     className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
+                  >
+                     Tentar novamente
+                  </button>
+               )}
+            </p>
+         )}
+         {/* Focável: com `overflow-y-auto` o teclado só rola uma região que
+             recebe foco (axe `scrollable-region-focusable`). `ring-inset`
+             porque o anel externo seria cortado pelo overflow. */}
+         <div
+            role="region"
+            aria-label="Histórico de alterações"
+            tabIndex={0}
+            className={`${maxHeight} focus-visible:ring-primary-500 min-h-20 overflow-y-auto rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-inset`}
+         >
             {isLoading ? (
                // Espelha a trilha real (linha, bolinha, carimbo e mudanças)
                // dentro da mesma moldura, em vez de um spinner que muda de
-               // altura quando os dados chegam. Dois eventos cabem no
-               // `max-h-48` padrão sem scroll interno.
-               <AuditTimelineSkeleton linhasPorEvento={[2, 3]} />
-            ) : isError ? (
+               // altura quando os dados chegam. Com as alturas reais, um
+               // evento de duas linhas cabe no `max-h-48` padrão; mais que
+               // isso passaria do teto e faria o esqueleto rolar.
+               <AuditTimelineSkeleton linhasPorEvento={[2]} />
+            ) : erroSemDado ? (
                <div
                   role="alert"
                   className="flex flex-wrap items-center gap-3 py-4 text-sm text-red-600"

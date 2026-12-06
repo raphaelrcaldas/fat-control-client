@@ -2,6 +2,7 @@ import request, { ApiError, readApiData } from "../../Api";
 import type { ApiPaginatedResponse, ApiResponse } from "@/types/api";
 import type { StatusType } from "@/constants/ops/ordens-missao/status";
 import type { CrewMember } from "../trips";
+import type { UserActionLog } from "../logs";
 
 const omRoute = "ops/om/";
 
@@ -225,6 +226,26 @@ export async function getOrdem(id: number): Promise<OrdemMissaoOut> {
    const json = await readApiData<ApiResponse<OrdemMissaoOut>>(response);
 
    return json.data!;
+}
+
+/**
+ * Histórico de auditoria de uma OM: lista completa (sem paginação), do mais
+ * recente ao mais antigo. Exige `ops.ordem_missao.view`.
+ */
+export async function getOrdemLogs(
+   id: number,
+   signal?: AbortSignal
+): Promise<UserActionLog[]> {
+   const response = await request(
+      "GET",
+      `${omRoute}${id}/logs`,
+      null,
+      null,
+      signal
+   );
+   const json = await readApiData<ApiResponse<UserActionLog[]>>(response);
+
+   return json.data ?? [];
 }
 
 export async function createOrdem(

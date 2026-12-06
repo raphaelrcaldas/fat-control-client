@@ -1,6 +1,7 @@
 import request, { ApiError, parseApiResponse, readApiData } from "../Api";
 import type { ApiResponse, ApiPaginatedResponse, ApiResult } from "@/types/api";
 import { PostoGrad } from "./postos";
+import type { UserActionLog } from "./logs";
 
 const usersRoute = "users/";
 
@@ -243,6 +244,26 @@ export interface UserPromo {
 export interface UserPromoCreate {
    p_g: string;
    data_promo: string;
+}
+
+/**
+ * Histórico de auditoria de um usuário: lista completa (sem paginação), do
+ * mais recente ao mais antigo. Exige `users.view` — inclusive para o próprio
+ * usuário.
+ */
+export async function getUserLogs(
+   userId: number,
+   signal?: AbortSignal
+): Promise<UserActionLog[]> {
+   const response = await request(
+      "GET",
+      usersRoute + userId + "/logs",
+      null,
+      null,
+      signal
+   );
+   const json = await readApiData<ApiResponse<UserActionLog[]>>(response);
+   return json.data ?? [];
 }
 
 export async function getUserPromos(userId: number): Promise<UserPromo[]> {

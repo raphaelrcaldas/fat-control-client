@@ -5,6 +5,7 @@ const tripRoute = "ops/trips/";
 
 import { UserPublic } from "./users";
 import { TripFuncFields } from "./funcs";
+import type { UserActionLog } from "./logs";
 
 export interface CrewMember extends TripFuncFields {
    id?: number;
@@ -156,6 +157,25 @@ export async function getTrip(
    const response = await request("GET", tripRoute + id, null, null, signal);
    const json = await readApiData<ApiResponse<TripDetail>>(response);
    return json.data as TripDetail;
+}
+
+/**
+ * Histórico de auditoria de um tripulante: lista completa (sem paginação), do
+ * mais recente ao mais antigo. Exige `ops.tripulantes.view`.
+ */
+export async function getTripLogs(
+   id: number,
+   signal?: AbortSignal
+): Promise<UserActionLog[]> {
+   const response = await request(
+      "GET",
+      `${tripRoute}${id}/logs`,
+      null,
+      null,
+      signal
+   );
+   const json = await readApiData<ApiResponse<UserActionLog[]>>(response);
+   return json.data ?? [];
 }
 
 /**

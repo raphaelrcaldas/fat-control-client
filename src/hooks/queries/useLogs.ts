@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import {
    deleteUserActionLog,
-   getAllUserActionLogs,
    getUserActionLogsPage,
 } from "services/routes/logs";
 
@@ -35,26 +34,6 @@ export const logKeys = {
 // ========================================
 // Queries
 // ========================================
-
-/**
- * Logs de ações de usuário sobre um recurso.
- * Usado no histórico de alterações (ex.: IndispForm). `getAllUserActionLogs`
- * — não `getUserActionLogs` — porque a trilha é reordenada ascendente por
- * `Historico`: truncar em 25 eventos fazia a trilha parecer começar no 26º
- * evento em vez do mais antigo.
- */
-export function useUserActionLogs(
-   filters: UserActionLogFilters,
-   enabled: boolean = true
-) {
-   return useQuery({
-      queryKey: logKeys.userActions(filters),
-      queryFn: ({ signal }) => getAllUserActionLogs(filters, signal),
-      enabled,
-      staleTime: 30_000,
-      placeholderData: keepPreviousData,
-   });
-}
 
 /**
  * Listagem paginada de logs (dashboard de admin): envelope com

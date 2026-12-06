@@ -3,6 +3,8 @@
  * barra de abas e a seção de dados para zero layout-shift na carga.
  */
 
+import { usePermBased } from "../../../../hooks/usePermBased";
+
 function FieldRowSkeleton() {
    return (
       <div className="flex items-center gap-3 px-5 py-3.5">
@@ -32,6 +34,11 @@ function SectionSkeleton() {
 }
 
 export function TripDetailSkeleton() {
+   // Espelha as abas da tela real: o Histórico só aparece com
+   // `ops.tripulantes.view`.
+   const { hasPerm } = usePermBased();
+   const tabCount = hasPerm("ops.tripulantes", "view") ? 2 : 1;
+
    return (
       <div role="status" className="flex flex-col space-y-2">
          <span className="sr-only">Carregando tripulante…</span>
@@ -41,7 +48,7 @@ export function TripDetailSkeleton() {
          >
             {/* Hero */}
             <div className="from-primary-500 to-primary-700 bg-linear-to-r px-6 py-4">
-               <div className="flex items-center gap-4">
+               <div className="flex flex-wrap items-center gap-4">
                   <div className="h-10 w-10 shrink-0 rounded bg-white/25" />
                   <div className="h-14 w-14 shrink-0 rounded-full bg-white/25" />
                   <div className="min-w-0 flex-1 space-y-2">
@@ -52,12 +59,18 @@ export function TripDetailSkeleton() {
                      <div className="h-8 w-20 rounded bg-white/25" />
                      <div className="h-8 w-32 rounded bg-white/25" />
                   </div>
+                  {/* Mobile: as ações quebram para uma segunda linha. */}
+                  <div className="flex w-full items-center gap-2 sm:hidden">
+                     <div className="h-8 w-20 rounded bg-white/25" />
+                     <div className="h-8 w-24 rounded bg-white/25" />
+                     <div className="h-8 w-20 rounded bg-white/25" />
+                  </div>
                </div>
             </div>
 
             {/* Abas */}
             <div className="flex gap-6 border-b border-slate-200 px-6">
-               {Array.from({ length: 2 }).map((_, i) => (
+               {Array.from({ length: tabCount }).map((_, i) => (
                   <div key={i} className="py-3.5">
                      <div className="h-4 w-28 rounded bg-slate-200" />
                   </div>

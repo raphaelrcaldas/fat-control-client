@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { Historico } from "@/components/audit/Historico";
 import type { UserActionLog } from "services/routes/logs";
@@ -9,6 +9,10 @@ import {
    USER_AUDIT_ACTION_LABELS,
 } from "@/app/(home)/users/[id]/components/userAuditFormat";
 import { USER_FIELD_LABELS } from "@/app/(home)/users/[id]/components/userFieldLabels";
+import { UserAudit } from "@/app/(home)/users/[id]/components/UserAudit";
+import { useUserLogs } from "@/hooks/queries/useUsers";
+
+vi.mock("@/hooks/queries/useUsers", () => ({ useUserLogs: vi.fn() }));
 
 afterEach(cleanup);
 
@@ -96,5 +100,22 @@ describe("auditoria de usuários", () => {
    it("humaniza o flag de troca obrigatória de senha", () => {
       expect(formatUserAuditFieldValue("first_login", "true")).toBe("Sim");
       expect(formatUserAuditFieldValue("first_login", "false")).toBe("Não");
+   });
+
+   it("com trilha vazia em cache e refetch falho, mostra o aviso e o estado vazio", () => {
+      vi.mocked(useUserLogs).mockReturnValue({
+         data: [],
+         isLoading: false,
+         error: new Error("falha"),
+         isFetching: false,
+         refetch: vi.fn(),
+      } as unknown as ReturnType<typeof useUserLogs>);
+
+      render(<UserAudit userId={317} />);
+
+      expect(
+         screen.getByText("Não foi possível atualizar o histórico")
+      ).not.toBeNull();
+      expect(screen.getByText("Nenhum histórico encontrado")).not.toBeNull();
    });
 });

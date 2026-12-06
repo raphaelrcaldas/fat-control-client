@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Historico } from "@/components/audit/Historico";
 import type { UserActionLog } from "services/routes/logs";
 
@@ -116,5 +116,73 @@ describe("Historico", () => {
          .compareDocumentPosition(screen.getByText("cop"));
 
       expect(posicao & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+   });
+
+   it("mudança com valor antigo e novo vazios é omitida; com um lado vazio, não", () => {
+      renderHistorico([
+         log({
+            action: "update",
+            before: JSON.stringify({ func: "", oper: "" }),
+            after: JSON.stringify({ func: null, oper: "op" }),
+         }),
+      ]);
+
+      // "" -> null: rótulo órfão, sem valor nenhum.
+      expect(screen.queryByText("Função:")).toBeNull();
+      // "" -> "op": só um lado vazio, continua.
+      expect(screen.getByText("Operacionalidade:")).not.toBeNull();
+      expect(screen.getByText("op")).not.toBeNull();
+   });
+
+   it("erro com eventos em tela mantém a trilha e avisa em role=status", () => {
+      const onRetry = vi.fn();
+      render(
+         <Historico
+            logs={[
+               log({
+                  action: "update",
+                  after: JSON.stringify({ func: "pil" }),
+               }),
+            ]}
+            fieldLabels={fieldLabels}
+            isError
+            onRetry={onRetry}
+         />
+      );
+
+      expect(screen.getByText(/Alterado · TC AUDITOR/)).not.toBeNull();
+      expect(screen.getByText("pil")).not.toBeNull();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getByRole("status").textContent).toContain(
+         "Não foi possível atualizar o histórico"
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+   });
+
+   it("erro sem eventos mostra o alerta, nunca uma trilha só com a criação", () => {
+      render(
+         <Historico
+            logs={[]}
+            createdAt="2026-08-31T17:40:13"
+            fieldLabels={fieldLabels}
+            isError
+         />
+      );
+
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Não foi possível carregar o histórico"
+      );
+      expect(screen.queryByText(/Criado/)).toBeNull();
+   });
+
+   it("a região rolável é focável por teclado e tem nome", () => {
+      renderHistorico([log({ action: "create" })]);
+
+      const regiao = screen.getByRole("region", {
+         name: "Histórico de alterações",
+      });
+      expect(regiao.getAttribute("tabindex")).toBe("0");
    });
 });
