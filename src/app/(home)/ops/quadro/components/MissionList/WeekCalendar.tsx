@@ -156,7 +156,8 @@ function AeronaveCell({
    shouldIgnoreClick,
 }: {
    etapas: EtapaDoDia[];
-   onSelectOrdem: (omId: number) => void;
+   /** Ausente para quem não tem `ops.ordem_missao.view`: o chip só informa. */
+   onSelectOrdem?: (omId: number) => void;
    /** Um arrasto que termina sobre o chip não deve abrir a OM. */
    shouldIgnoreClick: () => boolean;
 }) {
@@ -166,23 +167,16 @@ function AeronaveCell({
             const statusCfg =
                STATUS_CONFIG[etapa.omStatus as StatusType] ??
                STATUS_CONFIG.aprovada;
-            return (
-               <button
-                  key={`${etapa.omId}-${idx}`}
-                  type="button"
-                  className={`flex w-full cursor-pointer items-center justify-center gap-1 rounded border px-1.5 py-1 text-center font-mono text-sm font-semibold whitespace-nowrap shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:min-h-[32px] ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
-                  title={`OM ${etapa.omNumero} — ${etapa.omTipo} — ${etapa.origem} para ${etapa.dest}${
-                     etapa.horaZ ? ` às ${etapa.horaZ}` : ""
-                  }`}
-                  onClick={() => {
-                     if (shouldIgnoreClick()) return;
-                     onSelectOrdem(etapa.omId);
-                  }}
-               >
+            const chipClass = `flex w-full items-center justify-center gap-1 rounded border px-1.5 py-1 text-center font-mono text-sm font-semibold whitespace-nowrap shadow-sm sm:min-h-[32px] ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`;
+            const titulo = `OM ${etapa.omNumero} — ${etapa.omTipo} — ${etapa.origem} para ${etapa.dest}${
+               etapa.horaZ ? ` às ${etapa.horaZ}` : ""
+            }`;
+            const conteudo = (
+               <>
                   {etapa.horaZ && (
                      <span className="text-xs">{etapa.horaZ}</span>
                   )}
-                  {/* `whitespace-nowrap` no botão: a rota é o dado que o
+                  {/* `whitespace-nowrap` no chip: a rota é o dado que o
                       quadro existe para mostrar e não pode quebrar em duas
                       linhas nem ser cortada. A coluna comporta o par
                       hora+rota porque a grade rola em vez de espremer os
@@ -190,6 +184,31 @@ function AeronaveCell({
                   <span>
                      {etapa.origem} - {etapa.dest}
                   </span>
+               </>
+            );
+            if (!onSelectOrdem) {
+               return (
+                  <div
+                     key={`${etapa.omId}-${idx}`}
+                     className={chipClass}
+                     title={titulo}
+                  >
+                     {conteudo}
+                  </div>
+               );
+            }
+            return (
+               <button
+                  key={`${etapa.omId}-${idx}`}
+                  type="button"
+                  className={`${chipClass} cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md`}
+                  title={titulo}
+                  onClick={() => {
+                     if (shouldIgnoreClick()) return;
+                     onSelectOrdem(etapa.omId);
+                  }}
+               >
+                  {conteudo}
                </button>
             );
          })}
@@ -218,6 +237,8 @@ export default function WeekCalendar({
    const { hasPerm } = usePermBased();
    const router = useRouter();
    const canEditAeronave = hasPerm("ops.aeronaves", "update");
+   // Sem a leitura de OM o detalhe responde 403: o chip não vira link.
+   const canOpenOrdem = hasPerm("ops.ordem_missao", "view");
 
    // A trilha medida é só a área dos dias. A superfície do gesto é a grade
    // inteira (o div externo), mas ela inclui a coluna fixa da aeronave, que
@@ -494,10 +515,16 @@ export default function WeekCalendar({
                                              )
                                           ) ?? []
                                        }
-                                       onSelectOrdem={(omId) => {
-                                          markOmInAppOrigin();
-                                          router.push(`/ops/om/${omId}`);
-                                       }}
+                                       onSelectOrdem={
+                                          canOpenOrdem
+                                             ? (omId) => {
+                                                  markOmInAppOrigin();
+                                                  router.push(
+                                                     `/ops/om/${omId}`
+                                                  );
+                                               }
+                                             : undefined
+                                       }
                                     />
                                  </td>
                               );
