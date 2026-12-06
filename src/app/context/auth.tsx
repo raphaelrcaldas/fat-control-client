@@ -9,6 +9,7 @@ import {
    orgBrandFrom,
    serializeOrgBrand,
 } from "@/lib/orgBrand";
+import { useSetOrgBrand } from "./orgBrand";
 import {
    NEUTRAL_ORG_THEME,
    normalizeOrgTheme,
@@ -38,6 +39,7 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
+   const setOrgBrand = useSetOrgBrand();
    const [user, setUser] = useState<string | null>(null);
    const [userPg, setUserPg] = useState<string | null>(null);
    const [userId, setUserId] = useState<number | null>(null);
@@ -98,7 +100,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
    // carregamentos. A troca de org já grava ambos antes do reload (ver
    // OrgSwitcher), então este efeito só corrige o boot inicial.
    useEffect(() => {
-      if (loading) return;
+      if (loading || fetchFailed) return;
       const org = orgs.find((o) => o.organizacao_id === activeOrg);
       const tema = normalizeOrgTheme(org?.tema, NEUTRAL_ORG_THEME);
       if (document.documentElement.getAttribute("data-org-theme") !== tema) {
@@ -106,12 +108,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
       const cookieOptions = { maxAge: 24 * 60 * 60, path: "/" };
       setCookie(ORG_THEME_COOKIE, tema, cookieOptions);
-      setCookie(
-         ORG_BRAND_COOKIE,
-         serializeOrgBrand(orgBrandFrom(org)),
-         cookieOptions
-      );
-   }, [loading, activeOrg, orgs]);
+      const brand = orgBrandFrom(org);
+      setCookie(ORG_BRAND_COOKIE, serializeOrgBrand(brand), cookieOptions);
+      // Os cookies só valem no próximo carregamento; o contexto corrige já a
+      // marca dos fallbacks de carregamento dentro do app (1ª visita, sem cookie).
+      setOrgBrand(brand);
+   }, [loading, fetchFailed, activeOrg, orgs, setOrgBrand]);
 
    if (loading) {
       return <AppLoadingScreen />;
