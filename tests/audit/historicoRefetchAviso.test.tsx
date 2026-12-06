@@ -25,12 +25,15 @@ describe("HistoricoRefetchAviso", () => {
       expect(onRetry).toHaveBeenCalledTimes(1);
    });
 
-   it("isRetrying desabilita o botao", () => {
+   it("isRetrying marca o botao como desabilitado sem tirar o foco", () => {
       render(<HistoricoRefetchAviso onRetry={() => {}} isRetrying />);
 
       expect(
          screen.getByRole("button", { name: "Tentar novamente" })
-      ).toHaveProperty("disabled", true);
+      ).toHaveProperty("ariaDisabled", "true");
+      expect(
+         screen.getByRole("button", { name: "Tentar novamente" })
+      ).toHaveProperty("disabled", false);
    });
 
    it("clique durante a nova tentativa nao chama onRetry", () => {

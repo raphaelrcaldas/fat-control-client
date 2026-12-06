@@ -7,6 +7,7 @@
 import { HiExclamation, HiInformationCircle } from "react-icons/hi";
 import type { UserFull } from "services/routes/users";
 import { formatDateFull } from "utils/dateHandler";
+import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
 import { postoGradRecords } from "@/constants/militar/postos";
 import { useUserPromos } from "@/hooks/queries";
 
@@ -33,22 +34,11 @@ export function PromoHistoryNotice({
    if (!promosData) {
       if (!isError) return null;
       return (
-         <p
-            role="status"
-            className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-         >
-            <span className="min-w-0 flex-1 truncate">
-               Não foi possível verificar o histórico de promoções
-            </span>
-            <button
-               type="button"
-               onClick={() => refetch()}
-               disabled={isFetching}
-               className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-            >
-               Tentar novamente
-            </button>
-         </p>
+         <HistoricoRefetchAviso
+            mensagem="Não foi possível verificar o histórico de promoções"
+            onRetry={() => refetch()}
+            isRetrying={isFetching}
+         />
       );
    }
 
