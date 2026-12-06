@@ -103,7 +103,7 @@ export function LogRow({ log, tema, showAction, onDeleteClick }: LogRowProps) {
          {/* w-px encolhe cada coluna até o conteúdo — sem isso o auto-layout
              reparte a largura por igual e sobram buracos entre as células.
              Só Usuário fica elástica e absorve a folga */}
-         <TableCell className="w-px align-middle font-mono text-xs whitespace-nowrap text-slate-500 md:w-auto md:text-sm">
+         <TableCell className="w-px align-middle font-mono text-xs whitespace-nowrap text-slate-500 md:text-sm">
             {dayMonth ? (
                <>
                   {/* Ano e segundos saem no mobile: custam largura e raramente
@@ -129,24 +129,24 @@ export function LogRow({ log, tema, showAction, onDeleteClick }: LogRowProps) {
             </span>
          </TableCell>
 
-         <TableCell className="w-px text-center align-middle text-xs whitespace-nowrap md:w-auto md:text-sm">
+         <TableCell className="w-px text-center align-middle text-xs whitespace-nowrap md:text-sm">
             <UnidadeTag unidade={log.user.unidade} tema={tema} />
          </TableCell>
 
          <TableCell
             className={clsx(
-               "w-px align-middle md:w-auto",
+               "w-px align-middle",
                !showAction && "hidden md:table-cell"
             )}
          >
             <ActionBadge action={log.action} />
          </TableCell>
 
-         <TableCell className="w-px text-center align-middle md:w-auto">
+         <TableCell className="w-px text-center align-middle">
             {origin && <OriginTag origin={origin} />}
          </TableCell>
 
-         <TableCell className="w-px align-middle md:w-auto">
+         <TableCell className="w-px align-middle">
             <button
                onClick={() => onDeleteClick(log)}
                className="grid size-8 place-items-center rounded text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"

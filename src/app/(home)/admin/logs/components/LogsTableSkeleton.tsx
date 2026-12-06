@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 function LogRowSkeleton({ showAction }: { showAction: boolean }) {
    return (
       <TableRow aria-hidden className="bg-white">
-         <TableCell className="w-px align-middle md:w-auto">
+         <TableCell className="w-px align-middle">
             {/* Sem ano nem segundos, a coluna é mais estreita no mobile */}
             <Skeleton className="h-4 w-16 md:w-28" />
          </TableCell>
@@ -17,7 +17,7 @@ function LogRowSkeleton({ showAction }: { showAction: boolean }) {
          <TableCell className="max-w-0 align-middle">
             <Skeleton className="h-4 w-32 max-w-full" />
          </TableCell>
-         <TableCell className="w-px align-middle md:w-auto">
+         <TableCell className="w-px align-middle">
             <div className="flex items-center justify-center gap-1.5">
                <Skeleton className="size-2 rounded-full" />
                <Skeleton className="h-4 w-8" />
@@ -25,17 +25,17 @@ function LogRowSkeleton({ showAction }: { showAction: boolean }) {
          </TableCell>
          <TableCell
             className={clsx(
-               "w-px align-middle md:w-auto",
+               "w-px align-middle",
                !showAction && "hidden md:table-cell"
             )}
          >
             <Skeleton className="mx-auto h-6 w-14 rounded" />
          </TableCell>
-         <TableCell className="w-px align-middle md:w-auto">
+         <TableCell className="w-px align-middle">
             {/* Só o dot no mobile; a pílula com rótulo volta no md+ */}
             <Skeleton className="mx-auto size-2 rounded-full md:h-6 md:w-20 md:rounded" />
          </TableCell>
-         <TableCell className="w-px align-middle md:w-auto">
+         <TableCell className="w-px align-middle">
             <Skeleton className="size-8 rounded" />
          </TableCell>
       </TableRow>
