@@ -1,7 +1,7 @@
-import { MdErrorOutline } from "react-icons/md";
 import { useUserLogs } from "@/hooks/queries/useUsers";
 import { HiClock } from "react-icons/hi";
 import { Historico } from "@/components/audit/Historico";
+import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
 import {
    formatUserAuditFieldValue,
    USER_AUDIT_ACTION_LABELS,
@@ -32,23 +32,10 @@ export function UserAudit({ userId }: { userId?: number }) {
    if (!userId) return null;
 
    const aviso = !!error && !!logsData && (
-      <p
-         role="status"
-         className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-      >
-         <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-         <span className="min-w-0 flex-1 truncate">
-            Não foi possível atualizar o histórico
-         </span>
-         <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-         >
-            Tentar novamente
-         </button>
-      </p>
+      <HistoricoRefetchAviso
+         onRetry={() => refetch()}
+         isRetrying={isFetching}
+      />
    );
 
    // Enquanto carrega, `Historico` mostra o esqueleto da trilha na mesma

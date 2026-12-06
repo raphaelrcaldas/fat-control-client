@@ -3,6 +3,7 @@
 import { Button, Timeline } from "flowbite-react";
 import { HiClock, HiExclamationCircle } from "react-icons/hi";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
 import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
 import { FormSection } from "./FormSection";
 import { OrdemHistoricoItem } from "./OrdemHistoricoItem";
@@ -64,26 +65,11 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
          ) : (
             <>
                {isError && (
-                  <p
-                     role="status"
-                     className="mb-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <HiExclamationCircle
-                        aria-hidden
-                        className="size-3.5 shrink-0"
-                     />
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar o histórico
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <HistoricoRefetchAviso
+                     className="mb-2"
+                     onRetry={() => refetch()}
+                     isRetrying={isFetching}
+                  />
                )}
                {events.length === 0 ? (
                   <p className="flex items-center justify-center gap-2 py-4 text-sm text-slate-500">

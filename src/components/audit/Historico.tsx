@@ -5,6 +5,7 @@ import { Button, Timeline } from "flowbite-react";
 import { HiExclamationCircle } from "react-icons/hi";
 import { formatDateTime } from "utils/dateHandler";
 import { UserActionLog, LogUser } from "services/routes/logs";
+import { HistoricoRefetchAviso } from "./HistoricoRefetchAviso";
 import { HistoricoItem, HistoricoItemType } from "./HistoricoItem";
 import { AuditTimelineSkeleton } from "./AuditTimelineSkeleton";
 import { TIMELINE_DENSO } from "./timelineTheme";
@@ -108,25 +109,7 @@ export function Historico({
             {title}
          </Heading>
          {!isLoading && erroComDado && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <HiExclamationCircle aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar o histórico
-               </span>
-               {onRetry && (
-                  <button
-                     type="button"
-                     onClick={onRetry}
-                     disabled={isRetrying}
-                     className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                  >
-                     Tentar novamente
-                  </button>
-               )}
-            </p>
+            <HistoricoRefetchAviso onRetry={onRetry} isRetrying={isRetrying} />
          )}
          {/* Focável: com `overflow-y-auto` o teclado só rola uma região que
              recebe foco (axe `scrollable-region-focusable`). `ring-inset`

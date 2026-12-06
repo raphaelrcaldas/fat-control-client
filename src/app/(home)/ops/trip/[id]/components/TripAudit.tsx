@@ -1,4 +1,3 @@
-import { MdErrorOutline } from "react-icons/md";
 import { HiClock } from "react-icons/hi";
 import { useTripLogs } from "@/hooks/queries/useTrips";
 import { useFuncoes } from "@/hooks/queries";
@@ -6,6 +5,7 @@ import { OPER_LABELS } from "@/constants/tripulantes/operacionalidade";
 import type { OperType } from "@/constants/tripulantes/types";
 import { formatNaiveDate } from "utils/dateHandler";
 import { Historico } from "@/components/audit/Historico";
+import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
 import { TRIP_FIELD_LABELS } from "./tripFieldLabels";
 
 /**
@@ -53,23 +53,10 @@ export function TripAudit({ tripId }: { tripId: number }) {
    const falhou = isError && !data;
 
    const aviso = isError && !!data && (
-      <p
-         role="status"
-         className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-      >
-         <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-         <span className="min-w-0 flex-1 truncate">
-            Não foi possível atualizar o histórico
-         </span>
-         <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-         >
-            Tentar novamente
-         </button>
-      </p>
+      <HistoricoRefetchAviso
+         onRetry={() => refetch()}
+         isRetrying={isFetching}
+      />
    );
 
    // Enquanto carrega, `Historico` mostra o esqueleto da trilha na mesma
