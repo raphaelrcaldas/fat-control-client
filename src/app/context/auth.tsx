@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { setCookie } from "cookies-next";
 import { clearSessionCookies } from "@/lib/sessionCookies";
+import { reemitirTokenDaOrg } from "services/Api";
 import { getMe, type OrgScope } from "services/routes/users";
 import { AppLoadingScreen } from "src/app/(home)/components/appLoadingScreen";
 import {
@@ -58,9 +59,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
          const maxAttempts = 4;
          for (let attempt = 0; attempt < maxAttempts; attempt++) {
             try {
-               const data = await getMe();
+               let data = await getMe();
                if (cancelled) return;
                if (!data) throw new Error("Resposta vazia de /users/me");
+
+               // Revalida a org do token: se ela sumiu de `orgs`, reemite o
+               // token e busca o perfil de novo. Ver
+               // docs/ai/notes/rbac-e-isolamento.md.
+               const orgValida = (data.orgs ?? []).some(
+                  (o) => o.organizacao_id === (data.active_org ?? null)
+               );
+               if (!orgValida && (await reemitirTokenDaOrg())) {
+                  if (cancelled) return;
+                  data = await getMe();
+                  if (cancelled) return;
+                  if (!data) throw new Error("Resposta vazia de /users/me");
+               }
 
                setUser(data.nome_guerra);
                setUserPg(data.posto);

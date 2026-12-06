@@ -1,3 +1,4 @@
+import { setCookie } from "cookies-next";
 import { clearSessionCookies } from "@/lib/sessionCookies";
 import type { ApiResult } from "@/types/api";
 
@@ -12,6 +13,16 @@ if (!baseUrl) {
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
 /**
+ * Código de contrato com o backend (`require_active_org`): a org ativa do
+ * token perdeu o vínculo com o usuário. Recuperável por reemissão do token
+ * (`reemitirTokenDaOrg`); não é rota proibida, então não vira /403.
+ */
+export const ORG_ACCESS_REVOKED = "ORG_ACCESS_REVOKED";
+
+const REEMISSAO_KEY = "org_reemissao_em";
+const REEMISSAO_JANELA_MS = 60_000;
+
+/**
  * Redirects deliberativos disparados por erro do backend.
  *
  * Cada regra casa por `status` e, opcionalmente, por um `code` no campo
@@ -21,6 +32,9 @@ type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
  *
  * Casos não cobertos ficam a cargo do caller (ex.: 403 de ação/permissão →
  * ApiResult.ok=false → toast). Escalável: novo caso = nova entrada.
+ *
+ * Exceção: 403 `ORG_ACCESS_REVOKED` é tratado à parte em `handleAuthRedirect`
+ * (reemite o token e recarrega), porque a reemissão é assíncrona.
  */
 interface RedirectRule {
    status: number;
@@ -48,8 +62,43 @@ const REDIRECT_RULES: RedirectRule[] = [
 ];
 
 /**
+ * Reemite o token na org padrão do usuário (`POST auth/refresh_token`, que
+ * revalida a org) e regrava o cookie. Devolve true se gravou um token novo.
+ *
+ * Anti-laço: no máximo uma reemissão por aba por minuto. A marca é gravada em
+ * `sessionStorage` antes do await — deduplica 403 concorrentes e sobrevive ao
+ * reload. Ver `docs/ai/notes/rbac-e-isolamento.md`.
+ */
+export async function reemitirTokenDaOrg(): Promise<boolean> {
+   if (typeof window === "undefined") return false;
+   try {
+      const ultima = Number(window.sessionStorage.getItem(REEMISSAO_KEY));
+      if (Date.now() - ultima < REEMISSAO_JANELA_MS) return false;
+      window.sessionStorage.setItem(REEMISSAO_KEY, String(Date.now()));
+   } catch {
+      return false;
+   }
+   try {
+      const r = await parseApiResponse<{ access_token: string }>(
+         await request("POST", "auth/refresh_token")
+      );
+      if (!r.ok || !r.data?.access_token) return false;
+      setCookie("token", r.data.access_token, {
+         maxAge: 24 * 60 * 60,
+         path: "/",
+      });
+      return true;
+   } catch {
+      // Falha de rede não gasta a janela: a próxima tentativa pode reemitir.
+      window.sessionStorage.removeItem(REEMISSAO_KEY);
+      return false;
+   }
+}
+
+/**
  * Aplica os REDIRECT_RULES à resposta. Retorna true se redirecionou.
  * Só lê o body quando há regra que depende de código para aquele status.
+ * 403 `ORG_ACCESS_REVOKED` reemite o token e recarrega em "/".
  */
 async function handleAuthRedirect(response: Response): Promise<boolean> {
    if (typeof window === "undefined") return false;
@@ -66,6 +115,12 @@ async function handleAuthRedirect(response: Response): Promise<boolean> {
          .json()
          .catch(() => null);
       message = body?.message ?? undefined;
+   }
+
+   if (response.status === 403 && message === ORG_ACCESS_REVOKED) {
+      if (!(await reemitirTokenDaOrg())) return false;
+      window.location.assign("/");
+      return true;
    }
 
    const rule = candidates.find((r) => !r.code || r.code === message);
