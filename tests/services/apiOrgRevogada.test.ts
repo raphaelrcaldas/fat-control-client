@@ -74,6 +74,15 @@ describe("request com 403 ORG_ACCESS_REVOKED", () => {
       expect(location.assign).not.toHaveBeenCalled();
    });
 
+   it("na janela não vai para /403 e entrega a mensagem humana", async () => {
+      sessionStorage.setItem("org_reemissao_em", String(Date.now()));
+      const r = await parseApiResponse(await request("GET", "security/roles"));
+      expect(chamadasRefresh()).toHaveLength(0);
+      expect(location.href).toBe("");
+      expect(location.assign).not.toHaveBeenCalled();
+      expect(r.message).toBe(ORG_ACCESS_REVOKED_MESSAGE);
+   });
+
    it("403 concorrentes dão um só refresh e uma só navegação", async () => {
       await Promise.all([request("GET", "ops/a"), request("GET", "ops/b")]);
       expect(chamadasRefresh()).toHaveLength(1);

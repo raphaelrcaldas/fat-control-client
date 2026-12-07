@@ -13,9 +13,10 @@ if (!baseUrl) {
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
 /**
- * Código de contrato com o backend (`require_active_org`): a org ativa do
- * token perdeu o vínculo com o usuário. Recuperável por reemissão do token
- * (`reemitirTokenDaOrg`); não é rota proibida, então não vira /403.
+ * Código de contrato com o backend (`require_active_org` e os gates, ao
+ * negar): a org ativa do token perdeu o vínculo com o usuário. Recuperável
+ * por reemissão do token (`reemitirTokenDaOrg`); não é rota proibida, então
+ * não vira /403.
  */
 export const ORG_ACCESS_REVOKED = "ORG_ACCESS_REVOKED";
 
