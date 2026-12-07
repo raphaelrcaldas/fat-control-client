@@ -19,6 +19,22 @@ type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
  */
 export const ORG_ACCESS_REVOKED = "ORG_ACCESS_REVOKED";
 
+/** Texto da UI para `ORG_ACCESS_REVOKED` (ver `mensagemDaApi`). */
+export const ORG_ACCESS_REVOKED_MESSAGE =
+   "Seu acesso a esta organização foi alterado. Recarregue a página.";
+
+/**
+ * Ponto único que traduz códigos de contrato do backend em texto humano antes
+ * de a mensagem chegar a toast/erro de consulta. `parseApiResponse` e
+ * `readApiData` passam por aqui; as telas não testam códigos. Mensagens que não
+ * são código passam intactas.
+ */
+export function mensagemDaApi<T extends string | null | undefined>(
+   message: T
+): T | string {
+   return message === ORG_ACCESS_REVOKED ? ORG_ACCESS_REVOKED_MESSAGE : message;
+}
+
 const REEMISSAO_KEY = "org_reemissao_em";
 const REEMISSAO_JANELA_MS = 60_000;
 
@@ -212,7 +228,7 @@ export async function parseApiResponse<T = unknown>(
    return {
       ok: response.ok && json !== null,
       data: json.data ?? null,
-      message: json.message ?? null,
+      message: mensagemDaApi(json.message ?? null),
       errors: json.errors ?? null,
    };
 }
@@ -232,10 +248,11 @@ export async function readApiData<T>(
       return null;
    });
    if (!response.ok || json === null) {
+      const message = mensagemDaApi(json?.message);
       throw new ApiError(
          (json !== null && fallbackMessage
-            ? fallbackMessage(json.message)
-            : json?.message) ??
+            ? fallbackMessage(message)
+            : message) ??
             (response.ok
                ? "Resposta inválida do servidor"
                : `Erro ${response.status} no servidor`),
@@ -266,7 +283,9 @@ export class ApiError extends Error {
       errors: Record<string, unknown> | null = null,
       status?: number
    ) {
-      super(message);
+      // Traduz aqui também: há rotas que montam o ApiError à mão, sem passar
+      // por `readApiData`.
+      super(mensagemDaApi(message));
       this.name = "ApiError";
       this.errors = errors;
       this.status = status;

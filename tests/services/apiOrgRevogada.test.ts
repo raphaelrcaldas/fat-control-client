@@ -8,7 +8,12 @@ const { setCookie, deleteCookie } = vi.hoisted(() => ({
 }));
 vi.mock("cookies-next", () => ({ setCookie, deleteCookie }));
 
-import request from "services/Api";
+import request, {
+   ORG_ACCESS_REVOKED_MESSAGE,
+   ApiError,
+   parseApiResponse,
+   readApiData,
+} from "services/Api";
 
 function json(status: number, body: unknown) {
    return new Response(JSON.stringify(body), {
@@ -109,5 +114,64 @@ describe("request com 403 ORG_ACCESS_REVOKED", () => {
       expect(deleteCookie).toHaveBeenCalledWith("token", expect.anything());
       expect(location.href).toBe("/");
       expect(location.assign).not.toHaveBeenCalled();
+   });
+});
+
+async function erroDe(p: Promise<unknown>): Promise<ApiError> {
+   return p.then(
+      () => {
+         throw new Error("era esperado um erro");
+      },
+      (e) => e as ApiError
+   );
+}
+
+describe("tradução de ORG_ACCESS_REVOKED para a UI", () => {
+   // Sem reemissão (janela gasta): a 403 segue para o chamador.
+   async function resposta403SemReemissao() {
+      sessionStorage.setItem("org_reemissao_em", String(Date.now()));
+      return request("GET", "ops/dados");
+   }
+
+   it("parseApiResponse devolve texto humano, não o código", async () => {
+      const r = await parseApiResponse(await resposta403SemReemissao());
+      expect(r.ok).toBe(false);
+      expect(r.message).toBe(ORG_ACCESS_REVOKED_MESSAGE);
+      expect(r.message).not.toContain("ORG_ACCESS_REVOKED");
+   });
+
+   it("readApiData lança ApiError com texto humano", async () => {
+      const erro = await erroDe(readApiData(await resposta403SemReemissao()));
+      expect(erro).toBeInstanceOf(ApiError);
+      expect(erro.message).toBe(ORG_ACCESS_REVOKED_MESSAGE);
+      expect(erro.status).toBe(403);
+   });
+
+   it("ApiError montado à mão também traduz o código", () => {
+      expect(new ApiError("ORG_ACCESS_REVOKED", null, 403).message).toBe(
+         ORG_ACCESS_REVOKED_MESSAGE
+      );
+      expect(new ApiError("Permissão negada: x.view").message).toBe(
+         "Permissão negada: x.view"
+      );
+   });
+
+   it("readApiData entrega o texto traduzido ao fallbackMessage", async () => {
+      const fallback = vi.fn((m: string | null | undefined) => `X ${m}`);
+      const erro = await erroDe(
+         readApiData(await resposta403SemReemissao(), fallback)
+      );
+      expect(fallback).toHaveBeenCalledWith(ORG_ACCESS_REVOKED_MESSAGE);
+      expect(erro.message).toBe(`X ${ORG_ACCESS_REVOKED_MESSAGE}`);
+   });
+
+   it("outros 403 e outras mensagens passam intactos", async () => {
+      fetchMock.mockImplementation(async () =>
+         json(403, { message: "Permissão negada: x.view" })
+      );
+      const r = await parseApiResponse(await request("GET", "ops/dados"));
+      expect(r.message).toBe("Permissão negada: x.view");
+      const erro = await erroDe(readApiData(await request("GET", "ops/dados")));
+      expect(erro.message).toBe("Permissão negada: x.view");
    });
 });

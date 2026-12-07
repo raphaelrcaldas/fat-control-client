@@ -185,7 +185,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
    }
 
    if (!role) {
-      return <PermDenied />;
+      return <PermDenied comAcoes />;
    }
 
    return (
