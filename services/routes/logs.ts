@@ -87,8 +87,5 @@ export async function getUserActionLogsPage(
 
 export async function deleteUserActionLog(id: number): Promise<void> {
    const res = await request("DELETE", `${logsRoute}user-actions/${id}`);
-   const json = (await res.json()) as ApiResponse<null>;
-   if (!res.ok) {
-      throw new Error(json.message || "Erro ao excluir log");
-   }
+   await readApiData<ApiResponse<null>>(res, (m) => m || "Erro ao excluir log");
 }

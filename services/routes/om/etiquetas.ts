@@ -30,10 +30,10 @@ export async function listEtiquetas(): Promise<Etiqueta[]> {
 
 export async function createEtiqueta(data: EtiquetaCreate): Promise<Etiqueta> {
    const response = await request("POST", etiquetasRoute, data);
-   const json: ApiResponse<Etiqueta> = await response.json();
-   if (!response.ok) {
-      throw new Error(json.message || "Erro ao criar etiqueta");
-   }
+   const json = await readApiData<ApiResponse<Etiqueta>>(
+      response,
+      (m) => m || "Erro ao criar etiqueta"
+   );
    return json.data as Etiqueta;
 }
 
@@ -42,17 +42,17 @@ export async function updateEtiqueta(
    data: EtiquetaUpdate
 ): Promise<Etiqueta> {
    const response = await request("PUT", `${etiquetasRoute}${id}`, data);
-   const json: ApiResponse<Etiqueta> = await response.json();
-   if (!response.ok) {
-      throw new Error(json.message || "Erro ao atualizar etiqueta");
-   }
+   const json = await readApiData<ApiResponse<Etiqueta>>(
+      response,
+      (m) => m || "Erro ao atualizar etiqueta"
+   );
    return json.data as Etiqueta;
 }
 
 export async function deleteEtiqueta(id: number): Promise<void> {
    const response = await request("DELETE", `${etiquetasRoute}${id}`);
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new Error(json.message || "Erro ao excluir etiqueta");
-   }
+   await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao excluir etiqueta"
+   );
 }

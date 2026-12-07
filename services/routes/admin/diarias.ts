@@ -1,4 +1,4 @@
-import request, { ApiError, readApiData } from "../../Api";
+import request, { readApiData } from "../../Api";
 import type { ApiMutation, ApiResponse } from "@/types/api";
 
 // ============================================
@@ -107,13 +107,10 @@ export async function createDiariaValor(
 ): Promise<ApiMutation<DiariaValorPublic>> {
    const response = await request("POST", `${diariasRoute}valores/`, data);
 
-   const json: ApiResponse<DiariaValorPublic> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao criar valor de diária",
-         json.errors
-      );
-   }
+   const json = await readApiData<ApiResponse<DiariaValorPublic>>(
+      response,
+      (m) => m || "Erro ao criar valor de diária"
+   );
 
    return { data: json.data as DiariaValorPublic, message: json.message };
 }
@@ -128,13 +125,10 @@ export async function updateDiariaValor(
       data
    );
 
-   const json: ApiResponse<DiariaValorPublic> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao atualizar valor de diária",
-         json.errors
-      );
-   }
+   const json = await readApiData<ApiResponse<DiariaValorPublic>>(
+      response,
+      (m) => m || "Erro ao atualizar valor de diária"
+   );
 
    return { data: json.data as DiariaValorPublic, message: json.message };
 }
@@ -145,13 +139,10 @@ export async function deleteDiariaValor(valorId: number): Promise<ApiMutation> {
       `${diariasRoute}valores/${valorId}`
    );
 
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao deletar valor de diária",
-         json.errors
-      );
-   }
+   const json = await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao deletar valor de diária"
+   );
 
    return { data: null, message: json.message };
 }

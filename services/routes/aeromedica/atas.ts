@@ -1,23 +1,11 @@
-import request, {
-   baseUrl,
-   parseApiResponse,
-   ApiError,
-   readApiData,
-} from "../../Api";
+import request, { parseApiResponse, ApiError, readApiData } from "../../Api";
 import type { ApiResponse } from "@/types/api";
 import { aeromedicaRoute } from ".";
 
 // Caminho relativo (sem baseUrl) para o helper `request`, que já prefixa a
-// baseUrl e injeta auth/tratamento de 401. Os endpoints multipart
-// (extrair/upload) usam `fetch` cru e por isso precisam da URL absoluta.
+// baseUrl e injeta auth/tratamento de 401 — inclusive nos multipart
+// (extrair/upload), que passam o `FormData` como corpo.
 const atasPath = aeromedicaRoute + "atas/";
-const atasUrl = baseUrl + atasPath;
-
-function getTokenFromCookies(): string | null {
-   if (typeof document === "undefined") return null;
-   const match = document.cookie.match(new RegExp("(^| )token=([^;]+)"));
-   return match ? match[2] : null;
-}
 
 // === Types ===
 
@@ -75,28 +63,13 @@ export async function extrairAta(
    const formData = new FormData();
    formData.append("file", file);
 
-   const token = getTokenFromCookies();
-   const headers: HeadersInit = {};
-   if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-   }
-
-   const params = new URLSearchParams({ user_id: String(userId) });
-
-   const response = await fetch(`${atasUrl}extrair?${params}`, {
-      method: "POST",
-      headers,
-      body: formData,
+   const response = await request("POST", `${atasPath}extrair`, formData, {
+      user_id: userId,
    });
-
-   if (!response.ok) {
-      const json = await response.json();
-      throw new Error(
-         json.message || json.detail || "Erro ao extrair dados da ata"
-      );
-   }
-
-   const json = (await response.json()) as ApiResponse<AtaExtrairResponse>;
+   const json = await readApiData<ApiResponse<AtaExtrairResponse>>(
+      response,
+      (m) => m || "Erro ao extrair dados da ata"
+   );
    if (!json.data) throw new Error("Resposta inválida do servidor");
 
    const errors = json.errors as {
@@ -125,32 +98,18 @@ export async function uploadAta(
    const formData = new FormData();
    formData.append("file", file);
 
-   const token = getTokenFromCookies();
-   const headers: HeadersInit = {};
-   if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-   }
-
-   const params = new URLSearchParams({ user_id: String(userId) });
-   params.set("dados_confirmados", "true");
-   if (dados.letra_finalidade) params.set("conf_letra", dados.letra_finalidade);
-   if (dados.data_realizacao)
-      params.set("conf_realizacao", dados.data_realizacao);
-   if (dados.validade_inspsau)
-      params.set("conf_validade", dados.validade_inspsau);
-
-   const response = await fetch(`${atasUrl}?${params}`, {
-      method: "POST",
-      headers,
-      body: formData,
+   // `request` descarta parâmetro vazio, como o `if` de cada campo fazia.
+   const response = await request("POST", atasPath, formData, {
+      user_id: userId,
+      dados_confirmados: "true",
+      conf_letra: dados.letra_finalidade,
+      conf_realizacao: dados.data_realizacao,
+      conf_validade: dados.validade_inspsau,
    });
-
-   if (!response.ok) {
-      const json = await response.json();
-      throw new Error(json.message || json.detail || "Erro ao enviar ata");
-   }
-
-   const json = (await response.json()) as ApiResponse<AtaUploadResponse>;
+   const json = await readApiData<ApiResponse<AtaUploadResponse>>(
+      response,
+      (m) => m || "Erro ao enviar ata"
+   );
    if (!json.data) throw new Error("Resposta inválida do servidor");
    return json.data;
 }

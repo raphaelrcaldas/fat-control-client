@@ -1,12 +1,6 @@
 import type { ApiResponse } from "@/types/api";
 import { z } from "zod";
-import request, {
-   baseUrl,
-   parseApiResponse,
-   ApiError,
-   getTokenFromCookies,
-   readApiData,
-} from "../../Api";
+import request, { parseApiResponse, ApiError, readApiData } from "../../Api";
 
 const rota = "estatistica/relatorios-voo/";
 
@@ -115,9 +109,8 @@ export interface EnvioRelatorio {
 }
 
 /**
- * Multipart usa `fetch` cru (o `request()` só monta JSON), com URL absoluta e
- * token do cookie — mesmo padrão de `services/routes/aeromedica/atas.ts`.
- * Lança `ApiError` com `status` e `errors` para o modal distinguir 409.
+ * Multipart: o `FormData` vai como corpo do `request()`. Lança `ApiError` com
+ * `status` e `errors` para o modal distinguir 409.
  */
 export async function enviarRelatorio(
    envio: EnvioRelatorio
@@ -128,23 +121,10 @@ export async function enviarRelatorio(
    form.append("data", envio.data);
    if (envio.obs) form.append("obs", envio.obs);
 
-   const token = getTokenFromCookies();
-   const headers: HeadersInit = token
-      ? { Authorization: `Bearer ${token}` }
-      : {};
-
-   const response = await fetch(`${baseUrl}${rota}`, {
-      method: "POST",
-      headers,
-      body: form,
-   });
-   const json = await response.json().catch(() => null);
-   if (!response.ok) {
-      throw new ApiError(
-         json?.message || `Erro ${response.status} ao enviar`,
-         json?.errors ?? null,
-         response.status
-      );
-   }
-   return relatorioVooSchema.parse(json?.data);
+   const response = await request("POST", rota, form);
+   const json = await readApiData<ApiResponse<RelatorioVoo>>(
+      response,
+      (m) => m || `Erro ${response.status} ao enviar`
+   );
+   return relatorioVooSchema.parse(json.data);
 }

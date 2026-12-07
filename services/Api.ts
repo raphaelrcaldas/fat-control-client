@@ -182,9 +182,13 @@ export default async function request<T = any>(
       fullUrl += `?${searchParams.toString()}`;
    }
 
-   const headers: HeadersInit = {
-      "Content-Type": "application/json",
-   };
+   // Multipart (`FormData`): o navegador define o Content-Type com o
+   // boundary; o corpo segue como está. Assim os uploads passam pelo mesmo
+   // interceptor de 401/403 das demais chamadas.
+   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+   const headers: Record<string, string> = isForm
+      ? {}
+      : { "Content-Type": "application/json" };
 
    const token = getTokenFromCookies();
    if (token) {
@@ -198,7 +202,7 @@ export default async function request<T = any>(
    };
 
    if (body) {
-      options.body = JSON.stringify(body);
+      options.body = isForm ? (body as FormData) : JSON.stringify(body);
    }
 
    const response = await fetch(fullUrl, options);
@@ -235,7 +239,8 @@ export async function parseApiResponse<T = unknown>(
 }
 
 /**
- * Leitura (GET): devolve o envelope completo e lança `ApiError` em não-2xx,
+ * Leitura e mutação que lança: devolve o envelope completo e lança `ApiError`
+ * em não-2xx,
  * preservando `errors` (422) e `status` (separa negação 4xx de falha 5xx).
  * Corpo não-JSON (HTML de 502, 500 não tratado) também lança; cancelamento
  * passa adiante como está. O fallback opcional preserva mensagens da rota.

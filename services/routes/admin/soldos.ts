@@ -1,4 +1,4 @@
-import request, { ApiError, readApiData } from "../../Api";
+import request, { readApiData } from "../../Api";
 import type { ApiMutation, ApiResponse } from "@/types/api";
 
 const soldosRoute = "admin/soldos/";
@@ -102,10 +102,10 @@ export async function createSoldo(
 ): Promise<ApiMutation<SoldoPublic>> {
    const response = await request("POST", soldosRoute, data);
 
-   const json: ApiResponse<SoldoPublic> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(json.message || "Erro ao criar soldo", json.errors);
-   }
+   const json = await readApiData<ApiResponse<SoldoPublic>>(
+      response,
+      (m) => m || "Erro ao criar soldo"
+   );
 
    return { data: json.data as SoldoPublic, message: json.message };
 }
@@ -117,13 +117,10 @@ export async function updateSoldo(
 ): Promise<ApiMutation<SoldoPublic>> {
    const response = await request("PUT", `${soldosRoute}${soldo_id}`, data);
 
-   const json: ApiResponse<SoldoPublic> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao atualizar soldo",
-         json.errors
-      );
-   }
+   const json = await readApiData<ApiResponse<SoldoPublic>>(
+      response,
+      (m) => m || "Erro ao atualizar soldo"
+   );
 
    return { data: json.data as SoldoPublic, message: json.message };
 }
@@ -132,10 +129,10 @@ export async function updateSoldo(
 export async function deleteSoldo(soldo_id: number): Promise<ApiMutation> {
    const response = await request("DELETE", `${soldosRoute}${soldo_id}`);
 
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(json.message || "Erro ao deletar soldo", json.errors);
-   }
+   const json = await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao deletar soldo"
+   );
 
    return { data: null, message: json.message };
 }

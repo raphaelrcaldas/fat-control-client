@@ -492,17 +492,17 @@ export async function createUpdateEtiqueta(
    etiqueta: Etiqueta
 ): Promise<Etiqueta> {
    const response = await request("POST", etiquetasRoute, etiqueta);
-   const json: ApiResponse<Etiqueta> = await response.json();
-   if (!response.ok) {
-      throw new Error(json.message || "Erro ao criar/atualizar etiqueta");
-   }
+   const json = await readApiData<ApiResponse<Etiqueta>>(
+      response,
+      (m) => m || "Erro ao criar/atualizar etiqueta"
+   );
    return json.data as Etiqueta;
 }
 
 export async function deleteEtiquetaApi(etiquetaId: number): Promise<void> {
    const response = await request("DELETE", `${etiquetasRoute}/${etiquetaId}`);
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new Error(json.message || "Erro ao deletar etiqueta");
-   }
+   await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao deletar etiqueta"
+   );
 }

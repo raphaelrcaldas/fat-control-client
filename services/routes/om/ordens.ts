@@ -1,4 +1,4 @@
-import request, { ApiError, readApiData } from "../../Api";
+import request, { readApiData } from "../../Api";
 import type { ApiPaginatedResponse, ApiResponse } from "@/types/api";
 import type { StatusType } from "@/constants/ops/ordens-missao/status";
 import type { CrewMember } from "../trips";
@@ -252,14 +252,10 @@ export async function createOrdem(
    ordem: OrdemMissaoCreate
 ): Promise<OrdemMissaoOut> {
    const response = await request("POST", omRoute, ordem);
-   const json: ApiResponse<OrdemMissaoOut> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao criar ordem de missão",
-         json.errors ?? null,
-         response.status
-      );
-   }
+   const json = await readApiData<ApiResponse<OrdemMissaoOut>>(
+      response,
+      (m) => m || "Erro ao criar ordem de missão"
+   );
    return json.data as OrdemMissaoOut;
 }
 
@@ -268,27 +264,19 @@ export async function updateOrdem(
    ordem: OrdemMissaoUpdate
 ): Promise<OrdemMissaoOut> {
    const response = await request("PUT", `${omRoute}${id}`, ordem);
-   const json: ApiResponse<OrdemMissaoOut> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao atualizar ordem de missão",
-         json.errors ?? null,
-         response.status
-      );
-   }
+   const json = await readApiData<ApiResponse<OrdemMissaoOut>>(
+      response,
+      (m) => m || "Erro ao atualizar ordem de missão"
+   );
    return json.data as OrdemMissaoOut;
 }
 
 export async function deleteOrdem(id: number): Promise<string> {
    const response = await request("DELETE", `${omRoute}${id}`);
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao excluir ordem de missão",
-         json.errors ?? null,
-         response.status
-      );
-   }
+   const json = await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao excluir ordem de missão"
+   );
    return json.message;
 }
 

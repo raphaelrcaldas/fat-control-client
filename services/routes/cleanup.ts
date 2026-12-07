@@ -52,7 +52,9 @@ export async function runCleanup(
       null,
       taskName === undefined ? null : { task_name: taskName }
    );
-   const json = (await res.json()) as ApiResponse<CleanupRunResponse>;
-   if (!res.ok) throw new Error(json.message || "Erro ao executar limpeza");
+   const json = await readApiData<ApiResponse<CleanupRunResponse>>(
+      res,
+      (m) => m || "Erro ao executar limpeza"
+   );
    return json.data!;
 }

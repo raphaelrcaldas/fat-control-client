@@ -1,4 +1,4 @@
-import request, { ApiError, readApiData } from "../Api";
+import request, { readApiData } from "../Api";
 import type { IndispMtv } from "@/constants/ops/indisponibilidades";
 import type { ApiResponse } from "@/types/api";
 import type { UserActionLog } from "./logs";
@@ -121,33 +121,27 @@ export async function getIndispLogs(
 
 export async function addIndisp(indisp: IndispType): Promise<string> {
    const response = await request("POST", indispRoute, indisp);
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao criar indisponibilidade",
-         json.errors
-      );
-   }
+   const json = await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao criar indisponibilidade"
+   );
    return json.message || "Sucesso";
 }
 
 export async function updateIndisp(indisp: IndispType): Promise<string> {
    const response = await request("PUT", indispRoute + indisp.id, indisp);
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new ApiError(
-         json.message || "Erro ao atualizar indisponibilidade",
-         json.errors
-      );
-   }
+   const json = await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao atualizar indisponibilidade"
+   );
    return json.message || "Sucesso";
 }
 
 export async function deleteIndisp(indispId: number): Promise<string> {
    const response = await request("DELETE", indispRoute + indispId);
-   const json: ApiResponse<null> = await response.json();
-   if (!response.ok) {
-      throw new Error(json.message || "Erro ao excluir indisponibilidade");
-   }
+   const json = await readApiData<ApiResponse<null>>(
+      response,
+      (m) => m || "Erro ao excluir indisponibilidade"
+   );
    return json.message || "Sucesso";
 }

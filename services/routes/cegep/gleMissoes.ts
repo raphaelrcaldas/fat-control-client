@@ -1,4 +1,4 @@
-import request, { readApiData } from "../../Api";
+import request, { parseApiResponse, readApiData } from "../../Api";
 import type { ApiResponse, ApiResult } from "@/types/api";
 import { cegepRoute } from ".";
 import type { TrechoCalculado } from "./gleCalculo";
@@ -84,13 +84,7 @@ export async function createMissao(
    body: MissaoGleInput
 ): Promise<ApiResult<MissaoGle>> {
    const response = await request("POST", missoesRoute, body);
-   const json = (await response.json()) as ApiResponse<MissaoGle>;
-   return {
-      ok: response.ok,
-      message: json.message,
-      data: json.data ?? null,
-      errors: json.errors ?? null,
-   };
+   return parseApiResponse<MissaoGle>(response);
 }
 
 export async function updateMissao(
@@ -98,22 +92,10 @@ export async function updateMissao(
    body: MissaoGleInput
 ): Promise<ApiResult<MissaoGle>> {
    const response = await request("PUT", `${missoesRoute}/${id}`, body);
-   const json = (await response.json()) as ApiResponse<MissaoGle>;
-   return {
-      ok: response.ok,
-      message: json.message,
-      data: json.data ?? null,
-      errors: json.errors ?? null,
-   };
+   return parseApiResponse<MissaoGle>(response);
 }
 
 export async function deleteMissao(id: number): Promise<ApiResult<null>> {
    const response = await request("DELETE", `${missoesRoute}/${id}`);
-   const json = (await response.json()) as ApiResponse<null>;
-   return {
-      ok: response.ok,
-      message: json.message,
-      data: null,
-      errors: json.errors ?? null,
-   };
+   return parseApiResponse<null>(response);
 }
