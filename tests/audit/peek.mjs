@@ -215,11 +215,47 @@ async function main() {
             console.log(`  ${type}: ${text}`);
          }
       }
+
+      await avisarAbasSobrando(endpoint, handle.page.url());
    } finally {
       // Desconecta a sessao CDP; o Chromium e a aba seguem de pe para a
       // proxima execucao. E o ponto da ferramenta.
       await session.stop();
    }
+}
+
+/**
+ * Lista as abas que sobram neste Chromium. Ele e persistente e compartilhado
+ * entre agentes: aba aberta por script proprio (`connectOverCDP` +
+ * `newPage`) nao se fecha sozinha, e cada uma esquecida pesa no browser de
+ * todos. Este aviso e o lembrete na saida: so lista, nao fecha nada, porque
+ * outra aba pode estar em uso por outro agente agora.
+ */
+async function avisarAbasSobrando(endpoint, urlDoPeek) {
+   let abas;
+   try {
+      const res = await fetch(`${endpoint}/json/list`, {
+         signal: AbortSignal.timeout(2000),
+      });
+      abas = (await res.json()).filter((t) => t.type === "page");
+   } catch {
+      return;
+   }
+   if (abas.length <= 1) return;
+
+   console.log(
+      `\n[peek] ${abas.length} abas abertas neste Chromium. Feche as que VOCE ` +
+         "abriu e nao usa mais (nao as de outro agente, nem a do peek):"
+   );
+   for (const aba of abas) {
+      const doPeek = aba.url === urlDoPeek ? " (a do peek)" : "";
+      console.log(`  ${aba.id}  ${aba.url.slice(0, 100)}${doPeek}`);
+   }
+   console.log(
+      `  fechar: curl -s ${endpoint}/json/close/<id>  ·  ` +
+         "script proprio: page.close() num finally  ·  " +
+         "sobras antigas: --solo"
+   );
 }
 
 function report(name, view) {

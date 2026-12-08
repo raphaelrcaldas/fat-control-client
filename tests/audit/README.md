@@ -186,6 +186,28 @@ Para conferir o que está aberto sem abrir o navegador:
 curl -s http://127.0.0.1:9222/json/list | grep '"url"'
 ```
 
+#### Aba aberta por script: feche ao terminar
+
+O `peek` cuida da aba dele. Quem anexa no **mesmo Chromium** por script próprio
+(`chromium.connectOverCDP("http://127.0.0.1:9222")`), para interceptar
+requisição ou cronometrar algo que o `peek` não faz, deve seguir estas regras:
+
+- abra uma aba **sua** (`context.newPage()`) e feche-a num `finally`
+  (`await page.close()`), inclusive quando o script falha;
+- não feche o navegador e não apague o `SingletonLock`;
+- não feche a última aba, porque o Chromium fecha junto;
+- não feche abas de outro agente: o navegador é compartilhado, e uma aba
+  alheia pode estar medindo agora.
+
+Para fechar uma sobra sua pelo id (o id sai do `json/list`):
+
+```bash
+curl -s http://127.0.0.1:9222/json/close/<id>
+```
+
+Ao fim de cada execução, o `peek` lista as abas abertas quando há mais de uma,
+junto com o comando para fechar cada uma. Ele só avisa e não fecha nada.
+
 Por isso ele **não recarrega a página por padrão**: o Fast Refresh do Next já
 repintou a tela depois da sua edição, e recarregar jogaria fora o estado que se
 quer inspecionar — o modal aberto, a aba selecionada, o filtro aplicado. Você
