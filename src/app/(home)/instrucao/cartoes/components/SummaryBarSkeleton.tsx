@@ -27,15 +27,19 @@ export default function SummaryBarSkeleton() {
                         key={c}
                         className="rounded border border-slate-200 px-1.5 py-1"
                      >
-                        {/* Line-boxes reais: rótulo de 9px e número
-                            `text-base leading-tight`. */}
-                        <div className="flex h-[13.5px] items-center">
+                        {/* Line-boxes reais: rótulo de 9px `leading-tight`
+                            (11,25px por linha) e número `text-base
+                            leading-tight` com `mb-1`. No celular a faixa tem
+                            rótulo de duas linhas ("A / VENCER", "SEM / DATA"),
+                            e a grade estica os vizinhos até ela; de `sm` para
+                            cima o rótulo cabe numa linha. */}
+                        <div className="flex h-[22.5px] items-start pt-px sm:h-[11.25px]">
                            <div className="h-2 w-10 max-w-full animate-pulse rounded bg-slate-100" />
                         </div>
-                        <div className="flex h-[17.5px] items-center">
+                        <div className="mb-1 flex h-[17.5px] items-center">
                            <div className="h-4 w-4 animate-pulse rounded bg-slate-200" />
                         </div>
-                        <div className="mt-1 h-1 w-full animate-pulse rounded-full bg-slate-200" />
+                        <div className="h-1 w-full animate-pulse rounded-full bg-slate-200" />
                      </div>
                   ))}
                </div>

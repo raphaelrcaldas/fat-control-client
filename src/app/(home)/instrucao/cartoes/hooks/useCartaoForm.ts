@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useToast } from "@/app/context/toast";
 import { useUpsertCartao, useDeleteCartao } from "@/hooks/queries";
-import { usePermBased } from "../../../hooks/usePermBased";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { formatSaveError, type ApiErrorLabels } from "@/../utils/apiErrors";
 import type {
    TripCartoesOut,
    CartoesUpsert,
 } from "services/routes/instrucao/cartoes";
 import { LANG_FIELDS, PROVA_FIELDS } from "../cartoes.config";
+import { dataIncompleta } from "../utils/dataIncompleta";
 
 export interface CartaoFormState {
    ptai_validade: string;
@@ -47,17 +48,52 @@ function buildFormState(item: TripCartoesOut): CartaoFormState {
    };
 }
 
-// Espelha o `validade_requer_habilitacao` do backend: validade de idioma sem
-// nível é recusada lá, então barra aqui com o erro no próprio campo em vez de
-// um 422 depois do clique.
+const DATE_NAMES: Array<keyof CartaoFormState> = [
+   ...PROVA_FIELDS.map((f) => `${f.key}_validade` as keyof CartaoFormState),
+   ...LANG_FIELDS.map((f) => f.validadeName),
+];
+
+// Ordem de leitura do formulário, de cima para baixo: o foco vai ao primeiro
+// campo inválido nessa ordem.
+const FORM_ORDER: Array<keyof CartaoFormState> = [
+   ...PROVA_FIELDS.map((f) => `${f.key}_validade` as keyof CartaoFormState),
+   ...LANG_FIELDS.flatMap((f) => [f.levelName, f.validadeName]),
+];
+
 function validate(form: CartaoFormState): CartaoFormErrors {
    const errors: CartaoFormErrors = {};
+   // Ano digitado pela metade (`0026-06-01`) seria gravado como está.
+   for (const name of DATE_NAMES) {
+      if (dataIncompleta(form[name])) {
+         errors[name] = "Data incompleta: informe o ano com 4 dígitos.";
+      }
+   }
+   // Espelha o `validade_requer_habilitacao` do backend: validade de idioma
+   // sem nível é recusada lá, então barra aqui com o erro no próprio campo em
+   // vez de um 422 depois do clique.
    for (const f of LANG_FIELDS) {
       if (form[f.validadeName] && !form[f.levelName]) {
          errors[f.levelName] = "Informe o nível para registrar a validade.";
       }
    }
    return errors;
+}
+
+function resumoDosErros(errors: CartaoFormErrors): string {
+   const partes: string[] = [];
+   const datas = DATE_NAMES.filter((k) => errors[k]);
+   if (datas.length > 0) {
+      partes.push(
+         `Confira o ano de ${datas.map((k) => ERROR_LABELS.fields[k]).join(", ")}.`
+      );
+   }
+   const niveis = LANG_FIELDS.filter((f) => errors[f.levelName]);
+   if (niveis.length > 0) {
+      partes.push(
+         `Informe o nível de ${niveis.map((f) => f.lang).join(" e ")} para registrar a validade.`
+      );
+   }
+   return partes.join(" ");
 }
 
 // Encapsula estado do form + mutations + toast. O modal fica só com
@@ -72,39 +108,55 @@ export function useCartaoForm(item: TripCartoesOut, onClose: () => void) {
    const upsertMutation = useUpsertCartao();
    const deleteMutation = useDeleteCartao();
 
-   const [formData, setFormData] = useState<CartaoFormState>(() =>
-      buildFormState(item)
-   );
+   // Snapshot do que veio do servidor: `isDirty` compara com ele. Não muda
+   // depois do mount — salvar fecha o modal, e a page o remonta por item.
+   const [initial] = useState<CartaoFormState>(() => buildFormState(item));
+   const [formData, setFormData] = useState<CartaoFormState>(initial);
    const [errors, setErrors] = useState<CartaoFormErrors>({});
+   // Trava síncrona: o `isPending` da mutation só chega no próximo render, e
+   // um Enter repetido no campo entraria duas vezes no submit.
+   const savingRef = useRef(false);
 
-   const handleInput = (
-      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-   ) => {
-      const { name, value } = e.target;
+   // Na ordem do formulário: o modal marca cada um e o Salvar mostra a soma.
+   const changedFields = FORM_ORDER.filter((k) => formData[k] !== initial[k]);
+   const isDirty = changedFields.length > 0;
+
+   const setField = (name: keyof CartaoFormState, value: string) => {
       setFormData((prev) => ({ ...prev, [name]: value }));
-      // Qualquer edição no par do idioma pode resolver o erro do nível.
+      // Editar o campo resolve o próprio erro; qualquer edição no par do
+      // idioma também pode resolver o erro do nível.
       const lang = LANG_FIELDS.find(
          (f) => f.levelName === name || f.validadeName === name
       );
-      if (lang && errors[lang.levelName]) {
-         setErrors((prev) => ({ ...prev, [lang.levelName]: undefined }));
+      const limpar = [name, lang?.levelName].filter(
+         (k): k is keyof CartaoFormState => !!k && !!errors[k]
+      );
+      if (limpar.length > 0) {
+         setErrors((prev) => {
+            const next = { ...prev };
+            for (const k of limpar) delete next[k];
+            return next;
+         });
       }
    };
 
+   const handleInput = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+   ) => setField(e.target.name as keyof CartaoFormState, e.target.value);
+
    const handleSave = async () => {
+      if (savingRef.current || !isDirty) return;
       const found = validate(formData);
-      const invalidos = LANG_FIELDS.filter((f) => found[f.levelName]);
-      if (invalidos.length > 0) {
+      const primeiro = FORM_ORDER.find((k) => found[k]);
+      if (primeiro) {
          setErrors(found);
          // O erro no campo pode estar abaixo da dobra do modal e só é lido
-         // pelo leitor de tela com foco no Select: foca o primeiro e resume
+         // pelo leitor de tela com foco no campo: foca o primeiro e resume
          // no toast.
-         document.getElementById(invalidos[0].levelName)?.focus();
+         document.getElementById(primeiro)?.focus();
          push({
             title: "Atenção",
-            message: `Informe o nível de ${invalidos
-               .map((f) => f.lang)
-               .join(" e ")} para registrar a validade.`,
+            message: resumoDosErros(found),
             type: "error",
          });
          return;
@@ -126,16 +178,17 @@ export function useCartaoForm(item: TripCartoesOut, onClose: () => void) {
       if (!hasAnyValue) {
          push({
             title: "Atenção",
-            // O "Remover cadastro" só existe para quem tem `delete`.
+            // O "Remover" só existe para quem tem `delete`.
             message:
                isEdit && hasPerm("instrucao.cartoes", "delete")
-                  ? "Todos os campos estão vazios. Para apagar o cartão, use “Remover cadastro”."
+                  ? "Todos os campos estão vazios. Para apagar o cartão, use “Remover”."
                   : "Preencha ao menos um campo para salvar.",
             type: "error",
          });
          return;
       }
 
+      savingRef.current = true;
       try {
          await upsertMutation.mutateAsync({ trip_id: item.trip_id, data });
          push({
@@ -146,6 +199,8 @@ export function useCartaoForm(item: TripCartoesOut, onClose: () => void) {
          });
          onClose();
       } catch (err: unknown) {
+         // Só o erro libera a trava: no sucesso o modal fecha.
+         savingRef.current = false;
          push({
             title: "Erro",
             message: formatSaveError(
@@ -173,6 +228,9 @@ export function useCartaoForm(item: TripCartoesOut, onClose: () => void) {
    return {
       formData,
       errors,
+      isDirty,
+      changedFields,
+      setField,
       handleInput,
       handleSave,
       handleDelete,

@@ -22,6 +22,11 @@ import type { CartaoFiltro, DocStats } from "../utils/cartaoStats";
  * documentos e quatro contadores por faixa, cada contador tem ~65px no
  * celular, e "A VENCER" ao lado do número não caberia.
  *
+ * O rótulo quebra entre palavras ("A / VENCER"), nunca trunca: é ele que diz o
+ * que o número conta (`docs/ai/notes/ui-ux.md`, "contador de KPI quebra, não
+ * trunca"). O número vai com `mt-auto` e leva a barra junto: contadores
+ * vizinhos de uma e de duas linhas de rótulo alinham número e barra pela base.
+ *
  * `<button>` nativo (e não `Button` do Flowbite): o alvo é um bloco com
  * rótulo, número e barra, e o padding do componente brigaria com a densidade.
  */
@@ -55,7 +60,7 @@ const CounterButton = memo(function CounterButton({
          title={`${nome}${dica} — clique para filtrar`}
          onClick={() => onToggle(doc.key, status)}
          className={clsx(
-            "min-w-0 rounded border px-1.5 py-1 text-left transition-colors",
+            "flex min-w-0 flex-col rounded border px-1.5 py-1 text-left transition-colors",
             active ? "shadow-sm" : "border-slate-200 bg-white hover:bg-gray-50"
          )}
          style={
@@ -68,18 +73,18 @@ const CounterButton = memo(function CounterButton({
          }
       >
          <span
-            className="block truncate text-[9px] font-semibold tracking-wide uppercase"
+            className="block text-[9px] leading-tight font-semibold tracking-wide uppercase"
             style={{ color: colors.text }}
          >
             {STATUS_LABELS[status]}
          </span>
          <span
-            className="block text-base leading-tight font-bold tabular-nums"
+            className="mt-auto mb-1 block text-base leading-tight font-bold tabular-nums"
             style={{ color: colors.text }}
          >
             {count}
          </span>
-         <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-gray-200">
+         <span className="block h-1 w-full overflow-hidden rounded-full bg-gray-200">
             <span
                className="block h-full rounded-full"
                style={{ width: `${pct}%`, backgroundColor: colors.dot }}

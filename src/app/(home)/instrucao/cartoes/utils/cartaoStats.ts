@@ -18,9 +18,10 @@ export interface CartaoFiltro {
 }
 
 /**
- * Contagem por documento sobre a lista inteira (antes do recorte): senão o
- * número que gerou o clique sumiria ao clicar. `efetivo` é o denominador comum
- * das barras, para que sejam comparáveis entre documentos.
+ * Contagem por documento sobre a lista que a página passa: o resultado de
+ * busca, P/G e Cartão, ANTES do recorte do resumo — senão o número que gerou o
+ * clique sumiria ao clicar. `efetivo` é o denominador comum das barras, para
+ * que sejam comparáveis entre documentos.
  */
 export function computeDocStats(
    pilotos: TripCartoesOut[]

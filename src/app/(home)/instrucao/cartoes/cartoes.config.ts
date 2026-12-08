@@ -4,10 +4,10 @@ import type { CartaoStatus } from "./types";
 
 type Cartao = CartoesPublic | null | undefined;
 
-// Fonte única das provas — consumida pelas badges e FieldRows do card
-// (PilotCard), pelos inputs de data do modal de edição e pelo resumo. `key` é
-// o prefixo do campo no schema: `${key}_validade`. A ordem aqui é a ordem
-// canônica exibida em toda a feature (badges, linhas expandidas e formulário).
+// Fonte única das provas — consumida pelas colunas da tabela, pelos cards,
+// pelos inputs de data do modal de edição e pelo resumo. `key` é o prefixo do
+// campo no schema: `${key}_validade`. A ordem aqui é a ordem canônica exibida
+// em toda a feature (colunas, cards e formulário).
 export interface ProvaField {
    key: string;
    label: string;
@@ -25,10 +25,9 @@ export const PROVA_FIELDS: ProvaField[] = [
    { key: "cvi", label: "CVI", validade: (c) => c?.cvi_validade ?? null },
 ];
 
-// Fonte única dos idiomas — consumida pelas badges (colapsado), pelos
-// LangCards (expandido), pelo formulário e pelo resumo. `abbr` compõe o rótulo
-// curto da badge (ex.: "ESP A2"); `levelName`/`validadeName` são os campos do
-// schema que o formulário edita.
+// Fonte única dos idiomas — consumida pelas colunas da tabela, pelos cards,
+// pelo formulário e pelo resumo. `abbr` é a sigla curta (ex.: "ESP");
+// `levelName`/`validadeName` são os campos do schema que o formulário edita.
 export interface LangField {
    key: string;
    lang: string;
@@ -64,7 +63,7 @@ export const LANG_FIELDS: LangField[] = [
 // resumo e um recorte possível da lista (`?doc=<key>&status=<status>`).
 export interface DocField {
    key: string;
-   /** Sigla curta, igual à das badges do card (PTAI, ESP…). */
+   /** Sigla curta, a mesma do cabeçalho da tabela e do card (PTAI, ESP…). */
    label: string;
    /** Nome por extenso, para `title` e nome acessível. */
    nome: string;
