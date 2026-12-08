@@ -95,11 +95,12 @@ const query = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
 const tipo = () => screen.getByLabelText("Tipo") as HTMLSelectElement;
 const pg = () =>
    screen.getByRole("button", { name: "Posto/Graduação" }) as HTMLButtonElement;
-const removerTag = () =>
+// O nome acessível diz qual filtro o X remove: `Remover filtro <rótulo>`.
+const removerTag = (rotulo: string) =>
    agir(
       () =>
          void fireEvent.click(
-            screen.getByRole("button", { name: "Remover filtro" })
+            screen.getByRole("button", { name: `Remover filtro ${rotulo}` })
          )
    );
 
@@ -117,7 +118,7 @@ describe("cegep/comiss — X da tag a partir de uma URL sem filtro", () => {
       );
       expect(pg().textContent).toContain("Ten Brig");
 
-      await removerTag();
+      await removerTag("P/G");
 
       // A transição da escolha segue pendente: o resíduo dela não segura o
       // seletor no valor antigo.
@@ -136,7 +137,7 @@ describe("cegep/comiss — X da tag a partir de uma URL sem filtro", () => {
       );
       expect(tipo().value).toBe("periodo");
 
-      await removerTag();
+      await removerTag("Tipo");
       expect(tipo().value).toBe("");
       expect(query().has("tipo")).toBe(false);
 
@@ -157,7 +158,7 @@ describe("cegep/comiss — X da tag a partir de uma URL sem filtro", () => {
       );
       expect(aberto().checked).toBe(false);
 
-      await removerTag();
+      await removerTag("Situação");
       expect(aberto().checked).toBe(true);
       expect(query().has("status")).toBe(false);
 

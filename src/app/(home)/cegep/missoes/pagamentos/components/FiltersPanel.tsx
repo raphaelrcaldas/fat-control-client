@@ -14,6 +14,9 @@ import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
 import { PagamentosFilters } from "../hooks/usePagamentosFilters";
 
+/** `id` do painel: o botão que o abre e fecha aponta para ele (`aria-controls`). */
+export const PAINEL_FILTROS_ID = "pagamentos-filtros-painel";
+
 type Props = {
    filters: PagamentosFilters;
    show: boolean;
@@ -41,6 +44,8 @@ export function FiltersPanel({ filters, show }: Props) {
 
    return (
       <section
+         id={PAINEL_FILTROS_ID}
+         inert={!show}
          className={clsx(
             "grid transition-[grid-template-rows] duration-300 ease-in-out",
             show ? "grid-rows-[1fr]" : "grid-rows-[0fr]"

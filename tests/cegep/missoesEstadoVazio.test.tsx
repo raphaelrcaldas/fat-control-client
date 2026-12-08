@@ -121,7 +121,7 @@ describe("cegep/missoes pagamentos — estado vazio depois do commit do 'Limpar'
    it("lista filtrada vazia, Limpar e commit: até a resposta nova chegar é skeleton, não 'Nenhum registro encontrado'", async () => {
       consultas.pagamentos.mockReturnValue(resultadoPagamentos());
       reiniciar("n_doc=999999");
-      const { rerender } = render(<FilterPage active />);
+      const { rerender } = render(<FilterPage />);
       expect(screen.getByText("Nenhum registro encontrado")).toBeTruthy();
 
       await limpar();
@@ -134,7 +134,7 @@ describe("cegep/missoes pagamentos — estado vazio depois do commit do 'Limpar'
       expect(screen.getByText("Carregando pagamentos…")).toBeTruthy();
 
       consultas.pagamentos.mockReturnValue(resultadoPagamentos());
-      rerender(<FilterPage active />);
+      rerender(<FilterPage />);
       expect(screen.getByText("Nenhum registro encontrado")).toBeTruthy();
    });
 });

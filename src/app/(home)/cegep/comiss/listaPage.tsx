@@ -377,19 +377,22 @@ export function ListaPage() {
                </span>
 
                {searchUser && (
-                  <FilterTag onRemove={removeSearch}>
+                  <FilterTag rotulo="Militar" onRemove={removeSearch}>
                      Militar: {searchUser}
                   </FilterTag>
                )}
 
                {statusExibido !== "aberto" && (
-                  <FilterTag onRemove={() => escolherStatus("aberto")}>
+                  <FilterTag
+                     rotulo="Situação"
+                     onRemove={() => escolherStatus("aberto")}
+                  >
                      Situação: {STATUS_LABELS[statusExibido] ?? statusExibido}
                   </FilterTag>
                )}
 
                {pgExibido.length > 0 && (
-                  <FilterTag onRemove={() => escolherPG([])}>
+                  <FilterTag rotulo="P/G" onRemove={() => escolherPG([])}>
                      P/G:{" "}
                      {pgExibido
                         .map(
@@ -402,14 +405,17 @@ export function ListaPage() {
                )}
 
                {tipoExibido && (
-                  <FilterTag onRemove={() => escolherTipo("")}>
+                  <FilterTag rotulo="Tipo" onRemove={() => escolherTipo("")}>
                      Tipo:{" "}
                      {tipoExibido === "periodo" ? "Período" : "Comparativo"}
                   </FilterTag>
                )}
 
                {moduloExibido && (
-                  <FilterTag onRemove={() => escolherModulo("")}>
+                  <FilterTag
+                     rotulo="Módulo"
+                     onRemove={() => escolherModulo("")}
+                  >
                      Módulo: {moduloExibido === "sim" ? "Sim" : "Não"}
                   </FilterTag>
                )}
@@ -417,7 +423,7 @@ export function ListaPage() {
                <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-slate-500 underline hover:text-slate-700"
+                  className="focus-visible:outline-primary-600 min-h-[24px] text-xs text-slate-500 underline hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2"
                >
                   Limpar todos
                </button>
@@ -701,9 +707,12 @@ function FilterLabel({
 
 function FilterTag({
    children,
+   rotulo,
    onRemove,
 }: {
    children: React.ReactNode;
+   /** Nome do filtro, para o nome acessível do X (`Remover filtro <rótulo>`). */
+   rotulo: string;
    onRemove: () => void;
 }) {
    return (
@@ -712,9 +721,9 @@ function FilterTag({
             <span>{children}</span>
             <button
                type="button"
-               aria-label="Remover filtro"
+               aria-label={`Remover filtro ${rotulo}`}
                onClick={onRemove}
-               className="hover:text-primary-800 ml-1"
+               className="hover:text-primary-800 focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2"
             >
                <HiX className="h-3 w-3" />
             </button>

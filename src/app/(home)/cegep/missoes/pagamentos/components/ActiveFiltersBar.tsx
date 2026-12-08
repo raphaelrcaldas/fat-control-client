@@ -12,6 +12,7 @@ import {
    HiTag,
 } from "react-icons/hi";
 import { formatDateFull } from "@/../utils/dateHandler";
+import { PAINEL_FILTROS_ID } from "./FiltersPanel";
 import {
    defaultFim,
    defaultIni,
@@ -70,7 +71,7 @@ export function ActiveFiltersBar({
                   <button
                      type="button"
                      onClick={clearFilters}
-                     className="text-xs text-gray-500 underline hover:text-gray-700"
+                     className="focus-visible:outline-primary-600 min-h-[24px] text-xs text-gray-500 underline hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                      Limpar todos
                   </button>
@@ -87,7 +88,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label={`Remover filtro Ordem: ${td === "om" ? "Missão" : "Serviço"}`}
                            onClick={() => removeTipoDoc(td)}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -104,7 +105,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label={`Remover filtro Nº ${localNDoc}`}
                            onClick={removeNDoc}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -121,7 +122,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label={`Remover filtro Tipo: ${tipo.toUpperCase()}`}
                            onClick={() => removeSelectedTipo(tipo)}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -138,7 +139,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label={`Remover filtro Situação: ${rotuloSit(sit)}`}
                            onClick={() => removeSelectedSit(sit)}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -155,7 +156,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label={`Remover filtro Militar: ${localUserSearch}`}
                            onClick={removeUserSearch}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -174,7 +175,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label="Remover filtro Afastamento"
                            onClick={removeDataInicio}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -191,7 +192,7 @@ export function ActiveFiltersBar({
                            type="button"
                            aria-label="Remover filtro Regresso"
                            onClick={removeDataFim}
-                           className="ml-1 hover:text-red-600"
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                            <HiX className="h-3 w-3" />
                         </button>
@@ -204,7 +205,9 @@ export function ActiveFiltersBar({
             color="light"
             size="sm"
             onClick={onToggleFilters}
-            className="shrink-0"
+            aria-expanded={showFilters}
+            aria-controls={PAINEL_FILTROS_ID}
+            className="focus-visible:outline-primary-600 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
          >
             <HiFilter className="mr-2 h-4 w-4" />
             <span className="w-11 text-left">

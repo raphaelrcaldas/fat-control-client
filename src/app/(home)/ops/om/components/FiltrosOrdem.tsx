@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { TextInput } from "flowbite-react";
 import { HiChevronDown, HiChevronUp } from "react-icons/hi";
 import clsx from "clsx";
@@ -43,6 +43,7 @@ export function FiltrosOrdemComponent({
    defaultDates,
 }: FiltrosOrdemProps) {
    const [expanded, setExpanded] = useState(false);
+   const painelId = useId();
    const [allowOverflow, setAllowOverflow] = useState(false);
 
    // TanStack Query - cache automatico
@@ -108,6 +109,8 @@ export function FiltrosOrdemComponent({
             <button
                type="button"
                onClick={() => setExpanded(!expanded)}
+               aria-expanded={expanded}
+               aria-controls={painelId}
                className="-my-2 flex min-w-0 flex-1 flex-wrap items-center gap-2 py-2 text-left transition-colors"
             >
                <span className="text-sm font-bold tracking-wider text-gray-500 uppercase">
@@ -165,7 +168,7 @@ export function FiltrosOrdemComponent({
                   <button
                      type="button"
                      onClick={onClearFiltros}
-                     className="text-xs text-gray-400 transition-colors hover:text-red-600"
+                     className="focus-visible:outline-primary-600 min-h-[24px] px-1 text-xs text-gray-600 transition-colors hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                      Limpar
                   </button>
@@ -173,21 +176,25 @@ export function FiltrosOrdemComponent({
                <button
                   type="button"
                   onClick={() => setExpanded(!expanded)}
-                  className="-m-1 grid place-items-center rounded p-1"
+                  aria-expanded={expanded}
+                  aria-controls={painelId}
+                  className="focus-visible:outline-primary-600 -m-1 grid place-items-center rounded p-1 focus-visible:outline-2 focus-visible:outline-offset-2"
                   aria-label={
                      expanded ? "Recolher filtros" : "Expandir filtros"
                   }
                >
                   {expanded ? (
-                     <HiChevronUp className="h-5 w-5 text-gray-400" />
+                     <HiChevronUp className="h-5 w-5 text-gray-500" />
                   ) : (
-                     <HiChevronDown className="h-5 w-5 text-gray-400" />
+                     <HiChevronDown className="h-5 w-5 text-gray-500" />
                   )}
                </button>
             </div>
          </div>
 
          <div
+            id={painelId}
+            inert={!expanded}
             className={clsx(
                "grid transition-[grid-template-rows,opacity] duration-300 ease-in-out",
                expanded

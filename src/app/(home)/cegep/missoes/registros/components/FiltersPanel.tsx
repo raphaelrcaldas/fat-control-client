@@ -17,6 +17,9 @@ import { MultiSelect } from "@/components/MultiSelect";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
 import { RegistrosFilters } from "../hooks/useRegistrosFilters";
 
+/** `id` do painel: o botão que o abre e fecha aponta para ele (`aria-controls`). */
+export const PAINEL_FILTROS_ID = "registros-filtros-painel";
+
 type Props = {
    filters: RegistrosFilters;
    show: boolean;
@@ -51,6 +54,8 @@ export function FiltersPanel({ filters, show }: Props) {
    return (
       /* Painel colapsável (transição grid-rows, igual Pagamentos) */
       <section
+         id={PAINEL_FILTROS_ID}
+         inert={!show}
          className={clsx(
             "order-2 grid shrink-0 transition-[grid-template-rows] duration-300 ease-in-out",
             show ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
@@ -235,7 +240,7 @@ export function FiltersPanel({ filters, show }: Props) {
                                  type="button"
                                  aria-pressed={isSelected}
                                  onClick={() => toggleEtiqueta(etiqueta.id!)}
-                                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+                                 className={`inline-flex min-h-[24px] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                                     isSelected
                                        ? "text-white shadow-sm"
                                        : "border border-dashed"

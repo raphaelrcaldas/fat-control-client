@@ -28,7 +28,7 @@ import {
 } from "react-icons/hi";
 import { clsx } from "clsx";
 
-export function FilterPage({ active }: { active: boolean }) {
+export function FilterPage() {
    const [showFilters, setShowFilters] = useState(false);
    const [showModal, setShowModal] = useState(false);
    const [selectedRecord, setSelectedRecord] = useState<PagamentoRecord | null>(
@@ -58,20 +58,17 @@ export function FilterPage({ active }: { active: boolean }) {
       isError,
       error,
       refetch,
-   } = usePagamentos(
-      {
-         page: currentPage,
-         limit: itemsPerPage,
-         tipo_doc: tipoDoc?.length ? tipoDoc : undefined,
-         n_doc: nDoc || undefined,
-         tipo: selectedTipo?.length ? selectedTipo : undefined,
-         sit: selectedSit?.length ? selectedSit : undefined,
-         user: userSearch?.toLowerCase() || undefined,
-         ini: dataInicio || undefined,
-         fim: dataFim || undefined,
-      },
-      { enabled: active }
-   );
+   } = usePagamentos({
+      page: currentPage,
+      limit: itemsPerPage,
+      tipo_doc: tipoDoc?.length ? tipoDoc : undefined,
+      n_doc: nDoc || undefined,
+      tipo: selectedTipo?.length ? selectedTipo : undefined,
+      sit: selectedSit?.length ? selectedSit : undefined,
+      user: userSearch?.toLowerCase() || undefined,
+      ini: dataInicio || undefined,
+      fim: dataFim || undefined,
+   });
 
    const misRecords = data?.items ?? null;
    const totalRecords = data?.total ?? 0;

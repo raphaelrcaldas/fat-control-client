@@ -5,7 +5,6 @@ import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { MdHealthAndSafety } from "react-icons/md";
 import clsx from "clsx";
 import { Button } from "flowbite-react";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useCartoesSaude } from "@/hooks/queries";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
@@ -134,9 +133,9 @@ export default function CartoesSaudePage() {
       (value) => updateParams({ search: value || undefined }),
       500
    );
-   // A consulta segue o rascunho com a mesma pausa de sempre; a URL só
-   // acompanha.
-   const debouncedSearch = useDebouncedValue(searchUser, 500);
+   // A consulta segue a URL (`urlSearch`), não o rascunho: o atraso é o do
+   // `useCampoDaUrl`, e o Limpar, que zera tudo numa escrita só, não dispara
+   // consulta intermediária.
 
    // Recortes de um clique e listas (tripulante, validade, ata, P/G, função): a
    // escolha aparece na hora — botões, contadores do resumo, contador de
@@ -204,7 +203,7 @@ export default function CartoesSaudePage() {
       error,
       refetch,
    } = useCartoesSaude({
-      search: debouncedSearch || undefined,
+      search: urlSearch || undefined,
       p_g: filterPG.length > 0 ? filterPG.join(",") : undefined,
       funcao: filterFunc.length > 0 ? filterFunc.join(",") : undefined,
       tripulante: tripParam,
@@ -321,7 +320,7 @@ export default function CartoesSaudePage() {
    //   ele que diz o que a lista, ou a falta dela, representa. Entre o
    //   Limpar e o commit, uma lista vazia ainda é a do filtro antigo.
    const listaFiltrada =
-      !!debouncedSearch ||
+      !!urlSearch ||
       filterPG.length > 0 ||
       filterFunc.length > 0 ||
       tripFilterUrl !== "trip" ||
@@ -557,7 +556,7 @@ export default function CartoesSaudePage() {
                            data={sortedData}
                            onCardClick={handleRowClick}
                            hasActiveFilters={listaFiltrada}
-                           searchTerm={debouncedSearch}
+                           searchTerm={urlSearch}
                         />
                      </div>
                      {/* Regiao viva sempre montada: leitor de tela nao anuncia
@@ -580,7 +579,7 @@ export default function CartoesSaudePage() {
                            onSort={handleSort}
                            onRowClick={handleRowClick}
                            hasActiveFilters={listaFiltrada}
-                           searchTerm={debouncedSearch}
+                           searchTerm={urlSearch}
                            isSelected={cart.has}
                            onToggle={cart.toggle}
                            onSelectMany={cart.addMany}

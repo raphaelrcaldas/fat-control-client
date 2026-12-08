@@ -18,6 +18,8 @@
 // - `irPara(query)` é a navegação por fora (voltar/avançar, link): vale na
 //   hora e supera qualquer escrita pendente, também sem resolver a promessa
 //   dela.
+// - O commit entrega a URL nova também a quem montou durante a transição
+//   pendente (um componente que aparece no mesmo clique que navega).
 //
 // O que NÃO imita: busca de RSC, scroll, prefetch.
 // `useRouter().push/replace` não devolvem promessa, como no Next.
@@ -99,6 +101,10 @@ export function comitar() {
    atual = new URLSearchParams(url.split("?")[1] ?? "");
    estadoAtual = resolvido(atual);
    resolver();
+   // Quem montou durante a transição pendente nasceu com a URL antiga (o
+   // `useState` de `useSearchParams` parte de `estadoAtual`) e nunca recebeu a
+   // promessa dela: no Next, o contexto entrega a URL nova a todos no commit.
+   distribuir(estadoAtual);
 }
 
 /** `comitar()` dentro de `act` assíncrono: a transição termina antes de seguir. */

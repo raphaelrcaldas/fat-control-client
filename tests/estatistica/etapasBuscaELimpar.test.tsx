@@ -14,20 +14,24 @@ import {
    screen,
 } from "@testing-library/react";
 
+const { useEtapas } = vi.hoisted(() => ({
+   useEtapas: vi.fn((_params: { origem?: string; anv?: string[] }) => ({
+      data: [],
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: () => {},
+   })),
+}));
+
 vi.mock("next/navigation", async () =>
    (await import("../helpers/navegacaoPendente")).moduloNavegacao(
       "/estatistica/etapas"
    )
 );
 vi.mock("@/hooks/queries", () => ({
-   useEtapas: () => ({
-      data: [],
-      isLoading: false,
-      isFetching: false,
-      isError: false,
-      error: null,
-      refetch: vi.fn(),
-   }),
+   useEtapas,
    useFuncoes: () => ({
       funcoes: [
          { cod: "pil", nome: "Piloto" },
@@ -78,6 +82,7 @@ const DATAS = `data_ini=${INI}&data_fim=${FIM}`;
 const OUTRA_INI = "2020-01-01";
 
 const agir = (fn: () => void) => act(async () => fn());
+const avancar = (ms: number) => agir(() => void vi.advanceTimersByTime(ms));
 const query = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
 const campo = (id: string) => document.getElementById(id) as HTMLInputElement;
 const botaoFiltros = () => screen.getByRole("button", { name: /^Filtros/ });
@@ -101,7 +106,6 @@ describe("etapas — campos de texto com a navegação pendente", () => {
 
    const digitar = (id: string, value: string) =>
       agir(() => void fireEvent.change(campo(id), { target: { value } }));
-   const avancar = (ms: number) => agir(() => void vi.advanceTimersByTime(ms));
 
    // Origem e destino viajam em maiúsculas; o tripulante, como digitado.
    it.each([
@@ -293,5 +297,35 @@ describe("etapas — Limpar e contador pelo exibido", () => {
          screen.getByRole("button", { name: "Aeronave" }).textContent
       ).toContain("Todas");
       expect(contador()).not.toMatch(/\d/);
+   });
+});
+
+describe("etapas — a consulta segue a URL", () => {
+   beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+   });
+
+   it("Limpar com origem e aeronave ativas: nenhuma consulta com combinação intermediária", async () => {
+      reiniciar(`${DATAS}&origem=SBBR&anv=2850`);
+      render(<EtapasPage />);
+      useEtapas.mockClear();
+
+      await agir(() => void fireEvent.click(limparTodos()!));
+      await comitarEAguardar();
+      // Passa o atraso que a consulta tinha antes de seguir a URL.
+      await avancar(1000);
+
+      const consultas = useEtapas.mock.calls.map(([params]) => ({
+         origem: params.origem,
+         anv: params.anv,
+      }));
+      // Só o estado de antes (origem e aeronave) ou o de depois (nenhuma).
+      for (const c of consultas) {
+         expect(
+            (c.origem === "SBBR" && c.anv?.[0] === "2850") ||
+               (c.origem === undefined && c.anv === undefined)
+         ).toBe(true);
+      }
+      expect(consultas.at(-1)).toEqual({ origem: undefined, anv: undefined });
    });
 });

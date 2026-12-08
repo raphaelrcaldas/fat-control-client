@@ -328,3 +328,38 @@ describe("cartões de saúde — Limpar e contadores pelo exibido", () => {
       expect(query().has("func")).toBe(false);
    });
 });
+
+describe("cartões de saúde — a consulta segue a URL", () => {
+   beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+   });
+   afterEach(() => {
+      vi.useRealTimers();
+   });
+
+   it("Limpar com busca e P/G ativos: nenhuma consulta com combinação intermediária", async () => {
+      reiniciar("search=abc&pg=1T");
+      render(<CartoesSaudePage />);
+      useCartoesSaude.mockClear();
+
+      await clicar(/Limpar filtros/);
+      await comitarEAguardar();
+      // Passa o atraso que a consulta tinha antes de seguir a URL.
+      await act(async () => {
+         vi.advanceTimersByTime(1000);
+      });
+
+      const consultas = useCartoesSaude.mock.calls.map(([params]) => ({
+         search: params.search,
+         p_g: params.p_g,
+      }));
+      // Só o estado de antes (busca e P/G) ou o de depois (nenhum dos dois).
+      for (const c of consultas) {
+         expect(
+            (c.search === "abc" && c.p_g === "1T") ||
+               (c.search === undefined && c.p_g === undefined)
+         ).toBe(true);
+      }
+      expect(consultas.at(-1)).toEqual({ search: undefined, p_g: undefined });
+   });
+});

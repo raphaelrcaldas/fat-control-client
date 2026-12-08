@@ -1,16 +1,37 @@
 "use client";
 
-import { TabItem, Tabs, Button } from "flowbite-react";
+import { TabItem, Tabs, Button, type TabsRef } from "flowbite-react";
 import { HiPlus, HiCalculator } from "react-icons/hi";
 import { MdOutlineAttachMoney } from "react-icons/md";
 import { IoMdPaper, IoMdSettings } from "react-icons/io";
 import { RegisPage } from "./registros/register";
 import { FilterPage } from "./pagamentos/filterPage";
+import { PagamentosSkeleton } from "./pagamentos/components/PagamentosSkeleton";
+import { RegistrosSkeleton } from "./registros/components/RegistrosSkeleton";
 import { ConfigPage } from "./configuracoes/configPage";
 import { CalculadoraPage } from "./calculadora/calculadoraPage";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
+
+// Chaves de filtro e de página que as abas Registros e Pagamentos leem da
+// mesma URL. Cada aba começa limpa: trocar de aba apaga todas e só o `tab`
+// fica. (O estado de painel aberto fica em `localStorage`, não na URL.)
+const CHAVES_DE_FILTRO = [
+   "tipo_doc",
+   "n_doc",
+   "tipo",
+   "user",
+   "city",
+   "sit",
+   "etiquetas",
+   "ini",
+   "fim",
+   "page",
+   "per_page",
+] as const;
 
 const TAB_NAMES = [
    "registros",
@@ -56,8 +77,54 @@ export default function MissPage() {
       0
    );
 
+   // Aba visível, no mesmo instante do clique: o `Tabs` do Flowbite guarda o
+   // índice por conta própria e não segue a URL (que só comita depois). Só
+   // Registros e Pagamentos, as telas com filtro na URL, ficam montadas apenas
+   // quando ativas: o painel inativo seguia montado, e o debounce de um campo
+   // digitado antes da troca gravava o filtro na URL da aba nova. Calculadora
+   // e Configurações seguem montadas, para a simulação em andamento não se
+   // perder ao alternar de aba.
+   //
+   // O painel antigo some no clique, mas o novo só monta quando a URL
+   // comitada também é a dele (`abaVisivel === activeTabIndex`): antes disso a
+   // URL ainda traz os filtros e a página da aba anterior, e a aba nova
+   // mostraria os chips deles e consultaria a API com eles. Nesse intervalo
+   // aparece o esqueleto da aba.
+   const [abaVisivel, setAbaVisivel] = useState(activeTabIndex);
+   const [viewMode] = usePersistedState<"cards" | "table">(
+      "missoes-view-mode",
+      "cards"
+   );
+
+   // URL que muda por fora (link do menu para `/cegep/missoes`, voltar/avançar):
+   // a aba visível e o cabeçalho do `Tabs` seguem a URL, senão o esqueleto
+   // ficaria para sempre. O commit da própria troca (`pretendida`) não conta.
+   const tabsRef = useRef<TabsRef>(null);
+   const pretendida = useRef<number | null>(null);
+   const sincronizando = useRef(false);
+   useEffect(() => {
+      if (pretendida.current === activeTabIndex) {
+         pretendida.current = null;
+         return;
+      }
+      pretendida.current = null;
+      setAbaVisivel(activeTabIndex);
+      sincronizando.current = true;
+      tabsRef.current?.setActiveTab(activeTabIndex);
+      sincronizando.current = false;
+   }, [activeTabIndex]);
+
    function handleTabChange(index: number) {
+      // Chamado pelo `setActiveTab` da sincronização acima: a URL já é esta.
+      if (sincronizando.current) return;
+      pretendida.current = index;
+      setAbaVisivel(index);
+      // Uma só escrita, com `replace`: o filtro e a página da aba anterior não
+      // seguem para a nova.
       setParams({
+         ...Object.fromEntries(
+            CHAVES_DE_FILTRO.map((chave) => [chave, undefined])
+         ),
          tab: TAB_NAMES[index] === "registros" ? undefined : TAB_NAMES[index],
       });
    }
@@ -102,6 +169,7 @@ export default function MissPage() {
          {/* Tabs */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
             <Tabs
+               ref={tabsRef}
                aria-label="Tabs de missões"
                onActiveTabChange={handleTabChange}
                theme={tabsTheme}
@@ -112,7 +180,12 @@ export default function MissPage() {
                   icon={IoMdPaper}
                >
                   <div className="animate-fade-in">
-                     <RegisPage />
+                     {abaVisivel === 0 &&
+                        (activeTabIndex === 0 ? (
+                           <RegisPage />
+                        ) : (
+                           <RegistrosSkeleton viewMode={viewMode} />
+                        ))}
                   </div>
                </TabItem>
 
@@ -122,7 +195,14 @@ export default function MissPage() {
                   icon={MdOutlineAttachMoney}
                >
                   <div className="animate-fade-in">
-                     <FilterPage active={activeTabIndex === 1} />
+                     {abaVisivel === 1 &&
+                        (activeTabIndex === 1 ? (
+                           <FilterPage />
+                        ) : (
+                           <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+                              <PagamentosSkeleton rows={10} />
+                           </div>
+                        ))}
                   </div>
                </TabItem>
 

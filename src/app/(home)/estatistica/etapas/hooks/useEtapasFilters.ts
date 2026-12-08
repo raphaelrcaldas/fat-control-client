@@ -9,7 +9,6 @@ import {
    startTransition,
 } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useEtapas } from "@/hooks/queries";
@@ -203,8 +202,8 @@ export function useEtapasFilters() {
    // --- Campos de texto: rascunho local + gravação adiada na URL ---
    // `useCampoDaUrl` ignora o eco das próprias gravações (apagar o campo antes
    // do commit de uma gravação anterior não devolve o texto) e adota a URL que
-   // vem por fora (voltar/avançar). O que vai à consulta segue o rascunho com
-   // a mesma pausa de sempre (`debounced*`); a URL só acompanha.
+   // vem por fora (voltar/avançar). A consulta segue a URL (`url*`), não o
+   // rascunho: o atraso é só o do `useCampoDaUrl`.
    const [filterOrigem, setFilterOrigem, limparOrigem] = useCampoDaUrl(
       urlOrigem,
       (value) => updateParams({ origem: value || undefined }),
@@ -226,10 +225,6 @@ export function useEtapasFilters() {
          ),
       350
    );
-
-   const debouncedOrigem = useDebouncedValue(filterOrigem, 350);
-   const debouncedDestino = useDebouncedValue(filterDestino, 350);
-   const debouncedTrip = useDebouncedValue(filterTrip, 350);
 
    // --- Escolhas: valem na hora; a URL só as alcança no commit ---
    // Controles, chips e contador mostram a escolha, e a consulta segue a URL
@@ -430,10 +425,10 @@ export function useEtapasFilters() {
    // Sem paginacao: o backend devolve as missoes da janela de datas inteira.
    const params = {
       anv: urlAnv.length > 0 ? urlAnv : undefined,
-      origem: debouncedOrigem || undefined,
-      destino: debouncedDestino || undefined,
-      trip_search: debouncedTrip || undefined,
-      funcao: debouncedTrip && urlFuncao ? urlFuncao : undefined,
+      origem: urlOrigem || undefined,
+      destino: urlDestino || undefined,
+      trip_search: urlTrip || undefined,
+      funcao: urlTrip && urlFuncao ? urlFuncao : undefined,
       esf_aer_id: urlEsfAerId ? Number(urlEsfAerId) : undefined,
       tipo_missao_cod: urlTipoMissao.length > 0 ? urlTipoMissao : undefined,
       data_ini: urlDataIni || undefined,
@@ -475,9 +470,8 @@ export function useEtapasFilters() {
 
    const hasActiveFilters = activeFilterCount > 0;
 
-   // Segundo indicador, pelo que a consulta usou (`params`: URL comitada e o
-   // texto já debounced): é ele que diz o que a lista em tela, ou a falta
-   // dela, representa. `hasActiveFilters` acende com o clique; entre o Limpar
+   // Segundo indicador, pelo que a consulta usou (`params`: a URL comitada):
+   // é ele que diz o que a lista em tela, ou a falta dela, representa. `hasActiveFilters` acende com o clique; entre o Limpar
    // e o commit, uma lista vazia ainda é a do filtro antigo.
    const listaFiltrada =
       urlDataIni !== getDefaultDataIni() ||

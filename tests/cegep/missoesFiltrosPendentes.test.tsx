@@ -158,7 +158,7 @@ describe.each([
 
 describe("cegep/missoes pagamentos — registros por página", () => {
    it("mostra a escolha na hora, grava per_page e realinha com a URL por fora", async () => {
-      render(<FilterPage active />);
+      render(<FilterPage />);
       const select = () =>
          screen.getByLabelText("Registros por página") as HTMLSelectElement;
       expect(select().value).toBe("10");
