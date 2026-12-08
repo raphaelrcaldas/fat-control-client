@@ -30,7 +30,13 @@ import {
    MdOutlineRateReview,
    MdOutlineCategory,
 } from "react-icons/md";
-import { FaUsers, FaBuilding, FaSitemap, FaUserGroup } from "react-icons/fa6";
+import {
+   FaUsers,
+   FaBuilding,
+   FaSitemap,
+   FaUserGroup,
+   FaPlane,
+} from "react-icons/fa6";
 import { FaPaperPlane } from "react-icons/fa";
 import { RiAdminLine } from "react-icons/ri";
 import { GiSecurityGate, GiJoystick } from "react-icons/gi";
@@ -359,6 +365,12 @@ export const navItems = [
             icon: FaSitemap,
             label: "Tenants",
             path: "/admin/tenants",
+         },
+         {
+            // Catálogo de projetos de aeronave e quais tenants operam cada um.
+            icon: FaPlane,
+            label: "Projetos",
+            path: "/admin/projetos",
          },
          // Acesso
          {

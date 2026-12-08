@@ -1,0 +1,274 @@
+"use client";
+
+import {
+   Table,
+   TableHead,
+   TableHeadCell,
+   TableBody,
+   TableRow,
+   TableCell,
+   Tooltip,
+} from "flowbite-react";
+import { FaPenToSquare, FaTrashCan, FaSitemap } from "react-icons/fa6";
+import clsx from "clsx";
+import type { ProjetoAdminOut } from "services/routes/projetos";
+import type { Tenant } from "services/routes/tenants";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { TenantChip, tenantSigla } from "./TenantChip";
+
+/** Chips visíveis na célula de organizações; o restante vira "+N". Três
+ *  siglas cabem na coluna no desktop; no celular (360px) só uma cabe sem
+ *  empurrar as ações para trás do scroll lateral. */
+const MAX_CHIPS = 3;
+const MAX_CHIPS_MOBILE = 1;
+
+const MAIS_CLASS =
+   "min-h-[24px] shrink-0 items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
+
+interface ProjetosTableProps {
+   projetos: ProjetoAdminOut[];
+   tenantsById: Map<string, Tenant>;
+   isBusy: boolean;
+   onTenants: (projeto: ProjetoAdminOut) => void;
+   onEdit: (projeto: ProjetoAdminOut) => void;
+   onDelete: (projeto: ProjetoAdminOut) => void;
+}
+
+/** Respiro horizontal menor no celular: com o `px-6` do tema as quatro
+ *  colunas passam de 360px e as ações ficam atrás do scroll lateral. */
+const CELL = "px-3 sm:px-6";
+
+/** Cabeçalho compartilhado pela tabela e pelo skeleton — as larguras precisam
+ *  ser as mesmas nos dois para não haver salto quando os dados chegam. */
+function ProjetosTableHead() {
+   return (
+      <TableHead>
+         <TableRow>
+            <TableHeadCell className={clsx(CELL, "sm:w-20")}>
+               Projeto
+            </TableHeadCell>
+            <TableHeadCell className={clsx(CELL, "sm:w-40")}>
+               Modelo
+            </TableHeadCell>
+            <TableHeadCell className={CELL}>
+               {/* O rótulo inteiro é o que estoura 360px: no celular vai a
+                   forma curta, e o nome completo segue para o leitor. */}
+               <span aria-hidden className="sm:hidden">
+                  Orgs
+               </span>
+               <span className="sr-only sm:not-sr-only">Organizações</span>
+            </TableHeadCell>
+            <TableHeadCell className={clsx(CELL, "sm:w-28")}>
+               <span className="sr-only">Ações</span>
+            </TableHeadCell>
+         </TableRow>
+      </TableHead>
+   );
+}
+
+const ACAO_CLASS =
+   "inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+
+export function ProjetosTable({
+   projetos,
+   tenantsById,
+   isBusy,
+   onTenants,
+   onEdit,
+   onDelete,
+}: ProjetosTableProps) {
+   return (
+      <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
+         <Table hoverable>
+            <ProjetosTableHead />
+            <TableBody className="divide-y">
+               {projetos.map((projeto) => {
+                  const visiveis = projeto.tenants.slice(0, MAX_CHIPS);
+                  const resto = projeto.tenants.length - visiveis.length;
+                  const restoMobile = projeto.tenants.length - MAX_CHIPS_MOBILE;
+                  const todas = projeto.tenants
+                     .map((id) => tenantSigla(id, tenantsById.get(id)))
+                     .join(", ");
+                  return (
+                     <TableRow key={projeto.id_projeto} className="bg-white">
+                        <TableCell className={CELL}>
+                           <span className="inline-grid size-9 place-items-center rounded-md bg-slate-100 font-mono text-xs font-bold text-slate-700 uppercase">
+                              {projeto.id_projeto}
+                           </span>
+                        </TableCell>
+                        <TableCell
+                           className={clsx(
+                              CELL,
+                              "font-semibold whitespace-nowrap text-slate-800"
+                           )}
+                        >
+                           {projeto.modelo}
+                        </TableCell>
+                        <TableCell className={CELL}>
+                           {projeto.tenants.length > 0 ? (
+                              // Uma linha só: o excedente vira o botão "+N"
+                              // (abre as organizações); a lista completa vai no
+                              // `title` e, para o leitor de tela, no `sr-only`
+                              // — os chips visuais são `aria-hidden`.
+                              <div
+                                 className="flex flex-nowrap items-center gap-1 overflow-hidden"
+                                 title={todas}
+                              >
+                                 <span className="sr-only">{todas}</span>
+                                 {visiveis.map((id, i) => (
+                                    <TenantChip
+                                       key={id}
+                                       id={id}
+                                       tenant={tenantsById.get(id)}
+                                       soDesktop={i >= MAX_CHIPS_MOBILE}
+                                       decorativo
+                                    />
+                                 ))}
+                                 {restoMobile > 0 && (
+                                    <button
+                                       type="button"
+                                       disabled={isBusy}
+                                       onClick={() => onTenants(projeto)}
+                                       aria-label={`Ver as ${projeto.tenants.length} organizações de ${projeto.modelo}`}
+                                       className={clsx(
+                                          MAIS_CLASS,
+                                          "inline-flex sm:hidden"
+                                       )}
+                                    >
+                                       +{restoMobile}
+                                    </button>
+                                 )}
+                                 {resto > 0 && (
+                                    <button
+                                       type="button"
+                                       disabled={isBusy}
+                                       onClick={() => onTenants(projeto)}
+                                       aria-label={`Ver as ${projeto.tenants.length} organizações de ${projeto.modelo}`}
+                                       className={clsx(
+                                          MAIS_CLASS,
+                                          "hidden sm:inline-flex"
+                                       )}
+                                    >
+                                       +{resto}
+                                    </button>
+                                 )}
+                              </div>
+                           ) : (
+                              <span className="text-xs whitespace-nowrap text-slate-500 italic">
+                                 nenhuma
+                              </span>
+                           )}
+                        </TableCell>
+                        <TableCell className={CELL}>
+                           <div className="flex items-center justify-end gap-1">
+                              <Tooltip content="Organizações que operam">
+                                 <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => onTenants(projeto)}
+                                    className={clsx(
+                                       ACAO_CLASS,
+                                       "hover:bg-slate-100 hover:text-slate-600"
+                                    )}
+                                    aria-label={`Organizações que operam o ${projeto.modelo}`}
+                                 >
+                                    <FaSitemap className="h-4 w-4" />
+                                 </button>
+                              </Tooltip>
+                              <Tooltip content="Editar projeto">
+                                 <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => onEdit(projeto)}
+                                    className={clsx(
+                                       ACAO_CLASS,
+                                       "hover:bg-slate-100 hover:text-slate-600"
+                                    )}
+                                    aria-label={`Editar projeto ${projeto.modelo}`}
+                                 >
+                                    <FaPenToSquare className="h-4 w-4" />
+                                 </button>
+                              </Tooltip>
+                              <Tooltip content="Excluir projeto">
+                                 <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => onDelete(projeto)}
+                                    className={clsx(
+                                       ACAO_CLASS,
+                                       "hover:bg-red-50 hover:text-red-600"
+                                    )}
+                                    aria-label={`Excluir projeto ${projeto.modelo}`}
+                                 >
+                                    <FaTrashCan className="h-4 w-4" />
+                                 </button>
+                              </Tooltip>
+                           </div>
+                        </TableCell>
+                     </TableRow>
+                  );
+               })}
+            </TableBody>
+         </Table>
+      </div>
+   );
+}
+
+/** Quantidade de chips por linha do skeleton: padrão fixo, nunca aleatório. */
+const CHIPS_SKELETON = [2, 1, 3, 0];
+
+export function ProjetosTableSkeleton({ rows = 4 }: { rows?: number }) {
+   return (
+      <div
+         role="status"
+         className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
+      >
+         <span className="sr-only">Carregando projetos…</span>
+         <Table hoverable aria-hidden>
+            <ProjetosTableHead />
+            <TableBody className="divide-y">
+               {Array.from({ length: rows }).map((_, i) => {
+                  const chips = CHIPS_SKELETON[i % CHIPS_SKELETON.length];
+                  return (
+                     <TableRow key={i} className="bg-white">
+                        <TableCell className={CELL}>
+                           <Skeleton className="size-9 rounded-md" />
+                        </TableCell>
+                        <TableCell className={CELL}>
+                           <Skeleton className="h-4 w-20" />
+                        </TableCell>
+                        <TableCell className={CELL}>
+                           <div className="flex flex-nowrap items-center gap-1">
+                              {chips === 0 ? (
+                                 <Skeleton className="h-4 w-14 bg-slate-100" />
+                              ) : (
+                                 Array.from({ length: chips }).map((_, j) => (
+                                    // Espelha a célula real: no celular só o
+                                    // primeiro chip aparece.
+                                    <Skeleton
+                                       key={j}
+                                       className={clsx(
+                                          "h-5 w-14",
+                                          j >= MAX_CHIPS_MOBILE &&
+                                             "hidden sm:block"
+                                       )}
+                                    />
+                                 ))
+                              )}
+                           </div>
+                        </TableCell>
+                        <TableCell className={CELL}>
+                           <div className="flex items-center justify-end gap-1">
+                              <Skeleton className="h-8 w-8" />
+                              <Skeleton className="h-8 w-8" />
+                              <Skeleton className="h-8 w-8" />
+                           </div>
+                        </TableCell>
+                     </TableRow>
+                  );
+               })}
+            </TableBody>
+         </Table>
+      </div>
+   );
+}

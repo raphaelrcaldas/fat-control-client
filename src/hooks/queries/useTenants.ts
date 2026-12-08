@@ -8,6 +8,7 @@ import {
    type TenantCreate,
    type TenantUpdate,
 } from "services/routes/tenants";
+import { projetoKeys } from "./useProjetos";
 
 // ========================================
 // Query Keys
@@ -92,6 +93,8 @@ export function useDeleteTenant() {
       },
       onSuccess: () => {
          queryClient.invalidateQueries({ queryKey: tenantKeys.list() });
+         // `tenant_projetos` cai em cascata: o catálogo de projetos perde o chip.
+         queryClient.invalidateQueries({ queryKey: projetoKeys.all });
       },
    });
 }
