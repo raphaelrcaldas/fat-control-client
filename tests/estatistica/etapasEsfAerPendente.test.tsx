@@ -68,6 +68,8 @@ function Painel() {
          onDataIniChange={() => true}
          onDataFimChange={() => true}
          onMultiSelectChange={() => {}}
+         hasActiveFilters={false}
+         onClearFilters={() => {}}
       />
    );
 }

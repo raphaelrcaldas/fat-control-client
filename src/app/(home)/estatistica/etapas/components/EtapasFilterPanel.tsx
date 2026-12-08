@@ -38,6 +38,8 @@ interface EtapasFilterPanelProps {
    onDataIniChange: (v: string) => boolean;
    onDataFimChange: (v: string) => boolean;
    onMultiSelectChange: (key: string, values: string[]) => void;
+   hasActiveFilters: boolean;
+   onClearFilters: () => void;
 }
 
 export const EtapasFilterPanel = memo(function EtapasFilterPanel({
@@ -61,6 +63,8 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
    onDataIniChange,
    onDataFimChange,
    onMultiSelectChange,
+   hasActiveFilters,
+   onClearFilters,
 }: EtapasFilterPanelProps) {
    const { funcoes } = useFuncoes();
    return (
@@ -235,6 +239,21 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                </div>
             </div>
          </div>
+
+         {/* So no mobile: ali a fita de chips com "Limpar todos" fica oculta
+             (`ActiveFilterTags`), e sem este botao o unico jeito de limpar era
+             o estado vazio da lista. No `sm+` a fita existe — nao duplicar. */}
+         {hasActiveFilters && (
+            <div className="mt-2 flex justify-end sm:hidden">
+               <button
+                  type="button"
+                  onClick={onClearFilters}
+                  className="focus-visible:outline-primary-600 min-h-[24px] rounded px-2 py-1 text-xs leading-5 font-medium text-slate-500 underline-offset-2 outline-none hover:text-slate-800 hover:underline focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+               >
+                  Limpar filtros
+               </button>
+            </div>
+         )}
       </div>
    );
 });

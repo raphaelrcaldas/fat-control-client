@@ -141,6 +141,8 @@ export default function EtapasPage() {
                   onDataIniChange={filters.handleDataIniChange}
                   onDataFimChange={filters.handleDataFimChange}
                   onMultiSelectChange={filters.handleMultiSelectChange}
+                  hasActiveFilters={filters.hasActiveFilters}
+                  onClearFilters={filters.clearFilters}
                />
             </div>
          </div>
