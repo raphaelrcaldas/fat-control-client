@@ -12,7 +12,7 @@ import PermDenied from "@/app/components/permDenied";
 import { TripulanteSearchModal } from "./TripulanteSearchModal";
 import { RelatorioAnualPanel } from "./RelatorioAnualPanel";
 import { RelatorioMensalPanel } from "./RelatorioMensalPanel";
-import { SelectDaUrl } from "./SelectDaUrl";
+import { SelectDaUrl } from "@/components/SelectDaUrl";
 
 const MAX_INT32 = 2_147_483_647;
 const MESES = [

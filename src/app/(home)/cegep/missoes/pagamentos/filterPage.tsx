@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-   Select,
    Checkbox,
    Button,
    Table,
@@ -12,6 +11,7 @@ import {
    TableRow,
 } from "flowbite-react";
 import { Pagination } from "@/components/Pagination";
+import { SelectDaUrl } from "@/components/SelectDaUrl";
 import { UserRow, UserCard } from "./components/userRow";
 import { PagamentosSkeleton } from "./components/PagamentosSkeleton";
 import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
@@ -50,21 +50,28 @@ export function FilterPage({ active }: { active: boolean }) {
       setItemsPerPage,
    } = filters;
 
-   const { data, isLoading, isFetching, isError, error, refetch } =
-      usePagamentos(
-         {
-            page: currentPage,
-            limit: itemsPerPage,
-            tipo_doc: tipoDoc?.length ? tipoDoc : undefined,
-            n_doc: nDoc || undefined,
-            tipo: selectedTipo?.length ? selectedTipo : undefined,
-            sit: selectedSit?.length ? selectedSit : undefined,
-            user: userSearch?.toLowerCase() || undefined,
-            ini: dataInicio || undefined,
-            fim: dataFim || undefined,
-         },
-         { enabled: active }
-      );
+   const {
+      data,
+      isLoading,
+      isFetching,
+      isPlaceholderData,
+      isError,
+      error,
+      refetch,
+   } = usePagamentos(
+      {
+         page: currentPage,
+         limit: itemsPerPage,
+         tipo_doc: tipoDoc?.length ? tipoDoc : undefined,
+         n_doc: nDoc || undefined,
+         tipo: selectedTipo?.length ? selectedTipo : undefined,
+         sit: selectedSit?.length ? selectedSit : undefined,
+         user: userSearch?.toLowerCase() || undefined,
+         ini: dataInicio || undefined,
+         fim: dataFim || undefined,
+      },
+      { enabled: active }
+   );
 
    const misRecords = data?.items ?? null;
    const totalRecords = data?.total ?? 0;
@@ -177,12 +184,12 @@ export function FilterPage({ active }: { active: boolean }) {
                               )}{" "}
                               de {totalRecords}
                            </span>
-                           <Select
+                           <SelectDaUrl
                               sizing="sm"
                               aria-label="Registros por página"
                               value={itemsPerPage}
-                              onChange={(e) =>
-                                 setItemsPerPage(Number(e.target.value))
+                              onChange={(valor) =>
+                                 setItemsPerPage(Number(valor))
                               }
                               className="w-20"
                            >
@@ -190,7 +197,7 @@ export function FilterPage({ active }: { active: boolean }) {
                               <option value={20}>20</option>
                               <option value={50}>50</option>
                               <option value={100}>100</option>
-                           </Select>
+                           </SelectDaUrl>
                         </div>
                      </div>
                      {/* Refetch que falha com a lista em tela: mantém o dado e avisa,
@@ -309,7 +316,10 @@ export function FilterPage({ active }: { active: boolean }) {
                         </div>
                      )}
                   </div>
-               ) : isLoading ? (
+               ) : isLoading || (misRecords && isPlaceholderData) ? (
+                  // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
+                  // depois do "Limpar" ela ainda é a do filtro antigo, e
+                  // "Nenhum registro encontrado" não vale até a resposta nova.
                   <PagamentosSkeleton rows={itemsPerPage} />
                ) : (
                   <div className="flex flex-col items-center justify-center gap-4 p-16">

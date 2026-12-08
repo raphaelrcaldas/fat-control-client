@@ -4,7 +4,8 @@ import { Label, Select, TextInput } from "flowbite-react";
 import { HiSearch } from "react-icons/hi";
 
 interface SimuladorFilterPanelProps {
-   anoRef: number;
+   /** Ano exibido: a escolha do operador, que a URL só alcança no commit. */
+   ano: number;
    yearOptions: number[];
    filterPiloto: string;
    onAnoChange: (value: string) => void;
@@ -12,7 +13,7 @@ interface SimuladorFilterPanelProps {
 }
 
 export function SimuladorFilterPanel({
-   anoRef,
+   ano,
    yearOptions,
    filterPiloto,
    onAnoChange,
@@ -31,9 +32,12 @@ export function SimuladorFilterPanel({
                >
                   Ano
                </Label>
+               {/* `ano` já é o valor exibido do hook (`useSimuladorFilters`):
+                   o select não guarda estado próprio, para o Limpar e o chip
+                   do ano também o mudarem na hora. */}
                <Select
                   id="simulador-ano"
-                  value={anoRef}
+                  value={ano}
                   onChange={(event) => onAnoChange(event.target.value)}
                   sizing="sm"
                >

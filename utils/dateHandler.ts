@@ -362,6 +362,21 @@ export function dateToIso(d: Date): string {
    return `${y}-${m}-${day}`;
 }
 
+// Formato ISO estrito (yyyy-mm-dd) E data de calendário real: a regex sozinha
+// aceita "2026-02-30". `T00:00` (sem `Z`) força fuso local, casando com
+// `dateToIso`: uma data que "rola" (2026-02-30 -> 2026-03-02) não bate mais
+// com `raw`. O piso de ano é explícito: o input emite "0002-06-01" enquanto o
+// ano é digitado, e sem o piso a rejeição dependeria de `dateToIso` não
+// completar o ano com zeros.
+const DATA_ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DATA_ISO_MIN = "1900-01-01";
+
+/** Data ISO completa e válida (yyyy-mm-dd), a única forma que pode ir à URL. */
+export function isDataIsoValida(raw: string): boolean {
+   if (!DATA_ISO_RE.test(raw) || raw < DATA_ISO_MIN) return false;
+   return dateToIso(new Date(`${raw}T00:00`)) === raw;
+}
+
 /**
  * Retorna data de hoje em formato ISO (YYYY-MM-DD) no fuso local
  */

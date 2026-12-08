@@ -47,12 +47,13 @@ function buildDuplasFromApi(missoes: MissaoComEtapas[]): Dupla[] {
       .sort(sortByLastDateDesc);
 }
 
-export function useSimuladorDuplas(anoRef: number) {
-   const { data, isLoading, isFetching, isError, refetch } = useEtapas({
-      is_simulador: true,
-      data_ini: `${anoRef}-01-01`,
-      data_fim: `${anoRef}-12-31`,
-   });
+export function useSimuladorDuplas(ano: number) {
+   const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+      useEtapas({
+         is_simulador: true,
+         data_ini: `${ano}-01-01`,
+         data_fim: `${ano}-12-31`,
+      });
 
    const duplas = useMemo(() => buildDuplasFromApi(data ?? []), [data]);
 
@@ -60,6 +61,7 @@ export function useSimuladorDuplas(anoRef: number) {
       duplas,
       isLoading,
       isFetching,
+      isPlaceholderData,
       isError,
       refetch,
    };

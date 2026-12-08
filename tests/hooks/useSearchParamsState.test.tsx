@@ -73,4 +73,54 @@ describe("useSearchParamsUpdater", () => {
       expect(navigation.calls).toEqual([{ method: "push", url: "/x?z=9&y=8" }]);
       expect(result.current.setParams).toBe(setParams);
    });
+
+   it("a forma funcional recebe a query pretendida, não a do render", () => {
+      const { result } = renderHook(() => useSearchParamsUpdater());
+      const recebidas: string[] = [];
+
+      act(() => {
+         result.current.setParams({ c: "3" });
+         // O render ainda vê "a=1&b=2": a função precisa ver "a=1&b=2&c=3".
+         result.current.setParams((atual) => {
+            recebidas.push(atual.toString());
+            return { n: String(Number(atual.get("c")) + 1) };
+         });
+         result.current.setParams((atual) => {
+            recebidas.push(atual.toString());
+            return { n: String(Number(atual.get("n")) + 1) };
+         });
+      });
+
+      expect(recebidas).toEqual(["a=1&b=2&c=3", "a=1&b=2&c=3&n=4"]);
+      expect(navigation.calls.at(-1)).toEqual({
+         method: "replace",
+         url: "/x?a=1&b=2&c=3&n=5",
+      });
+   });
+
+   it("a forma funcional não deixa a função alterar a query pretendida", () => {
+      const { result } = renderHook(() => useSearchParamsUpdater());
+
+      act(() => {
+         result.current.setParams((atual) => {
+            atual.delete("a");
+            return {};
+         });
+      });
+
+      expect(navigation.calls.at(-1)?.url).toBe("/x?a=1&b=2");
+   });
+
+   it("a forma funcional aceita undefined para remover e a opção push", () => {
+      const { result } = renderHook(() => useSearchParamsUpdater());
+
+      act(() =>
+         result.current.setParams(
+            (atual) => ({ a: atual.has("a") ? undefined : "1" }),
+            { push: true }
+         )
+      );
+
+      expect(navigation.calls).toEqual([{ method: "push", url: "/x?b=2" }]);
+   });
 });

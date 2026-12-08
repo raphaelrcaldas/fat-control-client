@@ -1,20 +1,22 @@
 "use client";
 
 import {
-   useState,
    useCallback,
    useEffect,
    useMemo,
    useRef,
    useLayoutEffect,
+   startTransition,
 } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useEtapas } from "@/hooks/queries";
 import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
 import { useEsfAerList } from "@/hooks/queries/useEsfAer";
 import { useTiposMissao } from "@/hooks/queries/useTiposMissao";
-import { dateToIso, todayIso } from "@/../utils/dateHandler";
+import { dateToIso, isDataIsoValida, todayIso } from "@/../utils/dateHandler";
 
 // Fuso local (dateHandler), não UTC: após ~21h em UTC-3, toISOString()
 // devolveria "amanhã" e deslocaria a janela de 30 dias em um dia.
@@ -28,20 +30,13 @@ export function getDefaultDataFim(): string {
    return todayIso();
 }
 
-// Formato ISO estrito (yyyy-mm-dd) E data de calendário real: a regex sozinha
-// aceita "2026-02-30"/"2026-13-45", que sobrevivem até virar chip "NaN/NaN/NaN"
-// e 422 do backend. `T00:00` (sem `Z`) força fuso local, casando com
-// `dateToIso`: uma data que "rola" (2026-02-30 -> 2026-03-02) não bate mais
-// com `raw` e cai no default, como qualquer outro valor inválido.
-// O piso de ano é explícito: o input emite "0002-06-01" enquanto o ano é
-// digitado, e sem o piso a rejeição dependeria de `dateToIso` não completar
-// o ano com zeros.
-const DATE_PARAM_RE = /^\d{4}-\d{2}-\d{2}$/;
-const DATE_PARAM_MIN = "1900-01-01";
+// Formato ISO estrito E data de calendário real (a regex sozinha aceitaria
+// "2026-02-30", que sobreviveria até virar chip "NaN/NaN/NaN" e 422 do
+// backend): `isDataIsoValida`, em `utils/dateHandler`, compartilhada com o `DateFilterInput`. Uma data
+// que "rola" (2026-02-30 -> 2026-03-02) cai no default, como qualquer outro
+// valor inválido.
 function isValidDateParam(raw: string | null): raw is string {
-   if (raw === null || !DATE_PARAM_RE.test(raw)) return false;
-   if (raw < DATE_PARAM_MIN) return false;
-   return dateToIso(new Date(`${raw}T00:00`)) === raw;
+   return raw !== null && isDataIsoValida(raw);
 }
 
 // `esf_aer_id` viaja como id numérico positivo em forma canônica: `Number()`
@@ -82,29 +77,8 @@ function sanitizeDatePair(
    return { dataIni, dataFim };
 }
 
-function useSyncDebouncedParam(
-   debouncedValue: string,
-   paramKey: string,
-   urlValue: string,
-   updateParams: (updates: Record<string, string | undefined>) => void
-) {
-   useEffect(() => {
-      if (debouncedValue !== urlValue)
-         updateParams({ [paramKey]: debouncedValue || undefined });
-   }, [debouncedValue]);
-}
-
-function useSyncParamToState(
-   paramValue: string,
-   debouncedValue: string,
-   localValue: string,
-   setter: (val: string) => void
-) {
-   useEffect(() => {
-      if (paramValue !== localValue && paramValue !== debouncedValue)
-         setter(paramValue);
-   }, [paramValue]);
-}
+// Escrita na URL: um valor, ou vários para um parâmetro repetido (`anv`).
+type Updates = Record<string, string | string[] | undefined>;
 
 export function useEtapasFilters() {
    const searchParams = useSearchParams();
@@ -203,23 +177,16 @@ export function useEtapasFilters() {
       router.replace(`?${qs}`, { scroll: false });
    }, [spString]);
 
-   // --- Local state (text inputs with debounce) ---
-   const [filterOrigem, setFilterOrigem] = useState(urlOrigem);
-   const [filterDestino, setFilterDestino] = useState(urlDestino);
-   const [filterTrip, setFilterTrip] = useState(urlTrip);
-   const [filterFuncao, setFilterFuncao] = useState(urlFuncao);
-
-   const debouncedOrigem = useDebouncedValue(filterOrigem, 350);
-   const debouncedDestino = useDebouncedValue(filterDestino, 350);
-   const debouncedTrip = useDebouncedValue(filterTrip, 350);
-
    // --- URL update helper ---
    const updateParams = useCallback(
-      (updates: Record<string, string | undefined>) => {
+      (updates: Updates) => {
          const params = new URLSearchParams(latestQsRef.current);
 
          for (const [key, value] of Object.entries(updates)) {
-            if (value === undefined || value === "") {
+            if (Array.isArray(value)) {
+               params.delete(key);
+               value.forEach((v) => params.append(key, v));
+            } else if (value === undefined || value === "") {
                params.delete(key);
             } else {
                params.set(key, value);
@@ -233,25 +200,65 @@ export function useEtapasFilters() {
       [router]
    );
 
-   // --- Sync debounced text values to URL ---
-   useSyncDebouncedParam(debouncedOrigem, "origem", urlOrigem, updateParams);
-   useSyncDebouncedParam(debouncedDestino, "destino", urlDestino, updateParams);
-   useSyncDebouncedParam(debouncedTrip, "trip_search", urlTrip, updateParams);
-
-   // --- Sync URL back to local state on external navigation ---
-   useSyncParamToState(
+   // --- Campos de texto: rascunho local + gravação adiada na URL ---
+   // `useCampoDaUrl` ignora o eco das próprias gravações (apagar o campo antes
+   // do commit de uma gravação anterior não devolve o texto) e adota a URL que
+   // vem por fora (voltar/avançar). O que vai à consulta segue o rascunho com
+   // a mesma pausa de sempre (`debounced*`); a URL só acompanha.
+   const [filterOrigem, setFilterOrigem, limparOrigem] = useCampoDaUrl(
       urlOrigem,
-      debouncedOrigem,
-      filterOrigem,
-      setFilterOrigem
+      (value) => updateParams({ origem: value || undefined }),
+      350
    );
-   useSyncParamToState(
+   const [filterDestino, setFilterDestino, limparDestino] = useCampoDaUrl(
       urlDestino,
-      debouncedDestino,
-      filterDestino,
-      setFilterDestino
+      (value) => updateParams({ destino: value || undefined }),
+      350
    );
-   useSyncParamToState(urlTrip, debouncedTrip, filterTrip, setFilterTrip);
+   // Sem tripulante a função não tem sentido: sai da URL junto.
+   const [filterTrip, setFilterTrip, limparTrip] = useCampoDaUrl(
+      urlTrip,
+      (value) =>
+         updateParams(
+            value
+               ? { trip_search: value }
+               : { trip_search: undefined, funcao: undefined }
+         ),
+      350
+   );
+
+   const debouncedOrigem = useDebouncedValue(filterOrigem, 350);
+   const debouncedDestino = useDebouncedValue(filterDestino, 350);
+   const debouncedTrip = useDebouncedValue(filterTrip, 350);
+
+   // --- Escolhas: valem na hora; a URL só as alcança no commit ---
+   // Controles, chips e contador mostram a escolha, e a consulta segue a URL
+   // (`url*`): não dispara por uma escolha que a navegação pode descartar.
+   // Uma ação que mexe em vários (Limpar, X de data) grava a query UMA vez:
+   // `escolher*(v, { gravar: false })` troca só o exibido, e a escrita vai à
+   // parte, na mesma transição.
+   const [dataIni, escolherDataIni] = useEscolhaDaUrl(urlDataIni, (v) =>
+      updateParams({ data_ini: v })
+   );
+   const [dataFim, escolherDataFim] = useEscolhaDaUrl(urlDataFim, (v) =>
+      updateParams({ data_fim: v })
+   );
+   const [anv, escolherAnv] = useEscolhaDaUrl(urlAnv, (values: string[]) =>
+      updateParams({ anv: values })
+   );
+   const [tipoMissao, escolherTipoMissao] = useEscolhaDaUrl(
+      urlTipoMissao,
+      (values: string[]) => updateParams({ tipo_missao_cod: values })
+   );
+   const [esfAerId, escolherEsfAer] = useEscolhaDaUrl(urlEsfAerId, (v) =>
+      updateParams({ esf_aer_id: v || undefined })
+   );
+   const [funcaoEscolhida, escolherFuncao] = useEscolhaDaUrl(urlFuncao, (v) =>
+      updateParams({ funcao: v || undefined })
+   );
+   // A função só vale com tripulante: sem ele o select está desabilitado e o
+   // chip some, mesmo antes de a URL perder o `funcao`.
+   const funcao = filterTrip ? funcaoEscolhida : "";
 
    // --- Aeronaves data ---
    const { data: aeronaveData } = useAllAeronaves({ is_sim: false });
@@ -286,20 +293,11 @@ export function useEtapasFilters() {
       [tiposMissaoData]
    );
 
-   // --- Multiselect handlers (direct to URL) ---
-   const handleMultiSelectChange = useCallback(
-      (key: string, values: string[]) => {
-         const params = new URLSearchParams(latestQsRef.current);
-         params.delete(key);
-         values.forEach((v) => params.append(key, v));
-         const qs = params.toString();
-         latestQsRef.current = qs;
-         router.replace(qs ? `?${qs}` : "?", { scroll: false });
-      },
-      [router]
-   );
+   // --- Multiselect handlers ---
+   const handleMultiSelectChange = (key: string, values: string[]) =>
+      key === "anv" ? escolherAnv(values) : escolherTipoMissao(values);
 
-   // --- Select / date handlers (direct to URL) ---
+   // --- Select / date handlers ---
    // `resetDataIni`/`resetDataFim` limpam uma data explicitamente (chamados
    // pelo X do chip em `ActiveFilterTags`, hoje fora deste hook): se o default
    // inverte o período em relação à outra data vigente, gravam as DUAS datas
@@ -311,29 +309,41 @@ export function useEtapasFilters() {
    // escrever "Até" e clicar no X de "De" o valor do render ainda reflete a
    // URL anterior e gravaria um par inconsistente com o que acabou de ser
    // digitado. Mesma classe de corrida que motivou a própria `latestQsRef`.
-   const resetDataIni = useCallback(() => {
+   const resetDataIni = () => {
       const cur = new URLSearchParams(latestQsRef.current);
-      const { dataFim } = sanitizeDatePair(
+      const { dataFim: dataFimVigente } = sanitizeDatePair(
          cur.get("data_ini"),
          cur.get("data_fim")
       );
       const novaDataIni = getDefaultDataIni();
-      if (novaDataIni > dataFim)
-         updateParams({ data_ini: novaDataIni, data_fim: getDefaultDataFim() });
-      else updateParams({ data_ini: novaDataIni });
-   }, [updateParams]);
+      const inverte = novaDataIni > dataFimVigente;
+      startTransition(() => {
+         escolherDataIni(novaDataIni, { gravar: false });
+         if (inverte) escolherDataFim(getDefaultDataFim(), { gravar: false });
+         updateParams({
+            data_ini: novaDataIni,
+            ...(inverte && { data_fim: getDefaultDataFim() }),
+         });
+      });
+   };
 
-   const resetDataFim = useCallback(() => {
+   const resetDataFim = () => {
       const cur = new URLSearchParams(latestQsRef.current);
-      const { dataIni } = sanitizeDatePair(
+      const { dataIni: dataIniVigente } = sanitizeDatePair(
          cur.get("data_ini"),
          cur.get("data_fim")
       );
       const novaDataFim = getDefaultDataFim();
-      if (dataIni > novaDataFim)
-         updateParams({ data_ini: getDefaultDataIni(), data_fim: novaDataFim });
-      else updateParams({ data_fim: novaDataFim });
-   }, [updateParams]);
+      const inverte = dataIniVigente > novaDataFim;
+      startTransition(() => {
+         escolherDataFim(novaDataFim, { gravar: false });
+         if (inverte) escolherDataIni(getDefaultDataIni(), { gravar: false });
+         updateParams({
+            data_fim: novaDataFim,
+            ...(inverte && { data_ini: getDefaultDataIni() }),
+         });
+      });
+   };
 
    // `<input type="date">` emite valores de digitação em andamento: "" ao
    // apagar um segmento e anos parciais ("0002-06-01") enquanto o ano é
@@ -345,66 +355,71 @@ export function useEtapasFilters() {
    // blur, volta ao valor vigente se a data não foi aceita.
    // Limpar explicitamente continua pelo X do chip, que chama os resets
    // acima.
-   const handleDataIniChange = useCallback(
-      (value: string): boolean => {
-         if (!isValidDateParam(value)) return false;
-         updateParams({ data_ini: value });
-         return true;
-      },
-      [updateParams]
-   );
+   const handleDataIniChange = (value: string): boolean => {
+      if (!isValidDateParam(value)) return false;
+      escolherDataIni(value);
+      return true;
+   };
 
-   const handleDataFimChange = useCallback(
-      (value: string): boolean => {
-         if (!isValidDateParam(value)) return false;
-         updateParams({ data_fim: value });
-         return true;
-      },
-      [updateParams]
-   );
-
-   const handleFuncaoChange = useCallback(
-      (value: string) => {
-         setFilterFuncao(value);
-         updateParams({ funcao: value || undefined });
-      },
-      [updateParams]
-   );
+   const handleDataFimChange = (value: string): boolean => {
+      if (!isValidDateParam(value)) return false;
+      escolherDataFim(value);
+      return true;
+   };
 
    // Esforço aéreo é seleção em select fechado (agora por id), como os
    // multiselects: vai direto à URL, sem debounce nem estado local.
-   const handleEsfAerChange = useCallback(
-      (value: string) => updateParams({ esf_aer_id: value || undefined }),
-      [updateParams]
-   );
+   const handleEsfAerChange = escolherEsfAer;
+   const handleFuncaoChange = escolherFuncao;
 
-   useEffect(() => {
-      if (urlFuncao !== filterFuncao) setFilterFuncao(urlFuncao);
-   }, [urlFuncao]);
+   // Os X dos chips de texto esvaziam o campo e a URL na hora, sem a pausa da
+   // digitação.
+   const removeOrigem = () => {
+      limparOrigem();
+      updateParams({ origem: undefined });
+   };
+   const removeDestino = () => {
+      limparDestino();
+      updateParams({ destino: undefined });
+   };
+   const removeTrip = () => {
+      limparTrip();
+      updateParams({ trip_search: undefined, funcao: undefined });
+   };
 
-   useEffect(() => {
-      if (filterTrip !== "") return;
-      const updates: Record<string, string | undefined> = {};
-      if (urlTrip) updates.trip_search = undefined;
-      if (urlFuncao) {
-         updates.funcao = undefined;
-         setFilterFuncao("");
-      }
-      if (Object.keys(updates).length > 0) updateParams(updates);
-   }, [filterTrip]);
-
-   const clearFilters = useCallback(() => {
-      setFilterOrigem("");
-      setFilterDestino("");
-      setFilterTrip("");
-      setFilterFuncao("");
-      const params = new URLSearchParams();
-      params.set("data_ini", getDefaultDataIni());
-      params.set("data_fim", getDefaultDataFim());
-      const qs = params.toString();
-      latestQsRef.current = qs;
-      router.replace(`?${qs}`, { scroll: false });
-   }, [router]);
+   // Limpar volta ao estado inicial — datas default, o resto vazio — zerando
+   // campos e escolhas na hora e gravando a query numa só escrita. Os
+   // parâmetros que a tela varre (`page`, `per_page`, `esf_aer`) saem junto.
+   // Os campos de texto zeram fora da transição: o rascunho é `useState`.
+   const clearFilters = () => {
+      limparOrigem();
+      limparDestino();
+      limparTrip();
+      const novaDataIni = getDefaultDataIni();
+      const novaDataFim = getDefaultDataFim();
+      startTransition(() => {
+         escolherDataIni(novaDataIni, { gravar: false });
+         escolherDataFim(novaDataFim, { gravar: false });
+         escolherAnv([], { gravar: false });
+         escolherTipoMissao([], { gravar: false });
+         escolherEsfAer("", { gravar: false });
+         escolherFuncao("", { gravar: false });
+         updateParams({
+            origem: undefined,
+            destino: undefined,
+            trip_search: undefined,
+            funcao: undefined,
+            esf_aer_id: undefined,
+            anv: [],
+            tipo_missao_cod: [],
+            data_ini: novaDataIni,
+            data_fim: novaDataFim,
+            page: undefined,
+            per_page: undefined,
+            esf_aer: undefined,
+         });
+      });
+   };
 
    // Período com data inicial posterior à final: strings ISO comparam certo
    // lexicograficamente. Não é "nenhuma etapa encontrada" — é entrada
@@ -443,19 +458,38 @@ export function useEtapasFilters() {
    const totalMissoes = missoes.length;
    const totalEtapas = missoes.reduce((acc, m) => acc + m.etapas.length, 0);
 
+   // Contador e chips pelo que o operador vê (escolhas exibidas e texto dos
+   // campos), não pela URL, que só chega no commit.
    // Datas só contam como filtro quando o usuário sai do intervalo default
    // (a janela padrão é sempre semeada na URL — contá-la inflaria o badge).
-   const dataIniActive = urlDataIni !== getDefaultDataIni();
-   const dataFimActive = urlDataFim !== getDefaultDataFim();
+   const dataIniActive = dataIni !== getDefaultDataIni();
+   const dataFimActive = dataFim !== getDefaultDataFim();
    const activeFilterCount =
-      (urlAnv.length > 0 ? 1 : 0) +
-      (urlTipoMissao.length > 0 ? 1 : 0) +
-      [urlOrigem, urlDestino, urlTrip, urlEsfAerId].filter(Boolean).length +
-      (urlTrip && urlFuncao ? 1 : 0) +
+      (anv.length > 0 ? 1 : 0) +
+      (tipoMissao.length > 0 ? 1 : 0) +
+      [filterOrigem, filterDestino, filterTrip, esfAerId].filter(Boolean)
+         .length +
+      (filterTrip && funcao ? 1 : 0) +
       (dataIniActive ? 1 : 0) +
       (dataFimActive ? 1 : 0);
 
    const hasActiveFilters = activeFilterCount > 0;
+
+   // Segundo indicador, pelo que a consulta usou (`params`: URL comitada e o
+   // texto já debounced): é ele que diz o que a lista em tela, ou a falta
+   // dela, representa. `hasActiveFilters` acende com o clique; entre o Limpar
+   // e o commit, uma lista vazia ainda é a do filtro antigo.
+   const listaFiltrada =
+      urlDataIni !== getDefaultDataIni() ||
+      urlDataFim !== getDefaultDataFim() ||
+      !!(
+         params.anv ||
+         params.tipo_missao_cod ||
+         params.esf_aer_id ||
+         params.origem ||
+         params.destino ||
+         params.trip_search
+      );
    const isRefetching = !loading && isFetching;
 
    return {
@@ -469,29 +503,32 @@ export function useEtapasFilters() {
       refetch,
       activeFilterCount,
       hasActiveFilters,
+      listaFiltrada,
       periodoInvalido,
 
-      // URL param values (for filter tags and filter panel)
-      urlAnv,
-      urlOrigem,
-      urlDestino,
-      urlTrip,
-      urlFuncao,
-      urlEsfAerId,
+      // Valores da URL: o que a consulta, o alerta de pendências e a
+      // validação do período usam
       urlDataIni,
       urlDataFim,
-      urlTipoMissao,
+
+      // Valores exibidos (escolhas e texto dos campos), para o painel e os
+      // chips: mudam na hora, antes de a URL comitar
+      dataIni,
+      dataFim,
+      anv,
+      tipoMissao,
+      esfAerId,
       dataIniActive,
       dataFimActive,
 
-      // Local input state
+      // Campos de texto (rascunho) e função escolhida (só vale com tripulante)
       filterOrigem,
       setFilterOrigem,
       filterDestino,
       setFilterDestino,
       filterTrip,
       setFilterTrip,
-      filterFuncao,
+      filterFuncao: funcao,
 
       // Options for selects
       aeronaveOptions,
@@ -499,7 +536,6 @@ export function useEtapasFilters() {
       tipoMissaoOptions,
 
       // Handlers
-      updateParams,
       handleMultiSelectChange,
       handleDataIniChange,
       handleDataFimChange,
@@ -507,6 +543,9 @@ export function useEtapasFilters() {
       resetDataFim,
       handleFuncaoChange,
       handleEsfAerChange,
+      removeOrigem,
+      removeDestino,
+      removeTrip,
       clearFilters,
    };
 }

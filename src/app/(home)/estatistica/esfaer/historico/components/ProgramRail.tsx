@@ -28,6 +28,8 @@ interface ProgramRailProps {
    isolated: number | null;
    query: string;
    onQueryChange: (q: string) => void;
+   /** Esvazia a busca (botões "Limpar"): cancela a gravação pendente. */
+   onQueryClear: () => void;
    onTogglePrograma: (id: number) => void;
    onIsolate: (id: number) => void;
 }
@@ -49,6 +51,7 @@ export function ProgramRail({
    isolated,
    query,
    onQueryChange,
+   onQueryClear,
    onTogglePrograma,
    onIsolate,
 }: ProgramRailProps) {
@@ -153,7 +156,7 @@ export function ProgramRail({
             {query && (
                <button
                   type="button"
-                  onClick={() => onQueryChange("")}
+                  onClick={onQueryClear}
                   aria-label="Limpar busca"
                   // w-7: 24,5px com raiz de 87,5% — acima dos 24px do
                   // WCAG 2.5.8 em qualquer ponteiro.
@@ -185,11 +188,7 @@ export function ProgramRail({
                         &quot;{cortarQuery(query)}&quot;
                      </span>
                   </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => onQueryChange("")}
-                  >
+                  <Button color="light" size="xs" onClick={onQueryClear}>
                      Limpar busca
                   </Button>
                </div>

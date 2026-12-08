@@ -10,7 +10,7 @@ interface SimuladorHeaderProps {
    showFilters: boolean;
    activeFilterCount: number;
    /** Ano de referencia da listagem; a nova sessao precisa cair nele. */
-   anoRef: number;
+   ano: number;
    onToggleFilters: () => void;
    children: ReactNode;
 }
@@ -18,7 +18,7 @@ interface SimuladorHeaderProps {
 export default function SimuladorHeader({
    showFilters,
    activeFilterCount,
-   anoRef,
+   ano,
    onToggleFilters,
    children,
 }: SimuladorHeaderProps) {
@@ -54,7 +54,7 @@ export default function SimuladorHeader({
                       o botao perde o nome acessivel. */}
                   <Button
                      as={Link}
-                     href={`/instrucao/simulador/missao/nova?ano=${anoRef}`}
+                     href={`/instrucao/simulador/missao/nova?ano=${ano}`}
                      color="primary"
                      size="sm"
                   >

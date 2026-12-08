@@ -10,6 +10,7 @@ import {
    HiCalendar,
    HiTag,
 } from "react-icons/hi";
+import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
 import { PagamentosFilters } from "../hooks/usePagamentosFilters";
 
@@ -20,20 +21,22 @@ type Props = {
 
 export function FiltersPanel({ filters, show }: Props) {
    const {
-      tipoDoc,
-      selectedTipo,
-      selectedSit,
+      tipoDocExibido,
+      tipoExibido,
+      sitExibido,
+      dataInicio,
+      dataFim,
+      dataInicioExibida,
+      dataFimExibida,
       localNDoc,
       localUserSearch,
-      localDataInicio,
-      localDataFim,
       setTipoDoc,
       setSelectedTipo,
       setSelectedSit,
       handleNDocChange,
       handleUserSearchChange,
-      handleDataInicioChange,
-      handleDataFimChange,
+      commitDataInicio,
+      commitDataFim,
    } = filters;
 
    return (
@@ -57,7 +60,7 @@ export function FiltersPanel({ filters, show }: Props) {
                            { value: "om", label: "Missão" },
                            { value: "os", label: "Serviço" },
                         ]}
-                        selected={tipoDoc}
+                        selected={tipoDocExibido}
                         onChange={setTipoDoc}
                         placeholder="Todos"
                         sizing="sm"
@@ -109,7 +112,7 @@ export function FiltersPanel({ filters, show }: Props) {
                            { value: "adm", label: "ADM" },
                            { value: "opr", label: "OPR" },
                         ]}
-                        selected={selectedTipo}
+                        selected={tipoExibido}
                         onChange={setSelectedTipo}
                         placeholder="Todos"
                         sizing="sm"
@@ -128,7 +131,7 @@ export function FiltersPanel({ filters, show }: Props) {
                            { value: "c", label: "Comissionado" },
                            { value: "g", label: "Grat Rep" },
                         ]}
-                        selected={selectedSit}
+                        selected={sitExibido}
                         onChange={setSelectedSit}
                         placeholder="Todos"
                         sizing="sm"
@@ -163,13 +166,13 @@ export function FiltersPanel({ filters, show }: Props) {
                         <HiCalendar className="text-gray-500" />
                         Afastamento
                      </Label>
-                     <TextInput
+                     <DateFilterInput
                         id="pg-afastamento"
-                        type="date"
-                        sizing="sm"
-                        value={localDataInicio}
-                        max={localDataFim || undefined}
-                        onChange={(e) => handleDataInicioChange(e.target.value)}
+                        value={dataInicioExibida}
+                        // `min`/`max` pelo valor da URL: o arrasto da outra data
+                        // acontece no commit, não durante a digitação.
+                        max={dataFim || undefined}
+                        onCommit={commitDataInicio}
                      />
                   </div>
 
@@ -182,13 +185,11 @@ export function FiltersPanel({ filters, show }: Props) {
                         <HiCalendar className="text-gray-500" />
                         Regresso
                      </Label>
-                     <TextInput
+                     <DateFilterInput
                         id="pg-regresso"
-                        type="date"
-                        sizing="sm"
-                        value={localDataFim}
-                        min={localDataInicio || undefined}
-                        onChange={(e) => handleDataFimChange(e.target.value)}
+                        value={dataFimExibida}
+                        min={dataInicio || undefined}
+                        onCommit={commitDataFim}
                      />
                   </div>
                </div>

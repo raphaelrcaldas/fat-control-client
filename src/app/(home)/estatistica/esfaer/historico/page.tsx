@@ -34,7 +34,8 @@ const ALTURA_PAGINA =
 
 export default function HistoricoEsfAerPage() {
    // Filtros espelhados na URL (compartilhável): ano de referência + busca.
-   const { anoRef, query, setAnoRef, setQuery } = useHistoricoFilters();
+   const { anoRef, query, setAnoRef, setQuery, clearQuery } =
+      useHistoricoFilters();
 
    const { data, isLoading, isFetching, isError, refetch } =
       useEsfAerHistorico(anoRef);
@@ -173,6 +174,7 @@ export default function HistoricoEsfAerPage() {
                         isolated={visibility.isolated}
                         query={query}
                         onQueryChange={setQuery}
+                        onQueryClear={clearQuery}
                         onTogglePrograma={onTogglePrograma}
                         onIsolate={onIsolate}
                      />

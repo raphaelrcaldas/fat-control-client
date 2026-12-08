@@ -26,6 +26,19 @@ function scrollerDe(el: HTMLElement): HTMLElement | null {
 const JANELA_MS = 1500;
 
 /**
+ * Quanto tempo uma âncora armada espera pela navegação que a motivou.
+ *
+ * É a latência máxima entre o clique e o commit (busca de RSC com a rede
+ * lenta, servidor frio) — bem acima de `JANELA_MS`, que só cobre os dados
+ * novos DEPOIS do commit. Passando disto a navegação não veio (clicou em 2 e
+ * voltou a 1, por exemplo) e a âncora é lixo.
+ */
+const VALIDADE_MS = 5000;
+
+/** Âncora marcada e quando. */
+type Ancora = { topo: number; em: number };
+
+/**
  * Mantém um elemento parado na tela enquanto o conteúdo em volta muda de
  * altura.
  *
@@ -49,7 +62,7 @@ export function useScrollAnchor(
    chave: unknown,
    obter: () => HTMLElement | null
 ) {
-   const topoRef = useRef<number | null>(null);
+   const ancoraRef = useRef<Ancora | null>(null);
 
    // Por ref, e nunca nas deps do efeito: o chamador passa uma arrow nova a
    // cada render, e depender dela remontaria o observer a cada quadro.
@@ -58,15 +71,22 @@ export function useScrollAnchor(
 
    const ancorar = useCallback(() => {
       const el = obterRef.current();
-      topoRef.current = el ? el.getBoundingClientRect().top : null;
+      ancoraRef.current = el
+         ? { topo: el.getBoundingClientRect().top, em: performance.now() }
+         : null;
    }, []);
 
    useEffect(() => {
-      const topo = topoRef.current;
-      topoRef.current = null;
+      const ancora = ancoraRef.current;
+      ancoraRef.current = null;
       // Sem âncora marcada, a mudança veio de outro lugar (um filtro, a URL
-      // digitada) e não é nossa para corrigir.
-      if (topo === null) return;
+      // digitada) e não é nossa para corrigir. Âncora velha também não: ir à
+      // página 2 e voltar à 1 antes do commit arma a âncora sem navegação, e
+      // ela ficaria à espera de uma mudança de `chave` que viria de outro
+      // lugar, muito depois.
+      if (ancora === null || performance.now() - ancora.em > VALIDADE_MS)
+         return;
+      const { topo } = ancora;
 
       const el = obterRef.current();
       const scroller = el && scrollerDe(el);

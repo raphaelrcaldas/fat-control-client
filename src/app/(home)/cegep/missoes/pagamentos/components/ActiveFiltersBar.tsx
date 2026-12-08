@@ -18,6 +18,9 @@ import {
    PagamentosFilters,
 } from "../hooks/usePagamentosFilters";
 
+const rotuloSit = (sit: string) =>
+   sit === "d" ? "Diária" : sit === "c" ? "Comissionado" : "Grat Rep";
+
 type Props = {
    filters: PagamentosFilters;
    showFilters: boolean;
@@ -30,19 +33,19 @@ export function ActiveFiltersBar({
    onToggleFilters,
 }: Props) {
    const {
-      tipoDoc,
-      nDoc,
-      selectedTipo,
-      selectedSit,
-      userSearch,
-      dataInicio,
-      dataFim,
-      setTipoDoc,
-      setSelectedTipo,
-      setSelectedSit,
+      tipoDocExibido,
+      tipoExibido,
+      sitExibido,
+      localNDoc,
+      localUserSearch,
+      dataInicioExibida,
+      dataFimExibida,
       hasActiveFilters,
       activeFiltersCount,
       clearFilters,
+      removeTipoDoc,
+      removeSelectedTipo,
+      removeSelectedSit,
       removeNDoc,
       removeUserSearch,
       removeDataInicio,
@@ -54,139 +57,148 @@ export function ActiveFiltersBar({
          contagem no botão "Filtros" já sinaliza que há filtros ativos.
          Reaparecem no sm+. */
       <section className="flex items-start justify-end gap-3 sm:justify-between">
-         <div className="hidden flex-wrap items-center gap-2 sm:flex">
-            <span className="text-xs font-medium text-gray-600">
-               Filtros ativos:
-            </span>
+         <div className="hidden items-start gap-2 sm:flex">
+            {/* "Limpar todos" fica na coluna fixa, antes dos chips: se ele
+                viesse depois, o chip da data (inserido quando o campo perde o
+                foco, no mousedown do próprio botão) o empurraria antes do
+                mouseup e o clique cairia fora. */}
+            <div className="flex min-h-6 shrink-0 items-center gap-2">
+               <span className="text-xs font-medium text-gray-600">
+                  Filtros ativos:
+               </span>
+               {hasActiveFilters && (
+                  <button
+                     type="button"
+                     onClick={clearFilters}
+                     className="text-xs text-gray-500 underline hover:text-gray-700"
+                  >
+                     Limpar todos
+                  </button>
+               )}
+            </div>
 
-            {tipoDoc?.map((td) => (
-               <Badge key={`tipoDoc-${td}`} color="primary">
-                  <div className="flex items-center gap-1.5">
-                     <HiDocumentText className="h-3 w-3" />
-                     <span>Ordem: {td === "om" ? "Missão" : "Serviço"}</span>
-                     <button
-                        onClick={() =>
-                           setTipoDoc(tipoDoc.filter((v) => v !== td))
-                        }
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
-                  </div>
-               </Badge>
-            ))}
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+               {tipoDocExibido.map((td) => (
+                  <Badge key={`tipoDoc-${td}`} color="primary">
+                     <div className="flex items-center gap-1.5">
+                        <HiDocumentText className="h-3 w-3" />
+                        <span>Ordem: {td === "om" ? "Missão" : "Serviço"}</span>
+                        <button
+                           type="button"
+                           aria-label={`Remover filtro Ordem: ${td === "om" ? "Missão" : "Serviço"}`}
+                           onClick={() => removeTipoDoc(td)}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     </div>
+                  </Badge>
+               ))}
 
-            {nDoc && (
+               {localNDoc && (
+                  <Badge color="primary">
+                     <div className="flex items-center gap-1.5">
+                        <HiHashtag className="h-3 w-3" />
+                        <span>Nº {localNDoc}</span>
+                        <button
+                           type="button"
+                           aria-label={`Remover filtro Nº ${localNDoc}`}
+                           onClick={removeNDoc}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     </div>
+                  </Badge>
+               )}
+
+               {tipoExibido.map((tipo) => (
+                  <Badge key={`tipo-${tipo}`} color="primary">
+                     <div className="flex items-center gap-1.5">
+                        <HiClipboardList className="h-3 w-3" />
+                        <span>Tipo: {tipo.toUpperCase()}</span>
+                        <button
+                           type="button"
+                           aria-label={`Remover filtro Tipo: ${tipo.toUpperCase()}`}
+                           onClick={() => removeSelectedTipo(tipo)}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     </div>
+                  </Badge>
+               ))}
+
+               {sitExibido.map((sit) => (
+                  <Badge key={`sit-${sit}`} color="primary">
+                     <div className="flex items-center gap-1.5">
+                        <HiTag className="h-3 w-3" />
+                        <span>Situação: {rotuloSit(sit)}</span>
+                        <button
+                           type="button"
+                           aria-label={`Remover filtro Situação: ${rotuloSit(sit)}`}
+                           onClick={() => removeSelectedSit(sit)}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     </div>
+                  </Badge>
+               ))}
+
+               {localUserSearch && (
+                  <Badge color="primary">
+                     <div className="flex items-center gap-1.5">
+                        <HiUser className="h-3 w-3" />
+                        <span>Militar: {localUserSearch}</span>
+                        <button
+                           type="button"
+                           aria-label={`Remover filtro Militar: ${localUserSearch}`}
+                           onClick={removeUserSearch}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     </div>
+                  </Badge>
+               )}
+
                <Badge color="primary">
                   <div className="flex items-center gap-1.5">
-                     <HiHashtag className="h-3 w-3" />
-                     <span>Nº {nDoc}</span>
-                     <button
-                        onClick={removeNDoc}
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
-                  </div>
-               </Badge>
-            )}
-
-            {selectedTipo?.map((tipo) => (
-               <Badge key={`tipo-${tipo}`} color="primary">
-                  <div className="flex items-center gap-1.5">
-                     <HiClipboardList className="h-3 w-3" />
-                     <span>Tipo: {tipo.toUpperCase()}</span>
-                     <button
-                        onClick={() =>
-                           setSelectedTipo(
-                              selectedTipo.filter((v) => v !== tipo)
-                           )
-                        }
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
-                  </div>
-               </Badge>
-            ))}
-
-            {selectedSit?.map((sit) => (
-               <Badge key={`sit-${sit}`} color="primary">
-                  <div className="flex items-center gap-1.5">
-                     <HiTag className="h-3 w-3" />
+                     <HiCalendar className="h-3 w-3" />
                      <span>
-                        Situação:{" "}
-                        {sit === "d"
-                           ? "Diária"
-                           : sit === "c"
-                             ? "Comissionado"
-                             : "Grat Rep"}
+                        Afastamento: {formatDateFull(dataInicioExibida)}
                      </span>
-                     <button
-                        onClick={() =>
-                           setSelectedSit(selectedSit.filter((v) => v !== sit))
-                        }
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
+                     {dataInicioExibida !== defaultIni && (
+                        <button
+                           type="button"
+                           aria-label="Remover filtro Afastamento"
+                           onClick={removeDataInicio}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     )}
                   </div>
                </Badge>
-            ))}
 
-            {userSearch && (
                <Badge color="primary">
                   <div className="flex items-center gap-1.5">
-                     <HiUser className="h-3 w-3" />
-                     <span>Militar: {userSearch}</span>
-                     <button
-                        onClick={removeUserSearch}
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
+                     <HiCalendar className="h-3 w-3" />
+                     <span>Regresso: {formatDateFull(dataFimExibida)}</span>
+                     {dataFimExibida !== defaultFim && (
+                        <button
+                           type="button"
+                           aria-label="Remover filtro Regresso"
+                           onClick={removeDataFim}
+                           className="ml-1 hover:text-red-600"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     )}
                   </div>
                </Badge>
-            )}
-
-            <Badge color="primary">
-               <div className="flex items-center gap-1.5">
-                  <HiCalendar className="h-3 w-3" />
-                  <span>Afastamento: {formatDateFull(dataInicio)}</span>
-                  {dataInicio !== defaultIni && (
-                     <button
-                        onClick={removeDataInicio}
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
-                  )}
-               </div>
-            </Badge>
-
-            <Badge color="primary">
-               <div className="flex items-center gap-1.5">
-                  <HiCalendar className="h-3 w-3" />
-                  <span>Regresso: {formatDateFull(dataFim)}</span>
-                  {dataFim !== defaultFim && (
-                     <button
-                        onClick={removeDataFim}
-                        className="ml-1 hover:text-red-600"
-                     >
-                        <HiX className="h-3 w-3" />
-                     </button>
-                  )}
-               </div>
-            </Badge>
-
-            {hasActiveFilters && (
-               <button
-                  onClick={clearFilters}
-                  className="text-xs text-gray-500 underline hover:text-gray-700"
-               >
-                  Limpar todos
-               </button>
-            )}
+            </div>
          </div>
          <Button
             color="light"

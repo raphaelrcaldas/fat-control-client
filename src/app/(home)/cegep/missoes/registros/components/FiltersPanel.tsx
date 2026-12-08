@@ -12,6 +12,7 @@ import {
    HiCalendar,
    HiTag,
 } from "react-icons/hi";
+import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
 import { RegistrosFilters } from "../hooks/useRegistrosFilters";
@@ -29,21 +30,21 @@ export function FiltersPanel({ filters, show }: Props) {
       refetch: recarregarEtiquetas,
    } = useEtiquetasMissoes();
    const {
-      tipoDoc,
-      selectedTipo,
-      selectedEtiquetaIds,
+      tipoDocExibido,
+      tipoExibido,
+      dataInicioExibida,
+      dataFimExibida,
+      etiquetasExibidas,
       localNDoc,
       localUserSearch,
       localCitySearch,
-      localDataInicio,
-      localDataFim,
       setTipoDoc,
       setSelectedTipo,
       handleNDocChange,
       handleUserSearchChange,
       handleCitySearchChange,
-      handleDataInicioChange,
-      handleDataFimChange,
+      commitDataInicio,
+      commitDataFim,
       toggleEtiqueta,
    } = filters;
 
@@ -69,7 +70,7 @@ export function FiltersPanel({ filters, show }: Props) {
                            { value: "om", label: "Missão" },
                            { value: "os", label: "Serviço" },
                         ]}
-                        selected={tipoDoc}
+                        selected={tipoDocExibido}
                         onChange={setTipoDoc}
                         placeholder="Selecione..."
                         sizing="sm"
@@ -121,7 +122,7 @@ export function FiltersPanel({ filters, show }: Props) {
                            { value: "adm", label: "ADM" },
                            { value: "opr", label: "OPR" },
                         ]}
-                        selected={selectedTipo}
+                        selected={tipoExibido}
                         onChange={setSelectedTipo}
                         placeholder="Selecione..."
                         sizing="sm"
@@ -175,12 +176,10 @@ export function FiltersPanel({ filters, show }: Props) {
                         <HiCalendar className="text-gray-500" />
                         Afastamento
                      </Label>
-                     <TextInput
+                     <DateFilterInput
                         id="reg-afastamento"
-                        type="date"
-                        sizing="sm"
-                        value={localDataInicio}
-                        onChange={(e) => handleDataInicioChange(e.target.value)}
+                        value={dataInicioExibida}
+                        onCommit={commitDataInicio}
                      />
                   </div>
 
@@ -193,12 +192,10 @@ export function FiltersPanel({ filters, show }: Props) {
                         <HiCalendar className="text-gray-500" />
                         Regresso
                      </Label>
-                     <TextInput
+                     <DateFilterInput
                         id="reg-regresso"
-                        type="date"
-                        sizing="sm"
-                        value={localDataFim}
-                        onChange={(e) => handleDataFimChange(e.target.value)}
+                        value={dataFimExibida}
+                        onCommit={commitDataFim}
                      />
                   </div>
                </div>
@@ -229,12 +226,14 @@ export function FiltersPanel({ filters, show }: Props) {
                      </Label>
                      <div className="flex flex-wrap gap-2">
                         {etiquetasDisponiveis.map((etiqueta, index) => {
-                           const isSelected = selectedEtiquetaIds.includes(
+                           const isSelected = etiquetasExibidas.includes(
                               etiqueta.id!
                            );
                            return (
                               <button
                                  key={etiqueta.id ?? `etiqueta-${index}`}
+                                 type="button"
+                                 aria-pressed={isSelected}
                                  onClick={() => toggleEtiqueta(etiqueta.id!)}
                                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                                     isSelected

@@ -325,6 +325,12 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
          name: "Paginação dos comissionamentos fechados",
       });
       expect(paging.hasAttribute("disabled")).toBe(true);
+      // A pastilha segue a página escolhida (a da URL), não a dos dados em
+      // placeholder; o "Mostrando" segue as linhas ainda em tela.
+      expect(
+         (screen.getByLabelText("Ir para a página") as HTMLSelectElement).value
+      ).toBe("2");
+      expect(screen.getByRole("status").textContent).toContain("1–20 de 25");
       await act(async () => {
          resolve(
             new Response(

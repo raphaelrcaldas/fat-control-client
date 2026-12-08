@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import {
+   useState,
+   useEffect,
+   useCallback,
+   useMemo,
+   startTransition,
+} from "react";
 import { Button, Label, Select, TextInput, Badge } from "flowbite-react";
 import { TableComiss } from "./components/tableComiss";
 import { TableComissSkeleton } from "./components/TableComissSkeleton";
@@ -22,8 +28,9 @@ import {
 import { useComissRecords } from "@/hooks/queries/useComiss";
 import { Pagination } from "@/components/Pagination";
 import { SegmentedControl } from "@/components/SegmentedControl";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { COMISS_SORT_KEYS, ComissOrderBy } from "services/routes/cegep/comiss";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { MultiSelect } from "@/components/MultiSelect";
@@ -32,7 +39,6 @@ import {
    useSearchParamsUpdater,
    getStringParam,
    getNumberParam,
-   getArrayParam,
    serializeArray,
    serializeString,
 } from "@/hooks/useSearchParamsState";
@@ -73,7 +79,8 @@ export function ListaPage() {
    const rawStatus = getStringParam(searchParams, "status", "aberto");
    const statusComis = rawStatus === "fechado" ? "fechado" : "aberto";
    const urlSearch = getStringParam(searchParams, "search");
-   const filterPG = getArrayParam(searchParams, "pg");
+   const pgParam = searchParams.get("pg");
+   const filterPG = pgParam ? pgParam.split(",").filter(Boolean) : [];
    const filterTipo = getStringParam(searchParams, "tipo");
    const filterModulo = getStringParam(searchParams, "modulo");
    const requestedPage = getNumberParam(searchParams, "page");
@@ -104,43 +111,38 @@ export function ListaPage() {
       }
    }, [rawStatus, statusComis, searchParams, setParams]);
 
-   // Estado local para input de texto (debounce)
-   const [searchUser, setSearchUser] = useState(urlSearch);
-   const deferredSearch = useDebouncedValue(searchUser, 500);
-
-   // Sync debounced search -> URL
-   useEffect(() => {
-      if (deferredSearch !== urlSearch) {
-         setParams({ search: deferredSearch || undefined, page: undefined });
-      }
-   }, [deferredSearch]);
-
-   // Sync URL -> local state (navegação externa)
-   useEffect(() => {
-      if (urlSearch !== searchUser && urlSearch !== deferredSearch) {
-         setSearchUser(urlSearch);
-      }
-   }, [urlSearch]);
+   // Busca: rascunho local + gravação adiada na URL. `useCampoDaUrl` ignora o
+   // eco das próprias gravações (apagar o campo antes do commit de uma
+   // gravação anterior não devolve o texto) e adota a URL que vem por fora.
+   const [searchUser, setSearchUser, limparSearch] = useCampoDaUrl(
+      urlSearch,
+      (value) => setParams({ search: value || undefined, page: undefined }),
+      500
+   );
 
    const [filtersExpanded, setFiltersExpanded] = useState(false);
 
-   // Handlers de filtros -> URL
-   const setStatusComis = useCallback(
-      (v: string) =>
-         setParams({ status: serializeString(v, "aberto"), page: undefined }),
-      [setParams]
+   // Recortes: a escolha aparece na hora — controle, tag, contador de filtros
+   // e botão Limpar — e a URL só chega no commit. A consulta ao servidor segue
+   // a URL (`statusComis`, `filterPG`...): não dispara por uma escolha que a
+   // navegação pode descartar. Uma ação que mexe em vários (Limpar) grava a
+   // query UMA vez: `escolher*(v, { gravar: false })` troca só o exibido e a
+   // escrita vai à parte, na mesma transição.
+   const [statusExibido, escolherStatus] = useEscolhaDaUrl(
+      statusComis,
+      (v: "aberto" | "fechado") =>
+         setParams({ status: serializeString(v, "aberto"), page: undefined })
    );
-   const setFilterPG = useCallback(
-      (v: string[]) => setParams({ pg: serializeArray(v), page: undefined }),
-      [setParams]
+   const [pgExibido, escolherPG] = useEscolhaDaUrl(filterPG, (v: string[]) =>
+      setParams({ pg: serializeArray(v), page: undefined })
    );
-   const setFilterTipo = useCallback(
-      (v: string) => setParams({ tipo: v || undefined, page: undefined }),
-      [setParams]
+   const [tipoExibido, escolherTipo] = useEscolhaDaUrl(
+      filterTipo,
+      (v: string) => setParams({ tipo: v || undefined, page: undefined })
    );
-   const setFilterModulo = useCallback(
-      (v: string) => setParams({ modulo: v || undefined, page: undefined }),
-      [setParams]
+   const [moduloExibido, escolherModulo] = useEscolhaDaUrl(
+      filterModulo,
+      (v: string) => setParams({ modulo: v || undefined, page: undefined })
    );
 
    // React Query
@@ -169,6 +171,12 @@ export function ListaPage() {
    const cmtos = cmtosRaw || [];
    const pagination = response && "total" in response ? response : undefined;
    const total = pagination?.total ?? cmtos.length;
+   // Página das LINHAS em tela (a da resposta, que durante a troca ainda é a do
+   // placeholder): só o texto "Mostrando…" a usa, para o intervalo bater com
+   // as linhas apagadas que seguem na tela — o mesmo que `displayedPage` de
+   // `ops/trip/hooks/useTripList.ts` e a página dos dados em `users`. A pastilha
+   // do paginador segue `page` (a URL) e o que o operador escolheu: com a
+   // página dos dados ela voltava à antiga até os dados chegarem.
    const displayedPage = pagination?.page ?? page;
 
    // Exclusão concorrente pode esvaziar a última página. Corrige o endereço
@@ -210,44 +218,77 @@ export function ListaPage() {
    );
 
    const loading = isLoading;
+   // Dois indicadores de "tem filtro", de propósito:
+   // - `hasActiveFilters` e os contadores, pelo que o operador vê (texto do
+   //   campo e escolhas exibidas): o Limpar e as tags acendem com o clique,
+   //   não só no commit;
+   // - `listaFiltrada`, pela URL que a consulta usou: é ela que diz o que a
+   //   lista em tela, ou a falta dela, representa. Entre o Limpar e o commit,
+   //   uma lista vazia ainda é a do filtro antigo.
    const hasActiveFilters = !!(
       searchUser ||
+      statusExibido !== "aberto" ||
+      pgExibido.length > 0 ||
+      tipoExibido ||
+      moduloExibido
+   );
+   const listaFiltrada = !!(
+      urlSearch ||
       statusComis !== "aberto" ||
       filterPG.length > 0 ||
       filterTipo ||
       filterModulo
    );
+   // Lista vazia só com o placeholder (a consulta anterior): não diz nada sobre
+   // a nova — skeleton até a resposta chegar, e não "nenhum comissionamento"
+   // (ou "ainda não há cadastrados") sobre uma lista que ainda vai mudar.
+   const listaCarregando = loading || (isPlaceholderData && cmtos.length === 0);
 
    const activeFilterCount = [
       searchUser,
-      statusComis !== "aberto" ? statusComis : null,
-      filterPG.length > 0 ? filterPG : null,
-      filterTipo,
-      filterModulo,
+      statusExibido !== "aberto" ? statusExibido : null,
+      pgExibido.length > 0 ? pgExibido : null,
+      tipoExibido,
+      moduloExibido,
    ].filter((v) => v).length;
 
    // No celular o botao E o resumo do escopo (a fita de pilhas fica oculta):
    // ele mostra a situacao vigente, que e o recorte principal da lista, e conta
    // os demais filtros, que nao cabem no rotulo.
-   const situacaoLabel = STATUS_LABELS[statusComis] ?? STATUS_LABELS.aberto;
+   const situacaoLabel = STATUS_LABELS[statusExibido] ?? STATUS_LABELS.aberto;
    const outrosFiltros = [
       searchUser,
-      filterPG.length > 0 ? filterPG : null,
-      filterTipo,
-      filterModulo,
+      pgExibido.length > 0 ? pgExibido : null,
+      tipoExibido,
+      moduloExibido,
    ].filter((v) => v).length;
 
-   const clearFilters = useCallback(() => {
-      setSearchUser("");
-      setParams({
-         status: undefined,
-         search: undefined,
-         pg: undefined,
-         tipo: undefined,
-         modulo: undefined,
-         page: undefined,
+   // Limpar zera o campo e os recortes na hora (rascunho e escolhas exibidas),
+   // numa só transição e numa só escrita de URL. O campo de busca zera fora da
+   // transição: o rascunho é `useState`.
+   const clearFilters = () => {
+      limparSearch();
+      startTransition(() => {
+         escolherStatus("aberto", { gravar: false });
+         escolherPG([], { gravar: false });
+         escolherTipo("", { gravar: false });
+         escolherModulo("", { gravar: false });
+         setParams({
+            search: undefined,
+            status: undefined,
+            pg: undefined,
+            tipo: undefined,
+            modulo: undefined,
+            page: undefined,
+         });
       });
-   }, [setParams]);
+   };
+
+   // Tag de busca: esvazia o campo e a URL na hora, sem a pausa da digitação.
+   const removeSearch = () => {
+      limparSearch();
+      setParams({ search: undefined, page: undefined });
+   };
 
    return (
       <div className="flex flex-col">
@@ -336,21 +377,21 @@ export function ListaPage() {
                </span>
 
                {searchUser && (
-                  <FilterTag onRemove={() => setSearchUser("")}>
+                  <FilterTag onRemove={removeSearch}>
                      Militar: {searchUser}
                   </FilterTag>
                )}
 
-               {statusComis !== "aberto" && (
-                  <FilterTag onRemove={() => setStatusComis("aberto")}>
-                     Situação: {STATUS_LABELS[statusComis] ?? statusComis}
+               {statusExibido !== "aberto" && (
+                  <FilterTag onRemove={() => escolherStatus("aberto")}>
+                     Situação: {STATUS_LABELS[statusExibido] ?? statusExibido}
                   </FilterTag>
                )}
 
-               {filterPG.length > 0 && (
-                  <FilterTag onRemove={() => setFilterPG([])}>
+               {pgExibido.length > 0 && (
+                  <FilterTag onRemove={() => escolherPG([])}>
                      P/G:{" "}
-                     {filterPG
+                     {pgExibido
                         .map(
                            (pg) =>
                               PG_OPTIONS.find((o) => o.value === pg)?.label ||
@@ -360,16 +401,16 @@ export function ListaPage() {
                   </FilterTag>
                )}
 
-               {filterTipo && (
-                  <FilterTag onRemove={() => setFilterTipo("")}>
+               {tipoExibido && (
+                  <FilterTag onRemove={() => escolherTipo("")}>
                      Tipo:{" "}
-                     {filterTipo === "periodo" ? "Período" : "Comparativo"}
+                     {tipoExibido === "periodo" ? "Período" : "Comparativo"}
                   </FilterTag>
                )}
 
-               {filterModulo && (
-                  <FilterTag onRemove={() => setFilterModulo("")}>
-                     Módulo: {filterModulo === "sim" ? "Sim" : "Não"}
+               {moduloExibido && (
+                  <FilterTag onRemove={() => escolherModulo("")}>
+                     Módulo: {moduloExibido === "sim" ? "Sim" : "Não"}
                   </FilterTag>
                )}
 
@@ -453,8 +494,8 @@ export function ListaPage() {
                                     { label: "Abertos", value: "aberto" },
                                     { label: "Fechados", value: "fechado" },
                                  ]}
-                                 value={statusComis}
-                                 onChange={setStatusComis}
+                                 value={statusExibido}
+                                 onChange={escolherStatus}
                                  className="w-full"
                               />
                            </fieldset>
@@ -471,8 +512,8 @@ export function ListaPage() {
                            <MultiSelect
                               ariaLabel="Posto/Graduação"
                               options={PG_OPTIONS}
-                              selected={filterPG}
-                              onChange={setFilterPG}
+                              selected={pgExibido}
+                              onChange={escolherPG}
                               placeholder="Todos"
                               sizing="md"
                            />
@@ -488,8 +529,8 @@ export function ListaPage() {
                            </FilterLabel>
                            <Select
                               id="filtro-tipo"
-                              value={filterTipo}
-                              onChange={(e) => setFilterTipo(e.target.value)}
+                              value={tipoExibido}
+                              onChange={(e) => escolherTipo(e.target.value)}
                               sizing="md"
                            >
                               <option value="">Todos</option>
@@ -508,8 +549,8 @@ export function ListaPage() {
                            </FilterLabel>
                            <Select
                               id="filtro-modulo"
-                              value={filterModulo}
-                              onChange={(e) => setFilterModulo(e.target.value)}
+                              value={moduloExibido}
+                              onChange={(e) => escolherModulo(e.target.value)}
                               sizing="md"
                            >
                               <option value="">Todos</option>
@@ -525,7 +566,7 @@ export function ListaPage() {
 
          {/* Conteudo */}
          <div className="mt-3 min-h-50 flex-1">
-            {loading ? (
+            {listaCarregando ? (
                <TableComissSkeleton />
             ) : isError && !cmtosRaw ? (
                // Erro nunca vira "nenhum comissionamento": sem dado, mostra a
@@ -555,7 +596,7 @@ export function ListaPage() {
                      Nenhum comissionamento encontrado
                   </h3>
                   <p className="truncate text-sm text-slate-500">
-                     {hasActiveFilters
+                     {listaFiltrada
                         ? "Tente ajustar ou limpar os filtros ativos"
                         : "Ainda não há comissionamentos cadastrados"}
                   </p>
@@ -615,7 +656,7 @@ export function ListaPage() {
                         Paginação dos comissionamentos fechados
                      </legend>
                      <Pagination
-                        currentPage={displayedPage}
+                        currentPage={page}
                         totalPages={pagination.pages}
                         onPageChange={(value) =>
                            setParams({

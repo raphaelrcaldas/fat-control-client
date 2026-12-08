@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import clsx from "clsx";
 import { Badge, Button, TextInput } from "flowbite-react";
 import { HiFilter, HiSearch, HiX } from "react-icons/hi";
@@ -9,7 +9,6 @@ import { OPER_LABELS } from "@/constants/tripulantes";
 import { useFuncoes } from "@/hooks/queries";
 import { MultiSelect } from "@/components/MultiSelect";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import type { FuncType, OperType } from "../types/trip.types";
 
@@ -22,9 +21,8 @@ type TripFilterState = {
 };
 
 type TripFiltersProps = {
+   /** O que a tela mostra: busca digitada e escolhas ainda não comitadas. */
    filters: TripFilterState;
-   urlSearch: string;
-   updateSearch: (value: string) => void;
    updateFilter: (key: string, value: string[] | boolean | string) => void;
    onClear: () => void;
    hasActiveFilters: boolean;
@@ -37,8 +35,6 @@ type Chip = { key: string; value: string; label: string };
 
 export function TripFilters({
    filters,
-   urlSearch,
-   updateSearch,
    updateFilter,
    onClear,
    hasActiveFilters,
@@ -47,20 +43,14 @@ export function TripFilters({
    const { funcoes, labelShort } = useFuncoes();
    const compacto = useAbaixoDe("md");
 
-   // Estado local do input, para o texto aparecer sem esperar a URL.
-   const [search, setSearch] = useState(urlSearch);
-   const debouncedSearch = useDebouncedValue(search, 350);
-
-   useEffect(() => {
-      if (debouncedSearch !== urlSearch) updateSearch(debouncedSearch);
-   }, [debouncedSearch]);
-
-   // Navegação para trás muda a URL sem passar pelo input.
-   useEffect(() => {
-      if (urlSearch !== search && urlSearch !== debouncedSearch) {
-         setSearch(urlSearch);
-      }
-   }, [urlSearch]);
+   // Busca (rascunho) e posto/função/operacionalidade/recorte: os valores de
+   // `filters` já são os exibidos — a escolha, do seletor ou do chip, aparece
+   // na hora, nos controles e nos chips, e o valor da URL só chega quando a
+   // navegação comita (ver `useTripList`). O próximo valor parte do exibido,
+   // então dois chips removidos antes do commit acumulam.
+   const pgSel = filters.p_g;
+   const funcSel = filters.func;
+   const operSel = filters.oper;
 
    const postoLabel = (short: string) =>
       postoGradRecords.find((p) => p.short === short)?.mid ?? short;
@@ -68,24 +58,21 @@ export function TripFilters({
    // O recorte Ativos/Inativos entra na conta: fechado o disclosure, o badge e
    // a unica pista de que a lista nao esta no padrao.
    const advancedCount =
-      filters.p_g.length +
-      filters.func.length +
-      filters.oper.length +
-      (filters.active ? 0 : 1);
+      pgSel.length + funcSel.length + operSel.length + (filters.active ? 0 : 1);
    const [filtersOpen, setFiltersOpen] = useState(advancedCount > 0);
 
    const chips: Chip[] = [
-      ...filters.p_g.map((v) => ({
+      ...pgSel.map((v) => ({
          key: "p_g",
          value: v,
          label: postoLabel(v),
       })),
-      ...filters.func.map((v) => ({
+      ...funcSel.map((v) => ({
          key: "func",
          value: v,
          label: labelShort(v),
       })),
-      ...filters.oper.map((v) => ({
+      ...operSel.map((v) => ({
          key: "oper",
          value: v,
          label: OPER_LABELS[v] ?? v,
@@ -93,11 +80,21 @@ export function TripFilters({
    ];
 
    function removeChip({ key, value }: Chip) {
-      const current = filters[key as "p_g" | "func" | "oper"] as string[];
-      updateFilter(
-         key,
-         current.filter((v) => v !== value)
-      );
+      if (key === "p_g")
+         updateFilter(
+            "p_g",
+            pgSel.filter((v) => v !== value)
+         );
+      else if (key === "func")
+         updateFilter(
+            "func",
+            funcSel.filter((v) => v !== value)
+         );
+      else if (key === "oper")
+         updateFilter(
+            "oper",
+            operSel.filter((v) => v !== value)
+         );
    }
 
    return (
@@ -110,8 +107,8 @@ export function TripFilters({
                      type="search"
                      aria-label="Buscar tripulante"
                      placeholder="Buscar por trigrama ou nome..."
-                     value={search}
-                     onChange={(e) => setSearch(e.target.value)}
+                     value={filters.name}
+                     onChange={(e) => updateFilter("name", e.target.value)}
                      disabled={disabled}
                   />
                </div>
@@ -165,8 +162,8 @@ export function TripFilters({
                               value: posto.short,
                               label: posto.mid,
                            }))}
-                           selected={filters.p_g}
-                           onChange={(values) => updateFilter("p_g", values)}
+                           selected={pgSel}
+                           onChange={(v) => updateFilter("p_g", v)}
                            placeholder="Posto/Graduação"
                         />
                      </fieldset>
@@ -186,10 +183,8 @@ export function TripFilters({
                                     ? f.cod.toUpperCase()
                                     : f.nome_curto,
                               }))}
-                              selected={filters.func}
-                              onChange={(values) =>
-                                 updateFilter("func", values)
-                              }
+                              selected={funcSel}
+                              onChange={(v) => updateFilter("func", v)}
                               placeholder="Função"
                            />
                         </fieldset>
@@ -205,10 +200,8 @@ export function TripFilters({
                                     label: compacto ? key.toUpperCase() : value,
                                  })
                               )}
-                              selected={filters.oper}
-                              onChange={(values) =>
-                                 updateFilter("oper", values)
-                              }
+                              selected={operSel}
+                              onChange={(v) => updateFilter("oper", v)}
                               placeholder={
                                  compacto ? "Oper." : "Operacionalidade"
                               }

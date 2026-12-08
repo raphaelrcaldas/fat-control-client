@@ -11,16 +11,26 @@ import {
    type StatusType,
 } from "@/constants/ops/ordens-missao/status";
 import { useEtiquetas } from "@/hooks/queries";
+import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
-import { formatDateFull } from "utils/dateHandler";
+import { formatDateFull, isDataIsoValida } from "utils/dateHandler";
 import { EtiquetaChip } from "./EtiquetaChip";
 
 // Status disponíveis para filtro (sem rascunho, pois tem tab própria)
 const statusOptionsAprovadas = statusOptions.filter((s) => s !== "rascunho");
 
 interface FiltrosOrdemProps {
+   /**
+    * O que a tela mostra (busca digitada e escolhas ainda não comitadas), não
+    * a URL: o pai guarda os valores otimistas para o "Limpar" zerá-los junto.
+    */
    filtros: FiltrosOrdem;
-   onFiltrosChange: (filtros: FiltrosOrdem) => void;
+   /**
+    * Emite SÓ o campo que mudou. Um objeto completo regravaria os outros campos
+    * como este componente os viu no render, desfazendo escolhas ainda não
+    * comitadas — e, comparado com a URL, descartaria o desfazer de uma delas.
+    */
+   onFiltrosChange: (patch: Partial<FiltrosOrdem>) => void;
    onClearFiltros: () => void;
    // Valores default de período — não contam como filtro ativo
    defaultDates?: { dataInicio: string; dataFim: string };
@@ -38,6 +48,14 @@ export function FiltrosOrdemComponent({
    // TanStack Query - cache automatico
    const etiquetasQuery = useEtiquetas();
    const allLabels = etiquetasQuery.data ?? [];
+
+   // Status e etiquetas: `filtros` já traz o valor exibido (o pai os guarda
+   // otimistas), então badges, chips e controles mostram a escolha na hora.
+   const statusSel = filtros.status;
+   const etiquetasSel = filtros.etiquetas_ids;
+   const escolherStatus = (v: string[]) => onFiltrosChange({ status: v });
+   const escolherEtiquetas = (ids: number[]) =>
+      onFiltrosChange({ etiquetas_ids: ids });
 
    // Libera o overflow após a animação de expansão terminar
    useEffect(() => {
@@ -61,13 +79,22 @@ export function FiltrosOrdemComponent({
       !!filtros.dataFim &&
       filtros.dataInicio > filtros.dataFim;
 
+   // O campo de data só entrega data completa e válida (ver
+   // `DateFilterInput`): "" e anos parciais da digitação nunca chegam à URL,
+   // onde virariam o default.
+   const commitData = (campo: "dataInicio" | "dataFim", valor: string) => {
+      if (!isDataIsoValida(valor)) return false;
+      onFiltrosChange({ [campo]: valor });
+      return true;
+   };
+
    // Lista de filtros ativos para badges
    const hasActiveFilters = !!(
       filtros.busca ||
-      filtros.status.length > 0 ||
+      statusSel.length > 0 ||
       isDataInicioCustom ||
       isDataFimCustom ||
-      filtros.etiquetas_ids.length > 0
+      etiquetasSel.length > 0
    );
 
    return (
@@ -109,7 +136,7 @@ export function FiltrosOrdemComponent({
                      )}
 
                      {/* Status selecionados */}
-                     {filtros.status.map((s) => (
+                     {statusSel.map((s) => (
                         <span
                            key={s}
                            className="bg-primary-100 text-primary-700 rounded-full px-2 py-0.5 text-xs font-medium"
@@ -119,7 +146,7 @@ export function FiltrosOrdemComponent({
                      ))}
 
                      {/* Etiquetas selecionadas */}
-                     {filtros.etiquetas_ids.map((id) => {
+                     {etiquetasSel.map((id) => {
                         const etiqueta = allLabels.find((e) => e.id === id);
                         if (!etiqueta) return null;
                         return (
@@ -188,10 +215,7 @@ export function FiltrosOrdemComponent({
                         placeholder="Número, ICAO, descrição ou nome de guerra..."
                         value={filtros.busca}
                         onChange={(e) =>
-                           onFiltrosChange({
-                              ...filtros,
-                              busca: e.target.value,
-                           })
+                           onFiltrosChange({ busca: e.target.value })
                         }
                      />
                   </div>
@@ -206,13 +230,8 @@ export function FiltrosOrdemComponent({
                            value: s,
                            label: statusLabels[s],
                         }))}
-                        selected={filtros.status}
-                        onChange={(values) =>
-                           onFiltrosChange({
-                              ...filtros,
-                              status: values,
-                           })
-                        }
+                        selected={statusSel}
+                        onChange={escolherStatus}
                         placeholder="Todos"
                         ariaLabel="Status"
                      />
@@ -226,18 +245,13 @@ export function FiltrosOrdemComponent({
                      >
                         Data Início
                      </label>
-                     <TextInput
+                     <DateFilterInput
                         id="om-data-inicio"
-                        type="date"
                         value={filtros.dataInicio}
                         max={filtros.dataFim || undefined}
-                        onChange={(e) =>
-                           onFiltrosChange({
-                              ...filtros,
-                              dataInicio: e.target.value,
-                           })
-                        }
-                        color={intervaloInvalido ? "failure" : "gray"}
+                        sizing="md"
+                        invalid={intervaloInvalido}
+                        onCommit={(valor) => commitData("dataInicio", valor)}
                      />
                   </div>
 
@@ -249,18 +263,13 @@ export function FiltrosOrdemComponent({
                      >
                         Data Fim
                      </label>
-                     <TextInput
+                     <DateFilterInput
                         id="om-data-fim"
-                        type="date"
                         value={filtros.dataFim}
                         min={filtros.dataInicio || undefined}
-                        onChange={(e) =>
-                           onFiltrosChange({
-                              ...filtros,
-                              dataFim: e.target.value,
-                           })
-                        }
-                        color={intervaloInvalido ? "failure" : "gray"}
+                        sizing="md"
+                        invalid={intervaloInvalido}
+                        onCommit={(valor) => commitData("dataFim", valor)}
                      />
                      {intervaloInvalido && (
                         <p className="mt-1 text-xs text-red-500">
@@ -277,7 +286,7 @@ export function FiltrosOrdemComponent({
                         </span>
                         <div className="flex flex-wrap gap-2">
                            {allLabels.map((etiqueta) => {
-                              const isSelected = filtros.etiquetas_ids.includes(
+                              const isSelected = etiquetasSel.includes(
                                  etiqueta.id
                               );
                               return (
@@ -286,17 +295,13 @@ export function FiltrosOrdemComponent({
                                     etiqueta={etiqueta}
                                     selected={isSelected}
                                     onToggle={() =>
-                                       onFiltrosChange({
-                                          ...filtros,
-                                          etiquetas_ids: isSelected
-                                             ? filtros.etiquetas_ids.filter(
+                                       escolherEtiquetas(
+                                          isSelected
+                                             ? etiquetasSel.filter(
                                                   (id) => id !== etiqueta.id
                                                )
-                                             : [
-                                                  ...filtros.etiquetas_ids,
-                                                  etiqueta.id,
-                                               ],
-                                       })
+                                             : [...etiquetasSel, etiqueta.id]
+                                       )
                                     }
                                  />
                               );

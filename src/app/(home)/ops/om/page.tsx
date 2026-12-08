@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { startTransition, useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Tabs, TabItem, Button, type TabsRef } from "flowbite-react";
@@ -29,6 +28,8 @@ import { dateToIso } from "utils/dateHandler";
 import { markOmInAppOrigin, saveOmListUrl } from "./utils/omListUrl";
 import { PermBased } from "../../hooks/usePermBased";
 import { Pagination } from "@/components/Pagination";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 
 const tabsTheme = {
    tablist: {
@@ -99,7 +100,9 @@ export default function OrdensMissao() {
       [searchParams, defaultDates]
    );
 
-   // Filtros ativos (datas iguais ao default não contam) — controla o empty state
+   // Filtros ativos NA URL (datas iguais ao default não contam): é o que a
+   // lista em tela representa, então controla o estado vazio. O contador e o
+   // "Limpar" do painel de filtros saem do que a tela mostra (abaixo).
    const hasActiveFilters = !!(
       filtros.busca ||
       filtros.status.length > 0 ||
@@ -108,25 +111,72 @@ export default function OrdensMissao() {
       filtros.etiquetas_ids.length > 0
    );
 
-   // Busca digitada fica local para resposta imediata; vai à URL com debounce
-   const [buscaInput, setBuscaInput] = useState(filtros.busca);
-   const debouncedBusca = useDebouncedValue(buscaInput, 500);
-
-   useEffect(() => {
-      const current = searchParams.get("busca") ?? "";
-      if (debouncedBusca !== current) {
-         setParams({ busca: debouncedBusca || undefined, page: undefined });
+   // Grava só as chaves que o `patch` traz. Cada controle emite só o que mudou
+   // e esta função grava exatamente essas chaves: comparar com a URL comitada
+   // descartava o desfazer — marcar um status e desmarcá-lo antes do commit
+   // emitia `[]`, igual ao que a URL tinha, e nada era gravado, então a escrita
+   // pendente do status ficava valendo. A busca tem o campo próprio (abaixo).
+   const gravarFiltros = (patch: Partial<FiltrosOrdem>) => {
+      const updates: Record<string, string | undefined> = {};
+      if (patch.status !== undefined) {
+         updates.status = serializeArray(patch.status);
       }
-   }, [debouncedBusca]);
-
-   // Ressincroniza o input quando a URL muda por fora (voltar/avançar do
-   // navegador). Não briga com a digitação: quando a mudança veio do
-   // próprio debounce, filtros.busca === debouncedBusca e nada é feito.
-   useEffect(() => {
-      if (filtros.busca !== debouncedBusca) {
-         setBuscaInput(filtros.busca);
+      if (patch.dataInicio !== undefined) {
+         updates.inicio = serializeString(
+            patch.dataInicio,
+            defaultDates.dataInicio
+         );
       }
-   }, [filtros.busca]);
+      if (patch.dataFim !== undefined) {
+         updates.fim = serializeString(patch.dataFim, defaultDates.dataFim);
+      }
+      if (patch.etiquetas_ids !== undefined) {
+         updates.etiquetas = serializeNumberArray(patch.etiquetas_ids);
+      }
+
+      if (Object.keys(updates).length > 0) {
+         setParams({ ...updates, page: undefined });
+      }
+   };
+
+   // Busca digitada: rascunho local (resposta imediata) que vai à URL depois de
+   // uma pausa, e se realinha quando a URL muda por fora (voltar/avançar).
+   const [buscaInput, digitarBusca, limparBusca] = useCampoDaUrl(
+      filtros.busca,
+      (valor) => setParams({ busca: valor || undefined, page: undefined }),
+      500
+   );
+
+   // Escolhas otimistas: valem desde o clique, até a navegação comitar. Ficam
+   // aqui (e não no painel) para o "Limpar" zerá-las junto, na mesma transição.
+   // O próximo valor parte do exibido, então dois cliques antes do commit
+   // acumulam.
+   const [statusSel, escolherStatus] = useEscolhaDaUrl(filtros.status, (v) =>
+      gravarFiltros({ status: v })
+   );
+   const [etiquetasSel, escolherEtiquetas] = useEscolhaDaUrl(
+      filtros.etiquetas_ids,
+      (ids) => gravarFiltros({ etiquetas_ids: ids })
+   );
+   // Datas: o campo (`DateFilterInput`) tem rascunho próprio e só entrega data
+   // completa; o valor exibido aqui alimenta o selo de período e o `min`/`max`
+   // do outro campo, e o "Limpar" o zera.
+   const [dataInicioSel, escolherDataInicio] = useEscolhaDaUrl(
+      filtros.dataInicio,
+      (v) => gravarFiltros({ dataInicio: v })
+   );
+   const [dataFimSel, escolherDataFim] = useEscolhaDaUrl(filtros.dataFim, (v) =>
+      gravarFiltros({ dataFim: v })
+   );
+
+   // O que a tela mostra: é o que o painel de filtros recebe.
+   const filtrosExibidos: FiltrosOrdem = {
+      busca: buscaInput,
+      status: statusSel,
+      dataInicio: dataInicioSel,
+      dataFim: dataFimSel,
+      etiquetas_ids: etiquetasSel,
+   };
 
    // Ressincroniza a tab quando a URL muda por fora (voltar/avançar).
    // setActiveTab dispara onActiveTabChange, mas o guard de handleTabChange
@@ -270,36 +320,40 @@ export default function OrdensMissao() {
       setOrdemToDelete(null);
    };
 
-   // Filtros (exceto busca, que é debounced) vão direto para a URL
-   const handleFiltrosChange = (novo: FiltrosOrdem) => {
-      setBuscaInput(novo.busca);
-
-      const nonBuscaChanged =
-         novo.status !== filtros.status ||
-         novo.dataInicio !== filtros.dataInicio ||
-         novo.dataFim !== filtros.dataFim ||
-         novo.etiquetas_ids !== filtros.etiquetas_ids;
-
-      if (nonBuscaChanged) {
-         setParams({
-            status: serializeArray(novo.status),
-            inicio: serializeString(novo.dataInicio, defaultDates.dataInicio),
-            fim: serializeString(novo.dataFim, defaultDates.dataFim),
-            etiquetas: serializeNumberArray(novo.etiquetas_ids),
-            page: undefined,
-         });
+   // Cada controle emite só o que mudou (`patch`).
+   const handleFiltrosChange = (patch: Partial<FiltrosOrdem>) => {
+      if (patch.busca !== undefined) digitarBusca(patch.busca);
+      if (patch.status !== undefined) escolherStatus(patch.status);
+      if (patch.etiquetas_ids !== undefined) {
+         escolherEtiquetas(patch.etiquetas_ids);
       }
+      // Datas: o campo já tem rascunho próprio e só entrega data completa;
+      // aqui ela passa pelo valor exibido (que grava), para o selo de período,
+      // o `min`/`max` do outro campo e o "Limpar" reagirem na hora.
+      if (patch.dataInicio !== undefined) escolherDataInicio(patch.dataInicio);
+      if (patch.dataFim !== undefined) escolherDataFim(patch.dataFim);
    };
 
    const clearFiltros = () => {
-      setBuscaInput("");
-      setParams({
-         busca: undefined,
-         status: undefined,
-         inicio: undefined,
-         fim: undefined,
-         etiquetas: undefined,
-         page: undefined,
+      // Fora da transição: o rascunho é `useState`, e dentro dela só mudaria na
+      // tela quando a navegação comitasse.
+      limparBusca();
+      // Numa transição só: zera os controles otimistas (que de outro modo
+      // seguiriam mostrando o filtro até o commit) e grava a query numa
+      // escrita única, não uma por controle.
+      startTransition(() => {
+         escolherStatus([], { gravar: false });
+         escolherEtiquetas([], { gravar: false });
+         escolherDataInicio(defaultDates.dataInicio, { gravar: false });
+         escolherDataFim(defaultDates.dataFim, { gravar: false });
+         setParams({
+            busca: undefined,
+            status: undefined,
+            inicio: undefined,
+            fim: undefined,
+            etiquetas: undefined,
+            page: undefined,
+         });
       });
    };
 
@@ -428,7 +482,7 @@ export default function OrdensMissao() {
                >
                   <div className="space-y-2">
                      <FiltrosOrdemComponent
-                        filtros={{ ...filtros, busca: buscaInput }}
+                        filtros={filtrosExibidos}
                         onFiltrosChange={handleFiltrosChange}
                         onClearFiltros={clearFiltros}
                         defaultDates={defaultDates}
@@ -444,7 +498,13 @@ export default function OrdensMissao() {
                                 }`}
                         </p>
                      )}
-                     {aprovadasSemDado ? null : ordensAprovadasQuery.isLoading ? (
+                     {aprovadasSemDado ? null : ordensAprovadasQuery.isLoading ||
+                       (ordensAprovadasQuery.isPlaceholderData &&
+                          ordensAprovadas.length === 0) ? (
+                        // Lista vazia que é a da consulta ANTERIOR
+                        // (keepPreviousData): depois do "Limpar" ela ainda é a
+                        // do filtro antigo, e o texto do vazio só vale quando
+                        // a resposta nova chegar.
                         <ListaOrdensSkeleton />
                      ) : (
                         <div

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition } from "react";
 import {
    useSearchParamsUpdater,
    getStringParam,
@@ -8,8 +8,9 @@ import {
    serializeArray,
    serializeString,
 } from "@/hooks/useSearchParamsState";
-import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
-import { dateToIso, todayIso } from "@/../utils/dateHandler";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { dateToIso, isDataIsoValida, todayIso } from "@/../utils/dateHandler";
 
 function getDefaultIni(): string {
    const d = new Date();
@@ -20,15 +21,29 @@ function getDefaultIni(): string {
 export const defaultIni = getDefaultIni();
 export const defaultFim = todayIso();
 
-const isValidDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+/** Escolhas de lista (multisselect), exibidas na hora. */
+type Listas = {
+   tipoDoc: string[];
+   tipo: string[];
+   sit: string[];
+};
 
 /**
  * Estado dos filtros de pagamentos, com a URL como fonte da verdade.
  *
- * Os inputs de texto/data mantêm cópia local para dar retorno imediato ao
- * digitar e só escrevem na URL com debounce — sem isso cada tecla dispararia
- * uma navegação e um refetch. A cópia local é ressincronizada quando a URL
- * muda por fora (voltar/avançar do navegador).
+ * Os inputs de texto mantêm rascunho local para dar retorno imediato ao
+ * digitar e só escrevem na URL com debounce (`useCampoDaUrl`) — sem isso cada
+ * tecla dispararia uma navegação e um refetch. O rascunho é ressincronizado
+ * quando a URL muda por fora (voltar/avançar do navegador). As datas ficam
+ * por conta do `DateFilterInput`, que guarda o próprio rascunho e só entrega
+ * data completa e válida (`commitData*`).
+ *
+ * As escolhas de lista (Tipo da Ordem, Tipo de Missão, Situação) e as datas
+ * aparecem na hora (`*Exibido`/`*Exibida`) e partem do exibido: remover dois
+ * chips antes de a navegação comitar acumula as duas remoções, e o "Limpar
+ * todos" zera tudo antes do commit. A consulta à API segue a URL comitada
+ * (`tipoDoc`, `selectedTipo`, `selectedSit`, `dataInicio`, `dataFim`), como o
+ * `min`/`max` dos campos de data.
  */
 export function usePagamentosFilters() {
    const { searchParams, setParams } = useSearchParamsUpdater();
@@ -44,63 +59,83 @@ export function usePagamentosFilters() {
    const currentPage = Number(getStringParam(searchParams, "page", "1"));
    const itemsPerPage = Number(getStringParam(searchParams, "per_page", "10"));
 
-   // Cópia local dos campos livres (feedback imediato + URL com debounce)
-   const [localUserSearch, setLocalUserSearch] = useState(userSearch);
-   const [localNDoc, setLocalNDoc] = useState<string>(nDoc);
-   const [localDataInicio, setLocalDataInicio] = useState(dataInicio);
-   const [localDataFim, setLocalDataFim] = useState(dataFim);
-
-   // Ressincroniza quando a URL muda por fora (back/forward)
-   useEffect(() => {
-      setLocalUserSearch(userSearch);
-   }, [userSearch]);
-   useEffect(() => {
-      setLocalNDoc(nDoc);
-   }, [nDoc]);
-   useEffect(() => {
-      setLocalDataInicio(dataInicio);
-   }, [dataInicio]);
-   useEffect(() => {
-      setLocalDataFim(dataFim);
-   }, [dataFim]);
-
-   const debouncedSetUser = useDebouncedCallback((value: string) => {
-      setParams({ user: serializeString(value), page: undefined });
-   }, 400);
-
-   const debouncedSetNDoc = useDebouncedCallback((value: string) => {
-      setParams({
-         n_doc: value === "" ? undefined : value,
-         page: undefined,
-      });
-   }, 400);
-
-   const debouncedSetDataInicio = useDebouncedCallback((value: string) => {
-      if (!isValidDate(value)) return;
-      setParams({
-         ini: serializeString(value, defaultIni),
-         page: undefined,
-      });
-   }, 500);
-
-   const debouncedSetDataFim = useDebouncedCallback((value: string) => {
-      if (!isValidDate(value)) return;
-      setParams({
-         fim: serializeString(value, defaultFim),
-         page: undefined,
-      });
-   }, 500);
+   // Rascunho local dos campos livres (feedback imediato + URL com debounce).
+   const [localUserSearch, digitarUser, limparUser] = useCampoDaUrl(
+      userSearch,
+      (value) => setParams({ user: serializeString(value), page: undefined }),
+      400
+   );
+   const [localNDoc, digitarNDoc, limparNDoc] = useCampoDaUrl(
+      nDoc,
+      (value) =>
+         setParams({
+            n_doc: value === "" ? undefined : value,
+            page: undefined,
+         }),
+      400
+   );
+   // Listas: a escolha — do multisselect ou do chip — aparece na hora, num
+   // valor só para o "Limpar" zerar todas numa transição. O valor da URL segue
+   // alimentando a consulta; só a tela usa o exibido, para a consulta não
+   // disparar por uma escolha que a navegação pode descartar.
+   const [listas, escolherListas] = useEscolhaDaUrl<Listas>(
+      { tipoDoc, tipo: selectedTipo, sit: selectedSit },
+      (escolha) =>
+         setParams({
+            tipo_doc: serializeArray(escolha.tipoDoc),
+            tipo: serializeArray(escolha.tipo),
+            sit: serializeArray(escolha.sit),
+            page: undefined,
+         })
+   );
+   // Datas: o `DateFilterInput` guarda o rascunho da digitação e entrega só
+   // data completa (`commitData*`); o valor exibido vale desde a entrega e o
+   // "Limpar" o devolve ao default. A janela não pode inverter: mexer numa
+   // arrasta a outra junto — só aqui, na data completa, nunca num valor
+   // intermediário da digitação. O arrasto lê a query pretendida, não a URL
+   // comitada.
+   const [dataInicioExibida, escolherDataInicio] = useEscolhaDaUrl(
+      dataInicio,
+      (valor) =>
+         setParams((atual) => {
+            const updates: Record<string, string | undefined> = {
+               ini: serializeString(valor, defaultIni),
+               page: undefined,
+            };
+            if (valor > (atual.get("fim") ?? defaultFim)) {
+               updates.fim = serializeString(valor, defaultFim);
+            }
+            return updates;
+         })
+   );
+   const [dataFimExibida, escolherDataFim] = useEscolhaDaUrl(dataFim, (valor) =>
+      setParams((atual) => {
+         const updates: Record<string, string | undefined> = {
+            fim: serializeString(valor, defaultFim),
+            page: undefined,
+         };
+         if (valor < (atual.get("ini") ?? defaultIni)) {
+            updates.ini = serializeString(valor, defaultIni);
+         }
+         return updates;
+      })
+   );
+   const {
+      tipoDoc: tipoDocExibido,
+      tipo: tipoExibido,
+      sit: sitExibido,
+   } = listas;
 
    function setTipoDoc(value: string[]) {
-      setParams({ tipo_doc: serializeArray(value), page: undefined });
+      escolherListas({ ...listas, tipoDoc: value });
    }
 
    function setSelectedTipo(value: string[]) {
-      setParams({ tipo: serializeArray(value), page: undefined });
+      escolherListas({ ...listas, tipo: value });
    }
 
    function setSelectedSit(value: string[]) {
-      setParams({ sit: serializeArray(value), page: undefined });
+      escolherListas({ ...listas, sit: value });
    }
 
    function setCurrentPage(page: number) {
@@ -114,87 +149,107 @@ export function usePagamentosFilters() {
       });
    }
 
-   function handleUserSearchChange(value: string) {
-      setLocalUserSearch(value);
-      debouncedSetUser(value);
+   const handleUserSearchChange = digitarUser;
+   const handleNDocChange = digitarNDoc;
+
+   // Datas: `DateFilterInput` só chama com o campo completo; recusa o que não
+   // é data válida ("0024-03-15", ano pela metade) e devolve `false`. A outra
+   // data arrasta junto (ver acima) e o campo dela já mostra o arrasto.
+   function commitDataInicio(valor: string): boolean {
+      if (!isDataIsoValida(valor)) return false;
+      startTransition(() => {
+         escolherDataInicio(valor);
+         if (valor > dataFimExibida) escolherDataFim(valor, { gravar: false });
+      });
+      return true;
    }
 
-   function handleNDocChange(value: string) {
-      setLocalNDoc(value);
-      debouncedSetNDoc(value);
+   function commitDataFim(valor: string): boolean {
+      if (!isDataIsoValida(valor)) return false;
+      startTransition(() => {
+         escolherDataFim(valor);
+         if (valor < dataInicioExibida) {
+            escolherDataInicio(valor, { gravar: false });
+         }
+      });
+      return true;
    }
 
-   // Datas: a janela não pode inverter — mexer numa arrasta a outra junto.
-   function handleDataInicioChange(value: string) {
-      setLocalDataInicio(value);
-      if (!isValidDate(value)) return;
-      debouncedSetDataInicio(value);
-      if (localDataFim && value > localDataFim) {
-         setLocalDataFim(value);
-         debouncedSetDataFim(value);
-      }
-   }
-
-   function handleDataFimChange(value: string) {
-      setLocalDataFim(value);
-      if (!isValidDate(value)) return;
-      debouncedSetDataFim(value);
-      if (localDataInicio && value < localDataInicio) {
-         setLocalDataInicio(value);
-         debouncedSetDataInicio(value);
-      }
-   }
-
+   // O que o operador vê como ativo: listas exibidas e rascunhos dos campos
+   // livres. Pela URL, "Limpar todos" só aparecia no commit da digitação.
    const hasActiveFilters = !!(
-      tipoDoc?.length ||
-      nDoc ||
-      selectedTipo?.length ||
-      selectedSit?.length ||
-      userSearch ||
-      dataInicio !== defaultIni ||
-      dataFim !== defaultFim
+      tipoDocExibido.length ||
+      localNDoc ||
+      tipoExibido.length ||
+      sitExibido.length ||
+      localUserSearch ||
+      dataInicioExibida !== defaultIni ||
+      dataFimExibida !== defaultFim
    );
 
    const activeFiltersCount =
-      (tipoDoc?.length || 0) +
-      (nDoc ? 1 : 0) +
-      (selectedTipo?.length || 0) +
-      (selectedSit?.length || 0) +
-      (userSearch ? 1 : 0) +
-      (dataInicio !== defaultIni ? 1 : 0) +
-      (dataFim !== defaultFim ? 1 : 0);
+      tipoDocExibido.length +
+      (localNDoc ? 1 : 0) +
+      tipoExibido.length +
+      sitExibido.length +
+      (localUserSearch ? 1 : 0) +
+      (dataInicioExibida !== defaultIni ? 1 : 0) +
+      (dataFimExibida !== defaultFim ? 1 : 0);
 
+   // "Limpar" e os `remove*` cancelam o debounce do campo e zeram o rascunho:
+   // senão uma digitação pendente regravava o filtro logo depois de limpo. O
+   // "Limpar" é uma escrita só, numa transição que também zera, na hora, os
+   // controles exibidos (listas e datas).
    function clearFilters() {
-      setParams({
-         tipo_doc: undefined,
-         n_doc: undefined,
-         tipo: undefined,
-         sit: undefined,
-         user: undefined,
-         ini: undefined,
-         fim: undefined,
-         page: undefined,
+      // Fora da transição: o rascunho é `useState`, e dentro dela só mudaria na
+      // tela quando a navegação comitasse.
+      limparUser();
+      limparNDoc();
+      startTransition(() => {
+         escolherListas({ tipoDoc: [], tipo: [], sit: [] }, { gravar: false });
+         escolherDataInicio(defaultIni, { gravar: false });
+         escolherDataFim(defaultFim, { gravar: false });
+         setParams({
+            tipo_doc: undefined,
+            n_doc: undefined,
+            tipo: undefined,
+            sit: undefined,
+            user: undefined,
+            ini: undefined,
+            fim: undefined,
+            page: undefined,
+         });
       });
-      setLocalUserSearch("");
-      setLocalNDoc("");
+   }
+
+   function removeTipoDoc(tipo: string) {
+      setTipoDoc(tipoDocExibido.filter((t) => t !== tipo));
+   }
+
+   function removeSelectedTipo(tipo: string) {
+      setSelectedTipo(tipoExibido.filter((t) => t !== tipo));
+   }
+
+   function removeSelectedSit(sit: string) {
+      setSelectedSit(sitExibido.filter((t) => t !== sit));
    }
 
    function removeNDoc() {
       setParams({ n_doc: undefined, page: undefined });
-      setLocalNDoc("");
+      limparNDoc();
    }
 
    function removeUserSearch() {
       setParams({ user: undefined, page: undefined });
-      setLocalUserSearch("");
+      limparUser();
    }
 
    function removeDataInicio() {
-      setParams({ ini: undefined, page: undefined });
+      escolherDataInicio(defaultIni);
    }
 
    function removeDataFim() {
-      setParams({ fim: undefined, page: undefined });
+      escolherDataFim(defaultFim);
    }
 
    return {
@@ -202,15 +257,18 @@ export function usePagamentosFilters() {
       nDoc,
       selectedTipo,
       selectedSit,
+      tipoDocExibido,
+      tipoExibido,
+      sitExibido,
       userSearch,
       dataInicio,
       dataFim,
+      dataInicioExibida,
+      dataFimExibida,
       currentPage,
       itemsPerPage,
       localUserSearch,
       localNDoc,
-      localDataInicio,
-      localDataFim,
       setTipoDoc,
       setSelectedTipo,
       setSelectedSit,
@@ -218,11 +276,14 @@ export function usePagamentosFilters() {
       setItemsPerPage,
       handleUserSearchChange,
       handleNDocChange,
-      handleDataInicioChange,
-      handleDataFimChange,
+      commitDataInicio,
+      commitDataFim,
       hasActiveFilters,
       activeFiltersCount,
       clearFilters,
+      removeTipoDoc,
+      removeSelectedTipo,
+      removeSelectedSit,
       removeNDoc,
       removeUserSearch,
       removeDataInicio,

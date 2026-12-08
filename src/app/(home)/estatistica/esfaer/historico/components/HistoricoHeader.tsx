@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Label, Select } from "flowbite-react";
+import { Label } from "flowbite-react";
 import { TbArrowLeft, TbChartHistogram } from "react-icons/tb";
 import { getYearOptions } from "@/../utils/years";
+import { SelectDaUrl } from "@/components/SelectDaUrl";
 
 interface HistoricoHeaderProps {
    anoRef: number;
@@ -59,10 +60,10 @@ export function HistoricoHeader({
                >
                   Ano
                </Label>
-               <Select
+               <SelectDaUrl
                   id="anoRef"
                   value={anoRef}
-                  onChange={(e) => onAnoRefChange(Number(e.target.value))}
+                  onChange={(value) => onAnoRefChange(Number(value))}
                   className="w-24"
                >
                   {yearOptions.map((year) => (
@@ -70,7 +71,7 @@ export function HistoricoHeader({
                         {year}
                      </option>
                   ))}
-               </Select>
+               </SelectDaUrl>
             </div>
          </div>
       </header>

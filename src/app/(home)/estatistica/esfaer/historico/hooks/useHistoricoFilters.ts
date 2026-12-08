@@ -6,12 +6,12 @@
  * e `search` (busca do rail de programas). Só a ESCRITA na URL é debounced: o
  * `query` devolvido é o valor cru do input, e o rail filtra com ele a cada
  * tecla — filtro em array na memória não precisa de debounce, e adiá-lo só
- * atrasaria o feedback. Segue o padrão de `users/hooks/useUsersFilters.ts`.
+ * atrasaria o feedback. A escrita adiada é de `useCampoDaUrl`.
  */
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { useCallback, useEffect } from "react";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { parseAnoParam } from "../../utils";
 
 export interface HistoricoFilters {
@@ -20,11 +20,12 @@ export interface HistoricoFilters {
    query: string;
    setAnoRef: (ano: number) => void;
    setQuery: (value: string) => void;
+   /** Esvazia a busca na hora (botões "Limpar"), sem esperar a pausa. */
+   clearQuery: () => void;
 }
 
 export function useHistoricoFilters(): HistoricoFilters {
-   const searchParams = useSearchParams();
-   const router = useRouter();
+   const { searchParams, setParams } = useSearchParamsUpdater();
 
    const currentYear = new Date().getFullYear();
 
@@ -32,64 +33,38 @@ export function useHistoricoFilters(): HistoricoFilters {
    const anoRef = parseAnoParam(searchParams.get("ano"), currentYear);
    const urlSearch = searchParams.get("search") ?? "";
 
-   // --- Estado local da busca (feedback imediato de digitação) ---
-   const [query, setQueryState] = useState(urlSearch);
-   const debouncedQuery = useDebouncedValue(query, 350);
-
-   // --- Helper de atualização da URL ---
-   const updateParams = useCallback(
-      (updates: Record<string, string | undefined>) => {
-         // Lê a URL corrente (não o snapshot `searchParams` do render): dois
-         // updates no mesmo tick não sobrescrevem um ao outro.
-         const params = new URLSearchParams(window.location.search);
-
-         for (const [key, value] of Object.entries(updates)) {
-            if (value === undefined || value === "") {
-               params.delete(key);
-            } else {
-               params.set(key, value);
-            }
-         }
-
-         const qs = params.toString();
-         router.replace(qs ? `?${qs}` : "?", { scroll: false });
-      },
-      [router]
+   // --- Busca: rascunho local + gravação adiada na URL ---
+   // `useCampoDaUrl` ignora o eco das próprias gravações — apagar o campo
+   // antes do commit de uma gravação anterior não devolve o texto — e adota a
+   // URL que vem por fora (voltar/avançar).
+   // Escritas pelo `setParams`: ele compõe sobre a query mais recente
+   // pretendida, então dois updates antes do commit (a normalização do `ano`
+   // e a busca) não se desfazem.
+   const [query, setQuery, limparQuery] = useCampoDaUrl(
+      urlSearch,
+      (value) => setParams({ search: value || undefined }),
+      350
    );
 
    // --- Ano sempre explícito e VÁLIDO na URL (normaliza ausente/inválido) ---
    useEffect(() => {
       if (searchParams.get("ano") !== String(anoRef)) {
-         updateParams({ ano: String(anoRef) });
+         setParams({ ano: String(anoRef) });
       }
    }, [searchParams]);
 
-   // --- Sincroniza a busca (debounced) com a URL ---
-   useEffect(() => {
-      if (debouncedQuery !== urlSearch) {
-         updateParams({ search: debouncedQuery || undefined });
-      }
-   }, [debouncedQuery]);
-
-   // --- Sincroniza o param da URL de volta para o input (ex.: navegação) ---
-   useEffect(() => {
-      if (urlSearch !== query && urlSearch !== debouncedQuery) {
-         setQueryState(urlSearch);
-      }
-   }, [urlSearch]);
-
    // --- Handlers ---
-   const setQuery = useCallback((value: string) => {
-      setQueryState(value);
-      // A sincronia com a URL acontece via efeito do debounce acima
-   }, []);
+   const clearQuery = () => {
+      limparQuery();
+      setParams({ search: undefined });
+   };
 
    const setAnoRef = useCallback(
       (ano: number) => {
-         updateParams({ ano: String(ano) });
+         setParams({ ano: String(ano) });
       },
-      [updateParams]
+      [setParams]
    );
 
-   return { anoRef, query, setAnoRef, setQuery };
+   return { anoRef, query, setAnoRef, setQuery, clearQuery };
 }

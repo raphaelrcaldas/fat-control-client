@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo } from "react";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { todayIso } from "@/../utils/dateHandler";
 import { getYearOptions } from "@/../utils/years";
@@ -9,34 +11,6 @@ import { useSimuladorDuplas } from "./useSimuladorDuplas";
 
 function getCurrentYear(): number {
    return Number(todayIso().slice(0, 4));
-}
-
-function useSyncDebouncedParam(
-   debouncedValue: string,
-   paramKey: string,
-   urlValue: string,
-   updateParams: (updates: Record<string, string | undefined>) => void
-) {
-   useEffect(() => {
-      if (debouncedValue !== urlValue)
-         updateParams({ [paramKey]: debouncedValue || undefined });
-      // O efeito deve reagir ao valor estabilizado, não a cada nova identidade
-      // do helper causada pela própria atualização dos search params.
-   }, [debouncedValue]);
-}
-
-function useSyncParamToState(
-   paramValue: string,
-   debouncedValue: string,
-   localValue: string,
-   setter: (value: string) => void
-) {
-   useEffect(() => {
-      if (paramValue !== localValue && paramValue !== debouncedValue)
-         setter(paramValue);
-      // Sincroniza apenas navegação externa (voltar/avançar); incluir o estado
-      // local faria a digitação disputar com o debounce.
-   }, [paramValue]);
 }
 
 export function useSimuladorFilters() {
@@ -49,7 +23,7 @@ export function useSimuladorFilters() {
 
    const rawAno = searchParams.get("ano") ?? "";
    const urlAno = /^\d{4}$/.test(rawAno) ? rawAno : String(currentYear);
-   const anoRef = Number(urlAno);
+   const anoUrl = Number(urlAno);
    const urlPiloto = searchParams.get("piloto") ?? "";
 
    useEffect(() => {
@@ -60,85 +34,102 @@ export function useSimuladorFilters() {
       // são feitas pelos handlers ou pela navegação do navegador.
    }, []);
 
-   const [filterPiloto, setFilterPiloto] = useState(urlPiloto);
+   // Piloto: rascunho local + gravação adiada na URL. `useCampoDaUrl` ignora o
+   // eco das próprias gravações (apagar o campo antes do commit de uma
+   // gravação anterior não ressuscita o texto) e adota a URL que vem por fora.
+   const [filterPiloto, setFilterPiloto, limparPiloto] = useCampoDaUrl(
+      urlPiloto,
+      (value) => updateParams({ piloto: value || undefined }),
+      350
+   );
+   // O filtro é local (não vai à API): segue o rascunho com a mesma pausa de
+   // antes.
    const debouncedPiloto = useDebouncedValue(filterPiloto, 350);
 
-   useSyncDebouncedParam(debouncedPiloto, "piloto", urlPiloto, updateParams);
-   useSyncParamToState(
-      urlPiloto,
-      debouncedPiloto,
-      filterPiloto,
-      setFilterPiloto
+   // Ano: a escolha vale na hora (select, chip, Limpar) e a URL só a alcança
+   // no commit. O ano que alimenta a consulta segue a URL (`anoUrl`): não
+   // dispara por uma escolha que a navegação pode descartar.
+   const [anoExibido, escolherAno] = useEscolhaDaUrl(urlAno, (ano) =>
+      updateParams({ ano })
    );
 
-   const handleAnoChange = useCallback(
-      (value: string) => {
-         setFilterPiloto("");
-         // Ano e piloto mudam juntos para produzir um unico router.replace.
-         // Assim o novo ano sempre abre inteiro, sem herdar a busca anterior.
-         updateParams({ ano: value, piloto: undefined });
-      },
-      [updateParams]
-   );
+   // A troca de ano por select abre o ano inteiro, sem herdar a busca
+   // anterior: o campo zera já (fora da transição, o rascunho é `useState`) e
+   // ano e piloto saem numa só escrita (um único router.replace), dentro da
+   // transição que segura o ano otimista até o commit.
+   const escolherAnoSemPiloto = (ano: string) => {
+      limparPiloto();
+      startTransition(() => {
+         escolherAno(ano, { gravar: false });
+         updateParams({ ano, piloto: undefined });
+      });
+   };
 
-   const clearFilters = useCallback(() => {
-      setFilterPiloto("");
-      updateParams({ ano: String(currentYear), piloto: undefined });
-   }, [currentYear, updateParams]);
+   const handleAnoChange = escolherAnoSemPiloto;
 
-   const removeAnoFilter = useCallback(
-      () => updateParams({ ano: String(currentYear) }),
-      [currentYear, updateParams]
-   );
+   const clearFilters = () => escolherAnoSemPiloto(String(currentYear));
 
-   const removePilotoFilter = useCallback(() => {
-      setFilterPiloto("");
+   const removeAnoFilter = () => escolherAno(String(currentYear));
+
+   const removePilotoFilter = () => {
+      limparPiloto();
       updateParams({ piloto: undefined });
-   }, [updateParams]);
+   };
 
-   const duplaState = useSimuladorDuplas(anoRef);
+   const duplaState = useSimuladorDuplas(anoUrl);
+
+   // Ao limpar o campo (inclusive numa troca de ano), remove o filtro sem
+   // esperar o debounce antigo expirar.
+   const termo = filterPiloto.trim()
+      ? debouncedPiloto.trim().toLowerCase()
+      : "";
 
    const filteredDuplas = useMemo(() => {
-      // Ao limpar o campo (inclusive numa troca de ano), remove o filtro sem
-      // esperar o debounce antigo expirar.
-      const term = filterPiloto.trim()
-         ? debouncedPiloto.trim().toLowerCase()
-         : "";
-      if (!term) {
+      if (!termo) {
          return { displayed: duplaState.duplas, matched: duplaState.duplas };
       }
 
       const matched = duplaState.duplas.filter((dupla) =>
          dupla.pilots.some(
             (pilot) =>
-               pilot.nome_guerra.toLowerCase().includes(term) ||
-               pilot.trig.toLowerCase().includes(term)
+               pilot.nome_guerra.toLowerCase().includes(termo) ||
+               pilot.trig.toLowerCase().includes(termo)
          )
       );
 
       return { displayed: matched, matched };
-   }, [debouncedPiloto, duplaState.duplas, filterPiloto]);
+   }, [termo, duplaState.duplas]);
 
    const { displayed: duplas, matched } = filteredDuplas;
 
-   const yearOptions = getYearOptions({ incluir: [anoRef] });
+   const anoExibidoNum = Number(anoExibido);
+   const yearOptions = getYearOptions({ incluir: [anoUrl, anoExibidoNum] });
 
-   const anoActive = anoRef !== currentYear;
-   const pilotoActive = urlPiloto.trim().length > 0;
+   // "Tem filtro" pelo que o operador vê (ano escolhido, texto do campo), não
+   // pela URL, que só chega no commit.
+   const anoActive = anoExibidoNum !== currentYear;
+   const pilotoActive = filterPiloto.trim().length > 0;
    const activeFilterCount = (anoActive ? 1 : 0) + (pilotoActive ? 1 : 0);
+
+   // A lista em tela foi filtrada, pelo ano da URL comitada (a consulta) e pelo
+   // termo aplicado: é isso que as duplas, ou a falta delas, representam.
+   // Entre o "Limpar" e o commit, uma lista vazia ainda é a do ano antigo.
+   const listaFiltrada = anoUrl !== currentYear || termo !== "";
+
    return {
       isLoading: duplaState.isLoading,
       isFetching: duplaState.isFetching,
+      isPlaceholderData: duplaState.isPlaceholderData,
       isError: duplaState.isError,
       refetch: duplaState.refetch,
       duplas,
       // Antes do filtro de piloto: o aviso de erro precisa saber se há dados
       // em cache, não se o filtro deixou algum à mostra.
       hasDuplas: duplaState.duplas.length > 0,
-      anoRef,
+      anoUrl,
+      anoExibido: anoExibidoNum,
       currentYear,
       yearOptions,
-      urlPiloto,
       filterPiloto,
       setFilterPiloto,
       handleAnoChange,
@@ -147,6 +138,7 @@ export function useSimuladorFilters() {
       clearFilters,
       activeFilterCount,
       hasActiveFilters: activeFilterCount > 0,
+      listaFiltrada,
       anoActive,
       pilotoActive,
       totalDuplas: matched.length,

@@ -3,22 +3,26 @@
 import { memo } from "react";
 import { Label, Select, TextInput } from "flowbite-react";
 import { MdSearch } from "react-icons/md";
+import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { useFuncoes } from "@/hooks/queries";
-import { DateFilterInput } from "./DateFilterInput";
 
 interface SelectOption {
    value: string;
    label: string;
 }
 
+/**
+ * Os valores recebidos são os EXIBIDOS (a escolha do operador e o texto dos
+ * campos), que mudam na hora; a URL só os alcança no commit.
+ */
 interface EtapasFilterPanelProps {
-   urlDataIni: string;
-   urlDataFim: string;
-   urlAnv: string[];
-   urlTipoMissao: string[];
-   urlEsfAerId: string;
+   dataIni: string;
+   dataFim: string;
+   anv: string[];
+   tipoMissao: string[];
+   esfAerId: string;
    filterOrigem: string;
    setFilterOrigem: (v: string) => void;
    filterDestino: string;
@@ -37,11 +41,11 @@ interface EtapasFilterPanelProps {
 }
 
 export const EtapasFilterPanel = memo(function EtapasFilterPanel({
-   urlDataIni,
-   urlDataFim,
-   urlAnv,
-   urlTipoMissao,
-   urlEsfAerId,
+   dataIni,
+   dataFim,
+   anv,
+   tipoMissao,
+   esfAerId,
    filterOrigem,
    setFilterOrigem,
    filterDestino,
@@ -59,7 +63,6 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
    onMultiSelectChange,
 }: EtapasFilterPanelProps) {
    const { funcoes } = useFuncoes();
-
    return (
       <div
          id="filtros-panel"
@@ -85,8 +88,8 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                </Label>
                <DateFilterInput
                   id="filtro-data-ini"
-                  value={urlDataIni}
-                  max={urlDataFim}
+                  value={dataIni}
+                  max={dataFim}
                   onCommit={onDataIniChange}
                />
             </div>
@@ -100,8 +103,8 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                </Label>
                <DateFilterInput
                   id="filtro-data-fim"
-                  value={urlDataFim}
-                  min={urlDataIni}
+                  value={dataFim}
+                  min={dataIni}
                   onCommit={onDataFimChange}
                />
             </div>
@@ -150,7 +153,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                </Label>
                <MultiSelect
                   options={aeronaveOptions}
-                  selected={urlAnv}
+                  selected={anv}
                   onChange={(values) => onMultiSelectChange("anv", values)}
                   placeholder="Todas"
                   sizing="sm"
@@ -168,7 +171,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                <SearchableSelect
                   id="filtro-esf-aer"
                   options={esfAerOptions}
-                  value={urlEsfAerId}
+                  value={esfAerId}
                   onChange={onEsfAerChange}
                   placeholder="Todos"
                   sizing="sm"
@@ -182,7 +185,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                </Label>
                <MultiSelect
                   options={tipoMissaoOptions}
-                  selected={urlTipoMissao}
+                  selected={tipoMissao}
                   onChange={(values) =>
                      onMultiSelectChange("tipo_missao_cod", values)
                   }

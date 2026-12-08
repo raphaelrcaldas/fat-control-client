@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Badge, Button, Label, Select, TextInput } from "flowbite-react";
+import { Badge, Button, Label, TextInput } from "flowbite-react";
 import {
    HiExclamationCircle,
    HiFilter,
@@ -14,6 +14,7 @@ import { Pagination } from "@/components/Pagination";
 import { MultiSelect } from "@/components/MultiSelect";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { SearchableSelect } from "@/components/SearchableSelect";
+import { SelectDaUrl } from "@/components/SelectDaUrl";
 import { postoGradRecords } from "services/routes/postos";
 import { quadroOptions } from "@/constants/militar/quadros";
 import { especialidadeOptions } from "@/constants/militar/especialidades";
@@ -66,7 +67,9 @@ export default function UsersPage() {
 
    // Filtros avancados sao os que o disclosure esconde no celular; o recorte
    // ativo/inativo entra na conta porque, fechado o painel, o contador do botao
-   // e a unica pista de que a lista nao esta no padrao.
+   // e a unica pista de que a lista nao esta no padrao. Conta o que a tela
+   // MOSTRA (escolhas otimistas), nao a URL comitada: o "Limpar" zera o
+   // contador na hora, nao so depois do commit.
    const filtrosAvancados =
       filterPG.length +
       (filterQuadro ? 1 : 0) +
@@ -101,12 +104,19 @@ export default function UsersPage() {
       return linhas.map((u) => ({ ...u, ...porId.get(u.id) }));
    }, []);
 
-   const { data, isLoading, isFetching, isError, refetch } =
+   const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
       useUsers(queryParams);
 
    const usuarios = data?.items ?? [];
    const totalPages = data?.pages ?? 1;
    const totalUsers = data?.total ?? 0;
+   // Pagina e tamanho das LINHAS em tela (os da resposta): so o "Mostrando"
+   // os usa, para o intervalo bater com as linhas apagadas que seguem na tela
+   // ate a navegacao comitar e a resposta nova chegar. O paginador segue a
+   // URL (`currentPage`): com a pagina dos dados a pastilha voltava a pagina
+   // antiga ate os dados chegarem.
+   const paginaExibida = data?.page ?? currentPage;
+   const porPaginaExibido = data?.per_page ?? perPage;
 
    // Quanto da seleção está fora da página visível — é o que o usuário não
    // consegue ver e por isso precisa ser dito.
@@ -275,6 +285,12 @@ export default function UsersPage() {
                      Tentar novamente
                   </Button>
                </div>
+            ) : usuarios.length === 0 && isPlaceholderData ? (
+               // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
+               // depois do "Limpar" ela ainda é a do filtro antigo, e nem
+               // "Nenhum encontrado" nem "Nenhum cadastrado" valem até a
+               // resposta nova chegar.
+               <UsersListSkeleton rows={perPage <= 25 ? 25 : 50} />
             ) : usuarios.length === 0 ? (
                <div className="flex h-64 flex-col items-center justify-center">
                   <div className="mb-4 rounded-full bg-gray-100 p-4">
@@ -375,8 +391,11 @@ export default function UsersPage() {
                         <span className="text-sm font-normal text-gray-500">
                            Mostrando{" "}
                            <span className="font-semibold text-gray-900">
-                              {(currentPage - 1) * perPage + 1}-
-                              {Math.min(currentPage * perPage, totalUsers)}
+                              {(paginaExibida - 1) * porPaginaExibido + 1}-
+                              {Math.min(
+                                 paginaExibida * porPaginaExibido,
+                                 totalUsers
+                              )}
                            </span>{" "}
                            de{" "}
                            <span className="font-semibold text-gray-900">
@@ -390,13 +409,11 @@ export default function UsersPage() {
                            >
                               Por página:
                            </Label>
-                           <Select
+                           <SelectDaUrl
                               id="perPage"
                               sizing="sm"
                               value={perPage}
-                              onChange={(e) =>
-                                 setPerPage(Number(e.target.value))
-                              }
+                              onChange={(value) => setPerPage(Number(value))}
                               className="w-20"
                            >
                               {PER_PAGE_OPTIONS.map((option) => (
@@ -404,7 +421,7 @@ export default function UsersPage() {
                                     {option}
                                  </option>
                               ))}
-                           </Select>
+                           </SelectDaUrl>
                         </div>
                      </div>
                      {totalPages > 1 && (

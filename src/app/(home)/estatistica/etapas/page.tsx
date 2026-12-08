@@ -121,11 +121,11 @@ export default function EtapasPage() {
 
             <div className={clsx(showFilters ? "block" : "hidden")}>
                <EtapasFilterPanel
-                  urlDataIni={filters.urlDataIni}
-                  urlDataFim={filters.urlDataFim}
-                  urlAnv={filters.urlAnv}
-                  urlTipoMissao={filters.urlTipoMissao}
-                  urlEsfAerId={filters.urlEsfAerId}
+                  dataIni={filters.dataIni}
+                  dataFim={filters.dataFim}
+                  anv={filters.anv}
+                  tipoMissao={filters.tipoMissao}
+                  esfAerId={filters.esfAerId}
                   filterOrigem={filters.filterOrigem}
                   setFilterOrigem={filters.setFilterOrigem}
                   filterDestino={filters.filterDestino}
@@ -159,31 +159,22 @@ export default function EtapasPage() {
             hasActiveFilters={filters.hasActiveFilters}
             dataIniActive={filters.dataIniActive}
             dataFimActive={filters.dataFimActive}
-            urlDataIni={filters.urlDataIni}
-            urlDataFim={filters.urlDataFim}
-            urlAnv={filters.urlAnv}
-            urlOrigem={filters.urlOrigem}
-            urlDestino={filters.urlDestino}
-            urlTrip={filters.urlTrip}
-            urlFuncao={filters.urlFuncao}
-            urlEsfAerId={filters.urlEsfAerId}
-            urlTipoMissao={filters.urlTipoMissao}
+            dataIni={filters.dataIni}
+            dataFim={filters.dataFim}
+            anv={filters.anv}
+            origem={filters.filterOrigem}
+            destino={filters.filterDestino}
+            trip={filters.filterTrip}
+            funcao={filters.filterFuncao}
+            esfAerId={filters.esfAerId}
+            tipoMissao={filters.tipoMissao}
             esfAerOptions={filters.esfAerOptions}
             onRemoveDataIni={filters.resetDataIni}
             onRemoveDataFim={filters.resetDataFim}
             onRemoveAnv={() => filters.handleMultiSelectChange("anv", [])}
-            onRemoveOrigem={() => {
-               filters.setFilterOrigem("");
-               filters.updateParams({ origem: undefined });
-            }}
-            onRemoveDestino={() => {
-               filters.setFilterDestino("");
-               filters.updateParams({ destino: undefined });
-            }}
-            onRemoveTrip={() => {
-               filters.setFilterTrip("");
-               filters.updateParams({ trip_search: undefined });
-            }}
+            onRemoveOrigem={filters.removeOrigem}
+            onRemoveDestino={filters.removeDestino}
+            onRemoveTrip={filters.removeTrip}
             onRemoveFuncao={() => filters.handleFuncaoChange("")}
             onRemoveEsfAer={() => filters.handleEsfAerChange("")}
             onRemoveTipoMissao={() =>
@@ -252,12 +243,12 @@ export default function EtapasPage() {
                      <MdBarChart className="h-12 w-12 text-gray-400" />
                   </div>
                   <p className="mb-2 text-lg font-semibold text-gray-900">
-                     {filters.hasActiveFilters
+                     {filters.listaFiltrada
                         ? "Nenhuma etapa encontrada"
                         : "Nenhuma etapa disponível"}
                   </p>
                   <p className="max-w-md text-center text-sm text-gray-500">
-                     {filters.hasActiveFilters
+                     {filters.listaFiltrada
                         ? "Não foram encontrados resultados com os filtros aplicados."
                         : "Utilize os filtros para visualizar as etapas."}
                   </p>

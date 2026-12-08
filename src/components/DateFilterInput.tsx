@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+   startTransition,
+   useEffect,
+   useOptimistic,
+   useRef,
+   useState,
+} from "react";
 import { TextInput } from "flowbite-react";
 
 /** Pausa na digitação antes de a data ir à URL. */
@@ -12,6 +18,10 @@ interface DateFilterInputProps {
    value: string;
    min?: string;
    max?: string;
+   /** Tamanho do campo; `sm` por padrão. */
+   sizing?: "sm" | "md";
+   /** Pinta o campo de erro (ex.: período invertido). */
+   invalid?: boolean;
    /** Grava a data; devolve `false` se o valor não foi aceito. */
    onCommit: (value: string) => boolean;
 }
@@ -32,12 +42,22 @@ interface DateFilterInputProps {
  *   qualquer outro — reset pelo chip, voltar/avançar — sincroniza na hora.
  * - Limpeza total (botão "Limpar" do calendário) não esvazia o filtro: o
  *   campo volta ao vigente. Limpar é pelo X do chip.
+ * - A gravação roda numa transição (`pendente`). Quando ela termina e o
+ *   campo ainda mostra a data que ele gravou, mas a URL comitada é outra
+ *   ("Limpar filtros", voltar no histórico antes do commit), o campo
+ *   realinha à URL — o `value` pode nunca ter mudado (URL de volta ao
+ *   default), e então o efeito de `value` não dispara. Quem já digitou outra
+ *   coisa, ou tem uma gravação agendada, não é atropelado.
+ * - Mudança externa (URL por fora) cancela a gravação agendada; e voltar ao
+ *   campo com uma gravação ainda pendente não esquece o que ele emitiu.
  */
 export function DateFilterInput({
    id,
    value,
    min,
    max,
+   sizing = "sm",
+   invalid,
    onCommit,
 }: DateFilterInputProps) {
    const [draft, setDraft] = useState(value);
@@ -45,11 +65,25 @@ export function DateFilterInput({
    const emittedRef = useRef(new Set<string>());
    const lastEmittedRef = useRef<string | null>(null);
    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+   const [pendente, marcarPendente] = useOptimistic(false);
 
    useEffect(() => {
       if (focusedRef.current && emittedRef.current.has(value)) return;
+      // Veio por fora: vale a URL, e a gravação agendada não pode mais sobrescrevê-la.
+      cancelTimer();
       setDraft(value);
    }, [value]);
+
+   // Fim da transição da gravação: se a URL não ficou com o que o campo
+   // gravou, o campo acompanha a URL.
+   useEffect(() => {
+      if (pendente || timerRef.current !== null) return;
+      setDraft((atual) =>
+         lastEmittedRef.current !== null && atual === lastEmittedRef.current
+            ? value
+            : atual
+      );
+   }, [pendente]);
 
    useEffect(
       () => () => {
@@ -65,7 +99,13 @@ export function DateFilterInput({
 
    const commit = (next: string): boolean => {
       cancelTimer();
-      const accepted = onCommit(next);
+      let accepted = false;
+      // `onCommit` grava na URL (`router.replace`): dentro da transição, para
+      // que `pendente` dure até o commit da navegação.
+      startTransition(() => {
+         marcarPendente(true);
+         accepted = onCommit(next);
+      });
       if (accepted) {
          emittedRef.current.add(next);
          lastEmittedRef.current = next;
@@ -82,8 +122,13 @@ export function DateFilterInput({
          max={max}
          onFocus={() => {
             focusedRef.current = true;
-            emittedRef.current.clear();
-            lastEmittedRef.current = null;
+            // Gravação ainda a caminho (sair do campo e voltar a ele): o que o
+            // campo emitiu continua valendo. Zerar aqui desligava o
+            // realinhamento do fim da transição se ela fosse descartada.
+            if (!pendente) {
+               emittedRef.current.clear();
+               lastEmittedRef.current = null;
+            }
          }}
          onBlur={() => {
             focusedRef.current = false;
@@ -110,7 +155,8 @@ export function DateFilterInput({
             cancelTimer();
             timerRef.current = setTimeout(() => commit(next), COMMIT_DELAY_MS);
          }}
-         sizing="sm"
+         sizing={sizing}
+         color={invalid ? "failure" : "gray"}
       />
    );
 }

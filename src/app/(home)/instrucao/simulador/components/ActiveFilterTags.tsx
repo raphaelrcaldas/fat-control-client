@@ -4,7 +4,7 @@ import { Badge } from "flowbite-react";
 import { HiCalendar, HiUser, HiX } from "react-icons/hi";
 
 interface ActiveFilterTagsProps {
-   anoRef: number;
+   ano: number;
    anoActive: boolean;
    piloto: string;
    pilotoActive: boolean;
@@ -17,7 +17,7 @@ const removeButtonClass =
    "hover:text-primary-900 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded";
 
 export function ActiveFilterTags({
-   anoRef,
+   ano,
    anoActive,
    piloto,
    pilotoActive,
@@ -37,7 +37,7 @@ export function ActiveFilterTags({
             <Badge color="primary">
                <div className="flex items-center gap-1.5">
                   <HiCalendar className="h-3 w-3" />
-                  <span>Ano: {anoRef}</span>
+                  <span>Ano: {ano}</span>
                   <button
                      type="button"
                      aria-label="Remover filtro de ano"

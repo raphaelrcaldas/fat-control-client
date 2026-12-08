@@ -44,6 +44,8 @@ function FilterButton({
          type="button"
          size="xs"
          color={active ? "primary" : "light"}
+         // Estado também para leitor de tela: o ativo era só a cor.
+         aria-pressed={active}
          onClick={onClick}
          // `h-auto`: sem o `h-8` do xs (28px), o botao estica ate a altura
          // do trilho (`items-stretch`), que e a dos inputs.

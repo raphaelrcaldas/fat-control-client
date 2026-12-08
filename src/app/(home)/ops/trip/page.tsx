@@ -34,28 +34,26 @@ export default function TripPage() {
       trips,
       loading,
       isFetching,
+      isPlaceholderData,
       isError,
       refetch,
       filters,
+      hasActiveFilters,
+      listaFiltrada,
+      listaAtivos,
       updateFilter,
-      updateSearch,
       clearFilters,
       currentPage,
+      displayedPage,
+      displayedPerPage,
       perPage,
+      perPageExibido,
       totalPages,
       totalTrips,
       handlePageChange,
       handlePerPageChange,
       PER_PAGE_OPTIONS,
-      urlSearch,
    } = useTripList();
-
-   const hasActiveFilters =
-      filters.p_g.length > 0 ||
-      filters.func.length > 0 ||
-      filters.oper.length > 0 ||
-      filters.name !== "" ||
-      filters.active !== true;
 
    // Carrinho de exportacao: guarda o objeto inteiro, entao a selecao
    // sobrevive a paginacao e a troca de filtro. Sem hidratacao por
@@ -127,8 +125,7 @@ export default function TripPage() {
                             sempre homogenea e a coluna repetia o filtro. */}
                         {!loading && !isError && (
                            <span className="text-sm font-medium text-slate-500">
-                              {totalTrips}{" "}
-                              {filters.active ? "ativos" : "inativos"}
+                              {totalTrips} {listaAtivos ? "ativos" : "inativos"}
                            </span>
                         )}
                      </div>
@@ -152,8 +149,6 @@ export default function TripPage() {
          <div className="relative overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
             <TripFilters
                filters={filters}
-               urlSearch={urlSearch}
-               updateSearch={updateSearch}
                updateFilter={updateFilter}
                onClear={clearFilters}
                hasActiveFilters={hasActiveFilters}
@@ -198,19 +193,25 @@ export default function TripPage() {
                      Tentar novamente
                   </Button>
                </div>
+            ) : trips.length === 0 && isPlaceholderData ? (
+               // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
+               // depois do "Limpar" ela ainda é a do filtro antigo, e nem
+               // "Nenhum encontrado" nem "Nenhum cadastrado" valem até a
+               // resposta nova chegar.
+               <TripListSkeleton rows={perPage} />
             ) : trips.length === 0 ? (
                <div className="flex min-h-96 flex-col items-center justify-center px-4 text-center">
                   <h2 className="mb-1 text-lg font-semibold text-slate-700">
-                     {hasActiveFilters
+                     {listaFiltrada
                         ? "Nenhum tripulante encontrado"
                         : "Nenhum tripulante cadastrado"}
                   </h2>
                   <p className="mb-4 max-w-md text-sm text-slate-500">
-                     {hasActiveFilters
+                     {listaFiltrada
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
                         : "Comece adicionando o primeiro tripulante ao sistema."}
                   </p>
-                  {hasActiveFilters ? (
+                  {listaFiltrada ? (
                      <Button color="light" size="sm" onClick={clearFilters}>
                         Limpar filtros
                      </Button>
@@ -296,8 +297,11 @@ export default function TripPage() {
                         <span className="text-sm font-normal text-slate-500">
                            Mostrando{" "}
                            <span className="font-semibold text-slate-900">
-                              {(currentPage - 1) * perPage + 1}-
-                              {Math.min(currentPage * perPage, totalTrips)}
+                              {(displayedPage - 1) * displayedPerPage + 1}-
+                              {Math.min(
+                                 displayedPage * displayedPerPage,
+                                 totalTrips
+                              )}
                            </span>{" "}
                            de{" "}
                            <span className="font-semibold text-slate-900">
@@ -311,10 +315,13 @@ export default function TripPage() {
                            >
                               Por página:
                            </label>
+                           {/* `Select` do Flowbite, não `SelectDaUrl`: o
+                               valor é o EXIBIDO do hook, que o "Limpar" zera
+                               junto dos demais controles. */}
                            <Select
                               id="perPage"
                               sizing="sm"
-                              value={perPage}
+                              value={perPageExibido}
                               onChange={(e) =>
                                  handlePerPageChange(Number(e.target.value))
                               }

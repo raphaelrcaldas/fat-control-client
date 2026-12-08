@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useState, useMemo, useCallback, startTransition } from "react";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { MdHealthAndSafety } from "react-icons/md";
 import clsx from "clsx";
 import { Button } from "flowbite-react";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useCartoesSaude } from "@/hooks/queries";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import type { UserCartaoSaude } from "services/routes/aeromedica/cartoesSaude";
 import type { DateStatus } from "@/utils/dateStatus";
 import {
@@ -44,6 +46,12 @@ const getCartLabel = (item: UserCartaoSaude) =>
    `${item.user.posto.short} ${item.user.nome_guerra}`;
 const NOUN = { one: "militar", many: "militares" };
 
+// Valor do parâmetro `trip` para a escolha: o padrão ("Tripulantes") não vai à
+// URL, e "Todos" precisa ser explícito (`updateParams` apaga "all").
+function tripParamDe(value: TripFilter): string | undefined {
+   return value === "all" ? "todos" : value === "naoTrip" ? value : undefined;
+}
+
 // Helper: parse comma-separated URL param into array
 function parseCommaSeparated(value: string | null): string[] {
    if (!value) return [];
@@ -51,20 +59,26 @@ function parseCommaSeparated(value: string | null): string[] {
 }
 
 export default function CartoesSaudePage() {
-   const searchParams = useSearchParams();
-   const router = useRouter();
+   const { searchParams, setParams } = useSearchParamsUpdater();
 
    // --- Leitura dos filtros da URL ---
    const urlSearch = searchParams.get("search") ?? "";
-   const filterPG = parseCommaSeparated(searchParams.get("pg"));
-   const filterFunc = parseCommaSeparated(searchParams.get("func"));
+   // Identidade estável enquanto a URL não muda: alimentam `useEscolhaDaUrl`,
+   // que não compara conteúdo.
+   const pgParam = searchParams.get("pg");
+   const funcParam = searchParams.get("func");
+   const filterPG = useMemo(() => parseCommaSeparated(pgParam), [pgParam]);
+   const filterFunc = useMemo(
+      () => parseCommaSeparated(funcParam),
+      [funcParam]
+   );
    // Validados contra os valores conhecidos: `?status=xyz` na URL deixava a
    // tabela vazia enquanto o seletor continuava exibindo "Todos".
    // O padrao e "Tripulantes", e o padrao nao vai para a URL: "Todos" e que
    // precisa ser explicito (`?trip=todos`) — o `updateParams` apaga "all".
    // Qualquer outro valor cai no padrao.
    const tripParamRaw = searchParams.get("trip");
-   const tripFilter: TripFilter =
+   const tripFilterUrl: TripFilter =
       tripParamRaw === "todos"
          ? "all"
          : tripParamRaw === "naoTrip"
@@ -75,67 +89,109 @@ export default function CartoesSaudePage() {
    // sem documento (ou vice-versa) não descreve nada, então cai em "all".
    const statusParamRaw = searchParams.get("status") as DateStatus | null;
    const docParamRaw = searchParams.get("doc") as DocKey | null;
-   const validadeFilter: ValidadeFilter =
-      statusParamRaw &&
-      docParamRaw &&
-      SEVERIDADES.includes(statusParamRaw) &&
-      DOCS.includes(docParamRaw)
-         ? { tipo: "doc", doc: docParamRaw, status: statusParamRaw }
-         : { tipo: "all" };
+   const validadeFilterUrl: ValidadeFilter = useMemo(
+      () =>
+         statusParamRaw &&
+         docParamRaw &&
+         SEVERIDADES.includes(statusParamRaw) &&
+         DOCS.includes(docParamRaw)
+            ? { tipo: "doc", doc: docParamRaw, status: statusParamRaw }
+            : { tipo: "all" },
+      [statusParamRaw, docParamRaw]
+   );
 
    // Ata anexada é outro eixo, então tem seu próprio parâmetro em vez de
    // disputar o `status` com o farol de validade.
-   const semAta = searchParams.get("sem_ata") === "1";
+   const semAtaUrl = searchParams.get("sem_ata") === "1";
 
-   // --- Estado local apenas para o campo de busca (feedback imediato) ---
-   const [searchUser, setSearchUser] = useState(urlSearch);
    const [sortField, setSortField] = useState<SortField | null>(null);
    const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
    const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
    const [showDrawer, setShowDrawer] = useState(false);
 
-   const debouncedSearch = useDebouncedValue(searchUser, 500);
-
    // --- Helper para atualizar a URL ---
+   // Escreve pelo `setParams` compartilhado, que compõe sobre a query mais
+   // recente pretendida: duas escritas antes do commit não se desfazem.
+   // "all" é o valor que o chamador usa para dizer "sem filtro" e não vai à URL.
    const updateParams = useCallback(
       (updates: Record<string, string | undefined>, resetPage = true) => {
-         const params = new URLSearchParams(searchParams.toString());
-
+         const next: Record<string, string | undefined> = {};
          for (const [key, value] of Object.entries(updates)) {
-            if (value === undefined || value === "" || value === "all") {
-               params.delete(key);
-            } else {
-               params.set(key, value);
-            }
+            next[key] = value === "all" ? undefined : value;
          }
-
-         if (resetPage) params.delete("page");
-
-         const qs = params.toString();
-         router.replace(qs ? `?${qs}` : "?", { scroll: false });
+         if (resetPage) next.page = undefined;
+         setParams(next);
       },
-      [searchParams, router]
+      [setParams]
    );
 
-   // --- Sincroniza debounce do search com a URL ---
-   useEffect(() => {
-      if (debouncedSearch !== urlSearch) {
-         updateParams({ search: debouncedSearch || undefined });
-      }
-   }, [debouncedSearch]);
+   // --- Busca: rascunho local + gravação adiada na URL ---
+   // `useCampoDaUrl` ignora o eco das próprias gravações: apagar o campo antes
+   // do commit de uma gravação anterior não devolve o texto. Voltar/avançar
+   // troca o rascunho.
+   const [searchUser, setSearchUser, limparSearch] = useCampoDaUrl(
+      urlSearch,
+      (value) => updateParams({ search: value || undefined }),
+      500
+   );
+   // A consulta segue o rascunho com a mesma pausa de sempre; a URL só
+   // acompanha.
+   const debouncedSearch = useDebouncedValue(searchUser, 500);
 
-   // --- Sincroniza URL de volta ao input em navegação ---
-   useEffect(() => {
-      if (urlSearch !== searchUser && urlSearch !== debouncedSearch) {
-         setSearchUser(urlSearch);
-      }
-   }, [urlSearch]);
+   // Recortes de um clique e listas (tripulante, validade, ata, P/G, função): a
+   // escolha aparece na hora — botões, contadores do resumo, contador de
+   // filtros e a própria lista, que filtra no cliente — e o valor da URL só
+   // chega quando a navegação comita. O próximo valor parte do exibido, então
+   // ligar e desligar "Sem ata" antes do commit termina onde o operador
+   // parou. A consulta ao servidor segue a URL (`tripFilterUrl`, `filterPG`,
+   // `filterFunc`): não dispara por uma escolha que a navegação pode
+   // descartar.
+   const [filterPGExibido, escolherPG] = useEscolhaDaUrl(
+      filterPG,
+      (values: string[]) =>
+         updateParams({ pg: values.length > 0 ? values.join(",") : undefined })
+   );
+   const [filterFuncExibido, escolherFunc] = useEscolhaDaUrl(
+      filterFunc,
+      (values: string[]) =>
+         updateParams({
+            func: values.length > 0 ? values.join(",") : undefined,
+         })
+   );
+   const [tripFilter, escolherTrip] = useEscolhaDaUrl(
+      tripFilterUrl,
+      (value: TripFilter) => updateParams({ trip: tripParamDe(value) })
+   );
+   const [validadeFilter, escolherValidade] = useEscolhaDaUrl(
+      validadeFilterUrl,
+      (value: ValidadeFilter) =>
+         updateParams(
+            value.tipo === "all"
+               ? { status: undefined, doc: undefined }
+               : { status: value.status, doc: value.doc }
+         )
+   );
+   const [semAta, escolherSemAta] = useEscolhaDaUrl(
+      semAtaUrl,
+      (value: boolean) => updateParams({ sem_ata: value ? "1" : undefined })
+   );
+
+   // "Não Trip." não tem função: sai do filtro e do contador junto com a
+   // escolha, numa só escrita de URL.
+   const escolherTripFiltro = (value: TripFilter) => {
+      if (value !== "naoTrip") return escolherTrip(value);
+      startTransition(() => {
+         escolherTrip(value, { gravar: false });
+         escolherFunc([], { gravar: false });
+         updateParams({ trip: tripParamDe(value), func: undefined });
+      });
+   };
 
    // Filtro de tripulante enviado ao backend
    const tripParam =
-      tripFilter === "trip"
+      tripFilterUrl === "trip"
          ? true
-         : tripFilter === "naoTrip"
+         : tripFilterUrl === "naoTrip"
            ? false
            : undefined;
 
@@ -143,6 +199,7 @@ export default function CartoesSaudePage() {
       data: cartoesSaude = [],
       isLoading,
       isFetching,
+      isPlaceholderData,
       isError,
       error,
       refetch,
@@ -218,51 +275,6 @@ export default function CartoesSaudePage() {
       [sortField, sortDirection]
    );
 
-   const handleTripFilterChange = useCallback(
-      (value: TripFilter) => {
-         const trip =
-            value === "all" ? "todos" : value === "naoTrip" ? value : undefined;
-         updateParams(
-            value === "naoTrip" ? { trip, func: undefined } : { trip }
-         );
-      },
-      [updateParams]
-   );
-
-   const handlePGChange = useCallback(
-      (values: string[]) => {
-         updateParams({ pg: values.length > 0 ? values.join(",") : undefined });
-      },
-      [updateParams]
-   );
-
-   const handleFuncChange = useCallback(
-      (values: string[]) => {
-         updateParams({
-            func: values.length > 0 ? values.join(",") : undefined,
-         });
-      },
-      [updateParams]
-   );
-
-   const handleValidadeChange = useCallback(
-      (value: ValidadeFilter) => {
-         updateParams(
-            value.tipo === "all"
-               ? { status: undefined, doc: undefined }
-               : { status: value.status, doc: value.doc }
-         );
-      },
-      [updateParams]
-   );
-
-   const handleSemAtaChange = useCallback(
-      (value: boolean) => {
-         updateParams({ sem_ata: value ? "1" : undefined });
-      },
-      [updateParams]
-   );
-
    const selectedItem = useMemo(
       () =>
          cartoesSaude.find((item) => item.user.id === selectedUserId) ?? null,
@@ -300,26 +312,57 @@ export default function CartoesSaudePage() {
    const selectedOffView =
       cart.count - sortedData.filter((item) => cart.has(item.user.id)).length;
 
-   const hasActiveFilters =
-      !!urlSearch ||
+   // Dois indicadores de "tem filtro", de propósito:
+   // - `hasActiveFilters`, pelo que o operador vê (texto do campo e escolhas
+   //   exibidas): o botão Limpar e o contador de filtros acendem com o clique,
+   //   não só no commit;
+   // - `listaFiltrada`, pelo que a lista em tela usou — a consulta (busca,
+   //   P/G, função, tripulante) e os recortes de cliente (validade, ata): é
+   //   ele que diz o que a lista, ou a falta dela, representa. Entre o
+   //   Limpar e o commit, uma lista vazia ainda é a do filtro antigo.
+   const listaFiltrada =
+      !!debouncedSearch ||
       filterPG.length > 0 ||
       filterFunc.length > 0 ||
+      tripFilterUrl !== "trip" ||
+      validadeFilter.tipo !== "all" ||
+      semAta;
+   const hasActiveFilters =
+      !!searchUser ||
+      filterPGExibido.length > 0 ||
+      filterFuncExibido.length > 0 ||
       tripFilter !== "trip" ||
       validadeFilter.tipo !== "all" ||
       semAta;
 
-   const clearFilters = useCallback(() => {
-      setSearchUser("");
-      updateParams({
-         search: undefined,
-         pg: undefined,
-         func: undefined,
-         trip: undefined,
-         status: undefined,
-         doc: undefined,
-         sem_ata: undefined,
+   // Limpar zera o campo e os recortes na hora (rascunho e escolhas exibidas),
+   // numa só transição e numa só escrita de URL. O campo de busca zera fora da
+   // transição: o rascunho é `useState`.
+   const clearFilters = () => {
+      limparSearch();
+      startTransition(() => {
+         escolherPG([], { gravar: false });
+         escolherFunc([], { gravar: false });
+         escolherTrip("trip", { gravar: false });
+         escolherValidade({ tipo: "all" }, { gravar: false });
+         escolherSemAta(false, { gravar: false });
+         updateParams({
+            search: undefined,
+            pg: undefined,
+            func: undefined,
+            trip: undefined,
+            status: undefined,
+            doc: undefined,
+            sem_ata: undefined,
+         });
       });
-   }, [updateParams]);
+   };
+
+   // Lista vazia só com o placeholder (a consulta anterior): não diz nada sobre
+   // a nova — skeleton até a resposta chegar, e não "nenhum resultado" (ou
+   // pior, "nenhum militar cadastrado") sobre uma lista que ainda vai mudar.
+   const listaCarregando =
+      isLoading || (isPlaceholderData && sortedData.length === 0);
 
    // Stats por campo (iteração única) sobre o que a API devolveu, antes dos
    // recortes client-side (validade e ata) — senão o número que gerou o
@@ -415,7 +458,7 @@ export default function CartoesSaudePage() {
                      imaeStats={imaeStats}
                      tovnStats={tovnStats}
                      validadeFilter={validadeFilter}
-                     onValidadeFilterChange={handleValidadeChange}
+                     onValidadeFilterChange={escolherValidade}
                   />
                </div>
             )
@@ -428,14 +471,14 @@ export default function CartoesSaudePage() {
             <Filters
                searchUser={searchUser}
                onSearchChange={setSearchUser}
-               filterPG={filterPG}
-               onFilterPGChange={handlePGChange}
-               filterFunc={filterFunc}
-               onFilterFuncChange={handleFuncChange}
+               filterPG={filterPGExibido}
+               onFilterPGChange={escolherPG}
+               filterFunc={filterFuncExibido}
+               onFilterFuncChange={escolherFunc}
                tripFilter={tripFilter}
-               onTripFilterChange={handleTripFilterChange}
+               onTripFilterChange={escolherTripFiltro}
                semAta={semAta}
-               onSemAtaChange={handleSemAtaChange}
+               onSemAtaChange={escolherSemAta}
                totalCount={cartoesSaude.length}
                filteredCount={sortedData.length}
                isLoading={isLoading}
@@ -443,7 +486,7 @@ export default function CartoesSaudePage() {
                onClearFilters={clearFilters}
             />
 
-            {isLoading ? (
+            {listaCarregando ? (
                <>
                   <div className="md:hidden">
                      <CartoesSaudeCardListSkeleton />
@@ -513,8 +556,8 @@ export default function CartoesSaudePage() {
                         <CartoesSaudeCardList
                            data={sortedData}
                            onCardClick={handleRowClick}
-                           hasActiveFilters={hasActiveFilters}
-                           searchTerm={urlSearch}
+                           hasActiveFilters={listaFiltrada}
+                           searchTerm={debouncedSearch}
                         />
                      </div>
                      {/* Regiao viva sempre montada: leitor de tela nao anuncia
@@ -536,8 +579,8 @@ export default function CartoesSaudePage() {
                            sortDirection={sortDirection}
                            onSort={handleSort}
                            onRowClick={handleRowClick}
-                           hasActiveFilters={hasActiveFilters}
-                           searchTerm={urlSearch}
+                           hasActiveFilters={listaFiltrada}
+                           searchTerm={debouncedSearch}
                            isSelected={cart.has}
                            onToggle={cart.toggle}
                            onSelectMany={cart.addMany}

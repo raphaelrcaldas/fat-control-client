@@ -1,23 +1,41 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+   act,
+   cleanup,
+   fireEvent,
+   render,
+   screen,
+} from "@testing-library/react";
 import { ApiError } from "services/Api";
+import {
+   comitarEAguardar,
+   escrever,
+   irPara,
+   reiniciar,
+} from "../helpers/navegacaoPendente";
 import { TripulantePage } from "@/app/(home)/estatistica/tripulante/components/TripulantePage";
 
-const { setParams, hasPerm, useMensal, useAnual, state } = vi.hoisted(() => ({
+const { setParams, hasPerm, useMensal, useAnual } = vi.hoisted(() => ({
    setParams: vi.fn(),
    hasPerm: vi.fn(),
    useMensal: vi.fn(),
    useAnual: vi.fn(),
-   state: { params: new URLSearchParams() },
 }));
-vi.mock("@/hooks/useSearchParamsState", () => ({
-   useSearchParamsUpdater: () => ({
-      searchParams: state.params,
-      setParams,
-   }),
-}));
+// `searchParams` vem do dublê de navegação (`tests/helpers/navegacaoPendente.ts`),
+// que só muda no commit; `setParams` é espião e, onde o teste quer a transição
+// pendente, também escreve na URL do dublê.
+vi.mock("@/hooks/useSearchParamsState", async () => {
+   const { moduloNavegacao } = await import("../helpers/navegacaoPendente");
+   const { useSearchParams } = moduloNavegacao("/estatistica/tripulante");
+   return {
+      useSearchParamsUpdater: () => ({
+         searchParams: useSearchParams(),
+         setParams,
+      }),
+   };
+});
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm }),
 }));
@@ -60,10 +78,31 @@ const semDados = {
    refetch: vi.fn(),
 };
 
+// Query vigente do ponto de vista do teste: o que o `setParams` real compõe.
+let corrente = new URLSearchParams();
+
 function abrir(query = "") {
-   state.params = new URLSearchParams(query);
+   reiniciar(query);
+   corrente = new URLSearchParams(query);
    return render(<TripulantePage />);
 }
+
+/** Faz o `setParams` espião escrever na URL do dublê (pendente até `comitar`). */
+function escreverNaUrl() {
+   setParams.mockImplementation(
+      (updates: Record<string, string | undefined>) => {
+         for (const [chave, valor] of Object.entries(updates)) {
+            if (valor === undefined) corrente.delete(chave);
+            else corrente.set(chave, valor);
+         }
+         escrever(`/estatistica/tripulante?${corrente}`);
+      }
+   );
+}
+
+// `act` assíncrono: com a URL pendente o consumidor suspende e o `act`
+// síncrono deixaria o render seguinte para depois.
+const agir = (fn: () => void) => act(async () => fn());
 
 function ultimaChamada(mock: ReturnType<typeof vi.fn>) {
    return mock.mock.calls[mock.mock.calls.length - 1];
@@ -176,59 +215,69 @@ describe("parâmetros da URL", () => {
 });
 
 describe("selects de mês e ano controlados pela URL", () => {
-   // `setParams` é mock e não atualiza os searchParams: simula o intervalo em
-   // que o `router.replace` ainda não comitou.
+   beforeEach(() => escreverNaUrl());
+
    function selectMes() {
       return screen.getByLabelText("Mês do relatório") as HTMLSelectElement;
    }
+   const ano = () =>
+      screen.getByLabelText("Ano do relatório") as HTMLSelectElement;
+   const mudar = (el: HTMLElement, value: string) =>
+      agir(() => fireEvent.change(el, { target: { value } }));
 
-   it("escolher o mês mostra o valor novo na hora, antes da URL comitar", () => {
+   it("escolher o mês mostra o valor novo na hora, antes da URL comitar", async () => {
       abrir("periodo=mensal&mes=3");
-      fireEvent.change(selectMes(), { target: { value: "11" } });
+      await mudar(selectMes(), "11");
       expect(setParams).toHaveBeenLastCalledWith({ mes: "11" });
       expect(selectMes().value).toBe("11");
    });
 
-   it("escolhas seguidas partem da última, não do valor da URL", () => {
+   it("escolhas seguidas partem da última, não do valor da URL", async () => {
       abrir("periodo=mensal&mes=3");
-      fireEvent.change(selectMes(), { target: { value: "4" } });
-      fireEvent.change(selectMes(), { target: { value: "5" } });
-      fireEvent.change(selectMes(), { target: { value: "6" } });
+      await mudar(selectMes(), "4");
+      await mudar(selectMes(), "5");
+      await mudar(selectMes(), "6");
       expect(selectMes().value).toBe("6");
       expect(setParams).toHaveBeenCalledTimes(3);
+
+      await comitarEAguardar();
+      expect(selectMes().value).toBe("6");
    });
 
-   it("a URL comitando com o valor escolhido mantém o select", () => {
-      const { rerender } = abrir("periodo=mensal&mes=3");
-      fireEvent.change(selectMes(), { target: { value: "11" } });
-      state.params = new URLSearchParams("periodo=mensal&mes=11");
-      rerender(<TripulantePage />);
+   it("a URL comitando com o valor escolhido mantém o select", async () => {
+      abrir("periodo=mensal&mes=3");
+      await mudar(selectMes(), "11");
+      await comitarEAguardar();
       expect(selectMes().value).toBe("11");
    });
 
-   it("a URL mudando por fora (voltar/avançar) move o select", () => {
-      const { rerender } = abrir("periodo=mensal&mes=3");
-      fireEvent.change(selectMes(), { target: { value: "11" } });
-      state.params = new URLSearchParams("periodo=mensal&mes=7");
-      rerender(<TripulantePage />);
+   it("a URL mudando por fora (voltar/avançar) move o select", async () => {
+      abrir("periodo=mensal&mes=3");
+      await mudar(selectMes(), "11");
+      await agir(() => irPara("periodo=mensal&mes=7"));
       expect(selectMes().value).toBe("7");
-      state.params = new URLSearchParams("periodo=mensal&mes=3");
-      rerender(<TripulantePage />);
+      await agir(() => irPara("periodo=mensal&mes=3"));
       expect(selectMes().value).toBe("3");
    });
 
-   it("o ano segue o mesmo comportamento", () => {
-      const { rerender } = abrir("ano=2027");
-      const ano = () =>
-         screen.getByLabelText("Ano do relatório") as HTMLSelectElement;
-      fireEvent.change(ano(), { target: { value: "2026" } });
+   it("escolha seguida de uma escrita que devolve a URL ao mês anterior volta ao mês da URL", async () => {
+      abrir("periodo=mensal&mes=3");
+      await mudar(selectMes(), "11");
+      // Voltar no histórico antes do commit: a URL termina como começou.
+      await agir(() => irPara("periodo=mensal&mes=3"));
+      await comitarEAguardar();
+      expect(selectMes().value).toBe("3");
+   });
+
+   it("o ano segue o mesmo comportamento", async () => {
+      abrir("ano=2027");
+      await mudar(ano(), "2026");
       expect(setParams).toHaveBeenLastCalledWith({ ano: "2026" });
       expect(ano().value).toBe("2026");
-      state.params = new URLSearchParams("ano=2026");
-      rerender(<TripulantePage />);
+
+      await comitarEAguardar();
       expect(ano().value).toBe("2026");
-      state.params = new URLSearchParams("ano=2027");
-      rerender(<TripulantePage />);
+      await agir(() => irPara("ano=2027"));
       expect(ano().value).toBe("2027");
    });
 });
@@ -306,10 +355,9 @@ describe("abas", () => {
       });
    });
 
-   it("trocar o periodo na URL com a página montada reaplica a aba sem escrever na URL", () => {
-      const { rerender } = abrir();
-      state.params = new URLSearchParams("periodo=mensal");
-      rerender(<TripulantePage />);
+   it("trocar o periodo na URL com a página montada reaplica a aba sem escrever na URL", async () => {
+      abrir();
+      await agir(() => irPara("periodo=mensal"));
       expect(
          screen
             .getByRole("tab", { name: "Mensal" })
@@ -318,8 +366,7 @@ describe("abas", () => {
       expect(screen.getByRole("tab", { name: "Mensal" }).tabIndex).toBe(0);
       expect(screen.getByRole("tab", { name: "Anual" }).tabIndex).toBe(-1);
       expect(screen.getByLabelText("Mês do relatório")).toBeTruthy();
-      state.params = new URLSearchParams();
-      rerender(<TripulantePage />);
+      await agir(() => irPara(""));
       expect(
          screen
             .getByRole("tab", { name: "Anual" })

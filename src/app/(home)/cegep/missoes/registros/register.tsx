@@ -41,7 +41,15 @@ export function RegisPage() {
       clearFilters,
    } = filters;
 
-   const { data, isLoading, isFetching, isError, error, refetch } = useMissoes({
+   const {
+      data,
+      isLoading,
+      isFetching,
+      isPlaceholderData,
+      isError,
+      error,
+      refetch,
+   } = useMissoes({
       page: currentPage,
       per_page: perPage,
       tipo_doc: tipoDoc.length > 0 ? tipoDoc.join(",") : undefined,
@@ -73,7 +81,11 @@ export function RegisPage() {
 
          {/* Results Section */}
          <section className="order-3 flex-1">
-            {isLoading && !missoes ? (
+            {(isLoading && !missoes) ||
+            (missoes?.length === 0 && isPlaceholderData) ? (
+               // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
+               // depois do "Limpar" ela ainda é a do filtro antigo, e
+               // "Nenhuma missão encontrada" não vale até a resposta nova.
                <RegistrosSkeleton viewMode={viewMode} />
             ) : isError && !missoes ? (
                <div className="flex flex-col items-center justify-center gap-3 rounded border border-red-200 bg-red-50 p-8">

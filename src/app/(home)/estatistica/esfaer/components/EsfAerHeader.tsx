@@ -1,10 +1,12 @@
 "use client";
 
-import { Button, Checkbox, Label, Select } from "flowbite-react";
+import { Button, Checkbox, Label } from "flowbite-react";
 import Link from "next/link";
 import { HiOutlineUpload } from "react-icons/hi";
 import { TbChartAreaLine, TbHistory } from "react-icons/tb";
 import { getYearOptions } from "@/../utils/years";
+import { SelectDaUrl } from "@/components/SelectDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { PermBased } from "../../../hooks/usePermBased";
 
 interface EsfAerHeaderProps {
@@ -23,6 +25,12 @@ export function EsfAerHeader({
    onImport,
 }: EsfAerHeaderProps) {
    const yearOptions = getYearOptions({ incluir: [anoRef] });
+   // A marcação aparece na hora; `router.replace` é transição e a URL só
+   // comita depois (ver `useEscolhaDaUrl`).
+   const [simuladorMarcado, marcarSimulador] = useEscolhaDaUrl(
+      showSimulador,
+      onShowSimuladorChange
+   );
 
    return (
       <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
@@ -63,9 +71,9 @@ export function EsfAerHeader({
                <div className="hidden items-center gap-1.5 sm:flex">
                   <Checkbox
                      id="showSimulador"
-                     checked={showSimulador}
+                     checked={simuladorMarcado}
                      color="primary"
-                     onChange={(e) => onShowSimuladorChange(e.target.checked)}
+                     onChange={(e) => marcarSimulador(e.target.checked)}
                   />
                   <Label
                      htmlFor="showSimulador"
@@ -94,10 +102,10 @@ export function EsfAerHeader({
                   >
                      Ano Referência
                   </Label>
-                  <Select
+                  <SelectDaUrl
                      id="anoRef"
                      value={anoRef}
-                     onChange={(e) => onAnoRefChange(Number(e.target.value))}
+                     onChange={(value) => onAnoRefChange(Number(value))}
                      className="w-24"
                   >
                      {yearOptions.map((year) => (
@@ -105,7 +113,7 @@ export function EsfAerHeader({
                            {year}
                         </option>
                      ))}
-                  </Select>
+                  </SelectDaUrl>
                </div>
             </div>
          </div>

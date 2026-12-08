@@ -5,6 +5,13 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
 type ParamUpdates = Record<string, string | undefined>;
 
+/**
+ * Atualização de query: o objeto de mudanças, ou uma função que o calcula a
+ * partir da query PRETENDIDA (a mais recente escrita por este hook, comitada
+ * ou não) — para quem deriva o próximo valor do atual (toggle, chip).
+ */
+type ParamsInput = ParamUpdates | ((atual: URLSearchParams) => ParamUpdates);
+
 interface SetParamsOptions {
    /**
     * `true` empilha uma entrada no histórico (`router.push`) em vez de
@@ -25,6 +32,12 @@ interface SetParamsOptions {
  * When a value is `undefined`, the param is deleted from the URL.
  * Uses `{ scroll: false }` to avoid page scroll; writes with
  * `router.replace()` unless `{ push: true }` is passed.
+ *
+ * `setParams` also accepts a function `(atual: URLSearchParams) => ParamUpdates`
+ * that receives the INTENDED query (see below), not the one of the render:
+ * use it when the next value depends on the current one (toggling a chip, an
+ * item of a list), so two clicks before the commit accumulate. The function
+ * must not mutate `atual`.
  *
  * Escritas compõem sobre a query mais recente PRETENDIDA, não sobre a do
  * render: `router.replace`/`push` é transição, e `useSearchParams` só reflete
@@ -52,8 +65,12 @@ export function useSearchParamsUpdater() {
    }, [pathname, spString]);
 
    const setParams = useCallback(
-      (updates: ParamUpdates, options?: SetParamsOptions) => {
+      (input: ParamsInput, options?: SetParamsOptions) => {
          const params = new URLSearchParams(latestQsRef.current);
+         const updates =
+            typeof input === "function"
+               ? input(new URLSearchParams(latestQsRef.current))
+               : input;
 
          for (const [key, value] of Object.entries(updates)) {
             if (value === undefined || value === "") {

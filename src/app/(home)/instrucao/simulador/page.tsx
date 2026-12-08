@@ -21,16 +21,22 @@ export default function SimuladorPage() {
    const filters = useSimuladorFilters();
    const { deleteDupla, isDeletingDupla } = useSimuladorActions();
 
+   // Placeholder vazio (a lista do ano antigo, que era vazia) não diz nada
+   // sobre o ano novo: skeleton até a resposta chegar.
+   const carregando =
+      filters.isLoading ||
+      (filters.isPlaceholderData && filters.totalDuplas === 0);
+
    return (
       <div className="space-y-2">
          <SimuladorHeader
             showFilters={showFilters}
             activeFilterCount={filters.activeFilterCount}
-            anoRef={filters.anoRef}
+            ano={filters.anoExibido}
             onToggleFilters={() => setShowFilters((visible) => !visible)}
          >
             <SimuladorFilterPanel
-               anoRef={filters.anoRef}
+               ano={filters.anoExibido}
                yearOptions={filters.yearOptions}
                filterPiloto={filters.filterPiloto}
                onAnoChange={filters.handleAnoChange}
@@ -40,17 +46,17 @@ export default function SimuladorPage() {
 
          <PermBased resource="estatistica.etapas" requiredPerm="update">
             <EtapasPendentesAlert
-               dataIni={`${filters.anoRef}-01-01`}
-               dataFim={`${filters.anoRef}-12-31`}
+               dataIni={`${filters.anoUrl}-01-01`}
+               dataFim={`${filters.anoUrl}-12-31`}
                isSimulador
                itemLabel={SESSAO_LABEL}
             />
          </PermBased>
 
          <ActiveFilterTags
-            anoRef={filters.anoRef}
+            ano={filters.anoExibido}
             anoActive={filters.anoActive}
-            piloto={filters.urlPiloto}
+            piloto={filters.filterPiloto}
             pilotoActive={filters.pilotoActive}
             onRemoveAno={filters.removeAnoFilter}
             onRemovePiloto={filters.removePilotoFilter}
@@ -77,11 +83,11 @@ export default function SimuladorPage() {
             </Alert>
          )}
 
-         {filters.isLoading && <DuplasListSkeleton />}
+         {carregando && <DuplasListSkeleton />}
 
          {/* Com erro mas dados em cache, o filtro sem resultado ainda merece o
              estado vazio: o alerta acima só fala da atualização que falhou. */}
-         {!filters.isLoading &&
+         {!carregando &&
             (!filters.isError || filters.hasDuplas) &&
             filters.totalDuplas === 0 && (
                <div className="flex h-64 flex-col items-center justify-center rounded border border-gray-200 bg-white px-4 text-center shadow-sm">
@@ -89,12 +95,12 @@ export default function SimuladorPage() {
                      <MdFlightTakeoff className="h-12 w-12 text-gray-400" />
                   </div>
                   <p className="mb-2 text-lg font-semibold text-gray-900">
-                     {filters.hasActiveFilters
+                     {filters.listaFiltrada
                         ? "Nenhuma dupla encontrada"
                         : "Nenhuma dupla disponível"}
                   </p>
                   <p className="max-w-md text-sm text-gray-500">
-                     {filters.hasActiveFilters
+                     {filters.listaFiltrada
                         ? "Não foram encontrados resultados com os filtros aplicados."
                         : "Crie uma nova dupla para registrar a primeira sessão de simulador."}
                   </p>

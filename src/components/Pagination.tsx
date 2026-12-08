@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { HiChevronDown, HiChevronLeft, HiChevronRight } from "react-icons/hi";
 import clsx from "clsx";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
 
 /**
@@ -26,6 +27,16 @@ export function Pagination({
    totalPages,
    onPageChange,
 }: PaginationProps) {
+   // Página exibida na hora enquanto o pai grava na URL (`router.replace` só
+   // comita depois): o select e a pastilha não voltam à página antiga, e dois
+   // cliques em "próxima" antes do commit andam duas páginas. Comitada a
+   // navegação, volta à página da URL — seja qual for (um filtro que zera a
+   // página, por exemplo).
+   const [paginaAtual, escolherPagina] = useEscolhaDaUrl(
+      currentPage,
+      onPageChange
+   );
+
    const getPageNumbers = () => {
       const pages: (number | string)[] = [];
       const maxVisible = 5;
@@ -35,14 +46,14 @@ export function Pagination({
       } else {
          pages.push(1);
 
-         if (currentPage > 3) pages.push("...");
+         if (paginaAtual > 3) pages.push("...");
 
-         const start = Math.max(2, currentPage - 1);
-         const end = Math.min(totalPages - 1, currentPage + 1);
+         const start = Math.max(2, paginaAtual - 1);
+         const end = Math.min(totalPages - 1, paginaAtual + 1);
 
          for (let i = start; i <= end; i++) pages.push(i);
 
-         if (currentPage < totalPages - 2) pages.push("...");
+         if (paginaAtual < totalPages - 2) pages.push("...");
 
          pages.push(totalPages);
       }
@@ -64,6 +75,10 @@ export function Pagination({
       return null;
    };
 
+   // A âncora segue a página da PROP (a que o pai comitou), não a exibida: o
+   // efeito dela abre uma janela de 1,5 s para corrigir a rolagem quando os
+   // dados novos renderizam, e com a exibida ele dispararia no clique e a
+   // janela fecharia antes de a página nova chegar (latência de RSC + consulta).
    const ancorar = useScrollAnchor(currentPage, visivel);
 
    /**
@@ -72,11 +87,11 @@ export function Pagination({
     * e o navegador corta a rolagem sem avisar.
     */
    const irPara = (destino: number) => {
-      if (destino === currentPage || destino < 1 || destino > totalPages) {
+      if (destino === paginaAtual || destino < 1 || destino > totalPages) {
          return;
       }
       ancorar();
-      onPageChange(destino);
+      escolherPagina(destino);
    };
 
    const btnBase =
@@ -117,8 +132,8 @@ export function Pagination({
          >
             <button
                type="button"
-               onClick={() => irPara(currentPage - 1)}
-               disabled={currentPage === 1}
+               onClick={() => irPara(paginaAtual - 1)}
+               disabled={paginaAtual === 1}
                className={btnCompacto + " border-r"}
             >
                <span className="sr-only">Página anterior</span>
@@ -135,7 +150,7 @@ export function Pagination({
                >
                   Página
                   <strong className="font-semibold text-slate-900 tabular-nums">
-                     {currentPage}
+                     {paginaAtual}
                   </strong>
                   de
                   <strong className="font-semibold text-slate-900 tabular-nums">
@@ -151,14 +166,14 @@ export function Pagination({
                    dois botoes e nenhuma nocao de onde se esta. */}
                {!podeSaltar && (
                   <span role="status" className="sr-only">
-                     Página {currentPage} de {totalPages}
+                     Página {paginaAtual} de {totalPages}
                   </span>
                )}
 
                {podeSaltar && (
                   <select
                      aria-label="Ir para a página"
-                     value={currentPage}
+                     value={paginaAtual}
                      onChange={(e) => irPara(Number(e.target.value))}
                      className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
                   >
@@ -173,8 +188,8 @@ export function Pagination({
 
             <button
                type="button"
-               onClick={() => irPara(currentPage + 1)}
-               disabled={currentPage === totalPages}
+               onClick={() => irPara(paginaAtual + 1)}
+               disabled={paginaAtual === totalPages}
                className={btnCompacto + " border-l"}
             >
                <span className="sr-only">Próxima página</span>
@@ -191,7 +206,7 @@ export function Pagination({
             >
                <span
                   className="bg-primary-500 block h-full transition-[width] duration-300 ease-out"
-                  style={{ width: `${(currentPage / totalPages) * 100}%` }}
+                  style={{ width: `${(paginaAtual / totalPages) * 100}%` }}
                />
             </span>
          </div>
@@ -203,8 +218,9 @@ export function Pagination({
             {/* Anterior */}
             <li>
                <button
-                  onClick={() => irPara(currentPage - 1)}
-                  disabled={currentPage === 1}
+                  type="button"
+                  onClick={() => irPara(paginaAtual - 1)}
+                  disabled={paginaAtual === 1}
                   className={`${btnNav} rounded-l`}
                   title="Página anterior"
                >
@@ -220,9 +236,10 @@ export function Pagination({
                      <span className={btnBase}>...</span>
                   ) : (
                      <button
+                        type="button"
                         onClick={() => irPara(page as number)}
-                        className={currentPage === page ? btnActive : btnBase}
-                        aria-current={currentPage === page ? "page" : undefined}
+                        className={paginaAtual === page ? btnActive : btnBase}
+                        aria-current={paginaAtual === page ? "page" : undefined}
                      >
                         {page}
                      </button>
@@ -233,8 +250,9 @@ export function Pagination({
             {/* Próximo */}
             <li>
                <button
-                  onClick={() => irPara(currentPage + 1)}
-                  disabled={currentPage === totalPages}
+                  type="button"
+                  onClick={() => irPara(paginaAtual + 1)}
+                  disabled={paginaAtual === totalPages}
                   className={`${btnNav} rounded-r`}
                   title="Próxima página"
                >
