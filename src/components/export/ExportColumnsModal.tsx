@@ -53,8 +53,6 @@ interface ExportColumnsModalProps<T> {
    /** Linhas do carrinho, ja na ordem em que devem sair na planilha. */
    rows: T[];
    columns: ExportColumn<T>[];
-   /** Chave da preferencia de colunas no localStorage; unica por tela. */
-   storageKey: string;
    /** Base do nome do arquivo, sem data nem extensao. */
    fileBaseName: string;
    sheetName: string;
@@ -75,7 +73,6 @@ export function ExportColumnsModal<T>({
    onClose,
    rows,
    columns,
-   storageKey,
    fileBaseName,
    sheetName,
    hydrate,
@@ -90,8 +87,7 @@ export function ExportColumnsModal<T>({
       toggle,
       setMany,
       setOrder,
-      persist,
-   } = useColumnPrefs(columns, storageKey, show);
+   } = useColumnPrefs(columns, show);
 
    const [fileName, setFileName] = useState("");
    const [isExporting, setIsExporting] = useState(false);
@@ -154,7 +150,6 @@ export function ExportColumnsModal<T>({
             fileName: `${safeName.replace(/\.xlsx$/i, "")}.xlsx`,
             sheetName,
          });
-         persist();
          push({
             title: "Planilha gerada",
             message: `${rows.length} ${
@@ -209,10 +204,8 @@ export function ExportColumnsModal<T>({
                {/* Escondida no dedo (`hidden sm:block`), e nao so encolhida:
                    reordenar por arrasto numa tira que ja rola na horizontal
                    disputa o gesto com a propria rolagem, e o long press de
-                   200ms do TouchSensor e um caminho que ninguem descobre. A
-                   ordem persiste no localStorage por tela, entao quem ajustou
-                   no desktop continua exportando na ordem escolhida — o
-                   mobile so nao a edita. */}
+                   200ms do TouchSensor e um caminho que ninguem descobre. No
+                   mobile a planilha sai na ordem do catalogo. */}
                <ExportSection
                   index={0}
                   className="hidden sm:block"

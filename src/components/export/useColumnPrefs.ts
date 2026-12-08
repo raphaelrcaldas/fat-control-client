@@ -1,27 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ExportColumn } from "./exportTypes";
 
-interface StoredPrefs {
-   cols: string[];
-   order: string[];
-}
-
 /**
- * Escolha de colunas do usuario: quais entram e em que ordem, com
- * persistencia por tela.
+ * Escolha de colunas do usuario: quais entram e em que ordem.
  *
- * A chave e do browser, sem escopo de usuario nem de org — em estacao
- * compartilhada o proximo militar herda a escolha do anterior. E aceitavel
- * porque so as `key` das colunas sao gravadas: nenhum dado pessoal vai para o
- * localStorage.
+ * Vale so enquanto o modal esta aberto: cada abertura comeca sem coluna
+ * opcional marcada e na ordem do catalogo. Nada e gravado no navegador —
+ * lembrar a escolha da exportacao anterior fazia coluna aparecer marcada
+ * sem o usuario ter pedido.
  */
-export function useColumnPrefs<T>(
-   columns: ExportColumn<T>[],
-   storageKey: string,
-   open: boolean
-) {
+export function useColumnPrefs<T>(columns: ExportColumn<T>[], open: boolean) {
    const optionalColumns = useMemo(
       () => columns.filter((c) => !c.required),
       [columns]
@@ -32,45 +22,15 @@ export function useColumnPrefs<T>(
     *  catalogo. */
    const [order, setOrder] = useState<string[]>([]);
 
-   // O catalogo entra por ref, e nao pelas deps do efeito abaixo. Tela que
-   // monta as colunas por factory (`/ops/trip` precisa do rotulo da funcao,
-   // que vem de hook) devolve um array NOVO a cada render do pai: nas deps,
-   // qualquer refetch do react-query reabriria o efeito no meio da
-   // interacao, desmarcando a coluna que o usuario acabou de escolher.
-   const catalogRef = useRef({ columns, optionalColumns });
-   catalogRef.current = { columns, optionalColumns };
-
-   // Preferencia so e lida no cliente: localStorage no primeiro render
-   // divergiria do HTML do servidor. Pode falhar (aba anonima, site data
-   // bloqueado), e ai simplesmente comeca no padrao.
+   // So `open` nas deps, e nao o catalogo: tela que monta as colunas por
+   // factory (`/ops/trip` precisa do rotulo da funcao, que vem de hook)
+   // devolve um array NOVO a cada render do pai, e qualquer refetch do
+   // react-query desmarcaria no meio da interacao a coluna recem-escolhida.
    useEffect(() => {
       if (!open) return;
-
-      const catalog = catalogRef.current;
-      try {
-         const saved = localStorage.getItem(storageKey);
-         if (saved) {
-            const parsed = JSON.parse(saved) as StoredPrefs;
-            setChecked(
-               new Set(
-                  (parsed.cols ?? []).filter((k) =>
-                     catalog.optionalColumns.some((c) => c.key === k)
-                  )
-               )
-            );
-            setOrder(
-               (parsed.order ?? []).filter((k) =>
-                  catalog.columns.some((c) => c.key === k)
-               )
-            );
-            return;
-         }
-      } catch {
-         // sem preferencia utilizavel — segue com o padrao
-      }
       setChecked(new Set());
       setOrder([]);
-   }, [open, storageKey]);
+   }, [open]);
 
    /** Marca ou desmarca um conjunto de uma vez ("todas" da secao ou geral). */
    const setMany = useCallback((keys: string[], value: boolean) => {
@@ -97,11 +57,9 @@ export function useColumnPrefs<T>(
    const activeColumns = useMemo(() => {
       const active = columns.filter((c) => c.required || checked.has(c.key));
 
-      // Coluna que a preferencia salva nao conhece herda a vaga logo APOS a
-      // sua vizinha de catalogo — nao vai para o fim da fila. Sem isto,
-      // acrescentar uma coluna fixa nova joga ela para o fim na tela de quem
-      // ja tinha preferencia gravada: foi o que aconteceu quando `quadro` e
-      // `esp` viraram obrigatorias e apareceram depois do SARAM.
+      // Coluna que a ordem remanejada nao conhece (marcada depois do
+      // arrasto) herda a vaga logo APOS a sua vizinha de catalogo — nao vai
+      // para o fim da fila.
       const salvo = new Map(order.map((key, i) => [key, i * 1000]));
       const posicao = new Map<string, number>();
       let ultima = -1000;
@@ -120,18 +78,6 @@ export function useColumnPrefs<T>(
       );
    }, [columns, checked, order]);
 
-   const persist = useCallback(() => {
-      try {
-         const prefs: StoredPrefs = {
-            cols: [...checked],
-            order: activeColumns.map((c) => c.key),
-         };
-         localStorage.setItem(storageKey, JSON.stringify(prefs));
-      } catch {
-         // preferencia e conveniencia; nao atrapalha o download
-      }
-   }, [checked, activeColumns, storageKey]);
-
    return {
       optionalColumns,
       activeColumns,
@@ -139,6 +85,5 @@ export function useColumnPrefs<T>(
       toggle,
       setMany,
       setOrder,
-      persist,
    };
 }

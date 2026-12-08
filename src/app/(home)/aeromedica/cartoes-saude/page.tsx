@@ -588,7 +588,6 @@ export default function CartoesSaudePage() {
             onClose={() => setShowExportModal(false)}
             rows={exportRows}
             columns={CARTOES_SAUDE_EXPORT_COLUMNS}
-            storageKey="export:cartoes-saude:columns"
             fileBaseName="cartoes_saude"
             sheetName="Cartões de Saúde"
          />

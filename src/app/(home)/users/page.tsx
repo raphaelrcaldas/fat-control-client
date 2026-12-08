@@ -454,7 +454,6 @@ export default function UsersPage() {
             rows={cart.items}
             columns={exportColumns}
             hydrate={hydrate}
-            storageKey="export:users:columns"
             fileBaseName="usuarios"
             sheetName="Usuários"
          />

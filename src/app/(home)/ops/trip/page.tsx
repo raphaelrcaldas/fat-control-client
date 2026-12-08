@@ -379,7 +379,6 @@ export default function TripPage() {
             onClose={() => setShowExportModal(false)}
             rows={exportRows}
             columns={exportColumns}
-            storageKey="export:trips:columns"
             fileBaseName="tripulantes"
             sheetName="Tripulantes"
          />

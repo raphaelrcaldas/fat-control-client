@@ -336,7 +336,6 @@ export default function EtapasPage() {
             onClose={() => setShowExportModal(false)}
             rows={etapasParaExportar}
             columns={etapasExportColumns}
-            storageKey="export:estatistica-etapas:columns"
             fileBaseName="etapas"
             sheetName="Etapas"
          />

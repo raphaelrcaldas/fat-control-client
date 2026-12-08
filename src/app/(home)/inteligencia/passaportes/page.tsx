@@ -319,7 +319,6 @@ export default function PassaportesPage() {
             onClose={() => setShowExportModal(false)}
             rows={exportRows}
             columns={PASSAPORTES_EXPORT_COLUMNS}
-            storageKey="export:passaportes:columns"
             fileBaseName="passaportes"
             sheetName="Passaportes"
          />
