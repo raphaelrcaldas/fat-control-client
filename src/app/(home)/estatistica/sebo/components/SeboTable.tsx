@@ -1,7 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { Table, TableBody, TableRow, TableCell, Tooltip } from "flowbite-react";
-import { minutesToTime } from "@/../utils/dateHandler";
+import { isoDateToString, minutesToTime } from "@/../utils/dateHandler";
 import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
 import type { SeboTripItem } from "services/routes/estatistica/sebo";
 import { INFO_COLUMNS_CONFIG } from "../constants";
@@ -20,6 +20,17 @@ interface SeboTableProps {
    onSelect: (tripId: number) => void;
    infoCols: Record<InfoColumn, boolean>;
    isPilot: boolean;
+   /** Ano anterior: último voo no lugar do DSV e nenhum cartão. */
+   anoAnterior: boolean;
+}
+
+/** Selo do tripulante inativo que voltou ao ranking pelas horas do ano. */
+function InativoTag() {
+   return (
+      <span className="ml-1.5 inline-block rounded bg-slate-100 px-1 py-0.5 align-middle text-[10px] leading-none font-semibold text-slate-600">
+         INATIVO
+      </span>
+   );
 }
 
 export function SeboTable({
@@ -28,17 +39,24 @@ export function SeboTable({
    onSelect,
    infoCols,
    isPilot,
+   anoAnterior,
 }: SeboTableProps) {
    // Colunas de cartões visíveis: ligadas no toggle e, se exclusivas de
    // piloto, só quando a função é Piloto. Fonte única para header e corpo.
-   const visibleCols = INFO_COLUMNS_CONFIG.filter(
-      (c) => infoCols[c.key] && (isPilot || !c.pilotOnly)
-   );
+   // Validade é estado atual: num ano anterior nenhuma aparece.
+   const visibleCols = anoAnterior
+      ? []
+      : INFO_COLUMNS_CONFIG.filter(
+           (c) => infoCols[c.key] && (isPilot || !c.pilotOnly)
+        );
 
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
          <Table hoverable theme={{ head: { cell: { base: "bg-white" } } }}>
-            <SeboTableHeader visibleCols={visibleCols} />
+            <SeboTableHeader
+               visibleCols={visibleCols}
+               anoAnterior={anoAnterior}
+            />
             <TableBody className="divide-y">
                {trips.map((trip, index) => (
                   <TableRow
@@ -85,16 +103,18 @@ export function SeboTable({
                      </TableCell>
                      <TableCell className="hidden px-0.5 text-center font-semibold text-nowrap text-slate-800 uppercase lg:table-cell">
                         {trip.nome_guerra}
+                        {!trip.active && <InativoTag />}
                      </TableCell>
                      <TableCell
                         className={clsx(
-                           "sticky left-0 z-10 px-0.5 text-center font-bold text-slate-900 uppercase transition-colors lg:hidden",
+                           "sticky left-0 z-10 px-0.5 text-center font-bold text-nowrap text-slate-900 uppercase transition-colors lg:hidden",
                            trip.trip_id === activeTripId
                               ? "bg-primary-50 group-hover:bg-primary-100"
                               : "bg-white group-hover:bg-gray-50"
                         )}
                      >
                         {trip.trig}
+                        {!trip.active && <InativoTag />}
                      </TableCell>
                      <TableCell className="px-0.5 text-center">
                         <span className={getOperBadgeClasses(trip.oper)}>
@@ -102,14 +122,24 @@ export function SeboTable({
                         </span>
                      </TableCell>
                      <TableCell className="px-0.5 text-center">
-                        <Tooltip
-                           content={getDsvTooltip(trip.voo.data_ult_voo)}
-                           theme={{ target: "mx-auto w-fit" }}
-                        >
-                           <span className={getDsvBadgeClasses(trip.voo.dsv)}>
-                              {trip.voo.dsv !== null ? trip.voo.dsv : "—"}
+                        {anoAnterior ? (
+                           <span className="font-mono text-xs font-semibold text-slate-700">
+                              {trip.voo.data_ult_voo
+                                 ? isoDateToString(trip.voo.data_ult_voo)
+                                 : "—"}
                            </span>
-                        </Tooltip>
+                        ) : (
+                           <Tooltip
+                              content={getDsvTooltip(trip.voo.data_ult_voo)}
+                              theme={{ target: "mx-auto w-fit" }}
+                           >
+                              <span
+                                 className={getDsvBadgeClasses(trip.voo.dsv)}
+                              >
+                                 {trip.voo.dsv !== null ? trip.voo.dsv : "—"}
+                              </span>
+                           </Tooltip>
+                        )}
                      </TableCell>
                      {visibleCols.map((col) => (
                         <CardDateCell

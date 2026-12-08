@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { Table, TableBody, TableCell, TableRow } from "flowbite-react";
 import { INFO_COLUMNS_CONFIG } from "../constants";
 import type { InfoColumn } from "../types";
@@ -48,20 +49,32 @@ export function SeboChartSkeleton() {
 export function SeboSkeleton({
    infoCols,
    isPilot,
+   anoAnterior,
+   mostrarGrafico,
 }: {
    infoCols: Record<InfoColumn, boolean>;
    isPilot: boolean;
+   anoAnterior: boolean;
+   mostrarGrafico: boolean;
 }) {
-   const visibleCols = INFO_COLUMNS_CONFIG.filter(
-      (col) => infoCols[col.key] && (isPilot || !col.pilotOnly)
-   );
+   const visibleCols = anoAnterior
+      ? []
+      : INFO_COLUMNS_CONFIG.filter(
+           (col) => infoCols[col.key] && (isPilot || !col.pilotOnly)
+        );
    return (
       <div
          role="status"
-         className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,max-content)_minmax(22rem,1fr)]"
+         className={clsx(
+            "grid min-w-0 grid-cols-1 items-start gap-3",
+            mostrarGrafico &&
+               "xl:grid-cols-[minmax(0,max-content)_minmax(22rem,1fr)]"
+         )}
       >
          <span className="sr-only">Carregando estatísticas</span>
-         <div className="hidden sm:block xl:hidden">
+         <div
+            className={clsx("hidden sm:block", mostrarGrafico && "xl:hidden")}
+         >
             <StatCardsSkeleton />
          </div>
          <div
@@ -69,7 +82,10 @@ export function SeboSkeleton({
             className="min-w-0 overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
          >
             <Table theme={{ head: { cell: { base: "bg-white" } } }}>
-               <SeboTableHeader visibleCols={visibleCols} />
+               <SeboTableHeader
+                  visibleCols={visibleCols}
+                  anoAnterior={anoAnterior}
+               />
                <TableBody className="divide-y">
                   {TABLE_ROWS.map((row) => (
                      <TableRow
@@ -89,7 +105,12 @@ export function SeboSkeleton({
                            <div className="mx-auto h-6 w-12 animate-pulse rounded bg-slate-100" />
                         </TableCell>
                         <TableCell className="px-0.5">
-                           <div className="mx-auto h-6 w-[40px] animate-pulse rounded bg-slate-100" />
+                           <div
+                              className={clsx(
+                                 "mx-auto h-6 animate-pulse rounded bg-slate-100",
+                                 anoAnterior ? "w-16" : "w-[40px]"
+                              )}
+                           />
                         </TableCell>
                         {visibleCols.map((col) => (
                            <TableCell key={col.key} className="px-0.5">
@@ -104,13 +125,15 @@ export function SeboSkeleton({
                </TableBody>
             </Table>
          </div>
-         <div
-            className="hidden min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4 shadow-sm xl:block"
-            aria-hidden
-         >
-            <div className="h-7 w-48 animate-pulse rounded bg-slate-200" />
-            <SeboChartSkeleton />
-         </div>
+         {mostrarGrafico && (
+            <div
+               className="hidden min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4 shadow-sm xl:block"
+               aria-hidden
+            >
+               <div className="h-7 w-48 animate-pulse rounded bg-slate-200" />
+               <SeboChartSkeleton />
+            </div>
+         )}
       </div>
    );
 }

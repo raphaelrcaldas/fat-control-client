@@ -1,5 +1,6 @@
 "use client";
-import { Label, Select } from "flowbite-react";
+import { Button, Label, Select } from "flowbite-react";
+import { TbChartBar, TbChartBarOff } from "react-icons/tb";
 import clsx from "clsx";
 import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
 import { getYearOptions } from "@/../utils/years";
@@ -22,8 +23,11 @@ interface FilterPanelProps {
    setSoO3: (value: boolean) => void;
    ano: number;
    setAno: (value: number) => void;
+   anoAnterior: boolean;
    infoCols: Record<InfoColumn, boolean>;
    setInfoCols: (value: Record<InfoColumn, boolean>) => void;
+   mostrarGrafico: boolean;
+   setMostrarGrafico: (value: boolean) => void;
 }
 
 export default function FilterPanel({
@@ -46,8 +50,11 @@ export default function FilterPanel({
       setSoO3,
       ano,
       setAno,
+      anoAnterior,
       infoCols,
       setInfoCols,
+      mostrarGrafico,
+      setMostrarGrafico,
    } = filters;
    const isPilot = seboFunc === "pil";
 
@@ -143,6 +150,39 @@ export default function FilterPanel({
                </div>
             </div>
 
+            {/* Exibir/ocultar o gráfico: só no xl, onde ele existe. Fica à
+                direita do Ano, na mesma linha dos filtros e logo acima da
+                coluna do gráfico; dentro do próprio painel lateral, sumiria
+                junto com ele. */}
+            <div
+               role="group"
+               aria-labelledby="sebo-grafico-label"
+               className="hidden space-y-2 xl:order-last xl:block xl:flex-none"
+            >
+               <span
+                  id="sebo-grafico-label"
+                  className="block text-xs font-medium text-slate-600"
+               >
+                  Gráfico
+               </span>
+               <Button
+                  color="light"
+                  size="xs"
+                  type="button"
+                  aria-expanded={mostrarGrafico}
+                  aria-controls="sebo-grafico"
+                  onClick={() => setMostrarGrafico(!mostrarGrafico)}
+                  className="h-10 min-h-[24px] text-xs font-semibold"
+               >
+                  {mostrarGrafico ? (
+                     <TbChartBarOff aria-hidden className="mr-1.5 h-4 w-4" />
+                  ) : (
+                     <TbChartBar aria-hidden className="mr-1.5 h-4 w-4" />
+                  )}
+                  {mostrarGrafico ? "Ocultar" : "Exibir"}
+               </Button>
+            </div>
+
             <div className="flex shrink-0 items-start gap-3">
                <div
                   role="group"
@@ -192,44 +232,49 @@ export default function FilterPanel({
                )}
             </div>
 
-            <div
-               role="group"
-               aria-labelledby="sebo-cartoes-label"
-               className="min-w-0 space-y-2"
-            >
-               <span
-                  id="sebo-cartoes-label"
-                  className="block text-xs font-medium text-slate-600"
-               >
-                  Cartões
-               </span>
+            {/* Validade é estado atual: num ano anterior não há coluna de
+                cartão a ligar. As preferências ficam guardadas para o ano
+                corrente. */}
+            {!anoAnterior && (
                <div
-                  className={clsx(
-                     "grid w-fit gap-1 sm:flex sm:flex-wrap",
-                     isPilot ? "grid-cols-4" : "grid-cols-3"
-                  )}
+                  role="group"
+                  aria-labelledby="sebo-cartoes-label"
+                  className="min-w-0 space-y-2"
                >
-                  {visibleCols.map((col) => (
-                     <ToggleChip
-                        key={col.key}
-                        active={infoCols[col.key]}
-                        onToggle={() =>
-                           setInfoCols({
-                              ...infoCols,
-                              [col.key]: !infoCols[col.key],
-                           })
-                        }
-                        // Coluna ligada é preferência de exibição, não
-                        // filtro: tom claro para não se confundir com o IN
-                        // sólido (perigo) ao lado, que na 11GT tem a mesma cor.
-                        activeClass="border border-primary-300 bg-primary-50 text-primary-700 hover:bg-primary-100"
-                        className="w-16"
-                     >
-                        {col.label}
-                     </ToggleChip>
-                  ))}
+                  <span
+                     id="sebo-cartoes-label"
+                     className="block text-xs font-medium text-slate-600"
+                  >
+                     Cartões
+                  </span>
+                  <div
+                     className={clsx(
+                        "grid w-fit gap-1 sm:flex sm:flex-wrap",
+                        isPilot ? "grid-cols-4" : "grid-cols-3"
+                     )}
+                  >
+                     {visibleCols.map((col) => (
+                        <ToggleChip
+                           key={col.key}
+                           active={infoCols[col.key]}
+                           onToggle={() =>
+                              setInfoCols({
+                                 ...infoCols,
+                                 [col.key]: !infoCols[col.key],
+                              })
+                           }
+                           // Coluna ligada é preferência de exibição, não
+                           // filtro: tom claro para não se confundir com o IN
+                           // sólido (perigo) ao lado, que na 11GT tem a mesma cor.
+                           activeClass="border border-primary-300 bg-primary-50 text-primary-700 hover:bg-primary-100"
+                           className="w-16"
+                        >
+                           {col.label}
+                        </ToggleChip>
+                     ))}
+                  </div>
                </div>
-            </div>
+            )}
          </div>
       </section>
    );

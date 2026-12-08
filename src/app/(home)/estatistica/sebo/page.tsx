@@ -82,6 +82,8 @@ export default function SeboPage() {
             <SeboSkeleton
                infoCols={f.infoCols}
                isPilot={f.seboFunc === "pil"}
+               anoAnterior={f.anoAnterior}
+               mostrarGrafico={f.mostrarGrafico}
             />
          ) : f.isError && !hasData ? null : !hasData ? (
             <div className="space-y-1 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-16 text-center">
@@ -100,12 +102,21 @@ export default function SeboPage() {
             <div
                aria-busy={isRefetching}
                className={clsx(
-                  "grid min-w-0 grid-cols-1 items-start gap-3 transition-opacity duration-200 xl:grid-cols-[minmax(0,max-content)_minmax(22rem,1fr)]",
+                  "grid min-w-0 grid-cols-1 items-start gap-3 transition-opacity duration-200",
+                  f.mostrarGrafico &&
+                     "xl:grid-cols-[minmax(0,max-content)_minmax(22rem,1fr)]",
                   isRefetching && "opacity-50"
                )}
             >
+               {/* No xl a estatística vem junto do gráfico; oculto ele, os
+                   cartões ficam para média/mín/máx não sumirem. */}
                {stats && (
-                  <div className="hidden sm:block xl:hidden">
+                  <div
+                     className={clsx(
+                        "hidden sm:block",
+                        f.mostrarGrafico && "xl:hidden"
+                     )}
+                  >
                      <SeboStatCards stats={stats} />
                   </div>
                )}
@@ -117,13 +128,18 @@ export default function SeboPage() {
                      onSelect={setSelectedTripId}
                      infoCols={f.infoCols}
                      isPilot={f.seboFunc === "pil"}
+                     anoAnterior={f.anoAnterior}
                   />
                </div>
 
                {/* Gráfico — ocupa o espaço restante */}
                <aside
+                  id="sebo-grafico"
                   aria-labelledby="sebo-chart-title"
-                  className="hidden min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4 shadow-sm xl:sticky xl:top-4 xl:block"
+                  className={clsx(
+                     "hidden min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4 shadow-sm xl:sticky xl:top-4",
+                     f.mostrarGrafico && "xl:block"
+                  )}
                >
                   <h2
                      id="sebo-chart-title"
@@ -131,7 +147,7 @@ export default function SeboPage() {
                   >
                      Gráfico de Horas de Voo
                   </h2>
-                  {desktop && stats && (
+                  {f.mostrarGrafico && desktop && stats && (
                      <SeboChart
                         trips={f.trips}
                         activeRow={activeRow}

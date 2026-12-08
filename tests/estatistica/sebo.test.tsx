@@ -8,6 +8,7 @@ import {
    screen,
    fireEvent,
    waitFor,
+   within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -42,6 +43,7 @@ const trip: SeboTripItem = {
    nome_guerra: "Pessoa",
    func: "mc",
    oper: "op",
+   active: true,
    voo: { h_ano: 60, dsv: 35, data_ult_voo: null },
    cartoes: {
       cemal: null,
@@ -205,5 +207,77 @@ describe("Sebo — comportamento da página", () => {
          await screen.findByRole("button", { name: "Tentar novamente" })
       ).not.toBeNull();
       expect(screen.getByText("Segunda pessoa")).not.toBeNull();
+   });
+   it("no ano anterior troca o DSV pelo último voo e esconde os cartões, que voltam no ano corrente", async () => {
+      // Só o relógio é falso: em 2027 o seletor já oferece 2026 como anterior.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2027, 2, 10, 12));
+      const anterior: SeboTripItem = {
+         ...trip,
+         voo: { h_ano: 60, dsv: null, data_ult_voo: "2026-11-20" },
+      };
+      mocks.getSebo.mockImplementation(async ({ ano }) =>
+         ano === 2026 ? [anterior] : [trip]
+      );
+      renderPage();
+      await screen.findByText("Pessoa");
+      expect(screen.getByRole("columnheader", { name: "DSV" })).not.toBeNull();
+      expect(
+         screen.getByRole("columnheader", { name: "CEMAL" })
+      ).not.toBeNull();
+      expect(screen.getByRole("group", { name: "Cartões" })).not.toBeNull();
+
+      fireEvent.change(screen.getByLabelText("Ano"), {
+         target: { value: "2026" },
+      });
+      expect(
+         await screen.findByRole("columnheader", { name: "ÚLT. VOO" })
+      ).not.toBeNull();
+      expect(await screen.findByText("20/11/26")).not.toBeNull();
+      expect(screen.queryByRole("columnheader", { name: "DSV" })).toBeNull();
+      expect(screen.queryByRole("columnheader", { name: "CEMAL" })).toBeNull();
+      expect(screen.queryByRole("group", { name: "Cartões" })).toBeNull();
+
+      fireEvent.change(screen.getByLabelText("Ano"), {
+         target: { value: "2027" },
+      });
+      expect(
+         await screen.findByRole("columnheader", { name: "CEMAL" })
+      ).not.toBeNull();
+      expect(screen.getByRole("group", { name: "Cartões" })).not.toBeNull();
+   });
+   it("alterna o gráfico pelo painel e guarda a preferência", async () => {
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      const grafico = document.getElementById("sebo-grafico")!;
+      const botao = within(
+         screen.getByRole("group", { name: "Gráfico" })
+      ).getByRole("button", { name: "Ocultar" });
+      expect(botao.getAttribute("aria-controls")).toBe("sebo-grafico");
+      expect(botao.getAttribute("aria-expanded")).toBe("true");
+      expect(grafico.className).toContain("xl:block");
+
+      fireEvent.click(botao);
+      expect(
+         screen
+            .getByRole("button", { name: "Exibir" })
+            .getAttribute("aria-expanded")
+      ).toBe("false");
+      expect(grafico.className).not.toContain("xl:block");
+      expect(localStorage.getItem("estatistica.seboMostrarGrafico")).toBe(
+         "false"
+      );
+   });
+   it("marca com texto o tripulante inativo, e só ele", async () => {
+      mocks.getSebo.mockResolvedValue([
+         trip,
+         { ...trip, trip_id: 2, nome_guerra: "Inativa", active: false },
+      ]);
+      renderPage();
+      const row = (await screen.findByText("Inativa")).closest("tr")!;
+      expect(row.textContent).toContain("INATIVO");
+      const ativa = screen.getByText("Pessoa").closest("tr")!;
+      expect(ativa.textContent).not.toContain("INATIVO");
    });
 });

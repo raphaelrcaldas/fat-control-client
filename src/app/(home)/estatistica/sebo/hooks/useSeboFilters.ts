@@ -17,6 +17,12 @@ export function useSeboFilters() {
    const [opBa, setOpBa] = usePersistedState("estatistica.seboOpBa", true);
    const [opAl, setOpAl] = usePersistedState("estatistica.seboOpAl", false);
 
+   // Só vale no `xl`, onde o gráfico existe.
+   const [mostrarGrafico, setMostrarGrafico] = usePersistedState(
+      "estatistica.seboMostrarGrafico",
+      true
+   );
+
    const [infoCols, setInfoCols] = usePersistedState<
       Record<InfoColumn, boolean>
    >("estatistica.seboInfoCols", defaultInfoCols);
@@ -27,6 +33,10 @@ export function useSeboFilters() {
    );
    const [soO3, setSoO3] = usePersistedState("estatistica.seboSoO3", false);
    const [ano, setAno] = useState(() => new Date().getFullYear());
+   // DSV e validade dos cartões são estado atual: num ano anterior a tela
+   // mostra só o último voo daquele ano e as horas. Lido no render para
+   // acompanhar a virada do ano com a aba aberta.
+   const anoAnterior = ano < new Date().getFullYear();
 
    const setSeboFunc = useCallback(
       (value: string) => {
@@ -91,8 +101,11 @@ export function useSeboFilters() {
       setSoO3,
       ano,
       setAno,
+      anoAnterior,
       infoCols,
       setInfoCols,
+      mostrarGrafico,
+      setMostrarGrafico,
       trips,
       hasOper,
       isLoading: hasOper && isLoading,

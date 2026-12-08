@@ -3,8 +3,10 @@ import type { InfoColumnConfig } from "../types";
 
 export function SeboTableHeader({
    visibleCols,
+   anoAnterior,
 }: {
    visibleCols: InfoColumnConfig[];
+   anoAnterior: boolean;
 }) {
    return (
       <TableHead>
@@ -19,7 +21,9 @@ export function SeboTableHeader({
                TRIG
             </TableHeadCell>
             <TableHeadCell className="px-4 text-center">OP</TableHeadCell>
-            <TableHeadCell className="px-4 text-center">DSV</TableHeadCell>
+            <TableHeadCell className="px-4 text-center text-nowrap">
+               {anoAnterior ? "ÚLT. VOO" : "DSV"}
+            </TableHeadCell>
             {visibleCols.map((col) => (
                <TableHeadCell key={col.key} className="text-center">
                   {col.label}

@@ -27,6 +27,8 @@ export interface SeboTripItem {
    trig: string;
    func: string;
    oper: string;
+   /** Inativo só vem quando voou no ano filtrado. */
+   active: boolean;
    voo: SeboVoo;
    cartoes: SeboCartoes;
 }
