@@ -175,6 +175,64 @@ describe("parâmetros da URL", () => {
    });
 });
 
+describe("selects de mês e ano controlados pela URL", () => {
+   // `setParams` é mock e não atualiza os searchParams: simula o intervalo em
+   // que o `router.replace` ainda não comitou.
+   function selectMes() {
+      return screen.getByLabelText("Mês do relatório") as HTMLSelectElement;
+   }
+
+   it("escolher o mês mostra o valor novo na hora, antes da URL comitar", () => {
+      abrir("periodo=mensal&mes=3");
+      fireEvent.change(selectMes(), { target: { value: "11" } });
+      expect(setParams).toHaveBeenLastCalledWith({ mes: "11" });
+      expect(selectMes().value).toBe("11");
+   });
+
+   it("escolhas seguidas partem da última, não do valor da URL", () => {
+      abrir("periodo=mensal&mes=3");
+      fireEvent.change(selectMes(), { target: { value: "4" } });
+      fireEvent.change(selectMes(), { target: { value: "5" } });
+      fireEvent.change(selectMes(), { target: { value: "6" } });
+      expect(selectMes().value).toBe("6");
+      expect(setParams).toHaveBeenCalledTimes(3);
+   });
+
+   it("a URL comitando com o valor escolhido mantém o select", () => {
+      const { rerender } = abrir("periodo=mensal&mes=3");
+      fireEvent.change(selectMes(), { target: { value: "11" } });
+      state.params = new URLSearchParams("periodo=mensal&mes=11");
+      rerender(<TripulantePage />);
+      expect(selectMes().value).toBe("11");
+   });
+
+   it("a URL mudando por fora (voltar/avançar) move o select", () => {
+      const { rerender } = abrir("periodo=mensal&mes=3");
+      fireEvent.change(selectMes(), { target: { value: "11" } });
+      state.params = new URLSearchParams("periodo=mensal&mes=7");
+      rerender(<TripulantePage />);
+      expect(selectMes().value).toBe("7");
+      state.params = new URLSearchParams("periodo=mensal&mes=3");
+      rerender(<TripulantePage />);
+      expect(selectMes().value).toBe("3");
+   });
+
+   it("o ano segue o mesmo comportamento", () => {
+      const { rerender } = abrir("ano=2027");
+      const ano = () =>
+         screen.getByLabelText("Ano do relatório") as HTMLSelectElement;
+      fireEvent.change(ano(), { target: { value: "2026" } });
+      expect(setParams).toHaveBeenLastCalledWith({ ano: "2026" });
+      expect(ano().value).toBe("2026");
+      state.params = new URLSearchParams("ano=2026");
+      rerender(<TripulantePage />);
+      expect(ano().value).toBe("2026");
+      state.params = new URLSearchParams("ano=2027");
+      rerender(<TripulantePage />);
+      expect(ano().value).toBe("2027");
+   });
+});
+
 describe("abas", () => {
    it("a aba ativa tem tabIndex 0 e a outra -1", () => {
       abrir("periodo=mensal");

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import clsx from "clsx";
-import { Button, Select, Tabs, TabItem, type TabsRef } from "flowbite-react";
+import { Button, Tabs, TabItem, type TabsRef } from "flowbite-react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { MdHail } from "react-icons/md";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
@@ -12,6 +12,7 @@ import PermDenied from "@/app/components/permDenied";
 import { TripulanteSearchModal } from "./TripulanteSearchModal";
 import { RelatorioAnualPanel } from "./RelatorioAnualPanel";
 import { RelatorioMensalPanel } from "./RelatorioMensalPanel";
+import { SelectDaUrl } from "./SelectDaUrl";
 
 const MAX_INT32 = 2_147_483_647;
 const MESES = [
@@ -139,12 +140,12 @@ export function TripulantePage() {
             className="flex flex-wrap items-end gap-x-2 gap-y-2 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:gap-x-3"
          >
             {mensal && (
-               <Select
+               <SelectDaUrl
                   id="mes-relatorio"
                   aria-label="Mês do relatório"
                   sizing="sm"
                   value={mes}
-                  onChange={(event) => setParams({ mes: event.target.value })}
+                  onChange={(valor) => setParams({ mes: valor })}
                   theme={anoSelectTheme}
                   clearTheme={{ field: { select: { sizes: { sm: true } } } }}
                   className="w-28 sm:w-32"
@@ -154,15 +155,15 @@ export function TripulantePage() {
                         {nome}
                      </option>
                   ))}
-               </Select>
+               </SelectDaUrl>
             )}
             <div className="w-20">
-               <Select
+               <SelectDaUrl
                   id="ano-relatorio"
                   aria-label="Ano do relatório"
                   sizing="sm"
                   value={ano}
-                  onChange={(event) => setParams({ ano: event.target.value })}
+                  onChange={(valor) => setParams({ ano: valor })}
                   disabled={currentYear <= PRIMEIRO_ANO}
                   theme={anoSelectTheme}
                   clearTheme={{ field: { select: { sizes: { sm: true } } } }}
@@ -172,7 +173,7 @@ export function TripulantePage() {
                         {year}
                      </option>
                   ))}
-               </Select>
+               </SelectDaUrl>
             </div>
             <Button
                id="selecionar-tripulante"
