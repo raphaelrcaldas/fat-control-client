@@ -1,4 +1,4 @@
-import request, { parseApiResponse, readApiData } from "../../Api";
+import request, { ApiError, parseApiResponse, readApiData } from "../../Api";
 import type { ApiResponse, ApiResult } from "@/types/api";
 import { inteligenciaRoute } from ".";
 
@@ -155,7 +155,12 @@ export async function deletePassaportesOrfaos(
    const result = await parseApiResponse<PassaportesOrfaosDeleteResponse>(
       await request("DELETE", `${passaportesRoute}orfaos`, { user_ids })
    );
-   if (!result.data) throw new Error("Resposta inválida do servidor");
+   if (!result.ok || !result.data) {
+      throw new ApiError(
+         result.message || "Erro ao limpar passaportes órfãos",
+         result.errors
+      );
+   }
    return result.data;
 }
 

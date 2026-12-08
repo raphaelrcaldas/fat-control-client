@@ -13,19 +13,22 @@ import { EmptyState } from "./components/EmptyState";
 import ListDadosBancarios from "./components/listDadosBancarios";
 import ListDadosBancariosSkeleton from "./components/ListDadosBancariosSkeleton";
 import DetailDadosBancarios from "./components/detailDadosBancarios";
-import CleanupOrfaosModal from "./components/cleanupOrfaosModal";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 
 export default function DadosBancariosPage() {
    const [searchUser, setSearchUser] = useState("");
    const [showCreate, setShowCreate] = useState(false);
-   const [showCleanup, setShowCleanup] = useState(false);
 
    const debouncedSearch = useDebouncedValue(searchUser, 300).trim();
 
    // Só quem pode limpar vê o alerta; sem a permissão, nem busca os órfãos.
    const { hasPerm } = usePermBased();
-   const { data: orfaos = [] } = useDadosBancariosOrfaos({
+   const {
+      data: orfaos,
+      isError: isOrfaosError,
+      isFetching: isOrfaosFetching,
+      refetch: refetchOrfaos,
+   } = useDadosBancariosOrfaos({
       enabled: hasPerm("cegep.dados_bancarios", "delete"),
    });
 
@@ -55,8 +58,10 @@ export default function DadosBancariosPage() {
 
          <PermBased resource="cegep.dados_bancarios" requiredPerm="delete">
             <OrfaosAlert
-               count={orfaos.length}
-               onReview={() => setShowCleanup(true)}
+               orfaos={orfaos}
+               isError={isOrfaosError}
+               isFetching={isOrfaosFetching}
+               onRetry={() => refetchOrfaos()}
             />
          </PermBased>
 
@@ -127,14 +132,6 @@ export default function DadosBancariosPage() {
             <DetailDadosBancarios
                show={showCreate}
                onClose={() => setShowCreate(false)}
-            />
-         )}
-
-         {showCleanup && (
-            <CleanupOrfaosModal
-               show={showCleanup}
-               onClose={() => setShowCleanup(false)}
-               orfaos={orfaos}
             />
          )}
       </div>
