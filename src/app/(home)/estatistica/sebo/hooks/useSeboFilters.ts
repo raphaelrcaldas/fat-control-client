@@ -33,10 +33,6 @@ export function useSeboFilters() {
    );
    const [soO3, setSoO3] = usePersistedState("estatistica.seboSoO3", false);
    const [ano, setAno] = useState(() => new Date().getFullYear());
-   // DSV e validade dos cartões são estado atual: num ano anterior a tela
-   // mostra só o último voo daquele ano e as horas. Lido no render para
-   // acompanhar a virada do ano com a aba aberta.
-   const anoAnterior = ano < new Date().getFullYear();
 
    const setSeboFunc = useCallback(
       (value: string) => {
@@ -86,6 +82,22 @@ export function useSeboFilters() {
       return hasOper ? (rawTrips ?? []) : [];
    }, [rawTrips, hasOper]);
 
+   // DSV e validade dos cartões são estado atual: num ano anterior a tela
+   // mostra só o último voo daquele ano e as horas. O modo segue o ano dos
+   // dados EXIBIDOS, não o do seletor: com `keepPreviousData` a lista do ano
+   // antigo fica na tela até a nova chegar, e trocar o modo antes dela
+   // mostrava cartões "NIL" ou o último voo de outro ano. O ano corrente é
+   // lido no render para acompanhar a virada do ano com a aba aberta.
+   const [anoDosDados, setAnoDosDados] = useState(ano);
+   if (rawTrips !== undefined && !isPlaceholderData && anoDosDados !== ano) {
+      setAnoDosDados(ano);
+   }
+   const anoAnterior = anoDosDados < new Date().getFullYear();
+
+   // O painel do gráfico só existe na página com a tabela: no carregamento,
+   // no vazio e no erro sem dados o botão não aponta para ele.
+   const graficoNaPagina = !isLoading && trips.length > 0;
+
    return {
       seboFunc,
       setSeboFunc,
@@ -106,6 +118,7 @@ export function useSeboFilters() {
       setInfoCols,
       mostrarGrafico,
       setMostrarGrafico,
+      graficoNaPagina,
       trips,
       hasOper,
       isLoading: hasOper && isLoading,

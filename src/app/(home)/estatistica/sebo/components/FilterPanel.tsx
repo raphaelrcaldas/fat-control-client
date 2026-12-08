@@ -28,6 +28,7 @@ interface FilterPanelProps {
    setInfoCols: (value: Record<InfoColumn, boolean>) => void;
    mostrarGrafico: boolean;
    setMostrarGrafico: (value: boolean) => void;
+   graficoNaPagina: boolean;
 }
 
 export default function FilterPanel({
@@ -55,6 +56,7 @@ export default function FilterPanel({
       setInfoCols,
       mostrarGrafico,
       setMostrarGrafico,
+      graficoNaPagina,
    } = filters;
    const isPilot = seboFunc === "pil";
 
@@ -169,8 +171,8 @@ export default function FilterPanel({
                   color="light"
                   size="xs"
                   type="button"
-                  aria-expanded={mostrarGrafico}
-                  aria-controls="sebo-grafico"
+                  aria-expanded={graficoNaPagina ? mostrarGrafico : undefined}
+                  aria-controls={graficoNaPagina ? "sebo-grafico" : undefined}
                   onClick={() => setMostrarGrafico(!mostrarGrafico)}
                   className="h-10 min-h-[24px] text-xs font-semibold"
                >

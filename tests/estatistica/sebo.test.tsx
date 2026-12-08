@@ -246,6 +246,61 @@ describe("Sebo — comportamento da página", () => {
       ).not.toBeNull();
       expect(screen.getByRole("group", { name: "Cartões" })).not.toBeNull();
    });
+   it("só troca para o modo de ano anterior quando os dados daquele ano chegam", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2027, 2, 10, 12));
+      let liberar2026: (v: SeboTripItem[]) => void = () => {};
+      mocks.getSebo.mockImplementation(({ ano }) =>
+         ano === 2026
+            ? new Promise<SeboTripItem[]>((resolve) => {
+                 liberar2026 = resolve;
+              })
+            : Promise.resolve([trip])
+      );
+      renderPage();
+      await screen.findByText("Pessoa");
+
+      fireEvent.change(screen.getByLabelText("Ano"), {
+         target: { value: "2026" },
+      });
+      // A lista de 2027 continua na tela até a de 2026 chegar: o modo também.
+      await waitFor(() =>
+         expect(mocks.getSebo).toHaveBeenCalledWith(
+            expect.objectContaining({ ano: 2026 }),
+            expect.anything()
+         )
+      );
+      expect(screen.getByRole("columnheader", { name: "DSV" })).not.toBeNull();
+      expect(
+         screen.getByRole("columnheader", { name: "CEMAL" })
+      ).not.toBeNull();
+      expect(
+         screen.queryByRole("columnheader", { name: "ÚLT. VOO" })
+      ).toBeNull();
+
+      act(() =>
+         liberar2026([
+            {
+               ...trip,
+               voo: { h_ano: 60, dsv: null, data_ult_voo: "2026-11-20" },
+            },
+         ])
+      );
+      expect(
+         await screen.findByRole("columnheader", { name: "ÚLT. VOO" })
+      ).not.toBeNull();
+      expect(screen.queryByRole("columnheader", { name: "CEMAL" })).toBeNull();
+   });
+   it("sem o gráfico na página, o botão não aponta para ele", async () => {
+      mocks.getSebo.mockReturnValue(new Promise(() => {}));
+      renderPage();
+      const botao = within(
+         screen.getByRole("group", { name: "Gráfico" })
+      ).getByRole("button", { name: "Ocultar" });
+      expect(botao.getAttribute("aria-controls")).toBeNull();
+      expect(botao.getAttribute("aria-expanded")).toBeNull();
+      expect(document.getElementById("sebo-grafico")).toBeNull();
+   });
    it("alterna o gráfico pelo painel e guarda a preferência", async () => {
       mocks.getSebo.mockResolvedValue([trip]);
       renderPage();
