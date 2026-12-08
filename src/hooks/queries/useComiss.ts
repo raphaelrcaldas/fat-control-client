@@ -118,6 +118,7 @@ export function useUpdateComiss() {
  * Excluir comissionamento (2 etapas)
  * Sem confirm: retorna preview com missoes vinculadas
  * Com confirm: executa exclusao em cascata
+ * Com preview: modo só-prévia, nunca exclui e sempre devolve `data`
  */
 export function useDeleteComiss() {
    const queryClient = useQueryClient();
@@ -126,11 +127,13 @@ export function useDeleteComiss() {
       mutationFn: async ({
          id,
          confirm,
+         preview,
       }: {
          id: number;
          confirm?: boolean;
+         preview?: boolean;
       }) => {
-         const result = await deleteCmto(id, confirm);
+         const result = await deleteCmto(id, confirm, preview);
          if (!result.ok) {
             throw new ApiError(
                result.message ?? "Erro ao excluir comissionamento",
@@ -139,8 +142,8 @@ export function useDeleteComiss() {
          }
          return result;
       },
-      onSuccess: (result) => {
-         if (!result.data) {
+      onSuccess: (result, { preview }) => {
+         if (!preview && !result.data) {
             invalidateFinanceiro(queryClient);
          }
       },

@@ -226,6 +226,8 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
             deletePreview={del.deletePreview}
             isDeleting={del.isDeleting}
             onConfirm={del.submit}
+            onRecheck={del.recheck}
+            verifiedAt={del.verifiedAt}
             onCancel={del.cancel}
          />
 

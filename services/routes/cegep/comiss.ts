@@ -174,6 +174,7 @@ export interface DeletePreviewMission {
    desc: string;
    afast: string;
    regres: string;
+   bloqueada_por: number[];
 }
 
 export interface DeletePreview {
@@ -183,9 +184,17 @@ export interface DeletePreview {
 
 export async function deleteCmto(
    comissId: number,
-   confirm?: boolean
+   confirm?: boolean,
+   preview?: boolean
 ): Promise<ApiResult<DeletePreview | null>> {
-   const params = confirm ? { confirm: "true" } : null;
+   // `preview` é o modo só-prévia: nunca exclui, sempre devolve `data`.
+   const params =
+      confirm || preview
+         ? {
+              ...(confirm && { confirm: "true" }),
+              ...(preview && { preview: "true" }),
+           }
+         : null;
    return parseApiResponse<DeletePreview | null>(
       await request("DELETE", `${comissRoute}${comissId}`, null, params)
    );
