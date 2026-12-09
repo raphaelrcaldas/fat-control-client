@@ -4,13 +4,14 @@ import Field from "./Field";
 import type { SessaoForm } from "../hooks/useSessaoForm";
 import { EtapaVerifBadge } from "../../../estatistica/etapas/missao/components/EtapaVerifBadge";
 import {
-   DATA_MAX,
    DATA_MIN,
+   dataMaxEtapa,
 } from "../../../estatistica/etapas/missao/context/validators";
 
 /**
- * `anoRef` nulo = qualquer ano da janela `DATA_MIN`/`DATA_MAX` (sessão nova num
- * editor de missão). Com ano, `min`/`max` prendem o seletor a ele.
+ * `anoRef` nulo = qualquer data da janela `DATA_MIN` até hoje (sessão nova num
+ * editor de missão). Com ano, `min`/`max` prendem o seletor a ele, sem passar
+ * de hoje: sessão registra voo que já aconteceu.
  */
 export type SessaoDadosForm = Pick<
    SessaoForm,
@@ -31,6 +32,7 @@ export type SessaoDadosForm = Pick<
    | "crossesDay"
    | "depArrEqual"
    | "dateOutOfYear"
+   | "dataFutura"
    | "sagem"
    | "setSagem"
    | "parte1"
@@ -56,8 +58,17 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
       crossesDay,
       depArrEqual,
       dateOutOfYear,
+      dataFutura,
       anoRef,
    } = form;
+   const hoje = dataMaxEtapa();
+   const fimDoAno = anoRef === null ? hoje : `${anoRef}-12-31`;
+   const erroData =
+      anoRef !== null && dateOutOfYear
+         ? "Fora do ano de referência"
+         : dataFutura
+           ? "Posterior a hoje"
+           : null;
 
    const tvooInvalid = crossesDay || depArrEqual;
    const tvooColor =
@@ -77,22 +88,28 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                    campo aceita qualquer ano de 4 digitos, e um deslize de
                    digitacao ja gravou sessao no ano 0006. Sessao nova numa
                    missao existente (`anoRef` nulo) aceita qualquer ano, mas
-                   dentro da janela de sanidade (`DATA_MIN`/`DATA_MAX`): a
-                   dupla que cruza a virada do ano continua na mesma missao. */}
+                   dentro da janela de sanidade (`DATA_MIN` ate hoje): a
+                   dupla que cruza a virada do ano continua na mesma missao.
+                   O teto nunca passa de hoje: data futura nao existe. */}
                <TextInput
                   id="ses-data"
                   type="date"
                   value={data}
                   onChange={(e) => setData(e.target.value)}
                   min={anoRef === null ? DATA_MIN : `${anoRef}-01-01`}
-                  max={anoRef === null ? DATA_MAX : `${anoRef}-12-31`}
+                  max={fimDoAno < hoje ? fimDoAno : hoje}
                   sizing="sm"
-                  color={dateOutOfYear ? "failure" : undefined}
+                  color={dateOutOfYear || dataFutura ? "failure" : undefined}
+                  aria-invalid={erroData ? true : undefined}
+                  aria-describedby={erroData ? "ses-data-erro" : undefined}
                   required
                />
-               {anoRef !== null && dateOutOfYear && (
-                  <span className="mt-1 text-xs text-red-600">
-                     Fora do ano de referência
+               {erroData && (
+                  <span
+                     id="ses-data-erro"
+                     className="mt-1 text-xs text-red-600"
+                  >
+                     {erroData}
                   </span>
                )}
             </Field>

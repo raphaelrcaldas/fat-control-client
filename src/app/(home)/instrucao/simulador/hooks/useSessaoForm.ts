@@ -4,6 +4,7 @@ import { useCreateMissaoWithEtapas } from "@/hooks/queries/useEtapas";
 import { useEsfAerList } from "@/hooks/queries/useEsfAer";
 import { useTiposMissao } from "@/hooks/queries/useTiposMissao";
 import { computeTvoo } from "../helpers/tvoo";
+import { dataMaxEtapa } from "@/app/(home)/estatistica/etapas/missao/context/validators";
 import {
    EMPTY_SESSAO_DRAFT,
    serializeSessaoDraft,
@@ -105,6 +106,8 @@ export function useSessaoForm({
    // A sessão precisa cair dentro do ano de referência exibido na tela; senão
    // some da listagem (filtro data_ini/data_fim) e parece que não foi salva.
    const dateOutOfYear = !!data && data.slice(0, 4) !== String(anoRef);
+   // Sessão registra voo que já aconteceu: a API recusa data futura.
+   const dataFutura = !!data && data > dataMaxEtapa();
 
    // Default de tipo de missão quando nenhum está selecionado — garante um
    // valor válido para submeter.
@@ -177,6 +180,7 @@ export function useSessaoForm({
       isDirty &&
       data &&
       !dateOutOfYear &&
+      !dataFutura &&
       origem.length === 4 &&
       destino.length === 4 &&
       dep &&
@@ -311,6 +315,7 @@ export function useSessaoForm({
       crossesDay,
       depArrEqual,
       dateOutOfYear,
+      dataFutura,
       canSubmit,
       isDirty,
       preview,

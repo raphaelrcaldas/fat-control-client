@@ -15,8 +15,8 @@ import { SimuladorMissaoEditor } from "@/app/(home)/instrucao/simulador/missao/c
 import { useSimuladorMissaoDraft } from "@/app/(home)/instrucao/simulador/missao/hooks/useSimuladorMissaoDraft";
 import type { MissaoComEtapasDetail } from "services/routes/estatistica/etapas";
 import {
-   DATA_MAX,
    DATA_MIN,
+   dataMaxEtapa,
 } from "@/app/(home)/estatistica/etapas/missao/context/validators";
 import { etapa } from "./fixtures";
 
@@ -181,20 +181,20 @@ describe("sessão nova", () => {
       expect(screen.getByLabelText<HTMLInputElement>("Pousos").value).toBe("0");
    });
 
-   it("aceita qualquer ano e salva, enquanto a persistida segue presa ao seu", async () => {
+   it("aceita qualquer ano até hoje e salva, enquanto a persistida segue presa ao seu", async () => {
       mount();
       newSession();
-      fillNew("2027-01-02");
+      fillNew("2025-01-02");
       const data = screen.getByLabelText<HTMLInputElement>("Data");
       expect(data.min).toBe(DATA_MIN);
-      expect(data.max).toBe(DATA_MAX);
+      expect(data.max).toBe(dataMaxEtapa());
       expect(screen.queryByText("Fora do ano de referência")).toBeNull();
       expect(saveButton().disabled).toBe(false);
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
       fireEvent.click(saveButton());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.create).toEqual([
-         expect.objectContaining({ data: "2027-01-02", pousos: 0 }),
+         expect.objectContaining({ data: "2025-01-02", pousos: 0 }),
       ]);
       selectCard(0);
       expect(screen.getByLabelText<HTMLInputElement>("Data").min).toBe(
@@ -229,16 +229,33 @@ describe("data absurda em sessão nova", () => {
       newSession();
       fillNew(DATA_MIN);
       expect(saveButton().disabled).toBe(false);
-      changeDate(DATA_MAX);
+      changeDate(dataMaxEtapa());
       expect(saveButton().disabled).toBe(false);
    });
 
-   it("bloqueia ano acima do teto da janela", () => {
+   it("bloqueia data posterior a hoje e aponta o motivo", () => {
+      // Sessão registra voo que já aconteceu: a API recusa data futura. O
+      // "amanhã" é o do dia Zulu (UTC), que é o teto da etapa.
+      const amanha = new Date(Date.now() + 24 * 60 * 60 * 1000)
+         .toISOString()
+         .slice(0, 10);
       mount();
       newSession();
       fillNew("2026-09-20");
-      changeDate(`${Number(DATA_MAX.slice(0, 4)) + 1}-01-01`);
+      changeDate(amanha);
       expect(saveButton().disabled).toBe(true);
+      // O motivo aparece junto do campo e o leitor de tela o associa a ele.
+      const campo = screen.getByLabelText<HTMLInputElement>("Data");
+      expect(campo.getAttribute("aria-invalid")).toBe("true");
+      const erro = document.getElementById(
+         campo.getAttribute("aria-describedby")!
+      );
+      expect(erro?.textContent).toBe("Posterior a hoje");
+      expect(
+         screen.getByText("Sessão 3 incompleta: data posterior a hoje")
+      ).not.toBeNull();
+      fireEvent.click(saveButton());
+      expect(mocks.update).not.toHaveBeenCalled();
    });
 });
 

@@ -6,6 +6,7 @@ import type {
 import type { SimuladorAction } from "./simuladorReducer";
 import type { SessaoOrdemForm } from "../../components/SessaoOrdemInstrucaoFields";
 import { computeTvoo } from "../../helpers/tvoo";
+import { dataMaxEtapa } from "@/app/(home)/estatistica/etapas/missao/context/validators";
 import { sortPilotos } from "../../helpers/sessoes";
 import { MAX_PILOTOS, type CrewSearchResult } from "../../types";
 
@@ -174,6 +175,7 @@ export function createSimuladorEtapaForm({
          anoRef !== null &&
          !!etapa.form.data &&
          etapa.form.data.slice(0, 4) !== String(anoRef),
+      dataFutura: !!etapa.form.data && etapa.form.data > dataMaxEtapa(),
       anoRef,
       isLoadingData,
       isDataError,

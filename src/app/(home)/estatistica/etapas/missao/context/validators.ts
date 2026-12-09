@@ -7,17 +7,19 @@ import type {
 } from "./types";
 
 /**
- * Janela plausivel para a data da etapa, espelhando o guard do backend
- * (`ETAPA_ANO_MIN` em `schemas/estatistica/etapa.py`). O piso acompanha o
- * resto da estatistica, que trata 2020 como inicio; o teto deixa um ano de
- * folga para planejamento.
+ * Janela da data da etapa, espelhando o guard do backend
+ * (`validar_data_etapa` em `schemas/estatistica/etapa.py`): de 2020 até hoje.
+ * Etapa registra voo que já aconteceu — data futura não existe por regra de
+ * negócio. O piso acompanha o resto da estatística, que trata 2020 como
+ * início; sem ele um deslize de digitação já gravou etapa no ano 0006.
  *
- * Sem isto o campo aceita qualquer ano de 4 digitos — um deslize de
- * digitacao ja gravou etapa no ano 0006, que some dos paineis (filtram
- * `ano >= 2020`) mas continua na listagem por janela de data.
+ * Data e horários da etapa são Zulu, então o teto é o dia **UTC**, não o
+ * local: o voo que pousa depois das 21h de Brasília já tem data Zulu do dia
+ * seguinte e precisa entrar. Calculado na hora do uso (não no carregamento do
+ * módulo), para não envelhecer com a aba aberta depois da meia-noite Zulu.
  */
 export const DATA_MIN = "2020-01-01";
-export const DATA_MAX = `${new Date().getFullYear() + 1}-12-31`;
+export const dataMaxEtapa = (): string => new Date().toISOString().slice(0, 10);
 
 /**
  * Envelopes operacionais, mais restritos que os limites duros do banco (que
@@ -49,14 +51,13 @@ export function deriveFormErrors(
    const errs: FormErrors = {};
 
    // A comparação é de texto: sem exigir o formato antes, um ano de 5+
-   // dígitos ("20260-01-01") ficaria entre DATA_MIN e DATA_MAX.
-   if (
-      form.data &&
-      (!/^\d{4}-\d{2}-\d{2}$/.test(form.data) ||
-         form.data < DATA_MIN ||
-         form.data > DATA_MAX)
-   ) {
-      errs.data = `Ano entre ${DATA_MIN.slice(0, 4)} e ${DATA_MAX.slice(0, 4)}.`;
+   // dígitos ("20260-01-01") ficaria entre DATA_MIN e hoje.
+   if (form.data) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(form.data) || form.data < DATA_MIN) {
+         errs.data = `Ano a partir de ${DATA_MIN.slice(0, 4)}.`;
+      } else if (form.data > dataMaxEtapa()) {
+         errs.data = "Posterior a hoje.";
+      }
    }
 
    if (form.dep && form.arr) {

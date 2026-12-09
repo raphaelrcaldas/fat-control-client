@@ -19,9 +19,9 @@ import { buildDraftFromServer } from "@/app/(home)/estatistica/etapas/missao/con
 import { buildUpdatePayload } from "@/app/(home)/estatistica/etapas/missao/context/missaoPayload";
 import { formatSaveError } from "@/app/(home)/estatistica/etapas/missao/context/saveErrors";
 import {
-   DATA_MAX,
    DATA_MIN,
    FIELD_LIMITS,
+   dataMaxEtapa,
 } from "@/app/(home)/estatistica/etapas/missao/context/validators";
 import type {
    DraftEtapa,
@@ -34,6 +34,7 @@ import { MAX_PILOTOS, SIM_ANV } from "../../types";
 type Bloqueio =
    | "data"
    | "ano"
+   | "futura"
    | "rota"
    | "horarios"
    | "tempo"
@@ -46,6 +47,7 @@ const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const BLOQUEIO_LABEL: Record<Bloqueio, string> = {
    data: "data",
    ano: "ano da data",
+   futura: "data posterior a hoje",
    rota: "origem e destino",
    horarios: "horários",
    tempo: "tempo de voo",
@@ -215,9 +217,11 @@ export function useSimuladorMissaoDraft(
       // nas comparações de texto abaixo; a API só aceita `YYYY-MM-DD`.
       if (!DATA_ISO.test(data)) return "data";
       if (ano !== null && data.slice(0, 4) !== String(ano)) return "ano";
-      // Sessão nova aceita qualquer ano, mas dentro da janela de sanidade: o
-      // `0202-09-20` passava e o PUT voltava 422.
-      if (ano === null && (data < DATA_MIN || data > DATA_MAX)) return "ano";
+      // Sessão nova aceita qualquer ano a partir do piso: o `0202-09-20`
+      // passava e o PUT voltava 422.
+      if (ano === null && data < DATA_MIN) return "ano";
+      // Sessão registra voo que já aconteceu: a API recusa data futura.
+      if (data > dataMaxEtapa()) return "futura";
       if (origem.length !== 4 || destino.length !== 4) return "rota";
       if (!dep || !arr) return "horarios";
       if (tvoo < 5 || tvoo % 5 !== 0) return "tempo";
