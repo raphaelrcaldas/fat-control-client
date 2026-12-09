@@ -10,21 +10,27 @@ import type { SeboTripItem } from "services/routes/estatistica/sebo";
 import type { SeboStats } from "./types";
 
 const DATE_BADGE_BASE =
-   "inline-block cursor-help rounded px-2 py-1 font-mono text-xs font-semibold";
+   "inline-block rounded px-2 py-1 font-mono text-xs font-semibold";
 
 /**
  * Classe do badge de validade. Só a exceção (alerta, vencido, sem data) ganha
  * fundo: com o "em dia" também preenchido, dezenas de badges verdes abafavam
- * os poucos que pedem atenção.
+ * os poucos que pedem atenção. `neutro` (inativo) mantém a mesma caixa, para
+ * a célula alinhar com as vizinhas, mas sem cor nem `cursor-help`: a validade
+ * não é mais acompanhada e não há tooltip.
  */
-export function getDateBadgeClasses(iso: string | null): string {
+export function getDateBadgeClasses(
+   iso: string | null,
+   neutro = false
+): string {
+   if (neutro) return clsx(DATE_BADGE_BASE, "text-slate-700");
    const colors = {
       empty: "bg-slate-600 text-white",
       danger: "bg-red-600 text-white",
       warn: "bg-yellow-400 text-slate-800",
       ok: "text-slate-700",
    };
-   return clsx(DATE_BADGE_BASE, colors[getCardValidity(iso)]);
+   return clsx(DATE_BADGE_BASE, "cursor-help", colors[getCardValidity(iso)]);
 }
 
 /** Tooltip textual do badge de validade. */
@@ -42,7 +48,12 @@ const DSV_BADGE_BASE =
    "inline-block min-w-[40px] rounded px-2 py-1 text-center text-xs font-semibold";
 
 /** Classe do badge de DSV (dias sem voar); como a validade, só a exceção tem fundo. */
-export function getDsvBadgeClasses(value: number | null): string {
+export function getDsvBadgeClasses(
+   value: number | null,
+   neutro = false
+): string {
+   // Inativo: o acompanhamento acabou, o número fica sem alerta.
+   if (neutro) return clsx(DSV_BADGE_BASE, "text-slate-700");
    if (value === null) return clsx(DSV_BADGE_BASE, "bg-slate-600 text-white");
    if (value > 45) return clsx(DSV_BADGE_BASE, "bg-red-600 text-white");
    if (value > 30) return clsx(DSV_BADGE_BASE, "bg-yellow-400 text-slate-800");

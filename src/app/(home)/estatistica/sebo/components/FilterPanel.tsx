@@ -174,7 +174,7 @@ export default function FilterPanel({
                   aria-expanded={graficoNaPagina ? mostrarGrafico : undefined}
                   aria-controls={graficoNaPagina ? "sebo-grafico" : undefined}
                   onClick={() => setMostrarGrafico(!mostrarGrafico)}
-                  className="h-10 min-h-[24px] text-xs font-semibold"
+                  className="h-10 text-xs font-semibold"
                >
                   {mostrarGrafico ? (
                      <TbChartBarOff aria-hidden className="mr-1.5 h-4 w-4" />

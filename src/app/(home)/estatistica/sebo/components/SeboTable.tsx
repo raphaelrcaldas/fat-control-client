@@ -24,7 +24,11 @@ interface SeboTableProps {
    anoAnterior: boolean;
 }
 
-/** Selo do tripulante inativo que voltou ao ranking pelas horas do ano. */
+/**
+ * Selo do tripulante inativo que voltou ao ranking pelas horas do ano. Só no
+ * ano corrente, ao lado das datas que ele explica; num ano anterior a lista
+ * já é só de quem voou, e o selo não acrescenta.
+ */
 function InativoTag() {
    return (
       <span className="ml-1.5 inline-block rounded bg-slate-100 px-1 py-0.5 align-middle text-[10px] leading-none font-semibold text-slate-600">
@@ -103,18 +107,18 @@ export function SeboTable({
                      </TableCell>
                      <TableCell className="hidden px-0.5 text-center font-semibold text-nowrap text-slate-800 uppercase lg:table-cell">
                         {trip.nome_guerra}
-                        {!trip.active && <InativoTag />}
+                        {!trip.active && !anoAnterior && <InativoTag />}
                      </TableCell>
                      <TableCell
                         className={clsx(
-                           "sticky left-0 z-10 px-0.5 text-center font-bold text-nowrap text-slate-900 uppercase transition-colors lg:hidden",
+                           "sticky left-0 z-10 px-2 text-center font-bold text-nowrap text-slate-900 uppercase transition-colors lg:hidden",
                            trip.trip_id === activeTripId
                               ? "bg-primary-50 group-hover:bg-primary-100"
                               : "bg-white group-hover:bg-gray-50"
                         )}
                      >
                         {trip.trig}
-                        {!trip.active && <InativoTag />}
+                        {!trip.active && !anoAnterior && <InativoTag />}
                      </TableCell>
                      <TableCell className="px-0.5 text-center">
                         <span className={getOperBadgeClasses(trip.oper)}>
@@ -134,7 +138,10 @@ export function SeboTable({
                               theme={{ target: "mx-auto w-fit" }}
                            >
                               <span
-                                 className={getDsvBadgeClasses(trip.voo.dsv)}
+                                 className={getDsvBadgeClasses(
+                                    trip.voo.dsv,
+                                    !trip.active
+                                 )}
                               >
                                  {trip.voo.dsv !== null ? trip.voo.dsv : "—"}
                               </span>
@@ -146,6 +153,7 @@ export function SeboTable({
                            key={col.key}
                            iso={trip.cartoes[col.key]}
                            label={col.tooltipLabel}
+                           neutro={!trip.active}
                         />
                      ))}
                      <TableCell className="text-primary-700 px-0.5 text-center font-bold">

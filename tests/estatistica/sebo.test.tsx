@@ -25,12 +25,8 @@ import type { SeboTripItem } from "services/routes/estatistica/sebo";
 
 const mocks = vi.hoisted(() => ({
    getSebo: vi.fn(),
-   posicoes: () => [{ cod: "MC" }],
 }));
 vi.mock("services/routes/estatistica/sebo", () => ({ getSebo: mocks.getSebo }));
-vi.mock("@/hooks/queries/useFuncoes", () => ({
-   useFuncoes: () => ({ posicoes: mocks.posicoes }),
-}));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("@/app/(home)/estatistica/sebo/hooks/useSeboDesktop", () => ({
    useSeboDesktop: () => false,
@@ -74,6 +70,18 @@ describe("Sebo — validade e conteúdo externo", () => {
       // Em dia fica sem fundo: só a exceção ganha badge preenchido.
       expect(getDateBadgeClasses("2026-11-25")).not.toMatch(/\bbg-/);
       expect(getDateBadgeClasses("2026-09-24")).toContain("bg-red");
+   });
+   it("dá ao inativo a mesma caixa do badge, sem cor nem cursor de tooltip", () => {
+      const caixa = ["inline-block", "rounded", "px-2", "py-1", "font-mono"];
+      const neutro = getDateBadgeClasses("2020-01-01", true).split(" ");
+      expect(neutro).toEqual(expect.arrayContaining(caixa));
+      expect(neutro).not.toContain("cursor-help");
+      expect(neutro.some((c) => c.startsWith("bg-"))).toBe(false);
+      // O badge acompanhado mantém a mesma caixa e o cursor do tooltip.
+      const vencido = getDateBadgeClasses("2020-01-01").split(" ");
+      expect(vencido).toEqual(
+         expect.arrayContaining([...caixa, "cursor-help"])
+      );
    });
    it("não deixa a classe branca disputar a cor de alerta", () => {
       expect(getDsvBadgeClasses(35).split(" ")).not.toContain("text-white");
@@ -214,6 +222,7 @@ describe("Sebo — comportamento da página", () => {
       vi.setSystemTime(new Date(2027, 2, 10, 12));
       const anterior: SeboTripItem = {
          ...trip,
+         active: false,
          voo: { h_ano: 60, dsv: null, data_ult_voo: "2026-11-20" },
       };
       mocks.getSebo.mockImplementation(async ({ ano }) =>
@@ -234,6 +243,8 @@ describe("Sebo — comportamento da página", () => {
          await screen.findByRole("columnheader", { name: "ÚLT. VOO" })
       ).not.toBeNull();
       expect(await screen.findByText("20/11/26")).not.toBeNull();
+      // Num ano anterior a lista já é só de quem voou: sem selo de inativo.
+      expect(screen.queryByText("INATIVO")).toBeNull();
       expect(screen.queryByRole("columnheader", { name: "DSV" })).toBeNull();
       expect(screen.queryByRole("columnheader", { name: "CEMAL" })).toBeNull();
       expect(screen.queryByRole("group", { name: "Cartões" })).toBeNull();
@@ -324,15 +335,34 @@ describe("Sebo — comportamento da página", () => {
          "false"
       );
    });
-   it("marca com texto o tripulante inativo, e só ele", async () => {
+   it("marca com texto o tripulante inativo, e só ele, sem alerta nas datas dele", async () => {
+      const vencido = { ...trip.cartoes, cemal: "2020-01-01" };
       mocks.getSebo.mockResolvedValue([
-         trip,
-         { ...trip, trip_id: 2, nome_guerra: "Inativa", active: false },
+         { ...trip, cartoes: vencido },
+         {
+            ...trip,
+            trip_id: 2,
+            nome_guerra: "Inativa",
+            active: false,
+            voo: { h_ano: 60, dsv: 80, data_ult_voo: "2026-09-20" },
+            cartoes: vencido,
+         },
       ]);
       renderPage();
       const row = (await screen.findByText("Inativa")).closest("tr")!;
+      // O cartão do inativo perde o tooltip de vencimento; o do DSV (data do
+      // último voo) fica.
+      expect(row.textContent).not.toMatch(/vencido há|não informado/);
+      const tooltips = within(row).getAllByTestId("flowbite-tooltip");
+      expect(tooltips).toHaveLength(1);
+      expect(tooltips[0].textContent).toContain("20/09/26");
       expect(row.textContent).toContain("INATIVO");
+      // O acompanhamento acabou: DSV alto e cartão vencido ficam sem cor.
+      expect(row.innerHTML).not.toMatch(/bg-(red-600|yellow-400|slate-600)/);
       const ativa = screen.getByText("Pessoa").closest("tr")!;
       expect(ativa.textContent).not.toContain("INATIVO");
+      expect(ativa.innerHTML).toMatch(/bg-yellow-400/);
+      expect(ativa.innerHTML).toMatch(/bg-red-600/);
+      expect(ativa.textContent).toMatch(/vencido há/);
    });
 });
