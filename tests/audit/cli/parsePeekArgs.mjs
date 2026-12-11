@@ -26,7 +26,6 @@ Opcoes:
   --solo               Fecha as outras abas e mede numa so (limpa sobra de
                        execucao anterior; o estado das demais e descartado)
   --port <n>           Porta de depuracao do Chromium (default: 9222)
-  --headless           Sobe o Chromium sem janela (so vale na primeira execucao)
   --full               Screenshot da pagina inteira (default: so a viewport)
   --no-shot            Nao tira screenshot
   --out <dir>          Onde gravar (default: client/.peek/<slug-da-rota>)
@@ -90,7 +89,6 @@ const FLAGS = {
    "--all": (args) => (args.all = true),
    "--reload": (args) => (args.reload = true),
    "--solo": (args) => (args.solo = true),
-   "--headless": (args) => (args.headless = true),
    "--full": (args) => (args.full = true),
    "--no-shot": (args) => (args.shot = false),
    "--no-auth": (args) => (args.auth = false),
@@ -100,7 +98,6 @@ const VALUELESS = new Set([
    "--all",
    "--reload",
    "--solo",
-   "--headless",
    "--full",
    "--no-shot",
    "--no-auth",
@@ -122,7 +119,6 @@ export function parsePeekArgs(argv) {
       reload: false,
       solo: false,
       port: Number(process.env.PEEK_PORT ?? 9222),
-      headless: false,
       full: false,
       shot: true,
       out: null,

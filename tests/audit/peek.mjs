@@ -110,7 +110,6 @@ async function main() {
    const { endpoint } = await ensureDevChrome({
       port: args.port,
       userDataDir: path.join(CLIENT_DIR, ".peek-chrome"),
-      headless: args.headless,
    });
 
    const token = resolveToken(args, DEFAULT_TOKEN_FILE);

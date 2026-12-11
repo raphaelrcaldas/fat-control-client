@@ -162,8 +162,10 @@ node tests/audit/peek.mjs --help
 
 Na primeira execução ele sobe o Chromium que o **Playwright já instalou** (não há
 Chrome de sistema envolvido) com `--remote-debugging-port` e perfil próprio em
-`client/.peek-chrome/`, **desanexado** do processo Node. As execuções seguintes
-reatam nesse mesmo browser.
+`client/.peek-chrome/`, **desanexado** do processo Node, sempre **headless**
+(sem janela). As execuções seguintes reatam nesse mesmo browser. Headless
+também faz toda aba pintar: com janela, só a aba da frente renderiza, e script
+que anexa por CDP numa aba própria travava em `click` e teclado.
 
 ### Uma aba, sempre
 

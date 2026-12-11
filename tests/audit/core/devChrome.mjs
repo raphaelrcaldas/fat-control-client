@@ -37,8 +37,12 @@ async function probe(port, timeoutMs = 800) {
    }
 }
 
-function flags({ port, userDataDir, headless }) {
-   const args = [
+function flags({ port, userDataDir }) {
+   // Sempre headless: janela visivel rouba o foco de quem trabalha na maquina,
+   // e aba que nao esta na frente de uma janela nao pinta (rAF parado), o que
+   // trava `click` e teclado de script que anexa por CDP numa aba propria.
+   return [
+      "--headless=new",
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${userDataDir}`,
       // Sem isto o perfil novo abre assistente de boas-vindas e aba de
@@ -48,8 +52,6 @@ function flags({ port, userDataDir, headless }) {
       "--disable-features=Translate",
       "about:blank",
    ];
-   if (headless) args.unshift("--headless=new");
-   return args;
 }
 
 /**
@@ -59,7 +61,6 @@ function flags({ port, userDataDir, headless }) {
 export async function ensureDevChrome({
    port = DEFAULT_PORT,
    userDataDir,
-   headless = false,
    startupTimeoutMs = 15000,
    logger = console,
 } = {}) {
@@ -70,7 +71,7 @@ export async function ensureDevChrome({
    }
 
    const executablePath = chromium.executablePath();
-   const child = spawn(executablePath, flags({ port, userDataDir, headless }), {
+   const child = spawn(executablePath, flags({ port, userDataDir }), {
       detached: true,
       stdio: "ignore",
    });
