@@ -4,6 +4,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const navigation = vi.hoisted(() => ({
+   pathname: "/x",
    current: new URLSearchParams("a=1&b=2"),
    listeners: new Set<() => void>(),
    calls: [] as { method: "push" | "replace"; url: string }[],
@@ -18,7 +19,7 @@ vi.mock("next/navigation", async () => {
    };
    return {
       useRouter: () => router,
-      usePathname: () => "/x",
+      usePathname: () => navigation.pathname,
       useSearchParams: () =>
          useSyncExternalStore(
             (listener) => {
@@ -39,6 +40,7 @@ function commit(url: string) {
 
 describe("useSearchParamsUpdater", () => {
    beforeEach(() => {
+      navigation.pathname = "/x";
       navigation.current = new URLSearchParams("a=1&b=2");
       navigation.calls = [];
    });
@@ -122,5 +124,65 @@ describe("useSearchParamsUpdater", () => {
       );
 
       expect(navigation.calls).toEqual([{ method: "push", url: "/x?b=2" }]);
+   });
+
+   it("duas instâncias escrevendo antes do commit não se desfazem", () => {
+      // Duas instâncias na mesma página (ex.: página e hook de filtro do
+      // painel): cada uma grava um parâmetro antes de a URL comitar.
+      const { result } = renderHook(() => ({
+         pagina: useSearchParamsUpdater(),
+         painel: useSearchParamsUpdater(),
+      }));
+
+      act(() => {
+         result.current.pagina.setParams({ tab: "pg" });
+         result.current.painel.setParams({ ano: "2026" });
+      });
+
+      expect(navigation.calls.at(-1)).toEqual({
+         method: "replace",
+         url: "/x?a=1&b=2&tab=pg&ano=2026",
+      });
+
+      act(() => commit("/x?a=1&b=2&tab=pg&ano=2026"));
+      act(() => result.current.pagina.setParams({ b: undefined }));
+      expect(navigation.calls.at(-1)?.url).toBe("/x?a=1&tab=pg&ano=2026");
+   });
+
+   it("instância montada durante escrita pendente não a desfaz", () => {
+      const pagina = renderHook(() => useSearchParamsUpdater());
+      act(() => pagina.result.current.setParams({ c: "3" }));
+
+      // Monta com a URL comitada ainda antiga ("a=1&b=2").
+      const painel = renderHook(() => useSearchParamsUpdater());
+      expect(painel.result.current.searchParams.toString()).toBe("a=1&b=2");
+
+      act(() => painel.result.current.setParams({ d: "4" }));
+      expect(navigation.calls.at(-1)?.url).toBe("/x?a=1&b=2&c=3&d=4");
+   });
+
+   it("a query pretendida de uma rota não vaza para outra", () => {
+      const { result } = renderHook(() => useSearchParamsUpdater());
+      act(() => result.current.setParams({ c: "3" }));
+
+      // Troca de rota com a mesma query comitada; a escrita pendente em /x
+      // foi superada e não pode aparecer em /y.
+      navigation.pathname = "/y";
+      act(() => commit("/y?a=1&b=2"));
+      act(() => result.current.setParams({ d: "4" }));
+
+      expect(navigation.calls.at(-1)?.url).toBe("/y?a=1&b=2&d=4");
+   });
+
+   it("ao desmontar a última instância, a escrita não comitada é esquecida", () => {
+      const primeira = renderHook(() => useSearchParamsUpdater());
+      // Escrita que o App Router descartou: a URL comitada continua igual.
+      act(() => primeira.result.current.setParams({ c: "3" }));
+      primeira.unmount();
+
+      const segunda = renderHook(() => useSearchParamsUpdater());
+      act(() => segunda.result.current.setParams({ d: "4" }));
+
+      expect(navigation.calls.at(-1)?.url).toBe("/x?a=1&b=2&d=4");
    });
 });
