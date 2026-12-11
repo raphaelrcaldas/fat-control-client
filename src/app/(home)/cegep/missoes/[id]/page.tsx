@@ -41,6 +41,7 @@ const FIELD_LABELS: Record<keyof MissaoLogSnapshot, string> = {
    regres: "Regresso",
    indenizavel: "Indenizável",
    acrec_desloc: "Acréscimo Desloc.",
+   internacional: "Internacional",
    tipo: "Tipo de Missão",
    obs: "Observações",
    // Renderizados à parte (listas) — não entram no loop escalar abaixo.
@@ -56,6 +57,7 @@ const SCALAR_FIELDS = Object.keys(FIELD_LABELS).filter(
 const BOOL_FIELDS = new Set<keyof MissaoLogSnapshot>([
    "indenizavel",
    "acrec_desloc",
+   "internacional",
 ]);
 const DATE_FIELDS = new Set<keyof MissaoLogSnapshot>(["afast", "regres"]);
 

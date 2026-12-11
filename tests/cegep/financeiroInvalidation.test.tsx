@@ -39,6 +39,7 @@ const missao: Missao = {
    regres: "2026-01-02",
    indenizavel: true,
    acrec_desloc: false,
+   internacional: false,
    obs: "",
    tipo: "FRAG",
 };

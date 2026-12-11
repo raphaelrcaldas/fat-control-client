@@ -57,10 +57,22 @@ export const CardMission = memo(function CardMission({
             >
                <HiDocumentText className="text-xl text-white" />
             </div>
-            <div>
-               <h3 className="text-lg font-bold text-gray-800 uppercase">
-                  {missao.tipo_doc} {missao.n_doc}
-               </h3>
+            <div className="min-w-0 flex-1">
+               <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-gray-800 uppercase">
+                     {missao.tipo_doc} {missao.n_doc}
+                  </h3>
+                  {missao.internacional && (
+                     <span
+                        role="img"
+                        aria-label="Internacional"
+                        title="Internacional"
+                        className="text-lg"
+                     >
+                        🌎
+                     </span>
+                  )}
+               </div>
                {missao.desc && (
                   <p className="text-xs font-medium text-gray-600 uppercase">
                      {missao.desc}

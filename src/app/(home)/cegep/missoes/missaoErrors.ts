@@ -17,6 +17,7 @@ const LABELS: ApiErrorLabels = {
       tipo_doc: "Tipo de documento",
       indenizavel: "Indenizável",
       acrec_desloc: "Acréscimo de deslocamento",
+      internacional: "Internacional",
       afast: "Afastamento",
       regres: "Regresso",
       desc: "Descrição",

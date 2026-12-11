@@ -27,6 +27,7 @@ const CHAVES_DE_FILTRO = [
    "city",
    "sit",
    "etiquetas",
+   "internacional",
    "ini",
    "fim",
    "page",

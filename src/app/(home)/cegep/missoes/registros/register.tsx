@@ -35,6 +35,7 @@ export function RegisPage() {
       dataInicio,
       dataFim,
       selectedEtiquetaIds,
+      internacional,
       currentPage,
       handlePageChange,
       hasActiveFilters,
@@ -63,6 +64,7 @@ export function RegisPage() {
          selectedEtiquetaIds.length > 0
             ? selectedEtiquetaIds.join(",")
             : undefined,
+      internacional: internacional ? internacional === "sim" : undefined,
    });
 
    const missoes = data?.items ?? null;

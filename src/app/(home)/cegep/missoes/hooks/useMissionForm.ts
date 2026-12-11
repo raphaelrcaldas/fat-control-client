@@ -45,6 +45,7 @@ export function useMissionForm({
          tipo: missao ? missao.tipo : "",
          ind: missao ? (missao.indenizavel ? "ind" : "n_ind") : "",
          acrecDesloc: missao ? missao.acrec_desloc : false,
+         internacional: missao ? missao.internacional : false,
          obs: missao ? missao.obs : "",
          pnts: missao ? (missao.pernoites ?? []) : [],
          mils: missao ? (missao.users ?? []) : [],
@@ -61,6 +62,9 @@ export function useMissionForm({
    const [afast, setAfast] = useState(defaultValues.afast);
    const [regres, setRegres] = useState(defaultValues.regres);
    const [acrecDesloc, setAcrecDesloc] = useState(defaultValues.acrecDesloc);
+   const [internacional, setInternacional] = useState(
+      defaultValues.internacional
+   );
    const [ind, setInd] = useState(defaultValues.ind);
    const [obs, setObs] = useState(defaultValues.obs);
    const [pnts, setPnts] = useState<Pernoite[]>(defaultValues.pnts);
@@ -108,6 +112,7 @@ export function useMissionForm({
          afast !== defaultValues.afast ||
          regres !== defaultValues.regres ||
          acrecDesloc !== defaultValues.acrecDesloc ||
+         internacional !== defaultValues.internacional ||
          ind !== defaultValues.ind ||
          obs !== defaultValues.obs ||
          JSON.stringify(pnts) !== JSON.stringify(defaultValues.pnts) ||
@@ -122,6 +127,7 @@ export function useMissionForm({
          afast,
          regres,
          acrecDesloc,
+         internacional,
          ind,
          obs,
          pnts,
@@ -148,6 +154,7 @@ export function useMissionForm({
       setAfast(defaultValues.afast);
       setRegres(defaultValues.regres);
       setAcrecDesloc(defaultValues.acrecDesloc);
+      setInternacional(defaultValues.internacional);
       setInd(defaultValues.ind);
       setObs(defaultValues.obs);
       setPnts(defaultValues.pnts);
@@ -247,6 +254,7 @@ export function useMissionForm({
          n_doc: nDoc,
          desc: sanitizeLinha(desc),
          acrec_desloc: acrecDesloc,
+         internacional,
          tipo,
          afast,
          regres,
@@ -326,6 +334,8 @@ export function useMissionForm({
       setRegres,
       acrecDesloc,
       setAcrecDesloc,
+      internacional,
+      setInternacional,
       ind,
       setInd,
       obs,

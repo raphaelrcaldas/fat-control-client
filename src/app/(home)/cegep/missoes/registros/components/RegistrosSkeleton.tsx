@@ -69,6 +69,7 @@ const TABLE_HEADERS = [
    "Regresso",
    "Militares",
    "Pernoites",
+   "", // Internacional: coluna sem título
    "Etiquetas",
 ];
 
@@ -92,7 +93,8 @@ function TableSkeleton() {
                      <th
                         key={h}
                         className={clsx(
-                           "px-4 py-2 text-xs font-semibold text-slate-400 uppercase",
+                           "py-2 text-xs font-semibold text-slate-400 uppercase",
+                           h ? "px-4" : "px-1",
                            LARGURA_COLUNA[h]
                         )}
                      >
@@ -128,6 +130,7 @@ function TableSkeleton() {
                      <td className="px-4 py-2">
                         <div className="h-5 w-24 rounded bg-slate-100" />
                      </td>
+                     <td className="px-1 py-2" />
                      <td className="px-4 py-2">
                         <div className="h-5 w-16 rounded-full bg-slate-100" />
                      </td>

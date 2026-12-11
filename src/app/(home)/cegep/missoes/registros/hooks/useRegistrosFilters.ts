@@ -23,6 +23,9 @@ function getDefaultIni(): string {
 export const defaultIni = getDefaultIni();
 export const defaultFim = todayIso();
 
+/** Filtro Internacional: vazio = todas; "sim"/"nao" restringem. */
+export type FiltroInternacional = "" | "sim" | "nao";
+
 /** Escolhas de lista (multisselect e etiquetas), exibidas na hora. */
 type Listas = {
    tipoDoc: string[];
@@ -58,6 +61,11 @@ export function useRegistrosFilters() {
    const dataInicio = getStringParam(searchParams, "ini", defaultIni);
    const dataFim = getStringParam(searchParams, "fim", defaultFim);
    const selectedEtiquetaIds = getNumberArrayParam(searchParams, "etiquetas");
+   const paramInternacional = getStringParam(searchParams, "internacional");
+   const internacional: FiltroInternacional =
+      paramInternacional === "sim" || paramInternacional === "nao"
+         ? paramInternacional
+         : "";
    const currentPage = Number(getStringParam(searchParams, "page", "1"));
 
    // Rascunho local dos campos livres (feedback imediato + URL com debounce).
@@ -109,6 +117,10 @@ export function useRegistrosFilters() {
    const [dataFimExibida, escolherDataFim] = useEscolhaDaUrl(dataFim, (valor) =>
       setParams({ fim: serializeString(valor, defaultFim), page: undefined })
    );
+   const [internacionalExibido, setInternacional] =
+      useEscolhaDaUrl<FiltroInternacional>(internacional, (valor) =>
+         setParams({ internacional: serializeString(valor), page: undefined })
+      );
    const {
       tipoDoc: tipoDocExibido,
       tipo: tipoExibido,
@@ -156,6 +168,7 @@ export function useRegistrosFilters() {
       (localCitySearch ? 1 : 0) +
       (dataInicioExibida !== defaultIni ? 1 : 0) +
       (dataFimExibida !== defaultFim ? 1 : 0) +
+      (internacionalExibido ? 1 : 0) +
       etiquetasExibidas.length;
 
    const hasActiveFilters = activeFilterCount > 0;
@@ -177,6 +190,7 @@ export function useRegistrosFilters() {
          );
          escolherDataInicio(defaultIni, { gravar: false });
          escolherDataFim(defaultFim, { gravar: false });
+         setInternacional("", { gravar: false });
          setParams({
             tipo_doc: undefined,
             n_doc: undefined,
@@ -186,6 +200,7 @@ export function useRegistrosFilters() {
             ini: undefined,
             fim: undefined,
             etiquetas: undefined,
+            internacional: undefined,
             page: undefined,
          });
       });
@@ -222,6 +237,10 @@ export function useRegistrosFilters() {
       escolherDataFim(defaultFim);
    }
 
+   function removeInternacional() {
+      setInternacional("");
+   }
+
    function removeEtiqueta(id: number) {
       escolherListas({
          ...listas,
@@ -249,6 +268,9 @@ export function useRegistrosFilters() {
       dataInicioExibida,
       dataFimExibida,
       selectedEtiquetaIds,
+      internacional,
+      internacionalExibido,
+      setInternacional,
       tipoDocExibido,
       tipoExibido,
       etiquetasExibidas,
@@ -274,6 +296,7 @@ export function useRegistrosFilters() {
       removeCitySearch,
       removeDataInicio,
       removeDataFim,
+      removeInternacional,
       removeEtiqueta,
       toggleEtiqueta,
    };

@@ -203,6 +203,7 @@ describe("cadastro da missão", () => {
          regres: `${DIA}T18:00`,
          indenizavel: true,
          acrec_desloc: false,
+         internacional: false,
          obs: "",
          tipo: "adm",
          pernoites: [pernoite()],

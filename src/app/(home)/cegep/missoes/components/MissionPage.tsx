@@ -116,6 +116,8 @@ export function MissionPage({
                      setTipo={form.setTipo}
                      ind={form.ind}
                      setInd={form.setInd}
+                     internacional={form.internacional}
+                     setInternacional={form.setInternacional}
                      editMode={form.editMode}
                   />
 

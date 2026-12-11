@@ -48,6 +48,9 @@ export const TableMission = memo(function TableMission({
                       largura; as demais colunas ficam no tamanho do conteúdo. */}
                   <TableHeadCell className="w-[70%]">Militares</TableHeadCell>
                   <TableHeadCell className="w-1/5">Pernoites</TableHeadCell>
+                  <TableHeadCell className="px-1">
+                     <span className="sr-only">Internacional</span>
+                  </TableHeadCell>
                   <TableHeadCell className="w-[10%]">Etiquetas</TableHeadCell>
                </TableRow>
             </TableHead>
@@ -155,6 +158,18 @@ const TableMissionRow = memo(function TableMissionRow({
                   <span className={CHIP}>{c}</span>
                ))}
             />
+         </TableCell>
+
+         <TableCell className="px-1 text-center">
+            {missao.internacional && (
+               <span
+                  role="img"
+                  aria-label="Internacional"
+                  title="Internacional"
+               >
+                  🌎
+               </span>
+            )}
          </TableCell>
 
          <TableCell>

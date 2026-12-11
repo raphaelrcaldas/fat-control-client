@@ -64,6 +64,8 @@ export interface MissaoLogSnapshot {
    regres: string;
    indenizavel: boolean;
    acrec_desloc: boolean;
+   // Ausente em logs anteriores à coluna `internacional`.
+   internacional?: boolean;
    tipo: string;
    obs: string;
    // Ausentes em logs antigos — tratar como lista vazia, nunca quebrar.
@@ -101,6 +103,7 @@ export interface Missao {
    regres: string;
    indenizavel: boolean;
    acrec_desloc: boolean;
+   internacional: boolean;
    obs: string;
    tipo: string;
    pernoites?: Pernoite[];
@@ -326,6 +329,8 @@ export const MissoesRequestSchema = z.object({
       )
       .max(200, "IDs de etiquetas devem ter no máximo 200 caracteres")
       .optional(),
+
+   internacional: z.boolean().optional(),
 
    // Paginação
    page: z

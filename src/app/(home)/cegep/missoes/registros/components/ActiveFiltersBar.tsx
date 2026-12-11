@@ -41,6 +41,7 @@ export function ActiveFiltersBar({
       localCitySearch,
       dataInicioExibida,
       dataFimExibida,
+      internacionalExibido,
       etiquetasExibidas,
       activeFilterCount,
       hasActiveFilters,
@@ -52,6 +53,7 @@ export function ActiveFiltersBar({
       removeCitySearch,
       removeDataInicio,
       removeDataFim,
+      removeInternacional,
       removeEtiqueta,
    } = filters;
 
@@ -203,6 +205,26 @@ export function ActiveFiltersBar({
                      )}
                   </div>
                </Badge>
+
+               {internacionalExibido && (
+                  <Badge color="primary">
+                     <div className="flex items-center gap-1.5">
+                        <span aria-hidden>🌎</span>
+                        <span>
+                           Internacional:{" "}
+                           {internacionalExibido === "sim" ? "Sim" : "Não"}
+                        </span>
+                        <button
+                           type="button"
+                           aria-label="Remover filtro Internacional"
+                           onClick={removeInternacional}
+                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                           <HiX className="h-3 w-3" />
+                        </button>
+                     </div>
+                  </Badge>
+               )}
 
                {etiquetasExibidas.map((id) => {
                   const etiqueta = etiquetasDisponiveis.find(

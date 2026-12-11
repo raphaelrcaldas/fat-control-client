@@ -1,6 +1,6 @@
 "use client";
 
-import { Label, TextInput } from "flowbite-react";
+import { Label, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
 import {
    HiX,
@@ -15,7 +15,10 @@ import {
 import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
-import { RegistrosFilters } from "../hooks/useRegistrosFilters";
+import {
+   FiltroInternacional,
+   RegistrosFilters,
+} from "../hooks/useRegistrosFilters";
 
 /** `id` do painel: o botão que o abre e fecha aponta para ele (`aria-controls`). */
 export const PAINEL_FILTROS_ID = "registros-filtros-painel";
@@ -38,6 +41,8 @@ export function FiltersPanel({ filters, show }: Props) {
       dataInicioExibida,
       dataFimExibida,
       etiquetasExibidas,
+      internacionalExibido,
+      setInternacional,
       localNDoc,
       localUserSearch,
       localCitySearch,
@@ -63,7 +68,7 @@ export function FiltersPanel({ filters, show }: Props) {
       >
          <div className="overflow-hidden">
             <div className="rounded border border-slate-200 bg-white px-4 py-3">
-               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
                   {/* Tipo da Ordem */}
                   <div>
                      <Label className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600">
@@ -202,6 +207,31 @@ export function FiltersPanel({ filters, show }: Props) {
                         value={dataFimExibida}
                         onCommit={commitDataFim}
                      />
+                  </div>
+
+                  {/* Internacional */}
+                  <div>
+                     <Label
+                        htmlFor="reg-internacional"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                     >
+                        <span aria-hidden>🌎</span>
+                        Internacional
+                     </Label>
+                     <Select
+                        id="reg-internacional"
+                        value={internacionalExibido}
+                        onChange={(e) =>
+                           setInternacional(
+                              e.target.value as FiltroInternacional
+                           )
+                        }
+                        sizing="sm"
+                     >
+                        <option value="">Todas</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                     </Select>
                   </div>
                </div>
 
