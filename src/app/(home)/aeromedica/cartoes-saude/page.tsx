@@ -442,10 +442,22 @@ export default function CartoesSaudePage() {
          </PermBased>
 
          {/* Resumo por documento — os contadores são o filtro de validade */}
-         {isLoading ? (
+         {/* Com filtro de servidor na URL a barra fica mesmo com 0 cartões,
+             zerada: sumir empurrava os filtros ~300px para cima no celular,
+             no meio do toque. Só some sem filtro (org vazia de verdade) ou
+             com erro sem dado, onde zeros seriam mentira. Placeholder vazio
+             (troca de filtro, Limpar) é skeleton, como `listaCarregando`:
+             sumir ali também saltava, e zeros da consulta anterior
+             passariam pelos da nova. */}
+         {isLoading || (isPlaceholderData && cartoesSaude.length === 0) ? (
             <SummaryBarSkeleton />
          ) : (
-            cartoesSaude.length > 0 && (
+            (cartoesSaude.length > 0 ||
+               (!isError &&
+                  (!!urlSearch ||
+                     filterPG.length > 0 ||
+                     filterFunc.length > 0 ||
+                     tripFilterUrl !== "trip"))) && (
                <div
                   className={clsx(
                      "transition-opacity",

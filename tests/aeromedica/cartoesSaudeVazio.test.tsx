@@ -181,3 +181,47 @@ describe("cartões de saúde — 'Não Trip.' a partir de uma URL sem filtro", (
       expect(pg.textContent).toBe("P/G");
    });
 });
+
+describe("cartões de saúde — barra de KPIs com 0 resultados", () => {
+   // Os quinze contadores se anunciam como "<DOC>: <status>, <n> — filtrar".
+   const contadores = () =>
+      screen.queryAllByRole("button", { name: /^CEMAL:/ });
+
+   it("sem filtro na URL (org vazia), a barra fica oculta", () => {
+      render(<CartoesSaudePage />);
+      expect(contadores()).toHaveLength(0);
+   });
+
+   it.each(["search=zzzz", "pg=1T", "func=pil", "trip=todos", "trip=naoTrip"])(
+      "com filtro de servidor na URL (%s), a barra fica zerada e sem recorte a plantar",
+      (q) => {
+         reiniciar(q);
+         render(<CartoesSaudePage />);
+         const cemal = contadores();
+         expect(cemal).toHaveLength(5);
+         for (const b of cemal) {
+            expect(b.textContent).toMatch(/0$/);
+            expect(b.getAttribute("aria-disabled")).toBe("true");
+         }
+      }
+   );
+
+   it("o recorte de validade ativo continua clicável para desligar", () => {
+      reiniciar("search=zzzz&status=expired&doc=cemal");
+      render(<CartoesSaudePage />);
+      const ativo = screen.getByRole("button", {
+         pressed: true,
+         name: /^CEMAL:/,
+      });
+      expect(ativo.hasAttribute("aria-disabled")).toBe(false);
+   });
+
+   it("placeholder vazio (troca de filtro, Limpar): skeleton no lugar da barra, sem sumir nem mostrar os zeros da consulta anterior", () => {
+      consulta.placeholder = true;
+      render(<CartoesSaudePage />);
+      expect(contadores()).toHaveLength(0);
+      expect(
+         screen.getByText(/Carregando resumo dos cartões de saúde/)
+      ).toBeTruthy();
+   });
+});

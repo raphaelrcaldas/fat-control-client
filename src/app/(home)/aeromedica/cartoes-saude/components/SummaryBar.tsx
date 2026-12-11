@@ -46,19 +46,29 @@ const CounterButton = memo(function CounterButton({
    // Sem o documento no nome acessível os quinze botões da faixa se anunciam
    // como cinco trios idênticos ("Vencidos, 3").
    const nome = `${docLabel}: ${cfg.label}, ${count}`;
+   // Efetivo zero (filtro de servidor sem resultado): o clique só plantaria
+   // um recorte invisível. O ativo continua, para desligar. `aria-disabled`
+   // e não `disabled`: o contador ativo que acabou de ser desligado pelo
+   // teclado ficaria inerte com o foco nele, e o foco cairia no `body`.
+   const inerte = efetivo === 0 && !active;
 
    return (
       <button
          type="button"
          aria-pressed={active}
-         aria-label={`${nome} — filtrar`}
-         onClick={() => onToggle(status)}
-         title={`${nome} — clique para filtrar`}
+         aria-disabled={inerte || undefined}
+         aria-label={inerte ? nome : `${nome} — filtrar`}
+         onClick={() => {
+            if (!inerte) onToggle(status);
+         }}
+         title={inerte ? nome : `${nome} — clique para filtrar`}
          className={clsx(
             "flex flex-col rounded border px-2 py-1 text-left transition-colors",
             active
                ? clsx(cfg.bg, cfg.border, "shadow-sm")
-               : "border-slate-200 bg-white hover:bg-gray-50"
+               : inerte
+                 ? "cursor-default border-slate-200 bg-white"
+                 : "border-slate-200 bg-white hover:bg-gray-50"
          )}
       >
          {/* `flex-wrap` em vez de `truncate`: sem largura, o número desce
