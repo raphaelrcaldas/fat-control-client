@@ -165,4 +165,64 @@ describe("DateFilterInput ligado à URL", () => {
       await agir(() => irPara(""));
       expect(campo().value).toBe(PADRAO);
    });
+
+   it("sair do campo com a gravação agendada grava na hora, uma vez só", async () => {
+      render(<Filtro />);
+      fireEvent.focus(campo());
+      await digitar("2026-03-15");
+
+      await agir(() => fireEvent.blur(campo()));
+      expect(escritas).toEqual(["/rota?inicio=2026-03-15"]);
+      await passar(1000);
+      expect(escritas).toHaveLength(1);
+
+      await comitarEAguardar();
+      expect(campo().value).toBe("2026-03-15");
+   });
+
+   it("sair do campo com data recusada volta ao vigente, sem gravar", async () => {
+      render(<Filtro />);
+      fireEvent.focus(campo());
+      await digitar("0002-06-01");
+      await agir(() => fireEvent.blur(campo()));
+
+      expect(campo().value).toBe(PADRAO);
+      expect(escritas).toHaveLength(0);
+   });
+
+   it("data recusada depois da pausa: sair do campo volta ao vigente", async () => {
+      render(<Filtro />);
+      fireEvent.focus(campo());
+      await digitar("0002-06-01");
+      await passar(400);
+      expect(campo().value).toBe("0002-06-01");
+
+      await agir(() => fireEvent.blur(campo()));
+      expect(campo().value).toBe(PADRAO);
+      expect(escritas).toHaveLength(0);
+   });
+
+   it("campo esvaziado volta ao vigente e descarta a gravação agendada", async () => {
+      render(<Filtro />);
+      fireEvent.focus(campo());
+      await digitar("2026-03-15");
+      await digitar("");
+
+      expect(campo().value).toBe(PADRAO);
+      await passar(1000);
+      expect(escritas).toHaveLength(0);
+   });
+
+   it("campo esvaziado com a gravação a caminho, e sair dele: quando ela comita, o campo acompanha a URL", async () => {
+      render(<Filtro />);
+      fireEvent.focus(campo());
+      await digitar("2026-03-15");
+      await passar(400);
+      await digitar("");
+      expect(campo().value).toBe(PADRAO);
+
+      await agir(() => fireEvent.blur(campo()));
+      await comitarEAguardar();
+      expect(campo().value).toBe("2026-03-15");
+   });
 });

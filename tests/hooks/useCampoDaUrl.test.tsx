@@ -245,6 +245,24 @@ describe("useCampoDaUrl", () => {
       expect(rascunho(r)).toBe("");
    });
 
+   it("gravar que devolve false não deixa o valor como eco: a URL que o traz por fora realinha", async () => {
+      const r = renderHook(() => {
+         const { searchParams } = useSearchParamsUpdater();
+         const valorUrl = searchParams.get("q") ?? "";
+         return useCampoDaUrl(valorUrl, () => false, 400);
+      });
+
+      await act(async () => r.result.current[1]("ab"));
+      await esperar(400);
+      await act(async () => r.result.current[1]("abc"));
+      await esperar(400);
+      expect(escritas).toHaveLength(0);
+
+      // "ab" nunca foi gravado: tomado por eco, o campo ficaria em "abc".
+      await act(async () => irPara("q=ab"));
+      expect(r.result.current[0]).toBe("ab");
+   });
+
    it("o callback de gravar de um render de transição que não comitou não fica na ref", async () => {
       // Render de transição que suspende é descartado, mas o corpo do
       // componente já rodou: atribuir a ref no render deixava nela o callback
