@@ -38,6 +38,7 @@ export function FormPernoite({
    regres,
    setPnts,
    regraMeiaDiaria,
+   sugestao,
 }: {
    showFormPnt: boolean;
    setShowFormPnt: React.Dispatch<React.SetStateAction<boolean>>;
@@ -48,6 +49,8 @@ export function FormPernoite({
    setPnts?: React.Dispatch<React.SetStateAction<any>>;
    /** Estado da missão inteira; o editor só orienta, não força a marcação. */
    regraMeiaDiaria: RegraMeiaDiaria;
+   /** Datas iniciais de um pernoite novo (ex.: a lacuna clicada na faixa). */
+   sugestao?: { data_ini: string; data_fim: string };
 }) {
    const [showSearchLocal, setShowSearchLocal] = useState(false);
    const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -56,14 +59,14 @@ export function FormPernoite({
    // Valores padrões do pernoite
    const defaultValues = useMemo(
       () => ({
-         dataIni: pnt ? pnt.data_ini : "",
-         dataFim: pnt ? pnt.data_fim : "",
+         dataIni: pnt ? pnt.data_ini : (sugestao?.data_ini ?? ""),
+         dataFim: pnt ? pnt.data_fim : (sugestao?.data_fim ?? ""),
          meiaDiaria: pnt ? pnt.meia_diaria : false,
          acDesloc: pnt ? pnt.acrec_desloc : false,
          obs: pnt ? pnt.obs : "",
          local: pnt ? pnt.cidade : null,
       }),
-      [pnt]
+      [pnt, sugestao]
    );
 
    const [dataIni, setDataIni] = useState(defaultValues.dataIni);

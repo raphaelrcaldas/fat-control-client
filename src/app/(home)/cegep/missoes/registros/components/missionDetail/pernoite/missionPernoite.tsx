@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { formatDayMonthShort } from "utils/dateHandler";
 import { MdCalendarToday } from "react-icons/md";
 import type { RegraMeiaDiaria } from "../../../../meiaDiariaMesmoDia";
+import type { CorCidade } from "../../../../coresPernoites";
 
 interface MissionPernoiteProps {
    pnt: Pernoite;
@@ -16,6 +17,11 @@ interface MissionPernoiteProps {
    regres: string;
    setPnts: React.Dispatch<React.SetStateAction<Pernoite[]>>;
    regraMeiaDiaria: RegraMeiaDiaria;
+   /** Cor da cidade na faixa do período: vira legenda. */
+   cor?: CorCidade;
+   /** Em destaque pelo hover num quadrado da faixa (ou neste item). */
+   destacado?: boolean;
+   onDestacar?: (pnts: Pernoite[]) => void;
 }
 
 export const MissionPernoite = memo(function MissionPernoite({
@@ -26,6 +32,9 @@ export const MissionPernoite = memo(function MissionPernoite({
    edit,
    setPnts,
    regraMeiaDiaria,
+   cor,
+   destacado = false,
+   onDestacar,
 }: MissionPernoiteProps) {
    const [showFormPnt, setShowFormPnt] = useState<boolean>(false);
 
@@ -43,22 +52,49 @@ export const MissionPernoite = memo(function MissionPernoite({
          <div
             className={clsx(
                "group relative flex justify-between gap-3",
-               "rounded border border-slate-200 bg-white px-3 py-2 shadow-sm",
-               {
-                  "cursor-pointer hover:border-blue-300": edit,
-               }
+               "rounded border px-3 py-2 shadow-sm transition-colors duration-150",
+               destacado
+                  ? ["bg-slate-50 ring-2 ring-inset", cor?.borda, cor?.anel]
+                  : "border-slate-200 bg-white",
+               edit &&
+                  "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
             )}
             onClick={editPntShow}
+            // O contêiner da lista solta o destaque (sem piscar entre itens).
+            onMouseEnter={onDestacar && (() => onDestacar([pnt]))}
+            {...(edit && {
+               role: "button",
+               tabIndex: 0,
+               "aria-label": `Editar pernoite em ${pnt.cidade?.nome}, ${pnt.cidade?.uf}, de ${dataIni} a ${dataFim}`,
+               onKeyDown: (e: React.KeyboardEvent) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                     e.preventDefault();
+                     editPntShow();
+                  }
+               },
+               onFocus: onDestacar && (() => onDestacar([pnt])),
+               onBlur: onDestacar && (() => onDestacar([])),
+            })}
          >
             {/* Header com ícone e datas */}
-            <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-6">
-               <div className="flex shrink-0 items-center gap-2">
-                  <MdCalendarToday className="text-sm text-gray-500" />
-                  <span className="text-sm tracking-wide whitespace-nowrap text-gray-700">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-6">
+               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                  {cor ? (
+                     <span
+                        aria-hidden
+                        className={clsx(
+                           "size-3.5 shrink-0 rounded-sm",
+                           cor.fundo
+                        )}
+                     />
+                  ) : (
+                     <MdCalendarToday className="text-sm text-gray-500" />
+                  )}
+                  <span className="font-mono text-sm tracking-tighter whitespace-nowrap text-gray-700 tabular-nums sm:tracking-normal">
                      {dataIni}
                   </span>
                   <span className="text-gray-400">→</span>
-                  <span className="text-sm tracking-wide whitespace-nowrap text-gray-700">
+                  <span className="font-mono text-sm tracking-tighter whitespace-nowrap text-gray-700 tabular-nums sm:tracking-normal">
                      {dataFim}
                   </span>
                </div>
@@ -78,7 +114,7 @@ export const MissionPernoite = memo(function MissionPernoite({
             <div className="flex shrink-0 items-center justify-center gap-2">
                {pnt.acrec_desloc && (
                   <Tooltip content="Acréscimo Deslocamento">
-                     <span className="flex items-center gap-1 rounded bg-green-500 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+                     <span className="flex items-center gap-1 rounded bg-green-700 px-3 py-1 text-xs font-semibold text-white shadow-sm">
                         AC
                      </span>
                   </Tooltip>
@@ -86,7 +122,7 @@ export const MissionPernoite = memo(function MissionPernoite({
 
                {pnt.meia_diaria && (
                   <Tooltip content="Meia Diária">
-                     <span className="flex items-center gap-1 rounded bg-amber-500 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+                     <span className="flex items-center gap-1 rounded bg-amber-700 px-3 py-1 text-xs font-semibold text-white shadow-sm">
                         MD
                      </span>
                   </Tooltip>

@@ -17,6 +17,7 @@ import {
    dataUnicaMissao,
    erroMeiaDiaria,
 } from "../meiaDiariaMesmoDia";
+import { ajustesPernoites, type Ajuste } from "../encadeamentoPernoites";
 
 interface UseMissionFormOptions {
    missao?: Missao | null;
@@ -102,6 +103,22 @@ export function useMissionForm({
          ),
       [afast, regres, mils, pnts]
    );
+
+   // Janela do período, sobreposição, meia diária e, em missão nacional, o
+   // encadeamento: a mesma lista bloqueia o envio e aparece sob a faixa.
+   const ajustesPnts = useMemo<Ajuste<Pernoite>[]>(() => {
+      const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
+      return [
+         ...ajustesPernoites({
+            pnts,
+            afast,
+            regres,
+            internacional,
+            temDiarias: mils.some((m) => m.sit !== "g"),
+         }),
+         ...(erroMeia ? [{ texto: erroMeia, pernoites: [] }] : []),
+      ];
+   }, [pnts, afast, regres, internacional, mils, regraMeiaDiaria]);
 
    const isChanged = useMemo(
       () =>
@@ -197,37 +214,7 @@ export function useMissionForm({
          }
       }
 
-      const dataAfastNorm = new Date(
-         dataAfast.getFullYear(),
-         dataAfast.getMonth(),
-         dataAfast.getDate()
-      );
-      const dataRegresNorm = new Date(
-         dataRegres.getFullYear(),
-         dataRegres.getMonth(),
-         dataRegres.getDate()
-      );
-
-      pnts.forEach((pnt) => {
-         const [anoIni, mesIni, diaIni] = pnt.data_ini.split("-").map(Number);
-         const pntIniNorm = new Date(anoIni, mesIni - 1, diaIni);
-         const [anoFim, mesFim, diaFim] = pnt.data_fim.split("-").map(Number);
-         const pntFimNorm = new Date(anoFim, mesFim - 1, diaFim);
-
-         if (pntIniNorm < dataAfastNorm) {
-            errors.push(
-               `- O início do pernoite em ${pnt.cidade?.nome}-${pnt.cidade?.uf} esta conflito com a data de afastamento`
-            );
-         }
-         if (pntFimNorm > dataRegresNorm) {
-            errors.push(
-               `- O fim do pernoite em ${pnt.cidade?.nome}-${pnt.cidade?.uf} esta conflito com a data de regresso`
-            );
-         }
-      });
-
-      const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
-      if (erroMeia) errors.push(`- ${erroMeia}`);
+      errors.push(...ajustesPnts.map((a) => `- ${a.texto}`));
 
       if (errors.length > 0) {
          setValidationErrors(errors);
@@ -350,6 +337,7 @@ export function useMissionForm({
       // Derivados
       sortedPnts,
       regraMeiaDiaria,
+      ajustesPnts,
       isChanged,
       isLoading,
       isDeleting: deleteMutation.isPending,

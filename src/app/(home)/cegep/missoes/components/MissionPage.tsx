@@ -145,6 +145,8 @@ export function MissionPage({
                      regres={form.regres}
                      editMode={form.editMode}
                      regraMeiaDiaria={form.regraMeiaDiaria}
+                     internacional={form.internacional}
+                     ajustesPnts={form.ajustesPnts}
                   />
 
                   <MilitaresSection
