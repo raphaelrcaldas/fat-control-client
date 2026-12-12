@@ -11,8 +11,6 @@ import { Button } from "flowbite-react";
 import { WeekCalendarSkeleton } from "./WeekCalendarSkeleton";
 import {
    dateToIso,
-   extractDate,
-   extractTime,
    formatPeriodo,
    formatPeriodoSemAno,
    todayIso,
@@ -23,6 +21,12 @@ import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { AeronaveFormModal } from "@/app/(home)/ops/aeronaves/components/AeronaveFormModal";
 import { useTimelineDrag } from "@/hooks/useTimelineDrag";
 import { markOmInAppOrigin } from "@/app/(home)/ops/om/utils/omListUrl";
+import {
+   cellKey,
+   indexarEtapas,
+   linhasDoQuadro,
+   type EtapaDoDia,
+} from "./utils/quadroLinhas";
 
 // Rótulo curto do dia da semana, indexado por `getDay()`. Evita um
 // `toLocaleDateString` por coluna a cada render.
@@ -37,6 +41,7 @@ const SIT_COLORS: Record<string, string> = {
 
 interface WeekCalendarProps {
    ordens: OrdemMissaoList[];
+   /** Frota inteira: quais viram linha decide `linhasDoQuadro`. */
    aeronaves: AeronavePublic[];
    /** Primeira carga (sem dado): as linhas da grade viram skeleton. */
    isLoading: boolean;
@@ -51,69 +56,6 @@ interface WeekCalendarProps {
    canBack: boolean;
    canForward: boolean;
    isToday: boolean;
-}
-
-interface EtapaDoDia {
-   omId: number;
-   omNumero: string;
-   omTipo: string;
-   omStatus: string;
-   origem: string;
-   dest: string;
-   horaZ: string;
-}
-
-/** Chave de célula do quadro: uma aeronave num dia. */
-function cellKey(matricula: string, dateStr: string): string {
-   return `${matricula}|${dateStr}`;
-}
-
-/**
- * Indexa as etapas por (aeronave, dia) numa passada só.
- *
- * A varredura por célula custava aeronaves × dias × ordens × etapas — com
- * 15 aeronaves e 11 dias são 165 células percorrendo a lista inteira.
- *
- * A ordenação usa o `dt_dep` cru, não a hora já formatada: `extractTime`
- * devolve "" para datetime sem hora, e ordenar pela string jogaria essa
- * etapa para o topo do dia, antes das que têm horário.
- */
-function indexarEtapas(ordens: OrdemMissaoList[]): Map<string, EtapaDoDia[]> {
-   const porCelula = new Map<string, { dtDep: string; etapa: EtapaDoDia }[]>();
-
-   for (const om of ordens) {
-      for (const etapa of om.etapas) {
-         const dateStr = extractDate(etapa.dt_dep);
-         if (!dateStr) continue;
-
-         const key = cellKey(om.matricula_anv, dateStr);
-         const hora = extractTime(etapa.dt_dep).replace(":", "");
-         const lista = porCelula.get(key) ?? [];
-         lista.push({
-            dtDep: etapa.dt_dep,
-            etapa: {
-               omId: om.id,
-               omNumero: om.numero,
-               omTipo: om.tipo,
-               omStatus: om.status,
-               origem: etapa.origem,
-               dest: etapa.dest,
-               horaZ: hora ? `${hora}Z` : "",
-            },
-         });
-         porCelula.set(key, lista);
-      }
-   }
-
-   const resultado = new Map<string, EtapaDoDia[]>();
-   for (const [key, lista] of porCelula) {
-      lista.sort((a, b) => a.dtDep.localeCompare(b.dtDep));
-      resultado.set(
-         key,
-         lista.map((item) => item.etapa)
-      );
-   }
-   return resultado;
 }
 
 /**
@@ -275,6 +217,10 @@ export default function WeekCalendar({
    };
 
    const etapasPorCelula = useMemo(() => indexarEtapas(ordens), [ordens]);
+   const linhas = useMemo(
+      () => linhasDoQuadro(aeronaves, etapasPorCelula, dates),
+      [aeronaves, etapasPorCelula, dates]
+   );
    const today = todayIso();
    const inicioIso = dateToIso(dates[0]);
    const fimIso = dateToIso(dates[dates.length - 1]);
@@ -453,7 +399,7 @@ export default function WeekCalendar({
                   <WeekCalendarSkeleton dates={dates} />
                ) : (
                   <tbody>
-                     {aeronaves.map((anv) => (
+                     {linhas.map((anv) => (
                         <tr key={anv.matricula} className="transition-colors">
                            <td className="sticky left-0 z-10 border-r border-b border-slate-200/60 bg-white p-1 text-center">
                               <div

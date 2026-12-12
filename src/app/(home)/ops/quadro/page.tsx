@@ -65,17 +65,10 @@ export default function QuadroOperacoes() {
    // quadro afirmar que não há voo onde há.
    const truncado = !!data && data.total > data.items.length;
 
-   const aeronavesFiltradas = useMemo(() => {
-      const matriculasComMissao = new Set(ordens.map((om) => om.matricula_anv));
-      return todasAeronaves.filter(
-         (anv) => anv.active || matriculasComMissao.has(anv.matricula)
-      );
-   }, [todasAeronaves, ordens]);
-
    return (
       <WeekCalendar
          ordens={ordens}
-         aeronaves={aeronavesFiltradas}
+         aeronaves={todasAeronaves}
          isLoading={isLoading || aeronavesCarregando}
          isFetching={isFetching}
          isError={isError || aeronavesErro}
