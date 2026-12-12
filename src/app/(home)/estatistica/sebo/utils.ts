@@ -52,7 +52,7 @@ export function getDsvBadgeClasses(
    value: number | null,
    neutro = false
 ): string {
-   // Inativo: o acompanhamento acabou, o número fica sem alerta.
+   // Inativo (acompanhamento acabou) ou quem não desadapta: sem alerta.
    if (neutro) return clsx(DSV_BADGE_BASE, "text-slate-700");
    if (value === null) return clsx(DSV_BADGE_BASE, "bg-slate-600 text-white");
    if (value > 45) return clsx(DSV_BADGE_BASE, "bg-red-600 text-white");

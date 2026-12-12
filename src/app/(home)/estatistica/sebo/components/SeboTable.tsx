@@ -140,7 +140,7 @@ export function SeboTable({
                               <span
                                  className={getDsvBadgeClasses(
                                     trip.voo.dsv,
-                                    !trip.active
+                                    !trip.active || !trip.elegivel_desadaptacao
                                  )}
                               >
                                  {trip.voo.dsv !== null ? trip.voo.dsv : "—"}

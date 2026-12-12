@@ -29,6 +29,11 @@ export interface SeboTripItem {
    oper: string;
    /** Inativo só vem quando voou no ano filtrado. */
    active: boolean;
+   /**
+    * Regra de recência da API: OE-3, Obs SAR, aluno e o recorte só de O3 não
+    * desadaptam. Falso = DSV sem cor de alerta.
+    */
+   elegivel_desadaptacao: boolean;
    voo: SeboVoo;
    cartoes: SeboCartoes;
 }

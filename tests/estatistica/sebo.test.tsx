@@ -40,6 +40,7 @@ const trip: SeboTripItem = {
    func: "mc",
    oper: "op",
    active: true,
+   elegivel_desadaptacao: true,
    voo: { h_ano: 60, dsv: 35, data_ult_voo: null },
    cartoes: {
       cemal: null,
@@ -364,5 +365,40 @@ describe("Sebo — comportamento da página", () => {
       expect(ativa.innerHTML).toMatch(/bg-yellow-400/);
       expect(ativa.innerHTML).toMatch(/bg-red-600/);
       expect(ativa.textContent).toMatch(/vencido há/);
+   });
+   it("tira a cor do DSV de quem não desadapta, mas mantém a dos cartões", async () => {
+      const vencido = { ...trip.cartoes, cemal: "2020-01-01" };
+      mocks.getSebo.mockResolvedValue([
+         { ...trip, voo: { h_ano: 60, dsv: 80, data_ult_voo: null } },
+         {
+            ...trip,
+            trip_id: 2,
+            nome_guerra: "Aluna",
+            oper: "al",
+            elegivel_desadaptacao: false,
+            voo: { h_ano: 30, dsv: 81, data_ult_voo: null },
+            cartoes: vencido,
+         },
+         {
+            ...trip,
+            trip_id: 3,
+            nome_guerra: "Novata",
+            oper: "al",
+            elegivel_desadaptacao: false,
+            voo: { h_ano: 0, dsv: null, data_ult_voo: null },
+         },
+      ]);
+      renderPage();
+      const row = (await screen.findByText("Aluna")).closest("tr")!;
+      // Ativa: não é o selo de inativo que tira a cor.
+      expect(row.textContent).not.toContain("INATIVO");
+      expect(within(row).getByText("81").className).not.toMatch(/bg-/);
+      // Nem o cinza de "nunca voou": decisão do usuário em 2026-12-12.
+      const novata = screen.getByText("Novata").closest("tr")!;
+      expect(within(novata).getByText("—").className).not.toMatch(/bg-/);
+      // Cartão vencido continua alertando: a isenção é só da recência.
+      expect(row.innerHTML).toMatch(/bg-red-600/);
+      const ativa = screen.getByText("Pessoa").closest("tr")!;
+      expect(within(ativa).getByText("80").className).toMatch(/bg-red-600/);
    });
 });
