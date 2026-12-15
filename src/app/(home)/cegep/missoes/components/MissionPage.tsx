@@ -19,12 +19,15 @@ import { ObservacoesSection } from "./sections/ObservacoesSection";
 import { PernoitesSection } from "./sections/PernoitesSection";
 import { MilitaresSection } from "./sections/MilitaresSection";
 import { SituacaoCustoAviso } from "../../components/SituacaoCustoAviso";
+import { CustoMissao } from "./custos/CustoMissao";
 
 interface MissionPageProps {
    missao?: Missao | null;
    initialEdit: boolean;
    onClose: () => void;
    onClone?: () => void;
+   /** Recarregando a missão com os dados antigos em tela (refetch). */
+   atualizando?: boolean;
 }
 
 export function MissionPage({
@@ -32,6 +35,7 @@ export function MissionPage({
    initialEdit,
    onClose,
    onClone,
+   atualizando = false,
 }: MissionPageProps) {
    const form = useMissionForm({ missao, initialEdit, onClose, onClone });
 
@@ -74,6 +78,21 @@ export function MissionPage({
                   isNew={form.isNew}
                   situacaoCusto={missao?.situacao_custo}
                   onBack={onClose}
+                  // Valor só na visualização de missão gravada: na edição o
+                  // cache não reflete o que está sendo digitado, e missão
+                  // nova/clone ainda não tem custo apurado.
+                  custo={
+                     !form.editMode && !form.isNew && missao?.custos ? (
+                        <CustoMissao
+                           // Outra missão (navegação entre detalhes) começa
+                           // com prévia e painel fechados.
+                           key={missao.id}
+                           custos={missao.custos}
+                           atualizando={atualizando}
+                           pernoitesMissao={missao.pernoites ?? []}
+                        />
+                     ) : undefined
+                  }
                   actions={
                      <MissionActionBar
                         editMode={form.editMode}

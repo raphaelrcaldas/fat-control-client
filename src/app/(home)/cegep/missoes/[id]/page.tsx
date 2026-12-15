@@ -242,7 +242,7 @@ export default function MissaoDetailPage() {
    };
 
    if (isLoading) {
-      return <MissionPageSkeleton />;
+      return <MissionPageSkeleton comCusto />;
    }
 
    // Erro só toma a tela quando não há missão em cache: um refetch que falha
@@ -297,6 +297,9 @@ export default function MissaoDetailPage() {
             initialEdit={false}
             onClose={handleNavigateBack}
             onClone={handleClone}
+            // O skeleton cobre a primeira carga (`isLoading` retornou acima):
+            // aqui `isFetching` é sempre refetch com a missão em tela.
+            atualizando={isFetching}
          />
 
          {/* HISTÓRICO DE AUDITORIA — só renderiza se houver logs.

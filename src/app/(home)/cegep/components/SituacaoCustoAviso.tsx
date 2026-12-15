@@ -24,8 +24,11 @@ export function textoSituacaoCusto(situacao?: SituacaoCusto): string | null {
 interface SituacaoCustoAvisoProps {
    situacao?: SituacaoCusto;
    /** `faixa`: bloco com o texto visível. `icone`: ícone inline, texto no
-    * `title` (tabelas e cartões, onde não há espaço para a frase). */
-   variant?: "faixa" | "icone";
+    * `title` (tabelas e cartões, onde não há espaço para a frase). `linha`:
+    * linha discreta, ícone + frase visível em `text-xs` (prévia e painel do
+    * custo da missão); a frase pode quebrar — é prosa, e cortá-la esconderia
+    * o aviso. */
+   variant?: "faixa" | "icone" | "linha";
    className?: string;
 }
 
@@ -55,6 +58,29 @@ export function SituacaoCustoAviso({
             />
             <span className="sr-only">{texto}</span>
          </span>
+      );
+   }
+
+   if (variant === "linha") {
+      // O ícone fica `aria-hidden`: a frase já está visível ao lado, e o
+      // `sr-only` do `icone` a faria ser lida duas vezes.
+      return (
+         <p
+            className={clsx(
+               "flex items-start gap-1.5 text-xs leading-snug",
+               grave ? "text-red-700" : "text-amber-800",
+               className
+            )}
+         >
+            <HiExclamation
+               aria-hidden
+               className={clsx(
+                  "mt-px h-4 w-4 shrink-0",
+                  grave ? "text-red-500" : "text-amber-500"
+               )}
+            />
+            <span>{texto}</span>
+         </p>
       );
    }
 

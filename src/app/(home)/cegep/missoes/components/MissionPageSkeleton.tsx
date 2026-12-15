@@ -14,7 +14,18 @@ const SECTION_HEIGHTS = [
    "h-24", // Militares
 ];
 
-export function MissionPageSkeleton() {
+interface MissionPageSkeletonProps {
+   /**
+    * Missão gravada aberta para leitura: o cabeçalho traz o gatilho do custo
+    * (`CustoMissao`) entre o título e as ações. Missão nova e clone abrem em
+    * edição, sem ele.
+    */
+   comCusto?: boolean;
+}
+
+export function MissionPageSkeleton({
+   comCusto = false,
+}: MissionPageSkeletonProps) {
    return (
       <div role="status" className="flex w-full justify-center">
          <span className="sr-only">Carregando missão…</span>
@@ -26,6 +37,11 @@ export function MissionPageSkeleton() {
                <div className="min-w-0 flex-1">
                   <div className="h-7 w-40 animate-pulse rounded bg-slate-200" />
                </div>
+               {/* Gatilho do custo: selo + ícone no celular, selo + valor
+                   compacto a partir de sm (medido em "R$ 13,4 mil"). */}
+               {comCusto && (
+                  <div className="h-9 w-[54px] shrink-0 animate-pulse rounded-md bg-slate-100 sm:w-[103px]" />
+               )}
                <div className="ml-auto flex shrink-0 items-center gap-2">
                   <div className="h-8 w-9 animate-pulse rounded bg-slate-200 sm:w-24" />
                   <div className="h-8 w-9 animate-pulse rounded bg-slate-100 sm:w-24" />

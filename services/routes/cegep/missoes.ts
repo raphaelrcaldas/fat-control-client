@@ -94,6 +94,128 @@ export interface MissaoLog {
 export type SituacaoCusto =
    "ok" | "dados_alterados" | "estrutura_invalida" | "formula_anterior";
 
+// ============ RESUMO DO CUSTO GRAVADO (`MissaoDetail.custos`) ============
+// Espelha `MissaoCustosOut` e os schemas `Custo*Out` da API
+// (`api/fcontrol_api/schemas/cegep/missoes.py`). Só de saída: lido do cache,
+// com as somas prontas — o client não soma nada. Datas em "AAAA-MM-DD".
+
+/** Situação do militar na missão: comissionado, diária ou grat rep. */
+export type SitMissao = "c" | "d" | "g";
+
+export interface CustoRefOut {
+   tabela: "diaria" | "soldo";
+   id: number;
+}
+
+export type TipoParcelaCusto =
+   "diaria" | "meia_diaria" | "gratificacao" | "acrescimo_pernoite";
+
+/**
+ * Linhas consecutivas de um pernoite com mesmo tipo, valor e referência.
+ * `valor_unit` já vem com o fator (meia diária pela metade):
+ * `qtd × valor_unit = total`. O acréscimo do pernoite vem sem datas nem ref.
+ */
+export interface CustoParcelaOut {
+   tipo: TipoParcelaCusto;
+   qtd: number;
+   valor_unit: number;
+   total: number;
+   data_ini: string | null;
+   data_fim: string | null;
+   ref: CustoRefOut | null;
+}
+
+/** Custo por militar de uma combinação (`p_g|sit`) num pernoite. */
+export interface CustoCombinacaoPernoiteOut {
+   /** `p_g|sit`, a mesma de `CustoMilitarOut.chave`. */
+   chave: string;
+   p_g: string;
+   sit: SitMissao;
+   /** Militares da combinação. */
+   qtd: number;
+   /** Por militar. */
+   subtotal: number;
+   /** `subtotal × qtd`. */
+   total: number;
+   dias: number;
+   diarias: number;
+   /** Dias contados; nulos no legado e sem dia apurado. */
+   dia_ini: string | null;
+   dia_fim: string | null;
+   /** Vazio no cache legado (sem memória por dia). */
+   parcelas: CustoParcelaOut[];
+}
+
+export interface CustoCidadeOut {
+   nome: string;
+   uf: string;
+}
+
+export interface CustoPernoiteResumoOut {
+   id: number;
+   /** Nula quando a cidade calculada não é mais a de nenhum pernoite. */
+   cidade: CustoCidadeOut | null;
+   data_ini: string;
+   data_fim: string;
+   grupo_cid: number;
+   /** Informativo: já está nos subtotais. Nunca somar de novo. */
+   acrescimo: number;
+   total: number;
+   combinacoes: CustoCombinacaoPernoiteOut[];
+}
+
+export interface CustoMilitarOut {
+   user_id: number;
+   p_g: string;
+   nome_guerra: string;
+   sit: SitMissao;
+   chave: string;
+   situacao: SituacaoCusto;
+   total: number;
+   dias: number;
+   diarias: number;
+   acrescimo_missao: number;
+}
+
+export interface CustoSituacaoOut {
+   sit: SitMissao;
+   qtd: number;
+   /** Inclui o `acrescimo` (da missão) dos militares do grupo. */
+   total: number;
+   acrescimo: number;
+}
+
+interface MissaoCustosBase {
+   /** Nulo no cache legado ou ausente. */
+   calculado_em: string | null;
+   versao_formula: number | null;
+   congelada: boolean;
+   /** Cache v1 convertido: `parcelas` vazias, sem faixa de dias. */
+   legado: boolean;
+}
+
+/** Cache inválido: nunca há valores, nem parciais. */
+export interface MissaoCustosInvalido extends MissaoCustosBase {
+   situacao: "estrutura_invalida";
+   total: null;
+   por_situacao: [];
+   militares: [];
+   pernoites: [];
+}
+
+/** Missão sem pernoites: `pernoites` vazio, total 0 e militares zerados. */
+export interface MissaoCustosComValores extends MissaoCustosBase {
+   situacao: Exclude<SituacaoCusto, "estrutura_invalida">;
+   total: number;
+   por_situacao: CustoSituacaoOut[];
+   /** Na ordem de antiguidade da missão. */
+   militares: CustoMilitarOut[];
+   pernoites: CustoPernoiteResumoOut[];
+}
+
+/** `MissaoCustosOut` da API, discriminado por `situacao`. */
+export type MissaoCustos = MissaoCustosInvalido | MissaoCustosComValores;
+
 export interface Missao {
    id?: number;
    tipo_doc: string;
@@ -117,6 +239,9 @@ export interface Missao {
    custo_inconsistente?: boolean;
    // Estado do cache de custo da missão, avaliado pela API na leitura.
    situacao_custo?: SituacaoCusto;
+   // Resumo do custo gravado, só no detalhe (`GET /missoes/{id}`). Só de
+   // saída: não vai no POST de salvar nem no clone.
+   custos?: MissaoCustos | null;
    etiquetas?: Etiqueta[];
    logs?: MissaoLog[];
 }

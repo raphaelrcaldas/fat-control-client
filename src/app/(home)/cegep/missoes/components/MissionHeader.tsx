@@ -19,6 +19,12 @@ interface MissionHeaderProps {
     * preciso rolar até o fim para achar o "Editar".
     */
    actions?: ReactNode;
+   /**
+    * Custo da missão (`CustoMissao`). Quando vem, ocupa o lugar do selo de
+    * integridade/situação — o gatilho já carrega o selo. Sem ele (missão
+    * nova, clone, edição), o selo de sempre.
+    */
+   custo?: ReactNode;
 }
 
 export function MissionHeader({
@@ -28,7 +34,9 @@ export function MissionHeader({
    isNew,
    onBack,
    actions,
+   custo,
 }: MissionHeaderProps) {
+   const selo = !custo && !isNew;
    // Tudo numa linha só, inclusive a 360px: o que dá espaço é o rótulo dos
    // botões virar ícone no celular (ver MissionActionBar), não a quebra de
    // linha. Com os rótulos, ou o grupo caía para baixo ou espremia o "OM 104"
@@ -52,16 +60,17 @@ export function MissionHeader({
             </h1>
          </div>
 
+         {custo}
          {/* Integridade do cache de custos verificada ao abrir a missão.
              Missão nova ainda não foi persistida, logo não há o que verificar. */}
-         {!isNew && textoSituacaoCusto(situacaoCusto) && (
+         {selo && textoSituacaoCusto(situacaoCusto) && (
             <SituacaoCustoAviso
                situacao={situacaoCusto}
                variant="icone"
                className="shrink-0"
             />
          )}
-         {!isNew && !textoSituacaoCusto(situacaoCusto) && (
+         {selo && !textoSituacaoCusto(situacaoCusto) && (
             <div
                className="flex shrink-0 items-center gap-1.5 text-xs text-green-700"
                title="Integridade verificada"

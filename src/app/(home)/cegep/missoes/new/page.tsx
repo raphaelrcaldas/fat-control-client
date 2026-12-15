@@ -24,7 +24,8 @@ export default function NovaMissaoPage() {
    const clonedMissao = useMemo<Missao | null>(() => {
       if (!cloneSource) return null;
       // Limpa tudo que pertence ao registro original: ids/frag_id dos
-      // pernoites, custos em cache, flag de integridade e histórico.
+      // pernoites, custos em cache, flag de integridade, resumo do custo
+      // gravado e histórico.
       return {
          ...cloneSource,
          id: undefined,
@@ -37,6 +38,7 @@ export default function NovaMissaoPage() {
          })),
          custo_inconsistente: false,
          situacao_custo: "ok",
+         custos: null,
          logs: [],
       };
    }, [cloneSource]);
