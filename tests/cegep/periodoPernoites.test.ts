@@ -3,8 +3,6 @@ import type { Pernoite } from "services/routes/cegep/missoes";
 import { coresPorCidade } from "@/app/(home)/cegep/missoes/coresPernoites";
 import {
    classificarDias,
-   lacunaEm,
-   lacunas,
    MAX_DIAS,
    motivoSemFaixa,
    resumoTrechos,
@@ -137,46 +135,12 @@ describe("classificarDias", () => {
    });
 });
 
-describe("lacunaEm", () => {
-   it("devolve do primeiro dia sem pernoite ao dia de transição", () => {
-      const dias = classificar([
-         pernoite(SP, "2026-03-10", "2026-03-11"),
-         pernoite(RJ, "2026-03-13", "2026-03-13", true),
-      ]);
-      expect(lacunaEm(dias, "2026-03-12")).toEqual({
-         data_ini: "2026-03-11",
-         data_fim: "2026-03-13",
-      });
-      expect(lacunaEm(dias, "2026-03-10")).toBeNull();
-   });
-});
-
 describe("resumoTrechos", () => {
    it("agrupa datas seguidas com o mesmo conteúdo", () => {
       const dias = classificar([pernoite(SP, "2026-03-10", "2026-03-12")]);
       expect(resumoTrechos(dias)).toBe(
          "10 mar a 11 mar: São Paulo, SP. 12 mar: sem pernoite. 13 mar: regresso."
       );
-   });
-});
-
-describe("lacunas", () => {
-   it("agrupa dias seguidos sem pernoite e devolve as datas do pernoite", () => {
-      const dias = classificar([pernoite(SP, "2026-03-11", "2026-03-12")]);
-      expect(lacunas(dias)).toEqual([
-         {
-            de: "2026-03-10",
-            ate: "2026-03-10",
-            data_ini: "2026-03-10",
-            data_fim: "2026-03-11",
-         },
-         {
-            de: "2026-03-12",
-            ate: "2026-03-12",
-            data_ini: "2026-03-12",
-            data_fim: "2026-03-13",
-         },
-      ]);
    });
 });
 

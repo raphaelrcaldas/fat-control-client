@@ -17,7 +17,7 @@ import {
    dataUnicaMissao,
    erroMeiaDiaria,
 } from "../meiaDiariaMesmoDia";
-import { ajustesPernoites, type Ajuste } from "../encadeamentoPernoites";
+import { errosPernoites } from "../encadeamentoPernoites";
 
 interface UseMissionFormOptions {
    missao?: Missao | null;
@@ -103,22 +103,6 @@ export function useMissionForm({
          ),
       [afast, regres, mils, pnts]
    );
-
-   // Janela do período, sobreposição, meia diária e, em missão nacional, o
-   // encadeamento: a mesma lista bloqueia o envio e aparece sob a faixa.
-   const ajustesPnts = useMemo<Ajuste<Pernoite>[]>(() => {
-      const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
-      return [
-         ...ajustesPernoites({
-            pnts,
-            afast,
-            regres,
-            internacional,
-            temDiarias: mils.some((m) => m.sit !== "g"),
-         }),
-         ...(erroMeia ? [{ texto: erroMeia, pernoites: [] }] : []),
-      ];
-   }, [pnts, afast, regres, internacional, mils, regraMeiaDiaria]);
 
    const isChanged = useMemo(
       () =>
@@ -214,7 +198,19 @@ export function useMissionForm({
          }
       }
 
-      errors.push(...ajustesPnts.map((a) => `- ${a.texto}`));
+      const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
+      if (erroMeia) errors.push(`- ${erroMeia}`);
+
+      // Janela do período, sobreposição e, em missão nacional, o encadeamento.
+      errors.push(
+         ...errosPernoites({
+            pnts,
+            afast,
+            regres,
+            internacional,
+            temDiarias: mils.some((m) => m.sit !== "g"),
+         }).map((e) => `- ${e}`)
+      );
 
       if (errors.length > 0) {
          setValidationErrors(errors);
@@ -337,7 +333,6 @@ export function useMissionForm({
       // Derivados
       sortedPnts,
       regraMeiaDiaria,
-      ajustesPnts,
       isChanged,
       isLoading,
       isDeleting: deleteMutation.isPending,

@@ -1,12 +1,6 @@
 import { useRef, useState } from "react";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
-import {
-   HiCheckCircle,
-   HiExclamation,
-   HiInformationCircle,
-   HiPlus,
-} from "react-icons/hi";
+import { HiInformationCircle } from "react-icons/hi";
 import { Pernoite } from "services/routes/cegep/missoes";
 import {
    extractDate,
@@ -14,7 +8,6 @@ import {
    isoStrToDate,
 } from "@/../utils/dateHandler";
 import {
-   lacunas,
    resumoTrechos,
    type Dia,
    type EstadoDia,
@@ -23,9 +16,8 @@ import {
 /**
  * Faixa do período da missão: um quadrado por data, do afastamento ao
  * regresso, pintado com a cor da cidade do pernoite (a lista abaixo é a
- * legenda). A classificação dos dias
- * fica em `periodoPernoites.ts`; o selo conta os mesmos ajustes que bloqueiam
- * o envio.
+ * legenda). A classificação dos dias fica em `periodoPernoites.ts`. Não
+ * há selo nem dica de correção: os erros aparecem no aviso ao salvar.
  *
  * Interação: passar o mouse, focar (setas movem entre os dias) ou tocar num
  * dia destaca o pernoite dele na lista e mostra "dia · cidade" na linha sob
@@ -74,12 +66,7 @@ interface Props {
    dias: Dia<Pernoite>[];
    /** Quando não há faixa (sem datas, invertida ou longa demais). */
    motivoSemFaixa: string | null;
-   temPernoites: boolean;
-   /** Quantos ajustes bloqueiam o envio (a lista fica logo abaixo). */
-   nAjustes: number;
    internacional: boolean;
-   /** Em edição: cada lacuna ganha um botão que abre o formulário. */
-   onPreencherLacuna?: (datas: { data_ini: string; data_fim: string }) => void;
    destaque: Pernoite[];
    onDestacar: (pnts: Pernoite[]) => void;
    diaFixado: string | null;
@@ -91,10 +78,7 @@ export function PeriodoPernoitesBar({
    regres,
    dias,
    motivoSemFaixa,
-   temPernoites,
-   nAjustes,
    internacional,
-   onPreencherLacuna,
    destaque,
    onDestacar,
    diaFixado,
@@ -118,10 +102,7 @@ export function PeriodoPernoitesBar({
 
    const inicio = extractDate(afast);
    const fim = extractDate(regres);
-   const noites = dias.length - 1;
    const tom = internacional ? "neutra" : "erro";
-   const buracos = lacunas(dias);
-   const diasSemPernoite = dias.filter((d) => d.estado === "lacuna").length;
    const tem = (estado: EstadoDia) => dias.some((d) => d.estado === estado);
    const temAlerta = dias.some((d) => d.alerta);
    const semana = dias.length > MODO_SEMANA;
@@ -229,45 +210,8 @@ export function PeriodoPernoitesBar({
 
    return (
       <figure className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
-         <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm">
-            <span className="font-medium whitespace-nowrap text-slate-700">
-               {formatDayMonthShort(inicio)} → {formatDayMonthShort(fim)}
-               <span
-                  className="ml-1.5 font-normal text-slate-600"
-                  title="Cada quadrado é uma data; a noite que começa nela é paga pelo pernoite daquela cor. O último é o dia do regresso."
-               >
-                  ·{" "}
-                  {noites === 0
-                     ? "mesmo dia"
-                     : noites === 1
-                       ? "1 noite"
-                       : `${noites} noites`}
-               </span>
-            </span>
-            <span aria-live="polite" className="whitespace-nowrap">
-               {!temPernoites || nAjustes > 0 ? (
-                  <span className="flex items-center gap-1 font-medium text-amber-700">
-                     <HiExclamation className="h-4 w-4" aria-hidden />
-                     {!temPernoites
-                        ? "Sem pernoites"
-                        : `${nAjustes} ${nAjustes === 1 ? "ajuste" : "ajustes"}`}
-                  </span>
-               ) : internacional && diasSemPernoite > 0 ? (
-                  <span
-                     className="flex items-center gap-1 font-medium text-slate-600"
-                     title="Permitido em missão internacional; esses dias não recebem diária."
-                  >
-                     <HiInformationCircle className="h-4 w-4" aria-hidden />
-                     {diasSemPernoite} {diasSemPernoite === 1 ? "dia" : "dias"}{" "}
-                     sem pernoite
-                  </span>
-               ) : (
-                  <span className="flex items-center gap-1 font-medium text-emerald-700">
-                     <HiCheckCircle className="h-4 w-4" aria-hidden />
-                     Período coberto
-                  </span>
-               )}
-            </span>
+         <figcaption className="text-sm font-medium text-slate-700">
+            {formatDayMonthShort(inicio)} → {formatDayMonthShort(fim)}
          </figcaption>
 
          <p id="faixa-periodo-resumo" className="sr-only">
@@ -389,30 +333,6 @@ export function PeriodoPernoitesBar({
                      Conflito
                   </span>
                )}
-            </div>
-         )}
-
-         {onPreencherLacuna && buracos.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
-               {buracos.map((b) => (
-                  <Button
-                     key={b.de}
-                     size="xs"
-                     color="alternative"
-                     onClick={() =>
-                        onPreencherLacuna({
-                           data_ini: b.data_ini,
-                           data_fim: b.data_fim,
-                        })
-                     }
-                  >
-                     <HiPlus className="mr-1 h-3.5 w-3.5" aria-hidden />
-                     Adicionar pernoite ·{" "}
-                     {b.de === b.ate
-                        ? formatDayMonthShort(b.de)
-                        : `${formatDayMonthShort(b.de)} a ${formatDayMonthShort(b.ate)}`}
-                  </Button>
-               ))}
             </div>
          )}
       </figure>

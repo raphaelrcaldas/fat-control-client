@@ -152,52 +152,6 @@ export function motivoSemFaixa(afast: string, regres: string): string | null {
    return null;
 }
 
-/**
- * Sequências de dias sem pernoite, com as datas do pernoite que as preenche:
- * do primeiro dia ao seguinte ao último (o dia de transição).
- */
-export function lacunas(
-   dias: Dia[]
-): { de: string; ate: string; data_ini: string; data_fim: string }[] {
-   const runs: {
-      de: string;
-      ate: string;
-      data_ini: string;
-      data_fim: string;
-   }[] = [];
-   for (let i = 0; i < dias.length; i++) {
-      if (dias[i].estado !== "lacuna") continue;
-      if (i > 0 && dias[i - 1].estado === "lacuna") continue;
-      let j = i;
-      while (j < dias.length - 1 && dias[j + 1].estado === "lacuna") j++;
-      runs.push({
-         de: dias[i].iso,
-         ate: dias[j].iso,
-         data_ini: dias[i].iso,
-         data_fim: (dias[j + 1] ?? dias[j]).iso,
-      });
-   }
-   return runs;
-}
-
-/**
- * Datas de um pernoite que preenche a lacuna em `iso`: do primeiro dia sem
- * pernoite ao dia seguinte ao último (o dia de transição, que o próximo paga).
- */
-export function lacunaEm(
-   dias: Dia[],
-   iso: string
-): { data_ini: string; data_fim: string } | null {
-   const i = dias.findIndex((d) => d.iso === iso);
-   if (i < 0 || dias[i].estado !== "lacuna") return null;
-   let ini = i;
-   let fim = i;
-   while (ini > 0 && dias[ini - 1].estado === "lacuna") ini--;
-   while (fim < dias.length - 1 && dias[fim + 1].estado === "lacuna") fim++;
-   const depois = dias[fim + 1] ?? dias[fim];
-   return { data_ini: dias[ini].iso, data_fim: depois.iso };
-}
-
 /** Resumo para leitor de tela: um trecho por sequência de datas iguais. */
 export function resumoTrechos(dias: Dia[]): string {
    const trechos: { de: string; ate: string; rotulo: string }[] = [];

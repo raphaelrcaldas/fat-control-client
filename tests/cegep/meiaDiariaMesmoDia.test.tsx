@@ -193,6 +193,32 @@ describe("cadastro da missão", () => {
       expect(mutate).toHaveBeenCalledTimes(1);
    });
 
+   it("exibe o erro junto aos pernoites só em edição", () => {
+      const props = {
+         sortedPnts: [pernoite()],
+         pnts: [pernoite()],
+         setPnts: vi.fn(),
+         afast: `${DIA}T08:00`,
+         regres: `${DIA}T18:00`,
+         regraMeiaDiaria: "sem_meia" as const,
+         internacional: false,
+      };
+      const { rerender } = render(<PernoitesSection {...props} editMode />, {
+         wrapper,
+      });
+      expect(screen.getByRole("alert").textContent).toContain(
+         MSG_MEIA_OBRIGATORIA
+      );
+
+      rerender(<PernoitesSection {...props} editMode={false} />);
+      expect(screen.queryByRole("alert")).toBeNull();
+
+      rerender(
+         <PernoitesSection {...props} editMode regraMeiaDiaria="somente_g" />
+      );
+      expect(screen.queryByRole("alert")).toBeNull();
+   });
+
    it("edição válida que passa a inválida ao trocar g por c/d", () => {
       const { result } = montar({
          id: 7,
@@ -220,39 +246,6 @@ describe("cadastro da missão", () => {
       // Período estendido para duas datas: a regra deixa de se aplicar.
       act(() => result.current.setRegres("2026-03-11T06:00"));
       expect(result.current.regraMeiaDiaria).toBe("nao_aplica");
-   });
-
-   it("a seção mostra o ajuste de meia diária, em edição e em leitura", () => {
-      const props = {
-         sortedPnts: [pernoite()],
-         pnts: [pernoite()],
-         setPnts: vi.fn(),
-         afast: `${DIA}T08:00`,
-         regres: `${DIA}T18:00`,
-         regraMeiaDiaria: "sem_meia" as const,
-         internacional: false,
-         ajustesPnts: [{ texto: MSG_MEIA_OBRIGATORIA, pernoites: [] }],
-      };
-      const { rerender } = render(<PernoitesSection {...props} editMode />, {
-         wrapper,
-      });
-      const lista = () =>
-         screen.queryByRole("list", { name: "Ajustes nos pernoites" });
-      expect(lista()?.textContent).toContain(MSG_MEIA_OBRIGATORIA);
-
-      rerender(<PernoitesSection {...props} editMode={false} />);
-      expect(lista()?.textContent).toContain(MSG_MEIA_OBRIGATORIA);
-
-      rerender(<PernoitesSection {...props} editMode ajustesPnts={[]} />);
-      expect(lista()).toBeNull();
-   });
-
-   it("o hook põe a meia diária obrigatória entre os ajustes", () => {
-      const { result } = montar();
-      act(() => preencher(result.current, [pernoite()], ["c"]));
-      expect(result.current.ajustesPnts.map((a) => a.texto)).toContain(
-         MSG_MEIA_OBRIGATORIA
-      );
    });
 });
 

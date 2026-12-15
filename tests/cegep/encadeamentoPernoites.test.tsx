@@ -5,10 +5,10 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Pernoite, UserMission } from "services/routes/cegep/missoes";
 import {
-   ajustesCobertura,
-   ajustesEncadeamento,
-   ajustesJanela,
-   ajustesPernoites,
+   errosCobertura,
+   errosEncadeamento,
+   errosJanela,
+   errosPernoites,
 } from "@/app/(home)/cegep/missoes/encadeamentoPernoites";
 
 // Os hooks reais rodam; só as fronteiras de rede/contexto são trocadas.
@@ -49,8 +49,6 @@ function pernoite(
 const AFAST = "2026-03-10T09:00";
 const REGRES = "2026-03-13T01:50";
 
-const textos = (a: { texto: string }[]) => a.map((x) => x.texto);
-
 describe("encadeamento (missão nacional)", () => {
    it("aceita encadeamento contínuo e cidade que volta depois de outra", () => {
       const pnts = [
@@ -58,7 +56,7 @@ describe("encadeamento (missão nacional)", () => {
          pernoite(RJ, "2026-03-12", "2026-03-13"),
          pernoite(SP, "2026-03-13", "2026-03-13", { meia_diaria: true }),
       ];
-      expect(ajustesEncadeamento(pnts, AFAST, REGRES)).toEqual([]);
+      expect(errosEncadeamento(pnts, AFAST, REGRES)).toEqual([]);
    });
 
    it("ordena por data antes de avaliar", () => {
@@ -66,81 +64,77 @@ describe("encadeamento (missão nacional)", () => {
          pernoite(RJ, "2026-03-12", "2026-03-13"),
          pernoite(SP, "2026-03-10", "2026-03-12"),
       ];
-      expect(ajustesEncadeamento(pnts, AFAST, REGRES)).toEqual([]);
+      expect(errosEncadeamento(pnts, AFAST, REGRES)).toEqual([]);
    });
 
-   it("início fora do afastamento: diz qual e oferece começar nele", () => {
-      const sp = pernoite(SP, "2026-03-11", "2026-03-13");
-      const [ajuste] = ajustesEncadeamento([sp], AFAST, REGRES);
-      expect(ajuste.texto).toBe(
-         "São Paulo, SP (11 mar → 13 mar) deve começar no afastamento, 10 mar"
-      );
-      expect(ajuste.pernoites).toEqual([sp]);
-      expect(ajuste.acao?.rotulo).toBe("Começar em 10 mar");
-      expect(ajuste.acao?.aplicar([sp])[0]).toMatchObject({
-         data_ini: "2026-03-10",
-         data_fim: "2026-03-13",
-      });
+   it("recusa início fora do afastamento, dizendo qual pernoite", () => {
+      expect(
+         errosEncadeamento(
+            [pernoite(SP, "2026-03-11", "2026-03-13")],
+            AFAST,
+            REGRES
+         )
+      ).toEqual([
+         "São Paulo, SP (11 mar → 13 mar) deve começar no afastamento, 10 mar",
+      ]);
    });
 
-   it("lacuna entre pernoites: o seguinte começa quando o anterior termina", () => {
-      const sp = pernoite(SP, "2026-03-10", "2026-03-11");
-      const rj = pernoite(RJ, "2026-03-12", "2026-03-13");
-      const [ajuste] = ajustesEncadeamento([sp, rj], AFAST, REGRES);
-      expect(ajuste.texto).toBe(
-         "Rio de Janeiro, RJ (12 mar → 13 mar) deve começar em 11 mar, quando termina o anterior"
-      );
-      const corrigidos = ajuste.acao!.aplicar([sp, rj]);
-      expect(ajustesEncadeamento(corrigidos, AFAST, REGRES)).toEqual([]);
+   it("recusa lacuna entre pernoites", () => {
+      expect(
+         errosEncadeamento(
+            [
+               pernoite(SP, "2026-03-10", "2026-03-11"),
+               pernoite(RJ, "2026-03-12", "2026-03-13"),
+            ],
+            AFAST,
+            REGRES
+         )
+      ).toEqual([
+         "Rio de Janeiro, RJ (12 mar → 13 mar) deve começar em 11 mar, quando termina o anterior",
+      ]);
    });
 
-   it("cidade repetida em seguida: une os dois num só", () => {
-      const a = pernoite(SP, "2026-03-10", "2026-03-11", { obs: "ida" });
-      const b = pernoite(SP, "2026-03-12", "2026-03-13", {
-         acrec_desloc: true,
-         obs: "volta",
-      });
-      const ajustes = ajustesEncadeamento([a, b], AFAST, REGRES);
-      expect(textos(ajustes)).toEqual([
-         "São Paulo, SP (12 mar → 13 mar) deve começar em 11 mar, quando termina o anterior",
+   it("recusa a mesma cidade em pernoites seguidos", () => {
+      expect(
+         errosEncadeamento(
+            [
+               pernoite(SP, "2026-03-10", "2026-03-12"),
+               pernoite(SP, "2026-03-12", "2026-03-13"),
+            ],
+            AFAST,
+            REGRES
+         )
+      ).toEqual([
          "São Paulo, SP (12 mar → 13 mar) repete a cidade do pernoite anterior: junte os dois num só",
       ]);
-      const unidos = ajustes[1].acao!.aplicar([a, b]);
-      expect(unidos).toEqual([
-         {
-            ...a,
-            data_fim: "2026-03-13",
-            acrec_desloc: true,
-            obs: "ida · volta",
-         },
+   });
+
+   it("recusa fim antes do regresso", () => {
+      expect(
+         errosEncadeamento(
+            [pernoite(SP, "2026-03-10", "2026-03-12")],
+            AFAST,
+            REGRES
+         )
+      ).toEqual([
+         "São Paulo, SP (10 mar → 12 mar) deve terminar no regresso, 13 mar",
       ]);
-      expect(ajustesEncadeamento(unidos, AFAST, REGRES)).toEqual([]);
    });
 
-   it("fim antes do regresso: oferece terminar nele", () => {
-      const sp = pernoite(SP, "2026-03-10", "2026-03-12");
-      const [ajuste] = ajustesEncadeamento([sp], AFAST, REGRES);
-      expect(ajuste.texto).toBe(
-         "São Paulo, SP (10 mar → 12 mar) deve terminar no regresso, 13 mar"
-      );
-      expect(ajuste.acao?.rotulo).toBe("Terminar em 13 mar");
-   });
-
-   it("pernoite sem noite no meio é recusado, sem ação automática", () => {
-      const ajustes = ajustesEncadeamento(
-         [
-            pernoite(SP, "2026-03-10", "2026-03-12"),
-            pernoite(RJ, "2026-03-12", "2026-03-12"),
-            pernoite(SP, "2026-03-12", "2026-03-13"),
-         ],
-         AFAST,
-         REGRES
-      );
-      expect(ajustes).toHaveLength(1);
-      expect(ajustes[0].texto).toBe(
-         "Rio de Janeiro, RJ (12 mar) não tem noite: só o último, com meia diária, pode começar e terminar no mesmo dia"
-      );
-      expect(ajustes[0].acao).toBeUndefined();
+   it("recusa pernoite sem noite no meio", () => {
+      expect(
+         errosEncadeamento(
+            [
+               pernoite(SP, "2026-03-10", "2026-03-12"),
+               pernoite(RJ, "2026-03-12", "2026-03-12"),
+               pernoite(SP, "2026-03-12", "2026-03-13"),
+            ],
+            AFAST,
+            REGRES
+         )
+      ).toEqual([
+         "Rio de Janeiro, RJ (12 mar) não tem noite: só o último, com meia diária, pode começar e terminar no mesmo dia",
+      ]);
    });
 
    it("último sem noite só vale com meia diária", () => {
@@ -148,13 +142,13 @@ describe("encadeamento (missão nacional)", () => {
          pernoite(SP, "2026-03-10", "2026-03-13"),
          pernoite(RJ, "2026-03-13", "2026-03-13", { meia_diaria }),
       ];
-      expect(ajustesEncadeamento(pnts(false), AFAST, REGRES)).toHaveLength(1);
-      expect(ajustesEncadeamento(pnts(true), AFAST, REGRES)).toEqual([]);
+      expect(errosEncadeamento(pnts(false), AFAST, REGRES)).toHaveLength(1);
+      expect(errosEncadeamento(pnts(true), AFAST, REGRES)).toEqual([]);
    });
 
    it("missão de uma data aceita pernoite sem noite", () => {
       expect(
-         ajustesEncadeamento(
+         errosEncadeamento(
             [pernoite(SP, "2026-03-10", "2026-03-10")],
             "2026-03-10T08:00",
             "2026-03-10T18:00"
@@ -163,7 +157,7 @@ describe("encadeamento (missão nacional)", () => {
    });
 
    it("com pernoite dentro de outro, o fim é o do que termina por último", () => {
-      const ajustes = ajustesEncadeamento(
+      const erros = errosEncadeamento(
          [
             pernoite(SP, "2026-03-10", "2026-03-13"),
             pernoite(RJ, "2026-03-11", "2026-03-12"),
@@ -171,17 +165,15 @@ describe("encadeamento (missão nacional)", () => {
          AFAST,
          REGRES
       );
-      expect(textos(ajustes).some((t) => t.includes("deve terminar"))).toBe(
-         false
-      );
+      expect(erros.some((e) => e.includes("deve terminar"))).toBe(false);
    });
 
    it("não avalia sem período, sem pernoite ou fora do período", () => {
       const ok = [pernoite(SP, "2026-03-10", "2026-03-13")];
-      expect(ajustesEncadeamento(ok, "", REGRES)).toEqual([]);
-      expect(ajustesEncadeamento([], AFAST, REGRES)).toEqual([]);
+      expect(errosEncadeamento(ok, "", REGRES)).toEqual([]);
+      expect(errosEncadeamento([], AFAST, REGRES)).toEqual([]);
       expect(
-         ajustesEncadeamento(
+         errosEncadeamento(
             [pernoite(SP, "2026-03-09", "2026-03-13")],
             AFAST,
             REGRES
@@ -191,48 +183,37 @@ describe("encadeamento (missão nacional)", () => {
 });
 
 describe("janela do período", () => {
-   it("pernoite fora do período: ajusta às datas da missão", () => {
-      const sp = pernoite(SP, "2026-03-09", "2026-03-14");
-      const [ajuste] = ajustesJanela([sp], AFAST, REGRES);
-      expect(ajuste.texto).toBe(
-         "São Paulo, SP (09 mar → 14 mar) está fora do período da missão (10 mar → 13 mar)"
-      );
-      expect(ajuste.acao?.aplicar([sp])[0]).toMatchObject({
-         data_ini: "2026-03-10",
-         data_fim: "2026-03-13",
-      });
-   });
-
-   it("sem ação quando o pernoite fica todo fora", () => {
-      const [ajuste] = ajustesJanela(
-         [pernoite(SP, "2026-03-20", "2026-03-21")],
-         AFAST,
-         REGRES
-      );
-      expect(ajuste.acao).toBeUndefined();
+   it("recusa pernoite fora do período", () => {
+      expect(
+         errosJanela([pernoite(SP, "2026-03-09", "2026-03-14")], AFAST, REGRES)
+      ).toEqual([
+         "São Paulo, SP (09 mar → 14 mar) está fora do período da missão (10 mar → 13 mar)",
+      ]);
    });
 });
 
 describe("cobertura (espelho da API)", () => {
-   it("sobreposição cita os dois pernoites", () => {
-      const sp = pernoite(SP, "2026-03-10", "2026-03-13");
-      const rj = pernoite(RJ, "2026-03-11", "2026-03-13");
-      const [ajuste] = ajustesCobertura([sp, rj], true);
-      expect(ajuste.texto).toBe(
-         "São Paulo, SP (10 mar → 13 mar) e Rio de Janeiro, RJ (11 mar → 13 mar) se sobrepõem"
-      );
-      expect(ajuste.pernoites).toEqual([sp, rj]);
+   it("recusa sobreposição, citando os dois pernoites", () => {
+      expect(
+         errosCobertura(
+            [
+               pernoite(SP, "2026-03-10", "2026-03-13"),
+               pernoite(RJ, "2026-03-11", "2026-03-13"),
+            ],
+            true
+         )
+      ).toEqual([
+         "São Paulo, SP (10 mar → 13 mar) e Rio de Janeiro, RJ (11 mar → 13 mar) se sobrepõem",
+      ]);
    });
 
-   it("meia diária num trecho que não é o último, só com c/d", () => {
+   it("recusa meia diária num trecho que não é o último, só com c/d", () => {
       const pnts = [
          pernoite(SP, "2026-03-10", "2026-03-12", { meia_diaria: true }),
          pernoite(RJ, "2026-03-12", "2026-03-13"),
       ];
-      const [ajuste] = ajustesCobertura(pnts, true);
-      expect(ajuste.acao?.rotulo).toBe("Tirar meia diária");
-      expect(ajustesCobertura(ajuste.acao!.aplicar(pnts), true)).toEqual([]);
-      expect(ajustesCobertura(pnts, false)).toEqual([]);
+      expect(errosCobertura(pnts, true)).toHaveLength(1);
+      expect(errosCobertura(pnts, false)).toEqual([]);
    });
 
    it("internacional dispensa só o encadeamento", () => {
@@ -241,14 +222,10 @@ describe("cobertura (espelho da API)", () => {
          pernoite(SP, "2026-03-10", "2026-03-11", { meia_diaria: true }),
          pernoite(RJ, "2026-03-11", "2026-03-12"),
       ];
-      expect(
-         textos(ajustesPernoites({ ...base, pnts, internacional: true }))
-      ).toEqual([
+      expect(errosPernoites({ ...base, pnts, internacional: true })).toEqual([
          "Meia diária em São Paulo, SP (10 mar → 11 mar) conflita com o pernoite seguinte: o dia da troca já é pago por ele",
       ]);
-      expect(
-         textos(ajustesPernoites({ ...base, pnts, internacional: false }))
-      ).toContain(
+      expect(errosPernoites({ ...base, pnts, internacional: false })).toContain(
          "Rio de Janeiro, RJ (11 mar → 12 mar) deve terminar no regresso, 13 mar"
       );
    });
@@ -325,24 +302,14 @@ describe("cadastro da missão", () => {
       expect(mutate.mock.calls[0][0]).toMatchObject({ internacional: true });
    });
 
-   it("expõe os mesmos ajustes que bloqueiam o envio; a ação corrige", () => {
-      const result = montarComLacuna();
-      expect(textos(result.current.ajustesPnts)).toEqual([LACUNA]);
-      const [ajuste] = result.current.ajustesPnts;
-      act(() =>
-         result.current.setPnts(ajuste.acao!.aplicar(result.current.pnts))
-      );
-      expect(result.current.ajustesPnts).toEqual([]);
-      act(() => result.current.handleSave());
-      expect(mutate).toHaveBeenCalledTimes(1);
-   });
-
-   it("pernoite fora do período entra nos ajustes, não só no envio", () => {
+   it("pernoite fora do período bloqueia o envio", () => {
       const result = montarComLacuna();
       act(() => result.current.setRegres("2026-03-12T10:00"));
+      act(() => result.current.handleSave());
+      expect(mutate).not.toHaveBeenCalled();
       expect(
-         textos(result.current.ajustesPnts).some((t) =>
-            t.includes("está fora do período")
+         result.current.validationErrors.some((e) =>
+            e.includes("está fora do período")
          )
       ).toBe(true);
    });
