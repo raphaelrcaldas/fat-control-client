@@ -160,6 +160,10 @@ export function AeronaveFormModal({
    // única parada de Tab — só o botão selecionado (ou o primeiro, se a
    // situação vier fora da lista, ex. valor legado) tem tabIndex 0.
    const sitButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+   // Alvo do foco inicial do modal (`initialFocus`): a Matrícula na criação,
+   // o botão de situação selecionado na edição (matrícula ali é disabled).
+   // `autoFocus` não serve: quebra a devolução de foco ao fechar.
+   const initialFocusRef = useRef<HTMLElement | null>(null);
    const selectedSitIndex = SITUACOES.findIndex(
       (s) => s.value === formData.sit
    );
@@ -289,8 +293,9 @@ export function AeronaveFormModal({
          size="lg"
          onClose={handleClose}
          dismissible={!isSubmitting}
+         initialFocus={initialFocusRef}
       >
-         <ModalHeader>
+         <ModalHeader as="h2">
             {isEditMode
                ? `Editar Aeronave ${editingAeronave?.matricula}`
                : "Cadastrar Nova Aeronave"}
@@ -303,7 +308,7 @@ export function AeronaveFormModal({
                      htmlFor="matricula"
                      className="mb-2 block text-sm font-semibold"
                   >
-                     Matrícula <span className="text-red-500">*</span>
+                     Matrícula <span className="text-red-600">*</span>
                   </Label>
                   <TextInput
                      id="matricula"
@@ -315,15 +320,37 @@ export function AeronaveFormModal({
                      onChange={(e) => handleMatriculaChange(e.target.value)}
                      disabled={isEditMode}
                      color={errors.matricula ? "failure" : "gray"}
-                     className="font-mono text-lg tracking-widest"
+                     ref={(el) => {
+                        if (el && !isEditMode) initialFocusRef.current = el;
+                     }}
+                     aria-invalid={errors.matricula ? true : undefined}
+                     aria-describedby={
+                        errors.matricula ? "matricula-error" : undefined
+                     }
+                     theme={{
+                        field: {
+                           input: {
+                              base: "font-mono tracking-widest",
+                              sizes: { md: "text-lg/5" },
+                           },
+                        },
+                     }}
                   />
                   {errors.matricula ? (
-                     <p className="mt-1 text-sm text-red-600">
+                     <p
+                        key="matricula-error"
+                        id="matricula-error"
+                        role="alert"
+                        className="mt-1 text-sm text-red-600"
+                     >
                         {errors.matricula}
                      </p>
                   ) : (
                      !isEditMode && (
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p
+                           key="matricula-hint"
+                           className="mt-1 text-xs text-gray-500"
+                        >
                            {formData.matricula.length}/4 dígitos
                         </p>
                      )
@@ -336,13 +363,17 @@ export function AeronaveFormModal({
                      htmlFor="projeto"
                      className="mb-2 block text-sm font-semibold"
                   >
-                     Projeto <span className="text-red-500">*</span>
+                     Projeto <span className="text-red-600">*</span>
                   </Label>
                   <Select
                      id="projeto"
                      value={formData.projeto}
                      onChange={(e) => updateField("projeto", e.target.value)}
                      color={errors.projeto ? "failure" : "gray"}
+                     aria-invalid={errors.projeto ? true : undefined}
+                     aria-describedby={
+                        errors.projeto ? "projeto-error" : undefined
+                     }
                      disabled={isEditMode || projetosCarregando || projetosErro}
                   >
                      {/* Na edição o campo só exibe: a opção vem da própria
@@ -371,7 +402,11 @@ export function AeronaveFormModal({
                      )}
                   </Select>
                   {errors.projeto ? (
-                     <p className="mt-1 text-sm text-red-600">
+                     <p
+                        id="projeto-error"
+                        role="alert"
+                        className="mt-1 text-sm text-red-600"
+                     >
                         {errors.projeto}
                      </p>
                   ) : (
@@ -389,11 +424,13 @@ export function AeronaveFormModal({
                      id="sit-label"
                      className="mb-2 block text-sm font-semibold"
                   >
-                     Situação <span className="text-red-500">*</span>
+                     Situação <span className="text-red-600">*</span>
                   </Label>
                   <div
                      role="radiogroup"
                      aria-labelledby="sit-label"
+                     aria-invalid={errors.sit ? true : undefined}
+                     aria-describedby={errors.sit ? "sit-error" : undefined}
                      className="grid grid-cols-2 gap-2"
                   >
                      {SITUACOES.map((s, index) => {
@@ -404,6 +441,12 @@ export function AeronaveFormModal({
                               key={s.value}
                               ref={(el) => {
                                  sitButtonRefs.current[index] = el;
+                                 if (
+                                    el &&
+                                    isEditMode &&
+                                    index === tabbableSitIndex
+                                 )
+                                    initialFocusRef.current = el;
                               }}
                               type="button"
                               role="radio"
@@ -433,7 +476,13 @@ export function AeronaveFormModal({
                      })}
                   </div>
                   {errors.sit && (
-                     <p className="mt-1 text-sm text-red-600">{errors.sit}</p>
+                     <p
+                        id="sit-error"
+                        role="alert"
+                        className="mt-1 text-sm text-red-600"
+                     >
+                        {errors.sit}
+                     </p>
                   )}
 
                   {/* Observação vale em qualquer situação, inclusive DI. */}

@@ -36,7 +36,9 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                   <TableHeadCell>Projeto</TableHeadCell>
                   <TableHeadCell>Tipo</TableHeadCell>
                   <TableHeadCell>Situação</TableHeadCell>
-                  <TableHeadCell>Observação</TableHeadCell>
+                  <TableHeadCell className="text-left">
+                     Observação
+                  </TableHeadCell>
                   <TableHeadCell>Status</TableHeadCell>
                   <TableHeadCell>Ações</TableHeadCell>
                </TableRow>
@@ -52,14 +54,17 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                         })}
                      >
                         <TableCell
-                           className={clsx("text-base font-bold", {
-                              "text-gray-900": aeronave.active,
-                              "text-gray-500": !aeronave.active,
-                           })}
+                           className={clsx(
+                              "w-px text-base font-bold whitespace-nowrap",
+                              {
+                                 "text-gray-900": aeronave.active,
+                                 "text-gray-500": !aeronave.active,
+                              }
+                           )}
                         >
                            {aeronave.matricula}
                         </TableCell>
-                        <TableCell className="text-center align-middle">
+                        <TableCell className="w-px text-center align-middle whitespace-nowrap">
                            <div className="flex flex-col leading-tight uppercase">
                               <span className="font-semibold text-gray-900">
                                  {aeronave.proj.modelo}
@@ -69,7 +74,7 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                               </span>
                            </div>
                         </TableCell>
-                        <TableCell className="text-center align-middle">
+                        <TableCell className="w-px text-center align-middle whitespace-nowrap">
                            {aeronave.is_sim ? (
                               <span className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700">
                                  Simulador
@@ -80,28 +85,40 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                               </span>
                            )}
                         </TableCell>
-                        <TableCell className="text-center align-middle">
-                           <Tooltip content={situacaoMeta(aeronave.sit).label}>
-                              <span
-                                 className={clsx(
-                                    "inline-block w-10 rounded p-2 font-bold",
-                                    situacaoMeta(aeronave.sit).badge
-                                 )}
+                        <TableCell className="w-px text-center align-middle whitespace-nowrap">
+                           {/* O wrapper do Tooltip é um bloco `w-fit` que ignora o
+                               `text-center`: o flex recentra o chip na coluna. */}
+                           <div className="flex justify-center">
+                              <Tooltip
+                                 content={situacaoMeta(aeronave.sit).label}
                               >
-                                 {aeronave.sit}
-                                 {/* O Tooltip só dispara no hover/foco do
-                                     mouse; o span não é focável. Sem isto o
-                                     leitor de tela anuncia só a sigla. */}
-                                 <span className="sr-only">
-                                    {" "}
-                                    {situacaoMeta(aeronave.sit).label}
+                                 <span
+                                    className={clsx(
+                                       "inline-block w-10 rounded p-2 font-bold",
+                                       situacaoMeta(aeronave.sit).badge
+                                    )}
+                                 >
+                                    {aeronave.sit}
+                                    {/* O Tooltip só dispara no hover/foco do
+                                        mouse; o span não é focável. Sem isto o
+                                        leitor de tela anuncia só a sigla. */}
+                                    <span className="sr-only">
+                                       {" "}
+                                       {situacaoMeta(aeronave.sit).label}
+                                    </span>
                                  </span>
-                              </span>
-                           </Tooltip>
+                              </Tooltip>
+                           </div>
                         </TableCell>
-                        <TableCell className="max-w-xs text-gray-600">
+                        {/* Única coluna elástica: `w-full max-w-0` faz a célula
+                            receber a sobra da tabela e truncar só quando ela
+                            acaba; o texto inteiro fica no `title`. */}
+                        <TableCell className="w-full max-w-0 text-left text-gray-600">
                            {aeronave.obs ? (
-                              <span className="whitespace-pre-line">
+                              <span
+                                 className="block truncate"
+                                 title={aeronave.obs}
+                              >
                                  {aeronave.obs}
                               </span>
                            ) : (
@@ -113,19 +130,19 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                               </>
                            )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="w-px whitespace-nowrap">
                            <span
                               className={clsx(
                                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
                                  aeronave.active
                                     ? "bg-green-100 text-green-800"
-                                    : "bg-red-100 text-red-800"
+                                    : "bg-slate-100 text-slate-700"
                               )}
                            >
                               {aeronave.active ? "Ativa" : "Inativa"}
                            </span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="w-px whitespace-nowrap">
                            <PermBased
                               resource={"ops.aeronaves"}
                               requiredPerm={"update"}

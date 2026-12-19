@@ -44,8 +44,9 @@ export function SituacaoSummary({
             // filtro e mostrar a frota inteira — inclusive as inativas. O
             // nome acessível PRECISA começar pelo texto visível (WCAG 2.5.3,
             // "Label in Name"), senão comando de voz por "Ativas" não acha o
-            // botão e o leitor de tela anuncia algo que não está na tela.
-            aria-label="Ativas: mostrar toda a frota"
+            // botão e o leitor de tela anuncia algo que não está na tela. Por
+            // isso o complemento é `sr-only` depois do número, e não um
+            // `aria-label` que substituiria o texto visível.
             title="Mostrar toda a frota"
             className={clsx(
                cardButtonBase,
@@ -66,6 +67,7 @@ export function SituacaoSummary({
                         / {aeronaves.length}
                      </span>
                   )}
+                  <span className="sr-only">: mostrar toda a frota</span>
                </p>
             </div>
             <MdFlightTakeoff className="h-5 w-5 shrink-0 text-gray-400" />

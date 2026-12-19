@@ -122,7 +122,10 @@ export default function AeronavesPage() {
          {showSkeleton ? (
             <AeronaveListSkeleton />
          ) : showError ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
+            <div
+               role="alert"
+               className="flex h-64 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm"
+            >
                <div className="mb-4 rounded-full bg-red-50 p-4">
                   <HiExclamationCircle className="h-12 w-12 text-red-500" />
                </div>
