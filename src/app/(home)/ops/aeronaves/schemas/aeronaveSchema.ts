@@ -11,6 +11,9 @@ import { MdCheckCircle, MdWarning, MdCancel, MdBuild } from "react-icons/md";
  *   escuro. Branco sobre `*-400/-500` reprovava AA (1,9:1 a 2,7:1).
  * - `accent`: barra decorativa (`aria-hidden`) do resumo — sem texto por
  *   cima, cor sólida.
+ * - `selected`: opção marcada no seletor de situação do modal.
+ * - `summarySelected`: card selecionado do resumo — borda escura (>= 3:1
+ *   sobre o fundo da página, WCAG 1.4.11) e tinta leve; ver `SituacaoSummary`.
  */
 export const SITUACOES = [
    {
@@ -21,7 +24,7 @@ export const SITUACOES = [
       badge: "bg-emerald-100 text-emerald-800",
       accent: "bg-emerald-500",
       iconColor: "text-emerald-600",
-      ring: "ring-emerald-600",
+      summarySelected: "border-emerald-600 bg-emerald-50/60",
       selected: "border-emerald-500 bg-emerald-50",
    },
    {
@@ -32,7 +35,7 @@ export const SITUACOES = [
       badge: "bg-orange-100 text-orange-800",
       accent: "bg-orange-500",
       iconColor: "text-orange-600",
-      ring: "ring-orange-600",
+      summarySelected: "border-orange-600 bg-orange-50/60",
       selected: "border-orange-500 bg-orange-50",
    },
    {
@@ -43,7 +46,7 @@ export const SITUACOES = [
       badge: "bg-red-100 text-red-800",
       accent: "bg-red-500",
       iconColor: "text-red-600",
-      ring: "ring-red-600",
+      summarySelected: "border-red-600 bg-red-50/60",
       selected: "border-red-500 bg-red-50",
    },
    {
@@ -54,7 +57,7 @@ export const SITUACOES = [
       badge: "bg-slate-100 text-slate-700",
       accent: "bg-slate-400",
       iconColor: "text-slate-600",
-      ring: "ring-slate-500",
+      summarySelected: "border-slate-500 bg-slate-50/60",
       selected: "border-slate-400 bg-slate-50",
    },
 ] as const;
@@ -69,7 +72,7 @@ export interface SituacaoMeta {
    badge: string;
    accent: string;
    iconColor: string;
-   ring: string;
+   summarySelected: string;
    selected: string;
 }
 
@@ -81,7 +84,7 @@ const SITUACAO_FALLBACK: SituacaoMeta = {
    badge: "bg-slate-100 text-slate-700",
    accent: "bg-slate-400",
    iconColor: "text-slate-600",
-   ring: "ring-slate-500",
+   summarySelected: "border-slate-500 bg-slate-50/60",
    selected: "border-slate-400 bg-slate-50",
 };
 

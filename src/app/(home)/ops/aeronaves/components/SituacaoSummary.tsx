@@ -16,6 +16,17 @@ interface SituacaoSummaryProps {
 const cardButtonBase =
    "w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1";
 
+// Selecionado é calmo, mas inequívoco: borda de 1px num tom escuro (>= 3:1
+// sobre o fundo da página — WCAG 1.4.11; a borda 500 dava 2,37:1 no verde),
+// tinta leve e um degrau de sombra. Sem anel: o contorno de 3px saturado
+// gritava, e o anel fica reservado ao foco por teclado, que assim continua
+// distinguível. A borda continua com 1px para não mexer na geometria (o
+// skeleton espelha 65,8px). Rótulo mais escuro e contagem em `font-bold`
+// somam canais não cromáticos.
+const cardTransition = "transition duration-200 ease-out";
+const cardUnselected =
+   "border-slate-200 bg-white shadow-sm hover:border-slate-300 hover:bg-slate-50/70";
+
 export function SituacaoSummary({
    aeronaves,
    selectedSituacao,
@@ -50,17 +61,30 @@ export function SituacaoSummary({
             title="Mostrar toda a frota"
             className={clsx(
                cardButtonBase,
-               "flex items-center justify-between rounded border px-3 py-2.5 shadow-sm transition-colors",
+               cardTransition,
+               "flex items-center justify-between rounded border px-3 py-2.5",
                selectedSituacao === null
-                  ? "border-primary-500 ring-primary-600 bg-primary-50 ring-2"
-                  : "border-slate-200 bg-white hover:border-slate-300"
+                  ? "border-primary-600 bg-primary-50/50 shadow"
+                  : cardUnselected
             )}
          >
             <div className="min-w-0">
-               <p className="text-[11px] font-medium tracking-wide text-gray-600 uppercase">
+               <p
+                  className={clsx(
+                     "text-[11px] font-medium tracking-wide uppercase",
+                     selectedSituacao === null
+                        ? "text-gray-900"
+                        : "text-gray-600"
+                  )}
+               >
                   Ativas
                </p>
-               <p className="mt-0.5 text-2xl font-semibold text-gray-900">
+               <p
+                  className={clsx(
+                     "mt-0.5 text-2xl text-gray-900",
+                     selectedSituacao === null ? "font-bold" : "font-semibold"
+                  )}
+               >
                   {totalActive}
                   {totalInactive > 0 && (
                      <span className="ml-1 text-sm font-normal text-gray-600">
@@ -87,23 +111,29 @@ export function SituacaoSummary({
                   aria-pressed={isSelected}
                   className={clsx(
                      cardButtonBase,
-                     "relative flex items-center justify-between overflow-hidden rounded border px-3 py-2.5 shadow-sm transition-colors",
-                     // O anel (>=3:1 sobre branco) é o que sustenta o estado
-                     // selecionado: só a borda colorida dava 2,47:1 no verde,
-                     // abaixo do mínimo de indicador de estado (WCAG 1.4.11).
-                     // O `font-bold` na contagem soma um canal não-cromático,
-                     // para não depender de matiz.
+                     cardTransition,
+                     "relative flex items-center justify-between overflow-hidden rounded border px-3 py-2.5",
+                     // Estado selecionado: ver o comentário de `cardTransition`.
                      isSelected
-                        ? [item.selected, "ring-2", item.ring]
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                        ? [item.summarySelected, "shadow"]
+                        : cardUnselected
                   )}
                >
                   <span
-                     className={`absolute top-0 bottom-0 left-0 w-1 ${item.accent}`}
+                     className={clsx(
+                        "absolute top-0 bottom-0 left-0 transition-[width] duration-200 ease-out",
+                        isSelected ? "w-1.5" : "w-1",
+                        item.accent
+                     )}
                      aria-hidden="true"
                   />
                   <div className="min-w-0 pl-1">
-                     <p className="text-[11px] font-medium tracking-wide text-gray-600 uppercase">
+                     <p
+                        className={clsx(
+                           "text-[11px] font-medium tracking-wide uppercase",
+                           isSelected ? "text-gray-900" : "text-gray-600"
+                        )}
+                     >
                         {item.labelPlural}
                      </p>
                      <p
