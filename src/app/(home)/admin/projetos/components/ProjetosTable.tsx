@@ -35,8 +35,9 @@ interface ProjetosTableProps {
 }
 
 /** Respiro horizontal menor no celular: com o `px-6` do tema as quatro
- *  colunas passam de 360px e as ações ficam atrás do scroll lateral. */
-const CELL = "px-3 sm:px-6";
+ *  colunas passam de 360px e as ações ficam atrás do scroll lateral; o
+ *  `px-2` devolve ao nome do modelo o espaço que ele perde truncando. */
+const CELL = "px-2 sm:px-6";
 
 /** Cabeçalho compartilhado pela tabela e pelo skeleton — as larguras precisam
  *  ser as mesmas nos dois para não haver salto quando os dados chegam. */
@@ -47,7 +48,9 @@ function ProjetosTableHead() {
             <TableHeadCell className={clsx(CELL, "sm:w-20")}>
                Projeto
             </TableHeadCell>
-            <TableHeadCell className={clsx(CELL, "sm:w-40")}>
+            {/* Largura fixa no desktop (a célula trunca): cabe "SIM KC-390" +
+                selo SIMULADOR com folga, e o skeleton fica igual à carga. */}
+            <TableHeadCell className={clsx(CELL, "sm:w-56")}>
                Modelo
             </TableHeadCell>
             <TableHeadCell className={CELL}>
@@ -99,10 +102,36 @@ export function ProjetosTable({
                         <TableCell
                            className={clsx(
                               CELL,
-                              "font-semibold whitespace-nowrap text-slate-800"
+                              // `max-w-0`: quem dá a largura é a classe, não o
+                              // texto — o nome trunca. No celular esta é a
+                              // coluna elástica (fica com a sobra, para as
+                              // ações não irem para trás do scroll lateral);
+                              // no desktop vale o `sm:w-56` do cabeçalho.
+                              "max-w-0 font-semibold whitespace-nowrap text-slate-800 max-sm:w-full"
                            )}
                         >
-                           {projeto.modelo}
+                           <div className="flex items-center">
+                              <span
+                                 className="min-w-0 truncate"
+                                 title={projeto.modelo}
+                              >
+                                 {projeto.modelo}
+                              </span>
+                              {projeto.is_sim && (
+                                 // Dentro da célula do modelo, sem coluna nova. No
+                                 // celular a forma curta, como no cabeçalho, e
+                                 // fora do truncamento: é o que identifica o
+                                 // simulador quando o nome é cortado.
+                                 <span className="ml-2 inline-flex shrink-0 items-center rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wide text-slate-700 uppercase ring-1 ring-slate-200 ring-inset">
+                                    <span aria-hidden className="sm:hidden">
+                                       Sim
+                                    </span>
+                                    <span className="sr-only sm:not-sr-only">
+                                       Simulador
+                                    </span>
+                                 </span>
+                              )}
+                           </div>
                         </TableCell>
                         <TableCell className={CELL}>
                            {projeto.tenants.length > 0 ? (
@@ -234,8 +263,10 @@ export function ProjetosTableSkeleton({ rows = 4 }: { rows?: number }) {
                         <TableCell className={CELL}>
                            <Skeleton className="size-9 rounded-md" />
                         </TableCell>
-                        <TableCell className={CELL}>
-                           <Skeleton className="h-4 w-20" />
+                        <TableCell
+                           className={clsx(CELL, "max-w-0 max-sm:w-full")}
+                        >
+                           <Skeleton className="h-4 w-20 sm:w-28" />
                         </TableCell>
                         <TableCell className={CELL}>
                            <div className="flex flex-nowrap items-center gap-1">

@@ -10,6 +10,7 @@ import {
    ModalHeader,
    Spinner,
    TextInput,
+   ToggleSwitch,
 } from "flowbite-react";
 import type { ProjetoAdminOut, ProjetoCreate } from "services/routes/projetos";
 
@@ -88,6 +89,8 @@ function ProjetoForm({
    const editando = projeto !== null;
    const [idProjeto, setIdProjeto] = useState(projeto?.id_projeto ?? "");
    const [modeloTexto, setModeloTexto] = useState(projeto?.modelo ?? "");
+   // Só na criação: o backend recusa (422) `is_sim` no PUT.
+   const [isSim, setIsSim] = useState(false);
    // O erro do identificador só aparece depois do blur ou de uma tentativa de
    // envio: acusar já no 1º caractere vermelho, sem texto, assusta à toa.
    const [idTocado, setIdTocado] = useState(false);
@@ -112,7 +115,7 @@ function ProjetoForm({
       if (!podeSalvar || isSaving || enviando.current) return;
       enviando.current = true;
       try {
-         await onSubmit({ id_projeto: id, modelo });
+         await onSubmit({ id_projeto: id, modelo, is_sim: isSim });
       } finally {
          enviando.current = false;
       }
@@ -193,6 +196,32 @@ function ProjetoForm({
                      mas as ordens de missão já emitidas mantêm o nome antigo.
                   </p>
                )}
+
+               <div className="col-span-2 flex flex-col gap-1">
+                  {editando ? (
+                     <p className="text-sm text-slate-700">
+                        <span className="font-medium">Simulador:</span>{" "}
+                        {projeto.is_sim ? "sim" : "não"}
+                     </p>
+                  ) : (
+                     // Mesmo controle das caixas do formulário de aeronave; o
+                     // padding leva o alvo do pill (21px) ao piso de 24px.
+                     <ToggleSwitch
+                        label="Simulador"
+                        checked={isSim}
+                        color="dark"
+                        className="py-1.5"
+                        aria-describedby="projeto-sim-ajuda"
+                        // Guard no lugar de `disabled`: o foco não cai no body.
+                        onChange={(v) => !isSaving && setIsSim(v)}
+                     />
+                  )}
+                  <p id="projeto-sim-ajuda" className="text-xs text-slate-500">
+                     A marca de simulador só se define na criação. As aeronaves
+                     do projeto contam como simulador, e tripulante não pode ser
+                     cadastrado nele.
+                  </p>
+               </div>
             </div>
          </ModalBody>
          <ModalFooter>

@@ -110,7 +110,6 @@ export const aeronaveFormSchema = z.object({
    sit: z.enum(SITUACAO_VALUES, "Selecione uma situação"),
    obs: z.string().nullable().optional(),
    active: z.boolean(),
-   is_sim: z.boolean(),
    projeto: z.string().length(2, "Selecione um projeto"),
 });
 
@@ -121,6 +120,5 @@ export const defaultAeronaveValues: AeronaveFormData = {
    sit: "DI",
    obs: null,
    active: true,
-   is_sim: false,
    projeto: "",
 };

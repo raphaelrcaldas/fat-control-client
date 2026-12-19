@@ -54,7 +54,6 @@ const AERONAVE_ERROR_LABELS: ApiErrorLabels = {
       sit: "Situação",
       obs: "Observação",
       active: "Ativa",
-      is_sim: "Simulador",
       projeto: "Projeto",
    },
 };
@@ -99,7 +98,6 @@ export function AeronaveFormModal({
                sit: editingAeronave.sit as AeronaveFormData["sit"],
                obs: editingAeronave.obs || null,
                active: editingAeronave.active,
-               is_sim: editingAeronave.is_sim,
                projeto: editingAeronave.proj.id_projeto,
             });
          } else {
@@ -128,8 +126,7 @@ export function AeronaveFormModal({
       return (
          formData.sit !== editingAeronave.sit ||
          normalizeObs(formData.obs) !== normalizeObs(editingAeronave.obs) ||
-         formData.active !== editingAeronave.active ||
-         formData.is_sim !== editingAeronave.is_sim
+         formData.active !== editingAeronave.active
       );
    }, [formData, editingAeronave, isEditMode]);
 
@@ -216,8 +213,6 @@ export function AeronaveFormModal({
                updateData.obs = obs;
             if (formData.active !== editingAeronave!.active)
                updateData.active = formData.active;
-            if (formData.is_sim !== editingAeronave!.is_sim)
-               updateData.is_sim = formData.is_sim;
 
             const res = await updateMutation.mutateAsync({
                matricula: editingAeronave!.matricula,
@@ -237,7 +232,6 @@ export function AeronaveFormModal({
                active: formData.active,
                sit: formData.sit,
                obs: normalizeObs(formData.obs),
-               is_sim: formData.is_sim,
                projeto: formData.projeto,
             });
 
@@ -370,6 +364,7 @@ export function AeronaveFormModal({
                            {projetos.map((p) => (
                               <option key={p.id_projeto} value={p.id_projeto}>
                                  {p.id_projeto} — {p.modelo}
+                                 {p.is_sim ? " (simulador)" : ""}
                               </option>
                            ))}
                         </>
@@ -476,13 +471,6 @@ export function AeronaveFormModal({
                      color="green"
                      className="py-1.5"
                      onChange={(val) => updateField("active", val)}
-                  />
-                  <ToggleSwitch
-                     label="Simulador"
-                     checked={formData.is_sim}
-                     color="purple"
-                     className="py-1.5"
-                     onChange={(val) => updateField("is_sim", val)}
                   />
                </div>
 

@@ -13,6 +13,7 @@ const tenantRoute = "tenants/";
 export const ProjetoOutSchema = z.object({
    id_projeto: z.string(),
    modelo: z.string(),
+   is_sim: z.boolean(),
 }) satisfies z.ZodType<ProjetoAnvOut>;
 
 /** Linha do catálogo: `tenants` são os `organizacao_id` que operam o projeto,
@@ -26,9 +27,12 @@ export type ProjetoAdminOut = z.infer<typeof ProjetoAdminOutSchema>;
 export interface ProjetoCreate {
    id_projeto: string;
    modelo: string;
+   /** Só na criação: o backend usa `false` quando ausente. */
+   is_sim?: boolean;
 }
 
-/** Só o modelo: `id_projeto` é a PK e o backend recusa (422) no corpo. */
+/** Só o modelo: `id_projeto` (a PK) e `is_sim` (definido na criação) o
+ *  backend recusa (422) no corpo. */
 export interface ProjetoUpdate {
    modelo: string;
 }

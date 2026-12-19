@@ -127,8 +127,8 @@ export function ProjetoTenantsModal({
             <div className="space-y-4">
                <p className="text-sm text-slate-600">
                   Só as organizações associadas enxergam as aeronaves deste
-                  projeto e podem escolhê-lo no cadastro de tripulante e de
-                  aeronave.
+                  projeto e podem escolhê-lo no cadastro de{" "}
+                  {projeto?.is_sim ? "aeronave" : "tripulante e de aeronave"}.
                </p>
 
                {associados.length > 0 ? (

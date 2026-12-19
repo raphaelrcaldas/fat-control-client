@@ -43,10 +43,14 @@ export function TripReadView({ trip, tripId }: TripReadViewProps) {
       label: `${key.toUpperCase()} - ${label}`,
    }));
 
-   const projOptions = projetos.map((projeto) => ({
-      value: projeto.modelo,
-      label: projeto.modelo.toUpperCase(),
-   }));
+   // Tripulante não pode ter projeto de simulador (o backend responde 400),
+   // como no cadastro (`FuncFields`).
+   const projOptions = projetos
+      .filter((projeto) => !projeto.is_sim)
+      .map((projeto) => ({
+         value: projeto.modelo,
+         label: projeto.modelo.toUpperCase(),
+      }));
 
    // `data_op` é obrigatório para tripulante não-aluno (`oper !== 'al'`) —
    // regra espelhada de `schemas/ops/tripulantes.py:28-33` (BaseTrip.

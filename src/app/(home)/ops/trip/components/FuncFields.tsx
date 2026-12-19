@@ -21,6 +21,10 @@ type FuncFieldsProps = {
  */
 export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
    const { data: projetos = [], isLoading: loadingProjetos } = useOrgProjetos();
+   // Projeto de simulador não é atribuível a tripulante (o backend responde
+   // 400). O mesmo hook serve a aeronaves e indicadores, que precisam de todos:
+   // o recorte é daqui.
+   const projetosTrip = projetos.filter((projeto) => !projeto.is_sim);
    const { funcoes } = useFuncoes();
 
    return (
@@ -86,7 +90,7 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
                <option value="">
                   {loadingProjetos ? "Carregando..." : "Selecione"}
                </option>
-               {projetos.map((projeto) => (
+               {projetosTrip.map((projeto) => (
                   <option key={projeto.id_projeto} value={projeto.modelo}>
                      {projeto.modelo.toUpperCase()}
                   </option>

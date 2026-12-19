@@ -6,6 +6,8 @@ const aeronaveRoute = "ops/aeronaves/";
 export interface ProjetoAnvOut {
    id_projeto: string;
    modelo: string;
+   /** Projeto de simulador: a marca é do projeto e só se define na criação. */
+   is_sim: boolean;
 }
 
 export interface AeronavePublic {
@@ -24,7 +26,6 @@ export interface AeronaveCreate {
    active: boolean;
    sit: string;
    obs: string | null;
-   is_sim?: boolean;
    projeto: string;
 }
 
@@ -32,7 +33,6 @@ export interface AeronaveUpdate {
    active?: boolean;
    sit?: string;
    obs?: string | null;
-   is_sim?: boolean;
 }
 
 export interface PaginatedResponse<T> {
