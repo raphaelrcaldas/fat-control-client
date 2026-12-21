@@ -133,7 +133,8 @@ export function EditableTripField({
             data: { [fieldName]: newVal } as Partial<UpdateTripData>,
          });
 
-         push({ message: `${label} atualizado`, type: "success" });
+         // "Campo …" concorda com qualquer rótulo ("Função", "Trigrama").
+         push({ message: `Campo ${label} atualizado`, type: "success" });
          setEditing(false);
       } catch (err: unknown) {
          push({

@@ -118,7 +118,8 @@ export function EditableField({
             data: { [fieldName]: newVal } as UserUpdate,
          });
 
-         push({ message: `${label} atualizado`, type: "success" });
+         // "Campo …" concorda com qualquer rótulo ("Função", "Telefone").
+         push({ message: `Campo ${label} atualizado`, type: "success" });
          setEditing(false);
       } catch (err: unknown) {
          push({
