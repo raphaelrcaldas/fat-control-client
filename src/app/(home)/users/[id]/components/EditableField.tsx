@@ -7,8 +7,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useMask } from "@react-input/mask";
-import { TextInput, Select, Spinner } from "flowbite-react";
-import { HiPencil, HiCheck, HiX } from "react-icons/hi";
+import { TextInput, Select } from "flowbite-react";
 import type { UserUpdate } from "services/routes/users";
 import { formatPhone, phoneMaskConfig } from "@/constants/formats";
 import { SearchableSelect } from "@/components/SearchableSelect";
@@ -17,6 +16,9 @@ import { useToast } from "@/app/context/toast";
 import { FieldIconChip } from "./FieldIconChip";
 import { formatUserSaveError } from "../../userErrors";
 import { FieldFocusContext } from "./FieldFocusContext";
+import { FieldEditButton, FieldSaveCancel } from "./FieldActions";
+import { useReturnFocusOnClose } from "./useReturnFocusOnClose";
+import { CONTROL_TEXT, EDITOR_W } from "./fieldStyles";
 
 export type FieldType =
    "text" | "email" | "date" | "number" | "select" | "searchable" | "phone";
@@ -51,6 +53,14 @@ export function EditableField({
    // Último nonce de foco já tratado — evita reabrir a edição quando o
    // efeito re-roda por mudança de `rawValue` (ex.: refetch após salvar).
    const lastFocusN = useRef(0);
+   // Ao fechar a edição o foco volta ao lápis, se ficou órfão no `body`.
+   const editBtnRef = useReturnFocusOnClose(editing);
+   // Trava síncrona: `saving` só muda após o render, e dois Enter seguidos
+   // poderiam passar pelo guard antes disso.
+   const savingRef = useRef(false);
+
+   // Wrapper do trilho do editor: dele se acha o gatilho do `searchable`.
+   const editorRef = useRef<HTMLDivElement>(null);
 
    const saving = updateMutation.isPending;
 
@@ -71,12 +81,24 @@ export function EditableField({
       }
    }, [focusReq, fieldName, rawValue, type]);
 
+   // O gatilho do `SearchableSelect` não tem `autoFocus`: focá-lo ao abrir.
+   useEffect(() => {
+      if (editing && type === "searchable") {
+         editorRef.current
+            ?.querySelector<HTMLButtonElement>(
+               'button[aria-haspopup="listbox"]'
+            )
+            ?.focus();
+      }
+   }, [editing, type]);
+
    function cancelEdit() {
       setLocalValue(rawValue);
       setEditing(false);
    }
 
    async function save() {
+      if (savingRef.current) return;
       const stripped =
          type === "phone" ? localValue.replace(/\D/g, "") : localValue;
       const newVal =
@@ -89,6 +111,7 @@ export function EditableField({
          return;
       }
 
+      savingRef.current = true;
       try {
          await updateMutation.mutateAsync({
             id: userId,
@@ -102,12 +125,22 @@ export function EditableField({
             message: formatUserSaveError(err, "Erro ao atualizar"),
             type: "error",
          });
+      } finally {
+         savingRef.current = false;
       }
    }
 
    function handleKeyDown(e: React.KeyboardEvent) {
-      if (e.key === "Enter") save();
-      if (e.key === "Escape") cancelEdit();
+      if (e.key === "Enter" || e.key === "Escape") {
+         // Sem isto o keypress do Enter cai no lápis recém-focado
+         // (useReturnFocusOnClose) e reabre o editor. Não remover.
+         e.preventDefault();
+         // Durante o PATCH, ou com a tecla segurada (repeat), nada age: Enter
+         // repetido fecharia o editor recém-aberto ou repetiria o save.
+         if (saving || e.repeat) return;
+         if (e.key === "Enter") save();
+         else cancelEdit();
+      }
    }
 
    if (editing) {
@@ -122,33 +155,48 @@ export function EditableField({
                   {label}
                </p>
                <div className="flex items-center gap-1.5">
-                  {/* Listas precisam de mais largura que texto/data para
-                      caber o rótulo inteiro da opção sem truncar. */}
+                  {/* Trilho único de largura para todo tipo de editor. */}
                   <div
-                     className={clsx(
-                        "w-full",
-                        type === "select" || type === "searchable"
-                           ? "max-w-sm"
-                           : "max-w-48"
-                     )}
+                     ref={editorRef}
+                     className={clsx(EDITOR_W, CONTROL_TEXT)}
+                     // Esc com a lista fechada cancela a edição; com ela
+                     // aberta o `SearchableSelect` o trata em `window`.
+                     onKeyDown={
+                        type === "searchable"
+                           ? (e) => {
+                                if (
+                                   e.key === "Escape" &&
+                                   !e.defaultPrevented &&
+                                   !saving
+                                ) {
+                                   e.preventDefault();
+                                   cancelEdit();
+                                }
+                             }
+                           : undefined
+                     }
                   >
                      {type === "phone" ? (
-                        <input
+                        <TextInput
                            ref={phoneMaskRef}
                            aria-label={label}
-                           type="text"
+                           type="tel"
+                           inputMode="numeric"
                            value={localValue}
                            onChange={(e) => setLocalValue(e.target.value)}
                            onKeyDown={handleKeyDown}
+                           readOnly={saving}
                            placeholder="(__) _____-____"
-                           className="block w-40 rounded border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                            autoFocus
                         />
                      ) : type === "select" && options ? (
                         <Select
                            aria-label={label}
                            value={localValue}
-                           onChange={(e) => setLocalValue(e.target.value)}
+                           aria-disabled={saving}
+                           onChange={(e) => {
+                              if (!saving) setLocalValue(e.target.value);
+                           }}
                            onKeyDown={handleKeyDown}
                            autoFocus
                         >
@@ -165,7 +213,9 @@ export function EditableField({
                         <SearchableSelect
                            clearable
                            value={localValue}
-                           onChange={setLocalValue}
+                           onChange={(v) => {
+                              if (!saving) setLocalValue(v);
+                           }}
                            options={options}
                         />
                      ) : (
@@ -175,31 +225,18 @@ export function EditableField({
                            value={localValue}
                            onChange={(e) => setLocalValue(e.target.value)}
                            onKeyDown={handleKeyDown}
+                           readOnly={saving}
                            maxLength={maxLength}
                            autoFocus
                         />
                      )}
                   </div>
-                  {saving ? (
-                     <Spinner size="sm" color="primary" />
-                  ) : (
-                     <>
-                        <button
-                           onClick={save}
-                           className="shrink-0 rounded p-1 text-green-600 transition-colors hover:bg-green-50"
-                           aria-label="Salvar"
-                        >
-                           <HiCheck className="h-4.5 w-4.5" />
-                        </button>
-                        <button
-                           onClick={cancelEdit}
-                           className="shrink-0 rounded p-1 text-gray-400 transition-colors hover:bg-gray-100"
-                           aria-label="Cancelar"
-                        >
-                           <HiX className="h-4.5 w-4.5" />
-                        </button>
-                     </>
-                  )}
+                  <FieldSaveCancel
+                     onSave={save}
+                     onCancel={cancelEdit}
+                     saving={saving}
+                     enterSaves={type !== "searchable"}
+                  />
                </div>
             </div>
          </div>
@@ -209,7 +246,7 @@ export function EditableField({
    return (
       <div
          id={`field-${fieldName}`}
-         className="group flex items-center gap-3 px-5 py-3.5"
+         className="flex items-center gap-3 px-5 py-3.5"
       >
          <FieldIconChip icon={Icon} />
          <div className="min-w-0">
@@ -220,13 +257,11 @@ export function EditableField({
                <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
                   {value || "—"}
                </p>
-               <button
+               <FieldEditButton
+                  ref={editBtnRef}
+                  label={label}
                   onClick={startEdit}
-                  className="shrink-0 rounded p-0.5 text-gray-300 opacity-100 transition-all hover:bg-gray-100 hover:text-gray-600 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
-                  aria-label={`Editar ${label}`}
-               >
-                  <HiPencil className="h-3.5 w-3.5" />
-               </button>
+               />
             </div>
          </div>
       </div>

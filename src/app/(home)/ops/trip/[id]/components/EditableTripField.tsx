@@ -1,20 +1,30 @@
 /**
  * Campo com edição inline do tripulante. Exibe o valor e, ao clicar no
  * lápis, abre o editor adequado ao tipo (texto, data ou select), salvando
- * um único campo por PATCH. Porte de `users/[id]/components/EditableField`
- * sem `type="phone"` e sem `FieldFocusContext` (não há banner de pendências
- * no tripulante, então não há consumidor do contexto de foco).
+ * um único campo por PATCH. Irmão de `users/[id]/components/EditableField`:
+ * compartilha com ele o chip, os botões (`FieldActions`) e as classes de
+ * largura e texto do editor (`fieldStyles`), para as duas telas editarem
+ * igual. Não tem `type="phone"` nem `FieldFocusContext` (não há banner de
+ * pendências no tripulante, então não há consumidor do contexto de foco).
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import clsx from "clsx";
-import { TextInput, Select, Spinner } from "flowbite-react";
-import { HiPencil, HiCheck, HiX } from "react-icons/hi";
+import { TextInput, Select } from "flowbite-react";
 import type { UpdateTripData } from "services/routes/trips";
 import { usePatchTrip } from "@/hooks/queries/useTrips";
 import { useToast } from "@/app/context/toast";
 import { formatSaveError } from "utils/apiErrors";
 import { FieldIconChip } from "@/app/(home)/users/[id]/components/FieldIconChip";
+import {
+   FieldEditButton,
+   FieldSaveCancel,
+} from "@/app/(home)/users/[id]/components/FieldActions";
+import { useReturnFocusOnClose } from "@/app/(home)/users/[id]/components/useReturnFocusOnClose";
+import {
+   CONTROL_TEXT,
+   EDITOR_W,
+} from "@/app/(home)/users/[id]/components/fieldStyles";
 import { TRIP_FIELD_LABELS } from "./tripFieldLabels";
 
 const ERROR_LABELS = { fields: TRIP_FIELD_LABELS };
@@ -68,6 +78,11 @@ export function EditableTripField({
    const [blockMsg, setBlockMsg] = useState<string | null>(null);
    const patchMutation = usePatchTrip();
    const { push } = useToast();
+   // Ao fechar a edição o foco volta ao lápis, se ficou órfão no `body`.
+   const editBtnRef = useReturnFocusOnClose(editing);
+   // Trava síncrona: `saving` só muda após o render, e dois Enter seguidos
+   // poderiam passar pelo guard antes disso.
+   const savingRef = useRef(false);
 
    const saving = patchMutation.isPending;
 
@@ -93,6 +108,7 @@ export function EditableTripField({
    }
 
    async function save() {
+      if (savingRef.current) return;
       const newVal = localValue.trim() || null;
 
       if (blockClear && newVal === null) {
@@ -110,6 +126,7 @@ export function EditableTripField({
          return;
       }
 
+      savingRef.current = true;
       try {
          await patchMutation.mutateAsync({
             id: tripId,
@@ -123,16 +140,25 @@ export function EditableTripField({
             message: formatSaveError(err, "Erro ao atualizar", ERROR_LABELS),
             type: "error",
          });
+      } finally {
+         savingRef.current = false;
       }
    }
 
    function handleKeyDown(e: React.KeyboardEvent) {
-      if (keyFilter && !keyFilter(e.key)) {
+      // Enter/Esc antes do keyFilter: filtros como o do trigrama não os aceitam.
+      if (e.key === "Enter" || e.key === "Escape") {
+         // Sem isto o keypress do Enter cai no lápis recém-focado
+         // (useReturnFocusOnClose) e reabre o editor. Não remover.
          e.preventDefault();
+         // Durante o PATCH, ou com a tecla segurada (repeat), nada age: Enter
+         // repetido fecharia o editor recém-aberto ou repetiria o save.
+         if (saving || e.repeat) return;
+         if (e.key === "Enter") save();
+         else cancelEdit();
          return;
       }
-      if (e.key === "Enter") save();
-      if (e.key === "Escape") cancelEdit();
+      if (keyFilter && !keyFilter(e.key)) e.preventDefault();
    }
 
    if (editing) {
@@ -147,19 +173,16 @@ export function EditableTripField({
                   {label}
                </p>
                <div className="flex items-center gap-1.5">
-                  {/* Select precisa de mais largura que trigrama/data para
-                      caber o rótulo inteiro da opção sem truncar. */}
-                  <div
-                     className={clsx(
-                        "w-full",
-                        type === "select" ? "max-w-sm" : "max-w-48"
-                     )}
-                  >
+                  {/* Trilho único de largura para todo tipo de editor. */}
+                  <div className={clsx(EDITOR_W, CONTROL_TEXT)}>
                      {type === "select" && options ? (
                         <Select
                            aria-label={label}
                            value={localValue}
-                           onChange={(e) => changeValue(e.target.value)}
+                           aria-disabled={saving}
+                           onChange={(e) => {
+                              if (!saving) changeValue(e.target.value);
+                           }}
                            onKeyDown={handleKeyDown}
                            autoFocus
                         >
@@ -176,35 +199,20 @@ export function EditableTripField({
                         <TextInput
                            aria-label={label}
                            type={type}
-                           className={clsx(uppercase && "uppercase")}
                            value={localValue}
                            onChange={(e) => changeValue(e.target.value)}
                            onKeyDown={handleKeyDown}
+                           readOnly={saving}
                            maxLength={maxLength}
                            autoFocus
                         />
                      )}
                   </div>
-                  {saving ? (
-                     <Spinner size="sm" color="primary" />
-                  ) : (
-                     <>
-                        <button
-                           onClick={save}
-                           className="shrink-0 rounded p-1 text-green-600 transition-colors hover:bg-green-50"
-                           aria-label="Salvar"
-                        >
-                           <HiCheck className="h-4.5 w-4.5" />
-                        </button>
-                        <button
-                           onClick={cancelEdit}
-                           className="shrink-0 rounded p-1 text-gray-400 transition-colors hover:bg-gray-100"
-                           aria-label="Cancelar"
-                        >
-                           <HiX className="h-4.5 w-4.5" />
-                        </button>
-                     </>
-                  )}
+                  <FieldSaveCancel
+                     onSave={save}
+                     onCancel={cancelEdit}
+                     saving={saving}
+                  />
                </div>
                {blockMsg && (
                   <p className="mt-1 text-xs text-red-600">{blockMsg}</p>
@@ -217,7 +225,7 @@ export function EditableTripField({
    return (
       <div
          id={`field-${fieldName}`}
-         className="group flex items-center gap-3 px-5 py-3.5"
+         className="flex items-center gap-3 px-5 py-3.5"
       >
          <FieldIconChip icon={Icon} />
          <div className="min-w-0">
@@ -228,13 +236,11 @@ export function EditableTripField({
                <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
                   {value || "—"}
                </p>
-               <button
+               <FieldEditButton
+                  ref={editBtnRef}
+                  label={label}
                   onClick={startEdit}
-                  className="shrink-0 rounded p-0.5 text-gray-300 opacity-100 transition-all hover:bg-gray-100 hover:text-gray-600 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
-                  aria-label={`Editar ${label}`}
-               >
-                  <HiPencil className="h-3.5 w-3.5" />
-               </button>
+               />
             </div>
          </div>
       </div>
