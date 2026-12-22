@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 // Geometria transcrita da especificação de insígnias da FAB (viewBox 100x100).
-// `prata` é o gradiente da instância; o vazado segue o tema.
+// `prata` é o gradiente da instância; o vazado, a cor de quem a usa.
+// Cópia idêntica no `client` e no `fatbird`: mude nos dois.
 
 const VAZADO = { fill: "var(--fab-vazado)" };
 
@@ -272,3 +273,32 @@ export const INSIGNIAS = {
 } satisfies Record<string, (prata: string) => ReactNode>;
 
 export type CodigoInsignia = keyof typeof INSIGNIAS;
+
+/** Topo e base de cada desenho no viewBox, para recortar a sobra. */
+export const EXTENSAO_VERTICAL: Record<CodigoInsignia, [number, number]> = {
+   tb: [16, 82],
+   mb: [19, 71],
+   br: [38, 60],
+   cl: [23, 77],
+   tc: [23, 77],
+   mj: [23, 77],
+   cp: [38, 62],
+   "1t": [38, 62],
+   "2t": [38, 62],
+   as: [32, 68],
+   so: [39, 61],
+   "1s": [24, 75],
+   "2s": [29, 71],
+   "3s": [34, 68],
+   cb: [39, 65],
+   s1: [46, 60],
+   s2: [31, 71],
+};
+
+/** Código da insígnia para o posto (qualquer caixa), ou null se não há desenho. */
+export function codigoInsignia(
+   posto: string | null | undefined
+): CodigoInsignia | null {
+   const codigo = posto?.toLowerCase() ?? "";
+   return Object.hasOwn(INSIGNIAS, codigo) ? (codigo as CodigoInsignia) : null;
+}

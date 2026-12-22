@@ -6,7 +6,7 @@ import { FaShieldAlt, FaClock, FaHistory } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getUserActionLogs } from "services/routes/logs";
 import { formatDateTime } from "@/../utils/dateHandler";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 
 export default function HomeApp() {
    const { user, roles, userPg, userId } = useAuth();

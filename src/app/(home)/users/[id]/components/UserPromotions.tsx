@@ -16,7 +16,7 @@ import {
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
 import { formatDateFull } from "utils/dateHandler";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 import { UserPromotionsSkeleton } from "./UserPromotionsSkeleton";
 
 // postos ordenados por antiguidade (menor ant = graduação superior)

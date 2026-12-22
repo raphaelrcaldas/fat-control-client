@@ -1,7 +1,8 @@
 import { useId, type CSSProperties } from "react";
 import clsx from "clsx";
-import { getPostoByShort } from "@/constants/militar/postos";
-import { INSIGNIAS, type CodigoInsignia } from "./postoInsignias";
+import { Barretas } from "./barretas";
+import { codigoInsignia } from "./desenhos";
+import { nomeDoPosto } from "./nomes";
 
 interface PostoAvatarProps {
    /** Código de `posto_grad` (`cp`, `1s`...), em qualquer caixa. */
@@ -29,13 +30,13 @@ export function PostoAvatar({
 }: PostoAvatarProps) {
    // `useId` traz pontuação que não é segura dentro de `url(#...)`
    const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-   const codigo = posto?.toLowerCase() ?? "";
+   const codigo = codigoInsignia(posto);
    const a11y = (nome: string) =>
       decorativo
          ? { "aria-hidden": true }
          : { role: "img", "aria-label": nome };
 
-   if (!Object.hasOwn(INSIGNIAS, codigo)) {
+   if (!codigo) {
       return (
          <span
             {...a11y(posto || "Posto não informado")}
@@ -51,9 +52,7 @@ export function PostoAvatar({
       );
    }
 
-   const desenho = INSIGNIAS[codigo as CodigoInsignia];
-   const long = getPostoByShort(codigo)?.long ?? codigo;
-   const nome = long.charAt(0).toUpperCase() + long.slice(1);
+   const nome = nomeDoPosto(codigo);
 
    return (
       <svg
@@ -79,34 +78,6 @@ export function PostoAvatar({
                <stop offset="55%" style={{ stopColor: tom(22) }} />
                <stop offset="100%" style={{ stopColor: tom(38) }} />
             </radialGradient>
-            <linearGradient
-               id={`${id}-prata`}
-               x1="0%"
-               y1="0%"
-               x2="100%"
-               y2="100%"
-            >
-               <stop offset="0%" stopColor="#CBD5E1" />
-               <stop offset="28%" stopColor="#64748B" />
-               <stop offset="55%" stopColor="#475569" />
-               <stop offset="80%" stopColor="#334155" />
-               <stop offset="100%" stopColor="#1E293B" />
-            </linearGradient>
-            <filter
-               id={`${id}-sombra`}
-               x="-15%"
-               y="-15%"
-               width="130%"
-               height="130%"
-            >
-               <feDropShadow
-                  dx="0"
-                  dy="1.4"
-                  stdDeviation="1.3"
-                  floodColor="#0f172a"
-                  floodOpacity="0.48"
-               />
-            </filter>
          </defs>
          <circle cx="50" cy="50" r="50" fill={`url(#${id}-fundo)`} />
          <circle
@@ -118,16 +89,8 @@ export function PostoAvatar({
             strokeOpacity="0.55"
             strokeWidth="1.5"
          />
-         <g
-            clipPath={`url(#${id}-recorte)`}
-            filter={`url(#${id}-sombra)`}
-            stroke="#1E293B"
-            strokeOpacity="0.35"
-            strokeWidth="0.6"
-            strokeLinejoin="round"
-            opacity={neutro ? 0.55 : 1}
-         >
-            {desenho(`url(#${id}-prata)`)}
+         <g clipPath={`url(#${id}-recorte)`} opacity={neutro ? 0.55 : 1}>
+            <Barretas codigo={codigo} id={id} />
          </g>
       </svg>
    );

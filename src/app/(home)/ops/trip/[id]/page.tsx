@@ -21,7 +21,7 @@ import { TripReadView } from "./components/TripReadView";
 import { TripHorasAnteriores } from "./components/TripHorasAnteriores";
 import { TripAudit } from "./components/TripAudit";
 import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },

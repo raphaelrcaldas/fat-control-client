@@ -29,7 +29,7 @@ import {
 } from "../schemas/operacaoSchema";
 import { FUNC_STYLE, SIT_LABEL, SIT_STYLE } from "./operacaoUi";
 import { PillSelect } from "./PillSelect";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 
 interface FormState {
    user_id: number;

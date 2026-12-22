@@ -14,7 +14,7 @@ import LoadingOverlay from "./loadingOverlay";
 import { useRoleBased } from "../../hooks/useRoleBased";
 import { usePermBased } from "../../hooks/usePermBased";
 import { filtrarNavItems } from "./filtrarNavItems";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 
 interface SidebarProps {
    isOpen: boolean;

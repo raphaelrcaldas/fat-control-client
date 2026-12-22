@@ -6,7 +6,7 @@ import { HiChevronRight } from "react-icons/hi";
 import { UserPublic } from "services/routes/users";
 import { useUnidadeOptions } from "@/hooks/queries";
 import clsx from "clsx";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 
 interface UserCardProps {
    user: UserPublic;

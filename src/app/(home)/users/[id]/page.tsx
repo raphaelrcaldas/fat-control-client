@@ -27,7 +27,7 @@ import {
    HiArrowLeft,
 } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
-import { PostoAvatar } from "@/components/ui/PostoAvatar";
+import { PostoAvatar } from "@/components/posto/PostoAvatar";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },
