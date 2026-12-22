@@ -14,6 +14,7 @@ import { IoMdSearch } from "react-icons/io";
 import { HiExclamationCircle, HiOutlineUserGroup } from "react-icons/hi";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useUserSearch } from "@/hooks/queries";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import type { UserPublic } from "services/routes/users";
 
 const MIN_CHARS = 2;
@@ -61,7 +62,10 @@ export function AddMilitaresModal({
    const term = debounced.trim();
    const hasQuery = term.length >= MIN_CHARS;
 
-   const { data, isFetching, isError } = useUserSearch(term);
+   // A busca lê GET /users/, que exige `users.view`
+   const { hasPerm } = usePermBased();
+   const podeBuscar = hasPerm("users", "view");
+   const { data, isFetching, isError } = useUserSearch(podeBuscar ? term : "");
    const users = data?.items ?? [];
    const loading = isFetching && hasQuery;
 
@@ -98,7 +102,14 @@ export function AddMilitaresModal({
                </div>
 
                <div className="h-80 overflow-y-auto rounded border border-slate-200 bg-slate-50">
-                  {!hasQuery ? (
+                  {!podeBuscar ? (
+                     <EmptyState
+                        icon={
+                           <HiExclamationCircle className="size-10 opacity-25" />
+                        }
+                        text="Seu perfil não permite buscar militares"
+                     />
+                  ) : !hasQuery ? (
                      <EmptyState
                         icon={<FaSearch className="size-10 opacity-25" />}
                         text={`Digite ao menos ${MIN_CHARS} letras para buscar`}

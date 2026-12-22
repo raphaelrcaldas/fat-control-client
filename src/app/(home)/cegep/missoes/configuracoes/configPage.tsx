@@ -28,6 +28,7 @@ import {
    HiCheck,
    HiExclamation,
 } from "react-icons/hi";
+import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { ConfiguracoesSkeleton } from "./ConfiguracoesSkeleton";
 
 export function ConfigPage() {
@@ -198,14 +199,16 @@ export function ConfigPage() {
                            {etiquetas.length}
                         </Badge>
                      </div>
-                     <Button
-                        color="primary"
-                        size="xs"
-                        onClick={openCreateModal}
-                     >
-                        <HiPlus className="mr-1.5 h-3 w-3" />
-                        Nova Etiqueta
-                     </Button>
+                     <PermBased resource="cegep.missoes" requiredPerm="create">
+                        <Button
+                           color="primary"
+                           size="xs"
+                           onClick={openCreateModal}
+                        >
+                           <HiPlus className="mr-1.5 h-3 w-3" />
+                           Nova Etiqueta
+                        </Button>
+                     </PermBased>
                   </div>
 
                   {/* Lista de Etiquetas */}
@@ -233,23 +236,36 @@ export function ConfigPage() {
                               )}
                            </div>
                            <div className="flex items-center gap-1">
-                              <button
-                                 onClick={() => openEditModal(etiqueta)}
-                                 className="hover:bg-primary-100 hover:text-primary-700 flex items-center justify-center rounded p-1.5 text-gray-500 transition-colors"
-                                 title="Editar etiqueta"
-                                 aria-label={`Editar etiqueta ${etiqueta.nome}`}
+                              {/* Editar é o mesmo POST de criar na API */}
+                              <PermBased
+                                 resource="cegep.missoes"
+                                 requiredPerm="create"
                               >
-                                 <HiPencil className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                 onClick={() => setEtiquetaToDelete(etiqueta)}
-                                 className="flex items-center justify-center rounded p-1.5 text-gray-500 transition-colors hover:bg-red-100 hover:text-red-600"
-                                 disabled={saving}
-                                 title="Excluir etiqueta"
-                                 aria-label={`Excluir etiqueta ${etiqueta.nome}`}
+                                 <button
+                                    onClick={() => openEditModal(etiqueta)}
+                                    className="hover:bg-primary-100 hover:text-primary-700 flex items-center justify-center rounded p-1.5 text-gray-500 transition-colors"
+                                    title="Editar etiqueta"
+                                    aria-label={`Editar etiqueta ${etiqueta.nome}`}
+                                 >
+                                    <HiPencil className="h-3.5 w-3.5" />
+                                 </button>
+                              </PermBased>
+                              <PermBased
+                                 resource="cegep.missoes"
+                                 requiredPerm="delete"
                               >
-                                 <HiTrash className="h-3.5 w-3.5" />
-                              </button>
+                                 <button
+                                    onClick={() =>
+                                       setEtiquetaToDelete(etiqueta)
+                                    }
+                                    className="flex items-center justify-center rounded p-1.5 text-gray-500 transition-colors hover:bg-red-100 hover:text-red-600"
+                                    disabled={saving}
+                                    title="Excluir etiqueta"
+                                    aria-label={`Excluir etiqueta ${etiqueta.nome}`}
+                                 >
+                                    <HiTrash className="h-3.5 w-3.5" />
+                                 </button>
+                              </PermBased>
                            </div>
                         </div>
                      ))}
@@ -261,12 +277,17 @@ export function ConfigPage() {
                         <p className="text-sm text-gray-500">
                            Nenhuma etiqueta criada
                         </p>
-                        <button
-                           onClick={openCreateModal}
-                           className="text-primary-700 hover:text-primary-800 mt-2 text-sm font-medium"
+                        <PermBased
+                           resource="cegep.missoes"
+                           requiredPerm="create"
                         >
-                           Criar primeira etiqueta
-                        </button>
+                           <button
+                              onClick={openCreateModal}
+                              className="text-primary-700 hover:text-primary-800 mt-2 text-sm font-medium"
+                           >
+                              Criar primeira etiqueta
+                           </button>
+                        </PermBased>
                      </div>
                   )}
                </div>

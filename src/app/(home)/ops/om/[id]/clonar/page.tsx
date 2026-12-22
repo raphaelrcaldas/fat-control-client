@@ -1,6 +1,8 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
+import PermDenied from "@/app/components/permDenied";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { Button } from "flowbite-react";
 import { useOrdem, useFuncoes } from "@/hooks/queries";
 import { ApiError } from "services/Api";
@@ -12,6 +14,7 @@ import { getOmListUrl } from "../../utils/omListUrl";
 export default function ClonarOrdemPage() {
    const params = useParams<{ id: string }>();
    const router = useRouter();
+   const { hasPerm } = usePermBased();
    const { push: pushToast } = useToast();
    // id inválido na URL não deve virar NaN silencioso nem request ao backend
    const ordemId = /^\d+$/.test(params.id) ? Number(params.id) : null;
@@ -45,6 +48,9 @@ export default function ClonarOrdemPage() {
       });
       router.replace(`/ops/om/${id}`);
    };
+
+   // A rota é alcançável por URL direta, sem passar pelo botão
+   if (!hasPerm("ops.ordem_missao", "create")) return <PermDenied />;
 
    if (isLoading || funcoes.isLoading) {
       return <OrdemDetailSkeleton />;

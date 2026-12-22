@@ -11,7 +11,7 @@ import {
    HiSave,
 } from "react-icons/hi";
 import clsx from "clsx";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import {
    STATUS_CONFIG,
    getStatusTransitions,
@@ -109,6 +109,11 @@ export function OrdemFormHeader({
    onApprove,
    onCancelOm,
 }: OrdemFormHeaderProps) {
+   const { hasPerm } = usePermBased();
+   // A API cobra as duas: a transição passa pelo mesmo PUT que edita a OM
+   const podeMudarStatus =
+      hasPerm("ops.ordem_missao", "update") &&
+      hasPerm("ops.ordem_missao.status", "update");
    // Ações de ciclo de vida disponíveis para o status atual (máquina de estados)
    const transicoesStatus = getStatusTransitions(status);
    const statusCfg = STATUS_CONFIG[status as StatusType];
@@ -212,35 +217,25 @@ export function OrdemFormHeader({
                      </PermBased>
                   )}
                   {/* Zona de ciclo de vida: transições derivadas do status */}
-                  {transicoesStatus.includes("aprovar") && (
-                     <PermBased
-                        resource={"ops.ordem_missao.status"}
-                        requiredPerm={"update"}
-                     >
-                        <LifecycleButton
-                           onClick={onApprove}
-                           disabled={isApproving}
-                           busy={isApproving}
-                           busyLabel="Aprovando…"
-                           icon={HiCheckCircle}
-                           label="Aprovar OM"
-                        />
-                     </PermBased>
+                  {podeMudarStatus && transicoesStatus.includes("aprovar") && (
+                     <LifecycleButton
+                        onClick={onApprove}
+                        disabled={isApproving}
+                        busy={isApproving}
+                        busyLabel="Aprovando…"
+                        icon={HiCheckCircle}
+                        label="Aprovar OM"
+                     />
                   )}
-                  {transicoesStatus.includes("cancelar") && (
-                     <PermBased
-                        resource={"ops.ordem_missao.status"}
-                        requiredPerm={"update"}
-                     >
-                        <LifecycleButton
-                           onClick={onCancelOm}
-                           disabled={isCancelling}
-                           busy={isCancelling}
-                           busyLabel="Cancelando…"
-                           icon={HiBan}
-                           label="Cancelar OM"
-                        />
-                     </PermBased>
+                  {podeMudarStatus && transicoesStatus.includes("cancelar") && (
+                     <LifecycleButton
+                        onClick={onCancelOm}
+                        disabled={isCancelling}
+                        busy={isCancelling}
+                        busyLabel="Cancelando…"
+                        icon={HiBan}
+                        label="Cancelar OM"
+                     />
                   )}
                </>
             )}
@@ -304,11 +299,9 @@ export function OrdemFormHeader({
                      )}
                   </Button>
                   {/* Zona de ciclo de vida: transições derivadas do status */}
-                  {!isCloning && transicoesStatus.includes("aprovar") && (
-                     <PermBased
-                        resource={"ops.ordem_missao.status"}
-                        requiredPerm={"update"}
-                     >
+                  {!isCloning &&
+                     podeMudarStatus &&
+                     transicoesStatus.includes("aprovar") && (
                         <LifecycleButton
                            onClick={onApprove}
                            disabled={
@@ -326,8 +319,7 @@ export function OrdemFormHeader({
                            icon={HiCheckCircle}
                            label="Aprovar OM"
                         />
-                     </PermBased>
-                  )}
+                     )}
                </>
             )}
          </div>

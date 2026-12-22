@@ -6,6 +6,7 @@ import { TableCell, TableRow } from "flowbite-react";
 import { HiPencilAlt } from "react-icons/hi";
 import { FUNC_BORDO_ORDER } from "@/constants/tripulantes/funcoes";
 import { useFuncoes } from "@/hooks/queries";
+import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import type { EtapaItem } from "services/routes/estatistica/etapas";
 import {
    formatTime,
@@ -109,15 +110,17 @@ export function SessaoRow({ etapa, onClick }: SessaoRowProps) {
                     ? "Ficha pendente"
                     : "SAGEM e ficha verificados"}
             </span>
-            <button
-               type="button"
-               onClick={() => onClick(etapa)}
-               aria-label={`Editar sessão ${etapa.origem}-${etapa.destino} de ${isoDateToString(etapa.data)}`}
-               title="Editar sessão"
-               className="text-primary-600 hover:bg-primary-50 focus-visible:outline-primary-500 mx-auto grid size-[24px] place-items-center rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-               <HiPencilAlt className="h-4 w-4" />
-            </button>
+            <PermBased resource="estatistica.etapas" requiredPerm="update">
+               <button
+                  type="button"
+                  onClick={() => onClick(etapa)}
+                  aria-label={`Editar sessão ${etapa.origem}-${etapa.destino} de ${isoDateToString(etapa.data)}`}
+                  title="Editar sessão"
+                  className="text-primary-600 hover:bg-primary-50 focus-visible:outline-primary-500 mx-auto grid size-[24px] place-items-center rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+               >
+                  <HiPencilAlt className="h-4 w-4" />
+               </button>
+            </PermBased>
          </TableCell>
       </TableRow>
    );

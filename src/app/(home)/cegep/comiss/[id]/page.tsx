@@ -6,6 +6,7 @@ import {
    getStringParam,
 } from "@/hooks/useSearchParamsState";
 import { useComissDetail } from "@/hooks/queries";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { ComissPage } from "../components/ComissPage";
 import { ComissPageSkeleton } from "../components/ComissPageSkeleton";
 import { ComissForm } from "../components/ComissForm";
@@ -71,7 +72,11 @@ export default function ComissDetailPage() {
 
    // Modo de edição vive na URL (?edit=1) para sobreviver ao F5/compartilhamento.
    const { searchParams, setParams } = useSearchParamsUpdater();
-   const isEditMode = getStringParam(searchParams, "edit") === "1";
+   const { hasPerm } = usePermBased();
+   // Sem a permissão, `?edit=1` na URL abre só a visualização
+   const isEditMode =
+      getStringParam(searchParams, "edit") === "1" &&
+      hasPerm("cegep.comiss", "update");
    const openEdit = () => setParams({ edit: "1" });
    const closeEdit = () => setParams({ edit: undefined });
 

@@ -58,7 +58,7 @@ export default function UserDetailsPage() {
    } = useUser(deleteUser.isSuccess ? null : userId);
    const updateUser = useUpdateUser();
    const { push } = useToast();
-   const { roles } = useAuth();
+   const { roles, userId: meuId } = useAuth();
    // O backend exige `require_admin` da org ativa em reset-pwd; esconder a
    // aba evita o 403 SCOPE_FORBIDDEN que redireciona a página inteira para
    // /403 (services/Api.ts). Mesmo padrão de useRoleBased.
@@ -67,6 +67,8 @@ export default function UserDetailsPage() {
    // sem a permissão o backend responde 403 e a aba cairia em erro.
    const { hasPerm } = usePermBased();
    const podeVerHistorico = hasPerm("users", "view");
+   // Mesma regra do PUT /users/{id}: a permissão ou o próprio cadastro.
+   const podeEditar = meuId === userId || hasPerm("users", "update");
    const tabs = TABS.filter(
       (tab) =>
          (tab.key !== "senha" || isAdmin) &&
@@ -258,7 +260,12 @@ export default function UserDetailsPage() {
                      </div>
                   )}
                   <div className="hidden items-center gap-2 sm:flex">
-                     {user && user.active !== undefined && (
+                     {user && user.active !== undefined && !podeEditar && (
+                        <span className="rounded bg-white/20 px-2 py-1 text-sm font-medium text-white">
+                           {user.active ? "Ativo" : "Inativo"}
+                        </span>
+                     )}
+                     {user && user.active !== undefined && podeEditar && (
                         <Button
                            color="light"
                            size="sm"

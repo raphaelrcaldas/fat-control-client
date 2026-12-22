@@ -9,6 +9,7 @@ import type { UserFull } from "services/routes/users";
 import { formatDateFull } from "utils/dateHandler";
 import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
 import { postoGradRecords } from "@/constants/militar/postos";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useUserPromos } from "@/hooks/queries";
 
 export function PromoHistoryNotice({
@@ -25,6 +26,8 @@ export function PromoHistoryNotice({
       isFetching,
       refetch,
    } = useUserPromos(userId);
+
+   const { hasPerm } = usePermBased();
 
    // Sem skeleton de propósito: o aviso é condicional (na maioria dos
    // cadastros nem aparece), e reservar espaço deixaria um vão em branco.
@@ -52,9 +55,16 @@ export function PromoHistoryNotice({
                <p className="font-semibold">Nenhuma promoção registrada</p>
                <p className="mt-1 text-sky-700">
                   Este militar ainda não possui histórico de progressão de
-                  carreira. Registre as promoções na aba{" "}
-                  <span className="font-semibold">Promoções</span> para manter a
-                  antiguidade e os cálculos do sistema consistentes.
+                  carreira.
+                  {hasPerm("users", "update") && (
+                     <>
+                        {" "}
+                        Registre as promoções na aba{" "}
+                        <span className="font-semibold">Promoções</span> para
+                        manter a antiguidade e os cálculos do sistema
+                        consistentes.
+                     </>
+                  )}
                </p>
             </div>
          </div>

@@ -148,7 +148,10 @@ export function GestaoFiscalPage() {
                         ))}
                      </Select>
                   </div>
-                  <PermBased resource="cegep.orcamento" requiredPerm="create">
+                  <PermBased
+                     resource="cegep.orcamento"
+                     requiredPerm={data?.orcamento_id ? "update" : "create"}
+                  >
                      <Button
                         size="sm"
                         color="primary"

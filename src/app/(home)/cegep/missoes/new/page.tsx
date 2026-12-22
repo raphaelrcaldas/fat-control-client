@@ -1,6 +1,8 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
+import PermDenied from "@/app/components/permDenied";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useMissao } from "@/hooks/queries/useMissoes";
 import { MissionPage } from "../components/MissionPage";
 import { MissionPageSkeleton } from "../components/MissionPageSkeleton";
@@ -10,6 +12,7 @@ import { Missao } from "services/routes/cegep/missoes";
 export default function NovaMissaoPage() {
    const searchParams = useSearchParams();
    const router = useRouter();
+   const { hasPerm } = usePermBased();
    const cloneFromId = Number(searchParams.get("clone_from")) || 0;
 
    const {
@@ -46,6 +49,9 @@ export default function NovaMissaoPage() {
    const handleNavigateBack = () => {
       router.back();
    };
+
+   // A rota é alcançável por URL direta, sem passar pelo botão
+   if (!hasPerm("cegep.missoes", "create")) return <PermDenied />;
 
    if (cloneFromId > 0 && isLoading) {
       return <MissionPageSkeleton />;

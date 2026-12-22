@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import PermDenied from "@/app/components/permDenied";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { Button } from "flowbite-react";
 import { useFuncoes } from "@/hooks/queries";
 import { useToast } from "@/app/context/toast";
@@ -10,6 +12,7 @@ import { getOmListUrl } from "../utils/omListUrl";
 
 export default function NovaOrdemPage() {
    const router = useRouter();
+   const { hasPerm } = usePermBased();
    const { push: pushToast } = useToast();
    // Catálogo de funções operadas pela unidade: define as colunas da
    // tripulação. Sem esperar por ele, `useOrdemForm` monta o estado inicial
@@ -33,6 +36,9 @@ export default function NovaOrdemPage() {
       });
       router.replace(`/ops/om/${id}`);
    };
+
+   // A rota é alcançável por URL direta, sem passar pelo botão
+   if (!hasPerm("ops.ordem_missao", "create")) return <PermDenied />;
 
    if (funcoes.isLoading) {
       return <OrdemDetailSkeleton />;

@@ -17,6 +17,7 @@ import {
    isoDateToString,
    minutesToTime,
 } from "@/../utils/dateHandler";
+import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import type { EtapaItem } from "services/routes/estatistica/etapas";
 import type { Dupla } from "../../types";
 import { formatPilotNames, sortEtapas } from "../../helpers/sessoes";
@@ -35,6 +36,11 @@ export function DuplaCard({
    isDeletingDupla,
 }: DuplaCardProps) {
    const router = useRouter();
+   const { hasPerm } = usePermBased();
+   // O editor exige `update` para abrir e `create` para a sessão nova
+   const podeAdicionar =
+      hasPerm("estatistica.etapas", "update") &&
+      hasPerm("estatistica.etapas", "create");
    const [confirmDelete, setConfirmDelete] = useState(false);
    const [aberto, setAberto] = useState(false);
    const painelId = `dupla-${dupla.missaoId}-sessoes`;
@@ -143,16 +149,21 @@ export function DuplaCard({
                      <Badge color="warning" size="sm" className="shrink-0">
                         SEM SESSÕES
                      </Badge>
-                     <button
-                        type="button"
-                        onClick={() => setConfirmDelete(true)}
-                        disabled={isDeletingDupla}
-                        aria-label={`Excluir dupla ${pilotNames}`}
-                        title="Excluir dupla"
-                        className="relative z-10 ml-auto grid size-[24px] shrink-0 place-items-center rounded text-slate-400 transition-colors hover:bg-red-50/80 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                     <PermBased
+                        resource="estatistica.etapas"
+                        requiredPerm="delete"
                      >
-                        <HiTrash className="h-4 w-4" />
-                     </button>
+                        <button
+                           type="button"
+                           onClick={() => setConfirmDelete(true)}
+                           disabled={isDeletingDupla}
+                           aria-label={`Excluir dupla ${pilotNames}`}
+                           title="Excluir dupla"
+                           className="relative z-10 ml-auto grid size-[24px] shrink-0 place-items-center rounded text-slate-400 transition-colors hover:bg-red-50/80 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                           <HiTrash className="h-4 w-4" />
+                        </button>
+                     </PermBased>
                   </>
                )}
             </div>
@@ -198,18 +209,20 @@ export function DuplaCard({
                <div className="flex flex-col items-center justify-center gap-2 px-4 py-6 text-gray-500">
                   <MdFlightTakeoff className="h-8 w-8 text-gray-300" />
                   <p className="text-sm">Nenhuma sessão registrada</p>
-                  <Button
-                     color="light"
-                     size="sm"
-                     onClick={() =>
-                        router.push(
-                           `/instrucao/simulador/missao/${dupla.missaoId}`
-                        )
-                     }
-                  >
-                     <HiPlus className="mr-2 h-4 w-4" />
-                     Adicionar primeira sessão
-                  </Button>
+                  {podeAdicionar && (
+                     <Button
+                        color="light"
+                        size="sm"
+                        onClick={() =>
+                           router.push(
+                              `/instrucao/simulador/missao/${dupla.missaoId}`
+                           )
+                        }
+                     >
+                        <HiPlus className="mr-2 h-4 w-4" />
+                        Adicionar primeira sessão
+                     </Button>
+                  )}
                </div>
             )}
          </article>

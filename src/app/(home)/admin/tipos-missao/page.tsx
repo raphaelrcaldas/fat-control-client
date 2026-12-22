@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Button } from "flowbite-react";
 import { MdOutlineCategory } from "react-icons/md";
+import PermDenied from "@/app/components/permDenied";
+import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
 import { useToast } from "@/app/context/toast";
 import {
    useTiposMissao,
@@ -29,6 +31,7 @@ import { TipoMissaoFormModal } from "./components/TipoMissaoFormModal";
  */
 export default function AdminTiposMissaoPage() {
    const { push } = useToast();
+   const isSystemAdmin = useIsSystemAdmin();
 
    const {
       data: tiposData,
@@ -95,6 +98,9 @@ export default function AdminTiposMissaoPage() {
          });
       }
    }
+
+   // A leitura é aberta na API; gravar exige admin de sistema
+   if (!isSystemAdmin) return <PermDenied />;
 
    return (
       <div className="space-y-2">

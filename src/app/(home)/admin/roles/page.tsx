@@ -2,6 +2,8 @@
 
 import { FaShieldHalved, FaCubes, FaKey } from "react-icons/fa6";
 import { Tabs, TabItem } from "flowbite-react";
+import PermDenied from "@/app/components/permDenied";
+import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
 import RolesTab from "./components/roles/RolesTab";
 import ResourcesTab from "./components/resources/ResourcesTab";
 import PermissionsTab from "./components/permissions/PermissionsTab";
@@ -34,6 +36,10 @@ const tabsTheme = {
 };
 
 export default function RolePage() {
+   // O admin de unidade lê os perfis na API, mas só o de sistema os grava
+   const isSystemAdmin = useIsSystemAdmin();
+   if (!isSystemAdmin) return <PermDenied />;
+
    return (
       <div className="space-y-2">
          <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">

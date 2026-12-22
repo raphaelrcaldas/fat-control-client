@@ -27,6 +27,7 @@ import {
    getOverlapErrors,
    type OrdemValidationFlags,
 } from "../utils/ordemValidation";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useCreateOrdem, useFuncoes, useUpdateOrdem } from "@/hooks/queries";
 import { minutesToTime } from "utils/dateHandler";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
@@ -95,7 +96,13 @@ export const useOrdemForm = ({
    );
 
    // Estado de modo somente leitura (separado da editabilidade)
-   const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
+   const [modoLeitura, setModoLeitura] = useState(false);
+   // OM existente só abre em edição para quem pode gravar (PUT /ops/om/{id});
+   // sem isto o rascunho nascia editável para quem só tem `view`.
+   const { hasPerm } = usePermBased();
+   const isReadOnlyMode =
+      modoLeitura ||
+      (!isNew && !isCloning && !hasPerm("ops.ordem_missao", "update"));
 
    // true quando o servidor devolveu uma `ordem` diferente da que originou o
    // formData atual enquanto havia alteração local não salva (outro usuário
@@ -174,9 +181,9 @@ export const useOrdemForm = ({
       setOriginalData(next);
 
       if (!ordem || isCloning) {
-         setIsReadOnlyMode(false);
+         setModoLeitura(false);
       } else {
-         setIsReadOnlyMode(ordem.status !== "rascunho");
+         setModoLeitura(ordem.status !== "rascunho");
       }
    }, [ordem, isCloning, codigosFunc]);
 
@@ -187,14 +194,14 @@ export const useOrdemForm = ({
    const applyServerChange = () => {
       resetForm();
       if (!ordem || isCloning) {
-         setIsReadOnlyMode(false);
+         setModoLeitura(false);
       } else {
-         setIsReadOnlyMode(ordem.status !== "rascunho");
+         setModoLeitura(ordem.status !== "rascunho");
       }
    };
 
    const toggleReadOnlyMode = () => {
-      setIsReadOnlyMode((prev) => !prev);
+      setModoLeitura((prev) => !prev);
    };
 
    // Resolve o esf_aer da OM ao gerenciar etapas:

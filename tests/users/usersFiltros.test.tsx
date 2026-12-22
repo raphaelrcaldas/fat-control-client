@@ -19,6 +19,7 @@ vi.mock("next/navigation", async () =>
 );
 vi.mock("@/hooks/queries", () => ({ useUsers: queryUsers }));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
+   PermBased: ({ children }: { children: React.ReactNode }) => children,
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 vi.mock("@/hooks/useAbaixoDe", () => ({ useAbaixoDe: () => false }));

@@ -14,6 +14,17 @@ const mocks = vi.hoisted(() => ({
    createOrdem: vi.fn(),
    updateOrdem: vi.fn(),
    principais: [] as { cod: string }[],
+   perms: ["update"] as string[],
+}));
+
+vi.mock("@/app/context/auth", () => ({
+   useAuth: () => ({
+      roles: ["perfil_teste"],
+      perms: mocks.perms.map((name) => ({
+         resource: "ops.ordem_missao",
+         name,
+      })),
+   }),
 }));
 
 vi.mock("@/hooks/queries", () => ({
@@ -26,6 +37,7 @@ afterEach(() => {
    cleanup();
    vi.clearAllMocks();
    mocks.principais = [];
+   mocks.perms = ["update"];
 });
 
 describe("useOrdemForm — catálogo de funções vazio ou parcial", () => {
@@ -95,8 +107,7 @@ const makeEtapa = (
    tvoo_etp: 60,
 });
 
-// OM mínima válida em rascunho: o form nasce editável (isReadOnlyMode só
-// liga para status != "rascunho").
+// OM mínima válida em rascunho: o form nasce editável para quem tem `update`.
 const makeOrdem = (
    overrides: Partial<OrdemMissaoOut> = {}
 ): OrdemMissaoOut => ({
@@ -201,5 +212,45 @@ describe("useOrdemForm — detecção de alteração e edição de etapas", () =
       const etapas = result.current.formData.etapas;
       expect(etapas.map((e) => e.id)).toEqual([1, 2]);
       expect(etapas[1].origem).toBe("SBCF");
+   });
+});
+
+describe("useOrdemForm — permissão de edição", () => {
+   const abrir = (
+      perms: string[],
+      props: { isNew?: boolean; isCloning?: boolean } = {}
+   ) => {
+      mocks.perms = perms;
+      mocks.principais = [{ cod: "pil" }];
+      return renderHook(
+         (p: { ordem: OrdemMissaoOut | null }) =>
+            useOrdemForm({
+               ordem: p.ordem,
+               isNew: props.isNew ?? false,
+               isCloning: props.isCloning,
+               onSave: vi.fn(),
+            }),
+         { initialProps: { ordem: props.isNew ? null : makeOrdem() } }
+      ).result;
+   };
+
+   it.each([[["view"]], [["view", "create"]]])(
+      "rascunho abre só para leitura com %j",
+      (perms) => {
+         expect(abrir(perms).current.isReadOnlyMode).toBe(true);
+      }
+   );
+
+   it("rascunho abre em edição com update", () => {
+      expect(abrir(["view", "update"]).current.isReadOnlyMode).toBe(false);
+   });
+
+   it("OM nova e clone não dependem de update", () => {
+      expect(abrir(["create"], { isNew: true }).current.isReadOnlyMode).toBe(
+         false
+      );
+      expect(
+         abrir(["create"], { isCloning: true }).current.isReadOnlyMode
+      ).toBe(false);
    });
 });

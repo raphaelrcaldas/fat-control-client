@@ -20,7 +20,7 @@ import { quadroOptions } from "@/constants/militar/quadros";
 import { especialidadeOptions } from "@/constants/militar/especialidades";
 import { useUsers } from "@/hooks/queries";
 import { exportUsers, type UserPublic } from "services/routes/users";
-import { usePermBased } from "../hooks/usePermBased";
+import { PermBased, usePermBased } from "../hooks/usePermBased";
 import { useExportCart } from "@/components/export/useExportCart";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
@@ -91,6 +91,7 @@ export default function UsersPage() {
    // do sistema, nao o de enxergar a listagem.
    const { hasPerm } = usePermBased();
    const podeHidratar = hasPerm("users", "export");
+   const podeCriar = hasPerm("users", "create");
    const exportColumns = useMemo(
       () => usersExportColumns(podeHidratar),
       [podeHidratar]
@@ -155,14 +156,18 @@ export default function UsersPage() {
                   </div>
                </div>
 
-               <Button
-                  color="primary"
-                  onClick={() => setShowCreateModal(true)}
-                  className="font-semibold whitespace-nowrap"
-               >
-                  <HiUserAdd className="h-4 w-4 sm:mr-2" />
-                  <span className="sr-only sm:not-sr-only">Novo Usuário</span>
-               </Button>
+               <PermBased resource="users" requiredPerm="create">
+                  <Button
+                     color="primary"
+                     onClick={() => setShowCreateModal(true)}
+                     className="font-semibold whitespace-nowrap"
+                  >
+                     <HiUserAdd className="h-4 w-4 sm:mr-2" />
+                     <span className="sr-only sm:not-sr-only">
+                        Novo Usuário
+                     </span>
+                  </Button>
+               </PermBased>
             </div>
          </header>
 
@@ -304,20 +309,24 @@ export default function UsersPage() {
                   <p className="mb-4 max-w-md text-center text-gray-500">
                      {hasFilters
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
-                        : "Comece adicionando o primeiro usuário ao sistema."}
+                        : podeCriar
+                          ? "Comece adicionando o primeiro usuário ao sistema."
+                          : "Os usuários cadastrados aparecem aqui."}
                   </p>
                   {hasFilters ? (
                      <Button color="light" onClick={clearFilters}>
                         Limpar filtros
                      </Button>
                   ) : (
-                     <Button
-                        color="primary"
-                        onClick={() => setShowCreateModal(true)}
-                     >
-                        <HiUserAdd className="mr-2 h-5 w-5" />
-                        Adicionar Primeiro Usuário
-                     </Button>
+                     <PermBased resource="users" requiredPerm="create">
+                        <Button
+                           color="primary"
+                           onClick={() => setShowCreateModal(true)}
+                        >
+                           <HiUserAdd className="mr-2 h-5 w-5" />
+                           Adicionar Primeiro Usuário
+                        </Button>
+                     </PermBased>
                   )}
                </div>
             ) : (

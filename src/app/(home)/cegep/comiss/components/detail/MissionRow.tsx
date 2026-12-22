@@ -44,7 +44,7 @@ export function MissionRow({
                >
                   <IoMdInformationCircleOutline size={18} />
                </Button>
-               <PermBased resource={"cegep.comiss"} requiredPerm={"create"}>
+               <PermBased resource="cegep.missoes" requiredPerm="view">
                   <Button
                      size="sm"
                      color="light"

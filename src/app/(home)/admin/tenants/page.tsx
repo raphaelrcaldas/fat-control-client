@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Button } from "flowbite-react";
 import { FaSitemap } from "react-icons/fa6";
+import PermDenied from "@/app/components/permDenied";
+import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
 import { useToast } from "@/app/context/toast";
 import {
    useTenants,
@@ -22,6 +24,7 @@ import { formatTenantSaveError } from "./tenantErrors";
 
 export default function TenantsPage() {
    const { push } = useToast();
+   const isSystemAdmin = useIsSystemAdmin();
 
    const {
       data: tenantsData,
@@ -114,6 +117,9 @@ export default function TenantsPage() {
          });
       }
    };
+
+   // A leitura é aberta na API; gravar exige admin de sistema
+   if (!isSystemAdmin) return <PermDenied />;
 
    if (isLoading) {
       return (

@@ -12,7 +12,9 @@ import type { UserUpdate } from "services/routes/users";
 import { formatPhone, phoneMaskConfig } from "@/constants/formats";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { useUpdateUser } from "@/hooks/queries";
+import { useAuth } from "@/app/context/auth";
 import { useToast } from "@/app/context/toast";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { FieldIconChip } from "./FieldIconChip";
 import { formatUserSaveError } from "../../userErrors";
 import { FieldFocusContext } from "./FieldFocusContext";
@@ -48,6 +50,10 @@ export function EditableField({
    const [editing, setEditing] = useState(false);
    const [localValue, setLocalValue] = useState(rawValue);
    const updateMutation = useUpdateUser();
+   const { userId: meuId } = useAuth();
+   const { hasPerm } = usePermBased();
+   // Mesma regra do PUT /users/{id}: a permissão ou o próprio cadastro.
+   const podeEditar = meuId === userId || hasPerm("users", "update");
    const { push } = useToast();
    const { focusReq } = useContext(FieldFocusContext);
    // Último nonce de foco já tratado — evita reabrir a edição quando o
@@ -76,10 +82,11 @@ export function EditableField({
    useEffect(() => {
       if (focusReq?.field === fieldName && focusReq.n !== lastFocusN.current) {
          lastFocusN.current = focusReq.n;
+         if (!podeEditar) return;
          setLocalValue(type === "phone" ? formatPhone(rawValue) : rawValue);
          setEditing(true);
       }
-   }, [focusReq, fieldName, rawValue, type]);
+   }, [focusReq, fieldName, rawValue, type, podeEditar]);
 
    // O gatilho do `SearchableSelect` não tem `autoFocus`: focá-lo ao abrir.
    useEffect(() => {
@@ -258,11 +265,13 @@ export function EditableField({
                <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
                   {value || "—"}
                </p>
-               <FieldEditButton
-                  ref={editBtnRef}
-                  label={label}
-                  onClick={startEdit}
-               />
+               {podeEditar && (
+                  <FieldEditButton
+                     ref={editBtnRef}
+                     label={label}
+                     onClick={startEdit}
+                  />
+               )}
             </div>
          </div>
       </div>

@@ -41,7 +41,8 @@ export default function OrcamentoAnualPage() {
    const searchParams = useSearchParams();
    const { push } = useToast();
    const { hasPerm } = usePermBased();
-   const canEdit = hasPerm("cegep.orcamento", "create");
+   const canCreate = hasPerm("cegep.orcamento", "create");
+   const canUpdate = hasPerm("cegep.orcamento", "update");
 
    const yearsRange = useMemo(() => getFiscalYears(), []);
 
@@ -106,6 +107,8 @@ export default function OrcamentoAnualPage() {
          ? Math.min(100, Math.round((distribuido / totalNum) * 100))
          : 0;
 
+   // O exercício pode já ter teto (editar) ou não (cadastrar)
+   const canSave = orcamento ? canUpdate : canCreate;
    const isSaving = createMutation.isPending || updateMutation.isPending;
 
    async function handleSave() {
@@ -175,7 +178,7 @@ export default function OrcamentoAnualPage() {
       setIsDirty(true);
    }
 
-   if (!canEdit) {
+   if (!canCreate && !canUpdate) {
       return (
          <div className="flex w-full justify-center">
             <div className="flex w-full max-w-7xl flex-col gap-4">
@@ -312,7 +315,7 @@ export default function OrcamentoAnualPage() {
                                  }
                                  className="[&_input]:pl-10 [&_input]:text-right"
                                  placeholder="0,00"
-                                 disabled={isPlaceholderData}
+                                 disabled={isPlaceholderData || !canSave}
                               />
                            </div>
                            <p className="mt-1 text-xs text-slate-500">
@@ -353,7 +356,7 @@ export default function OrcamentoAnualPage() {
                                        }
                                        className="[&_input]:pl-10 [&_input]:text-right"
                                        placeholder="0,00"
-                                       disabled={isPlaceholderData}
+                                       disabled={isPlaceholderData || !canSave}
                                     />
                                  </div>
                                  <p className="mt-1 text-xs text-gray-500">
@@ -384,7 +387,7 @@ export default function OrcamentoAnualPage() {
                                        }
                                        className="[&_input]:pl-10 [&_input]:text-right"
                                        placeholder="0,00"
-                                       disabled={isPlaceholderData}
+                                       disabled={isPlaceholderData || !canSave}
                                     />
                                  </div>
                                  <p className="mt-1 text-xs text-gray-500">
@@ -434,6 +437,14 @@ export default function OrcamentoAnualPage() {
                         )}
                      </div>
 
+                     {!canSave && !isPlaceholderData && (
+                        <p className="text-sm text-slate-600">
+                           {orcamento
+                              ? "Seu perfil não permite alterar o teto deste exercício."
+                              : "Seu perfil não permite cadastrar o teto deste exercício."}
+                        </p>
+                     )}
+
                      {/* AÇÕES */}
                      <div className="flex justify-end gap-2">
                         <Button
@@ -449,7 +460,10 @@ export default function OrcamentoAnualPage() {
                            color="primary"
                            onClick={handleSave}
                            disabled={
-                              isSaving || !isBalanced || isPlaceholderData
+                              isSaving ||
+                              !isBalanced ||
+                              isPlaceholderData ||
+                              !canSave
                            }
                            aria-busy={isSaving}
                         >
