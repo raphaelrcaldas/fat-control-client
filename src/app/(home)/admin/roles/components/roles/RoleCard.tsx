@@ -2,15 +2,13 @@
 
 import clsx from "clsx";
 import { Button } from "flowbite-react";
-import { FaChevronDown, FaPlus, FaShieldHalved } from "react-icons/fa6";
+import { FaChevronDown, FaPen, FaShieldHalved, FaTrash } from "react-icons/fa6";
 import {
    getRoleTheme,
    groupPermissionsByResource,
 } from "@/constants/admin/roles";
-import type {
-   PermissionDetail,
-   RoleDetail,
-} from "services/routes/security/roles";
+import type { RoleDetail } from "services/routes/security/roles";
+import { isAdminRole } from "../../../../acessos/helpers/access";
 import { PermissionChip } from "./PermissionChip";
 
 interface RoleCardProps {
@@ -18,9 +16,8 @@ interface RoleCardProps {
    totalPermissions: number;
    isExpanded: boolean;
    onToggle: () => void;
-   onAddPermission: () => void;
-   onRemovePermission: (permission: PermissionDetail) => void;
-   removeDisabled?: boolean;
+   onEdit: () => void;
+   onDelete: () => void;
 }
 
 export function RoleCard({
@@ -28,9 +25,8 @@ export function RoleCard({
    totalPermissions,
    isExpanded,
    onToggle,
-   onAddPermission,
-   onRemovePermission,
-   removeDisabled,
+   onEdit,
+   onDelete,
 }: RoleCardProps) {
    const theme = getRoleTheme(role.name);
    const grantedCount = new Set(role.permissions.map((p) => p.id)).size;
@@ -41,6 +37,41 @@ export function RoleCard({
    const groupedPermissions = groupPermissionsByResource(role.permissions);
    const panelId = `role-panel-${role.id}`;
    const label = theme.label || role.name;
+
+   // O `admin` passa por todo gate e a API recusa alterá-lo: sem painel
+   if (isAdminRole(role)) {
+      return (
+         <div className="flex items-center gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm sm:gap-4">
+            <div
+               className={clsx(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-md",
+                  theme.bg
+               )}
+            >
+               <FaShieldHalved className={clsx("h-4 w-4", theme.text)} />
+            </div>
+            <div className="min-w-0 flex-1 space-y-1">
+               <h2>
+                  <span
+                     className={clsx(
+                        "inline-flex items-center rounded-md px-2.5 py-0.5 text-sm font-semibold",
+                        theme.bg,
+                        theme.text
+                     )}
+                  >
+                     {label}
+                  </span>
+               </h2>
+               <p className="ml-1 truncate text-sm text-gray-600">
+                  {role.description}
+               </p>
+            </div>
+            <span className="shrink-0 text-xs font-semibold text-gray-700">
+               Acesso total
+            </span>
+         </div>
+      );
+   }
 
    return (
       <div
@@ -63,7 +94,7 @@ export function RoleCard({
                   // Grade explícita: identidade e números ficam vizinhos à
                   // esquerda; só o chevron é empurrado para a borda
                   // Largura fixa no texto (não `max-content`) para os números
-                  // ficarem na mesma coluna nos 9 cards — eles são comparados
+                  // ficarem na mesma coluna em todos os cards — eles são comparados
                   // entre si, e é para isso que existe o `tabular-nums`
                   "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 text-left transition-colors sm:grid-cols-[auto_minmax(0,22rem)_auto_1fr_auto] sm:gap-4",
                   theme.hover
@@ -148,14 +179,20 @@ export function RoleCard({
          >
             <div className="overflow-hidden">
                <div className="space-y-3 border-t border-slate-200 bg-gray-50 p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                      <h3 className="text-xs font-semibold tracking-wide text-gray-600 uppercase">
                         Permissões concedidas
                      </h3>
-                     <Button size="xs" color="light" onClick={onAddPermission}>
-                        <FaPlus className="mr-2 h-3 w-3" />
-                        Adicionar
-                     </Button>
+                     <div className="flex gap-2">
+                        <Button size="xs" color="light" onClick={onEdit}>
+                           <FaPen className="mr-2 h-3 w-3" />
+                           Editar
+                        </Button>
+                        <Button size="xs" color="light" onClick={onDelete}>
+                           <FaTrash className="mr-2 h-3 w-3 text-red-600" />
+                           Excluir
+                        </Button>
+                     </div>
                   </div>
 
                   {role.permissions.length === 0 ? (
@@ -178,10 +215,6 @@ export function RoleCard({
                                        <PermissionChip
                                           key={permission.id}
                                           permission={permission}
-                                          onRemove={() =>
-                                             onRemovePermission(permission)
-                                          }
-                                          disabled={removeDisabled}
                                        />
                                     ))}
                                  </div>

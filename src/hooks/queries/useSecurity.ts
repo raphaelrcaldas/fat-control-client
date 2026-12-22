@@ -13,12 +13,6 @@ import {
    type PermissionCreate,
    type PermissionUpdate,
 } from "services/routes/security/resources";
-import {
-   getRoles,
-   addRolePermission,
-   removeRolePermission,
-} from "services/routes/security/roles";
-
 // ========================================
 // Query Keys
 // ========================================
@@ -27,7 +21,6 @@ export const securityKeys = {
    all: ["security"] as const,
    resources: () => [...securityKeys.all, "resources"] as const,
    permissions: () => [...securityKeys.all, "permissions"] as const,
-   roles: () => [...securityKeys.all, "roles"] as const,
 };
 
 // ========================================
@@ -45,13 +38,6 @@ export function usePermissions() {
    return useQuery({
       queryKey: securityKeys.permissions(),
       queryFn: () => getPermissions(),
-   });
-}
-
-export function useRoles() {
-   return useQuery({
-      queryKey: securityKeys.roles(),
-      queryFn: getRoles,
    });
 }
 
@@ -127,42 +113,6 @@ export function useDeletePermission() {
          queryClient.invalidateQueries({
             queryKey: securityKeys.permissions(),
          });
-      },
-   });
-}
-
-// ========================================
-// Role-Permission Mutations
-// ========================================
-
-export function useAddRolePermission() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: ({
-         roleId,
-         permissionId,
-      }: {
-         roleId: number;
-         permissionId: number;
-      }) => addRolePermission(roleId, permissionId),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: securityKeys.roles() });
-      },
-   });
-}
-
-export function useRemoveRolePermission() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: ({
-         roleId,
-         permissionId,
-      }: {
-         roleId: number;
-         permissionId: number;
-      }) => removeRolePermission(roleId, permissionId),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: securityKeys.roles() });
       },
    });
 }

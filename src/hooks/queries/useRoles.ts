@@ -5,10 +5,14 @@ import {
    useQueryClient,
 } from "@tanstack/react-query";
 import {
+   createRole,
+   deleteRole,
    getRoles,
    getUserAccess,
    getUsersRoles,
    setUserRoles,
+   updateRole,
+   type RolePayload,
    type UserRolesPayload,
 } from "services/routes/security/roles";
 import { sortByAntiguidade } from "utils/sortByAntiguidade";
@@ -80,4 +84,44 @@ export function useSetUserRoles() {
          }
       },
    });
+}
+
+/**
+ * Cadastro de perfis: o nome aparece no catálogo e nos vínculos, por isso
+ * invalida tudo. Sem `return`: o envio não espera o refetch.
+ */
+function useRoleWrite<T>(
+   mutationFn: (variables: T) => ReturnType<typeof createRole>
+) {
+   const queryClient = useQueryClient();
+   return useMutation({
+      mutationFn,
+      onSettled: () => {
+         queryClient.invalidateQueries({ queryKey: roleKeys.all });
+      },
+   });
+}
+
+export function useSaveRole() {
+   return useRoleWrite(
+      ({
+         roleId,
+         permissionIdsAtuais,
+         payload,
+      }: {
+         roleId: number | null;
+         permissionIdsAtuais: number[];
+         payload: RolePayload;
+      }) =>
+         roleId === null
+            ? createRole(payload)
+            : updateRole(roleId, {
+                 ...payload,
+                 permission_ids_atuais: permissionIdsAtuais,
+              })
+   );
+}
+
+export function useDeleteRole() {
+   return useRoleWrite((roleId: number) => deleteRole(roleId));
 }

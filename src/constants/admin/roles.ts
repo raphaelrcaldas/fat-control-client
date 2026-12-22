@@ -79,9 +79,10 @@ export const ROLE_THEMES: Record<string, RoleTheme> = {
 export function getRoleTheme(roleName: string): RoleTheme {
    const normalized = roleName.toLowerCase().trim();
    // Perfil sem tema cadastrado: cor neutra e o próprio nome como rótulo
-   return (
-      ROLE_THEMES[normalized] || { ...ROLE_THEMES.default, label: roleName }
-   );
+   // O nome é livre: `default` e `constructor` não podem cair na chave interna
+   return normalized !== "default" && Object.hasOwn(ROLE_THEMES, normalized)
+      ? ROLE_THEMES[normalized]
+      : { ...ROLE_THEMES.default, label: roleName };
 }
 
 /**

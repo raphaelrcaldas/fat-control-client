@@ -92,28 +92,43 @@ export async function getRoleDetail(roleId: number): Promise<RoleDetail> {
 }
 
 // ========================================
-// Role-Permission Management
+// Cadastro de perfis
 // ========================================
 
-export async function addRolePermission(
-   roleId: number,
-   permissionId: number
-): Promise<ApiResult<null>> {
-   return parseApiResponse<null>(
-      await request("POST", `${rolesPath}${roleId}/permissions/`, {
-         permission_id: permissionId,
-      })
-   );
+export interface RolePayload {
+   name: string;
+   description: string;
+   permission_ids: number[];
 }
 
-export async function removeRolePermission(
-   roleId: number,
-   permissionId: number
-): Promise<ApiResult<null>> {
-   return parseApiResponse<null>(
-      await request(
-         "DELETE",
-         `${rolesPath}${roleId}/permissions/${permissionId}`
-      )
-   );
+export interface RoleUpdatePayload extends RolePayload {
+   /** O que a tela mostrava: se o banco divergir, a API responde 409 */
+   permission_ids_atuais: number[];
+}
+
+type RoleWriteResult = ApiResult<null> & { status: number };
+
+async function writeRole(
+   method: "POST" | "PUT" | "DELETE",
+   path: string,
+   payload: RolePayload | null = null
+): Promise<RoleWriteResult> {
+   const response = await request(method, path, payload);
+
+   return {
+      ...(await parseApiResponse<null>(response)),
+      status: response.status,
+   };
+}
+
+export function createRole(payload: RolePayload) {
+   return writeRole("POST", rolesPath, payload);
+}
+
+export function updateRole(roleId: number, payload: RoleUpdatePayload) {
+   return writeRole("PUT", `${rolesPath}${roleId}`, payload);
+}
+
+export function deleteRole(roleId: number) {
+   return writeRole("DELETE", `${rolesPath}${roleId}`);
 }

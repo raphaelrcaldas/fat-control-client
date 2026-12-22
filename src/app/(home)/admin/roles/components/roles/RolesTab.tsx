@@ -1,31 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button } from "flowbite-react";
-import { FaShieldHalved } from "react-icons/fa6";
-import {
-   useAddRolePermission,
-   usePermissions,
-   useRemoveRolePermission,
-   useRoles,
-} from "@/hooks/queries/useSecurity";
-import { useToast } from "@/app/context/toast";
-import { getRoleTheme } from "@/constants/admin/roles";
+import { FaPlus, FaShieldHalved } from "react-icons/fa6";
+import { usePermissions } from "@/hooks/queries/useSecurity";
+import { useRoles } from "@/hooks/queries/useRoles";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type { PermissionDetail } from "services/routes/security/roles";
-import { AddPermissionModal } from "./AddPermissionModal";
-import { RemovePermissionModal } from "./RemovePermissionModal";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import type { RoleDetail } from "services/routes/security/roles";
 import { RoleCard } from "./RoleCard";
+import { RoleDeleteModal } from "./RoleDeleteModal";
+import { RoleFormModal } from "./RoleFormModal";
 import { RolesListSkeleton } from "./RolesListSkeleton";
 
 export default function RolesTab() {
    const [expandedRoleId, setExpandedRoleId] = useState<number | null>(null);
-   const [addRoleId, setAddRoleId] = useState<number | null>(null);
-   const [removing, setRemoving] = useState<{
-      roleId: number;
-      roleName: string;
-      permission: PermissionDetail;
-   } | null>(null);
+   // `role: null` = perfil novo
+   const [editing, setEditing] = useState<{ role: RoleDetail | null } | null>(
+      null
+   );
+   const [deleting, setDeleting] = useState<RoleDetail | null>(null);
 
    const {
       data: roles,
@@ -41,71 +35,10 @@ export default function RolesTab() {
       isFetching: fetchingPermissions,
       refetch: refetchPermissions,
    } = usePermissions();
-   const addRolePermission = useAddRolePermission();
-   const removeRolePermission = useRemoveRolePermission();
-   const { push } = useToast();
 
    const totalPermissions = allPermissions?.length ?? 0;
-
-   const addRole = useMemo(
-      () => roles?.find((r) => r.id === addRoleId) ?? null,
-      [roles, addRoleId]
-   );
-
-   const handleAddPermission = async (permissionId: number) => {
-      if (!addRoleId) return;
-      try {
-         const result = await addRolePermission.mutateAsync({
-            roleId: addRoleId,
-            permissionId,
-         });
-         if (result.ok) {
-            push({
-               type: "success",
-               message: result.message || "Permissão adicionada com sucesso",
-            });
-            setAddRoleId(null);
-         } else {
-            push({
-               type: "error",
-               message: result.message || "Erro ao adicionar permissão",
-            });
-         }
-      } catch (error) {
-         console.error("addRolePermission failed", error);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      }
-   };
-
-   const handleRemovePermission = async () => {
-      if (!removing) return;
-      try {
-         const result = await removeRolePermission.mutateAsync({
-            roleId: removing.roleId,
-            permissionId: removing.permission.id,
-         });
-         if (result.ok) {
-            push({
-               type: "success",
-               message: result.message || "Permissão removida com sucesso",
-            });
-            setRemoving(null);
-         } else {
-            push({
-               type: "error",
-               message: result.message || "Erro ao remover permissão",
-            });
-         }
-      } catch (error) {
-         console.error("removeRolePermission failed", error);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      }
-   };
-
-   if (loadingRoles || loadingPermissions) {
-      return <RolesListSkeleton />;
-   }
-
+   const ready = !!roles && !!allPermissions;
+   const isLoading = loadingRoles || loadingPermissions;
    const hasError = rolesError || permissionsError;
    const isFetching = fetchingRoles || fetchingPermissions;
    const retry = () => {
@@ -114,38 +47,44 @@ export default function RolesTab() {
       if (permissionsError) refetchPermissions();
    };
 
-   // Os cards dependem das duas listas (o total de permissões alimenta a barra
-   // de cada perfil): sem uma delas, a falha é dita como falha — nunca como
-   // "Nenhum perfil encontrado".
-   if (hasError && (!roles || !allPermissions)) {
-      return (
-         <div
-            role="alert"
-            className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
-         >
-            <p className="text-sm text-red-800">
-               Não foi possível carregar os perfis. Por favor, tente novamente.
-            </p>
-            <Button
-               color="light"
-               size="xs"
-               onClick={retry}
-               disabled={isFetching}
+   const renderList = () => {
+      if (isLoading) return <RolesListSkeleton />;
+
+      // Os cards dependem das duas listas (o total de permissões alimenta a barra
+      // de cada perfil): sem uma delas, a falha é dita como falha — nunca como
+      // "Nenhum perfil encontrado".
+      if (hasError && !ready) {
+         return (
+            <div
+               role="alert"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
             >
-               Tentar novamente
-            </Button>
-         </div>
-      );
-   }
+               <p className="text-sm text-red-800">
+                  Não foi possível carregar os perfis. Por favor, tente
+                  novamente.
+               </p>
+               <Button
+                  color="light"
+                  size="xs"
+                  onClick={retry}
+                  disabled={isFetching}
+               >
+                  Tentar novamente
+               </Button>
+            </div>
+         );
+      }
 
-   if (!roles || roles.length === 0) {
+      if (!roles || roles.length === 0) {
+         return (
+            <EmptyState
+               icon={FaShieldHalved}
+               title="Nenhum perfil encontrado"
+            />
+         );
+      }
+
       return (
-         <EmptyState icon={FaShieldHalved} title="Nenhum perfil encontrado" />
-      );
-   }
-
-   return (
-      <>
          <div className="space-y-3">
             {/* Refetch que falhou com dado em tela: mantém os cards e avisa */}
             {hasError && (
@@ -177,38 +116,49 @@ export default function RolesTab() {
                         expandedRoleId === role.id ? null : role.id
                      )
                   }
-                  onAddPermission={() => setAddRoleId(role.id)}
-                  onRemovePermission={(permission) =>
-                     setRemoving({
-                        roleId: role.id,
-                        roleName: getRoleTheme(role.name).label || role.name,
-                        permission,
-                     })
-                  }
-                  removeDisabled={removeRolePermission.isPending}
+                  onEdit={() => setEditing({ role })}
+                  onDelete={() => setDeleting(role)}
                />
             ))}
          </div>
+      );
+   };
 
-         <AddPermissionModal
-            show={addRoleId !== null}
-            role={addRole}
-            allPermissions={allPermissions}
-            isPending={addRolePermission.isPending}
-            onClose={() => setAddRoleId(null)}
-            onConfirm={handleAddPermission}
-         />
+   return (
+      <div className="space-y-3">
+         <SectionHeader
+            title="Perfis"
+            count={ready ? roles.length : undefined}
+            countLabel={roles?.length === 1 ? "perfil" : "perfis"}
+         >
+            {/* Casca imediata: o botão já monta e espera as duas listas */}
+            <Button
+               color="dark"
+               disabled={!ready}
+               onClick={() => setEditing({ role: null })}
+            >
+               <FaPlus className="mr-2 h-4 w-4" />
+               Novo perfil
+            </Button>
+         </SectionHeader>
 
-         {removing && (
-            <RemovePermissionModal
-               show
-               roleLabel={removing.roleName}
-               permission={removing.permission}
-               isPending={removeRolePermission.isPending}
-               onClose={() => setRemoving(null)}
-               onConfirm={handleRemovePermission}
+         {renderList()}
+
+         {editing && ready && (
+            <RoleFormModal
+               role={editing.role}
+               roles={roles}
+               permissions={allPermissions}
+               onClose={() => setEditing(null)}
             />
          )}
-      </>
+
+         {deleting && (
+            <RoleDeleteModal
+               role={deleting}
+               onClose={() => setDeleting(null)}
+            />
+         )}
+      </div>
    );
 }

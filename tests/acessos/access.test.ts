@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getRoleTheme } from "@/constants/admin/roles";
 import type { UserWithRole } from "services/routes/security/roles";
 import {
    filterRows,
@@ -35,6 +36,19 @@ describe("rótulo do perfil", () => {
    it("usa o rótulo do tema e, sem tema, o próprio nome", () => {
       expect(roleLabel("ops_avancado")).toBe("Operações Avançado");
       expect(roleLabel("perfil_novo")).toBe("perfil_novo");
+   });
+
+   it.each(["default", "constructor", "__proto__"])(
+      "%s é um nome comum, com rótulo e cor neutra",
+      (name) => {
+         const theme = getRoleTheme(name);
+         expect(theme.label).toBe(name);
+         expect(theme.bg).toBe(getRoleTheme("perfil_novo").bg);
+      }
+   );
+
+   it("ignora caixa ao achar o tema", () => {
+      expect(roleLabel("ADMIN")).toBe("Administrador");
    });
 });
 
