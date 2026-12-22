@@ -10,18 +10,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # FATCONTROL Client — instruções locais
 
-Além das instruções do Next.js acima, leia `../docs/ai/WORKFLOW.md`,
-`../docs/ai/PROJECT_CONTEXT.md` e as regras:
+Leia `../docs/ai/WORKFLOW.md`, `../docs/ai/PROJECT_CONTEXT.md` e, em
+`../docs/ai/rules/`: `frontend.md`, `client-brand.md`, `tanstack-query.md` e
+`css-global.md`.
 
-- `../docs/ai/rules/frontend.md` — componentes, padrão visual, densidade, datas
-- `../docs/ai/rules/client-brand.md` — identidade da organização e brasões
-- `../docs/ai/rules/tanstack-query.md` e `../docs/ai/rules/css-global.md`
+A biblioteca de UI é **Flowbite React**, não shadcn.
 
-O Client usa **Flowbite React 0.12.17**, não shadcn.
-
-Para revisar uma rota, siga `../docs/ai/playbooks/frontend-review.md`. Antes de
-dar uma tela por pronta, leia `../docs/ai/notes/frontend-armadilhas.md` e
-`../docs/ai/notes/ui-ux.md` — várias decisões visuais que parecem defeito são
+Antes de dar uma tela por pronta, leia `../docs/ai/notes/frontend-armadilhas.md`
+e `../docs/ai/notes/ui-ux.md`: várias decisões visuais que parecem defeito são
 deliberadas.
 
-O harness de auditoria (`tests/audit/`) mora aqui, mas serve os três frontends.
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
