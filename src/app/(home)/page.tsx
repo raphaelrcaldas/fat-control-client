@@ -6,7 +6,7 @@ import { FaShieldAlt, FaClock, FaHistory } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getUserActionLogs } from "services/routes/logs";
 import { formatDateTime } from "@/../utils/dateHandler";
-import { PostoAvatar } from "@/components/posto/PostoAvatar";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
 
 export default function HomeApp() {
    const { user, roles, userPg, userId } = useAuth();
@@ -64,13 +64,11 @@ export default function HomeApp() {
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
-            <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:gap-6">
-               {/* Avatar */}
-               <PostoAvatar
+            <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
+               <PostoInsignia
                   posto={userPg}
                   decorativo
-                  className="h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28"
-                  fallbackClassName="bg-primary-600 text-2xl text-white"
+                  className="w-20 sm:w-24 md:w-28"
                />
 
                {/* User Info */}

@@ -14,11 +14,14 @@ export function PostoInsignia({
    posto,
    className,
    superficie = "white",
+   decorativo = false,
 }: {
    posto: string | null | undefined;
    className: string;
    /** Cor do fundo onde ela pousa: preenche o vazado em volta da estrela. */
    superficie?: string;
+   /** O posto já está em texto ao lado: fora do leitor de tela. */
+   decorativo?: boolean;
 }) {
    const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
    const codigo = codigoInsignia(posto);
@@ -30,8 +33,9 @@ export function PostoInsignia({
    return (
       <svg
          viewBox={`14 ${topo - 2} 72 ${base - topo + 6}`}
-         role="img"
-         aria-label={nome}
+         {...(decorativo
+            ? { "aria-hidden": true }
+            : { role: "img", "aria-label": nome })}
          className={clsx("h-auto shrink-0", className)}
          style={{ "--fab-vazado": superficie } as CSSProperties}
       >

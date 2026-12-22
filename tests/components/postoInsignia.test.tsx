@@ -23,6 +23,14 @@ describe("PostoInsignia", () => {
       }
    );
 
+   it("decorativo sai do leitor de tela", () => {
+      const { container } = render(
+         <PostoInsignia posto="cp" decorativo className="w-20" />
+      );
+      expect(screen.queryByRole("img")).toBeNull();
+      expect(container.querySelector("svg[aria-hidden]")).not.toBeNull();
+   });
+
    it.each(["xx", "constructor", "", null])(
       "não renderiza nada sem insígnia (%j)",
       (posto) => {
