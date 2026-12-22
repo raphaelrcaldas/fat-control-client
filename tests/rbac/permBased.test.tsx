@@ -34,7 +34,7 @@ interface Perm {
 }
 
 function sessao(role: string | null, perms: Perm[] = []) {
-   useAuthMock.mockReturnValue({ role, perms });
+   useAuthMock.mockReturnValue({ roles: role ? [role] : [], perms });
 }
 
 const VER_TRIP: Perm = { resource: "ops.tripulantes", name: "view" };

@@ -1,18 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "flowbite-react";
 import { useUsersRoles, useRoles } from "@/hooks/queries/useRoles";
 import { useTenants } from "@/hooks/queries/useTenants";
-import type { UserWithRole } from "services/routes/security/roles";
 import { AcessosHeader } from "./components/AcessosHeader";
 import { AcessosSkeleton } from "./components/AcessosSkeleton";
 import { UsersTab } from "./components/UsersTab";
-import UserAddRole from "./components/UserAddRole";
+import { UserAccessModal } from "./components/UserAccessModal";
+import { groupAccess } from "./helpers/access";
+import type { AccessRow } from "./helpers/types";
 import { useUserRoleFilter } from "./hooks/useUserRoleFilter";
-
-/** Referência estável enquanto a lista carrega (evita array novo por render). */
-const EMPTY_USER_ROLES: UserWithRole[] = [];
 
 export default function AcessosPage() {
    const {
@@ -24,7 +22,7 @@ export default function AcessosPage() {
    } = useUsersRoles();
    // Queries secundárias: alimentam os selects dos modais (perfis, orgs) e o
    // rótulo do escopo. Falha delas não derruba a lista, mas é dita — senão o
-   // modal abriria com select vazio, como se não houvesse perfil nenhum.
+   // modal abriria vazio, como se não houvesse perfil nenhum.
    const {
       data: rolesData,
       isError: rolesError,
@@ -40,9 +38,14 @@ export default function AcessosPage() {
    const roles = rolesData ?? [];
    const tenants = tenantsData ?? [];
 
-   const [showAddModal, setShowAddModal] = useState(false);
+   /** `row: null` é o fluxo de adicionar */
+   const [editing, setEditing] = useState<{ row: AccessRow | null } | null>(
+      null
+   );
 
-   // Filtro aqui (e não no UsersTab): o masthead mostra "3 de 12 vínculos"
+   const rows = useMemo(() => groupAccess(userRoles ?? []), [userRoles]);
+
+   // Filtro aqui (e não no UsersTab): o masthead mostra "3 de 12 usuários"
    const {
       filterName,
       setFilterName,
@@ -50,8 +53,8 @@ export default function AcessosPage() {
       setRoleFilter,
       roleOptions,
       clearFilters,
-      filteredUsers,
-   } = useUserRoleFilter(userRoles ?? EMPTY_USER_ROLES);
+      filteredRows,
+   } = useUserRoleFilter(rows);
 
    const catalogoErro =
       (rolesError && !rolesData) || (tenantsError && !tenantsData);
@@ -59,9 +62,9 @@ export default function AcessosPage() {
    return (
       <div className="space-y-2">
          <AcessosHeader
-            count={userRoles ? filteredUsers.length : undefined}
-            total={userRoles?.length}
-            onAdd={() => setShowAddModal(true)}
+            count={userRoles ? filteredRows.length : undefined}
+            total={userRoles ? rows.length : undefined}
+            onAdd={() => setEditing({ row: null })}
             addDisabled={!rolesData || !tenantsData}
          />
 
@@ -130,7 +133,6 @@ export default function AcessosPage() {
                   </p>
                )}
                <UsersTab
-                  roles={roles}
                   tenants={tenants}
                   isFetching={isFetching}
                   filterName={filterName}
@@ -139,20 +141,22 @@ export default function AcessosPage() {
                   setRoleFilter={setRoleFilter}
                   roleOptions={roleOptions}
                   onClearFilters={clearFilters}
-                  filteredUsers={filteredUsers}
+                  rows={filteredRows}
                   editDisabled={!rolesData}
                   onRefresh={() => refetch()}
+                  onEdit={(row) => setEditing({ row })}
                />
             </>
          )}
 
-         <UserAddRole
-            show={showAddModal}
-            setShow={setShowAddModal}
-            roles={roles}
-            tenants={tenants}
-            existingRoles={userRoles ?? EMPTY_USER_ROLES}
-         />
+         {editing && (
+            <UserAccessModal
+               row={editing.row}
+               roles={roles}
+               tenants={tenants}
+               onClose={() => setEditing(null)}
+            />
+         )}
       </div>
    );
 }

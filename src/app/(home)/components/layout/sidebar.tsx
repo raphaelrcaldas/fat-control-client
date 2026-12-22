@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { getRoleTheme } from "@/constants/admin/roles";
 import { useAuth } from "@/app/context/auth";
 import SidebarItem from "./sidebarItem";
 import SidebarCollapse from "./sidebarCollapse";
@@ -28,7 +29,8 @@ export default function SidebarWithFooter({
    onLogout,
 }: SidebarProps) {
    const pathname = usePathname();
-   const { user, userPg, role, activeOrg } = useAuth();
+   const { user, userPg, roles, activeOrg } = useAuth();
+   const perfis = roles.map((r) => getRoleTheme(r).label).join(", ");
    const { hasRole } = useRoleBased();
    const { hasPerm } = usePermBased();
    // Contexto "Sistema" = sem org ativa (control plane do admin de sistema).
@@ -105,8 +107,11 @@ export default function SidebarWithFooter({
                      <div className="truncate text-sm font-medium text-gray-800 uppercase">
                         {user}
                      </div>
-                     <div className="text-xs text-gray-500 uppercase">
-                        {role}
+                     <div
+                        className="truncate text-xs text-gray-500 uppercase"
+                        title={perfis}
+                     >
+                        {perfis}
                      </div>
                   </div>
                   <Button

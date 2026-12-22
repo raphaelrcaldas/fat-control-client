@@ -40,12 +40,12 @@ afterEach(cleanup);
 
 /** Monta o contexto de filtro a partir dos hooks de produção. */
 function ctx(opts: {
-   role?: string | null;
+   role?: string | string[];
    perms?: Perm[];
    isSystemContext?: boolean;
 }) {
    const { role = "algum_perfil", perms = [], isSystemContext = false } = opts;
-   useAuthMock.mockReturnValue({ role, perms });
+   useAuthMock.mockReturnValue({ roles: [role].flat(), perms });
 
    const { hasPerm } = renderHook(() => usePermBased()).result.current;
    const { hasRole } = renderHook(() => useRoleBased()).result.current;
@@ -172,6 +172,21 @@ describe("o nome do perfil não decide o menu", () => {
       // aparecia e a API recusava a tela.
       const semPerm = filtrarNavItems(navItems, ctx({ role: "apoio_basico" }));
       expect(labels(semPerm)).not.toContain("Usuários");
+   });
+
+   it("`admin` acumulado com outro perfil vê a administração", () => {
+      const visiveis = labels(
+         filtrarNavItems(navItems, ctx({ role: ["perfil_novo", "admin"] }))
+      );
+
+      expect(visiveis).toContain("Controle de Acesso");
+      expect(visiveis).toContain("Configurações");
+   });
+
+   it("sem perfil nenhum, não vê a administração", () => {
+      const visiveis = labels(filtrarNavItems(navItems, ctx({ role: [] })));
+
+      expect(visiveis).toEqual(["Início"]);
    });
 
    it("itens de administração seguem só para admin", () => {

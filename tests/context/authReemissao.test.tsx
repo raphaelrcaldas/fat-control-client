@@ -36,7 +36,7 @@ function me(overrides: Record<string, unknown> = {}) {
       id: 1,
       posto: "Cap",
       nome_guerra: "Fulano",
-      role: "admin",
+      roles: ["admin"],
       permissions: [],
       active_org: "org-1",
       orgs: [org("org-1")],
@@ -44,8 +44,8 @@ function me(overrides: Record<string, unknown> = {}) {
    };
 }
 
-// Perfil com a org ativa que sumiu da lista de escopos (role nula na API).
-const REVOGADA = me({ active_org: "org-x", role: null });
+// Perfil com a org ativa que sumiu da lista de escopos (sem perfis na API).
+const REVOGADA = me({ active_org: "org-x", roles: [] });
 
 function montar() {
    return render(
@@ -108,7 +108,7 @@ describe("AuthProvider reemite o token quando a org ativa some", () => {
    it("contexto Sistema sem vínculo de sistema reemite", async () => {
       getMe
          .mockResolvedValueOnce(
-            me({ active_org: null, orgs: [org("org-1")], role: null })
+            me({ active_org: null, orgs: [org("org-1")], roles: [] })
          )
          .mockResolvedValueOnce(me());
       reemitirTokenDaOrg.mockResolvedValue(true);
@@ -129,7 +129,7 @@ describe("AuthProvider reemite o token quando a org ativa some", () => {
       cleanup();
       getMe.mockReset();
       getMe.mockResolvedValueOnce(
-         me({ orgs: [org("org-1")], active_org: undefined, role: null })
+         me({ orgs: [org("org-1")], active_org: undefined, roles: [] })
       );
       getMe.mockResolvedValueOnce(me());
       reemitirTokenDaOrg.mockResolvedValue(true);

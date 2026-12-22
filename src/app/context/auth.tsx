@@ -27,7 +27,8 @@ interface AuthContextType {
    userPg: string | null;
    user: string | null;
    userId: number | null;
-   role: string | null;
+   /** Perfis na organização ativa; as permissões deles se somam em `perms`. */
+   roles: string[];
    perms: PermType[];
    activeOrg: string | null;
    orgs: OrgScope[];
@@ -44,7 +45,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
    const [user, setUser] = useState<string | null>(null);
    const [userPg, setUserPg] = useState<string | null>(null);
    const [userId, setUserId] = useState<number | null>(null);
-   const [role, setRole] = useState<string | null>(null);
+   const [roles, setRoles] = useState<string[]>([]);
    const [perms, setPerms] = useState<PermType[]>([]);
    const [activeOrg, setActiveOrg] = useState<string | null>(null);
    const [orgs, setOrgs] = useState<OrgScope[]>([]);
@@ -79,7 +80,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                setUser(data.nome_guerra);
                setUserPg(data.posto);
                setUserId(data.id);
-               setRole(data.role);
+               setRoles(data.roles);
                setPerms(data.permissions || []);
                setActiveOrg(data.active_org ?? null);
                setOrgs(data.orgs || []);
@@ -184,7 +185,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       );
    }
 
-   if (!role) {
+   if (roles.length === 0) {
       return <PermDenied comAcoes />;
    }
 
@@ -194,7 +195,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             userPg: userPg,
             user: user,
             userId: userId,
-            role: role,
+            roles: roles,
             perms: perms,
             activeOrg: activeOrg,
             orgs: orgs,

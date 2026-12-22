@@ -13,8 +13,8 @@ import type { ReactNode } from "react";
  * backend.
  */
 export function useIsSystemAdmin(): boolean {
-   const { role, activeOrg } = useAuth();
-   return activeOrg === null && role?.toLowerCase() === "admin";
+   const { roles, activeOrg } = useAuth();
+   return activeOrg === null && roles.includes("admin");
 }
 
 /**
@@ -22,7 +22,7 @@ export function useIsSystemAdmin(): boolean {
  *
  * Equivale ao `require_system_admin` que o grupo `/admin/*` do backend
  * declara uma vez (`routers/admin/__init__.py`). Não confundir com
- * `PermBased`: aquele libera para qualquer `role === "admin"`, inclusive o
+ * `PermBased`: aquele libera para qualquer admin, inclusive o
  * admin de uma unidade — que o backend recusaria.
  */
 export const SystemAdminOnly = ({ children }: { children: ReactNode }) => {

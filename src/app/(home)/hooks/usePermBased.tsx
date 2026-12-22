@@ -12,9 +12,9 @@ export const PermBased = ({
    resource,
    requiredPerm,
 }: PermBasedProps) => {
-   const { role, perms } = useAuth();
+   const { roles, perms } = useAuth();
 
-   if (role === "admin") {
+   if (roles.includes("admin")) {
       return children;
    }
 
@@ -22,7 +22,7 @@ export const PermBased = ({
       (p) => p.resource === resource && p.name === requiredPerm
    );
 
-   if (!role || !checkPerm) {
+   if (roles.length === 0 || !checkPerm) {
       return null;
    }
 
@@ -30,10 +30,10 @@ export const PermBased = ({
 };
 
 export const usePermBased = () => {
-   const { role, perms } = useAuth();
+   const { roles, perms } = useAuth();
 
    const hasPerm = (resource?: string, requiredPerm?: string) => {
-      if (role === "admin") {
+      if (roles.includes("admin")) {
          return true;
       }
 

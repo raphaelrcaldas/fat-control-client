@@ -93,7 +93,7 @@ export interface UserMe {
    id: number;
    posto: string;
    nome_guerra: string;
-   role: string;
+   roles: string[];
    permissions: { name: string; resource: string }[];
    active_org: string | null;
    orgs: OrgScope[];

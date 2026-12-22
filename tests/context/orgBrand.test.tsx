@@ -102,7 +102,7 @@ describe("AuthProvider corrige a marca do contexto", () => {
       id: 1,
       posto: "Cap",
       nome_guerra: "Fulano",
-      role: "admin",
+      roles: ["admin"],
       permissions: [],
       active_org: "org-1",
       orgs: [

@@ -1,21 +1,19 @@
-import { memo, useCallback, useState } from "react";
+import { memo, useState } from "react";
 import clsx from "clsx";
 import { FaArrowRightToBracket } from "react-icons/fa6";
-import type { UserWithRole, RoleDetail } from "services/routes/security/roles";
 import type { Tenant } from "services/routes/tenants";
 import { useToast } from "@/app/context/toast";
 import { useAuth } from "@/app/context/auth";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { useDeleteUserRole } from "@/hooks/queries/useRoles";
+import { useSetUserRoles } from "@/hooks/queries/useRoles";
 import { UsersTable } from "./UsersTable";
-import UserEditRole from "./UserEditRole";
-import type { DeletingUserRole, EditingRole } from "../helpers/types";
+import { RemoveAccessDescription } from "./RemoveAccessDescription";
 import { useDevLogin } from "../hooks/useDevLogin";
-import type { RoleFilterOption } from "../hooks/useUserRoleFilter";
+import type { RoleFilterOption } from "../helpers/access";
 import { orgLabel } from "../helpers/tenantLabel";
+import type { AccessRow } from "../helpers/types";
 
 interface UsersTabProps {
-   roles: RoleDetail[];
    tenants: Tenant[];
    isFetching: boolean;
    /** Filtro de busca (estado no pai: o masthead mostra a contagem filtrada) */
@@ -26,14 +24,14 @@ interface UsersTabProps {
    setRoleFilter: (value: number | null) => void;
    roleOptions: RoleFilterOption[];
    onClearFilters: () => void;
-   filteredUsers: UserWithRole[];
+   rows: AccessRow[];
    /** Perfis indisponíveis (carregando ou falhou): trava a edição */
    editDisabled?: boolean;
    onRefresh: () => void;
+   onEdit: (row: AccessRow) => void;
 }
 
 export const UsersTab = memo(function UsersTab({
-   roles,
    tenants,
    isFetching,
    filterName,
@@ -42,112 +40,73 @@ export const UsersTab = memo(function UsersTab({
    setRoleFilter,
    roleOptions,
    onClearFilters,
-   filteredUsers,
+   rows,
    editDisabled = false,
    onRefresh,
+   onEdit,
 }: UsersTabProps) {
    const { push } = useToast();
    const { userId: currentUserId } = useAuth();
 
-   const [showEditModal, setShowEditModal] = useState(false);
-   const [editingRole, setEditingRole] = useState<EditingRole | null>(null);
-
-   const deleteMutation = useDeleteUserRole();
-   const [showDelModal, setShowDelModal] = useState(false);
-   const [deletingUserRole, setDeletingUserRole] =
-      useState<DeletingUserRole | null>(null);
+   const removeMutation = useSetUserRoles();
+   const [removing, setRemoving] = useState<AccessRow | null>(null);
 
    // "Logar como" é utilitário de dev (o endpoint só responde fora de prod);
    // esconde o botão e o modal em produção.
    const isDev = process.env.NODE_ENV !== "production";
    const devLogin = useDevLogin();
 
-   const onEditRole = useCallback(
-      (ur: UserWithRole) => {
-         const label = orgLabel(ur.organizacao_id, tenants);
-
-         setEditingRole({
-            userId: ur.user.id,
-            userLabel: `${ur.user.p_g} ${ur.user.nome_guerra}`,
-            organizacaoId: ur.organizacao_id,
-            orgLabel: label,
-            currentRoleId: ur.role.id,
-         });
-         setShowEditModal(true);
-      },
-      [tenants]
-   );
-
-   const onDeleteRole = useCallback(
-      (ur: UserWithRole) => {
-         setDeletingUserRole({
-            userId: ur.user.id,
-            organizacaoId: ur.organizacao_id,
-            roleId: ur.role.id,
-            userName: `${ur.user.p_g} ${ur.user.nome_guerra}`,
-            roleName: ur.role.name,
-            orgLabel: orgLabel(ur.organizacao_id, tenants),
-         });
-         setShowDelModal(true);
-      },
-      [tenants]
-   );
-
-   const delUserRole = useCallback(async () => {
-      if (!deletingUserRole) return;
-
-      const { userId, roleId, organizacaoId } = deletingUserRole;
+   async function removeAccess() {
+      if (!removing) return;
       try {
-         const result = await deleteMutation.mutateAsync({
-            roleId,
-            userId,
-            organizacaoId,
+         const result = await removeMutation.mutateAsync({
+            userId: removing.user.id,
+            organizacao_id: removing.organizacaoId,
+            role_ids: [],
+            role_ids_atuais: removing.roles.map((r) => r.id),
          });
          if (result.ok) {
-            push({ type: "success", message: result.message });
-            setShowDelModal(false);
-            setDeletingUserRole(null);
+            push({
+               type: "success",
+               message: result.message ?? "Acesso removido",
+            });
+            setRemoving(null);
+         } else if (result.status === 409) {
+            push({
+               type: "error",
+               message:
+                  "Os perfis mudaram. Confira a lista atualizada e tente de novo.",
+            });
+            setRemoving(null);
          } else {
-            push({ type: "error", message: result.message });
+            push({
+               type: "error",
+               message: result.message || "Erro ao remover o acesso",
+            });
          }
       } catch (error) {
-         console.error("deleteUserRole failed", error);
-         push({ type: "error", message: "Erro ao deletar perfil" });
+         console.error("setUserRoles failed", error);
+         push({ type: "error", message: "Erro ao remover o acesso" });
       }
-   }, [deletingUserRole, deleteMutation, push]);
+   }
 
    return (
       <>
-         <UserEditRole
-            show={showEditModal}
-            setShow={setShowEditModal}
-            roles={roles}
-            editing={editingRole}
-         />
-
          <ConfirmModal
-            show={showDelModal}
-            title="Remover perfil?"
+            show={removing !== null}
+            title="Remover todo o acesso?"
             description={
-               deletingUserRole ? (
-                  <>
-                     Remover o perfil{" "}
-                     <strong className="uppercase">
-                        {deletingUserRole.roleName}
-                     </strong>{" "}
-                     de{" "}
-                     <strong className="uppercase">
-                        {deletingUserRole.userName}
-                     </strong>{" "}
-                     em <strong>{deletingUserRole.orgLabel}</strong>?
-                  </>
-               ) : (
-                  ""
+               removing && (
+                  <RemoveAccessDescription
+                     userName={`${removing.user.p_g} ${removing.user.nome_guerra}`}
+                     orgName={orgLabel(removing.organizacaoId, tenants)}
+                     roles={removing.roles}
+                  />
                )
             }
-            isLoading={deleteMutation.isPending}
-            onClose={() => setShowDelModal(false)}
-            onConfirm={delUserRole}
+            isLoading={removeMutation.isPending}
+            onClose={() => setRemoving(null)}
+            onConfirm={removeAccess}
             confirmButtonText="Sim, remover"
          />
 
@@ -170,7 +129,7 @@ export const UsersTab = memo(function UsersTab({
             className={clsx("transition-opacity", isFetching && "opacity-50")}
          >
             <UsersTable
-               filteredUsers={filteredUsers}
+               rows={rows}
                filterName={filterName}
                roleFilter={roleFilter}
                roleOptions={roleOptions}
@@ -183,9 +142,9 @@ export const UsersTab = memo(function UsersTab({
                onRoleFilterChange={setRoleFilter}
                onClearFilters={onClearFilters}
                onRefresh={onRefresh}
-               onEditRole={onEditRole}
+               onEdit={onEdit}
                onDevLogin={devLogin.requestLogin}
-               onDeleteRole={onDeleteRole}
+               onRemove={setRemoving}
             />
          </div>
       </>

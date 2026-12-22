@@ -70,7 +70,6 @@ export const ROLE_THEMES: Record<string, RoleTheme> = {
       bg: "bg-gray-100 dark:bg-gray-700",
       text: "text-gray-700 dark:text-gray-300",
       hover: "hover:bg-gray-200 dark:hover:bg-gray-700/60",
-      label: "Default",
    },
 };
 
@@ -79,7 +78,10 @@ export const ROLE_THEMES: Record<string, RoleTheme> = {
  */
 export function getRoleTheme(roleName: string): RoleTheme {
    const normalized = roleName.toLowerCase().trim();
-   return ROLE_THEMES[normalized] || ROLE_THEMES.default;
+   // Perfil sem tema cadastrado: cor neutra e o próprio nome como rótulo
+   return (
+      ROLE_THEMES[normalized] || { ...ROLE_THEMES.default, label: roleName }
+   );
 }
 
 /**

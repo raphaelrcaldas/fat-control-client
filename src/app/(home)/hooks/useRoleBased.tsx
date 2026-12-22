@@ -1,18 +1,18 @@
 import { useAuth } from "@/app/context/auth";
 
 export const useRoleBased = () => {
-   const { role } = useAuth();
+   const { roles } = useAuth();
 
    const hasRole = (requiredRoles?: readonly string[]) => {
-      if (role === "admin") {
+      if (roles.includes("admin")) {
          return true;
       }
 
-      if (!role || !requiredRoles || requiredRoles.length === 0) {
+      if (!requiredRoles || requiredRoles.length === 0) {
          return true;
       }
 
-      return requiredRoles.includes(role);
+      return requiredRoles.some((r) => roles.includes(r));
    };
 
    return { hasRole };

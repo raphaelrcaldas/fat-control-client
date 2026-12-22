@@ -1,18 +1,15 @@
-/** Identifica o vínculo (user_role) em vias de remoção. */
-export interface DeletingUserRole {
-   userId: number;
-   roleId: number;
+import type { Role } from "services/routes/security/roles";
+import type { UserPublic } from "services/routes/users";
+
+/** Uma linha da lista: os perfis de um militar em uma organização. */
+export interface AccessRow {
+   key: string;
+   user: UserPublic;
    organizacaoId: string | null;
-   userName: string;
-   roleName: string;
-   orgLabel: string;
+   roles: Role[];
 }
 
-/** Vínculo em edição (alimenta o modal de edição de perfil). */
-export interface EditingRole {
-   userId: number;
-   userLabel: string;
-   organizacaoId: string | null;
-   orgLabel: string;
-   currentRoleId: number;
+export interface AccessUser {
+   id: number;
+   label: string;
 }

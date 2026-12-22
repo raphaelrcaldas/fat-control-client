@@ -40,7 +40,9 @@ vi.mock("next/navigation", async () => {
          ),
    };
 });
-vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ role: "admin" }) }));
+vi.mock("@/app/context/auth", () => ({
+   useAuth: () => ({ roles: ["admin"] }),
+}));
 
 import { ListaPage } from "@/app/(home)/cegep/comiss/listaPage";
 

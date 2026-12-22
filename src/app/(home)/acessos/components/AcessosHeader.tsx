@@ -4,12 +4,12 @@ import { Badge, Button } from "flowbite-react";
 import { FaPlus, FaUserShield } from "react-icons/fa6";
 
 interface AcessosHeaderProps {
-   /** Vínculos visíveis (após o filtro) */
+   /** Usuários visíveis (após o filtro) */
    count?: number;
-   /** Total de vínculos; difere de `count` quando há filtro ativo */
+   /** Total de usuários; difere de `count` quando há filtro ativo */
    total?: number;
    onAdd: () => void;
-   /** Perfis/organizações ainda não carregaram (ou falharam): o modal abriria com selects vazios */
+   /** Perfis/organizações ainda não carregaram (ou falharam): o modal abriria sem perfis */
    addDisabled?: boolean;
 }
 
@@ -54,7 +54,7 @@ export function AcessosHeader({
                      </span>
                      <span className="sr-only sm:not-sr-only">
                         {count === total ? count : `${count} de ${total}`}{" "}
-                        {total === 1 ? "vínculo" : "vínculos"}
+                        {total === 1 ? "usuário" : "usuários"}
                      </span>
                   </Badge>
                )}

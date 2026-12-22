@@ -18,7 +18,7 @@ const { EditableTripField } =
 
 function renderCampo(acoes: string[]) {
    useAuthMock.mockReturnValue({
-      role: "perfil_qualquer",
+      roles: ["perfil_qualquer"],
       perms: acoes.map((name) => ({ resource: "ops.tripulantes", name })),
    });
    render(

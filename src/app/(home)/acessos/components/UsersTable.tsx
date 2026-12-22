@@ -22,16 +22,16 @@ import {
    FaUsers,
 } from "react-icons/fa6";
 import { HiRefresh } from "react-icons/hi";
-import type { UserWithRole } from "services/routes/security/roles";
 import type { Tenant } from "services/routes/tenants";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { normalizeOrgTheme } from "@/lib/orgTheme";
-import type { RoleFilterOption } from "../hooks/useUserRoleFilter";
-import { RoleBadge } from "./RoleBadge";
+import { roleLabel, type RoleFilterOption } from "../helpers/access";
+import type { AccessRow } from "../helpers/types";
+import { ProfileChips } from "./ProfileChips";
 import { ScopeBadge } from "./ScopeBadge";
 
 interface UsersTableProps {
-   filteredUsers: UserWithRole[];
+   rows: AccessRow[];
    filterName: string;
    /** Perfil filtrado (id) e as opções presentes na lista, com contagem */
    roleFilter: number | null;
@@ -48,9 +48,9 @@ interface UsersTableProps {
    /** Limpa busca e perfil de uma vez */
    onClearFilters: () => void;
    onRefresh: () => void;
-   onEditRole: (ur: UserWithRole) => void;
+   onEdit: (row: AccessRow) => void;
    onDevLogin: (userId: number) => void;
-   onDeleteRole: (ur: UserWithRole) => void;
+   onRemove: (row: AccessRow) => void;
 }
 
 /** A seta do select é background a 12px da direita: o `p-2.5` do tamanho md
@@ -60,7 +60,7 @@ export const SELECT_THEME = {
 };
 
 export const UsersTable = memo(function UsersTable({
-   filteredUsers,
+   rows,
    filterName,
    roleFilter,
    roleOptions,
@@ -73,9 +73,9 @@ export const UsersTable = memo(function UsersTable({
    onRoleFilterChange,
    onClearFilters,
    onRefresh,
-   onEditRole,
+   onEdit,
    onDevLogin,
-   onDeleteRole,
+   onRemove,
 }: UsersTableProps) {
    const mobile = useAbaixoDe("sm");
    const tenantById = new Map(tenants.map((t) => [t.organizacao_id, t]));
@@ -111,7 +111,7 @@ export const UsersTable = memo(function UsersTable({
                <option value="">Todos</option>
                {roleOptions.map((o) => (
                   <option key={o.id} value={o.id}>
-                     {o.name.toUpperCase()} ({o.count})
+                     {roleLabel(o.name)} ({o.count})
                   </option>
                ))}
             </Select>
@@ -147,15 +147,15 @@ export const UsersTable = memo(function UsersTable({
                   </TableRow>
                </TableHead>
                <TableBody className="divide-y divide-slate-200">
-                  {filteredUsers.length === 0 ? (
+                  {rows.length === 0 ? (
                      <TableRow>
                         <TableCell colSpan={4} className="py-12 text-center">
                            <div className="flex flex-col items-center gap-2">
                               <FaUsers className="text-5xl text-gray-300" />
                               <p className="font-medium text-gray-600">
                                  {hasFilter
-                                    ? "Nenhum vínculo encontrado"
-                                    : "Nenhum vínculo cadastrado"}
+                                    ? "Nenhum usuário encontrado"
+                                    : "Nenhum usuário com acesso"}
                               </p>
                               {hasFilter && (
                                  <Button
@@ -170,21 +170,35 @@ export const UsersTable = memo(function UsersTable({
                         </TableCell>
                      </TableRow>
                   ) : (
-                     filteredUsers.map((ur) => {
-                        const userName = `${ur.user.p_g} ${ur.user.nome_guerra}`;
-                        const isSelf = ur.user.id === currentUserId;
-                        const tenant = ur.organizacao_id
-                           ? tenantById.get(ur.organizacao_id)
+                     rows.map((row) => {
+                        const userName = `${row.user.p_g} ${row.user.nome_guerra}`;
+                        const isSelf = row.user.id === currentUserId;
+                        const canEdit = !isUpdating && !editDisabled && !isSelf;
+                        const tenant = row.organizacaoId
+                           ? tenantById.get(row.organizacaoId)
                            : undefined;
                         return (
                            <TableRow
-                              key={`${ur.user.id}-${ur.organizacao_id ?? "sys"}`}
-                              className="bg-white hover:bg-gray-50"
+                              key={row.key}
+                              className={clsx(
+                                 "bg-white hover:bg-gray-50",
+                                 canEdit && "cursor-pointer"
+                              )}
+                              // Atalho de ponteiro; o teclado usa o botão editar
+                              onClick={(e) => {
+                                 const alvo = e.target as HTMLElement;
+                                 if (!canEdit || alvo.closest("button")) return;
+                                 // O modal devolve o foco a quem o tinha
+                                 e.currentTarget
+                                    .querySelector<HTMLElement>("[data-editar]")
+                                    ?.focus();
+                                 onEdit(row);
+                              }}
                            >
                               <TableCell className="px-2 font-medium sm:px-6">
                                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                                     <div className="bg-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white uppercase shadow sm:size-10">
-                                       {ur.user.p_g}
+                                       {row.user.p_g}
                                     </div>
                                     <span
                                        className={clsx(
@@ -192,15 +206,15 @@ export const UsersTable = memo(function UsersTable({
                                           // Inativo: o ícone (12px) + o gap (7px)
                                           // saem do orçamento do nome, para a
                                           // coluna não passar da largura atual
-                                          ur.user.active
+                                          row.user.active
                                              ? "max-w-[80px]"
                                              : "max-w-[60px]"
                                        )}
-                                       title={ur.user.nome_guerra.toUpperCase()}
+                                       title={row.user.nome_guerra.toUpperCase()}
                                     >
-                                       {ur.user.nome_guerra}
+                                       {row.user.nome_guerra}
                                     </span>
-                                    {!ur.user.active && (
+                                    {!row.user.active && (
                                        <>
                                           {/* Mobile: só o ícone; o texto vai
                                               para o leitor de tela */}
@@ -227,14 +241,17 @@ export const UsersTable = memo(function UsersTable({
                                  </div>
                               </TableCell>
                               <TableCell className="px-2 sm:px-6">
-                                 <RoleBadge roleName={ur.role.name} />
+                                 <ProfileChips
+                                    roles={row.roles}
+                                    userName={userName}
+                                 />
                               </TableCell>
                               <TableCell className="hidden px-6 sm:table-cell">
                                  <ScopeBadge
                                     sigla={
-                                       ur.organizacao_id
+                                       row.organizacaoId
                                           ? (tenant?.organizacao.sigla ??
-                                            ur.organizacao_id)
+                                            row.organizacaoId)
                                           : null
                                     }
                                     tema={
@@ -250,23 +267,20 @@ export const UsersTable = memo(function UsersTable({
                                        content={
                                           isSelf
                                              ? "Você não pode alterar o próprio perfil"
-                                             : "Editar perfil"
+                                             : "Editar acesso"
                                        }
                                     >
                                        <Button
                                           size="xs"
                                           className="px-2 sm:px-3"
                                           color="light"
-                                          onClick={() => onEditRole(ur)}
-                                          disabled={
-                                             isUpdating ||
-                                             editDisabled ||
-                                             isSelf
-                                          }
+                                          data-editar
+                                          onClick={() => onEdit(row)}
+                                          disabled={!canEdit}
                                           aria-label={
                                              isSelf
                                                 ? "Você não pode alterar o próprio perfil"
-                                                : `Editar perfil de ${userName}`
+                                                : `Editar acesso de ${userName}`
                                           }
                                        >
                                           <FaUserPen className="size-4 text-gray-600" />
@@ -279,7 +293,7 @@ export const UsersTable = memo(function UsersTable({
                                              className="px-2 sm:px-3"
                                              color="light"
                                              onClick={() =>
-                                                onDevLogin(ur.user.id)
+                                                onDevLogin(row.user.id)
                                              }
                                              aria-label={`Login como ${userName} (dev)`}
                                           >
@@ -291,7 +305,7 @@ export const UsersTable = memo(function UsersTable({
                                        content={
                                           isSelf
                                              ? "Você não pode remover o próprio acesso"
-                                             : "Remover perfil"
+                                             : "Remover acesso"
                                        }
                                     >
                                        <Button
@@ -299,11 +313,11 @@ export const UsersTable = memo(function UsersTable({
                                           className="px-2 sm:px-3"
                                           color="light"
                                           disabled={isSelf}
-                                          onClick={() => onDeleteRole(ur)}
+                                          onClick={() => onRemove(row)}
                                           aria-label={
                                              isSelf
                                                 ? "Você não pode remover o próprio acesso"
-                                                : `Remover perfil de ${userName}`
+                                                : `Remover acesso de ${userName}`
                                           }
                                        >
                                           <FaRegTrashCan className="size-4 text-red-600" />

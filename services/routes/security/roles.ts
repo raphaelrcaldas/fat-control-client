@@ -35,52 +35,46 @@ export async function getUsersRoles(): Promise<UserWithRole[]> {
    return json.data!;
 }
 
-export async function addUserRole(
-   roleId: number,
+/** Perfis de um militar em uma organização; `null` é o contexto Sistema. */
+export async function getUserAccess(
    userId: number,
-   organizacaoId: string | null = null
-): Promise<ApiResult<null>> {
-   const payload = {
-      role_id: roleId,
-      user_id: userId,
-      organizacao_id: organizacaoId,
-   };
-
-   return parseApiResponse<null>(
-      await request("POST", rolesPath + "users/", payload)
+   organizacaoId: string | null,
+   signal?: AbortSignal
+): Promise<Role[]> {
+   const response = await request(
+      "GET",
+      `${rolesPath}users/${userId}`,
+      null,
+      organizacaoId ? { organizacao_id: organizacaoId } : null,
+      signal
    );
+   const json = await readApiData<ApiResponse<Role[]>>(response);
+
+   return json.data!;
 }
 
-export async function updateUserRole(
-   roleId: number,
-   userId: number,
-   organizacaoId: string | null = null
-): Promise<ApiResult<null>> {
-   const payload = {
-      role_id: roleId,
-      user_id: userId,
-      organizacao_id: organizacaoId,
-   };
-
-   return parseApiResponse<null>(
-      await request("PUT", rolesPath + "users/", payload)
-   );
+export interface UserRolesPayload {
+   organizacao_id: string | null;
+   /** Conjunto final; vazio remove todo o acesso na organização. */
+   role_ids: number[];
+   /** O que a tela mostrava; a API responde 409 se o banco já mudou. */
+   role_ids_atuais: number[];
 }
 
-export async function deleteUserRole(
-   roleId: number,
+export async function setUserRoles(
    userId: number,
-   organizacaoId: string | null = null
-): Promise<ApiResult<null>> {
-   const payload = {
-      role_id: roleId,
-      user_id: userId,
-      organizacao_id: organizacaoId,
-   };
-
-   return parseApiResponse<null>(
-      await request("DELETE", rolesPath + "users/", payload)
+   payload: UserRolesPayload
+): Promise<ApiResult<null> & { status: number }> {
+   const response = await request(
+      "PUT",
+      `${rolesPath}users/${userId}`,
+      payload
    );
+
+   return {
+      ...(await parseApiResponse<null>(response)),
+      status: response.status,
+   };
 }
 
 export async function getRoles(): Promise<RoleDetail[]> {

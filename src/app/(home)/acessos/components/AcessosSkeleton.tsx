@@ -88,7 +88,10 @@ export function AcessosSkeleton() {
                            </div>
                         </TableCell>
                         <TableCell className="px-2 sm:px-6">
-                           <Skeleton className="h-6 w-[80px] sm:w-24" />
+                           <div className="flex gap-1">
+                              <Skeleton className="h-6 w-[80px] sm:w-24" />
+                              <Skeleton className="hidden h-6 w-24 sm:block" />
+                           </div>
                         </TableCell>
                         <TableCell className="hidden px-6 sm:table-cell">
                            <Skeleton className="h-6 w-16" />

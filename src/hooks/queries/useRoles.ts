@@ -5,11 +5,11 @@ import {
    useQueryClient,
 } from "@tanstack/react-query";
 import {
-   addUserRole,
-   deleteUserRole,
    getRoles,
+   getUserAccess,
    getUsersRoles,
-   updateUserRole,
+   setUserRoles,
+   type UserRolesPayload,
 } from "services/routes/security/roles";
 import { sortByAntiguidade } from "utils/sortByAntiguidade";
 
@@ -21,6 +21,8 @@ export const roleKeys = {
    all: ["roles"] as const,
    list: () => [...roleKeys.all, "list"] as const,
    usersRoles: () => [...roleKeys.all, "users"] as const,
+   userAccess: (userId: number | null, organizacaoId: string | null) =>
+      [...roleKeys.usersRoles(), userId, organizacaoId] as const,
 };
 
 // ========================================
@@ -44,49 +46,36 @@ export function useRoles() {
    });
 }
 
+/** Leitura própria do militar: a lista só traz a organização ativa. */
+export function useUserAccess(
+   userId: number | null,
+   organizacaoId: string | null,
+   enabled: boolean
+) {
+   return useQuery({
+      queryKey: roleKeys.userAccess(userId, organizacaoId),
+      queryFn: ({ signal }) => getUserAccess(userId!, organizacaoId, signal),
+      enabled: enabled && userId !== null,
+      // É a base da comparação na gravação: nunca reaproveitar leitura antiga
+      gcTime: 0,
+   });
+}
+
 // ========================================
 // Mutations
 // ========================================
 
-interface UserRoleVars {
-   roleId: number;
-   userId: number;
-   organizacaoId: string | null;
-}
-
-export function useAddUserRole() {
+export function useSetUserRoles() {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: ({ roleId, userId, organizacaoId }: UserRoleVars) =>
-         addUserRole(roleId, userId, organizacaoId),
+      mutationFn: ({
+         userId,
+         ...payload
+      }: UserRolesPayload & { userId: number }) =>
+         setUserRoles(userId, payload),
       onSuccess: (result) => {
-         if (result.ok) {
-            queryClient.invalidateQueries({ queryKey: roleKeys.usersRoles() });
-         }
-      },
-   });
-}
-
-export function useUpdateUserRole() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: ({ roleId, userId, organizacaoId }: UserRoleVars) =>
-         updateUserRole(roleId, userId, organizacaoId),
-      onSuccess: (result) => {
-         if (result.ok) {
-            queryClient.invalidateQueries({ queryKey: roleKeys.usersRoles() });
-         }
-      },
-   });
-}
-
-export function useDeleteUserRole() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: ({ roleId, userId, organizacaoId }: UserRoleVars) =>
-         deleteUserRole(roleId, userId, organizacaoId),
-      onSuccess: (result) => {
-         if (result.ok) {
+         // No 409 a lista em tela também está velha
+         if (result.ok || result.status === 409) {
             queryClient.invalidateQueries({ queryKey: roleKeys.usersRoles() });
          }
       },

@@ -30,7 +30,9 @@ vi.mock("next/navigation", async () => {
       "/cegep/comiss"
    );
 });
-vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ role: "admin" }) }));
+vi.mock("@/app/context/auth", () => ({
+   useAuth: () => ({ roles: ["admin"] }),
+}));
 vi.mock("@/app/(home)/cegep/comiss/components/TableComissSkeleton", () => ({
    TableComissSkeleton: () => <div data-testid="skeleton" />,
 }));

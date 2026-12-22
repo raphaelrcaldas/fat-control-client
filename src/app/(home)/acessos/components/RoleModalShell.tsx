@@ -12,42 +12,36 @@ import {
 } from "flowbite-react";
 import type { IconType } from "react-icons";
 import { FaExclamationTriangle } from "react-icons/fa";
+import { FaUserPen } from "react-icons/fa6";
 
 interface RoleModalShellProps {
-   show: boolean;
    onClose: () => void;
    icon: IconType;
-   title: string;
-   subtitle?: string;
+   title: ReactNode;
    error?: string;
+   /** Saída para o erro (ex.: recarregar após conflito) */
+   errorAction?: ReactNode;
    isSaving: boolean;
-   confirmLabel: string;
-   confirmIcon: IconType;
-   savingLabel?: string;
    confirmDisabled?: boolean;
    onConfirm: () => void;
    children: ReactNode;
 }
 
-/** Casca compartilhada dos modais de perfil (adicionar/editar). */
+/** Casca do modal de acesso. */
 export function RoleModalShell({
-   show,
    onClose,
    icon: Icon,
    title,
-   subtitle,
    error,
+   errorAction,
    isSaving,
-   confirmLabel,
-   confirmIcon: ConfirmIcon,
-   savingLabel = "Salvando…",
    confirmDisabled,
    onConfirm,
    children,
 }: RoleModalShellProps) {
    return (
       <Modal
-         show={show}
+         show
          size="lg"
          onClose={() => {
             if (!isSaving) onClose();
@@ -55,18 +49,13 @@ export function RoleModalShell({
          dismissible={!isSaving}
       >
          <ModalHeader as="div" className="border-b">
-            <div className="flex items-center gap-3">
-               <div className="bg-primary-100 flex h-10 w-10 items-center justify-center rounded-full">
+            <div className="flex min-w-0 items-center gap-3">
+               <div className="bg-primary-100 flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
                   <Icon className="text-primary-600" />
                </div>
-               <div className="space-y-1">
-                  <h3 className="text-xl font-semibold">{title}</h3>
-                  {subtitle && (
-                     <p className="text-sm font-normal text-slate-500">
-                        {subtitle}
-                     </p>
-                  )}
-               </div>
+               <h3 className="min-w-0 truncate text-xl font-semibold">
+                  {title}
+               </h3>
             </div>
          </ModalHeader>
 
@@ -74,13 +63,14 @@ export function RoleModalShell({
             <div className="flex flex-col gap-3">{children}</div>
          </ModalBody>
 
-         {/* Fora do ModalBody (que rola): com o resumo expandido o erro ficaria
+         {/* Fora do ModalBody (que rola): com a lista de perfis longa o erro ficaria
              fora da vista ao tocar em Salvar; aqui o body encolhe e o alerta
              fica sempre visível. `px-6` alinha com o padding do body. */}
          {error && (
             <div className="px-6 pb-4">
                <Alert color="failure" icon={FaExclamationTriangle}>
                   <span className="font-medium">Erro:</span> {error}
+                  {errorAction}
                </Alert>
             </div>
          )}
@@ -105,12 +95,12 @@ export function RoleModalShell({
                   {isSaving ? (
                      <div className="flex items-center gap-2">
                         <Spinner color="white" size="sm" />
-                        <span>{savingLabel}</span>
+                        <span>Salvando…</span>
                      </div>
                   ) : (
                      <div className="flex items-center gap-2">
-                        <ConfirmIcon />
-                        <span>{confirmLabel}</span>
+                        <FaUserPen />
+                        <span>Salvar</span>
                      </div>
                   )}
                </Button>

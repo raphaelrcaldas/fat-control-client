@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
    toast: vi.fn(),
    update: vi.fn(),
    save: vi.fn(),
-   auth: { role: "user", perms: [] as { resource: string; name: string }[] },
+   auth: { roles: ["user"], perms: [] as { resource: string; name: string }[] },
 }));
 vi.mock("next/navigation", () => ({
    useRouter: () => ({
@@ -133,7 +133,7 @@ beforeEach(() => {
    // jsdom não implementa a rolagem que o editor dispara ao selecionar
    Element.prototype.scrollIntoView = vi.fn();
    Element.prototype.scrollTo = vi.fn();
-   mocks.auth.role = "user";
+   mocks.auth.roles = ["user"];
    mocks.auth.perms = [];
 });
 afterEach(() => {
@@ -281,7 +281,7 @@ describe("MissaoEditor — missão nova", () => {
 
 describe("MissaoEditor — admin", () => {
    it("vê tudo e salva qualquer lote", () => {
-      mocks.auth.role = "admin";
+      mocks.auth.roles = ["admin"];
       renderEditor(draft([...persistidas(), etapa(null, "c")], "a", [1, 2, 3]));
       expect(addButton()).not.toBeNull();
       expect(deleteButton()).not.toBeNull();

@@ -1,5 +1,6 @@
 "use client";
 
+import { getRoleTheme } from "@/constants/admin/roles";
 import { useAuth } from "@/app/context/auth";
 import { FaUserCircle, FaShieldAlt, FaClock, FaHistory } from "react-icons/fa";
 import { useEffect, useState } from "react";
@@ -7,7 +8,8 @@ import { getUserActionLogs } from "services/routes/logs";
 import { formatDateTime } from "@/../utils/dateHandler";
 
 export default function HomeApp() {
-   const { user, role, userPg, userId } = useAuth();
+   const { user, roles, userPg, userId } = useAuth();
+   const perfis = roles.map((r) => getRoleTheme(r).label).join(", ");
    const [currentTime, setCurrentTime] = useState(new Date());
    const [mounted, setMounted] = useState(false);
    const [lastLogin, setLastLogin] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export default function HomeApp() {
                </div>
 
                {/* User Info */}
-               <div className="min-w-0 flex-1 text-center sm:text-left">
+               <div className="max-w-full min-w-0 flex-1 text-center sm:text-left">
                   <h1 className="mb-2 text-xl tracking-tight text-gray-800 sm:text-2xl">
                      {getGreeting()},{" "}
                      <span className="font-bold uppercase">
@@ -83,14 +85,15 @@ export default function HomeApp() {
                   </p>
 
                   {/* Chips em uma única linha enquanto couber: nowrap interno
-                      evita que um chip quebre e force o wrap do conjunto. */}
+                      evita que um chip quebre e force o wrap do conjunto. O de
+                      perfis quebra: quem acumula vê todos, também no toque. */}
                   <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                     <div className="bg-primary-50 flex items-center gap-2 rounded px-3 py-1.5 whitespace-nowrap">
+                     <div className="bg-primary-50 flex max-w-full min-w-0 items-center gap-2 rounded px-3 py-1.5">
                         <FaShieldAlt className="text-primary-500 shrink-0" />
                         <span className="text-sm font-medium text-gray-700">
-                           Perfil:{" "}
+                           {roles.length > 1 ? "Perfis" : "Perfil"}:{" "}
                            <span className="font-semibold uppercase">
-                              {role}
+                              {perfis}
                            </span>
                         </span>
                      </div>
