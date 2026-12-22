@@ -4,8 +4,11 @@ import { useAuth } from "@/app/context/auth";
 
 export const relatorioAnualKeys = {
    all: ["relatorio-anual"] as const,
+   /** Todos os anos do tripulante. */
+   tripulante: (org: string | null, tripId: number | null) =>
+      [...relatorioAnualKeys.all, org, tripId] as const,
    detalhe: (org: string | null, tripId: number | null, ano: number) =>
-      [...relatorioAnualKeys.all, org, tripId, ano] as const,
+      [...relatorioAnualKeys.tripulante(org, tripId), ano] as const,
 };
 
 export function useRelatorioAnual(tripId: number | null, ano: number) {

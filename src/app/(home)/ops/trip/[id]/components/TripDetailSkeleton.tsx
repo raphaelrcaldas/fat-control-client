@@ -1,9 +1,11 @@
 /**
  * Skeleton da casca da página de detalhe do tripulante. Espelha o hero, a
- * barra de abas e a seção de dados para zero layout-shift na carga.
+ * barra de abas e o conteúdo da aba da URL para zero layout-shift na carga.
  */
 
+import clsx from "clsx";
 import { usePermBased } from "../../../../hooks/usePermBased";
+import { TripHorasAnterioresSkeleton } from "./TripHorasAnterioresSkeleton";
 
 function FieldRowSkeleton() {
    return (
@@ -20,7 +22,10 @@ function FieldRowSkeleton() {
 /** Espelha a seção "Dados do Tripulante": 5 campos editáveis. */
 function SectionSkeleton() {
    return (
-      <div className="rounded border border-slate-200 bg-white">
+      <div
+         data-testid="skeleton-dados"
+         className="rounded border border-slate-200 bg-white"
+      >
          <div className="border-b border-slate-100 px-5 py-3">
             <div className="h-4 w-36 rounded bg-slate-200" />
          </div>
@@ -33,11 +38,15 @@ function SectionSkeleton() {
    );
 }
 
-export function TripDetailSkeleton() {
-   // Espelha as abas da tela real: o Histórico só aparece com
-   // `ops.tripulantes.view`.
+interface TripDetailSkeletonProps {
+   /** Abas que a tela vai mostrar (já filtradas por permissão). */
+   abas: ReadonlyArray<{ key: string; label: string }>;
+   /** Aba da URL. */
+   aba: string;
+}
+
+export function TripDetailSkeleton({ abas, aba }: TripDetailSkeletonProps) {
    const { hasPerm } = usePermBased();
-   const tabCount = hasPerm("ops.tripulantes", "view") ? 2 : 1;
 
    return (
       <div role="status" className="flex flex-col space-y-2">
@@ -61,25 +70,41 @@ export function TripDetailSkeleton() {
                   </div>
                   {/* Mobile: as ações quebram para uma segunda linha. */}
                   <div className="flex w-full items-center gap-2 sm:hidden">
-                     <div className="h-8 w-20 rounded bg-white/25" />
-                     <div className="h-8 w-24 rounded bg-white/25" />
-                     <div className="h-8 w-20 rounded bg-white/25" />
+                     <div className="h-9 w-20 rounded bg-white/25" />
                   </div>
                </div>
             </div>
 
-            {/* Abas */}
-            <div className="flex gap-6 border-b border-slate-200 px-6">
-               {Array.from({ length: tabCount }).map((_, i) => (
-                  <div key={i} className="py-3.5">
-                     <div className="h-4 w-28 rounded bg-slate-200" />
+            {/* Abas: mesmas medidas das reais; o rótulo invisível dá a largura. */}
+            <div className="flex overflow-hidden border-b border-slate-200 px-2 sm:px-6">
+               {abas.map(({ key, label }) => (
+                  <div
+                     key={key}
+                     className={clsx(
+                        "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-3 text-sm font-medium whitespace-nowrap sm:px-4",
+                        key === aba
+                           ? "border-primary-500"
+                           : "border-transparent"
+                     )}
+                  >
+                     <span className="hidden h-4 w-4 sm:block" />
+                     <span className="rounded bg-slate-200 text-transparent">
+                        {label}
+                     </span>
                   </div>
                ))}
             </div>
 
             {/* Conteúdo */}
             <div className="p-3">
-               <SectionSkeleton />
+               {aba === "horas" ? (
+                  // Sem o tripulante não se sabe se está ativo: vale a permissão.
+                  <TripHorasAnterioresSkeleton
+                     podeEditar={hasPerm("ops.tripulantes", "update")}
+                  />
+               ) : (
+                  <SectionSkeleton />
+               )}
             </div>
          </div>
       </div>

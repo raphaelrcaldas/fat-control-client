@@ -7,19 +7,24 @@ import clsx from "clsx";
 import {
    HiUser,
    HiClipboardList,
+   HiClock,
    HiCheckCircle,
    HiXCircle,
    HiArrowLeft,
 } from "react-icons/hi";
 import { useTrip, usePatchTrip } from "@/hooks/queries/useTrips";
 import { useToast } from "@/app/context/toast";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { PermBased, usePermBased } from "../../../hooks/usePermBased";
 import { TripReadView } from "./components/TripReadView";
+import { TripHorasAnteriores } from "./components/TripHorasAnteriores";
 import { TripAudit } from "./components/TripAudit";
 import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },
+   { key: "horas", label: "Horas anteriores", icon: HiClock },
    { key: "historico", label: "Histórico", icon: HiClipboardList },
 ] as const;
 
@@ -29,13 +34,27 @@ export default function TripDetailsPage() {
    const params = useParams<{ id: string }>();
    const router = useRouter();
    const tripId = Number(params.id);
-   const [activeTab, setActiveTab] = useState<TabKey>("dados");
-   // Sem `ops.tripulantes.view` o backend recusa o histórico com 403 e a aba
-   // cairia em erro: ela nem aparece.
+   // Sem `ops.tripulantes.view` o backend recusa as horas anteriores e o
+   // histórico com 403 e a aba cairia em erro: ela nem aparece.
    const { hasPerm } = usePermBased();
    const tabs = TABS.filter(
-      (tab) => tab.key !== "historico" || hasPerm("ops.tripulantes", "view")
+      (tab) => tab.key === "dados" || hasPerm("ops.tripulantes", "view")
    );
+
+   // A aba vive na URL (`?tab=`): "dados" é o padrão e fica fora dela; valor
+   // desconhecido ou sem permissão cai em "dados". Cada troca empilha, para o
+   // voltar/avançar percorrer as abas.
+   const { searchParams, setParams } = useSearchParamsUpdater();
+   const tabParam = searchParams.get("tab");
+   const [activeTab, abrirAba] = useEscolhaDaUrl<TabKey>(
+      tabs.find((tab) => tab.key === tabParam)?.key ?? "dados",
+      (aba) =>
+         setParams({ tab: aba === "dados" ? undefined : aba }, { push: true })
+   );
+   // Montada na primeira visita e só escondida depois: o aviso de projeto
+   // esquecido (e o que está aberto na aba) sobrevive à troca de aba.
+   const [abriuHoras, setAbriuHoras] = useState(false);
+   if (activeTab === "horas" && !abriuHoras) setAbriuHoras(true);
 
    const {
       data: trip,
@@ -69,7 +88,7 @@ export default function TripDetailsPage() {
    }
 
    if (isLoading) {
-      return <TripDetailSkeleton />;
+      return <TripDetailSkeleton abas={tabs} aba={activeTab} />;
    }
 
    if (!trip) {
@@ -181,21 +200,28 @@ export default function TripDetailsPage() {
             {/* Tabs */}
             <div className="border-b border-slate-200">
                <nav
-                  className="flex gap-0 overflow-x-auto px-6"
+                  className="flex gap-0 overflow-x-auto px-2 sm:px-6"
                   aria-label="Abas do tripulante"
                >
                   {tabs.map((tab) => (
                      <button
                         key={tab.key}
-                        onClick={() => setActiveTab(tab.key)}
+                        onClick={() => {
+                           // A aba já ativa não empilha outra entrada.
+                           if (tab.key !== activeTab) abrirAba(tab.key);
+                        }}
+                        aria-current={
+                           activeTab === tab.key ? "page" : undefined
+                        }
                         className={clsx(
-                           "flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors",
+                           "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-3 text-sm font-medium whitespace-nowrap transition-colors sm:px-4",
                            activeTab === tab.key
                               ? "border-primary-500 text-primary-600"
                               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
                         )}
                      >
-                        <tab.icon className="h-4 w-4" />
+                        {/* Sem ícone no celular: as três abas cabem a 360px. */}
+                        <tab.icon className="hidden h-4 w-4 sm:block" />
                         {tab.label}
                      </button>
                   ))}
@@ -206,6 +232,15 @@ export default function TripDetailsPage() {
             <div className="p-3">
                {activeTab === "dados" && (
                   <TripReadView trip={trip} tripId={tripId} />
+               )}
+               {abriuHoras && (
+                  <div hidden={activeTab !== "horas"}>
+                     <TripHorasAnteriores
+                        tripId={tripId}
+                        ativo={trip.active}
+                        visivel={activeTab === "horas"}
+                     />
+                  </div>
                )}
                {activeTab === "historico" && <TripAudit tripId={tripId} />}
             </div>

@@ -16,11 +16,12 @@ import {
    MdOutlineWbSunny,
 } from "react-icons/md";
 import { GiOwl } from "react-icons/gi";
-import { minutesToTime } from "utils/dateHandler";
+import { formatDateFull, minutesToTime } from "utils/dateHandler";
 import type {
    RelatorioAnual,
    ResumoAnual,
    AeronaveFuncaoAnual,
+   ProjetoAnual,
 } from "services/routes/estatistica/relatorioAnual";
 
 // Abaixo de `lg` a tabela é espremida de propósito, como a do FatBird (ver
@@ -126,12 +127,66 @@ function LinhasAeronavesFuncoes({
    );
 }
 
+// Nota do tempo sem regime. Parte dele pode vir do cadastro de horas
+// anteriores (sem etapa e sem regime), detalhado por projeto; a frase sobre o
+// regime fica só para o que sobra, vindo das etapas.
+function NotaSemRegime({
+   semRegime,
+   projetos,
+   ano,
+   dataCadastro,
+}: {
+   semRegime: number;
+   projetos: ProjetoAnual[];
+   ano: number;
+   dataCadastro: string | null;
+}) {
+   const temCadastro = projetos.length > 0 && dataCadastro !== null;
+   const resto = temCadastro
+      ? projetos.reduce((soma, p) => soma - p.horas_cadastro, semRegime)
+      : semRegime;
+   return (
+      <div className="space-y-1 border-t border-slate-200 px-4 py-2 text-xs text-slate-600">
+         {temCadastro && (
+            <>
+               <p>
+                  Horas voadas em {ano} antes de {formatDateFull(dataCadastro)}{" "}
+                  (Data de cadastro):
+               </p>
+               <ul className="list-disc pl-4">
+                  {projetos.map((p) => (
+                     <li key={p.projeto}>
+                        <span className="uppercase">{p.modelo}</span> —{" "}
+                        <span className="tabular-nums">
+                           {minutesToTime(p.horas_cadastro)}
+                        </span>
+                     </li>
+                  ))}
+               </ul>
+            </>
+         )}
+         {resto > 0 && (
+            <p>
+               {minutesToTime(resto)} sem regime informado. Esse tempo está
+               incluído nas horas totais.
+            </p>
+         )}
+      </div>
+   );
+}
+
 function BlocoAnual({
    titulo,
    resumo,
+   projetosDoCadastro,
+   ano,
+   dataCadastro,
 }: {
    titulo: string;
    resumo: ResumoAnual;
+   projetosDoCadastro: ProjetoAnual[];
+   ano: number;
+   dataCadastro: string | null;
 }) {
    return (
       <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
@@ -156,18 +211,19 @@ function BlocoAnual({
                Nenhuma etapa registrada neste ano.
             </p>
          ) : (
-            <>
-               <LinhasAeronavesFuncoes
-                  linhas={resumo.por_aeronave_funcao}
-                  titulo={titulo}
-               />
-               {resumo.total.sem_regime > 0 && (
-                  <p className="border-t border-slate-200 px-4 py-2 text-xs text-slate-600">
-                     {minutesToTime(resumo.total.sem_regime)} sem regime
-                     informado. Esse tempo está incluído nas horas totais.
-                  </p>
-               )}
-            </>
+            <LinhasAeronavesFuncoes
+               linhas={resumo.por_aeronave_funcao}
+               titulo={titulo}
+            />
+         )}
+         {/* Fora do condicional acima: as horas do cadastro não têm etapa. */}
+         {resumo.total.sem_regime > 0 && (
+            <NotaSemRegime
+               semRegime={resumo.total.sem_regime}
+               projetos={projetosDoCadastro}
+               ano={ano}
+               dataCadastro={dataCadastro}
+            />
          )}
       </section>
    );
@@ -180,6 +236,10 @@ export function RelatorioConteudo({
 }) {
    const { tripulante: trip, aeronaves, simuladores } = relatorio;
    const etapas = aeronaves.total.etapas + simuladores.total.etapas;
+   const tvoo = aeronaves.total.tvoo + simuladores.total.tvoo;
+   const doCadastro = (relatorio.por_projeto ?? []).filter(
+      (p) => p.horas_cadastro > 0
+   );
    return (
       <div className="space-y-2">
          <RelatorioResumoTripulante
@@ -187,14 +247,26 @@ export function RelatorioConteudo({
             aeronaves={aeronaves}
             simuladores={simuladores}
          />
-         {etapas === 0 ? (
+         {etapas === 0 && tvoo === 0 ? (
             <p className="rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
                Nenhuma etapa registrada em {relatorio.ano}.
             </p>
          ) : (
             <>
-               <BlocoAnual titulo="Aeronaves" resumo={aeronaves} />
-               <BlocoAnual titulo="Simuladores" resumo={simuladores} />
+               <BlocoAnual
+                  titulo="Aeronaves"
+                  resumo={aeronaves}
+                  projetosDoCadastro={doCadastro.filter((p) => !p.is_sim)}
+                  ano={relatorio.ano}
+                  dataCadastro={relatorio.data_cadastro}
+               />
+               <BlocoAnual
+                  titulo="Simuladores"
+                  resumo={simuladores}
+                  projetosDoCadastro={doCadastro.filter((p) => p.is_sim)}
+                  ano={relatorio.ano}
+                  dataCadastro={relatorio.data_cadastro}
+               />
             </>
          )}
       </div>

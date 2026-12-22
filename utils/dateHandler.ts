@@ -271,6 +271,17 @@ export function parseDuracao(texto: string): number | null {
 }
 
 /**
+ * Converte horas ACUMULADAS digitadas ("1234:05") em minutos. Ao contrário de
+ * `parseDuracao`, aceita até 5 dígitos de hora e exige os dois pontos: sem
+ * eles "1234" poderia ser 1234 h ou 12:34. `null` quando não casa (vazio
+ * inclusive).
+ */
+export function parseHorasAcumuladas(texto: string): number | null {
+   const hm = /^(\d{1,5}):([0-5]\d)$/.exec(texto.trim());
+   return hm ? Number(hm[1]) * 60 + Number(hm[2]) : null;
+}
+
+/**
  * Converte minutos (int) para string HH:mm
  */
 export function minutesToTime(minutes: number): string {

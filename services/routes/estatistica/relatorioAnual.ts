@@ -23,6 +23,20 @@ export const resumoAnualSchema = z.object({
    total: metricasAnuaisSchema,
    por_aeronave_funcao: z.array(aeronaveFuncaoAnualSchema),
 });
+export const projetoAnualSchema = z.object({
+   projeto: z.string(),
+   modelo: z.string(),
+   is_sim: z.boolean(),
+   tvoo: z.number().int().nonnegative(),
+   diurno: z.number().int().nonnegative(),
+   noturno: z.number().int().nonnegative(),
+   nvg: z.number().int().nonnegative(),
+   sem_regime: z.number().int().nonnegative(),
+   ultimo_voo: z.iso.date().nullable(),
+   // Minutos vindos do cadastro de horas anteriores, já em `tvoo` e
+   // `sem_regime`.
+   horas_cadastro: z.number().int().nonnegative().default(0),
+});
 export const relatorioAnualSchema = z.object({
    ano: z.number().int(),
    tripulante: z.object({
@@ -35,11 +49,16 @@ export const relatorioAnualSchema = z.object({
    }),
    aeronaves: resumoAnualSchema,
    simuladores: resumoAnualSchema,
+   // Os defaults toleram a API que ainda não envia estes campos.
+   por_projeto: z.array(projetoAnualSchema).nullable().default(null),
+   por_projeto_motivo: z.string().nullable().default(null),
+   data_cadastro: z.iso.date().nullable().default(null),
 });
 
 export type MetricasAnuais = z.infer<typeof metricasAnuaisSchema>;
 export type AeronaveFuncaoAnual = z.infer<typeof aeronaveFuncaoAnualSchema>;
 export type ResumoAnual = z.infer<typeof resumoAnualSchema>;
+export type ProjetoAnual = z.infer<typeof projetoAnualSchema>;
 export type RelatorioAnual = z.infer<typeof relatorioAnualSchema>;
 
 export async function getRelatorioAnual(
