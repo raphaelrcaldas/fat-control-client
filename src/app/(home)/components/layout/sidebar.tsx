@@ -14,7 +14,7 @@ import LoadingOverlay from "./loadingOverlay";
 import { useRoleBased } from "../../hooks/useRoleBased";
 import { usePermBased } from "../../hooks/usePermBased";
 import { filtrarNavItems } from "./filtrarNavItems";
-import { PostoAvatar } from "@/components/posto/PostoAvatar";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
 
 interface SidebarProps {
    isOpen: boolean;
@@ -101,7 +101,11 @@ export default function SidebarWithFooter({
             {/* Footer com info do usuário */}
             <div className="shrink-0 border-t border-gray-200 bg-gray-50 px-2 py-4">
                <div className="flex items-center gap-2">
-                  <PostoAvatar posto={userPg} className="h-10 w-10" />
+                  <PostoInsignia
+                     posto={userPg}
+                     className="w-10"
+                     superficie="var(--color-gray-50)"
+                  />
                   <div className="min-w-0 flex-1">
                      <div className="truncate text-sm font-medium text-gray-800 uppercase">
                         {user}
