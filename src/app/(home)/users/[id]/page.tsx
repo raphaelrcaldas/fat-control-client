@@ -27,6 +27,7 @@ import {
    HiArrowLeft,
 } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
+import { PostoAvatar } from "@/components/ui/PostoAvatar";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },
@@ -208,17 +209,21 @@ export default function UserDetailsPage() {
                   {user ? (
                      <>
                         {/* Avatar */}
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-white/30 bg-white/20 backdrop-blur-sm">
-                           <span className="text-xl font-bold text-white">
-                              {user.p_g?.toUpperCase() || "??"}
-                           </span>
-                        </div>
+                        <PostoAvatar
+                           posto={user.p_g}
+                           decorativo
+                           className="h-14 w-14"
+                           fallbackClassName="border-2 border-white/30 bg-white/20 text-xl text-white backdrop-blur-sm"
+                        />
 
                         {/* Nome e identificação */}
                         <div className="min-w-0 flex-1">
                            <div className="flex items-center gap-2">
-                              <h1 className="truncate text-xl font-bold text-white uppercase">
-                                 {user.nome_guerra}
+                              <h1
+                                 className="truncate text-xl font-bold text-white uppercase"
+                                 title={`${user.p_g} ${user.nome_guerra}`.toUpperCase()}
+                              >
+                                 {user.p_g} {user.nome_guerra}
                               </h1>
                               <span className="shrink-0 rounded bg-white/20 px-2 py-0.5 text-xs font-medium text-white">
                                  #{userId}

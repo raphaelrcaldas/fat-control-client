@@ -89,9 +89,9 @@ describe("lista de acessos", () => {
    });
 
    it("a linha abre o modal, menos a do próprio usuário", () => {
-      fireEvent.click(screen.getByText("militar5"));
+      fireEvent.click(screen.getByText("cp militar5"));
       expect(onEdit).toHaveBeenCalledWith(rows[0]);
-      fireEvent.click(screen.getByText("militar9"));
+      fireEvent.click(screen.getByText("cp militar9"));
       expect(onEdit).toHaveBeenCalledTimes(1);
    });
 

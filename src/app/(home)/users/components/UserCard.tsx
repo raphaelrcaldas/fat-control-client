@@ -6,6 +6,7 @@ import { HiChevronRight } from "react-icons/hi";
 import { UserPublic } from "services/routes/users";
 import { useUnidadeOptions } from "@/hooks/queries";
 import clsx from "clsx";
+import { PostoAvatar } from "@/components/ui/PostoAvatar";
 
 interface UserCardProps {
    user: UserPublic;
@@ -53,23 +54,28 @@ export function UserCard({ user }: UserCardProps) {
          <div className="flex items-center gap-3">
             {/* Inativo tira a cor da marca do avatar: e o sinal que se le
                 antes de qualquer texto ao percorrer a lista. */}
-            <span
-               className={clsx(
-                  "grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold uppercase ring-1 ring-inset",
+            <PostoAvatar
+               posto={user.p_g}
+               decorativo
+               neutro={!user.active}
+               className="size-10"
+               fallbackClassName={clsx(
+                  "text-sm ring-1 ring-inset",
                   user.active
                      ? "bg-primary-50 text-primary-800 ring-primary-100"
                      : "bg-slate-100 text-slate-500 ring-slate-200"
                )}
-            >
-               {user.p_g}
-            </span>
+            />
 
             <div className="min-w-0 flex-1">
                {/* p, nao heading: nome de linha de listagem nao entra na
                    arvore de titulos (h1 -> h3 saltava nivel no axe) */}
                <div className="flex items-center gap-1.5">
-                  <p className="truncate text-sm font-bold text-slate-900 uppercase">
-                     {user.nome_guerra}
+                  <p
+                     className="truncate text-sm font-bold text-slate-900 uppercase"
+                     title={`${user.p_g} ${user.nome_guerra}`.toUpperCase()}
+                  >
+                     {user.p_g} {user.nome_guerra}
                   </p>
                   {!user.active && (
                      <Badge color="gray" className="shrink-0 text-[10px]">

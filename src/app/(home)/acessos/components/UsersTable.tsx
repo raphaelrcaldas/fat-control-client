@@ -197,9 +197,6 @@ export const UsersTable = memo(function UsersTable({
                            >
                               <TableCell className="px-2 font-medium sm:px-6">
                                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                                    <div className="bg-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white uppercase shadow sm:size-10">
-                                       {row.user.p_g}
-                                    </div>
                                     <span
                                        className={clsx(
                                           "min-w-0 truncate text-gray-900 uppercase sm:max-w-none",
@@ -207,12 +204,12 @@ export const UsersTable = memo(function UsersTable({
                                           // saem do orçamento do nome, para a
                                           // coluna não passar da largura atual
                                           row.user.active
-                                             ? "max-w-[80px]"
-                                             : "max-w-[60px]"
+                                             ? "max-w-[115px]"
+                                             : "max-w-[95px]"
                                        )}
-                                       title={row.user.nome_guerra.toUpperCase()}
+                                       title={userName.toUpperCase()}
                                     >
-                                       {row.user.nome_guerra}
+                                       {userName}
                                     </span>
                                     {!row.user.active && (
                                        <>

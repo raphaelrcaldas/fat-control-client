@@ -21,6 +21,7 @@ import { TripReadView } from "./components/TripReadView";
 import { TripHorasAnteriores } from "./components/TripHorasAnteriores";
 import { TripAudit } from "./components/TripAudit";
 import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
+import { PostoAvatar } from "@/components/ui/PostoAvatar";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },
@@ -131,17 +132,23 @@ export default function TripDetailsPage() {
                   </button>
 
                   {/* Avatar */}
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-white/30 bg-white/20 backdrop-blur-sm">
-                     <span className="text-xl font-bold text-white">
-                        {trip.user.posto?.short?.toUpperCase() || "??"}
-                     </span>
-                  </div>
+                  <PostoAvatar
+                     posto={trip.user.posto?.short}
+                     decorativo
+                     className="h-14 w-14"
+                     fallbackClassName="border-2 border-white/30 bg-white/20 text-xl text-white backdrop-blur-sm"
+                  />
 
                   {/* Nome e identificação */}
                   <div className="min-w-0 flex-1">
                      <div className="flex items-center gap-2">
-                        <h1 className="truncate text-xl font-bold text-white uppercase">
-                           {trip.user.nome_guerra}
+                        <h1
+                           className="truncate text-xl font-bold text-white uppercase"
+                           title={`${trip.user.posto?.short ?? ""} ${trip.user.nome_guerra}`
+                              .trim()
+                              .toUpperCase()}
+                        >
+                           {trip.user.posto?.short} {trip.user.nome_guerra}
                         </h1>
                         <span className="shrink-0 rounded bg-white/20 px-2 py-0.5 text-xs font-medium text-white">
                            #{trip.trig.toUpperCase()}

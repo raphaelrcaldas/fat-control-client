@@ -2,10 +2,11 @@
 
 import { getRoleTheme } from "@/constants/admin/roles";
 import { useAuth } from "@/app/context/auth";
-import { FaUserCircle, FaShieldAlt, FaClock, FaHistory } from "react-icons/fa";
+import { FaShieldAlt, FaClock, FaHistory } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getUserActionLogs } from "services/routes/logs";
 import { formatDateTime } from "@/../utils/dateHandler";
+import { PostoAvatar } from "@/components/ui/PostoAvatar";
 
 export default function HomeApp() {
    const { user, roles, userPg, userId } = useAuth();
@@ -65,11 +66,12 @@ export default function HomeApp() {
             />
             <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:gap-6">
                {/* Avatar */}
-               <div className="from-primary-500 to-primary-600 rounded-full bg-linear-to-br p-1">
-                  <div className="rounded-full bg-white p-1">
-                     <FaUserCircle className="text-primary-500 h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24" />
-                  </div>
-               </div>
+               <PostoAvatar
+                  posto={userPg}
+                  decorativo
+                  className="h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28"
+                  fallbackClassName="bg-primary-600 text-2xl text-white"
+               />
 
                {/* User Info */}
                <div className="max-w-full min-w-0 flex-1 text-center sm:text-left">

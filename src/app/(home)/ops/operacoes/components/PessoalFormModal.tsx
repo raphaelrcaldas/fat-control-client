@@ -29,6 +29,7 @@ import {
 } from "../schemas/operacaoSchema";
 import { FUNC_STYLE, SIT_LABEL, SIT_STYLE } from "./operacaoUi";
 import { PillSelect } from "./PillSelect";
+import { PostoAvatar } from "@/components/ui/PostoAvatar";
 
 interface FormState {
    user_id: number;
@@ -184,12 +185,14 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                      >
                         {militar ? (
                            <>
-                              <span className="bg-primary-600 flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-sm font-bold text-white uppercase">
-                                 {militar.pg}
-                              </span>
+                              <PostoAvatar
+                                 posto={militar.pg}
+                                 decorativo
+                                 className="size-10"
+                              />
                               <span className="flex min-w-0 flex-1 flex-col">
                                  <span className="truncate text-sm font-bold text-slate-800 uppercase">
-                                    {militar.nome}
+                                    {militar.pg} {militar.nome}
                                  </span>
                                  <span className="truncate text-xs text-slate-500 uppercase">
                                     {militar.sub}
