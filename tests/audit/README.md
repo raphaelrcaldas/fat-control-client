@@ -250,6 +250,13 @@ primeiro precisa instrumentar a página antes do primeiro paint; o segundo
 percorre a tela com Tab e deixaria o foco pousado num controle para a execução
 seguinte encontrar.
 
+## Sem API: `sintetico.mjs`
+
+Só screenshot, não mede nada. Uso no cabeçalho do arquivo; quando usar, em
+`docs/ai/playbooks/conferencia-visual.md`.
+
+---
+
 ## O coletor `motion`
 
 Roda nos dois modos e é o único que mede o que **não** aparece no screenshot:

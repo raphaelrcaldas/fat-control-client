@@ -18,6 +18,7 @@ export class BrowserSession {
       wait = null,
       settle = 1200,
       initScripts = [],
+      prepare = null,
    }) {
       this.url = url;
       this.token = token;
@@ -25,6 +26,7 @@ export class BrowserSession {
       this.wait = wait;
       this.settle = settle;
       this.initScripts = initScripts;
+      this.prepare = prepare;
    }
 
    async start() {
@@ -52,6 +54,8 @@ export class BrowserSession {
             { name: "token", value: this.token, domain: hostname, path: "/" },
          ]);
       }
+
+      await this.prepare?.(context);
 
       const page = await context.newPage();
 

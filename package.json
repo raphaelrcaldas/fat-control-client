@@ -15,6 +15,7 @@
       "test:e2e:ui": "playwright test --ui",
       "audit:ui": "node tests/audit/audit.mjs",
       "peek": "node tests/audit/peek.mjs",
+      "peek:sintetico": "node tests/audit/sintetico.mjs",
       "format:check": "prettier --check .",
       "test": "vitest run",
       "test:watch": "vitest",
