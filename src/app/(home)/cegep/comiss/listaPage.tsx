@@ -11,7 +11,7 @@ import { Button, Label, Select, TextInput, Badge } from "flowbite-react";
 import { TableComiss } from "./components/tableComiss";
 import { TableComissSkeleton } from "./components/TableComissSkeleton";
 import { ComissSubheader } from "./components/ComissSubheader";
-import { RoleBasedRoute } from "../../hooks/useRoleBased";
+import { PermBased } from "../../hooks/usePermBased";
 
 import {
    HiFilter,
@@ -338,7 +338,7 @@ export function ListaPage() {
                         </span>
                      )}
                   </Button>
-                  <RoleBasedRoute requiredRoles={["apoio_avancado"]}>
+                  <PermBased resource="cegep.comiss" requiredPerm="create">
                      <Button
                         color="primary"
                         size="sm"
@@ -349,7 +349,7 @@ export function ListaPage() {
                         <HiPlus className="h-4 w-4 sm:mr-2" />
                         <span className="hidden sm:inline">Novo</span>
                      </Button>
-                  </RoleBasedRoute>
+                  </PermBased>
                </>
             }
          >

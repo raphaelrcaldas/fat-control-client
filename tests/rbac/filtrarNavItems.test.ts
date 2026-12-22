@@ -144,31 +144,59 @@ describe("gate por permissão nos filhos", () => {
    });
 });
 
-describe("gate por role no grupo de topo", () => {
-   it("role fora da lista do grupo não vê o grupo, mesmo com a permissão", () => {
-      // O grupo é gateado por `roles`; o filho, por `resource`. Ter a
-      // permissão do filho não fura o gate do pai.
-      const visiveis = labels(
-         filtrarNavItems(
-            navItems,
-            ctx({
-               role: "role_inexistente",
-               perms: [{ resource: "ops.tripulantes", name: "view" }],
-            })
-         )
+describe("o nome do perfil não decide o menu", () => {
+   // Perfil criado pela tela tem nome que o código não conhece: o que vale é
+   // a permissão. Só `admin` continua sendo gate por nome.
+   const comPerm = (resource: string) =>
+      filtrarNavItems(
+         navItems,
+         ctx({
+            role: "perfil_novo",
+            perms: [{ resource, name: "view" }],
+         })
       );
 
-      expect(visiveis).not.toContain("Operações");
+   it("a permissão do filho basta para revelar Operações e Pessoal", () => {
+      expect(filhos(comPerm("ops.tripulantes"), "Operações")).toEqual([
+         "Tripulantes",
+      ]);
+      expect(filhos(comPerm("cegep.comiss"), "Pessoal")).toEqual([
+         "Comissionamento",
+      ]);
+   });
+
+   it("Usuários exige `users.view`", () => {
+      expect(labels(comPerm("users"))).toContain("Usuários");
+
+      // `apoio_basico` estava na lista de nomes sem ter a permissão: o item
+      // aparecia e a API recusava a tela.
+      const semPerm = filtrarNavItems(navItems, ctx({ role: "apoio_basico" }));
+      expect(labels(semPerm)).not.toContain("Usuários");
+   });
+
+   it("itens de administração seguem só para admin", () => {
+      const visiveis = labels(comPerm("users"));
+
+      expect(visiveis).not.toContain("Controle de Acesso");
+      expect(visiveis).not.toContain("Configurações");
+
+      // No contexto Sistema, senão o `scope` esconderia o grupo sozinho.
+      const noSistema = labels(
+         filtrarNavItems(
+            navItems,
+            ctx({ role: "perfil_novo", isSystemContext: true })
+         )
+      );
+      expect(noSistema).not.toContain("Admin");
    });
 });
 
 describe("gate por permissão no item de topo", () => {
    /**
-    * Fixture SINTÉTICO, ao contrário do resto do arquivo: hoje nenhum item
-    * de topo real usa `resource` (o único que usava, "Feedbacks", virou
-    * filho do grupo Admin ao passar a exigir admin de sistema). A lógica
-    * fica coberta mesmo assim — ela é a guarda que impede um item de topo
-    * gateado de abrir uma tela que o endpoint recusa.
+    * Fixture SINTÉTICO, ao contrário do resto do arquivo: trava a lógica sem
+    * depender de qual item de topo real usa `resource` (hoje, "Usuários").
+    * Ela é a guarda que impede um item de topo gateado de abrir uma tela que
+    * o endpoint recusa.
     */
    const soTopoGateado = [
       {

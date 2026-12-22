@@ -59,13 +59,7 @@ export const navItems = [
       icon: FaPaperPlane,
       label: "Operações",
       scope: "tenant",
-      roles: [
-         "ops_avancado",
-         "ops_basico",
-         "dout_avancado",
-         "dout_basico",
-         "apoio_avancado",
-      ],
+      roles: [],
       children: [
          {
             icon: MdCalendarViewWeek,
@@ -273,14 +267,7 @@ export const navItems = [
       icon: FaUsers,
       label: "Pessoal",
       scope: "tenant",
-      roles: [
-         "ops_avancado",
-         "ops_basico",
-         "dout_avancado",
-         "dout_basico",
-         "apoio_avancado",
-         "apoio_basico",
-      ],
+      roles: [],
       children: [
          {
             icon: MdAirplaneTicket,
@@ -320,7 +307,9 @@ export const navItems = [
       label: "Usuários",
       path: "/users",
       scope: "shared",
-      roles: ["apoio_avancado", "apoio_basico", "dout_avancado", "dout_basico"],
+      roles: [],
+      resource: "users",
+      permission: "view",
    },
    {
       // Vínculos usuário→perfil (controle de acesso operacional).

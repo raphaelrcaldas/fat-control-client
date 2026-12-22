@@ -15,6 +15,7 @@ import type { UpdateTripData } from "services/routes/trips";
 import { usePatchTrip } from "@/hooks/queries/useTrips";
 import { useToast } from "@/app/context/toast";
 import { formatSaveError } from "utils/apiErrors";
+import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { FieldIconChip } from "@/app/(home)/users/[id]/components/FieldIconChip";
 import {
    FieldEditButton,
@@ -237,11 +238,13 @@ export function EditableTripField({
                <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
                   {value || "—"}
                </p>
-               <FieldEditButton
-                  ref={editBtnRef}
-                  label={label}
-                  onClick={startEdit}
-               />
+               <PermBased resource="ops.tripulantes" requiredPerm="update">
+                  <FieldEditButton
+                     ref={editBtnRef}
+                     label={label}
+                     onClick={startEdit}
+                  />
+               </PermBased>
             </div>
          </div>
       </div>

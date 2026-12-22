@@ -9,7 +9,6 @@ import { PagamentoRecord } from "services/routes/cegep/financeiro";
 import { MdOutlineEdit, MdDeleteOutline } from "react-icons/md";
 import { HiDocumentText, HiExclamation } from "react-icons/hi";
 import { RiFileExcel2Fill } from "react-icons/ri";
-import { RoleBasedRoute } from "@/app/(home)/hooks/useRoleBased";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { UserMissionDetailModal } from "../../components/UserMissionDetailModal";
 import { ComissDetailHeader } from "./detail/ComissDetailHeader";
@@ -124,7 +123,10 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                               </span>
                            </Button>
                         </PermBased>
-                        <RoleBasedRoute requiredRoles={["apoio_avancado"]}>
+                        <PermBased
+                           resource="cegep.comiss"
+                           requiredPerm="update"
+                        >
                            <div className="hidden h-6 w-px bg-slate-200 sm:block" />
                            <Button
                               color="primary"
@@ -136,7 +138,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                               <MdOutlineEdit className="size-4 sm:mr-2" />
                               <span className="hidden sm:inline">Editar</span>
                            </Button>
-                        </RoleBasedRoute>
+                        </PermBased>
                      </>
                   }
                />
@@ -191,7 +193,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                {/* Exclusão fora da barra de comandos: ao lado de Editar, e só
                   com ícone no mobile, foi quase acionada sem querer. Aqui
                   fica no fim da página, isolada das ações do dia a dia. */}
-               <RoleBasedRoute requiredRoles={["apoio_avancado"]}>
+               <PermBased resource="cegep.comiss" requiredPerm="delete">
                   <section className="flex flex-col gap-3 rounded border border-red-200 bg-white px-3 py-2.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
                      <div className="min-w-0">
                         <h2 className="text-sm font-semibold text-slate-900">
@@ -216,7 +218,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                         </span>
                      </Button>
                   </section>
-               </RoleBasedRoute>
+               </PermBased>
             </div>
          </div>
 

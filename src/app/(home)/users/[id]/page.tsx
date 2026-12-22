@@ -60,7 +60,7 @@ export default function UserDetailsPage() {
    const { role } = useAuth();
    // O backend exige `require_admin` da org ativa em reset-pwd; esconder a
    // aba evita o 403 SCOPE_FORBIDDEN que redireciona a página inteira para
-   // /403 (services/Api.ts). Mesmo padrão de RoleBasedRoute/useRoleBased.
+   // /403 (services/Api.ts). Mesmo padrão de useRoleBased.
    const isAdmin = role === "admin";
    // `GET /users/{id}/logs` exige `users.view`, inclusive do próprio usuário;
    // sem a permissão o backend responde 403 e a aba cairia em erro.
