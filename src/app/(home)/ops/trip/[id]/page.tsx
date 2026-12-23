@@ -120,12 +120,12 @@ export default function TripDetailsPage() {
       <div className="flex flex-col space-y-2">
          {/* Perfil do Tripulante */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-6 py-4">
-               <div className="flex flex-wrap items-center gap-4">
-                  {/* Voltar */}
+            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-6 sm:py-4">
+               <div className="flex items-center gap-2.5 sm:gap-4">
+                  {/* Voltar: no celular fica por conta do aparelho */}
                   <button
                      onClick={() => router.back()}
-                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                     className="hidden h-10 w-10 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
                      title="Voltar"
                   >
                      <HiArrowLeft size={24} />
@@ -135,8 +135,8 @@ export default function TripDetailsPage() {
                   <PostoAvatar
                      posto={trip.user.posto?.short}
                      decorativo
-                     className="h-14 w-14"
-                     fallbackClassName="border-2 border-white/30 bg-white/20 text-xl text-white backdrop-blur-sm"
+                     className="size-[36px] sm:size-14"
+                     fallbackClassName="border-2 border-white/30 bg-white/20 text-sm text-white backdrop-blur-sm sm:text-xl"
                   />
 
                   {/* Nome e identificação */}
@@ -159,10 +159,9 @@ export default function TripDetailsPage() {
                      </p>
                   </div>
 
-                  {/* Ações — à direita no desktop; quebram para uma segunda
-                      linha no mobile em vez de sumir (esconder tirava do
-                      celular a ativação do tripulante). */}
-                  <div className="flex w-full items-center gap-2 sm:w-auto">
+                  {/* Ações à direita, na mesma linha também no celular: o
+                      nome trunca antes de elas quebrarem ou sumirem. */}
+                  <div className="flex shrink-0 items-center gap-2">
                      <PermBased
                         resource="ops.tripulantes"
                         requiredPerm="update"
@@ -184,9 +183,11 @@ export default function TripDetailsPage() {
                                  <Spinner
                                     size="sm"
                                     color="primary"
-                                    className="mr-1.5"
+                                    className="sm:mr-1.5"
                                  />
-                                 Salvando…
+                                 <span className="sr-only sm:not-sr-only">
+                                    Salvando…
+                                 </span>
                               </>
                            ) : (
                               <>

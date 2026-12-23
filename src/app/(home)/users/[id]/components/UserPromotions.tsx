@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { Button, Label, Select, Spinner, TextInput } from "flowbite-react";
+import clsx from "clsx";
 import { HiPlus, HiTrash, HiArrowUp } from "react-icons/hi";
 import { postoGradRecords } from "@/constants/militar/postos";
 import {
@@ -16,6 +17,7 @@ import {
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
 import { formatDateFull } from "utils/dateHandler";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { PostoAvatar } from "@/components/posto/PostoAvatar";
 import { UserPromotionsSkeleton } from "./UserPromotionsSkeleton";
 
@@ -23,6 +25,9 @@ import { UserPromotionsSkeleton } from "./UserPromotionsSkeleton";
 const pgOptions = [...postoGradRecords]
    .sort((a, b) => a.ant - b.ant)
    .map((pg) => ({ value: pg.short, label: pg.mid }));
+
+// Campos e botão dividem a linha: uma altura só para os três.
+const ALTURA_CONTROLE = "h-[38px] sm:h-[32px]";
 
 function AddPromoForm({ userId }: { userId: number }) {
    const [pg, setPg] = useState("");
@@ -60,9 +65,9 @@ function AddPromoForm({ userId }: { userId: number }) {
    return (
       <form
          onSubmit={handleSubmit}
-         className="flex flex-col gap-3 rounded border border-slate-200 bg-gray-50 p-4 sm:flex-row sm:items-end"
+         className="flex items-end gap-2 rounded border border-slate-200 bg-gray-50 p-2 sm:gap-3 sm:p-4"
       >
-         <div className="flex-1">
+         <div className="min-w-0 flex-1 sm:w-[180px] sm:flex-none">
             <Label
                htmlFor="promo-pg"
                className="mb-1 block text-xs font-medium tracking-wide text-gray-500 uppercase"
@@ -72,6 +77,7 @@ function AddPromoForm({ userId }: { userId: number }) {
             <Select
                id="promo-pg"
                sizing="sm"
+               theme={{ field: { select: { base: ALTURA_CONTROLE } } }}
                value={pg}
                onChange={(e) => setPg(e.target.value)}
             >
@@ -85,17 +91,18 @@ function AddPromoForm({ userId }: { userId: number }) {
                ))}
             </Select>
          </div>
-         <div className="flex-1">
+         <div className="min-w-0 flex-1 sm:w-[180px] sm:flex-none">
             <Label
                htmlFor="promo-data"
                className="mb-1 block text-xs font-medium tracking-wide text-gray-500 uppercase"
             >
-               Data da Promoção
+               Data<span className="sr-only sm:not-sr-only"> da Promoção</span>
             </Label>
             <TextInput
                id="promo-data"
                type="date"
                sizing="sm"
+               theme={{ field: { input: { base: ALTURA_CONTROLE } } }}
                value={data}
                onChange={(e) => setData(e.target.value)}
             />
@@ -106,17 +113,17 @@ function AddPromoForm({ userId }: { userId: number }) {
             size="sm"
             disabled={createPromo.isPending}
             aria-busy={createPromo.isPending}
-            className="shrink-0"
+            className={clsx("shrink-0", ALTURA_CONTROLE)}
          >
             {createPromo.isPending ? (
                <>
-                  <Spinner size="sm" color="white" className="mr-1.5" />
-                  Adicionando…
+                  <Spinner size="sm" color="white" className="sm:mr-1.5" />
+                  <span className="sr-only sm:not-sr-only">Adicionando…</span>
                </>
             ) : (
                <>
-                  <HiPlus className="mr-1.5 h-4 w-4" />
-                  Adicionar
+                  <HiPlus className="h-4 w-4 sm:mr-1.5" />
+                  <span className="sr-only sm:not-sr-only">Adicionar</span>
                </>
             )}
          </Button>
@@ -135,6 +142,7 @@ function PromoRow({
    pgShort: string;
    dataPromo: string;
 }) {
+   const [confirmando, setConfirmando] = useState(false);
    const deletePromo = useDeleteUserPromo();
    const { push } = useToast();
 
@@ -154,6 +162,8 @@ function PromoRow({
          }
       } catch (err: any) {
          push({ message: err?.message || "Erro ao remover", type: "error" });
+      } finally {
+         setConfirmando(false);
       }
    }
 
@@ -167,17 +177,29 @@ function PromoRow({
             <p className="text-xs text-gray-500">{formatDateFull(dataPromo)}</p>
          </div>
          <PermBased resource="users" requiredPerm="update">
-            {deletePromo.isPending ? (
-               <Spinner size="sm" color="primary" />
-            ) : (
-               <button
-                  onClick={handleDelete}
-                  className="shrink-0 rounded p-1.5 text-gray-300 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-600"
-                  aria-label="Remover promoção"
-               >
-                  <HiTrash className="h-4 w-4" />
-               </button>
-            )}
+            <button
+               type="button"
+               onClick={() => setConfirmando(true)}
+               className="shrink-0 rounded p-1.5 text-gray-500 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 pointer-coarse:opacity-100"
+               aria-label="Remover promoção"
+            >
+               <HiTrash className="h-4 w-4" />
+            </button>
+            <ConfirmModal
+               show={confirmando}
+               title="Remover promoção"
+               description={
+                  <>
+                     A promoção a{" "}
+                     <strong className="capitalize">{label}</strong>, de{" "}
+                     {formatDateFull(dataPromo)}, será removida do histórico.
+                  </>
+               }
+               confirmButtonText="Remover"
+               isLoading={deletePromo.isPending}
+               onClose={() => setConfirmando(false)}
+               onConfirm={handleDelete}
+            />
          </PermBased>
       </div>
    );

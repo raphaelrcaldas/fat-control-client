@@ -17,15 +17,18 @@ export function UserPromotionsSkeleton({
          {comFormulario && (
             <div
                aria-hidden
-               className="flex flex-col gap-3 rounded border border-slate-200 bg-gray-50 p-4 sm:flex-row sm:items-end"
+               className="flex items-end gap-2 rounded border border-slate-200 bg-gray-50 p-2 sm:gap-3 sm:p-4"
             >
                {[0, 1].map((i) => (
-                  <div key={i} className="flex-1">
+                  <div
+                     key={i}
+                     className="min-w-0 flex-1 sm:w-[180px] sm:flex-none"
+                  >
                      <Skeleton className="mb-1 h-4 w-24" />
-                     <Skeleton className="h-[38px] w-full" />
+                     <Skeleton className="h-[38px] w-full sm:h-[32px]" />
                   </div>
                ))}
-               <Skeleton className="h-[38px] w-28 shrink-0" />
+               <Skeleton className="h-[38px] w-10 shrink-0 sm:h-[32px] sm:w-28" />
             </div>
          )}
 

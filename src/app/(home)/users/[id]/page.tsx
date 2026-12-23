@@ -197,12 +197,12 @@ export default function UserDetailsPage() {
       <div className="flex flex-col space-y-2">
          {/* Perfil do Usuário */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-6 py-4">
-               <div className="flex items-center gap-4">
-                  {/* Voltar */}
+            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-6 sm:py-4">
+               <div className="flex items-center gap-2.5 sm:gap-4">
+                  {/* Voltar: no celular fica por conta do aparelho */}
                   <button
                      onClick={() => router.back()}
-                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                     className="hidden h-10 w-10 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
                      title="Voltar"
                   >
                      <HiArrowLeft size={24} />
@@ -214,8 +214,8 @@ export default function UserDetailsPage() {
                         <PostoAvatar
                            posto={user.p_g}
                            decorativo
-                           className="h-14 w-14"
-                           fallbackClassName="border-2 border-white/30 bg-white/20 text-xl text-white backdrop-blur-sm"
+                           className="size-[36px] sm:size-14"
+                           fallbackClassName="border-2 border-white/30 bg-white/20 text-sm text-white backdrop-blur-sm sm:text-xl"
                         />
 
                         {/* Nome e identificação */}
@@ -243,7 +243,7 @@ export default function UserDetailsPage() {
                      <>
                         <div
                            aria-hidden
-                           className="h-14 w-14 shrink-0 animate-pulse rounded-full bg-white/25"
+                           className="size-[36px] shrink-0 animate-pulse rounded-full bg-white/25 sm:size-14"
                         />
                         <div aria-hidden className="min-w-0 flex-1 space-y-2">
                            <div className="h-5 w-48 animate-pulse rounded bg-white/30" />
