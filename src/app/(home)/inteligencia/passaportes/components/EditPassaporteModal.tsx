@@ -100,7 +100,7 @@ function DocumentSection({
    return (
       <div className="overflow-hidden rounded border border-slate-200 shadow-sm">
          <DocumentStatusStrip titulo={titulo} validade={validade} />
-         <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-[minmax(0,15rem)_1fr]">
+         <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-[minmax(0,--spacing(60))_1fr]">
             <DocumentoImagem tripId={tripId} tipo={tipo} url={imageUrl} />
             <div className="space-y-3">{children}</div>
          </div>

@@ -69,7 +69,7 @@ export default function Filters({
    return (
       <>
          <div className="flex flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center">
-            <div className="flex gap-2 md:min-w-[16rem] md:flex-1 md:basis-64">
+            <div className="flex gap-2 md:min-w-64 md:flex-1 md:basis-64">
                <div className="min-w-0 flex-1">
                   <TextInput
                      disabled={bloqueado}

@@ -22,7 +22,7 @@ export function TipoComissChip({
    return (
       <span
          className={clsx(
-            "inline-flex w-[5.5rem] items-center justify-center rounded border px-2 py-0.5 text-xs font-medium shadow-sm",
+            "inline-flex w-22 items-center justify-center rounded border px-2 py-0.5 text-xs font-medium shadow-sm",
             periodo
                ? "border-sky-200 bg-sky-50 text-sky-800"
                : "border-violet-200 bg-violet-50 text-violet-800",

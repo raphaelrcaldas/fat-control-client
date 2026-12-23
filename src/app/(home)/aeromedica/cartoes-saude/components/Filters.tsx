@@ -127,7 +127,7 @@ export default function Filters({
    return (
       <>
          <div className="flex flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center">
-            <div className="flex gap-2 md:min-w-[16rem] md:flex-1 md:basis-64">
+            <div className="flex gap-2 md:min-w-64 md:flex-1 md:basis-64">
                <div className="min-w-0 flex-1">
                   <TextInput
                      disabled={isLoading}
@@ -200,7 +200,7 @@ export default function Filters({
                <div className="flex flex-wrap items-stretch gap-2">
                   {/* Tripulante — abaixo de 430px os ícones saem (os rótulos
                       já dizem tudo). */}
-                  <div className="box-content flex min-h-[2.25rem] items-stretch gap-1 rounded border border-slate-200 bg-white p-0.5 max-[430px]:[&_svg]:hidden">
+                  <div className="box-content flex min-h-9 items-stretch gap-1 rounded border border-slate-200 bg-white p-0.5 max-[430px]:[&_svg]:hidden">
                      <FilterButton
                         disabled={isLoading}
                         active={tripFilter === "all"}
@@ -234,7 +234,7 @@ export default function Filters({
                      type="button"
                      size="xs"
                      color={semAta ? "primary" : "light"}
-                     className="box-content h-auto min-h-[2.5rem]"
+                     className="box-content h-auto min-h-10"
                      aria-pressed={semAta}
                      onClick={() => onSemAtaChange(!semAta)}
                   >

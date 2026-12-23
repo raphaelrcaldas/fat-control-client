@@ -124,7 +124,7 @@ function ProjetoForm({
    return (
       <form onSubmit={handleSubmit}>
          <ModalBody>
-            <div className="grid grid-cols-[6rem_1fr] gap-4">
+            <div className="grid grid-cols-[--spacing(24)_1fr] gap-4">
                <div className="flex flex-col gap-2">
                   <Label htmlFor="projeto-id">Identificador</Label>
                   <TextInput

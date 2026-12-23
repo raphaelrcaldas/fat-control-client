@@ -35,7 +35,7 @@ import { formatDiaSemana } from "utils/dateHandler";
 // (o `<main>` do layout), porque nesse tamanho o painel vira Drawer e não há
 // mais duas colunas para repartir a altura.
 const ALTURA_PAGINA =
-   "flex min-h-0 flex-col space-y-2 lg:h-[calc(100dvh-5rem)] lg:overflow-hidden";
+   "flex min-h-0 flex-col space-y-2 lg:h-[calc(100dvh-(--spacing(20)))] lg:overflow-hidden";
 
 // Elementos que `prenderTabNoDrawer` considera focáveis dentro do Drawer.
 const FOCAVEIS_SELETOR =
@@ -384,7 +384,7 @@ function RelatoriosVooConteudo() {
                   // Abaixo do navbar (fixed, z-50, 4rem/h-16): ancorado em
                   // top-0 o cabeçalho do drawer (com o X) ficava por baixo
                   // dela — mesmo defeito e correção do MissaoEditor.tsx.
-                  className="top-16 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden p-0"
+                  className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-full flex-col overflow-hidden p-0"
                >
                   {/* Header próprio em vez do DrawerHeader do Flowbite: o dele
                       é um <h5> fixo, que quebra a ordem de headings. A barra

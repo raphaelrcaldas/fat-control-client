@@ -50,7 +50,7 @@ type Props = {
 // título ler como título e continuar editável. Foco só com a borda (ring-0):
 // borda de 0.8px + ring-1 da mesma cor renderizavam como linha dupla
 const inlineFieldBase =
-   "-mx-1.5 w-[calc(100%+0.75rem)] rounded border-transparent bg-transparent px-1.5 shadow-none placeholder:text-gray-400 hover:border-gray-200 focus:border-primary-500 focus:bg-white focus:ring-0";
+   "-mx-1.5 w-[calc(100%+(--spacing(3)))] rounded border-transparent bg-transparent px-1.5 shadow-none placeholder:text-gray-400 hover:border-gray-200 focus:border-primary-500 focus:bg-white focus:ring-0";
 
 function inlineField(extra: string) {
    return clsx(

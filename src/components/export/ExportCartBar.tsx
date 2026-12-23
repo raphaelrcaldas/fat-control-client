@@ -95,7 +95,7 @@ export function ExportCartBar<T>({
             className={clsx(
                "animate-enter pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-slate-200 bg-white px-4 py-3 shadow-lg",
                compact
-                  ? "w-fit max-w-[calc(100vw-1.5rem)]"
+                  ? "w-fit max-w-[calc(100vw-(--spacing(6)))]"
                   : wide
                     ? "w-full max-w-5xl"
                     : "w-full max-w-3xl"

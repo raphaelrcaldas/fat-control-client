@@ -167,9 +167,7 @@ export function EtapasPendentesAlert({
                                   do Link e esconderia a contagem e o aviso de
                                   "fora do período". O nome completo já está no
                                   title do Link. */}
-                              <span className="max-w-[12rem] truncate">
-                                 {nome}
-                              </span>
+                              <span className="max-w-48 truncate">{nome}</span>
                               <span
                                  className={clsx(
                                     "rounded-full px-1.5 font-mono text-[10px] text-amber-900 transition-colors",

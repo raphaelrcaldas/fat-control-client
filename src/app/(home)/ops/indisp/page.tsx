@@ -49,7 +49,7 @@ export default function IndispPage() {
 
    return (
       <IndispModalProvider>
-         <div className="flex h-[calc(100dvh-4.5rem)] min-h-0 flex-col space-y-2 overflow-hidden md:h-[calc(100dvh-5rem)]">
+         <div className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 flex-col space-y-2 overflow-hidden md:h-[calc(100dvh-(--spacing(20)))]">
             <IndispHeader />
 
             <IndispContent

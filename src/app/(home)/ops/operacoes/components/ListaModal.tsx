@@ -52,7 +52,7 @@ export function ListaModal({
          theme={{
             root: {
                sizes: {
-                  "5xl": largura === "larga" ? "max-w-[80rem]" : "max-w-5xl",
+                  "5xl": largura === "larga" ? "max-w-320" : "max-w-5xl",
                },
             },
             content: {

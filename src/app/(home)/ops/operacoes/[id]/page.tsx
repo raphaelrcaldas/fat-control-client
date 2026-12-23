@@ -179,7 +179,7 @@ export default function OperacaoDetailPage() {
          {/* Teto de largura: sem ele as tabelas esticam com a janela e a linha
              do voo se parte em blocos distantes num monitor largo. As seções
              mantêm o `id` — o link direto para uma delas continua valendo. */}
-         <div className="mx-auto max-w-[96rem]">
+         <div className="mx-auto max-w-384">
             <div className="space-y-4">
                <section id="identificacao" className="scroll-mt-2">
                   <OperacaoIdentificacao

@@ -34,7 +34,7 @@ export function LineNumberedTextarea({
       <div className="flex overflow-hidden rounded border border-slate-200">
          <div
             ref={gutterRef}
-            className="overflow-hidden bg-gray-100 pt-2 pb-[calc(0.5rem+20px)] text-right font-mono text-xs leading-relaxed text-gray-400 select-none"
+            className="overflow-hidden bg-gray-100 pt-2 pb-[calc(--spacing(2)+20px)] text-right font-mono text-xs leading-relaxed text-gray-400 select-none"
          >
             {Array.from({ length: lineCount }, (_, i) => (
                <div key={i} className="px-2">

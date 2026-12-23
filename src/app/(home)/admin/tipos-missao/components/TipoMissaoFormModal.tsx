@@ -137,7 +137,7 @@ export function TipoMissaoFormModal({
                onSubmit={handleSubmit(handleFormSubmit)}
                className="space-y-4"
             >
-               <div className="grid gap-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
+               <div className="grid gap-4 sm:grid-cols-[--spacing(36)_minmax(0,1fr)]">
                   <div className="flex flex-col gap-2">
                      <Label htmlFor="tipo-missao-cod">Código</Label>
                      <TextInput

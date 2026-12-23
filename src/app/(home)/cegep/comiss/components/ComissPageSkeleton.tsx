@@ -69,7 +69,7 @@ export function ComissPageSkeleton() {
                   <FaintBar className="h-3.5 w-64 max-w-full" />
                </div>
                <div className="flex shrink-0 items-center gap-2">
-                  <Bar className="h-5 w-[5.5rem]" />
+                  <Bar className="h-5 w-22" />
                   <Bar className="h-5 w-20" />
                </div>
             </div>

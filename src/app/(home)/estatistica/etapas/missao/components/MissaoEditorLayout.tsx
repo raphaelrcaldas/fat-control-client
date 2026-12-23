@@ -27,7 +27,7 @@ export function MissaoEditorLayout({
       // `vh` continua medindo a altura maxima, jogando o rodape do editor pra
       // fora da tela. O desconto e o do shell do (home): navbar 4rem + padding
       // do <main> (p-1 => 0.5rem; md:p-2 => 1rem).
-      <div className="flex h-[calc(100dvh-4.5rem)] min-h-0 flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-5rem)]">
+      <div className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(20)))]">
          <div className="flex min-h-0">
             {/* shrink-0: sem ele o flex espremia a coluna de 308px para ~245px */}
             <div className="hidden h-full min-h-0 w-88 shrink-0 lg:block">

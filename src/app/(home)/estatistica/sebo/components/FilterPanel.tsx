@@ -107,7 +107,7 @@ export default function FilterPanel({
                 comporta os quatro grupos e o Ano, empurrado à direita, caía
                 sozinho numa segunda linha. No xl o par se desfaz e o Ano
                 volta ao canto direito. */}
-            <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3 sm:grid-cols-[9rem_6rem] sm:gap-4 xl:contents">
+            <div className="grid grid-cols-[minmax(0,1fr)_--spacing(24)] gap-3 sm:grid-cols-[--spacing(36)_--spacing(24)] sm:gap-4 xl:contents">
                <div className="min-w-0 space-y-2 xl:w-36 xl:flex-none">
                   <Label
                      htmlFor="seboFunc"

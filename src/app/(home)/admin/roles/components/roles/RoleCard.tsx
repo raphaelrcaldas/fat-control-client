@@ -96,7 +96,7 @@ export function RoleCard({
                   // Largura fixa no texto (não `max-content`) para os números
                   // ficarem na mesma coluna em todos os cards — eles são comparados
                   // entre si, e é para isso que existe o `tabular-nums`
-                  "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 text-left transition-colors sm:grid-cols-[auto_minmax(0,22rem)_auto_1fr_auto] sm:gap-4",
+                  "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 text-left transition-colors sm:grid-cols-[auto_minmax(0,--spacing(88))_auto_1fr_auto] sm:gap-4",
                   theme.hover
                )}
             >

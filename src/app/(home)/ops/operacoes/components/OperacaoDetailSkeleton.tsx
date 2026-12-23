@@ -7,7 +7,7 @@ export function OperacaoDetailSkeleton() {
    return (
       <div role="status" className="space-y-2">
          <span className="sr-only">Carregando operação…</span>
-         <div aria-hidden className="mx-auto max-w-[96rem] space-y-4">
+         <div aria-hidden className="mx-auto max-w-384 space-y-4">
             <section className="min-h-[206px] overflow-hidden rounded border border-slate-200 bg-white shadow-sm md:min-h-[127px]">
                <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 sm:px-5">
                   <div className="min-w-0 space-y-1.5">

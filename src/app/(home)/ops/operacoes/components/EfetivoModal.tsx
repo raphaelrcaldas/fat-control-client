@@ -539,7 +539,7 @@ function EfetivoRow({
          {/* Sem largura própria a célula colapsa no conteúdo (`w-px`) e o
              `min-w` do chip não vence — os chips voltariam a ter tamanhos
              diferentes conforme o texto da função. */}
-         <TableCell className="w-[7.5rem]">
+         <TableCell className="w-30">
             <ChipFuncao func={p.func} />
          </TableCell>
 

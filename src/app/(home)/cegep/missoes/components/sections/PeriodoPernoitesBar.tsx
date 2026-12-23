@@ -229,7 +229,7 @@ export function PeriodoPernoitesBar({
             onKeyDown={mover}
          >
             {semana ? (
-               <div className="grid w-fit grid-cols-[2rem_repeat(7,1.75rem)] gap-x-1 gap-y-0.5">
+               <div className="grid w-fit grid-cols-[--spacing(8)_repeat(7,--spacing(7))] gap-x-1 gap-y-0.5">
                   <span />
                   {SEMANA.map((s, i) => (
                      <span

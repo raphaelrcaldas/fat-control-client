@@ -362,7 +362,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                   // Abaixo do navbar (fixed, z-50, 4rem): ancorado em top-0 o
                   // cabeçalho do drawer ficava por baixo dele e o X não recebia
                   // nem clique nem toque
-                  className="top-16 flex h-[calc(100dvh-4rem)] w-80 flex-col overflow-hidden p-0 lg:hidden"
+                  className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-80 flex-col overflow-hidden p-0 lg:hidden"
                >
                   {/* Header próprio em vez do DrawerHeader do Flowbite: o dele
                       é um <h5> fixo, que quebra a ordem de headings (h2 → h5) */}

@@ -182,7 +182,7 @@ export function CustoPainel({
          // conteúdo do tab order e da árvore de acessibilidade.
          inert={!open}
          aria-hidden={!open}
-         className="top-16 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden p-0 sm:w-[420px]"
+         className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-full flex-col overflow-hidden p-0 sm:w-[420px]"
       >
          <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2">
             {detalhe && (

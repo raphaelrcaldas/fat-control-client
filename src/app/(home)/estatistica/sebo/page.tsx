@@ -104,7 +104,7 @@ export default function SeboPage() {
                className={clsx(
                   "grid min-w-0 grid-cols-1 items-start gap-3 transition-opacity duration-200",
                   f.mostrarGrafico &&
-                     "xl:grid-cols-[minmax(0,max-content)_minmax(22rem,1fr)]",
+                     "xl:grid-cols-[minmax(0,max-content)_minmax(--spacing(88),1fr)]",
                   isRefetching && "opacity-50"
                )}
             >

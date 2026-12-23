@@ -64,7 +64,7 @@ export function OrfaosAlert({
                   // O nome trunca; o código fica sempre visível.
                   cell: (d) => (
                      <span
-                        className="inline-flex max-w-full min-w-0 gap-1 align-bottom sm:max-w-[12rem]"
+                        className="inline-flex max-w-full min-w-0 gap-1 align-bottom sm:max-w-48"
                         title={`${d.banco} (${d.codigo_banco})`}
                      >
                         <span className="truncate">{d.banco}</span>
