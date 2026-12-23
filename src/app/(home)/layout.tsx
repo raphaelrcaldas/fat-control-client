@@ -88,7 +88,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                   {/* Backdrop */}
                   {isMobile && isSidebarOpen && (
                      <div
-                        className="animate-in fade-in fixed inset-0 z-40 bg-black/50 duration-300 lg:hidden"
+                        className="fixed inset-0 z-40 bg-black/50 lg:hidden"
                         onClick={() => setIsSidebarOpen(false)}
                         aria-hidden="true"
                      />

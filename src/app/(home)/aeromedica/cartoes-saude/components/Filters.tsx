@@ -196,13 +196,11 @@ export default function Filters({
                    FORA do minimo, arredondada pelo navegador igual a do input
                    (em tela com escala, 1px vira 0,73px — um `+2px` cravado
                    sobrava meio pixel). Em rem, para acompanhar o tamanho de
-                   fonte do navegador como o input acompanha. O `!` e porque o
-                   `* { box-sizing: border-box }` do `global.css` esta fora de
-                   `@layer` e venceria o utilitario. */}
+                   fonte do navegador como o input acompanha. */}
                <div className="flex flex-wrap items-stretch gap-2">
                   {/* Tripulante — abaixo de 430px os ícones saem (os rótulos
                       já dizem tudo). */}
-                  <div className="box-content! flex min-h-[2.25rem] items-stretch gap-1 rounded border border-slate-200 bg-white p-0.5 max-[430px]:[&_svg]:hidden">
+                  <div className="box-content flex min-h-[2.25rem] items-stretch gap-1 rounded border border-slate-200 bg-white p-0.5 max-[430px]:[&_svg]:hidden">
                      <FilterButton
                         disabled={isLoading}
                         active={tripFilter === "all"}
@@ -236,7 +234,7 @@ export default function Filters({
                      type="button"
                      size="xs"
                      color={semAta ? "primary" : "light"}
-                     className="box-content! h-auto min-h-[2.5rem]"
+                     className="box-content h-auto min-h-[2.5rem]"
                      aria-pressed={semAta}
                      onClick={() => onSemAtaChange(!semAta)}
                   >
