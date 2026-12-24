@@ -156,6 +156,67 @@
    --primary-900: var(--color-slate-900);
 }
 
+/* ---------------------------------------------------------------------------
+   Cor por função
+
+   Os nomes que os componentes do shadcn leem (`bg-card`, `border-input`), os
+   mesmos do FatBird. Cada um aponta para a cor que o client já usa naquele
+   papel; `--primary` é o 700 dos botões do Flowbite (no FatBird é o 600).
+
+   `--primary` e `--ring` seguem o tema da organização sozinhos: apontam para
+   `--primary-*`, que cada `[data-org-theme]` troca. Isso vale porque o atributo
+   fica no próprio <html>, o mesmo elemento do `:root`. No `@theme inline`,
+   sempre por `var()`.
+
+   Falta de propósito o `* { @apply border-border }` do shadcn: mudaria toda
+   `border` sem cor.
+--------------------------------------------------------------------------- */
+@theme inline {
+   --color-background: var(--background);
+   --color-foreground: var(--foreground);
+   --color-card: var(--card);
+   --color-card-foreground: var(--card-foreground);
+   --color-popover: var(--popover);
+   --color-popover-foreground: var(--popover-foreground);
+   --color-primary: var(--primary);
+   --color-primary-foreground: var(--primary-foreground);
+   --color-secondary: var(--secondary);
+   --color-secondary-foreground: var(--secondary-foreground);
+   --color-muted: var(--muted);
+   --color-muted-foreground: var(--muted-foreground);
+   --color-accent: var(--accent);
+   --color-accent-foreground: var(--accent-foreground);
+   --color-destructive: var(--destructive);
+   --color-destructive-foreground: var(--destructive-foreground);
+   --color-border: var(--border);
+   --color-input: var(--input);
+   --color-ring: var(--ring);
+}
+
+:root {
+   --background: var(--color-white);
+   --foreground: var(--color-slate-900);
+   --card: var(--color-white);
+   --card-foreground: var(--color-slate-900);
+   --popover: var(--color-white);
+   --popover-foreground: var(--color-slate-900);
+   --primary: var(--primary-700);
+   --primary-foreground: var(--color-white);
+   --secondary: var(--color-slate-100);
+   --secondary-foreground: var(--color-slate-900);
+   --muted: var(--color-slate-100);
+   --muted-foreground: var(--color-slate-600);
+   /* Um degrau acima de `--muted` e `--secondary`: com valor igual,
+      `bg-muted hover:bg-accent` não muda nada na tela. */
+   --accent: var(--color-slate-200);
+   --accent-foreground: var(--color-slate-900);
+   --destructive: var(--color-red-700);
+   --destructive-foreground: var(--color-white);
+   --border: var(--color-slate-200);
+   --input: var(--color-gray-300);
+   --ring: var(--primary-500);
+}
+
 @theme {
    --animate-fade-in: fadeIn 0.3s ease-out;
    --animate-shake: shake 0.5s ease-in-out;
