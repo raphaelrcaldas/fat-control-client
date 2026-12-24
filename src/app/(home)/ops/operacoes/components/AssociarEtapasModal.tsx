@@ -272,12 +272,12 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                                     </td>
                                     <td className="px-2 py-2 text-center font-mono font-semibold text-slate-700">
                                        {c.origem}{" "}
-                                       <span className="text-slate-300">→</span>{" "}
+                                       <span className="text-slate-500">→</span>{" "}
                                        {c.destino}
                                     </td>
                                     <td className="px-2 py-2 text-center font-mono text-slate-600 tabular-nums">
                                        {formatTime(c.dep)}{" "}
-                                       <span className="text-slate-300">→</span>{" "}
+                                       <span className="text-slate-500">→</span>{" "}
                                        {formatTime(c.arr)}
                                     </td>
                                     <td className="px-2 py-2 text-center font-mono font-bold text-slate-800 tabular-nums">

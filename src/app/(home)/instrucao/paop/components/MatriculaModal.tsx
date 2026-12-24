@@ -15,6 +15,7 @@ import {
 } from "flowbite-react";
 import { IoMdSearch } from "react-icons/io";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useAllTrips } from "@/hooks/queries/useTrips";
 import { useFuncoes } from "@/hooks/queries/useFuncoes";
 import type { PaopSubprogramaItem } from "services/routes/instrucao/paops";
@@ -45,6 +46,9 @@ export function MatriculaModal({
       { func: func ? [func] : [], active: true },
       show && !!func
    );
+
+   // Com a lista em cache, uma atualização que falha não a tira da tela.
+   const semDados = isError && !data;
 
    const [marcados, setMarcados] = useState<number[]>([]);
    const [busca, setBusca] = useState("");
@@ -80,10 +84,10 @@ export function MatriculaModal({
    const foraDoCriterio = useMemo(() => {
       // Em erro a lista de elegíveis é vazia por falha, não por critério:
       // sem esta guarda todo matriculado apareceria como "fora do critério".
-      if (!item || isLoading || isError) return [];
+      if (!item || isLoading || semDados) return [];
       const ids = new Set(elegiveis.map((t) => t.id));
       return item.tripulantes.filter((t) => !ids.has(t.trip_id));
-   }, [item, elegiveis, isLoading, isError]);
+   }, [item, elegiveis, isLoading, semDados]);
 
    function alternar(id: number) {
       setMarcados((atual) =>
@@ -91,8 +95,28 @@ export function MatriculaModal({
       );
    }
 
+   const alterado =
+      !!item &&
+      (marcados.length !== item.tripulantes.length ||
+         item.tripulantes.some((t) => !marcados.includes(t.trip_id)));
+
+   // X, Esc e clique fora perguntam antes de descartar; o Cancelar, não.
+   function fechar() {
+      if (
+         alterado &&
+         !window.confirm("Há mudanças não salvas. Sair mesmo assim?")
+      )
+         return;
+      onClose();
+   }
+
    return (
-      <Modal show={show} onClose={onClose} size="lg">
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : fechar}
+         size="lg"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                {item ? `Matrículas — ${item.subprograma.codigo}` : "Matrículas"}
@@ -150,9 +174,17 @@ export function MatriculaModal({
                   </div>
                )}
 
+               {isError && data && (
+                  <StaleNotice
+                     message="Lista desatualizada"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
+               )}
+
                {isLoading ? (
                   <MatriculaListSkeleton />
-               ) : isError ? (
+               ) : semDados ? (
                   <ErrorState
                      embedded
                      compact
@@ -203,7 +235,7 @@ export function MatriculaModal({
                size="sm"
                className="text-xs"
                color="primary"
-               disabled={isSaving || isLoading || isError}
+               disabled={isSaving || isLoading || semDados}
                onClick={() => onSubmit(marcados)}
                aria-busy={isSaving}
             >

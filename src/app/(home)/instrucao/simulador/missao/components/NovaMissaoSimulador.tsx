@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useVoltar } from "@/hooks/useVoltar";
 import { Spinner } from "flowbite-react";
 
-import { useUnsavedChangesGuard } from "@/app/(home)/estatistica/etapas/missao/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useSessaoForm } from "../../hooks/useSessaoForm";
 import { MAX_PILOTOS, SIM_ANV } from "../../types";
 import { sortPilotos } from "../../helpers/sessoes";

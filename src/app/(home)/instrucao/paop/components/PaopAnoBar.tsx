@@ -13,6 +13,7 @@ interface PaopAnoBarProps {
    paops: PaopResumo[];
    selecionado: PaopResumo;
    isBusy: boolean;
+   planoAtualizado: boolean;
    onSelect: (id: number) => void;
    onEdit: () => void;
    onDelete: () => void;
@@ -23,6 +24,7 @@ export function PaopAnoBar({
    paops,
    selecionado,
    isBusy,
+   planoAtualizado,
    onSelect,
    onEdit,
    onDelete,
@@ -81,7 +83,9 @@ export function PaopAnoBar({
                <Button
                   size="xs"
                   color="light"
-                  disabled={isBusy}
+                  // Salvar substitui a relação inteira: partir de um plano
+                  // ausente ou velho removeria o que já está nele.
+                  disabled={isBusy || !planoAtualizado}
                   onClick={onGerenciarSubprogramas}
                >
                   <FaListCheck className="mr-1.5 size-3.5" />

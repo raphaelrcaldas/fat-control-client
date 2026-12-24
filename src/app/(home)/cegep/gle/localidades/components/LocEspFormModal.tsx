@@ -80,7 +80,18 @@ export function LocEspFormModal({
 
    return (
       <>
-         <Modal show={show} onClose={onClose} size="md">
+         <Modal
+            show={show}
+            onClose={isSaving || isDeleting ? undefined : onClose}
+            size="md"
+            // com janela por cima, o Esc é dela
+            dismissible={
+               !isSaving &&
+               !isDeleting &&
+               !showBuscaCidade &&
+               !showConfirmDelete
+            }
+         >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
                   {isEdicao ? "Editar localidade" : "Nova localidade especial"}

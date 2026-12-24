@@ -1,7 +1,7 @@
 "use client";
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
    Button,
    Checkbox,
@@ -15,6 +15,7 @@ import {
 } from "flowbite-react";
 import { IoMdSearch } from "react-icons/io";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useSubprogramas } from "@/hooks/queries/useSubprogramas";
 import {
    FuncBadge,
@@ -43,25 +44,18 @@ export function PaopSubprogramasModal({
    onClose,
    onSubmit,
 }: PaopSubprogramasModalProps) {
-   const {
-      data: subprogramas = [],
-      isLoading,
-      isError,
-      isFetching,
-      refetch,
-   } = useSubprogramas();
-   const [marcados, setMarcados] = useState<number[]>([]);
+   const { data, isLoading, isError, isFetching, refetch } = useSubprogramas();
+   const subprogramas = useMemo(() => data ?? [], [data]);
+   // Com a lista em cache, uma atualização que falha não a tira da tela.
+   const semDados = isError && !data;
+   // Guarda só o que a pessoa mudou, e não a relação inteira: se o plano
+   // recarregar com a janela aberta, o que entrou nele não é removido ao salvar.
+   const [escolhas, setEscolhas] = useState<Record<number, boolean>>({});
    const [busca, setBusca] = useState("");
-
-   // Só a abertura semeia as marcações. `selecionadosIniciais` é array novo a
-   // cada render do pai, então depender dele zeraria o que o usuário marcou
-   // em qualquer re-render com a modal aberta.
-   const iniciaisRef = useRef(selecionadosIniciais);
-   iniciaisRef.current = selecionadosIniciais;
 
    useEffect(() => {
       if (!show) return;
-      setMarcados(iniciaisRef.current);
+      setEscolhas({});
       setBusca("");
    }, [show]);
 
@@ -75,14 +69,38 @@ export function PaopSubprogramasModal({
       );
    }, [subprogramas, busca]);
 
+   const marcados = [
+      ...new Set([
+         ...selecionadosIniciais,
+         ...Object.keys(escolhas).map(Number),
+      ]),
+   ].filter((id) => escolhas[id] ?? selecionadosIniciais.includes(id));
+
+   const alterado =
+      marcados.length !== selecionadosIniciais.length ||
+      selecionadosIniciais.some((id) => !marcados.includes(id));
+
    function alternar(id: number) {
-      setMarcados((atual) =>
-         atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
-      );
+      setEscolhas((atual) => ({ ...atual, [id]: !marcados.includes(id) }));
+   }
+
+   // X, Esc e clique fora perguntam antes de descartar; o Cancelar, não.
+   function fechar() {
+      if (
+         alterado &&
+         !window.confirm("Há mudanças não salvas. Sair mesmo assim?")
+      )
+         return;
+      onClose();
    }
 
    return (
-      <Modal show={show} onClose={onClose} size="2xl">
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : fechar}
+         size="2xl"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                Subprogramas do PAOP {ano}
@@ -99,9 +117,17 @@ export function PaopSubprogramasModal({
                   theme={CAMPO_COMPACTO}
                />
 
+               {isError && data && (
+                  <StaleNotice
+                     message="Lista desatualizada"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
+               )}
+
                {isLoading ? (
                   <PaopSubprogramasListSkeleton />
-               ) : isError ? (
+               ) : semDados ? (
                   <ErrorState
                      embedded
                      compact
@@ -167,7 +193,7 @@ export function PaopSubprogramasModal({
                size="sm"
                className="text-xs"
                color="primary"
-               disabled={isSaving || isLoading || isError}
+               disabled={isSaving || isLoading || semDados}
                onClick={() => onSubmit(marcados)}
                aria-busy={isSaving}
             >

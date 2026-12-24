@@ -30,6 +30,7 @@ import {
 } from "react-icons/hi";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { ConfiguracoesSkeleton } from "./ConfiguracoesSkeleton";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
@@ -196,18 +197,15 @@ export function ConfigPage() {
                            className="flex min-w-0 items-center justify-between gap-1 rounded border border-slate-200 bg-white p-2.5 transition-all hover:border-slate-200"
                         >
                            <div className="flex min-w-0 items-center gap-2">
-                              <span
-                                 className="inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-white"
-                                 style={{ backgroundColor: etiqueta.cor }}
-                              >
-                                 <HiTag className="h-3 w-3 shrink-0" />
-                                 <span
-                                    className="truncate"
-                                    title={etiqueta.nome}
-                                 >
-                                    {etiqueta.nome}
-                                 </span>
-                              </span>
+                              {/* Sem a descrição: o `title` do chip é o nome, que
+                                  pode truncar */}
+                              <EtiquetaChip
+                                 etiqueta={{
+                                    nome: etiqueta.nome,
+                                    cor: etiqueta.cor,
+                                 }}
+                                 className="shrink-0"
+                              />
                               {etiqueta.descricao && (
                                  <p
                                     className="min-w-0 truncate text-xs text-gray-500"
@@ -281,6 +279,7 @@ export function ConfigPage() {
             show={!!etiquetaToDelete}
             onClose={() => setEtiquetaToDelete(null)}
             size="sm"
+            dismissible={!deleteMutation.isPending}
          >
             <ModalHeader className="border-b border-red-200 bg-linear-to-r from-red-50 to-orange-50">
                <div className="flex items-center gap-3">
@@ -356,6 +355,7 @@ export function ConfigPage() {
             show={isModalOpen}
             onClose={() => setIsModalOpen(false)}
             size="sm"
+            dismissible={!createUpdateMutation.isPending}
          >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
@@ -369,13 +369,12 @@ export function ConfigPage() {
                      <span className="mb-2 text-xs font-medium text-gray-500">
                         PREVIEW
                      </span>
-                     <span
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors"
-                        style={{ backgroundColor: formData.cor || "#3B82F6" }}
-                     >
-                        <HiTag className="h-3.5 w-3.5" />
-                        {formData.nome || "Nome da etiqueta"}
-                     </span>
+                     <EtiquetaChip
+                        etiqueta={{
+                           nome: formData.nome || "Nome da etiqueta",
+                           cor: formData.cor || "#3B82F6",
+                        }}
+                     />
                   </div>
 
                   <div>

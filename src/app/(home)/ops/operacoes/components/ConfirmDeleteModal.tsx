@@ -26,6 +26,7 @@ export function ConfirmDeleteModal({
          onClose={isDeleting ? undefined : onClose}
          size="sm"
          popup
+         dismissible={!isDeleting}
       >
          <ModalHeader />
          <ModalBody>

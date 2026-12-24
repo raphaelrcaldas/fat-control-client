@@ -2,9 +2,10 @@ import { memo, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Missao } from "services/routes/cegep/missoes";
 import clsx from "clsx";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { formatNaiveDateTime, formatDayMonthShort } from "utils/dateHandler";
 import { MdDescription } from "react-icons/md";
-import { HiDocumentText, HiTag } from "react-icons/hi2";
+import { HiDocumentText } from "react-icons/hi2";
 import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
 
 export const CardMission = memo(function CardMission({
@@ -30,15 +31,7 @@ export const CardMission = memo(function CardMission({
          {etiquetas.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3">
                {etiquetas.map((etiqueta) => (
-                  <span
-                     key={etiqueta.id}
-                     className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white"
-                     style={{ backgroundColor: etiqueta.cor }}
-                     title={etiqueta.descricao}
-                  >
-                     <HiTag className="h-2.5 w-2.5" />
-                     {etiqueta.nome}
-                  </span>
+                  <EtiquetaChip key={etiqueta.id} etiqueta={etiqueta} />
                ))}
             </div>
          )}

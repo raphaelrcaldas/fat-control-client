@@ -161,15 +161,9 @@ export default function OperacaoDetailPage() {
                   <IndicadoresGrid
                      kpis={op.kpis}
                      efetivoLoading={pessoalCarregando}
-                     efetivo={
-                        pessoalCarregando || pessoalErro
-                           ? undefined
-                           : totalMilitares
-                     }
+                     efetivo={pessoal ? totalMilitares : undefined}
                      circulos={
-                        pessoalCarregando || pessoalErro
-                           ? undefined
-                           : contarPorCirculo(militares)
+                        pessoal ? contarPorCirculo(militares) : undefined
                      }
                   />
                </section>
@@ -211,7 +205,14 @@ export default function OperacaoDetailPage() {
                      >
                         Etapas
                      </SecaoTitulo>
-                     {etapasErro ? (
+                     {etapasErro && etapas && (
+                        <StaleNotice
+                           message="Não foi possível atualizar as etapas"
+                           onRetry={refetchEtapas}
+                           retrying={etapasBuscando}
+                        />
+                     )}
+                     {etapasErro && !etapas ? (
                         <ErrorState
                            compact
                            title="Não foi possível carregar as etapas"
@@ -238,11 +239,18 @@ export default function OperacaoDetailPage() {
                      >
                         Efetivo
                      </SecaoTitulo>
+                     {pessoalErro && pessoal && (
+                        <StaleNotice
+                           message="Não foi possível atualizar o efetivo"
+                           onRetry={() => refetchPessoal()}
+                           retrying={pessoalBuscando}
+                        />
+                     )}
                      <EfetivoResumo
                         op={op}
                         pessoal={listaPessoal}
                         carregando={pessoalCarregando}
-                        erro={pessoalErro}
+                        erro={pessoalErro && !pessoal}
                         recarregando={pessoalBuscando}
                         onRecarregar={() => refetchPessoal()}
                         onVerTudo={() => setModal("efetivo")}

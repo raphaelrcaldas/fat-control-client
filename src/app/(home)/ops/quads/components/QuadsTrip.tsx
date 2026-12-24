@@ -600,7 +600,7 @@ function ConfirmDeleteModal({
       : "Tem certeza que deseja deletar este quadrinho?";
 
    return (
-      <Modal show={show} size="sm" onClose={onCancel} popup>
+      <Modal show={show} size="sm" onClose={onCancel} popup dismissible>
          <ModalHeader />
          <ModalBody>
             <div className="text-center">

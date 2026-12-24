@@ -71,7 +71,12 @@ export function SubprogramaFormModal({
       codigoValido && form.descricao.trim() !== "" && form.func !== "";
 
    return (
-      <Modal show={show} onClose={onClose} size="lg">
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : onClose}
+         size="lg"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                {subprograma

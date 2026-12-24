@@ -20,6 +20,7 @@ import type { UserActionLog } from "services/routes/logs";
 import { formatDateFull } from "utils/dateHandler";
 import HistoricoTabSkeleton from "./HistoricoTabSkeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Rótulos dos campos que aparecem no before/after gravado pela API
 // (routers/aeromedica/cartoes.py e atas.py).
@@ -163,7 +164,7 @@ function EventoCard({ log }: { log: UserActionLog }) {
 
 export default function HistoricoTab({ userId }: { userId: number }) {
    const {
-      data: logs = [],
+      data: logs,
       isLoading,
       isError,
       error,
@@ -175,7 +176,7 @@ export default function HistoricoTab({ userId }: { userId: number }) {
 
    // Falha de carga não pode se passar por "sem registros": a diferença entre
    // "nada aconteceu" e "não consegui ler" é o ponto de uma auditoria.
-   if (isError) {
+   if (!logs) {
       return (
          <ErrorState
             embedded
@@ -188,20 +189,32 @@ export default function HistoricoTab({ userId }: { userId: number }) {
       );
    }
 
+   const aviso = isError && (
+      <StaleNotice
+         message="Histórico defasado"
+         onRetry={refetch}
+         retrying={isFetching}
+         className="mb-2"
+      />
+   );
+
    if (logs.length === 0) {
       return (
-         <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center">
-            <HiClock className="mb-3 h-9 w-9 text-gray-400" />
-            <p className="text-sm font-medium text-gray-600">
-               Sem registros de alteração
-            </p>
-            {/* Sem "agora": o texto continuaria dizendo isso daqui a um ano
-                para todo militar que nunca teve alteração. */}
-            <p className="mt-1 text-xs text-gray-500">
-               Alterações anteriores à implantação da auditoria não constam da
-               trilha.
-            </p>
-         </div>
+         <>
+            {aviso}
+            <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center">
+               <HiClock className="mb-3 h-9 w-9 text-gray-400" />
+               <p className="text-sm font-medium text-gray-600">
+                  Sem registros de alteração
+               </p>
+               {/* Sem "agora": o texto continuaria dizendo isso daqui a um ano
+                   para todo militar que nunca teve alteração. */}
+               <p className="mt-1 text-xs text-gray-500">
+                  Alterações anteriores à implantação da auditoria não constam
+                  da trilha.
+               </p>
+            </div>
+         </>
       );
    }
 
@@ -213,6 +226,7 @@ export default function HistoricoTab({ userId }: { userId: number }) {
       // container rolável cujos filhos são só texto não recebe foco, e a
       // lista ficaria inalcançável por teclado depois do 4º evento.
       <div>
+         {aviso}
          <Timeline theme={TIMELINE_DENSO}>
             {logs.map((log) => (
                <EventoCard key={log.id} log={log} />

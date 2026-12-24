@@ -12,7 +12,6 @@ import {
    deleteDiariaValor,
    getGruposCidade,
    getGruposPg,
-   type DiariaValorPublic,
    type DiariaValorCreate,
    type DiariaValorUpdate,
 } from "services/routes/admin/diarias";

@@ -64,7 +64,12 @@ export function TenantRegisterModal({
    };
 
    return (
-      <Modal show={show} onClose={handleClose} size="sm">
+      <Modal
+         show={show}
+         onClose={handleClose}
+         size="sm"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">Registrar Tenant</span>
          </ModalHeader>

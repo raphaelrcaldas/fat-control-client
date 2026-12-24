@@ -19,7 +19,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useMissaoActions } from "../hooks/useMissaoActions";
 import { useConfirmDialog } from "../hooks/useConfirmDialog";
 import { useSaveShortcut } from "../hooks/useSaveShortcut";
-import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { MissaoEditorLayout } from "./MissaoEditorLayout";
 import { MissaoHeader } from "./MissaoHeader";
 import { MissaoSidebar, type SidebarEtapa } from "./MissaoSidebar";

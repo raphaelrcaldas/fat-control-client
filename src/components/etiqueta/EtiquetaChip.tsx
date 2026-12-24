@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { HiCheck } from "react-icons/hi";
+import { HiCheck, HiX } from "react-icons/hi";
 import clsx from "clsx";
 
 // Só o que o chip desenha — serve à Etiqueta da API e a uma prévia de
@@ -18,14 +18,16 @@ interface EtiquetaChipProps {
    // é exibição estática, sempre no visual de selecionada
    selected?: boolean;
    onToggle?: () => void;
+   // Chip estático com botão de remover; não combina com `onToggle`
+   onRemove?: () => void;
+   removeLabel?: string;
    // `sm` para contextos densos (card da lista de OMs)
    size?: "sm" | "md";
    className?: string;
 }
 
 /**
- * Etiqueta de OM — fonte única do visual nas quatro telas (seção
- * Classificação, modal de gerenciar, filtros e card da lista).
+ * Etiqueta de OM e de Missão — fonte única do visual.
  *
  * O nome é sempre escuro; a cor livre da etiqueta vai só para a bolinha, a
  * borda e um tingimento leve do fundo. Antes o nome saía na própria cor sobre
@@ -39,6 +41,8 @@ export function EtiquetaChip({
    etiqueta,
    selected = true,
    onToggle,
+   onRemove,
+   removeLabel,
    size = "md",
    className,
 }: EtiquetaChipProps) {
@@ -87,6 +91,17 @@ export function EtiquetaChip({
             )}
          </span>
          <span className="truncate">{etiqueta.nome}</span>
+         {onRemove && (
+            <button
+               type="button"
+               onClick={onRemove}
+               aria-label={removeLabel ?? `Remover etiqueta ${etiqueta.nome}`}
+               title={removeLabel ?? "Remover etiqueta"}
+               className="focus-visible:ring-primary-500 -my-[3px] -mr-2.5 grid size-[24px] shrink-0 cursor-pointer place-items-center rounded-full hover:bg-black/10 focus-visible:ring-2 focus-visible:outline-none"
+            >
+               <HiX aria-hidden className="size-3" />
+            </button>
+         )}
       </>
    );
 

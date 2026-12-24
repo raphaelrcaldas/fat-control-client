@@ -23,7 +23,7 @@ import {
 } from "@/hooks/queries";
 import { useToast } from "@/app/context/toast";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { EtiquetaChip } from "./EtiquetaChip";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 type LabelManagerProps = {

@@ -7,6 +7,10 @@ import { useToast } from "@/app/context/toast";
 import { useRouter } from "next/navigation";
 import { getCookie, setCookie } from "cookies-next";
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { clearSessionCookies } from "@/lib/sessionCookies";
+
+/** Tempo para ler o aviso antes de ir ao login. */
+const ESPERA_LOGIN_MS = 5000;
 
 interface ChangePwdSchema {
    oldPassword: string;
@@ -38,6 +42,8 @@ export function ChangePassword({
       formState: { errors },
    } = useForm<ChangePwdSchema>();
    const [isLoading, setIsLoading] = useState(false);
+   const [saindo, setSaindo] = useState(false);
+   const ocupado = isLoading || saindo;
 
    const route = useRouter();
    const { push } = useToast();
@@ -58,38 +64,46 @@ export function ChangePassword({
 
             const currentToken = getCookie("token");
             if (typeof currentToken === "string" && currentToken) {
+               let newToken: string | undefined;
                try {
                   const refreshRes = await refreshToken(currentToken);
-                  const newToken = refreshRes.ok
+                  newToken = refreshRes.ok
                      ? (await refreshRes.json())?.data?.access_token
                      : undefined;
-                  const atual = getCookie("token");
-                  // A sessão acabou durante o await (Sair em outra aba): não a
-                  // recria, e o documento novo leva ao login.
-                  if (!atual) {
-                     window.location.assign("/");
-                     return;
-                  }
-                  // Token trocado em outra aba: não grava por cima e segue.
-                  if (atual === currentToken && newToken) {
-                     setCookie("token", newToken, {
-                        maxAge: 24 * 60 * 60,
-                        path: "/",
-                     });
-                  }
                } catch {
-                  const atual = getCookie("token");
-                  if (!atual) {
-                     window.location.assign("/");
-                     return;
-                  }
-                  if (atual === currentToken) {
+                  // sem token novo: tratado abaixo
+               }
+               const atual = getCookie("token");
+               // A sessão acabou durante o await (Sair em outra aba): não a
+               // recria, e o documento novo leva ao login.
+               if (!atual) {
+                  window.location.assign("/");
+                  return;
+               }
+               // Token trocado em outra aba: não grava por cima e segue.
+               if (atual === currentToken) {
+                  if (!newToken) {
+                     // O token antigo ainda diz `first_login` e prenderia a
+                     // pessoa nesta tela. A navegação recarrega o documento e
+                     // apaga o aviso: espera a leitura, com os botões travados.
+                     setSaindo(true);
+                     clearSessionCookies();
                      push({
                         message:
                            "Senha alterada, mas não foi possível renovar a sessão. Faça login novamente.",
                         type: "error",
+                        duration: ESPERA_LOGIN_MS,
                      });
+                     setTimeout(
+                        () => window.location.assign("/"),
+                        ESPERA_LOGIN_MS
+                     );
+                     return;
                   }
+                  setCookie("token", newToken, {
+                     maxAge: 24 * 60 * 60,
+                     path: "/",
+                  });
                }
             }
 
@@ -204,7 +218,7 @@ export function ChangePassword({
                         color="light"
                         size="sm"
                         className="text-xs"
-                        disabled={isLoading}
+                        disabled={ocupado}
                         onClick={onCancel}
                      >
                         {cancelLabel}
@@ -214,13 +228,13 @@ export function ChangePassword({
                      type="submit"
                      size="sm"
                      className="text-xs"
-                     disabled={isLoading}
+                     disabled={ocupado}
                      color="blue"
                   >
-                     {isLoading ? (
+                     {ocupado ? (
                         <>
                            <Spinner size="sm" color="white" />
-                           Salvando...
+                           {saindo ? "Saindo..." : "Salvando..."}
                         </>
                      ) : (
                         "Salvar"

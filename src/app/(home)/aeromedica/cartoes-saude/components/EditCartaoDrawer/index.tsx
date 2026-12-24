@@ -200,9 +200,10 @@ export default function EditCartaoDrawer({
              só a borda de baixo se move. */}
          <Modal
             show={show}
-            onClose={onClose}
+            onClose={isLoading ? undefined : onClose}
             size="md"
-            dismissible
+            // com a confirmação aberta (ou apagando), o Esc não é deste
+            dismissible={!isLoading && !showDeleteConfirm}
             position="top-center"
             className="py-7"
          >
@@ -348,8 +349,11 @@ export default function EditCartaoDrawer({
          {canDelete && (
             <Modal
                show={showDeleteConfirm}
-               onClose={() => setShowDeleteConfirm(false)}
+               onClose={
+                  isDeleting ? undefined : () => setShowDeleteConfirm(false)
+               }
                size="sm"
+               dismissible={!isDeleting}
             >
                <ModalHeader>
                   <span className="block text-base sm:text-lg">

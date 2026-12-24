@@ -52,7 +52,12 @@ export function DiariaFormModal({
    const isDisabled = isSubmitting;
 
    return (
-      <Modal show={show} onClose={isDisabled ? undefined : onClose} size="lg">
+      <Modal
+         show={show}
+         onClose={isDisabled ? undefined : onClose}
+         size="lg"
+         dismissible={!isDisabled}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                {isCreating ? "Nova Diaria" : "Editar Valor de Diaria"}

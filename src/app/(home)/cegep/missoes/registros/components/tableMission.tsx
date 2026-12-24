@@ -7,6 +7,7 @@ import {
    useRef,
    useState,
 } from "react";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { useRouter } from "next/navigation";
 import {
    Table,
@@ -19,7 +20,7 @@ import {
 import { Missao } from "services/routes/cegep/missoes";
 import clsx from "clsx";
 import { formatNaiveDateTime } from "utils/dateHandler";
-import { HiDocumentText, HiTag } from "react-icons/hi2";
+import { HiDocumentText } from "react-icons/hi2";
 import { getSituacaoConfig } from "./useSituacaoConfig";
 
 interface TableMissionProps {
@@ -180,14 +181,11 @@ const TableMissionRow = memo(function TableMissionRow({
             <ChipsQueCabem
                titulo={etiquetas.map((e) => e.nome).join(", ")}
                chips={etiquetas.map((etiqueta) => (
-                  <span
-                     className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap text-white"
-                     style={{ backgroundColor: etiqueta.cor }}
-                     title={etiqueta.descricao}
-                  >
-                     <HiTag className="h-2.5 w-2.5" />
-                     {etiqueta.nome}
-                  </span>
+                  <EtiquetaChip
+                     etiqueta={etiqueta}
+                     size="sm"
+                     className="shrink-0 whitespace-nowrap"
+                  />
                ))}
             />
          </TableCell>

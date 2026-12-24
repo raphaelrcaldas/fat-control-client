@@ -1,10 +1,10 @@
 "use client";
 
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Label, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
 import {
-   HiX,
    HiDocumentText,
    HiHashtag,
    HiClipboardList,
@@ -270,32 +270,12 @@ export function FiltersPanel({ filters, show }: Props) {
                               etiqueta.id!
                            );
                            return (
-                              <button
+                              <EtiquetaChip
                                  key={etiqueta.id ?? `etiqueta-${index}`}
-                                 type="button"
-                                 aria-pressed={isSelected}
-                                 onClick={() => toggleEtiqueta(etiqueta.id!)}
-                                 className={`inline-flex min-h-[24px] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
-                                    isSelected
-                                       ? "text-white shadow-sm"
-                                       : "border border-dashed"
-                                 }`}
-                                 style={
-                                    isSelected
-                                       ? {
-                                            backgroundColor: etiqueta.cor,
-                                         }
-                                       : {
-                                            borderColor: etiqueta.cor,
-                                            color: etiqueta.cor,
-                                            backgroundColor: `${etiqueta.cor}10`,
-                                         }
-                                 }
-                              >
-                                 <HiTag className="h-3 w-3" />
-                                 {etiqueta.nome}
-                                 {isSelected && <HiX className="h-3 w-3" />}
-                              </button>
+                                 etiqueta={etiqueta}
+                                 selected={isSelected}
+                                 onToggle={() => toggleEtiqueta(etiqueta.id!)}
+                              />
                            );
                         })}
                      </div>

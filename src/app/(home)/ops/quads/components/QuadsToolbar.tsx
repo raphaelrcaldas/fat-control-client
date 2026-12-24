@@ -1,10 +1,10 @@
 "use client";
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useEffect, useState } from "react";
 import { Label, Radio, Select } from "flowbite-react";
 import clsx from "clsx";
 import { QuadTypeGroup } from "services/routes/quads";
 import { useFuncoes } from "@/hooks/queries";
+import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { QuadOrdem } from "../utils/sortQuads";
 
 interface QuadsToolbarProps {
@@ -43,34 +43,6 @@ interface QuadsToolbarProps {
  * atua DENTRO da caixa, não havia contra o que centrar. Esticando a caixa até
  * a largura da fieldset, o texto se centra igual nos dois.
  */
-/**
- * Verdadeiro abaixo do breakpoint `sm` — o mesmo que decide o layout da barra.
- *
- * Existe porque `<option>` não obedece CSS: não dá para escrever o rótulo
- * longo e escondê-lo com uma classe responsiva, como se faria em qualquer
- * outro elemento. O texto tem de ser escolhido em JS.
- *
- * A consulta usa a expressão IDÊNTICA à do Tailwind (`40rem`) de propósito,
- * para as duas nunca discordarem (`sm:` = 640px). Verificado no navegador: a
- * 639px a barra ainda está no layout compacto.
- *
- * O primeiro render é o de desktop, mas isso não pisca: as opções só existem
- * depois que o catálogo de funções chega, e a essa altura o efeito já rodou.
- */
-function useAbaixoDeSm() {
-   const [compacto, setCompacto] = useState(false);
-
-   useEffect(() => {
-      const mq = window.matchMedia("(min-width: 40rem)");
-      const aplicar = () => setCompacto(!mq.matches);
-      aplicar();
-      mq.addEventListener("change", aplicar);
-      return () => mq.removeEventListener("change", aplicar);
-   }, []);
-
-   return compacto;
-}
-
 const ROTULO =
    "mb-1 block w-full text-center text-xs font-medium text-gray-500";
 
@@ -151,7 +123,7 @@ export function QuadsToolbar({
    loadingTypes,
 }: QuadsToolbarProps) {
    const { principais } = useFuncoes();
-   const compacto = useAbaixoDeSm();
+   const compacto = useAbaixoDe("sm");
 
    const visibleGroups = quadsType.filter((group) =>
       group.types.some((type) => type.funcs_list.includes(quadFunc))

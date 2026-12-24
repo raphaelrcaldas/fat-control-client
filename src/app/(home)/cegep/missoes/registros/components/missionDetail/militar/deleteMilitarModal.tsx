@@ -1,5 +1,5 @@
 import { Modal, ModalBody, Button } from "flowbite-react";
-import { HiExclamationTriangle, HiXMark, HiTrash } from "react-icons/hi2";
+import { HiXMark, HiTrash } from "react-icons/hi2";
 import { UserMission } from "services/routes/cegep/missoes";
 
 type DeleteMilitarModalProps = {
@@ -21,7 +21,13 @@ export function DeleteMilitarModal({
    };
 
    return (
-      <Modal show={show} size="md" onClose={() => setShow(false)} popup>
+      <Modal
+         show={show}
+         size="md"
+         onClose={() => setShow(false)}
+         dismissible
+         popup
+      >
          <ModalBody className="p-0">
             <div className="relative">
                {/* Botão fechar */}

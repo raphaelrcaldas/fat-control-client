@@ -6,7 +6,7 @@ import { useVoltar } from "@/hooks/useVoltar";
 import clsx from "clsx";
 
 import { formatDateFull, formatTime } from "@/../utils/dateHandler";
-import { useUnsavedChangesGuard } from "@/app/(home)/estatistica/etapas/missao/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useToast } from "@/app/context/toast";
 import {
    useDeleteEtapa,

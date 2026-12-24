@@ -17,7 +17,7 @@ export default function ConfirmDeleteModal({
    description = "Esta ação não pode ser desfeita.",
 }: ConfirmDeleteModalProps) {
    return (
-      <Modal show={show} size="md" onClose={onClose} popup>
+      <Modal show={show} size="md" onClose={onClose} popup dismissible>
          <ModalHeader />
          <ModalBody>
             <div className="text-center">

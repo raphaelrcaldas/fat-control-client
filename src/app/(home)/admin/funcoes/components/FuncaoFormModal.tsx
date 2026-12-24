@@ -69,7 +69,12 @@ export function FuncaoFormModal({
       form.nome.trim() !== "" && form.nome_curto.trim() !== "" && codValido;
 
    return (
-      <Modal show={show} onClose={onClose} size="sm">
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : onClose}
+         size="sm"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                {editando ? `Editar função ${funcao.cod}` : "Nova função"}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { Etiqueta } from "services/routes/om/ordens";
-import { EtiquetaChip } from "./EtiquetaChip";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 
 type LabelPickerProps = {
    allLabels: Etiqueta[];

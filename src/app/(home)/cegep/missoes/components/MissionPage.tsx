@@ -5,6 +5,7 @@ import { MdDeleteOutline } from "react-icons/md";
 import { Missao } from "services/routes/cegep/missoes";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { useMissionForm } from "../hooks/useMissionForm";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { MissionHeader } from "./MissionHeader";
 import { MissionActionBar } from "./MissionActionBar";
 import { ValidationModal } from "./ValidationModal";
@@ -38,6 +39,19 @@ export function MissionPage({
    atualizando = false,
 }: MissionPageProps) {
    const form = useMissionForm({ missao, initialEdit, onClose, onClone });
+
+   // Vale também durante o envio, que ainda pode falhar. No sucesso, o hook
+   // desliga o `editMode` e chama `onClose` direto, sem passar por aqui.
+   const sujo = form.editMode && form.isChanged;
+   // Cobre fechar aba, recarregar e clique em link. O voltar é um `<button>`,
+   // fora do alcance do guarda: confirma no próprio `handleBack`.
+   useUnsavedChangesGuard({ enabled: sujo });
+
+   function handleBack() {
+      if (sujo && !window.confirm("Há mudanças não salvas. Sair mesmo assim?"))
+         return;
+      onClose();
+   }
 
    return (
       <>
@@ -77,7 +91,7 @@ export function MissionPage({
                   nDoc={form.nDoc}
                   isNew={form.isNew}
                   situacaoCusto={missao?.situacao_custo}
-                  onBack={onClose}
+                  onBack={handleBack}
                   // Valor só na visualização de missão gravada: na edição o
                   // cache não reflete o que está sendo digitado, e missão
                   // nova/clone ainda não tem custo apurado.

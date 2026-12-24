@@ -80,7 +80,12 @@ export function PaopFormModal({
       form.data_fim !== "";
 
    return (
-      <Modal show={show} onClose={onClose} size="md">
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : onClose}
+         size="md"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                {editando ? `Editar PAOP ${paop.ano}` : "Novo PAOP"}

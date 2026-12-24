@@ -12,7 +12,7 @@ export function ImportNoChangesModal({
    onClose,
 }: ImportNoChangesModalProps) {
    return (
-      <Modal show={show} size="sm" onClose={onClose} popup>
+      <Modal show={show} size="sm" onClose={onClose} popup dismissible>
          <ModalHeader />
          <ModalBody>
             <div className="text-center">

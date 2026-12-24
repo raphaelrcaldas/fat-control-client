@@ -5,11 +5,9 @@ import {
    TableHead,
    TableHeadCell,
    TableRow,
-   Badge,
 } from "flowbite-react";
 import { isoDateToString } from "utils/dateHandler";
 import { MdCalendarToday, MdLocationOn, MdAttachMoney } from "react-icons/md";
-import { FaBed } from "react-icons/fa";
 import { Pernoite } from "services/routes/cegep/missoes";
 
 interface MisPntsTableProps {

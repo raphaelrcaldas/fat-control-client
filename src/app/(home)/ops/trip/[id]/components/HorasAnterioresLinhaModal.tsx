@@ -29,7 +29,7 @@ import type {
 } from "services/routes/ops/horasAnteriores";
 import { addDays, dateToIso, isoStrToDate } from "utils/dateHandler";
 import { fieldErrorsFrom } from "utils/apiErrors";
-import { useUnsavedChangesGuard } from "@/app/(home)/estatistica/etapas/missao/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import {
    AGUARDE,
    errosDaApi,

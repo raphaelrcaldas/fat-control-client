@@ -15,7 +15,7 @@ import { useEtiquetas } from "@/hooks/queries";
 import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
 import { formatDateFull, isDataIsoValida } from "utils/dateHandler";
-import { EtiquetaChip } from "./EtiquetaChip";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 
 // Status disponíveis para filtro (sem rascunho, pois tem tab própria)
 const statusOptionsAprovadas = statusOptions.filter((s) => s !== "rascunho");

@@ -11,7 +11,6 @@ import {
    createSoldo,
    updateSoldo,
    deleteSoldo,
-   type SoldoPublic,
    type SoldoCreate,
    type SoldoUpdate,
 } from "services/routes/admin/soldos";

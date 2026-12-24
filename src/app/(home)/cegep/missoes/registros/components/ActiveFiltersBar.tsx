@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { Badge, Button } from "flowbite-react";
 import {
    HiX,
@@ -9,7 +10,6 @@ import {
    HiUser,
    HiLocationMarker,
    HiCalendar,
-   HiTag,
    HiFilter,
 } from "react-icons/hi";
 import { formatDateFull } from "@/../utils/dateHandler";
@@ -232,22 +232,12 @@ export function ActiveFiltersBar({
                   );
                   if (!etiqueta) return null;
                   return (
-                     <span
+                     <EtiquetaChip
                         key={id}
-                        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-white"
-                        style={{ backgroundColor: etiqueta.cor }}
-                     >
-                        <HiTag className="h-3 w-3" />
-                        {etiqueta.nome}
-                        <button
-                           type="button"
-                           aria-label={`Remover filtro Etiqueta: ${etiqueta.nome}`}
-                           onClick={() => removeEtiqueta(id)}
-                           className="focus-visible:outline-primary-600 -my-2 ml-0.5 grid size-[26px] shrink-0 place-items-center rounded-full hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2"
-                        >
-                           <HiX className="h-3 w-3" />
-                        </button>
-                     </span>
+                        etiqueta={etiqueta}
+                        onRemove={() => removeEtiqueta(id)}
+                        removeLabel={`Remover filtro Etiqueta: ${etiqueta.nome}`}
+                     />
                   );
                })}
             </div>

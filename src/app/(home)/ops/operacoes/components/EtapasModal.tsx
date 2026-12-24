@@ -125,6 +125,7 @@ export function EtapasModal({
          onClose={onClose}
          titulo="Etapas"
          contexto={opNome}
+         dismissible={confirmId === null}
          largura="larga"
          ferramentas={
             <ModalTools>

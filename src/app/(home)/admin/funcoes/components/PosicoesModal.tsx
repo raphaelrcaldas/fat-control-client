@@ -26,6 +26,15 @@ interface PosicoesModalProps {
 
 const TIPOS: FuncaoPosicaoInput["tipo"][] = ["titular", "instrutor", "aluno"];
 
+const linhasDe = (funcao: Funcao): FuncaoPosicaoInput[] =>
+   funcao.posicoes.map((p) => ({
+      cod: p.cod,
+      nome: p.nome,
+      descricao: p.descricao,
+      tipo: p.tipo,
+      ordem: p.ordem,
+   }));
+
 /**
  * Posições a bordo de uma função ('1P', 'IN', 'AC'...).
  *
@@ -44,15 +53,7 @@ export function PosicoesModal({
 
    useEffect(() => {
       if (!show || !funcao) return;
-      setLinhas(
-         funcao.posicoes.map((p) => ({
-            cod: p.cod,
-            nome: p.nome,
-            descricao: p.descricao,
-            tipo: p.tipo,
-            ordem: p.ordem,
-         }))
-      );
+      setLinhas(linhasDe(funcao));
    }, [show, funcao]);
 
    function atualizar(index: number, patch: Partial<FuncaoPosicaoInput>) {
@@ -66,9 +67,26 @@ export function PosicoesModal({
       (l) => l.cod.trim() === "" || l.nome.trim() === ""
    );
    const temRepetido = new Set(codigos).size !== codigos.length;
+   const alterado =
+      !!funcao && JSON.stringify(linhas) !== JSON.stringify(linhasDe(funcao));
+
+   // X, Esc e clique fora perguntam antes de descartar; o Cancelar, não.
+   function fechar() {
+      if (
+         alterado &&
+         !window.confirm("Há mudanças não salvas. Sair mesmo assim?")
+      )
+         return;
+      onClose();
+   }
 
    return (
-      <Modal show={show} onClose={onClose} size="xl">
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : fechar}
+         size="xl"
+         dismissible={!isSaving}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                Posições a bordo — {funcao?.nome ?? ""}

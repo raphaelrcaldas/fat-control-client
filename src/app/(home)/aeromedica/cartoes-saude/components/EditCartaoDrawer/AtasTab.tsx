@@ -26,6 +26,7 @@ import type {
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { formatDateFull } from "utils/dateHandler";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export default function AtasTab({
    userId,
@@ -238,9 +239,16 @@ export default function AtasTab({
             ))}
 
          {/* Lista de atas */}
+         {isError && atas && (
+            <StaleNotice
+               message="Atas desatualizadas"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
+         )}
          {isLoading ? (
             <AtasTabSkeleton />
-         ) : isError ? (
+         ) : !atas ? (
             <ErrorState
                embedded
                compact
@@ -248,7 +256,7 @@ export default function AtasTab({
                onRetry={refetch}
                retrying={isFetching}
             />
-         ) : !atas || atas.length === 0 ? (
+         ) : atas.length === 0 ? (
             <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center dark:border-gray-600">
                <HiDocumentText className="mb-3 h-9 w-9 text-gray-400" />
                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">

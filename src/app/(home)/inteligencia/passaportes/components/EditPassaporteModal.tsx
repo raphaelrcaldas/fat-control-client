@@ -12,7 +12,7 @@ import {
    TextInput,
    Spinner,
 } from "flowbite-react";
-import { HiPhone, HiTrash } from "react-icons/hi";
+import { HiTrash } from "react-icons/hi";
 import {
    HiOutlineClipboardDocument,
    HiOutlineClipboardDocumentCheck,
@@ -22,7 +22,6 @@ import clsx from "clsx";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
-import { formatPhone, formatSaram } from "@/constants/formats";
 import { formatPgDisplay } from "@/constants/militar/postos";
 import { formatDateFull } from "@/../utils/dateHandler";
 import { useUpsertPassaporte, useDeletePassaporte } from "@/hooks/queries";

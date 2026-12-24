@@ -69,7 +69,9 @@ export default function PaopPage() {
 
    const [showForm, setShowForm] = useState(false);
    const [editando, setEditando] = useState<PaopResumo | null>(null);
-   const [showSubprogramas, setShowSubprogramas] = useState(false);
+   // Plano com a janela de subprogramas aberta. É o id, e não um booleano: se a
+   // seleção mudar por baixo, a janela some em vez de gravar no outro plano.
+   const [subprogramasDe, setSubprogramasDe] = useState<number | null>(null);
    const [excluindo, setExcluindo] = useState<PaopResumo | null>(null);
    const [filtros, setFiltros] =
       useState<SubprogramasFiltersState>(FILTROS_VAZIOS);
@@ -156,7 +158,7 @@ export default function PaopPage() {
             subprogramaIds,
          });
          push({ type: "success", message: "Subprogramas do PAOP atualizados" });
-         setShowSubprogramas(false);
+         setSubprogramasDe(null);
       } catch (err) {
          erro(err, "Erro ao salvar os subprogramas");
       }
@@ -232,13 +234,16 @@ export default function PaopPage() {
                   paops={paops}
                   selecionado={selecionado}
                   isBusy={isBusy}
+                  planoAtualizado={!!paop && !erroPlano && !buscandoPlano}
                   onSelect={setSelecionadoId}
                   onEdit={() => {
                      setEditando(selecionado);
                      setShowForm(true);
                   }}
                   onDelete={() => setExcluindo(selecionado)}
-                  onGerenciarSubprogramas={() => setShowSubprogramas(true)}
+                  onGerenciarSubprogramas={() =>
+                     setSubprogramasDe(selecionado.id)
+                  }
                />
 
                {carregandoPlano ? (
@@ -298,14 +303,14 @@ export default function PaopPage() {
          />
 
          <PaopSubprogramasModal
-            show={showSubprogramas}
+            show={subprogramasDe !== null && subprogramasDe === selecionadoId}
             ano={selecionado?.ano ?? 0}
             selecionadosIniciais={itens.map((i) => i.subprograma.id)}
             bloqueados={itens
                .filter((i) => i.tripulantes.length > 0)
                .map((i) => i.subprograma.id)}
             isSaving={subprogramasMutation.isPending}
-            onClose={() => setShowSubprogramas(false)}
+            onClose={() => setSubprogramasDe(null)}
             onSubmit={handleSubprogramas}
          />
 

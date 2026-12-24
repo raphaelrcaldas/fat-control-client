@@ -81,7 +81,12 @@ export function TenantConfigModal({
    }
 
    return (
-      <Modal show={show} onClose={onClose} size="md">
+      <Modal
+         show={show}
+         onClose={busy ? undefined : onClose}
+         size="md"
+         dismissible={!busy}
+      >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
                Aparência — {sigla.toUpperCase()}

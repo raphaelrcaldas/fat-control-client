@@ -44,6 +44,7 @@ import type {
    FuncPessoal,
 } from "services/routes/ops/operacoes";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface Props {
    show: boolean;
@@ -209,6 +210,7 @@ export function EfetivoModal({ show, onClose, op }: Props) {
             onClose={onClose}
             titulo="Militares envolvidos"
             contexto={op.nome}
+            dismissible={confirmTarget === null}
             ferramentas={
                <ModalTools>
                   <div className="flex w-full items-center gap-2">
@@ -312,7 +314,15 @@ export function EfetivoModal({ show, onClose, op }: Props) {
                 busca os próprios dados (`usePessoal`) — os irmãos recebem a
                 lista pronta por prop e falham junto com o dossiê. Não o
                 remova para "harmonizar" os quatro. */}
-            {isError ? (
+            {isError && pessoal && (
+               <StaleNotice
+                  message="Efetivo desatualizado"
+                  onRetry={refetch}
+                  retrying={isFetching}
+                  className="m-2"
+               />
+            )}
+            {isError && !pessoal ? (
                <ErrorState
                   embedded
                   compact
@@ -532,7 +542,7 @@ function EfetivoRow({
 
          <TableCell className="w-px font-mono text-xs whitespace-nowrap text-slate-600 tabular-nums">
             {isoDateToShort(p.data_ingresso)}
-            <span aria-hidden className="mx-1 text-slate-400">
+            <span aria-hidden className="mx-1 text-slate-500">
                →
             </span>
             {isoDateToShort(p.data_regresso)}

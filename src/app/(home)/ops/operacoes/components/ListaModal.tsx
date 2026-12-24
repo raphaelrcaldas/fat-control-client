@@ -19,6 +19,8 @@ interface Props {
     * etapas, com dez, pedem `larga` para não espremer as colunas de consumo.
     */
    largura?: "padrao" | "larga";
+   /** `false` enquanto há janela por cima: o Esc é dela, não desta. */
+   dismissible?: boolean;
    children: React.ReactNode;
 }
 
@@ -41,6 +43,7 @@ export function ListaModal({
    ferramentas,
    rodape,
    largura = "padrao",
+   dismissible = true,
    children,
 }: Props) {
    return (
@@ -48,7 +51,7 @@ export function ListaModal({
          show={show}
          onClose={onClose}
          size="5xl"
-         dismissible
+         dismissible={dismissible}
          theme={{
             root: {
                sizes: {

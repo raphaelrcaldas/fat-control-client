@@ -9,7 +9,7 @@ import {
    type StatusType,
 } from "@/constants/ops/ordens-missao/status";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
-import { EtiquetaChip } from "./EtiquetaChip";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 
 interface ListaOrdensProps {
    ordens: OrdemMissaoList[];
@@ -50,6 +50,36 @@ function gerarResumoRota(
    );
 
    return etapasPorData;
+}
+
+// O stretched link cobre o card e engoliria o `title`: com valor, o texto sobe
+// para cima dele e é ele mesmo um link (fora do Tab), para o clique continuar
+// abrindo a ordem.
+function CampoTruncado({
+   ordemId,
+   valor,
+   vazio,
+}: {
+   ordemId: number;
+   valor?: string | null;
+   vazio: string;
+}) {
+   return (
+      <p className="w-48 truncate text-xs">
+         {valor ? (
+            <Link
+               href={`/ops/om/${ordemId}`}
+               tabIndex={-1}
+               title={valor}
+               className="relative z-10 block truncate text-gray-600"
+            >
+               {valor}
+            </Link>
+         ) : (
+            <span className="pointer-events-none text-gray-400">{vazio}</span>
+         )}
+      </p>
+   );
 }
 
 // Componente memoizado para cada item da lista
@@ -119,12 +149,19 @@ const OrdemItem = memo(function OrdemItem({
                   </span>
                   {ordem.etiquetas && ordem.etiquetas.length > 0 ? (
                      ordem.etiquetas.map((et) => (
-                        <EtiquetaChip
+                        // Link pelo mesmo motivo do `CampoTruncado`
+                        <Link
                            key={et.id}
-                           etiqueta={et}
-                           size="sm"
-                           className="pointer-events-none justify-center"
-                        />
+                           href={`/ops/om/${ordem.id}`}
+                           tabIndex={-1}
+                           className="relative z-10 flex"
+                        >
+                           <EtiquetaChip
+                              etiqueta={et}
+                              size="sm"
+                              className="w-full justify-center"
+                           />
+                        </Link>
                      ))
                   ) : (
                      <span className="pointer-events-none text-xs text-gray-400">
@@ -137,30 +174,22 @@ const OrdemItem = memo(function OrdemItem({
                   <span className="pointer-events-none block text-xs text-gray-500">
                      Documento Referência
                   </span>
-                  <p className="pointer-events-none w-48 truncate text-xs">
-                     <span
-                        className={
-                           ordem.doc_ref ? "text-gray-600" : "text-gray-400"
-                        }
-                     >
-                        {ordem.doc_ref || "Sem documento"}
-                     </span>
-                  </p>
+                  <CampoTruncado
+                     ordemId={ordem.id}
+                     valor={ordem.doc_ref}
+                     vazio="Sem documento"
+                  />
                </div>
                <div className="hidden h-9 w-px bg-gray-200 lg:block" />
                <div className="hidden flex-col gap-1 lg:flex">
                   <span className="pointer-events-none block text-xs text-gray-500">
                      Descrição
                   </span>
-                  <p className="pointer-events-none w-48 truncate text-xs">
-                     <span
-                        className={
-                           ordem.tipo ? "text-gray-600" : "text-gray-400"
-                        }
-                     >
-                        {ordem.tipo || "Sem descrição"}
-                     </span>
-                  </p>
+                  <CampoTruncado
+                     ordemId={ordem.id}
+                     valor={ordem.tipo}
+                     vazio="Sem descrição"
+                  />
                </div>
                <div className="hidden h-9 w-px bg-gray-200 md:block" />
 
