@@ -1,7 +1,5 @@
 "use client";
 import { useMemo } from "react";
-import Link from "next/link";
-import { Button } from "flowbite-react";
 import { FaSliders } from "react-icons/fa6";
 import { HiOutlineClipboardList } from "react-icons/hi";
 import { usePersistedState } from "@/hooks/usePersistedState";
@@ -15,6 +13,8 @@ import { sortQuads, QuadOrdem } from "./utils/sortQuads";
 import { QuadsToolbar } from "./components/QuadsToolbar";
 import { QuadsBoard } from "./components/QuadsBoard";
 import { QuadsOrfaosAlert } from "./components/QuadsOrfaosAlert";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
 
 export default function QuadPage() {
    const [ordem, setOrdem] = usePersistedState<QuadOrdem>("quads.ordem", "opr");
@@ -61,47 +61,23 @@ export default function QuadPage() {
 
    return (
       <div className="space-y-2">
-         {/* Masthead — referência canônica (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            {/* Espinha de marca — ecoa a espinha dos cards */}
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <HiOutlineClipboardList className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Gestão Operacional
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Quadrinhos
-                     </h1>
-                  </div>
-               </div>
-
-               {/* `hidden sm:flex`: configurar tipos de quadrinho é trabalho
-                   de mesa — a tela de gerência é uma tabela de administração,
-                   não algo que se faça no celular. No masthead do telefone o
-                   botão só disputava largura com o título. */}
-               <PermBased resource="ops.quadrinhos" requiredPerm="create">
-                  <Button
-                     as={Link}
-                     href="/ops/quads/gerenciar"
-                     color="light"
-                     size="sm"
-                     className="hidden text-xs font-semibold whitespace-nowrap sm:flex"
-                  >
-                     <FaSliders className="mr-2 h-4 w-4" />
-                     Gerenciar
-                  </Button>
-               </PermBased>
-            </div>
-         </header>
+         <PageHeader
+            icon={HiOutlineClipboardList}
+            section="Gestão Operacional"
+            title="Quadrinhos"
+         >
+            {/* `hidden sm:flex`: configurar tipos de quadrinho é trabalho de
+                mesa — a tela de gerência é uma tabela de administração. */}
+            <PermBased resource="ops.quadrinhos" requiredPerm="create">
+               <HeaderAction
+                  href="/ops/quads/gerenciar"
+                  icon={FaSliders}
+                  label="Gerenciar"
+                  color="light"
+                  className="hidden sm:flex"
+               />
+            </PermBased>
+         </PageHeader>
 
          <QuadsToolbar
             quadsType={quadsType}

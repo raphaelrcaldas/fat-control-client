@@ -1,9 +1,8 @@
 "use client";
 
 import { startTransition, useState, useEffect, useMemo, useRef } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Tabs, TabItem, Button, type TabsRef } from "flowbite-react";
+import { Tabs, TabItem, type TabsRef } from "flowbite-react";
 import { HiPlus, HiOutlineClipboardList } from "react-icons/hi";
 import clsx from "clsx";
 import {
@@ -25,11 +24,15 @@ import { type OrdemMissaoList } from "services/routes/om/ordens";
 import { useAuth } from "@/app/context/auth";
 import { useToast } from "@/app/context/toast";
 import { dateToIso } from "utils/dateHandler";
-import { markOmInAppOrigin, saveOmListUrl } from "./utils/omListUrl";
+import { saveOmListUrl } from "./utils/omListUrl";
 import { PermBased } from "../../hooks/usePermBased";
 import { Pagination } from "@/components/Pagination";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 const tabsTheme = {
    tablist: {
@@ -189,7 +192,6 @@ export default function OrdensMissao() {
    // "voltar" das telas de detalhe/clonagem/nova (ver utils/omListUrl)
    useEffect(() => {
       saveOmListUrl(window.location.pathname + window.location.search);
-      markOmInAppOrigin();
    }, [searchParams]);
 
    // Paginacao derivada da URL
@@ -380,86 +382,50 @@ export default function OrdensMissao() {
    return (
       <div className="text-gray-900">
          <div className="mx-auto space-y-2">
-            {/* Masthead — referência canônica (ver ops/operacoes) */}
-            <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-               {/* Espinha na cor da marca — ecoa a espinha dos cards */}
-               <span
-                  aria-hidden
-                  className="bg-primary-600 absolute top-0 left-0 h-full w-1"
+            <PageHeader
+               icon={HiOutlineClipboardList}
+               section="Gestão Operacional"
+               title="Ordens de Missão"
+            >
+               <PermBased resource={"ops.ordem_missao"} requiredPerm={"create"}>
+                  {/* Link real: prefetch do Next e abrir em nova aba */}
+                  <HeaderAction
+                     href="/ops/om/nova"
+                     icon={HiPlus}
+                     label="Nova Ordem de Missão"
+                  />
+               </PermBased>
+            </PageHeader>
+
+            {/* Sem nada na aba aberta é erro; o resto é lista desatualizada */}
+            {activeQuery.isError && !activeQuery.data ? (
+               <ErrorState
+                  title="Não foi possível carregar as ordens"
+                  error={activeQuery.error}
+                  onRetry={activeQuery.refetch}
+                  retrying={activeQuery.isFetching}
                />
-
-               <div className="relative flex items-center justify-between gap-2 sm:gap-4">
-                  <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                     <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                        <HiOutlineClipboardList className="h-6 w-6" />
-                     </div>
-                     <div className="min-w-0">
-                        <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                           Gestão Operacional
-                        </span>
-                        <h1
-                           title="Ordens de Missão"
-                           className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
-                        >
-                           Ordens de Missão
-                        </h1>
-                     </div>
-                  </div>
-
-                  <PermBased
-                     resource={"ops.ordem_missao"}
-                     requiredPerm={"create"}
-                  >
-                     {/* Link real: prefetch do Next e abrir em nova aba */}
-                     <Button
-                        as={Link}
-                        href="/ops/om/nova"
-                        color="primary"
-                        size="sm"
-                        className="px-3 text-xs font-semibold whitespace-nowrap sm:px-4"
-                        title="Nova Ordem de Missão"
-                     >
-                        {/* No celular só o ícone: com rótulo o botão caía
-                            para a linha de baixo do masthead. O texto segue
-                            como nome acessível (sr-only) */}
-                        <HiPlus className="h-4 w-4 sm:mr-2" />
-                        <span className="sr-only sm:not-sr-only">
-                           Nova Ordem de Missão
-                        </span>
-                     </Button>
-                  </PermBased>
-               </div>
-            </header>
-
-            {/* Erro global (qualquer uma das queries) com retry */}
-            {(ordensAprovadasQuery.isError || ordensRascunhoQuery.isError) && (
-               <div
-                  role="alert"
-                  className="flex items-center justify-between gap-4 rounded border border-red-200 bg-red-50 p-4 text-red-700"
-               >
-                  <span className="min-w-0 text-xs">
-                     {ordensAprovadasQuery.error?.message ||
-                        ordensRascunhoQuery.error?.message ||
-                        "Erro ao carregar ordens"}
-                  </span>
-                  <Button
-                     color="light"
-                     size="sm"
-                     className="shrink-0 text-xs"
-                     disabled={
-                        ordensAprovadasQuery.isFetching ||
-                        ordensRascunhoQuery.isFetching
+            ) : (
+               (ordensAprovadasQuery.isError ||
+                  ordensRascunhoQuery.isError) && (
+                  <StaleNotice
+                     message={
+                        activeQuery.isError
+                           ? undefined
+                           : "Não foi possível atualizar a outra aba"
                      }
-                     onClick={() => {
+                     onRetry={() => {
                         if (ordensAprovadasQuery.isError)
                            ordensAprovadasQuery.refetch();
                         if (ordensRascunhoQuery.isError)
                            ordensRascunhoQuery.refetch();
                      }}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+                     retrying={
+                        ordensAprovadasQuery.isFetching ||
+                        ordensRascunhoQuery.isFetching
+                     }
+                  />
+               )
             )}
 
             {/* Tabs não-controlado do Flowbite: ressincronização com a URL

@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { Button } from "flowbite-react";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { GRUPO_PG_LABELS } from "./labels";
 import { useDiarias } from "./hooks/useDiarias";
 import { useDiariaForm } from "./hooks/useDiariaForm";
@@ -62,38 +63,21 @@ export default function DiariasPage() {
          />
 
          {blockingError && (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-rose-200 bg-rose-50 px-3 py-2"
-            >
-               <p className="text-xs text-rose-800">{blockingError.message}</p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={refetch}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar as diárias"
+               error={blockingError}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {/* Falha que não zera a tela (refetch ou grupos): aviso discreto */}
          {error && !blockingError && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">{error.message}</span>
-               <button
-                  type="button"
-                  onClick={refetch}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message={error.message}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {!isLoading && valores && (

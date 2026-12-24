@@ -21,6 +21,7 @@ import { PainelResumo } from "./PainelResumo";
 import { agruparPessoal, contarPorCirculo } from "./pessoalAgrupado";
 import { compareByAntiguidade } from "@/../utils/sortByAntiguidade";
 import { ChipFuncao, ChipSituacao } from "./Chip";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 const TOPO = 5;
 
@@ -68,20 +69,13 @@ export function EfetivoResumo({
    if (erro) {
       return (
          <PainelResumo titulo="Militares envolvidos">
-            <div role="alert" className="space-y-3 px-3.5 py-9 text-center">
-               <p className="text-xs text-red-700">
-                  Não foi possível carregar o efetivo.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  className="mx-auto"
-                  onClick={onRecarregar}
-                  disabled={recarregando}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               embedded
+               compact
+               title="Não foi possível carregar o efetivo"
+               onRetry={onRecarregar}
+               retrying={recarregando}
+            />
          </PainelResumo>
       );
    }

@@ -14,6 +14,7 @@ import {
    TextInput,
 } from "flowbite-react";
 import { IoMdSearch } from "react-icons/io";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useAllTrips } from "@/hooks/queries/useTrips";
 import { useFuncoes } from "@/hooks/queries/useFuncoes";
 import type { PaopSubprogramaItem } from "services/routes/instrucao/paops";
@@ -152,23 +153,13 @@ export function MatriculaModal({
                {isLoading ? (
                   <MatriculaListSkeleton />
                ) : isError ? (
-                  <div
-                     role="alert"
-                     className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
-                  >
-                     <p className="text-xs text-red-800">
-                        Erro ao carregar os tripulantes. Por favor, tente
-                        novamente.
-                     </p>
-                     <Button
-                        color="light"
-                        size="xs"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                     >
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <ErrorState
+                     embedded
+                     compact
+                     title="Não foi possível carregar os tripulantes"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                ) : candidatos.length === 0 ? (
                   <p className="py-8 text-center text-xs text-slate-500">
                      {busca.trim() === ""

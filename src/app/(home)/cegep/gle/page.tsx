@@ -12,6 +12,7 @@ import { MissoesPage } from "./missoes/MissoesPage";
 import { LocalidadesPage } from "./localidades/LocalidadesPage";
 import { PesquisaPage } from "./pesquisa/PesquisaPage";
 import { useAbaAtivaVisivel } from "@/hooks/useAbaAtivaVisivel";
+import { PageHeader } from "@/components/header/PageHeader";
 
 const TAB_NAMES = ["pesquisa", "missoes", "localidades"] as const;
 
@@ -84,34 +85,11 @@ export default function GlePage() {
 
    return (
       <div className="space-y-2">
-         {/* Masthead — padrão canônico (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <TbMapPin className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-700 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Gestão CEGEP
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        GLE
-                     </h1>
-                  </div>
-               </div>
-
-               <p className="hidden max-w-70 text-xs text-slate-500 sm:block">
-                  Localidades especiais e as etapas de voo que passaram por
-                  elas.
-               </p>
-            </div>
-         </header>
+         <PageHeader icon={TbMapPin} section="Gestão CEGEP" title="GLE">
+            <p className="hidden max-w-70 text-xs text-slate-500 sm:block">
+               Localidades especiais e as etapas de voo que passaram por elas.
+            </p>
+         </PageHeader>
 
          <div
             ref={trilhoRef}

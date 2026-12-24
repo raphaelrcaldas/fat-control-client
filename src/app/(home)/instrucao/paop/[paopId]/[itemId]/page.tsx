@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { FaUserGroup, FaTriangleExclamation } from "react-icons/fa6";
-import { Button } from "flowbite-react";
+import { FaUserGroup } from "react-icons/fa6";
 import { useToast } from "@/app/context/toast";
 import { usePaop, useSetItemTripulantes } from "@/hooks/queries";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { isNotFoundError } from "@/../utils/apiErrors";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type { TripulanteMatriculado } from "services/routes/instrucao/paops";
 import { MatriculaModal } from "../../components/MatriculaModal";
@@ -89,42 +90,21 @@ export default function PaopItemPage() {
       );
    }
 
-   // Falha de rede não é "não encontrado": sem dado e com erro, o usuário
-   // precisa da nova tentativa, não de uma mensagem que sugere plano removido.
-   if (error && !paop) {
-      return (
-         <EmptyState
-            icon={FaTriangleExclamation}
-            titleAs="h1"
-            title="Erro ao carregar o subprograma"
-            description={
-               error instanceof Error ? error.message : "Tente novamente"
-            }
-            action={
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            }
-         />
-      );
-   }
-
    if (!paop || !item) {
       return (
-         <EmptyState
-            icon={FaTriangleExclamation}
-            titleAs="h1"
-            title="Subprograma não encontrado neste PAOP"
-            description={
-               error instanceof Error
-                  ? error.message
-                  : "Volte ao plano e escolha um subprograma da relação."
-            }
+         <DetailUnavailable
+            backHref="/instrucao/paop"
+            backLabel="PAOP"
+            eyebrow="PAOP"
+            title="Subprograma"
+            // Falha de rede não é "não encontrado": precisa da nova tentativa.
+            notFound={!!paop || !error || isNotFoundError(error)}
+            notFoundTitle="Subprograma não encontrado neste PAOP"
+            notFoundDescription="Volte ao plano e escolha um subprograma da relação."
+            errorTitle="Não foi possível carregar o subprograma"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
          />
       );
    }

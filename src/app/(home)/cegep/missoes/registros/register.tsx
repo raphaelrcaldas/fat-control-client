@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "flowbite-react";
 import { CardMission } from "./components/cardMission";
 import { TableMission } from "./components/tableMission";
 import { RegistrosSkeleton } from "./components/RegistrosSkeleton";
@@ -10,8 +9,10 @@ import { useMissoes } from "@/hooks/queries/useMissoes";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { Pagination } from "@/components/Pagination";
 import { useRegistrosFilters } from "./hooks/useRegistrosFilters";
-import { HiExclamation, HiViewGrid, HiViewList } from "react-icons/hi";
+import { HiViewGrid, HiViewList } from "react-icons/hi";
 import clsx from "clsx";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 const perPage = 20;
 
@@ -90,19 +91,12 @@ export function RegisPage() {
                // "Nenhuma missão encontrada" não vale até a resposta nova.
                <RegistrosSkeleton viewMode={viewMode} />
             ) : isError && !missoes ? (
-               <div className="flex flex-col items-center justify-center gap-3 rounded border border-red-200 bg-red-50 p-8">
-                  <p className="text-xs font-medium text-red-800">
-                     Erro ao carregar as missões
-                  </p>
-                  <p className="text-xs text-red-600">
-                     {error instanceof Error
-                        ? error.message
-                        : "Falha na comunicação com o servidor"}
-                  </p>
-                  <Button color="red" size="xs" onClick={() => refetch()}>
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  title="Não foi possível carregar as missões"
+                  error={error}
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : (
                <div
                   className={clsx(
@@ -113,26 +107,11 @@ export function RegisPage() {
                   {/* Refetch que falha com a lista em tela: mantém o dado e avisa,
                       sem trocar a tela pelo erro. */}
                   {isError && (
-                     <p
-                        role="status"
-                        className="mb-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                     >
-                        <HiExclamation
-                           aria-hidden
-                           className="size-3.5 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                           Não foi possível atualizar a lista
-                        </span>
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice
+                        className="mb-2"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
                   {/* Results Grid */}
                   {missoes?.length === 0 ? (

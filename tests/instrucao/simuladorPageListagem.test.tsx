@@ -75,8 +75,7 @@ const dupla: Dupla = {
    ],
 };
 
-const ERRO_SEM_DADOS =
-   "Erro ao carregar as sessões do simulador. Verifique a conexão e tente novamente.";
+const ERRO_SEM_DADOS = "Não foi possível carregar as sessões do simulador";
 const ERRO_COM_CACHE =
    "Não foi possível atualizar as sessões do simulador. Exibindo a última consulta disponível.";
 
@@ -100,7 +99,7 @@ describe("listagem do simulador — erro e cache", () => {
       render(<SimuladorPage />);
 
       expect(screen.getByText(ERRO_COM_CACHE)).not.toBeNull();
-      expect(screen.queryByText(/Verifique a conexão/)).toBeNull();
+      expect(screen.queryByText(/carregar as sessões/)).toBeNull();
       expect(screen.getByText("Nenhuma dupla encontrada")).not.toBeNull();
       expect(screen.queryByLabelText("Duplas")).toBeNull();
    });

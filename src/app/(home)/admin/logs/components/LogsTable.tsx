@@ -7,10 +7,12 @@ import {
    TableHeadCell,
    TableRow,
 } from "flowbite-react";
-import { HiClipboardList, HiExclamationCircle } from "react-icons/hi";
+import { HiClipboardList } from "react-icons/hi";
 import clsx from "clsx";
 import { UserActionLog } from "services/routes/logs";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { Pagination } from "@/components/Pagination";
 import { type OrgTheme } from "@/lib/orgTheme";
 import { LogRow } from "./LogRow";
@@ -71,19 +73,10 @@ export function LogsTable({
    // log sobre dados que nunca chegaram a ser lidos
    if (isError && logs.length === 0) {
       return (
-         <EmptyState
-            icon={HiExclamationCircle}
+         <ErrorState
             title="Não foi possível carregar os logs"
-            description="Verifique a conexão e tente novamente."
-            action={
-               <button
-                  onClick={onRetry}
-                  className="text-xs text-slate-700 underline hover:text-slate-900"
-                  type="button"
-               >
-                  Tentar novamente
-               </button>
-            }
+            onRetry={onRetry}
+            retrying={isFetching}
          />
       );
    }
@@ -117,22 +110,12 @@ export function LogsTable({
       <div className="rounded border border-slate-200 bg-white shadow-sm">
          {/* Refetch que falhou com a lista em tela: mantém as linhas e avisa */}
          {isError && (
-            <p
-               role="status"
-               className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar os logs
-               </span>
-               <button
-                  type="button"
-                  onClick={onRetry}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               className="m-2"
+               message="Não foi possível atualizar os logs"
+               onRetry={onRetry}
+               retrying={isFetching}
+            />
          )}
          {/* Rede de segurança: as colunas são dimensionadas para caber, mas se
              um dado extremo estourar a linha rola em vez de ser cortada.

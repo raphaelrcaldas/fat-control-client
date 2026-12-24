@@ -25,6 +25,7 @@ import {
 import { useToast } from "@/app/context/toast";
 import { useCandidatas, useAssociarEtapas } from "@/hooks/queries/useOperacoes";
 import type { OperacaoDetail } from "services/routes/ops/operacoes";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface Props {
    show: boolean;
@@ -204,22 +205,12 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                      </div>
                   </div>
                ) : isError && !candidatas ? (
-                  <div
-                     role="alert"
-                     className="flex h-full flex-col items-center justify-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center"
-                  >
-                     <p className="text-xs font-semibold text-red-700">
-                        Não foi possível carregar as etapas candidatas
-                     </p>
-                     <Button
-                        color="light"
-                        size="xs"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                     >
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <ErrorState
+                     compact
+                     title="Não foi possível carregar as etapas candidatas"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                ) : lista.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center">
                      <p className="text-xs font-semibold text-slate-600">

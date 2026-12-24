@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "flowbite-react";
+import { FaPlus } from "react-icons/fa6";
+import { Badge } from "flowbite-react";
 import { MdOutlineCategory } from "react-icons/md";
 import PermDenied from "@/app/components/permDenied";
 import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
@@ -13,10 +14,13 @@ import {
    useDeleteTipoMissao,
 } from "@/hooks/queries/useTiposMissao";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type { TipoMissaoPublic } from "services/routes/estatistica/tiposMissao";
 import type { TipoMissaoFormData } from "./schemas/tipoMissaoSchema";
-import { TiposMissaoHeader } from "./components/TiposMissaoHeader";
 import {
    TiposMissaoTable,
    TiposMissaoTableSkeleton,
@@ -104,58 +108,46 @@ export default function AdminTiposMissaoPage() {
 
    return (
       <div className="space-y-2">
-         <TiposMissaoHeader
-            count={
-               isLoading || (error && !tiposData) ? undefined : tipos.length
-            }
-            onCreate={() => {
-               setEditando(null);
-               setShowForm(true);
-            }}
-         />
+         <PageHeader
+            tone="system"
+            icon={MdOutlineCategory}
+            section="Administração"
+            title="Tipos de Missão"
+         >
+            {tiposData && (
+               <Badge color="gray" size="sm" className="hidden sm:block">
+                  {tipos.length} {tipos.length === 1 ? "tipo" : "tipos"}
+               </Badge>
+            )}
+            <HeaderAction
+               icon={FaPlus}
+               label="Novo tipo"
+               color="light"
+               onClick={() => {
+                  setEditando(null);
+                  setShowForm(true);
+               }}
+            />
+         </PageHeader>
 
          {/* Refetch que falhou com a lista em tela: mantém e avisa */}
          {error && tiposData && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar os tipos de missão
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar os tipos de missão"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {isLoading ? (
             <TiposMissaoTableSkeleton />
          ) : error && !tiposData ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar os tipos de missão.
-                  {error instanceof Error && error.message
-                     ? ` ${error.message}`
-                     : " Por favor, tente novamente."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os tipos de missão"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : tipos.length === 0 ? (
             <EmptyState
                icon={MdOutlineCategory}

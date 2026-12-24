@@ -708,7 +708,7 @@ describe("rascunhos da missão de simulador", () => {
       selectCard(1);
       const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
       fireEvent.click(
-         screen.getByRole("button", { name: "Voltar para o simulador" })
+         screen.getByRole("button", { name: "Voltar para Simulador" })
       );
       expect(confirm).toHaveBeenCalledOnce();
       expect(mocks.push).not.toHaveBeenCalled();
@@ -722,7 +722,7 @@ describe("rascunhos da missão de simulador", () => {
       expect(sidebar().queryByText("Modificado")).toBeNull();
       const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
       fireEvent.click(
-         screen.getByRole("button", { name: "Voltar para o simulador" })
+         screen.getByRole("button", { name: "Voltar para Simulador" })
       );
       expect(confirm).not.toHaveBeenCalled();
       expect(mocks.push).toHaveBeenCalledWith("/instrucao/simulador");
@@ -791,7 +791,7 @@ describe("rascunhos da missão de simulador", () => {
          target: { value: "n" },
       });
       fireEvent.click(
-         screen.getByRole("button", { name: "Voltar para o simulador" })
+         screen.getByRole("button", { name: "Voltar para Simulador" })
       );
       expect(confirm).toHaveBeenCalledOnce();
       expect(mocks.push).not.toHaveBeenCalled();

@@ -10,6 +10,7 @@ import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import type { CenarioCor } from "../cenarioPalette";
 import type { PlanoStats } from "../propostaCalc";
 import { PlanoMetricCard } from "./PlanoMetricCard";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface PlanoMetricCardsProps {
    total: PlanoStats;
@@ -33,7 +34,7 @@ interface PlanoMetricCardsProps {
     * viria `undefined` e a tela afirmaria "sem teto cadastrado" — falso.
     */
    isError?: boolean;
-   onRetry?: () => void;
+   onRetry: () => void;
    isRetrying?: boolean;
 }
 
@@ -53,28 +54,12 @@ export function PlanoMetricCards({
 }: PlanoMetricCardsProps) {
    if (isError && !isLoading) {
       return (
-         <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2"
-         >
-            <p className="flex items-center gap-2 text-xs text-red-800">
-               <HiOutlineExclamationTriangle
-                  aria-hidden
-                  className="h-4 w-4 shrink-0"
-               />
-               Não foi possível carregar o consolidado de {ano}.
-            </p>
-            {onRetry && (
-               <Button
-                  size="xs"
-                  color="light"
-                  onClick={onRetry}
-                  disabled={isRetrying}
-               >
-                  Tentar novamente
-               </Button>
-            )}
-         </div>
+         <ErrorState
+            compact
+            title={`Não foi possível carregar o consolidado de ${ano}`}
+            onRetry={onRetry}
+            retrying={isRetrying}
+         />
       );
    }
 

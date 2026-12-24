@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Spinner } from "flowbite-react";
 import { HiDocumentDownload } from "react-icons/hi";
 
 import { useToast } from "@/app/context/toast";
@@ -9,6 +8,7 @@ import { downloadBlob } from "utils/downloadBlob";
 import type { MissaoGle } from "services/routes/cegep/gleMissoes";
 
 import { gerarDocumentoGleDocx } from "../utils/exportGleDocx";
+import { HeaderAction } from "@/components/header/HeaderAction";
 
 interface GerarGleDocxButtonProps {
    missao: MissaoGle;
@@ -59,25 +59,15 @@ export function GerarGleDocxButton({ missao }: GerarGleDocxButtonProps) {
    }
 
    return (
-      // Sem `aria-label`: ele substituiria o nome acessível pelo texto que o
-      // usuário de comando de voz não vê, e "clicar Documento" deixaria de
-      // funcionar (WCAG 2.5.3). O `span` já nomeia o botão, inclusive no
-      // mobile, porque `sr-only` mantém o texto na árvore de acessibilidade.
-      <Button
-         color="light"
+      <HeaderAction
          size="xs"
+         color="light"
+         icon={HiDocumentDownload}
+         label="Documento"
+         busy={gerando}
+         busyLabel="Gerando…"
          onClick={gerar}
          disabled={gerando}
-         aria-busy={gerando}
-      >
-         {gerando ? (
-            <Spinner size="sm" color="primary" className="sm:mr-2" />
-         ) : (
-            <HiDocumentDownload className="size-3.5 sm:mr-2" />
-         )}
-         <span className="sr-only sm:not-sr-only">
-            {gerando ? "Gerando…" : "Documento"}
-         </span>
-      </Button>
+      />
    );
 }

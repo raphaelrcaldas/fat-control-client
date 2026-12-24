@@ -14,6 +14,7 @@ import {
    TextInput,
 } from "flowbite-react";
 import { IoMdSearch } from "react-icons/io";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useSubprogramas } from "@/hooks/queries/useSubprogramas";
 import {
    FuncBadge,
@@ -101,23 +102,13 @@ export function PaopSubprogramasModal({
                {isLoading ? (
                   <PaopSubprogramasListSkeleton />
                ) : isError ? (
-                  <div
-                     role="alert"
-                     className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
-                  >
-                     <p className="text-xs text-red-800">
-                        Erro ao carregar os subprogramas. Por favor, tente
-                        novamente.
-                     </p>
-                     <Button
-                        color="light"
-                        size="xs"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                     >
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <ErrorState
+                     embedded
+                     compact
+                     title="Não foi possível carregar os subprogramas"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                ) : subprogramas.length === 0 ? (
                   <p className="py-8 text-center text-xs text-slate-500">
                      A unidade ainda não tem subprograma cadastrado.

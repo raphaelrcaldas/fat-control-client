@@ -9,6 +9,8 @@ import { CrewQuadRes } from "services/routes/quads";
 import { DragScrollProps } from "../hooks/useDragScroll";
 import { CrewRow } from "./CrewRow";
 import { QuadsBoardSkeleton } from "./QuadsBoardSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface QuadsBoardProps {
    quads: CrewQuadRes[];
@@ -113,20 +115,11 @@ export function QuadsBoard({
          {/* Refetch falho com linhas em tela: fora da área rolável, para o
              aviso não sair de cena com a rolagem horizontal. */}
          {isError && !erroSemDado && !isLoading && (
-            <div
-               role="status"
-               className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900"
-            >
-               A atualização falhou — mostrando os últimos dados.
-               <button
-                  type="button"
-                  onClick={onRetry}
-                  disabled={isFetching}
-                  className="font-semibold underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </div>
+            <StaleNotice
+               className="m-2"
+               onRetry={onRetry}
+               retrying={isFetching}
+            />
          )}
 
          {/* Área rolável / arrastável dos quadrinhos (setas rolam com o foco no container) */}
@@ -141,7 +134,12 @@ export function QuadsBoard({
             {isLoading || loadingTypes ? (
                <QuadsBoardSkeleton />
             ) : erroSemDado ? (
-               <ErrorBoard onRetry={onRetry} isFetching={isFetching} />
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar os quadrinhos"
+                  onRetry={onRetry}
+                  retrying={isFetching}
+               />
             ) : quads.length === 0 ? (
                <EmptyBoard hasTypes={Boolean(groupName)} />
             ) : (
@@ -165,34 +163,6 @@ export function QuadsBoard({
                </div>
             )}
          </div>
-      </div>
-   );
-}
-
-function ErrorBoard({
-   onRetry,
-   isFetching,
-}: {
-   onRetry: () => void;
-   isFetching: boolean;
-}) {
-   return (
-      <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 whitespace-normal">
-         <p className="text-xs font-semibold text-slate-700">
-            Erro ao carregar os quadrinhos
-         </p>
-         <p className="text-center text-xs text-slate-500">
-            Não foi possível buscar os dados. Verifique a conexão.
-         </p>
-         <Button
-            color="light"
-            size="xs"
-            className="mt-1"
-            onClick={onRetry}
-            disabled={isFetching}
-         >
-            Tentar novamente
-         </Button>
       </div>
    );
 }

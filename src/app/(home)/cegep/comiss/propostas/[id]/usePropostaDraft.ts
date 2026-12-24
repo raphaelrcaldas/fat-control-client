@@ -29,6 +29,8 @@ export interface PropostaDraftActions {
 
 export interface UsePropostaDraftResult {
    status: "loading" | "error" | "ready";
+   /** Falha da carga inicial, para separar "não existe" de falha. */
+   error: unknown;
    draft: PropostaDraft | null;
    isDirty: boolean;
    isCenarioDirty: (cenarioLocalId: string) => boolean;
@@ -53,7 +55,8 @@ export interface UsePropostaDraftResult {
 export function usePropostaDraft(
    propostaId: number | null
 ): UsePropostaDraftResult {
-   const { data, isError, isFetching, refetch } = useProposta(propostaId);
+   const { data, isError, error, isFetching, refetch } =
+      useProposta(propostaId);
    const updateMutation = useUpdateProposta();
 
    const [state, dispatch] = useReducer(draftReducer, initialDraftState);
@@ -132,6 +135,7 @@ export function usePropostaDraft(
 
    return {
       status,
+      error,
       draft,
       isDirty,
       isCenarioDirty,

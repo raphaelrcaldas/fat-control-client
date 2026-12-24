@@ -1,5 +1,4 @@
-import { Button } from "flowbite-react";
-import { MdEventAvailable, MdErrorOutline } from "react-icons/md";
+import { MdEventAvailable } from "react-icons/md";
 
 export function EmptyState() {
    return (
@@ -31,41 +30,6 @@ export function NoResultsState() {
          <h2 className="text-xs font-bold text-slate-700">
             Nenhum tripulante elegível para os filtros selecionados.
          </h2>
-      </div>
-   );
-}
-
-interface ErrorStateProps {
-   message: string;
-   onRetry: () => void;
-   isRetrying?: boolean;
-}
-
-export function ErrorState({
-   message,
-   onRetry,
-   isRetrying = false,
-}: ErrorStateProps) {
-   return (
-      <div
-         role="alert"
-         className="flex flex-col items-center justify-center gap-3 rounded border border-slate-200 bg-white px-6 py-10 text-center shadow-sm"
-      >
-         <div className="grid h-12 w-12 place-items-center rounded-full bg-red-50">
-            <MdErrorOutline className="text-xl text-red-600" />
-         </div>
-         <h2 className="text-sm font-bold text-slate-900">
-            Não foi possível gerar a escala
-         </h2>
-         <p className="max-w-md text-xs text-slate-600">{message}</p>
-         <Button
-            color="light"
-            size="xs"
-            onClick={onRetry}
-            disabled={isRetrying}
-         >
-            Tentar novamente
-         </Button>
       </div>
    );
 }

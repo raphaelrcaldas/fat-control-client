@@ -1,5 +1,9 @@
 "use client";
 
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { getOmListUrl } from "../../utils/omListUrl";
+import { Skeleton } from "@/components/ui/Skeleton";
+
 // Skeleton que espelha o layout real do OrdemFormContent:
 // header fixo + seções Informações, Tripulação, Etapas, Ordens Especiais e Classificação
 
@@ -49,34 +53,23 @@ function InlineHeaderSkeleton() {
 
 export function OrdemDetailSkeleton() {
    return (
-      <div
-         role="status"
-         className="flex flex-1 animate-pulse flex-col overflow-hidden rounded border border-slate-200 bg-slate-50 shadow"
-      >
-         <span className="sr-only">Carregando Ordem de Missão…</span>
-         {/* Header */}
-         <header
-            aria-hidden
-            className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-sm md:px-5"
+      <div className="flex flex-1 flex-col overflow-hidden rounded border border-slate-200 bg-slate-50 shadow">
+         <DetailHeader
+            embedded
+            backHref={getOmListUrl()}
+            backLabel="Ordens de Missão"
+            eyebrow="Ordem de Missão"
+            eyebrowShort="OM"
+            badge={<Skeleton className="h-4 w-18 rounded-full" />}
          >
-            <div className="flex flex-1 items-center gap-4">
-               <div className="h-9 w-9 rounded bg-slate-200" />
-               <div className="hidden space-y-2 md:block">
-                  <div className="h-5 w-56 rounded bg-slate-200" />
-                  <div className="h-3.5 w-36 rounded bg-slate-100" />
-               </div>
-            </div>
-            {/* Badge de status central */}
-            <div className="hidden flex-1 justify-center md:flex">
-               <div className="h-7 w-24 rounded-full bg-slate-100" />
-            </div>
-            <div className="flex flex-1 justify-end gap-2 md:gap-3">
-               <div className="h-8 w-24 rounded bg-slate-200" />
-               <div className="h-8 w-24 rounded bg-slate-100" />
-            </div>
-         </header>
+            <Skeleton className="h-8 w-10 sm:w-20" />
+            <Skeleton className="h-8 w-10 sm:w-28" />
+         </DetailHeader>
+         <span role="status" className="sr-only">
+            Carregando Ordem de Missão…
+         </span>
 
-         <div aria-hidden className="flex-1 overflow-y-auto">
+         <div aria-hidden className="flex-1 animate-pulse overflow-y-auto">
             <div className="mx-auto space-y-4 p-4">
                {/* Informações: linha de inputs */}
                <SectionSkeleton>

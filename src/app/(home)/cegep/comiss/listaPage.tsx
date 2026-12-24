@@ -16,7 +16,6 @@ import { PermBased } from "../../hooks/usePermBased";
 
 import {
    HiFilter,
-   HiExclamation,
    HiX,
    HiPlus,
    HiOutlineUser,
@@ -43,6 +42,8 @@ import {
    serializeArray,
    serializeString,
 } from "@/hooks/useSearchParamsState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 const PG_OPTIONS = postoGradRecords.map((pg) => ({
    value: pg.short,
@@ -581,22 +582,11 @@ export function ListaPage() {
             ) : isError && !cmtosRaw ? (
                // Erro nunca vira "nenhum comissionamento": sem dado, mostra a
                // falha e oferece nova tentativa.
-               <div
-                  role="alert"
-                  className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center"
-               >
-                  <p className="text-xs font-medium text-red-800">
-                     Não foi possível carregar os comissionamentos
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  title="Não foi possível carregar os comissionamentos"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : cmtos.length === 0 ? (
                <div className="flex flex-col items-center justify-center px-4 py-16">
                   <div className="mb-4 rounded-full bg-slate-50 p-6">
@@ -621,26 +611,11 @@ export function ListaPage() {
                   {/* Refetch que falha com a lista em tela: mantém o dado e
                       avisa, sem trocar a tela pelo erro. */}
                   {isError && (
-                     <p
-                        role="status"
-                        className="mb-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                     >
-                        <HiExclamation
-                           aria-hidden
-                           className="size-3.5 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                           Não foi possível atualizar a lista
-                        </span>
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice
+                        className="mb-2"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
                   <TableComiss
                      cmtos={cmtos}

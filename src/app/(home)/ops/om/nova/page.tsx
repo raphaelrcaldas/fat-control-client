@@ -3,15 +3,17 @@
 import { useRouter } from "next/navigation";
 import PermDenied from "@/app/components/permDenied";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { Button } from "flowbite-react";
 import { useFuncoes } from "@/hooks/queries";
 import { useToast } from "@/app/context/toast";
 import { OrdemFormContent } from "../components/OrdemDetail/OrdemFormContent";
 import { OrdemDetailSkeleton } from "../components/OrdemDetail/OrdemDetailSkeleton";
 import { getOmListUrl } from "../utils/omListUrl";
+import { useVoltar } from "@/hooks/useVoltar";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 export default function NovaOrdemPage() {
    const router = useRouter();
+   const { voltar } = useVoltar(getOmListUrl());
    const { hasPerm } = usePermBased();
    const { push: pushToast } = useToast();
    // Catálogo de funções operadas pela unidade: define as colunas da
@@ -19,7 +21,7 @@ export default function NovaOrdemPage() {
    // com `tripulacao = {}` e o F5 nesta rota crasha (ver ordemFormUtils.ts).
    const funcoes = useFuncoes();
 
-   const handleNavigateBack = () => {
+   const handleSaved = () => {
       // Volta para a lista preservando tab/página/filtros
       router.push(getOmListUrl());
    };
@@ -50,35 +52,22 @@ export default function NovaOrdemPage() {
    // — desmontar o formulário aí descartaria a OM sendo preenchida.
    if (funcoes.isError && funcoes.funcoes.length === 0) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">
-               Erro ao carregar as funções da unidade.
-            </p>
-            <div className="flex items-center gap-3">
-               <Button
-                  size="sm"
-                  className="text-xs"
-                  color="light"
-                  onClick={() => funcoes.refetch()}
-               >
-                  Tentar novamente
-               </Button>
-               <button
-                  onClick={handleNavigateBack}
-                  className="text-primary-600 py-1 text-xs font-medium hover:underline"
-               >
-                  Voltar
-               </button>
-            </div>
-         </div>
+         <DetailUnavailable
+            backHref={getOmListUrl()}
+            backLabel="Ordens de Missão"
+            eyebrow="Ordens de Missão"
+            title="Ordem de Missão"
+            errorTitle="Não foi possível carregar as funções da unidade"
+            onRetry={funcoes.refetch}
+         />
       );
    }
 
    return (
       <OrdemFormContent
          ordem={null}
-         onSave={handleNavigateBack}
-         onClose={handleNavigateBack}
+         onSave={handleSaved}
+         onClose={voltar}
          isNew={true}
          onDraftCreated={handleDraftCreated}
       />

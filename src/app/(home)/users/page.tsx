@@ -3,13 +3,7 @@
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useMemo, useState } from "react";
 import { Badge, Button, Label, TextInput } from "flowbite-react";
-import {
-   HiExclamationCircle,
-   HiFilter,
-   HiSearch,
-   HiUserAdd,
-   HiUsers,
-} from "react-icons/hi";
+import { HiFilter, HiSearch, HiUserAdd, HiUsers } from "react-icons/hi";
 import clsx from "clsx";
 import { Pagination } from "@/components/Pagination";
 import { MultiSelect } from "@/components/MultiSelect";
@@ -33,6 +27,10 @@ import { UserCard } from "./components/UserCard";
 import { UsersListSkeleton } from "./components/UsersListSkeleton";
 import { useUsersFilters, PER_PAGE_OPTIONS } from "./hooks/useUsersFilters";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Opções dos MultiSelects
 const PG_OPTIONS = postoGradRecords.map((pg) => ({
@@ -134,44 +132,15 @@ export default function UsersPage() {
       // cheio: condicional, marcar o primeiro militar empurraria a pagina
       // inteira para cima. Ate `lg` nao ha barra de carrinho, nem folga.
       <div className="flex flex-col space-y-2 lg:pb-24">
-         {/* Masthead */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <HiUsers className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     {/* primary-600, não 500: o 500 reprova contraste AA sobre
-                         branco (axe serious) — vale também para o canônico */}
-                     <p className="text-primary-600 font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Cadastro
-                     </p>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Usuários
-                     </h1>
-                  </div>
-               </div>
-
-               <PermBased resource="users" requiredPerm="create">
-                  <Button
-                     color="primary"
-                     size="sm"
-                     onClick={() => setShowCreateModal(true)}
-                     className="text-xs font-semibold whitespace-nowrap"
-                  >
-                     <HiUserAdd className="h-4 w-4 sm:mr-2" />
-                     <span className="sr-only sm:not-sr-only">
-                        Novo Usuário
-                     </span>
-                  </Button>
-               </PermBased>
-            </div>
-         </header>
+         <PageHeader icon={HiUsers} section="Cadastro" title="Usuários">
+            <PermBased resource="users" requiredPerm="create">
+               <HeaderAction
+                  icon={HiUserAdd}
+                  label="Novo Usuário"
+                  onClick={() => setShowCreateModal(true)}
+               />
+            </PermBased>
+         </PageHeader>
 
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow">
             {/* Barra de busca e filtros. `lg` (não `md`): no tablet a linha
@@ -272,32 +241,12 @@ export default function UsersPage() {
             ) : isError && !data ? (
                // Falha sem lista em tela: "Nenhum usuário cadastrado" seria
                // mentira depois de um erro de rede
-               <div
-                  role="alert"
-                  className="flex h-64 flex-col items-center justify-center gap-3 px-4 text-center"
-               >
-                  <HiExclamationCircle
-                     className="h-10 w-10 text-red-600"
-                     aria-hidden
-                  />
-                  <div>
-                     <h2 className="text-base font-semibold text-gray-900">
-                        Não foi possível carregar os usuários
-                     </h2>
-                     <p className="text-xs text-gray-500">
-                        Verifique a conexão e tente novamente.
-                     </p>
-                  </div>
-                  <Button
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar os usuários"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : usuarios.length === 0 && isPlaceholderData ? (
                // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
                // depois do "Limpar" ela ainda é a do filtro antigo, e nem
@@ -354,22 +303,11 @@ export default function UsersPage() {
                   {/* Refetch (ex.: troca de página) que falhou com dado em
                       tela: mantém a lista e avisa */}
                   {isError && (
-                     <p
-                        role="status"
-                        className="mx-2 mt-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                     >
-                        <span className="min-w-0 flex-1 truncate">
-                           Não foi possível atualizar a lista
-                        </span>
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice
+                        className="mx-2 mt-2"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
 
                   {/* Parte da seleção pode estar fora da página visível — e o

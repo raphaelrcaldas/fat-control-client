@@ -7,7 +7,7 @@
 import { HiExclamation, HiInformationCircle } from "react-icons/hi";
 import type { UserFull } from "services/routes/users";
 import { formatDateFull } from "utils/dateHandler";
-import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { postoGradRecords } from "@/constants/militar/postos";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useUserPromos } from "@/hooks/queries";
@@ -37,10 +37,10 @@ export function PromoHistoryNotice({
    if (!promosData) {
       if (!isError) return null;
       return (
-         <HistoricoRefetchAviso
-            mensagem="Não foi possível verificar o histórico de promoções"
+         <StaleNotice
+            message="Não foi possível verificar o histórico de promoções"
             onRetry={() => refetch()}
-            isRetrying={isFetching}
+            retrying={isFetching}
          />
       );
    }

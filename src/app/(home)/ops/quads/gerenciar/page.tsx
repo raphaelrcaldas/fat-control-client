@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { Button } from "flowbite-react";
-import { FaArrowLeft, FaPlus, FaLayerGroup, FaSliders } from "react-icons/fa6";
+import { FaPlus, FaLayerGroup } from "react-icons/fa6";
 import { useToast } from "@/app/context/toast";
 import PermDenied from "@/app/components/permDenied";
 import { usePermBased } from "../../../hooks/usePermBased";
@@ -27,6 +25,9 @@ import {
    type ShortLongData,
 } from "./components/ShortLongFormModal";
 import { TypeFuncsModal } from "./components/TypeFuncsModal";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 export default function GerenciarQuadsPage() {
    const { push } = useToast();
@@ -189,75 +190,28 @@ export default function GerenciarQuadsPage() {
 
    return (
       <div className="space-y-2">
-         {/* Masthead — referência canônica (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
+         <DetailHeader
+            backHref="/ops/quads"
+            backLabel="Quadrinhos"
+            eyebrow="Quadrinhos"
+            title="Gerenciar"
+         >
+            <HeaderAction
+               size="xs"
+               icon={FaPlus}
+               label="Novo grupo"
+               onClick={() => setGroupModal({ open: true, editing: null })}
             />
-
-            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <FaSliders className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Quadrinhos
-                     </span>
-                     <h1
-                        title="Gerenciar"
-                        className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
-                     >
-                        Gerenciar
-                     </h1>
-                  </div>
-               </div>
-
-               {/* No celular só o ícone: o rótulo vira `sr-only` e segue como
-                   nome acessível, sem empurrar as ações para outra linha. */}
-               <div className="flex shrink-0 items-center gap-2">
-                  <Button
-                     as={Link}
-                     href="/ops/quads"
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                  >
-                     <FaArrowLeft className="h-3 w-3 sm:mr-2" />
-                     <span className="sr-only sm:not-sr-only">Voltar</span>
-                  </Button>
-                  <Button
-                     color="primary"
-                     size="sm"
-                     className="text-xs font-semibold whitespace-nowrap"
-                     onClick={() =>
-                        setGroupModal({ open: true, editing: null })
-                     }
-                  >
-                     <FaPlus className="h-4 w-4 sm:mr-2" />
-                     <span className="sr-only sm:not-sr-only">Novo grupo</span>
-                  </Button>
-               </div>
-            </div>
-         </header>
+         </DetailHeader>
 
          {isLoading ? (
             <QuadsGerenciarSkeleton />
          ) : error && groups.length === 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-red-300 bg-red-50 p-3.5">
-               <p className="text-xs text-red-800">
-                  Erro ao carregar quadrinhos. Por favor, tente novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os quadrinhos"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : groups.length === 0 ? (
             <EmptyState
                icon={FaLayerGroup}

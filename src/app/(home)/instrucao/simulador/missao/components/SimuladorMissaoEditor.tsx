@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useVoltar } from "@/hooks/useVoltar";
 import clsx from "clsx";
 
 import { formatDateFull, formatTime } from "@/../utils/dateHandler";
@@ -40,6 +41,7 @@ export function SimuladorMissaoEditor({
    isFetching,
 }: SimuladorMissaoEditorProps) {
    const router = useRouter();
+   const { voltar } = useVoltar("/instrucao/simulador");
    const { push } = useToast();
    const deleteEtapa = useDeleteEtapa();
    const deleteMissao = useDeleteMissaoComEtapas();
@@ -206,7 +208,7 @@ export function SimuladorMissaoEditor({
    };
 
    // Cobre fechar aba / recarregar e clique em link interno (drawer, etc).
-   // "Voltar para o simulador" e um <button>, entao o clique nele nao passa
+   // O voltar e um <button>, entao o clique nele nao passa
    // pelo intercept de <a> do guard — a confirmacao roda no proprio onBack.
    useUnsavedChangesGuard({
       enabled: hasUnsavedChanges && !deletedRef.current,
@@ -219,8 +221,8 @@ export function SimuladorMissaoEditor({
       ) {
          return;
       }
-      router.push("/instrucao/simulador");
-   }, [hasUnsavedChanges, router]);
+      voltar();
+   }, [hasUnsavedChanges, voltar]);
 
    const headerTitle = selected
       ? `${selected.form.origem || "----"} → ${selected.form.destino || "----"}`

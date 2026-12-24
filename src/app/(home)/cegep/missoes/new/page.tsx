@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import PermDenied from "@/app/components/permDenied";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useMissao } from "@/hooks/queries/useMissoes";
@@ -8,10 +8,13 @@ import { MissionPage } from "../components/MissionPage";
 import { MissionPageSkeleton } from "../components/MissionPageSkeleton";
 import { useMemo } from "react";
 import { Missao } from "services/routes/cegep/missoes";
+import { useVoltar } from "@/hooks/useVoltar";
+import { isNotFoundError } from "utils/apiErrors";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 export default function NovaMissaoPage() {
    const searchParams = useSearchParams();
-   const router = useRouter();
+   const { voltar } = useVoltar("/cegep/missoes");
    const { hasPerm } = usePermBased();
    const cloneFromId = Number(searchParams.get("clone_from")) || 0;
 
@@ -46,10 +49,6 @@ export default function NovaMissaoPage() {
       };
    }, [cloneSource]);
 
-   const handleNavigateBack = () => {
-      router.back();
-   };
-
    // A rota é alcançável por URL direta, sem passar pelo botão
    if (!hasPerm("cegep.missoes", "create")) return <PermDenied />;
 
@@ -61,31 +60,18 @@ export default function NovaMissaoPage() {
    // usuário achar que a missão de origem estava vazia.
    if (cloneFromId > 0 && isError && !cloneSource) {
       return (
-         <div
-            role="alert"
-            className="flex h-96 flex-col items-center justify-center gap-4"
-         >
-            <p className="text-base text-gray-500">
-               {error instanceof Error
-                  ? error.message
-                  : "Erro ao carregar a missão de origem."}
-            </p>
-            <div className="flex items-center gap-4">
-               <button
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="text-xs font-medium text-red-600 hover:underline disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-               <button
-                  onClick={handleNavigateBack}
-                  className="text-xs font-medium text-gray-600 hover:underline"
-               >
-                  Voltar
-               </button>
-            </div>
-         </div>
+         <DetailUnavailable
+            backHref="/cegep/missoes"
+            backLabel="Missões"
+            eyebrow="Missões"
+            title="Nova Missão"
+            notFound={isNotFoundError(error)}
+            notFoundTitle="Missão de origem não encontrada"
+            errorTitle="Não foi possível carregar a missão de origem"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -93,7 +79,7 @@ export default function NovaMissaoPage() {
       <MissionPage
          missao={cloneFromId > 0 ? clonedMissao : null}
          initialEdit={true}
-         onClose={handleNavigateBack}
+         onClose={voltar}
       />
    );
 }

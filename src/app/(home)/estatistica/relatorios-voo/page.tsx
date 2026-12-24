@@ -4,20 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { Badge, Button, Drawer } from "flowbite-react";
-import {
-   HiExclamation,
-   HiOutlineRefresh,
-   HiDocumentText,
-   HiUpload,
-   HiX,
-} from "react-icons/hi";
+import { HiExclamation, HiDocumentText, HiUpload, HiX } from "react-icons/hi";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
 import { useRelatoriosVooPeriodo } from "@/hooks/queries/useRelatoriosVoo";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import PermDenied from "@/app/components/permDenied";
-import { RelatoriosHeader } from "./components/RelatoriosHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { RelatoriosFiltros } from "./components/RelatoriosFiltros";
 import { RelatoriosLista } from "./components/RelatoriosLista";
 import { RelatoriosSkeleton } from "./components/RelatoriosSkeleton";
@@ -232,7 +229,22 @@ function RelatoriosVooConteudo() {
 
    return (
       <div className={ALTURA_PAGINA}>
-         <RelatoriosHeader onEnviar={abrirEnvio} />
+         <PageHeader
+            icon={HiDocumentText}
+            section="Estatística"
+            title="Relatórios de voo"
+         >
+            <PermBased
+               resource="estatistica.relatorios_voo"
+               requiredPerm="create"
+            >
+               <HeaderAction
+                  icon={HiUpload}
+                  label="Enviar relatórios"
+                  onClick={abrirEnvio}
+               />
+            </PermBased>
+         </PageHeader>
          <RelatoriosFiltros
             frota={frota}
             contagem={data?.contagem_por_anv}
@@ -247,23 +259,17 @@ function RelatoriosVooConteudo() {
             onDataIniConfirm={(v) => confirmarPeriodo("data_ini", v)}
             onDataFimConfirm={(v) => confirmarPeriodo("data_fim", v)}
          />
+         {isError && data && (
+            <StaleNotice onRetry={refetch} retrying={isFetching} />
+         )}
          {isLoading ? (
             <RelatoriosSkeleton />
-         ) : isError ? (
-            <div className="flex flex-col items-center gap-1 rounded border border-slate-200 bg-white px-5 py-10 text-center shadow-sm">
-               <p className="text-xs font-semibold text-red-800">
-                  Não foi possível carregar os relatórios.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  className="mt-3"
-                  onClick={() => refetch()}
-               >
-                  <HiOutlineRefresh className="mr-2 h-4 w-4" />
-                  Tentar de novo
-               </Button>
-            </div>
+         ) : !data ? (
+            <ErrorState
+               title="Não foi possível carregar os relatórios"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : grupos.length === 0 ? (
             <div className="flex flex-col items-center gap-1 rounded border border-slate-200 bg-white px-5 py-10 text-center shadow-sm">
                <HiDocumentText className="mb-2 h-7 w-7 text-slate-300" />

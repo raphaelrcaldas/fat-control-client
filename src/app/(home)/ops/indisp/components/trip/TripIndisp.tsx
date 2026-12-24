@@ -18,6 +18,8 @@ import { CemalCard, UltVooCard } from "./TripStatusCards";
 import { TripIndispFilters } from "./TripIndispFilters";
 import { TripIndispTable } from "./TripIndispTable";
 import { TripIndispTableSkeleton } from "./TripIndispTableSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface TripIndispProps {
    tripData: CrewIndispList;
@@ -105,45 +107,21 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
                {isLoading ? (
                   <TripIndispTableSkeleton />
                ) : isError && indisps.length === 0 ? (
-                  <div
-                     role="alert"
-                     className="space-y-3 rounded border border-red-200 bg-red-50 p-8 text-center"
-                  >
-                     <h3 className="text-sm font-semibold text-red-700">
-                        Não foi possível carregar as indisponibilidades
-                     </h3>
-                     <p className="text-xs text-slate-600">
-                        Verifique a conexão e tente novamente.
-                     </p>
-                     <Button
-                        color="light"
-                        size="xs"
-                        disabled={isFetching}
-                        onClick={() => void refetch()}
-                     >
-                        {isFetching
-                           ? "Tentando novamente…"
-                           : "Tentar novamente"}
-                     </Button>
-                  </div>
+                  <ErrorState
+                     compact
+                     title="Não foi possível carregar as indisponibilidades"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                ) : activeIndisps.length > 0 ? (
                   <>
                      {/* Refetch falho com a lista em tela: mantém e avisa. */}
                      {isError && (
-                        <div
-                           role="status"
-                           className="mb-2 flex flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
-                        >
-                           A atualização falhou — mostrando os últimos dados.
-                           <button
-                              type="button"
-                              onClick={() => void refetch()}
-                              disabled={isFetching}
-                              className="font-semibold underline underline-offset-2 disabled:opacity-50"
-                           >
-                              Tentar novamente
-                           </button>
-                        </div>
+                        <StaleNotice
+                           className="mb-2"
+                           onRetry={refetch}
+                           retrying={isFetching}
+                        />
                      )}
                      <TripIndispTable indisps={activeIndisps} trip={trip} />
                   </>

@@ -2,14 +2,7 @@
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useMemo } from "react";
-import {
-   Button,
-   Label,
-   TextInput,
-   Checkbox,
-   Select,
-   Spinner,
-} from "flowbite-react";
+import { Button, Label, TextInput, Checkbox, Select } from "flowbite-react";
 import {
    ComissList,
    ComissWithMiss,
@@ -23,8 +16,9 @@ import { UserPublic } from "services/routes/users";
 import { SearchUser } from "src/app/(home)/users/components/searchUser";
 import { useCreateComiss, useUpdateComiss } from "@/hooks/queries";
 import { sanitizeLinha } from "utils/sanitize";
-import { ComissDetailHeader } from "./detail/ComissDetailHeader";
 import { formatComissSaveError } from "../comissErrors";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
 
 interface ComissFormProps {
    comiss?: ComissList | ComissWithMiss;
@@ -199,39 +193,24 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
    return (
       <div className="flex w-full justify-center">
          <div className="w-full max-w-7xl space-y-2">
-            {/* Barra de comando superior */}
-            <ComissDetailHeader
+            <DetailHeader
+               backHref="/cegep/comiss"
+               backLabel="Comissionamentos"
+               onBack={onCancel}
+               backTitle={comiss ? "Cancelar edição" : undefined}
+               eyebrow="Comissionamentos"
                title={`${comiss ? "Editar" : "Adicionar"} Comissionamento`}
-               onClose={onCancel}
-               actions={
-                  <Button
-                     color="primary"
-                     size="xs"
-                     aria-label={comiss ? "Salvar" : "Adicionar"}
-                     onClick={handleSaveComiss}
-                     disabled={isLoading}
-                     aria-busy={isLoading}
-                  >
-                     {isLoading ? (
-                        <>
-                           <Spinner
-                              size="sm"
-                              color="white"
-                              className="sm:mr-2"
-                           />
-                           <span className="hidden sm:inline">Salvando…</span>
-                        </>
-                     ) : (
-                        <>
-                           <FaSave className="size-4 sm:mr-2" />
-                           <span className="hidden sm:inline">
-                              {comiss ? "Salvar" : "Adicionar"}
-                           </span>
-                        </>
-                     )}
-                  </Button>
-               }
-            />
+            >
+               <HeaderAction
+                  size="xs"
+                  icon={FaSave}
+                  label={comiss ? "Salvar" : "Adicionar"}
+                  busy={isLoading}
+                  busyLabel="Salvando…"
+                  onClick={handleSaveComiss}
+                  disabled={isLoading}
+               />
+            </DetailHeader>
 
             {/* Selecao de Militar */}
             <div className="flex items-center justify-center gap-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">

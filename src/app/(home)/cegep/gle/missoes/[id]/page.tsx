@@ -3,6 +3,9 @@
 import { useParams } from "next/navigation";
 
 import { MissaoEditor } from "../MissaoEditor";
+import { HiOutlineSearch } from "react-icons/hi";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function MissaoPage() {
    const params = useParams<{ id: string }>();
@@ -11,11 +14,16 @@ export default function MissaoPage() {
    // Id não numérico na URL: não chama a API com NaN.
    if (!Number.isFinite(id)) {
       return (
-         <div
-            className="rounded border border-slate-200 bg-white p-4 text-xs text-red-800 shadow-sm"
-            role="alert"
-         >
-            Missão inválida.
+         <div className="space-y-2">
+            <DetailHeader
+               backHref="/cegep/gle?tab=missoes"
+               backLabel="Missões"
+               eyebrow="Missões"
+               title="Missão"
+            />
+            <div role="status">
+               <EmptyState icon={HiOutlineSearch} title="Missão inválida" />
+            </div>
          </div>
       );
    }

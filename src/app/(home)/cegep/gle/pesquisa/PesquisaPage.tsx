@@ -4,12 +4,7 @@ import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { Button, Label, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
-import {
-   HiExclamation,
-   HiInformationCircle,
-   HiSearch,
-   HiX,
-} from "react-icons/hi";
+import { HiInformationCircle, HiSearch, HiX } from "react-icons/hi";
 import { TbMapPin } from "react-icons/tb";
 
 import { dateToIso, todayIso } from "@/../utils/dateHandler";
@@ -21,6 +16,8 @@ import { GRUPO_A, GRUPO_B } from "services/routes/cegep/gle";
 
 import { MissaoCard } from "./components/MissaoCard";
 import { PesquisaSkeleton } from "./components/PesquisaSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
  * Janela padrão: 1º de janeiro do ano corrente até hoje — o exercício em
@@ -229,23 +226,12 @@ export function PesquisaPage() {
          ) : isLoading ? (
             <PesquisaSkeleton />
          ) : isError && !data ? (
-            <div
-               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center shadow-sm"
-               role="alert"
-            >
-               <p className="text-xs font-medium text-red-800">
-                  Não foi possível pesquisar
-                  {error instanceof Error ? `: ${error.message}` : "."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível pesquisar"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : missoes.length === 0 ? (
             <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
                <EmptyState
@@ -280,23 +266,11 @@ export function PesquisaPage() {
                {/* Refetch que falha com o resultado em tela: mantém o dado e
                    avisa, sem trocar a tela pelo erro. */}
                {isError && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <HiExclamation aria-hidden className="size-3.5 shrink-0" />
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar o resultado
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     message="Não foi possível atualizar o resultado"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
                <p className="flex items-center gap-1.5 px-1 text-xs text-slate-600">
                   <HiSearch className="h-3.5 w-3.5 shrink-0 text-slate-400" />

@@ -436,11 +436,11 @@ describe("estados", () => {
    });
 
    it.each([
-      ["anual", "", "Não foi possível carregar o relatório anual."],
+      ["anual", "", "Não foi possível carregar o relatório anual"],
       [
          "mensal",
          "periodo=mensal",
-         "Não foi possível carregar o relatório mensal.",
+         "Não foi possível carregar o relatório mensal",
       ],
    ])(
       "erro genérico do relatório %s mostra a mensagem e 'Tentar novamente'",

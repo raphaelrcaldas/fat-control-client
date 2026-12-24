@@ -1,3 +1,6 @@
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
+
 // Espelha o layout do MissionPage (header com ações + cards de seção) para
 // zero layout-shift na troca skeleton → formulário. As ações (Editar/Clonar,
 // Salvar) moram no header, dentro do MissionActionBar — não há barra de rodapé.
@@ -27,29 +30,25 @@ export function MissionPageSkeleton({
    comCusto = false,
 }: MissionPageSkeletonProps) {
    return (
-      <div role="status" className="flex w-full justify-center">
-         <span className="sr-only">Carregando missão…</span>
-         <div aria-hidden className="flex w-full max-w-7xl flex-col gap-2">
-            {/* Header: voltar, identificador e ações (ícone no celular,
-                rótulo a partir de sm — mesmo do MissionActionBar) */}
-            <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm sm:gap-4 sm:px-3.5">
-               <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-slate-200" />
-               <div className="min-w-0 flex-1">
-                  <div className="h-7 w-40 animate-pulse rounded bg-slate-200" />
-               </div>
+      <div className="flex w-full justify-center">
+         <div className="flex w-full max-w-7xl flex-col gap-2">
+            <DetailHeader
+               backHref="/cegep/missoes"
+               backLabel="Missões"
+               eyebrow="Missões"
+            >
                {/* Gatilho do custo: selo + ícone no celular, selo + valor
                    compacto a partir de sm (medido em "R$ 13,4 mil"). */}
-               {comCusto && (
-                  <div className="h-8 w-15 shrink-0 animate-pulse rounded-md bg-slate-100 sm:w-27.5" />
-               )}
-               <div className="ml-auto flex shrink-0 items-center gap-2">
-                  <div className="h-8 w-9 animate-pulse rounded bg-slate-200 sm:w-24" />
-                  <div className="h-8 w-9 animate-pulse rounded bg-slate-100 sm:w-24" />
-               </div>
-            </div>
+               {comCusto && <Skeleton className="h-8 w-15 sm:w-27.5" />}
+               <Skeleton className="h-8 w-9 sm:w-24" />
+               <Skeleton className="h-8 w-9 sm:w-24" />
+            </DetailHeader>
 
+            <span role="status" className="sr-only">
+               Carregando missão…
+            </span>
             {/* Seções */}
-            <div className="space-y-2">
+            <div aria-hidden className="space-y-2">
                {SECTION_HEIGHTS.map((h, i) => (
                   <div
                      key={i}

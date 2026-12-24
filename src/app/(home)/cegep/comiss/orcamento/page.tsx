@@ -12,7 +12,6 @@ import {
    TextInput,
 } from "flowbite-react";
 import clsx from "clsx";
-import { HiArrowLeft } from "react-icons/hi";
 import { FaSave } from "react-icons/fa";
 import { useToast } from "@/app/context/toast";
 import {
@@ -31,6 +30,8 @@ import type { OrcamentoLog } from "services/routes/cegep/orcamento";
 import { OrcamentoFormSkeleton } from "./OrcamentoFormSkeleton";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { getDefaultFiscalYear, getFiscalYears } from "../fiscalYears";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 const ACTION_LABEL: Record<string, string> = {
    create: "Criação",
@@ -179,22 +180,20 @@ export default function OrcamentoAnualPage() {
       setIsDirty(true);
    }
 
+   const cabecalho = (
+      <DetailHeader
+         backHref="/cegep/comiss?tab=gestao_fiscal"
+         backLabel="Comissionamentos"
+         eyebrow="Gestão Fiscal"
+         title="Teto Orçamentário"
+      />
+   );
+
    if (!canCreate && !canUpdate) {
       return (
          <div className="flex w-full justify-center">
             <div className="flex w-full max-w-7xl flex-col gap-4">
-               <div className="flex items-center gap-2 text-xs text-gray-600">
-                  <button
-                     type="button"
-                     onClick={() =>
-                        router.push("/cegep/comiss?tab=gestao_fiscal")
-                     }
-                     className="text-primary-700 inline-flex items-center gap-1 font-medium hover:underline"
-                  >
-                     <HiArrowLeft className="h-4 w-4" />
-                     Gestão Fiscal
-                  </button>
-               </div>
+               {cabecalho}
                <div className="rounded border border-slate-200 bg-white p-10 text-center shadow-sm">
                   <p className="text-xs font-medium text-gray-700">
                      Você não tem permissão para editar o teto orçamentário.
@@ -208,31 +207,7 @@ export default function OrcamentoAnualPage() {
    return (
       <div className="flex w-full justify-center">
          <div className="flex w-full max-w-7xl flex-col gap-4">
-            {/* BREADCRUMB */}
-            <div className="flex items-center gap-2 text-xs text-gray-600">
-               <button
-                  onClick={() => router.push("/cegep/comiss?tab=gestao_fiscal")}
-                  className="text-primary-700 inline-flex items-center gap-1 font-medium hover:underline"
-               >
-                  <HiArrowLeft className="h-4 w-4" />
-                  Gestão Fiscal
-               </button>
-               <span className="text-gray-400">/</span>
-               <span className="font-medium text-gray-800">
-                  Editar Teto Orçamentário
-               </span>
-            </div>
-
-            {/* HEADER */}
-            <div>
-               <h1 className="text-lg font-bold text-gray-900">
-                  Editar Teto Orçamentário
-               </h1>
-               <p className="text-xs text-gray-500">
-                  Ajuste os valores do teto global e a distribuição de cotas
-                  para o exercício fiscal selecionado.
-               </p>
-            </div>
+            {cabecalho}
 
             {/* CARD DE EDIÇÃO */}
             <div className="rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -241,22 +216,12 @@ export default function OrcamentoAnualPage() {
                ) : isError && !orcamento ? (
                   // Sem isto o formulário abriria zerado e "Salvar" criaria um
                   // orçamento por cima de um que só não foi lido.
-                  <div
-                     role="alert"
-                     className="flex flex-col items-center gap-3 py-8 text-center"
-                  >
-                     <p className="text-xs font-medium text-red-800">
-                        Não foi possível carregar o orçamento de {ano}
-                     </p>
-                     <Button
-                        color="light"
-                        size="sm"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                     >
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <ErrorState
+                     embedded
+                     title={`Não foi possível carregar o orçamento de ${ano}`}
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                ) : (
                   <div
                      className={clsx(
@@ -525,22 +490,13 @@ export default function OrcamentoAnualPage() {
                   ) : isPlaceholderData || logsLoading ? (
                      <HistoricoSkeleton />
                   ) : logsError && logs.length === 0 ? (
-                     <div
-                        role="alert"
-                        className="flex flex-col items-center gap-3 py-6 text-center"
-                     >
-                        <p className="text-xs font-medium text-red-800">
-                           Não foi possível carregar o histórico
-                        </p>
-                        <Button
-                           color="light"
-                           size="sm"
-                           onClick={() => refetchLogs()}
-                           disabled={logsFetching}
-                        >
-                           Tentar novamente
-                        </Button>
-                     </div>
+                     <ErrorState
+                        embedded
+                        compact
+                        title="Não foi possível carregar o histórico"
+                        onRetry={refetchLogs}
+                        retrying={logsFetching}
+                     />
                   ) : logs.length === 0 ? (
                      <p className="py-6 text-center text-xs text-gray-500">
                         Sem registros de alteração.

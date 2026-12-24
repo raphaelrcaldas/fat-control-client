@@ -1,21 +1,21 @@
 "use client";
 
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button } from "flowbite-react";
-import { HiArrowLeft, HiRefresh } from "react-icons/hi";
 
 import { getMissao } from "services/routes/estatistica/etapas";
 import { missaoEtpKeys } from "@/hooks/queries/useEtapas";
 import PermDenied from "@/app/components/permDenied";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { isNotFoundError } from "@/../utils/apiErrors";
 import { SimuladorEditorSkeleton } from "../components/SimuladorEditorSkeleton";
 import { SimuladorMissaoEditor } from "../components/SimuladorMissaoEditor";
 
 export default function EditarMissaoSimuladorPage() {
    const params = useParams<{ id: string }>();
    const searchParams = useSearchParams();
-   const router = useRouter();
    const id = Number(params.id ?? "");
    const etapaParam = searchParams.get("etapa");
    const requestedEtapaId = etapaParam ? Number(etapaParam) : undefined;
@@ -44,51 +44,33 @@ export default function EditarMissaoSimuladorPage() {
       );
    }
 
-   if (!enabled) {
-      return (
-         <div className="space-y-2">
-            <Alert className="p-3.5 text-xs" color="failure">
-               ID de missão inválido.
-            </Alert>
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => router.push("/instrucao/simulador")}
-            >
-               <HiArrowLeft className="mr-2 h-4 w-4" />
-               Voltar ao simulador
-            </Button>
-         </div>
-      );
-   }
+   // O que não se resolve tentando de novo.
+   const semMissao = !enabled
+      ? "ID de missão inválido"
+      : data && !data.is_simulador
+        ? "Esta missão pertence à estatística de etapas e não pode ser editada no simulador"
+        : !data && isNotFoundError(error)
+          ? "Missão não encontrada"
+          : undefined;
 
    // Sem dado anterior, o erro inicial ainda precisa de uma tela dedicada.
    // Depois de um carregamento bem-sucedido, porém, React Query preserva
    // `data` durante um refetch que falha. Manter o editor montado conserva os
-   // rascunhos locais enquanto o alerta oferece nova tentativa.
-   if (isError && !data) {
+   // rascunhos locais enquanto o aviso oferece nova tentativa.
+   if (semMissao || (isError && !data)) {
       return (
-         <div className="space-y-2">
-            <Alert className="p-3.5 text-xs" color="failure">
-               {error instanceof Error
-                  ? error.message
-                  : "Erro ao carregar a missão de simulador"}
-            </Alert>
-            <div className="flex flex-wrap gap-2">
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => router.push("/instrucao/simulador")}
-               >
-                  <HiArrowLeft className="mr-2 h-4 w-4" />
-                  Voltar ao simulador
-               </Button>
-               <Button color="light" size="xs" onClick={() => refetch()}>
-                  <HiRefresh className="mr-2 h-4 w-4" />
-                  Tentar novamente
-               </Button>
-            </div>
-         </div>
+         <DetailUnavailable
+            backHref="/instrucao/simulador"
+            backLabel="Simulador"
+            eyebrow="Simulador"
+            title="Missão de simulador"
+            notFound={!!semMissao}
+            notFoundTitle={semMissao}
+            errorTitle="Não foi possível carregar a missão de simulador"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -98,40 +80,19 @@ export default function EditarMissaoSimuladorPage() {
       );
    }
 
-   if (!data.is_simulador) {
-      return (
-         <div className="space-y-2">
-            <Alert className="p-3.5 text-xs" color="failure">
-               Esta missão pertence à estatística de etapas e não pode ser
-               editada no simulador.
-            </Alert>
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => router.push("/instrucao/simulador")}
-            >
-               <HiArrowLeft className="mr-2 h-4 w-4" />
-               Voltar ao simulador
-            </Button>
-         </div>
-      );
-   }
-
    return (
       <div className="space-y-2">
-         {isError ? (
-            <div className="space-y-2">
-               <Alert className="p-3.5 text-xs" color="failure">
-                  {error instanceof Error
+         {isError && (
+            <StaleNotice
+               message={
+                  error instanceof Error
                      ? error.message
-                     : "Erro ao recarregar a missão de simulador"}
-               </Alert>
-               <Button color="light" size="xs" onClick={() => refetch()}>
-                  <HiRefresh className="mr-2 h-4 w-4" />
-                  Tentar novamente
-               </Button>
-            </div>
-         ) : null}
+                     : "Não foi possível recarregar a missão de simulador"
+               }
+               onRetry={refetch}
+               retrying={isFetching}
+            />
+         )}
          <SimuladorMissaoEditor
             key={id}
             missao={data}

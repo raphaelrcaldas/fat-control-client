@@ -3,9 +3,11 @@ import { Suspense, useMemo } from "react";
 import { useEscala } from "@/hooks/queries/useEscala";
 import { todayIso } from "@/../utils/dateHandler";
 import { EscalaFilters } from "./components/EscalaFilters";
-import { EscalaHeader } from "./components/EscalaHeader";
+import { MdEventAvailable } from "react-icons/md";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { EscalaResults } from "./components/EscalaResults";
-import { ErrorState } from "./components/EmptyState";
 import { useEscalaFilters } from "./hooks/useEscalaFilters";
 import { buildBuckets } from "./utils/buildEscala";
 import type { EscalaFiltersState } from "./types";
@@ -64,7 +66,11 @@ function EscalaView() {
 
    return (
       <div className="flex flex-col space-y-2">
-         <EscalaHeader />
+         <PageHeader
+            icon={MdEventAvailable}
+            section="Operações · Escala"
+            title="Geração de Escala"
+         />
 
          <EscalaFilters
             value={filters}
@@ -74,9 +80,10 @@ function EscalaView() {
 
          {showError ? (
             <ErrorState
-               message={(error as Error).message}
-               onRetry={() => refetch()}
-               isRetrying={isFetching}
+               title="Não foi possível gerar a escala"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
             />
          ) : (
             <>
@@ -84,13 +91,11 @@ function EscalaView() {
                    apagar um resultado bom, nem para deixar o usuário achando
                    que ele está atualizado. */}
                {error && (
-                  <div
-                     role="status"
-                     className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
-                  >
-                     Não foi possível atualizar — exibindo o último resultado
-                     carregado.
-                  </div>
+                  <StaleNotice
+                     message="Não foi possível atualizar a escala"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
                <EscalaResults
                   isParamsReady={isParamsReady}

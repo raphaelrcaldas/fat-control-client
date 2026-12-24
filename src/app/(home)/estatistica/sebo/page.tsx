@@ -5,7 +5,9 @@ import clsx from "clsx";
 import FilterPanel from "./components/FilterPanel";
 import { SeboTable } from "./components/SeboTable";
 import dynamic from "next/dynamic";
-import { Alert, Button } from "flowbite-react";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { SeboStatCards } from "./components/SeboStatCards";
 import { computeSeboStats } from "./utils";
 import { useSeboDesktop } from "./hooks/useSeboDesktop";
@@ -34,48 +36,16 @@ export default function SeboPage() {
 
    return (
       <div className="flex min-w-0 flex-col space-y-2">
-         {/* Masthead — linguagem tática padrão do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex min-w-0 items-center gap-4">
-               <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                  <TbChartBar className="h-6 w-6" />
-               </div>
-               <div className="min-w-0">
-                  <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                     Estatística
-                  </span>
-                  <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                     Pau de Sebo
-                  </h1>
-               </div>
-            </div>
-         </header>
+         <PageHeader
+            icon={TbChartBar}
+            section="Estatística"
+            title="Pau de Sebo"
+         />
 
          <FilterPanel filters={f} />
 
-         {f.isError && (
-            <Alert className="p-3.5 text-xs" color="failure">
-               <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span>
-                     {hasData
-                        ? "Não foi possível atualizar os dados. Exibindo a última consulta disponível."
-                        : "Não foi possível carregar os dados do Pau de Sebo."}
-                  </span>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => void f.refetch()}
-                     disabled={f.isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
-            </Alert>
+         {f.isError && hasData && (
+            <StaleNotice onRetry={f.refetch} retrying={f.isFetching} />
          )}
 
          {f.isLoading ? (
@@ -85,7 +55,13 @@ export default function SeboPage() {
                anoAnterior={f.anoAnterior}
                mostrarGrafico={f.mostrarGrafico}
             />
-         ) : f.isError && !hasData ? null : !hasData ? (
+         ) : f.isError && !hasData ? (
+            <ErrorState
+               title="Não foi possível carregar o Pau de Sebo"
+               onRetry={f.refetch}
+               retrying={f.isFetching}
+            />
+         ) : !hasData ? (
             <div className="space-y-1 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-16 text-center">
                <p className="text-sm font-semibold text-slate-700">
                   {f.hasOper

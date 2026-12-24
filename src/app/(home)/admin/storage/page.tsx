@@ -2,11 +2,12 @@
 
 import clsx from "clsx";
 import { useAllBucketsStats } from "@/hooks/queries";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StorageHeader } from "./components/StorageHeader";
 import { StorageCard, StorageCardSkeleton } from "./components/StorageCard";
 import { BucketCard, BucketCardSkeleton } from "./components/BucketCard";
-import { StorageErro } from "./components/StorageErro";
 import { ordenarBuckets } from "./utils/buckets";
 
 // Nº típico de buckets — usado só para dimensionar o skeleton sem inventar
@@ -55,10 +56,11 @@ export default function StoragePage() {
             // `?? 0` a falha vira "0 B / 1,0 GB · OK", indistinguível de um
             // storage vazio e saudável.
             isError && (
-               <StorageErro
+               <ErrorState
+                  title="Não foi possível ler o storage"
                   error={error}
-                  isFetching={isFetching}
-                  onRetry={() => refetch()}
+                  onRetry={refetch}
+                  retrying={isFetching}
                />
             )
          ) : (
@@ -67,11 +69,11 @@ export default function StoragePage() {
                    anterior continua valendo como referência — trocar a tela
                    inteira pelo alerta jogava fora o que já se sabia */}
                {isError && (
-                  <StorageErro
-                     error={error}
-                     isFetching={isFetching}
-                     onRetry={() => refetch()}
-                     leituraAnterior={dataUpdatedAt}
+                  <StaleNotice
+                     className="max-w-4xl"
+                     message="Não foi possível atualizar o storage"
+                     onRetry={refetch}
+                     retrying={isFetching}
                   />
                )}
                {/* Refetch esmaece o conteúdo em vez de cobrir com overlay:

@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { Button, Timeline } from "flowbite-react";
-import { HiExclamationCircle } from "react-icons/hi";
+import { Timeline } from "flowbite-react";
 import { formatDateTime } from "utils/dateHandler";
 import { UserActionLog, LogUser } from "services/routes/logs";
-import { HistoricoRefetchAviso } from "./HistoricoRefetchAviso";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { HistoricoItem, HistoricoItemType } from "./HistoricoItem";
 import { AuditTimelineSkeleton } from "./AuditTimelineSkeleton";
 import { TIMELINE_DENSO } from "./timelineTheme";
@@ -53,8 +53,8 @@ export interface HistoricoProps {
    isLoading?: boolean;
    /** A carga dos logs falhou — a seção diz isso, em vez de sumir */
    isError?: boolean;
-   /** Nova tentativa de carga, quando o consumidor souber refazê-la */
-   onRetry?: () => void;
+   /** Nova tentativa de carga */
+   onRetry: () => void;
    /** Nova tentativa em curso (`isFetching` da query): desabilita o botão */
    isRetrying?: boolean;
 }
@@ -109,7 +109,11 @@ export function Historico({
             {title}
          </Heading>
          {!isLoading && erroComDado && (
-            <HistoricoRefetchAviso onRetry={onRetry} isRetrying={isRetrying} />
+            <StaleNotice
+               message="Não foi possível atualizar o histórico"
+               onRetry={onRetry}
+               retrying={isRetrying}
+            />
          )}
          {/* Focável: com `overflow-y-auto` o teclado só rola uma região que
              recebe foco (axe `scrollable-region-focusable`). `ring-inset`
@@ -128,25 +132,13 @@ export function Historico({
                // isso passaria do teto e faria o esqueleto rolar.
                <AuditTimelineSkeleton linhasPorEvento={[2]} />
             ) : erroSemDado ? (
-               <div
-                  role="alert"
-                  className="flex flex-wrap items-center gap-3 py-4 text-xs text-red-600"
-               >
-                  <span className="flex items-center gap-2">
-                     <HiExclamationCircle className="h-5 w-5 shrink-0" />
-                     Não foi possível carregar o histórico.
-                  </span>
-                  {onRetry && (
-                     <Button
-                        size="xs"
-                        color="light"
-                        onClick={onRetry}
-                        disabled={isRetrying}
-                     >
-                        Tentar novamente
-                     </Button>
-                  )}
-               </div>
+               <ErrorState
+                  embedded
+                  compact
+                  title="Não foi possível carregar o histórico"
+                  onRetry={onRetry}
+                  retrying={isRetrying}
+               />
             ) : (
                <Timeline theme={TIMELINE_DENSO}>
                   {/* Item de criação (sempre o mais antigo) */}

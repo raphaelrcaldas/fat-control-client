@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "flowbite-react";
 import { HiPlus } from "react-icons/hi";
-import { MdErrorOutline, MdOutlineRateReview } from "react-icons/md";
+import { MdOutlineRateReview } from "react-icons/md";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EnviarFeedbackModal } from "@/components/feedback/EnviarFeedbackModal";
 import {
@@ -15,6 +15,10 @@ import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { ConversaModal } from "./components/ConversaModal";
 import { FeedbackCard } from "./components/FeedbackCard";
 import { FeedbackListSkeleton } from "./components/FeedbackListSkeleton";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
  * "Meus feedbacks" — contrapartida do autor no client (o FatBird já tem a
@@ -49,40 +53,17 @@ export default function MeusFeedbacksPage() {
 
    return (
       <div className="space-y-2">
-         {/* Masthead — padrão canônico de `ops/operacoes/page.tsx`. */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
+         <PageHeader
+            icon={MdOutlineRateReview}
+            section="Suporte"
+            title="Meus feedbacks"
+         >
+            <HeaderAction
+               icon={HiPlus}
+               label="Novo feedback"
+               onClick={() => setNovoAberto(true)}
             />
-            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <MdOutlineRateReview className="h-6 w-6" aria-hidden />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Suporte
-                     </span>
-                     <h1
-                        title="Meus feedbacks"
-                        className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
-                     >
-                        Meus feedbacks
-                     </h1>
-                  </div>
-               </div>
-               <Button
-                  color="primary"
-                  size="sm"
-                  onClick={() => setNovoAberto(true)}
-                  className="text-xs font-semibold whitespace-nowrap"
-               >
-                  <HiPlus className="h-4 w-4 sm:mr-2" aria-hidden />
-                  <span className="sr-only sm:not-sr-only">Novo feedback</span>
-               </Button>
-            </div>
-         </header>
+         </PageHeader>
 
          {isLoading && <FeedbackListSkeleton />}
 
@@ -92,28 +73,11 @@ export default function MeusFeedbacksPage() {
              (ex.: `refetchOnWindowFocus`) não pode derrubar a lista por
              cima do que já se sabe — vira aviso discreto, abaixo. */}
          {isError && feedbacks.length === 0 && (
-            <div
-               role="alert"
-               className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-7 text-center shadow-sm"
-            >
-               <MdErrorOutline className="h-8 w-8 text-red-600" aria-hidden />
-               <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                     Não foi possível carregar seus feedbacks
-                  </p>
-                  <p className="text-xs text-slate-500">
-                     Verifique a conexão e tente novamente.
-                  </p>
-               </div>
-               <Button
-                  color="light"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => refetch()}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar seus feedbacks"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {!isLoading && !isError && feedbacks.length === 0 && (
@@ -138,26 +102,7 @@ export default function MeusFeedbacksPage() {
          {feedbacks.length > 0 && (
             <>
                {isError && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <MdErrorOutline
-                        aria-hidden
-                        className="size-3.5 shrink-0"
-                     />
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar a lista
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice onRetry={refetch} retrying={isFetching} />
                )}
                <div className="space-y-2.5">
                   {feedbacks.map((feedback) => (

@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button } from "flowbite-react";
-import { FaSitemap } from "react-icons/fa6";
+import { Badge } from "flowbite-react";
+import { FaPlus, FaSitemap } from "react-icons/fa6";
 import PermDenied from "@/app/components/permDenied";
 import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
 import { useToast } from "@/app/context/toast";
@@ -15,8 +15,11 @@ import {
 } from "@/hooks/queries";
 import type { Tenant } from "services/routes/tenants";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { TenantsHeader } from "./components/TenantsHeader";
 import { TenantsTable, TenantsTableSkeleton } from "./components/TenantsTable";
 import { TenantRegisterModal } from "./components/TenantRegisterModal";
 import { TenantConfigModal } from "./components/TenantConfigModal";
@@ -121,10 +124,31 @@ export default function TenantsPage() {
    // A leitura é aberta na API; gravar exige admin de sistema
    if (!isSystemAdmin) return <PermDenied />;
 
+   const header = (
+      <PageHeader
+         tone="system"
+         icon={FaSitemap}
+         section="Administração"
+         title="Tenants"
+      >
+         {!isLoading && tenantsData && (
+            <Badge color="gray" size="sm" className="hidden sm:block">
+               {tenants.length} {tenants.length === 1 ? "tenant" : "tenants"}
+            </Badge>
+         )}
+         <HeaderAction
+            icon={FaPlus}
+            label="Registrar Tenant"
+            color="light"
+            onClick={() => setShowRegisterModal(true)}
+         />
+      </PageHeader>
+   );
+
    if (isLoading) {
       return (
          <div className="space-y-2">
-            <TenantsHeader onRegister={() => setShowRegisterModal(true)} />
+            {header}
             <TenantsTableSkeleton rows={6} />
          </div>
       );
@@ -134,53 +158,22 @@ export default function TenantsPage() {
    if (error && !tenantsData) {
       return (
          <div className="space-y-2">
-            <TenantsHeader onRegister={() => setShowRegisterModal(true)} />
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar tenants. Por favor, tente novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            {header}
+            <ErrorState
+               title="Não foi possível carregar os tenants"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          </div>
       );
    }
 
    return (
       <div className="space-y-2">
-         <TenantsHeader
-            count={tenants.length}
-            onRegister={() => setShowRegisterModal(true)}
-         />
+         {header}
 
          {/* Refetch que falhou com a lista em tela: mantém e avisa */}
-         {error && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar a lista de tenants
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
-         )}
+         {error && <StaleNotice onRetry={refetch} retrying={isFetching} />}
 
          {tenants.length === 0 ? (
             <EmptyState

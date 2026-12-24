@@ -5,10 +5,8 @@ import {
    FaCalendarCheck,
    FaListCheck,
    FaMagnifyingGlass,
-   FaTriangleExclamation,
+   FaPlus,
 } from "react-icons/fa6";
-import { Button } from "flowbite-react";
-import { MdErrorOutline } from "react-icons/md";
 import { useToast } from "@/app/context/toast";
 import {
    usePaops,
@@ -21,7 +19,11 @@ import {
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type { PaopResumo, StatusPaop } from "services/routes/instrucao/paops";
-import { PaopHeader } from "./components/PaopHeader";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { PermBased } from "../../hooks/usePermBased";
 import { PaopAnoBar } from "./components/PaopAnoBar";
 import { PaopItemCard } from "./components/PaopItemCard";
 import { PaopFormModal } from "./components/PaopFormModal";
@@ -176,63 +178,47 @@ export default function PaopPage() {
 
    return (
       <div className="space-y-2">
-         <PaopHeader
-            onCreate={() => {
-               setEditando(null);
-               setShowForm(true);
-            }}
-         />
+         <PageHeader icon={FaCalendarCheck} section="Instrução" title="PAOP">
+            <PermBased resource="instrucao.paop" requiredPerm="create">
+               <HeaderAction
+                  icon={FaPlus}
+                  label="Novo PAOP"
+                  onClick={() => {
+                     setEditando(null);
+                     setShowForm(true);
+                  }}
+               />
+            </PermBased>
+         </PageHeader>
 
          {(erroListaComDados || erroPlanoComDados) && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  {erroListaComDados && erroPlanoComDados
+            <StaleNotice
+               message={`${
+                  erroListaComDados && erroPlanoComDados
                      ? "Não foi possível atualizar a lista de anos e o plano"
                      : erroListaComDados
                        ? "Não foi possível atualizar a lista de anos"
-                       : "Não foi possível atualizar o plano"}{" "}
-                  — mostrando os últimos dados.
-               </span>
-               <button
-                  type="button"
-                  onClick={() => {
-                     if (erroListaComDados) refetch();
-                     if (erroPlanoComDados) refetchPlano();
-                  }}
-                  disabled={
-                     (erroListaComDados && isFetching) ||
-                     (erroPlanoComDados && buscandoPlano)
-                  }
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+                       : "Não foi possível atualizar o plano"
+               } — mostrando os últimos dados.`}
+               onRetry={() => {
+                  if (erroListaComDados) refetch();
+                  if (erroPlanoComDados) refetchPlano();
+               }}
+               retrying={
+                  (erroListaComDados && isFetching) ||
+                  (erroPlanoComDados && buscandoPlano)
+               }
+            />
          )}
 
          {isLoading ? (
             <PaopSkeleton />
          ) : error && !paopsData ? (
-            <EmptyState
-               icon={FaTriangleExclamation}
-               title="Erro ao carregar os PAOPs"
-               description={
-                  error instanceof Error ? error.message : "Tente novamente"
-               }
-               action={
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               }
+            <ErrorState
+               title="Não foi possível carregar os PAOPs"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
             />
          ) : !selecionado ? (
             <EmptyState
@@ -258,24 +244,11 @@ export default function PaopPage() {
                {carregandoPlano ? (
                   <PaopSkeleton />
                ) : erroPlano && !paop ? (
-                  <EmptyState
-                     icon={FaTriangleExclamation}
-                     title="Erro ao carregar o plano"
-                     description={
-                        erroDoPlano instanceof Error
-                           ? erroDoPlano.message
-                           : "Tente novamente"
-                     }
-                     action={
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={() => refetchPlano()}
-                           disabled={buscandoPlano}
-                        >
-                           Tentar novamente
-                        </Button>
-                     }
+                  <ErrorState
+                     title="Não foi possível carregar o plano"
+                     error={erroDoPlano}
+                     onRetry={refetchPlano}
+                     retrying={buscandoPlano}
                   />
                ) : itens.length === 0 ? (
                   <EmptyState

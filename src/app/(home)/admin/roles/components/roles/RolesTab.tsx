@@ -6,6 +6,8 @@ import { FaPlus, FaShieldHalved } from "react-icons/fa6";
 import { usePermissions } from "@/hooks/queries/useSecurity";
 import { useRoles } from "@/hooks/queries/useRoles";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { RoleDetail } from "services/routes/security/roles";
 import { RoleCard } from "./RoleCard";
@@ -55,23 +57,11 @@ export default function RolesTab() {
       // "Nenhum perfil encontrado".
       if (hasError && !ready) {
          return (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Não foi possível carregar os perfis. Por favor, tente
-                  novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={retry}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os perfis"
+               onRetry={retry}
+               retrying={isFetching}
+            />
          );
       }
 
@@ -88,22 +78,11 @@ export default function RolesTab() {
          <div className="space-y-3">
             {/* Refetch que falhou com dado em tela: mantém os cards e avisa */}
             {hasError && (
-               <p
-                  role="status"
-                  className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-               >
-                  <span className="min-w-0 flex-1 truncate">
-                     Não foi possível atualizar os perfis
-                  </span>
-                  <button
-                     type="button"
-                     onClick={retry}
-                     disabled={isFetching}
-                     className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                  >
-                     Tentar novamente
-                  </button>
-               </p>
+               <StaleNotice
+                  message="Não foi possível atualizar os perfis"
+                  onRetry={retry}
+                  retrying={isFetching}
+               />
             )}
             {roles.map((role) => (
                <RoleCard

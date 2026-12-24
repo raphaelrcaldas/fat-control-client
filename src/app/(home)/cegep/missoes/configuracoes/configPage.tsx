@@ -21,7 +21,6 @@ import {
 import { Etiqueta, coresPredefinidas } from "services/routes/cegep/missoes";
 import { useToast } from "@/app/context/toast";
 import {
-   HiX,
    HiTag,
    HiPencil,
    HiTrash,
@@ -31,6 +30,8 @@ import {
 } from "react-icons/hi";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { ConfiguracoesSkeleton } from "./ConfiguracoesSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export function ConfigPage() {
    // React Query hooks
@@ -148,47 +149,21 @@ export function ConfigPage() {
             {loading ? (
                <ConfiguracoesSkeleton />
             ) : isError && etiquetas.length === 0 ? (
-               <div
-                  role="alert"
-                  className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-8 text-center shadow-sm"
-               >
-                  <p className="text-xs font-medium text-red-800">
-                     Não foi possível carregar as etiquetas
-                  </p>
-                  <Button
-                     color="light"
-                     size="sm"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  title="Não foi possível carregar as etiquetas"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : (
                <div className="rounded border border-slate-200 bg-white p-3.5">
                   {/* Refetch que falha com a lista já em tela: mantém o dado
                       e avisa, em vez de trocar a tela pelo erro. */}
                   {isError && (
-                     <p
-                        role="status"
-                        className="mb-4 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                     >
-                        <HiExclamation
-                           aria-hidden
-                           className="size-3.5 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                           Não foi possível atualizar a lista
-                        </span>
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice
+                        className="mb-4"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
                   <div className="mb-3 flex items-center justify-between gap-2">
                      <div className="flex min-w-0 items-center gap-2">

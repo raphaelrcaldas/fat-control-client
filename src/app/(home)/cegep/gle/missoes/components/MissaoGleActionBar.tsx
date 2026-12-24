@@ -1,10 +1,10 @@
-import { Button, Spinner } from "flowbite-react";
 import { HiCheck, HiTrash } from "react-icons/hi";
 
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import type { MissaoGle } from "services/routes/cegep/gleMissoes";
 
 import { GerarGleDocxButton } from "./GerarGleDocxButton";
+import { HeaderAction } from "@/components/header/HeaderAction";
 
 interface MissaoGleActionBarProps {
    isNew: boolean;
@@ -35,23 +35,15 @@ export function MissaoGleActionBar({
             resource="cegep.gle"
             requiredPerm={isNew ? "create" : "update"}
          >
-            <Button
-               color="primary"
+            <HeaderAction
                size="xs"
+               icon={HiCheck}
+               label={isNew ? "Criar missão" : "Salvar"}
+               busy={isLoading}
+               busyLabel="Salvando…"
                onClick={onSave}
                disabled={isLoading}
-               aria-busy={isLoading}
-               className="disabled:cursor-not-allowed disabled:opacity-50"
-            >
-               {isLoading ? (
-                  <Spinner size="sm" color="white" className="sm:mr-2" />
-               ) : (
-                  <HiCheck className="size-3.5 sm:mr-2" />
-               )}
-               <span className="sr-only sm:not-sr-only">
-                  {isLoading ? "Salvando…" : isNew ? "Criar missão" : "Salvar"}
-               </span>
-            </Button>
+            />
          </PermBased>
 
          {!isNew && missao && (
@@ -62,17 +54,15 @@ export function MissaoGleActionBar({
 
          {!isNew && (
             <PermBased resource="cegep.gle" requiredPerm="delete">
-               <Button
+               <HeaderAction
+                  size="xs"
                   color="red"
                   outline
-                  size="xs"
+                  icon={HiTrash}
+                  label="Excluir"
                   onClick={onDelete}
                   disabled={isLoading}
-                  className="disabled:cursor-not-allowed disabled:opacity-50"
-               >
-                  <HiTrash className="size-3.5 sm:mr-2" />
-                  <span className="sr-only sm:not-sr-only">Excluir</span>
-               </Button>
+               />
             </PermBased>
          )}
       </>

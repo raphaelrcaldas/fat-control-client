@@ -31,7 +31,9 @@ function log(overrides: Partial<UserActionLog>): UserActionLog {
 const fieldLabels = { func: "Função", oper: "Operacionalidade" };
 
 function renderHistorico(logs: UserActionLog[]) {
-   render(<Historico logs={logs} fieldLabels={fieldLabels} />);
+   render(
+      <Historico onRetry={vi.fn()} logs={logs} fieldLabels={fieldLabels} />
+   );
 }
 
 describe("Historico", () => {
@@ -164,6 +166,7 @@ describe("Historico", () => {
    it("erro sem eventos mostra o alerta, nunca uma trilha só com a criação", () => {
       render(
          <Historico
+            onRetry={vi.fn()}
             logs={[]}
             createdAt="2026-08-31T17:40:13"
             fieldLabels={fieldLabels}

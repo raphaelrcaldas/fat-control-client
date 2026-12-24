@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { FaPassport } from "react-icons/fa";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
 import { usePassaportes, usePassaportesOrfaos } from "@/hooks/queries";
 import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
 import { usePassaportesFilters } from "./hooks/usePassaportesFilters";
@@ -23,6 +22,9 @@ import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
 import { PASSAPORTES_EXPORT_COLUMNS } from "./exportColumns";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Fora do componente: identidade estavel, para o `toggle` do carrinho nao
 // mudar a cada render e derrubar o `memo` das linhas.
@@ -95,7 +97,9 @@ export default function PassaportesPage() {
    const { hasPerm } = usePermBased();
    const canCleanOrfaos = hasPerm("inteligencia.passaportes", "delete");
    const orfaosQuery = usePassaportesOrfaos(canCleanOrfaos);
-   const booting = isLoading || (canCleanOrfaos && orfaosQuery.isLoading);
+   // `isFetched`, e não `isLoading`: numa falha o alerta monta e consulta de
+   // novo, o que voltaria ao skeleton e o desmontaria, sem fim.
+   const booting = isLoading || (canCleanOrfaos && !orfaosQuery.isFetched);
 
    return (
       // `md:pb-24` reservado SEMPRE a partir de `md` (onde a tabela, e com ela
@@ -109,28 +113,11 @@ export default function PassaportesPage() {
             !cart.isEmpty && "pb-24"
          )}
       >
-         {/* Masthead */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <FaPassport className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Inteligência
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Passaportes
-                     </h1>
-                  </div>
-               </div>
-            </div>
-         </header>
+         <PageHeader
+            icon={FaPassport}
+            section="Inteligência"
+            title="Passaportes"
+         />
 
          {booting ? (
             <SummaryBarSkeleton />
@@ -191,48 +178,21 @@ export default function PassaportesPage() {
                   </div>
                </>
             ) : isError && passaportesData.length === 0 ? (
-               <div
-                  role="alert"
-                  className="flex flex-col items-center justify-center gap-1 px-6 py-12 text-center"
-               >
-                  <p className="text-xs font-semibold text-red-800">
-                     Não foi possível carregar os passaportes
-                  </p>
-                  <p className="max-w-md text-xs text-slate-500">
-                     {error instanceof Error
-                        ? error.message
-                        : "Erro desconhecido"}
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     className="mt-3"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar os passaportes"
+                  error={error}
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : (
                <>
                   {isError && (
-                     <div
-                        role="status"
-                        className="flex flex-wrap items-center justify-between gap-2 border-t border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800"
-                     >
-                        <span>
-                           Não foi possível atualizar os passaportes. Exibindo a
-                           última consulta.
-                        </span>
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                        >
-                           Tentar novamente
-                        </Button>
-                     </div>
+                     <StaleNotice
+                        className="mx-2 mt-2"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
                   <div
                      className={clsx(

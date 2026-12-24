@@ -29,6 +29,8 @@ import { TbSquareOff } from "react-icons/tb";
 import { useToast } from "@/app/context/toast";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useQuadsByTrip, useDeleteQuad } from "@/hooks/queries";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface QuadsTripProps {
    trip: CrewMember;
@@ -297,27 +299,21 @@ export function QuadsTrip({
                      <LoadingState comSelecao={comSelecao} />
                   ) : isError && quads.length === 0 ? (
                      <ErrorState
-                        onRetry={() => refetch()}
-                        isFetching={isFetching}
+                        embedded
+                        compact
+                        title="Não foi possível carregar os quadrinhos"
+                        onRetry={refetch}
+                        retrying={isFetching}
                      />
                   ) : quads.length > 0 ? (
                      <>
                         {/* Refetch falho com a lista em tela: mantém e avisa. */}
                         {isError && (
-                           <div
-                              role="status"
-                              className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
-                           >
-                              A atualização falhou — mostrando os últimos dados.
-                              <button
-                                 type="button"
-                                 onClick={() => refetch()}
-                                 disabled={isFetching}
-                                 className="font-semibold underline underline-offset-2 disabled:opacity-50"
-                              >
-                                 Tentar novamente
-                              </button>
-                           </div>
+                           <StaleNotice
+                              className="m-2"
+                              onRetry={refetch}
+                              retrying={isFetching}
+                           />
                         )}
                         <Table theme={{ root: { base: "text-xs" } }}>
                            <TableHead>
@@ -571,34 +567,6 @@ function LoadingState({ comSelecao }: { comSelecao: boolean }) {
                </div>
             ))}
          </div>
-      </div>
-   );
-}
-
-function ErrorState({
-   onRetry,
-   isFetching,
-}: {
-   onRetry: () => void;
-   isFetching: boolean;
-}) {
-   return (
-      <div className="flex flex-col items-center justify-center gap-2 px-3.5 py-9">
-         <p className="text-xs font-semibold text-gray-700">
-            Erro ao carregar os quadrinhos
-         </p>
-         <p className="text-center text-xs text-gray-500">
-            Não foi possível buscar os dados deste tripulante.
-         </p>
-         <Button
-            color="light"
-            size="xs"
-            className="mt-1"
-            onClick={onRetry}
-            disabled={isFetching}
-         >
-            Tentar novamente
-         </Button>
       </div>
    );
 }

@@ -1,14 +1,15 @@
 "use client";
 
-import { Button, Timeline } from "flowbite-react";
-import { HiClock, HiExclamationCircle } from "react-icons/hi";
+import { Timeline } from "flowbite-react";
+import { HiClock } from "react-icons/hi";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
 import { FormSection } from "./FormSection";
 import { OrdemHistoricoItem } from "./OrdemHistoricoItem";
 import { OrdemHistoricoSkeleton } from "./OrdemHistoricoSkeleton";
 import { useOrdemHistorico } from "./hooks/useOrdemHistorico";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface OrdemHistoricoProps {
    /** Id da OM já salva — a seção não existe na tela de criação. */
@@ -45,30 +46,21 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
          {isLoading ? (
             <OrdemHistoricoSkeleton />
          ) : isError && !hasData ? (
-            <div
-               role="alert"
-               className="flex flex-wrap items-center gap-3 text-xs text-red-600"
-            >
-               <span className="flex items-center gap-2">
-                  <HiExclamationCircle className="h-5 w-5 shrink-0" />
-                  Não foi possível carregar o histórico desta Ordem de Missão.
-               </span>
-               <Button
-                  size="xs"
-                  color="light"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               embedded
+               compact
+               title="Não foi possível carregar o histórico desta Ordem de Missão"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (
             <>
                {isError && (
-                  <HistoricoRefetchAviso
+                  <StaleNotice
+                     message="Não foi possível atualizar o histórico"
                      className="mb-2"
                      onRetry={() => refetch()}
-                     isRetrying={isFetching}
+                     retrying={isFetching}
                   />
                )}
                {events.length === 0 ? (

@@ -1,7 +1,9 @@
 import clsx from "clsx";
-import { Alert, Button } from "flowbite-react";
+import { Button } from "flowbite-react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { ApiError } from "services/Api";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useRelatorioAnual } from "@/hooks/queries/useRelatorioAnual";
 import { RelatorioConteudo } from "./RelatorioConteudo";
 import { RelatorioSkeleton } from "./RelatorioSkeleton";
@@ -20,25 +22,21 @@ export function RelatorioAnualPanel({
       query.error instanceof ApiError && query.error.status === 404;
    return (
       <div className="space-y-2">
-         {query.isError && !naoEncontrado && (
-            <Alert color="failure" className="text-xs">
-               <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                     {query.data
-                        ? "Não foi possível atualizar o relatório. Exibindo a última consulta disponível."
-                        : "Não foi possível carregar o relatório anual."}
-                  </span>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => void query.refetch()}
-                     disabled={query.isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
-            </Alert>
-         )}
+         {query.isError &&
+            !naoEncontrado &&
+            (query.data ? (
+               <StaleNotice
+                  message="Não foi possível atualizar o relatório"
+                  onRetry={query.refetch}
+                  retrying={query.isFetching}
+               />
+            ) : (
+               <ErrorState
+                  title="Não foi possível carregar o relatório anual"
+                  onRetry={query.refetch}
+                  retrying={query.isFetching}
+               />
+            ))}
          {naoEncontrado ? (
             <div
                role="alert"

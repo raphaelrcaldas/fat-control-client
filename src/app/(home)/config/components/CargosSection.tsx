@@ -14,6 +14,8 @@ import {
 } from "services/routes/config";
 import type { UserPublic } from "services/routes/users";
 import { SearchUser } from "../../users/components/searchUser";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Rótulo do cargo enquanto não há titular (o `label` autoritativo vem do
 // backend junto do titular — aqui só nomeamos a linha vazia).
@@ -102,42 +104,22 @@ export function CargosSection() {
          ) : isError && !cargosData ? (
             // Falha sem dado: listar "Não definido" faria o admin achar que
             // os cargos estão vagos (e redefini-los por cima)
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar os cargos. Por favor, tente novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               embedded
+               compact
+               title="Não foi possível carregar os cargos"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (
             <>
                {/* Refetch que falhou com os titulares em tela: mantém e avisa */}
                {isError && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar os cargos
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     message="Não foi possível atualizar os cargos"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
                <ul className="divide-y divide-slate-100 rounded border border-slate-200">
                   {CARGOS.map((cargo) => {

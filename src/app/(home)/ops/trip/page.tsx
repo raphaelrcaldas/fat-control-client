@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button, Select, Table, TableBody } from "flowbite-react";
 import clsx from "clsx";
-import { HiExclamationCircle, HiRefresh, HiUserGroup } from "react-icons/hi";
+import { HiUserGroup } from "react-icons/hi";
 import { Pagination } from "@/components/Pagination";
 import { SearchUser } from "./components/searchUserTrip";
 import { TripCard } from "./components/TripCard";
@@ -22,6 +22,9 @@ import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
 import { tripsExportColumns } from "./exportColumns";
 import type { Trip } from "./types/trip.types";
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Fora do componente: identidade estavel para o carrinho. A listagem sempre
 // traz `id`; o opcional do tipo e da linha nova da grade de cadastro.
@@ -101,50 +104,27 @@ export default function TripPage() {
             !cart.isEmpty && "pb-24"
          )}
       >
-         {/* Masthead — padrão canônico do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <HiUserGroup className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Gestão Operacional
-                     </span>
-                     <div className="flex items-baseline gap-2">
-                        <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                           Tripulantes
-                        </h1>
-                        {/* O contador substitui a antiga coluna "Status": o
-                            recorte ativo/inativo e binario, entao a lista e
-                            sempre homogenea e a coluna repetia o filtro. */}
-                        {!loading && !isError && (
-                           <span className="text-xs font-medium text-slate-500">
-                              {totalTrips} {listaAtivos ? "ativos" : "inativos"}
-                           </span>
-                        )}
-                     </div>
-                  </div>
-               </div>
-
-               {/* No celular a acao de cadastro nao acontece: a tela e de
-                   consulta, e o botao roubava uma faixa inteira do masthead. */}
-               <div className="hidden md:block">
-                  <PermBased
-                     resource={"ops.tripulantes"}
-                     requiredPerm={"create"}
-                  >
-                     <SearchUser onOpenChange={setCadastroAberto} />
-                  </PermBased>
-               </div>
+         <PageHeader
+            icon={HiUserGroup}
+            section="Gestão Operacional"
+            title="Tripulantes"
+            // O contador substitui a antiga coluna "Status": o recorte
+            // ativo/inativo é binário e a coluna repetia o filtro.
+            note={
+               loading
+                  ? "Carregando…"
+                  : !isError &&
+                    `${totalTrips} ${listaAtivos ? "ativos" : "inativos"}`
+            }
+         >
+            {/* No celular a ação de cadastro não acontece: a tela é de
+                consulta. */}
+            <div className="hidden md:block">
+               <PermBased resource={"ops.tripulantes"} requiredPerm={"create"}>
+                  <SearchUser onOpenChange={setCadastroAberto} />
+               </PermBased>
             </div>
-         </header>
+         </PageHeader>
 
          {/* Card da lista */}
          <div className="relative overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
@@ -175,25 +155,12 @@ export default function TripPage() {
             {loading ? (
                <TripListSkeleton rows={perPage} />
             ) : isError && trips.length === 0 ? (
-               <div className="flex min-h-96 flex-col items-center justify-center px-4 text-center">
-                  <HiExclamationCircle className="mb-2 h-8 w-8 text-red-500" />
-                  <h2 className="mb-1 text-base font-semibold text-slate-700">
-                     Não foi possível carregar os tripulantes
-                  </h2>
-                  <p className="mb-4 max-w-md text-xs text-slate-500">
-                     A lista não chegou do servidor. Nada foi perdido — tente
-                     novamente.
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     <HiRefresh className="mr-1.5 h-4 w-4" />
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar os tripulantes"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : trips.length === 0 && isPlaceholderData ? (
                // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
                // depois do "Limpar" ela ainda é a do filtro antigo, e nem
@@ -233,21 +200,11 @@ export default function TripPage() {
                       de erro — trocar 25 linhas boas por um aviso e o oposto do
                       "refetch suave" da regra de TanStack Query. */}
                   {isError && (
-                     <div
-                        role="status"
-                        className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900"
-                     >
-                        <HiExclamationCircle className="h-4 w-4 shrink-0" />A
-                        atualização falhou — mostrando os últimos dados.
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="font-semibold underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </div>
+                     <StaleNotice
+                        className="m-2"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
 
                   {/* Refetch suave: mantém os dados e esmaece (keepPreviousData) */}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Label, Spinner, TextInput } from "flowbite-react";
-import { HiOutlineCheck, HiOutlineUserGroup } from "react-icons/hi";
+import { HiOutlineCheck } from "react-icons/hi";
 import { useToast } from "@/app/context/toast";
 import {
    useFuncoes,
@@ -12,6 +12,8 @@ import {
 import { getFuncColors } from "@/constants/tripulantes/funcoes";
 import type { FuncaoOrgItem } from "services/routes/funcs";
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
  * Funções que a unidade opera.
@@ -153,42 +155,21 @@ export function FuncoesSection() {
          {isLoading ? (
             <FuncoesSkeleton />
          ) : bloqueado ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar as funções da unidade. Por favor, tente
-                  novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={tentarDeNovo}
-                  disabled={fetchingCatalogo}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               embedded
+               compact
+               title="Não foi possível carregar as funções da unidade"
+               onRetry={tentarDeNovo}
+               retrying={fetchingCatalogo}
+            />
          ) : (
             <>
                {falhaComDado && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar as funções
-                     </span>
-                     <button
-                        type="button"
-                        onClick={tentarDeNovo}
-                        disabled={fetchingCatalogo}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     message="Não foi possível atualizar as funções"
+                     onRetry={tentarDeNovo}
+                     retrying={fetchingCatalogo}
+                  />
                )}
                <ul className="divide-y divide-slate-100 rounded border border-slate-200">
                   {catalogo.map((func) => {

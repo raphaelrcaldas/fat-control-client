@@ -2,7 +2,7 @@
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
-import { Button, TextInput } from "flowbite-react";
+import { TextInput } from "flowbite-react";
 import { FaCubes, FaMagnifyingGlass } from "react-icons/fa6";
 import { useToast } from "@/app/context/toast";
 import {
@@ -19,6 +19,8 @@ import type {
 } from "services/routes/security/resources";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ResourceFormModal } from "./ResourceFormModal";
 import { ResourcesTable, ResourcesTableSkeleton } from "./ResourcesTable";
@@ -221,49 +223,29 @@ export default function ResourcesTab() {
          {isLoading ? (
             <ResourcesTableSkeleton rows={8} />
          ) : blockingError ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs font-medium text-red-800">
-                  Não foi possível carregar os recursos.
-               </p>
-               <p className="text-xs text-red-700">{blockingError.message}</p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os recursos"
+               error={blockingError}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (
             <>
                {/* Falha de refetch (recursos) ou da contagem de permissões:
                    a tabela fica e o aviso é discreto */}
                {(error || permissionsError) && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <span className="min-w-0 flex-1 truncate">
-                        {error
+                  <StaleNotice
+                     message={
+                        error
                            ? "Não foi possível atualizar os recursos"
-                           : "Não foi possível carregar a contagem de permissões"}
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => {
-                           if (error) refetch();
-                           if (permissionsError) refetchPermissions();
-                        }}
-                        disabled={isFetching || isFetchingPermissions}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                           : "Não foi possível carregar a contagem de permissões"
+                     }
+                     onRetry={() => {
+                        if (error) refetch();
+                        if (permissionsError) refetchPermissions();
+                     }}
+                     retrying={isFetching || isFetchingPermissions}
+                  />
                )}
                {filteredResources.length === 0 ? (
                   <EmptyState

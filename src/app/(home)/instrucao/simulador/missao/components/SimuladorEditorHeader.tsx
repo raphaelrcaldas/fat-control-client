@@ -2,8 +2,9 @@
 
 import type { RefObject } from "react";
 import { Button, Spinner } from "flowbite-react";
-import { HiArrowLeft, HiMenuAlt2, HiOutlineTrash } from "react-icons/hi";
+import { HiMenuAlt2, HiOutlineTrash } from "react-icons/hi";
 import clsx from "clsx";
+import { BackButton } from "@/components/header/BackButton";
 import { EDITOR_TOP_H } from "@/app/(home)/estatistica/etapas/missao/components/MissaoEditorLayout";
 
 interface SimuladorEditorHeaderProps {
@@ -58,14 +59,11 @@ export function SimuladorEditorHeader({
          )}
       >
          <div className="flex items-center gap-1">
-            <button
-               type="button"
-               onClick={onBack}
-               aria-label="Voltar para o simulador"
-               className="focus-visible:outline-primary-500 grid size-9 place-items-center rounded text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2"
-            >
-               <HiArrowLeft className="h-5 w-5" />
-            </button>
+            <BackButton
+               href="/instrucao/simulador"
+               label="Simulador"
+               onBack={onBack}
+            />
             {onOpenSidebar && (
                <button
                   ref={sidebarTriggerRef}

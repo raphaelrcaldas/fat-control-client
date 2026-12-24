@@ -1,16 +1,9 @@
 "use client";
 
-import type { ComponentType } from "react";
-import { Button, Spinner } from "flowbite-react";
-import {
-   HiX,
-   HiArrowLeft,
-   HiPencil,
-   HiBan,
-   HiCheckCircle,
-   HiSave,
-} from "react-icons/hi";
+import { HiX, HiPencil, HiBan, HiCheckCircle, HiSave } from "react-icons/hi";
 import clsx from "clsx";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import {
    STATUS_CONFIG,
@@ -37,55 +30,6 @@ interface OrdemFormHeaderProps {
    onCancelEdit: () => void;
    onApprove: () => void;
    onCancelOm: () => void;
-}
-
-// Botão de transição de status (Aprovar/Cancelar OM) com divisor e spinner —
-// mesmo markup nos modos leitura e edição
-function LifecycleButton({
-   onClick,
-   disabled,
-   busy,
-   busyLabel,
-   icon: Icon,
-   label,
-   title,
-}: {
-   onClick: () => void;
-   disabled: boolean;
-   busy: boolean;
-   busyLabel: string;
-   icon: ComponentType<{ className?: string; size?: number }>;
-   label: string;
-   title?: string;
-}) {
-   return (
-      <div className="flex items-center gap-3">
-         <div className="hidden h-8 w-px bg-gray-300 md:block" />
-         <Button
-            size="xs"
-            className="whitespace-nowrap"
-            color="primary"
-            type="button"
-            onClick={onClick}
-            disabled={disabled}
-            aria-busy={busy}
-            aria-label={busy ? busyLabel : label}
-            title={title}
-         >
-            {busy ? (
-               <>
-                  <Spinner color="white" size="sm" className="sm:mr-2" />
-                  <span className="hidden sm:inline">{busyLabel}</span>
-               </>
-            ) : (
-               <>
-                  <Icon className="sm:mr-2" size={16} />
-                  <span className="hidden sm:inline">{label}</span>
-               </>
-            )}
-         </Button>
-      </div>
-   );
 }
 
 // Cabeçalho fixo do formulário de OM: voltar, título/identificação, badge de
@@ -118,76 +62,35 @@ export function OrdemFormHeader({
    // Ações de ciclo de vida disponíveis para o status atual (máquina de estados)
    const transicoesStatus = getStatusTransitions(status);
    const statusCfg = STATUS_CONFIG[status as StatusType];
-   // No celular só cabe o número: a identificação é "numero/ORG/DDMMYY" e o
-   // número é saneado para [A-Z0-9-], então o 1º segmento é sempre ele
-   const numeroCurto = ordemIdentificacao.split("/")[0];
+   const semRegistro = isNew || isCloning;
+   const travado = isSaving || isApproving;
+   const faltaCampo = hasCamposEspeciaisVazios
+      ? "Preencha as ordens especiais vazias"
+      : undefined;
 
    return (
-      <header className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-2 py-3 shadow-sm sm:px-4 md:px-5">
-         <div className="flex min-w-0 flex-1 items-center gap-2 lg:gap-4">
-            <button
-               onClick={onClose}
-               className="flex h-9 w-8 shrink-0 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 sm:w-9"
-               aria-label="Voltar"
-            >
-               <HiArrowLeft size={24} />
-            </button>
-
-            {/* No celular, título e badge de status (abaixo) ficam ocultos
-                (sr-only) — sem isso a OM some da tela, sem identificação
-                nenhuma. Linha compacta, ao lado do botão voltar, truncando em
-                vez de quebrar linha. */}
-            {!isNew && !isCloning && (
-               <div
-                  className="flex min-w-0 items-center gap-2 md:hidden"
-                  title={ordemIdentificacao || undefined}
-               >
-                  {numeroCurto && (
-                     <span className="truncate font-mono text-xs text-gray-500 uppercase">
-                        OM {numeroCurto}
-                     </span>
-                  )}
-                  {statusCfg && (
-                     <span
-                        className={clsx(
-                           "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase",
-                           statusCfg.bg,
-                           statusCfg.text,
-                           statusCfg.border
-                        )}
-                     >
-                        {statusCfg.label}
-                     </span>
-                  )}
-               </div>
-            )}
-
-            <div className="sr-only min-w-0 md:not-sr-only md:block">
-               <h1 className="truncate text-base font-semibold text-gray-900">
-                  {title} Ordem de Missão
-               </h1>
-               {!isNew && !isCloning && ordemIdentificacao && (
-                  <p className="truncate font-mono text-xs text-gray-500 uppercase">
-                     {ordemIdentificacao}
-                  </p>
-               )}
-               {isCloning && ordemBasedIdentificacao && (
-                  <p className="truncate text-xs text-gray-500">
-                     Baseado em:{" "}
-                     <span className="font-mono uppercase">
-                        {ordemBasedIdentificacao}
-                     </span>
-                  </p>
-               )}
-            </div>
-         </div>
-
-         {/* Badge de status do objeto centralizado */}
-         {statusCfg && (
-            <div className="hidden flex-1 justify-center md:flex">
+      <DetailHeader
+         embedded
+         backHref="/ops/om"
+         backLabel="Ordens de Missão"
+         onBack={onClose}
+         eyebrow="Ordem de Missão"
+         eyebrowShort="OM"
+         title={
+            semRegistro
+               ? title
+               : ordemIdentificacao.toUpperCase() || "Sem número"
+         }
+         subtitle={
+            isCloning && ordemBasedIdentificacao
+               ? `Baseado em: ${ordemBasedIdentificacao.toUpperCase()}`
+               : undefined
+         }
+         badge={
+            statusCfg && (
                <span
                   className={clsx(
-                     "rounded-full border px-3 py-1.5 text-xs font-bold tracking-wider uppercase",
+                     "rounded-full border px-2 text-[10px] font-bold tracking-wider uppercase",
                      statusCfg.bg,
                      statusCfg.text,
                      statusCfg.border
@@ -195,138 +98,83 @@ export function OrdemFormHeader({
                >
                   {statusCfg.label}
                </span>
-            </div>
+            )
+         }
+      >
+         {isReadOnlyMode && status !== "cancelada" && (
+            <PermBased resource="ops.ordem_missao" requiredPerm="update">
+               <HeaderAction
+                  size="xs"
+                  color="light"
+                  icon={HiPencil}
+                  label="Editar"
+                  onClick={onToggleReadOnly}
+               />
+            </PermBased>
          )}
-
-         <div className="flex shrink-0 items-center justify-end gap-2 md:flex-1 md:gap-3">
-            {isReadOnlyMode && (
-               <>
-                  {status !== "cancelada" && (
-                     <PermBased
-                        resource={"ops.ordem_missao"}
-                        requiredPerm={"update"}
-                     >
-                        <Button
-                           size="xs"
-                           className="whitespace-nowrap"
-                           color="light"
-                           onClick={onToggleReadOnly}
-                           aria-label="Editar"
-                        >
-                           <HiPencil className="sm:mr-2" size={16} />
-                           <span className="hidden sm:inline">Editar</span>
-                        </Button>
-                     </PermBased>
-                  )}
-                  {/* Zona de ciclo de vida: transições derivadas do status */}
-                  {podeMudarStatus && transicoesStatus.includes("aprovar") && (
-                     <LifecycleButton
-                        onClick={onApprove}
-                        disabled={isApproving}
-                        busy={isApproving}
-                        busyLabel="Aprovando…"
-                        icon={HiCheckCircle}
-                        label="Aprovar OM"
-                     />
-                  )}
-                  {podeMudarStatus && transicoesStatus.includes("cancelar") && (
-                     <LifecycleButton
-                        onClick={onCancelOm}
-                        disabled={isCancelling}
-                        busy={isCancelling}
-                        busyLabel="Cancelando…"
-                        icon={HiBan}
-                        label="Cancelar OM"
-                     />
-                  )}
-               </>
+         {/* "Descartar alterações" só aparece quando há mudanças reais. Sem
+             mudanças, numa OM existente o botão vira "Cancelar" (apenas sai do
+             modo de edição, sem confirmação). Numa OM nova/clonada sem mudanças
+             não há nada a descartar — sair é pelo botão voltar. */}
+         {isEditable && (hasChanges || !semRegistro) && (
+            <HeaderAction
+               size="xs"
+               color="gray"
+               icon={HiX}
+               label={hasChanges ? "Descartar alterações" : "Cancelar"}
+               onClick={onCancelEdit}
+               disabled={travado}
+            />
+         )}
+         {isEditable && (
+            <HeaderAction
+               size="xs"
+               color="light"
+               type="submit"
+               form="ordem-form"
+               icon={HiSave}
+               label="Salvar"
+               busy={isSaving}
+               busyLabel="Salvando…"
+               disabled={
+                  (!hasChanges && !isCloning) ||
+                  hasCamposEspeciaisVazios ||
+                  travado
+               }
+               title={faltaCampo}
+            />
+         )}
+         {/* Ciclo de vida: transições derivadas do status */}
+         {(isReadOnlyMode || (isEditable && !isCloning)) &&
+            podeMudarStatus &&
+            transicoesStatus.includes("aprovar") && (
+               <HeaderAction
+                  size="xs"
+                  icon={HiCheckCircle}
+                  label="Aprovar OM"
+                  busy={isApproving}
+                  busyLabel="Aprovando…"
+                  onClick={onApprove}
+                  disabled={
+                     isApproving ||
+                     (isEditable && (hasCamposEspeciaisVazios || isSaving))
+                  }
+                  title={isEditable ? faltaCampo : undefined}
+               />
             )}
-
-            {isEditable && (
-               <>
-                  {/* "Descartar alterações" só aparece quando há mudanças reais.
-                     Sem mudanças, numa OM existente o botão vira "Cancelar" (apenas
-                     sai do modo de edição, sem confirmação). Numa OM nova/clonada sem
-                     mudanças não há nada a descartar — sair é pelo botão voltar do
-                     cabeçalho. */}
-                  {(hasChanges || (!isNew && !isCloning)) && (
-                     <Button
-                        size="xs"
-                        className="whitespace-nowrap"
-                        color="gray"
-                        onClick={onCancelEdit}
-                        disabled={isSaving || isApproving}
-                        aria-label={
-                           hasChanges ? "Descartar alterações" : "Cancelar"
-                        }
-                     >
-                        <HiX className="sm:mr-2" size={16} />
-                        <span className="hidden sm:inline">
-                           {hasChanges ? "Descartar alterações" : "Cancelar"}
-                        </span>
-                     </Button>
-                  )}
-                  <Button
-                     size="xs"
-                     className="whitespace-nowrap"
-                     color="light"
-                     type="submit"
-                     form="ordem-form"
-                     disabled={
-                        (!hasChanges && !isCloning) ||
-                        hasCamposEspeciaisVazios ||
-                        isSaving ||
-                        isApproving
-                     }
-                     aria-busy={isSaving}
-                     aria-label={isSaving ? "Salvando…" : "Salvar"}
-                     title={
-                        hasCamposEspeciaisVazios
-                           ? "Preencha as ordens especiais vazias"
-                           : undefined
-                     }
-                  >
-                     {isSaving ? (
-                        <>
-                           <Spinner
-                              color="primary"
-                              size="sm"
-                              className="sm:mr-2"
-                           />
-                           <span className="hidden sm:inline">Salvando…</span>
-                        </>
-                     ) : (
-                        <>
-                           <HiSave className="sm:mr-2" size={16} />
-                           <span className="hidden sm:inline">Salvar</span>
-                        </>
-                     )}
-                  </Button>
-                  {/* Zona de ciclo de vida: transições derivadas do status */}
-                  {!isCloning &&
-                     podeMudarStatus &&
-                     transicoesStatus.includes("aprovar") && (
-                        <LifecycleButton
-                           onClick={onApprove}
-                           disabled={
-                              hasCamposEspeciaisVazios ||
-                              isSaving ||
-                              isApproving
-                           }
-                           title={
-                              hasCamposEspeciaisVazios
-                                 ? "Preencha as ordens especiais vazias"
-                                 : undefined
-                           }
-                           busy={isApproving}
-                           busyLabel="Aprovando…"
-                           icon={HiCheckCircle}
-                           label="Aprovar OM"
-                        />
-                     )}
-               </>
+         {isReadOnlyMode &&
+            podeMudarStatus &&
+            transicoesStatus.includes("cancelar") && (
+               <HeaderAction
+                  size="xs"
+                  icon={HiBan}
+                  label="Cancelar OM"
+                  busy={isCancelling}
+                  busyLabel="Cancelando…"
+                  onClick={onCancelOm}
+                  disabled={isCancelling}
+               />
             )}
-         </div>
-      </header>
+      </DetailHeader>
    );
 }

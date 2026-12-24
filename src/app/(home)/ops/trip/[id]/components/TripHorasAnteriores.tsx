@@ -26,7 +26,7 @@ import {
 } from "@/hooks/queries/useHorasAnteriores";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { SectionCard } from "@/app/(home)/users/components/SectionCard";
 import {
@@ -53,6 +53,7 @@ import {
    removerLinha,
    type Alteracao,
 } from "./horasAnterioresForm";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 const ID_CADASTRAR = "horas-ant-cadastrar";
 const ID_ADICIONAR = "horas-ant-adicionar";
@@ -140,22 +141,12 @@ export function TripHorasAnteriores({
       if (!isError)
          return <TripHorasAnterioresSkeleton podeEditar={podeEditar} />;
       return (
-         <div
-            role="alert"
-            className="flex flex-col items-center gap-3 py-14 text-center"
-         >
-            <p className="text-sm text-gray-500">
-               Não foi possível carregar as horas anteriores.
-            </p>
-            <Button
-               color="primary"
-               size="xs"
-               onClick={() => refetch()}
-               disabled={isFetching}
-            >
-               Tentar novamente
-            </Button>
-         </div>
+         <ErrorState
+            embedded
+            title="Não foi possível carregar as horas anteriores"
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -284,10 +275,10 @@ export function TripHorasAnteriores({
    return (
       <div className="space-y-2">
          {isError && (
-            <HistoricoRefetchAviso
-               mensagem="Não foi possível atualizar as horas anteriores"
+            <StaleNotice
+               message="Não foi possível atualizar as horas anteriores"
                onRetry={() => refetch()}
-               isRetrying={isFetching}
+               retrying={isFetching}
             />
          )}
          {semLinha.length > 0 && (

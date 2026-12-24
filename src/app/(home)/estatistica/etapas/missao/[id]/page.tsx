@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button } from "flowbite-react";
-import { HiArrowLeft, HiRefresh } from "react-icons/hi";
 
 import {
    getMissao,
@@ -14,6 +12,8 @@ import {
 import { missaoEtpKeys } from "@/hooks/queries/useEtapas";
 import PermDenied from "@/app/components/permDenied";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { isNotFoundError } from "utils/apiErrors";
 
 import {
    MissaoDraftProvider,
@@ -47,7 +47,6 @@ function HydrateAndRender({
 
 export default function EditarMissaoPage() {
    const params = useParams<{ id: string }>();
-   const router = useRouter();
    const searchParams = useSearchParams();
    const idStr = params?.id ?? "";
    const id = Number(idStr);
@@ -63,7 +62,7 @@ export default function EditarMissaoPage() {
    const { hasPerm } = usePermBased();
    const canEdit = hasPerm("estatistica.etapas", "update");
 
-   const { data, isLoading, isError, error, refetch } = useQuery({
+   const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
       queryKey: missaoEtpKeys.detail(id),
       queryFn: ({ signal }) => getMissao(id, signal),
       enabled: enabled && canEdit,
@@ -75,49 +74,25 @@ export default function EditarMissaoPage() {
       return <PermDenied />;
    }
 
-   if (!enabled) {
-      return (
-         <div className="space-y-3 px-5 py-5">
-            <Alert color="failure" className="text-xs">
-               ID de missão inválido.
-            </Alert>
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => router.push("/estatistica/etapas")}
-            >
-               <HiArrowLeft className="mr-2 h-4 w-4" />
-               Voltar à lista
-            </Button>
-         </div>
-      );
-   }
-
+   // Com a missão já aberta, uma atualização que falha não pode trocar o editor
+   // pelo erro: o rascunho não salvo se perderia.
    // isError precisa vir antes do guard de loading: com a query em erro,
    // `data` fica undefined e o guard `!data` seguraria o skeleton para sempre
-   if (isError) {
+   if (!enabled || (isError && !data)) {
       return (
-         <div className="space-y-3 px-5 py-5">
-            <Alert color="failure" className="text-xs">
-               {error instanceof Error
-                  ? error.message
-                  : "Erro ao carregar a missão"}
-            </Alert>
-            <div className="flex flex-wrap gap-2">
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => router.push("/estatistica/etapas")}
-               >
-                  <HiArrowLeft className="mr-2 h-4 w-4" />
-                  Voltar à lista
-               </Button>
-               <Button color="light" size="xs" onClick={() => refetch()}>
-                  <HiRefresh className="mr-2 h-4 w-4" />
-                  Tentar novamente
-               </Button>
-            </div>
-         </div>
+         <DetailUnavailable
+            backHref="/estatistica/etapas"
+            backLabel="Etapas"
+            eyebrow="Etapas"
+            title="Missão"
+            notFound={!enabled || isNotFoundError(error)}
+            notFoundTitle="Missão não encontrada"
+            notFoundDescription={enabled ? undefined : "ID de missão inválido."}
+            errorTitle="Não foi possível carregar a missão"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 

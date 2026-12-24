@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/app/context/toast";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { EtiquetaChip } from "./EtiquetaChip";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 type LabelManagerProps = {
    isOpen: boolean;
@@ -32,7 +33,7 @@ type LabelManagerProps = {
    /** Estado da consulta do catálogo: sem ele, "0 etiquetas" é mentira. */
    labelsLoading?: boolean;
    labelsError?: boolean;
-   onRetry?: () => void;
+   onRetry: () => void;
    onLabelDeleted?: (id: number) => void;
 };
 
@@ -374,17 +375,12 @@ export function LabelManager({
                            </ul>
                         </div>
                      ) : labelsError && labels.length === 0 ? (
-                        <div
-                           role="alert"
-                           className="flex flex-wrap items-center gap-3 py-4 text-xs text-red-700"
-                        >
-                           Não foi possível carregar as etiquetas.
-                           {onRetry && (
-                              <Button size="xs" color="light" onClick={onRetry}>
-                                 Tentar novamente
-                              </Button>
-                           )}
-                        </div>
+                        <ErrorState
+                           embedded
+                           compact
+                           title="Não foi possível carregar as etiquetas"
+                           onRetry={onRetry}
+                        />
                      ) : labels.length === 0 ? (
                         <p className="py-4 text-center text-xs text-slate-500">
                            Nenhuma etiqueta cadastrada.

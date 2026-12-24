@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "flowbite-react";
-import { MdErrorOutline, MdOutlineRateReview, MdReply } from "react-icons/md";
+import { MdOutlineRateReview, MdReply } from "react-icons/md";
 import clsx from "clsx";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useToast } from "@/app/context/toast";
 import {
    TIPOS_AVISO_ADMIN,
@@ -133,29 +135,12 @@ export default function FeedbackPage() {
 
    return (
       <div className="flex flex-col space-y-2">
-         {/* Masthead — chrome slate neutro: escopo de admin de SISTEMA,
-             cross-tenant, sem a cor de marca de nenhuma org */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="absolute top-0 left-0 h-full w-1 bg-slate-600"
-            />
-            <div className="relative flex items-center justify-between gap-3 sm:gap-3.5">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 ring-1 ring-slate-200 ring-inset">
-                     <MdOutlineRateReview className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="block font-mono text-[10px] font-bold tracking-[0.3em] text-slate-600 uppercase">
-                        Administração
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Feedbacks
-                     </h1>
-                  </div>
-               </div>
-            </div>
-         </header>
+         <PageHeader
+            tone="system"
+            icon={MdOutlineRateReview}
+            section="Administração"
+            title="Feedbacks"
+         />
 
          {/* Filtro — os contadores SÃO o filtro. "Aguardando"
              vem primeiro: é a fila de trabalho; os status vêm depois. */}
@@ -210,49 +195,19 @@ export default function FeedbackPage() {
          {/* Falha de carga não é caixa vazia: dizer "nenhum feedback" quando
              a consulta quebrou esconde trabalho pendente. */}
          {semDado && (
-            <div
-               role="alert"
-               className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-7 text-center shadow-sm"
-            >
-               <MdErrorOutline className="h-8 w-8 text-red-600" aria-hidden />
-               <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                     Não foi possível carregar os feedbacks
-                  </p>
-                  <p className="text-xs text-slate-500">
-                     Verifique a conexão e tente novamente.
-                  </p>
-               </div>
-               <Button
-                  className="text-xs"
-                  size="sm"
-                  color="light"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os feedbacks"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {isError && feedbacksData && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar a caixa
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar a caixa"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {!isLoading && !isError && feedbacks.length === 0 && (

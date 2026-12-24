@@ -20,6 +20,7 @@ import { formatDateFull } from "utils/dateHandler";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { PostoAvatar } from "@/components/posto/PostoAvatar";
 import { UserPromotionsSkeleton } from "./UserPromotionsSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 // postos ordenados por antiguidade (menor ant = graduação superior)
 const pgOptions = [...postoGradRecords]
@@ -239,24 +240,13 @@ export function UserPromotions({ userId }: { userId: number }) {
    // histórico já em cache o erro não derruba a aba (cai na lista abaixo).
    if (error && !promosData) {
       return (
-         <div
-            role="alert"
-            className="flex flex-col items-center justify-center gap-3 py-14"
-         >
-            <p className="text-sm font-medium text-red-600">
-               {error instanceof Error
-                  ? error.message
-                  : "Erro ao carregar promoções"}
-            </p>
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => refetch()}
-               disabled={isFetching}
-            >
-               Tentar novamente
-            </Button>
-         </div>
+         <ErrorState
+            embedded
+            title="Não foi possível carregar as promoções"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 

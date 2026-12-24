@@ -40,6 +40,7 @@ function log(overrides: Partial<UserActionLog>): UserActionLog {
 function renderHistorico(logs: UserActionLog[]) {
    render(
       <Historico
+         onRetry={vi.fn()}
          logs={logs}
          fieldLabels={USER_FIELD_LABELS}
          actionLabels={USER_AUDIT_ACTION_LABELS}

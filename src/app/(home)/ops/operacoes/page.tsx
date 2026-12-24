@@ -2,8 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "flowbite-react";
-import { HiPlus, HiOutlineRefresh } from "react-icons/hi";
+import { HiPlus } from "react-icons/hi";
 import { TbPlaneInflight } from "react-icons/tb";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useOperacoes } from "@/hooks/queries/useOperacoes";
 import { PermBased } from "../../hooks/usePermBased";
@@ -68,44 +72,19 @@ export default function OperacoesPage() {
 
    return (
       <div className="flex flex-col space-y-2">
-         {/* Masthead — referência canônica de cabeçalho do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            {/* Espinha vermelha — ecoa a espinha das linhas */}
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <TbPlaneInflight className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] whitespace-nowrap uppercase">
-                        Gestão Operacional
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Operações
-                     </h1>
-                  </div>
-               </div>
-
-               <PermBased resource="ops.operacoes" requiredPerm="create">
-                  <Button
-                     color="primary"
-                     size="sm"
-                     onClick={() => setShowForm(true)}
-                     className="text-xs font-semibold whitespace-nowrap"
-                  >
-                     <HiPlus className="h-4 w-4 sm:mr-2" />
-                     <span className="sr-only sm:not-sr-only">
-                        Nova Operação
-                     </span>
-                  </Button>
-               </PermBased>
-            </div>
-         </header>
+         <PageHeader
+            icon={TbPlaneInflight}
+            section="Gestão Operacional"
+            title="Operações"
+         >
+            <PermBased resource="ops.operacoes" requiredPerm="create">
+               <HeaderAction
+                  icon={HiPlus}
+                  label="Nova Operação"
+                  onClick={() => setShowForm(true)}
+               />
+            </PermBased>
+         </PageHeader>
 
          {/* Superfície única: trilho de status, filtros e tabela. A tabela não
              leva moldura própria — card dentro de card rouba a largura que
@@ -128,27 +107,13 @@ export default function OperacoesPage() {
                /* Erro e vazio são estados diferentes: mostrar "nenhuma
                   operação" quando a consulta falhou faz concluir que não há
                   operação quando na verdade não se sabe. */
-               <div
-                  role="alert"
-                  className="flex flex-col items-center gap-1 px-6 py-12 text-center"
-               >
-                  <p className="text-xs font-semibold text-red-800">
-                     Não foi possível carregar as operações
-                  </p>
-                  <p className="text-xs text-slate-500">
-                     {(error as Error).message}
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     className="mt-3"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     <HiOutlineRefresh className="mr-2 h-4 w-4" />
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar as operações"
+                  error={error}
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : items.length === 0 ? (
                <div className="flex flex-col items-center gap-1 px-6 py-12 text-center">
                   <TbPlaneInflight
@@ -187,20 +152,11 @@ export default function OperacoesPage() {
                <>
                   {/* Refetch falho com dado em tela: mantém a lista e avisa. */}
                   {error && (
-                     <div
-                        role="status"
-                        className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900"
-                     >
-                        A atualização falhou — mostrando os últimos dados.
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="font-semibold underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </div>
+                     <StaleNotice
+                        className="m-2"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
                   )}
                   <div
                      className={

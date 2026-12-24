@@ -18,7 +18,7 @@ import {
    FaPlaneDeparture,
    FaRegMoneyBillAlt,
 } from "react-icons/fa";
-import { HiExclamation, HiOutlineAdjustments } from "react-icons/hi";
+import { HiOutlineAdjustments } from "react-icons/hi";
 import { useState, useMemo } from "react";
 import { formatDateFull, isoStrToDate } from "@/../utils/dateHandler";
 import { realCurrency } from "utils/financeiro";
@@ -38,6 +38,8 @@ import {
    useSortConfig,
 } from "@/components/ui/SortableTable";
 import { getDefaultFiscalYear, getFiscalYears } from "./fiscalYears";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 type SortKey =
    | "militar"
@@ -181,20 +183,11 @@ export function GestaoFiscalPage() {
          {isLoading ? (
             <GestaoFiscalSkeleton />
          ) : !data ? (
-            <div
-               role="alert"
-               className="flex flex-col items-center gap-3 py-20 text-slate-500"
-            >
-               <p className="text-sm">Erro ao carregar dados orçamentários.</p>
-               <Button
-                  size="xs"
-                  color="light"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os dados orçamentários"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (
             <div
                className={clsx(
@@ -205,23 +198,11 @@ export function GestaoFiscalPage() {
                {/* Refetch que falha com o painel em tela: mantém o dado e
                    avisa, sem trocar a tela pelo erro. */}
                {isError && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <HiExclamation aria-hidden className="size-3.5 shrink-0" />
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar os dados
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     message="Não foi possível atualizar os dados"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
 
                {/* EMPTY STATE — sem orçamento cadastrado para o ano */}

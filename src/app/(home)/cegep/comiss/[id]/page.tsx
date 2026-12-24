@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
    useSearchParamsUpdater,
    getStringParam,
@@ -20,6 +20,9 @@ import type {
    ComissLog,
    ComissLogSnapshot,
 } from "services/routes/cegep/comiss";
+import { useVoltar } from "@/hooks/useVoltar";
+import { isNotFoundError } from "utils/apiErrors";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 const ACTION_LABEL: Record<string, string> = {
    create: "Criação",
@@ -67,7 +70,7 @@ function formatFieldValue(
 
 export default function ComissDetailPage() {
    const params = useParams<{ id: string }>();
-   const router = useRouter();
+   const { voltar } = useVoltar("/cegep/comiss");
    const comissId = Number(params.id);
 
    // Modo de edição vive na URL (?edit=1) para sobreviver ao F5/compartilhamento.
@@ -85,12 +88,9 @@ export default function ComissDetailPage() {
       isLoading,
       isError,
       isFetching,
+      error,
       refetch,
    } = useComissDetail(comissId);
-
-   const handleNavigateBack = () => {
-      router.back();
-   };
 
    if (isLoading) {
       return <ComissPageSkeleton />;
@@ -98,47 +98,20 @@ export default function ComissDetailPage() {
 
    // Falha de carga não é "não encontrado": diz a verdade e oferece nova
    // tentativa.
-   if (!comiss && isError) {
-      return (
-         <div
-            role="alert"
-            className="flex h-96 flex-col items-center justify-center gap-4"
-         >
-            <p className="text-base text-gray-500">
-               Não foi possível carregar o comissionamento.
-            </p>
-            <div className="flex items-center gap-4">
-               <button
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="text-primary-700 text-xs font-medium hover:underline disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-               <button
-                  onClick={handleNavigateBack}
-                  className="text-xs font-medium text-gray-600 hover:underline"
-               >
-                  Voltar
-               </button>
-            </div>
-         </div>
-      );
-   }
-
    if (!comiss) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">
-               Comissionamento não encontrado.
-            </p>
-            <button
-               onClick={handleNavigateBack}
-               className="text-primary-700 text-xs font-medium hover:underline"
-            >
-               Voltar para lista de comissionamentos
-            </button>
-         </div>
+         <DetailUnavailable
+            backHref="/cegep/comiss"
+            backLabel="Comissionamentos"
+            eyebrow="Comissionamentos"
+            title="Comissionamento"
+            notFound={!isError || isNotFoundError(error)}
+            notFoundTitle="Comissionamento não encontrado"
+            errorTitle="Não foi possível carregar o comissionamento"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -154,11 +127,7 @@ export default function ComissDetailPage() {
 
    return (
       <div className="flex flex-col gap-4">
-         <ComissPage
-            detail={comiss}
-            onEdit={openEdit}
-            onClose={handleNavigateBack}
-         />
+         <ComissPage detail={comiss} onEdit={openEdit} onClose={voltar} />
 
          {/* HISTÓRICO DE AUDITORIA */}
          {comiss.logs.length > 0 && (

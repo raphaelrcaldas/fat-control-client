@@ -1,6 +1,6 @@
 "use client";
 
-import { TabItem, Tabs, Button, type TabsRef } from "flowbite-react";
+import { TabItem, Tabs, type TabsRef } from "flowbite-react";
 import { HiPlus, HiCalculator } from "react-icons/hi";
 import { MdOutlineAttachMoney } from "react-icons/md";
 import { IoMdPaper, IoMdSettings } from "react-icons/io";
@@ -17,6 +17,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { useAbaAtivaVisivel } from "@/hooks/useAbaAtivaVisivel";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
 
 // Chaves de filtro e de página que as abas Registros e Pagamentos leem da
 // mesma URL. Cada aba começa limpa: trocar de aba apaga todas e só o `tab`
@@ -136,41 +138,15 @@ export default function MissPage() {
 
    return (
       <div className="space-y-2">
-         {/* Masthead — padrão canônico (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <IoMdPaper className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-700 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Gestão CEGEP
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Missões
-                     </h1>
-                  </div>
-               </div>
-
-               <PermBased resource="cegep.missoes" requiredPerm="create">
-                  <Button
-                     color="primary"
-                     onClick={() => router.push("/cegep/missoes/new")}
-                     size="sm"
-                     className="text-xs font-semibold whitespace-nowrap"
-                  >
-                     <HiPlus className="h-4 w-4 sm:mr-2" />
-                     <span className="sr-only sm:not-sr-only">Nova Missão</span>
-                  </Button>
-               </PermBased>
-            </div>
-         </header>
+         <PageHeader icon={IoMdPaper} section="Gestão CEGEP" title="Missões">
+            <PermBased resource="cegep.missoes" requiredPerm="create">
+               <HeaderAction
+                  icon={HiPlus}
+                  label="Nova Missão"
+                  onClick={() => router.push("/cegep/missoes/new")}
+               />
+            </PermBased>
+         </PageHeader>
 
          {/* Tabs */}
          <div

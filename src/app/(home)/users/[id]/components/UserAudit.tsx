@@ -1,7 +1,7 @@
 import { useUserLogs } from "@/hooks/queries/useUsers";
 import { HiClock } from "react-icons/hi";
 import { Historico } from "@/components/audit/Historico";
-import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import {
    formatUserAuditFieldValue,
    USER_AUDIT_ACTION_LABELS,
@@ -32,9 +32,10 @@ export function UserAudit({ userId }: { userId?: number }) {
    if (!userId) return null;
 
    const aviso = !!error && !!logsData && (
-      <HistoricoRefetchAviso
+      <StaleNotice
+         message="Não foi possível atualizar o histórico"
          onRetry={() => refetch()}
-         isRetrying={isFetching}
+         retrying={isFetching}
       />
    );
 

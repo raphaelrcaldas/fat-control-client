@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
+import { HiRefresh } from "react-icons/hi";
+import { MdAutoDelete } from "react-icons/md";
 import { useCleanupPreview, useRunCleanup } from "@/hooks/queries";
 import { useToast } from "@/app/context/toast";
-import { CleanupHeader } from "./components/CleanupHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import {
    CleanupTaskCard,
    CleanupTaskCardSkeleton,
@@ -85,46 +89,38 @@ export default function CleanupPage() {
 
    return (
       <div className="space-y-2">
-         <CleanupHeader isFetching={isFetching} onRefresh={() => refetch()} />
+         <PageHeader
+            tone="system"
+            icon={MdAutoDelete}
+            section="Administração"
+            title="Limpeza de Dados"
+         >
+            <HeaderAction
+               icon={HiRefresh}
+               label="Atualizar"
+               aria-label="Atualizar contagens"
+               color="light"
+               onClick={() => refetch()}
+               disabled={isFetching}
+               iconClassName={clsx(isFetching && "animate-spin")}
+            />
+         </PageHeader>
 
          {semDado && (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar a prévia da limpeza. Por favor, tente
-                  novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar a prévia da limpeza"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {/* Refetch que falhou com a contagem anterior em tela: mantém e avisa */}
          {isError && preview && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar a prévia
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar a prévia"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {!semDado && (

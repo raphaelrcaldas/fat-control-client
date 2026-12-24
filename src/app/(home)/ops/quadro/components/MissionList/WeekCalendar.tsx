@@ -7,7 +7,6 @@ import {
    STATUS_CONFIG,
    type StatusType,
 } from "@/constants/ops/ordens-missao/status";
-import { Button } from "flowbite-react";
 import { WeekCalendarSkeleton } from "./WeekCalendarSkeleton";
 import {
    dateToIso,
@@ -20,13 +19,14 @@ import clsx from "clsx";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { AeronaveFormModal } from "@/app/(home)/ops/aeronaves/components/AeronaveFormModal";
 import { useTimelineDrag } from "@/hooks/useTimelineDrag";
-import { markOmInAppOrigin } from "@/app/(home)/ops/om/utils/omListUrl";
 import {
    cellKey,
    indexarEtapas,
    linhasDoQuadro,
    type EtapaDoDia,
 } from "./utils/quadroLinhas";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Rótulo curto do dia da semana, indexado por `getDay()`. Evita um
 // `toLocaleDateString` por coluna a cada render.
@@ -282,28 +282,24 @@ export default function WeekCalendar({
              de missão são indistinguíveis a olho nu — num quadro de
              operações, deixar a segunda leitura passar faz concluir que o
              dia está livre. */}
-         {isError && (
-            <div
-               role="alert"
-               className="mx-4 mb-2 space-y-2 rounded border border-slate-200 bg-white px-4 py-3 text-center shadow-sm"
-            >
-               <h2 className="text-xs font-semibold text-red-700">
-                  Erro ao carregar o quadro de operações
-               </h2>
-               <p className="text-xs text-slate-600">
-                  O quadro abaixo pode estar incompleto. Verifique a conexão e
-                  tente novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={onRetry}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
-         )}
+         {isError &&
+            (ordens.length === 0 ? (
+               <div className="mx-4 mb-2">
+                  <ErrorState
+                     compact
+                     title="Não foi possível carregar o quadro de operações"
+                     onRetry={onRetry}
+                     retrying={isFetching}
+                  />
+               </div>
+            ) : (
+               <StaleNotice
+                  className="mx-4 mb-2"
+                  message="O quadro pode estar incompleto"
+                  onRetry={onRetry}
+                  retrying={isFetching}
+               />
+            ))}
 
          {/* A janela estourou uma página: o backend ordena por decolagem,
              então o que falta são as missões do fim do período. */}
@@ -463,7 +459,6 @@ export default function WeekCalendar({
                                        onSelectOrdem={
                                           canOpenOrdem
                                              ? (omId) => {
-                                                  markOmInAppOrigin();
                                                   router.push(
                                                      `/ops/om/${omId}`
                                                   );

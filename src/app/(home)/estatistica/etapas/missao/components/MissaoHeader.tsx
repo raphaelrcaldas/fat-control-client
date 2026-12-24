@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import { Button, Dropdown, DropdownItem, Spinner } from "flowbite-react";
 import {
-   HiArrowLeft,
    HiCheck,
    HiDotsVertical,
    HiMenuAlt2,
@@ -12,6 +11,7 @@ import {
    HiTrash,
 } from "react-icons/hi";
 
+import { BackButton } from "@/components/header/BackButton";
 import { EDITOR_TOP_H } from "./MissaoEditorLayout";
 
 type Props = {
@@ -76,14 +76,15 @@ export function MissaoHeader({
          <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
             <div className="flex items-center gap-0.5 empty:hidden sm:row-span-2 sm:gap-1">
                {onBack && (
-                  <button
-                     type="button"
-                     onClick={onBack}
-                     aria-label="Voltar"
-                     className="focus-visible:outline-primary-500 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2"
-                  >
-                     <HiArrowLeft className="h-5 w-5" />
-                  </button>
+                  // `-my-0.5`: o botão do sistema é 4px mais alto que os
+                  // vizinhos e não pode aumentar a grade do cabeçalho
+                  <span className="-my-0.5 flex">
+                     <BackButton
+                        href="/estatistica/etapas"
+                        label="Etapas"
+                        onBack={onBack}
+                     />
+                  </span>
                )}
                {onOpenSidebar && (
                   <button

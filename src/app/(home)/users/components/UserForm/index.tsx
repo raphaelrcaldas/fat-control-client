@@ -21,6 +21,7 @@ import { getChangedFields } from "./utils";
 import { applyUserFieldErrors, formatUserSaveError } from "../../userErrors";
 import { formatPhone, formatCpf, formatSaram } from "@/constants/formats";
 import { useUser, useUpdateUser, useCreateUser } from "@/hooks/queries";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 // ========================================
 // Tipos
@@ -228,23 +229,13 @@ export function UserForm({ userId, onSuccess }: UserFormProps) {
    // salvar por cima apagaria dados do militar
    if (isEditMode && userError && !userData) {
       return (
-         <div
-            role="alert"
-            className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-         >
-            <p className="text-xs text-red-800">
-               Erro ao carregar o cadastro do usuário. Por favor, tente
-               novamente.
-            </p>
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => refetchUser()}
-               disabled={fetchingUser}
-            >
-               Tentar novamente
-            </Button>
-         </div>
+         <ErrorState
+            embedded
+            compact
+            title="Não foi possível carregar o cadastro do usuário"
+            onRetry={refetchUser}
+            retrying={fetchingUser}
+         />
       );
    }
 

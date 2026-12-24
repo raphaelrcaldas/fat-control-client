@@ -9,7 +9,8 @@ import { IndispModalProvider } from "./context/indispModalContext";
 import { IndispFormHost } from "./components/form/IndispFormHost";
 import { TripIndispHost } from "./components/trip/TripIndispHost";
 import { IndispDerivadaHost } from "./components/derivada/IndispDerivadaHost";
-import { IndispHeader } from "./components/IndispHeader";
+import { HiUserGroup } from "react-icons/hi";
+import { PageHeader } from "@/components/header/PageHeader";
 import { IndispContent } from "./components/IndispContent";
 import { IndispBoardToolbar } from "./components/board/IndispBoardToolbar";
 import { useDateNavigation } from "./components/board/hooks/useDateNavigation";
@@ -50,7 +51,11 @@ export default function IndispPage() {
    return (
       <IndispModalProvider>
          <div className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 flex-col space-y-2 overflow-hidden md:h-[calc(100dvh-(--spacing(20)))]">
-            <IndispHeader />
+            <PageHeader
+               icon={HiUserGroup}
+               section="Operações"
+               title="Indisponibilidades"
+            />
 
             <IndispContent
                isLoading={isLoading}

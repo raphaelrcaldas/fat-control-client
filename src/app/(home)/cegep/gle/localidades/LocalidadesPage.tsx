@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { Button, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
 import { HiPlus, HiSearch, HiX } from "react-icons/hi";
-import { MdErrorOutline } from "react-icons/md";
 import { TbMapPin, TbPlaneInflight } from "react-icons/tb";
 
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -25,6 +24,8 @@ import { LocEspFormModal } from "./components/LocEspFormModal";
 import { LocEspTable } from "./components/LocEspTable";
 import { LocEspTableSkeleton } from "./components/LocEspTableSkeleton";
 import { formatLocalidadeError } from "./localidadeErrors";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export function LocalidadesPage() {
    const { push } = useToast();
@@ -253,23 +254,13 @@ export function LocalidadesPage() {
             {isLoading ? (
                <LocEspTableSkeleton />
             ) : isError && !data ? (
-               <div
-                  role="alert"
-                  className="flex flex-col items-center gap-3 p-8 text-center"
-               >
-                  <p className="text-xs font-medium text-red-800">
-                     Não foi possível carregar as localidades
-                     {error instanceof Error ? `: ${error.message}` : "."}
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar as localidades"
+                  error={error}
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : localidades.length === 0 ? (
                <div className="p-5">
                   <EmptyState
@@ -303,26 +294,7 @@ export function LocalidadesPage() {
                   {/* Refetch que falha com a lista em tela: mantém o dado e
                       avisa, sem trocar a tela pelo erro. */}
                   {isError && (
-                     <p
-                        role="status"
-                        className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                     >
-                        <MdErrorOutline
-                           aria-hidden
-                           className="size-3.5 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                           Não foi possível atualizar a lista
-                        </span>
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice onRetry={refetch} retrying={isFetching} />
                   )}
                   <div
                      className={clsx(

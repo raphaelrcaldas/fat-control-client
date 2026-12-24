@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useVoltar } from "@/hooks/useVoltar";
 import { Spinner } from "flowbite-react";
 
 import { useUnsavedChangesGuard } from "@/app/(home)/estatistica/etapas/missao/hooks/useUnsavedChangesGuard";
@@ -28,6 +29,7 @@ interface NovaMissaoSimuladorProps {
 
 export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
    const router = useRouter();
+   const { voltar } = useVoltar("/instrucao/simulador");
    const contentRef = useRef<HTMLDivElement>(null);
    const sidebarTriggerRef = useRef<HTMLButtonElement>(null);
    // A navegacao pos-sucesso nao pode disparar o guard de saida.
@@ -129,7 +131,7 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
                         )
                      )
                         return;
-                     router.push("/instrucao/simulador");
+                     voltar();
                   }}
                   onOpenSidebar={() => setSidebarOpen(true)}
                   sidebarTriggerRef={sidebarTriggerRef}

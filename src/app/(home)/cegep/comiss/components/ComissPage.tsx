@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Spinner } from "flowbite-react";
+import { Alert, Button } from "flowbite-react";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { Missao } from "services/routes/cegep/missoes";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
@@ -11,7 +11,6 @@ import { HiDocumentText, HiExclamation } from "react-icons/hi";
 import { RiFileExcel2Fill } from "react-icons/ri";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { UserMissionDetailModal } from "../../components/UserMissionDetailModal";
-import { ComissDetailHeader } from "./detail/ComissDetailHeader";
 import { ComissMilitarCard } from "./detail/ComissMilitarCard";
 import { ComissDocumentos } from "./detail/ComissDocumentos";
 import { ComissDatasValores } from "./detail/ComissDatasValores";
@@ -21,6 +20,8 @@ import { ComissMissoesList } from "./detail/ComissMissoesList";
 import { DeleteComissModal } from "./detail/DeleteComissModal";
 import { useComissExport } from "./detail/useComissExport";
 import { useComissDelete } from "./detail/useComissDelete";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
 
 interface ComissPageProps {
    detail: ComissWithMiss;
@@ -58,90 +59,52 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
       <>
          <div className="flex w-full justify-center">
             <div className="flex w-full max-w-7xl flex-col gap-2">
-               {/* Barra de comando superior */}
-               <ComissDetailHeader
+               <DetailHeader
+                  backHref="/cegep/comiss"
+                  backLabel="Comissionamentos"
+                  onBack={onClose}
+                  eyebrow="Comissionamentos"
                   title="Comissionamento"
-                  onClose={onClose}
-                  actions={
-                     <>
-                        <PermBased
-                           resource={"cegep.comiss"}
-                           requiredPerm={"create"}
-                        >
-                           <Button
-                              color="light"
-                              size="xs"
-                              aria-label="Exportar planilha"
-                              onClick={exportSheet}
-                              aria-busy={exporting === "sheet"}
-                              disabled={
-                                 semMissoes ||
-                                 del.isDeleting ||
-                                 exporting !== null
-                              }
-                           >
-                              {exporting === "sheet" ? (
-                                 <Spinner
-                                    size="xs"
-                                    color="primary"
-                                    className="sm:mr-2"
-                                 />
-                              ) : (
-                                 <RiFileExcel2Fill className="size-4 text-green-600 sm:mr-2" />
-                              )}
-                              <span className="hidden sm:inline">
-                                 {exporting === "sheet"
-                                    ? "Exportando…"
-                                    : "Planilha"}
-                              </span>
-                           </Button>
-                           <Button
-                              color="light"
-                              size="xs"
-                              aria-label="Exportar apostila"
-                              onClick={exportDocx}
-                              aria-busy={exporting === "docx"}
-                              disabled={
-                                 semMissoes ||
-                                 del.isDeleting ||
-                                 exporting !== null
-                              }
-                           >
-                              {exporting === "docx" ? (
-                                 <Spinner
-                                    size="xs"
-                                    color="primary"
-                                    className="sm:mr-2"
-                                 />
-                              ) : (
-                                 <HiDocumentText className="size-4 text-blue-600 sm:mr-2" />
-                              )}
-                              <span className="hidden sm:inline">
-                                 {exporting === "docx"
-                                    ? "Exportando…"
-                                    : "Apostila"}
-                              </span>
-                           </Button>
-                        </PermBased>
-                        <PermBased
-                           resource="cegep.comiss"
-                           requiredPerm="update"
-                        >
-                           <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-                           <Button
-                              color="primary"
-                              size="xs"
-                              aria-label="Editar comissionamento"
-                              onClick={onEdit}
-                              disabled={del.isDeleting}
-                           >
-                              <MdOutlineEdit className="size-4 sm:mr-2" />
-                              <span className="hidden sm:inline">Editar</span>
-                           </Button>
-                        </PermBased>
-                     </>
-                  }
-               />
+               >
+                  <PermBased resource="cegep.comiss" requiredPerm="create">
+                     <HeaderAction
+                        size="xs"
+                        color="light"
+                        icon={RiFileExcel2Fill}
+                        iconClassName="text-green-600"
+                        label="Planilha"
+                        busy={exporting === "sheet"}
+                        busyLabel="Exportando…"
+                        onClick={exportSheet}
+                        disabled={
+                           semMissoes || del.isDeleting || exporting !== null
+                        }
+                     />
+                     <HeaderAction
+                        size="xs"
+                        color="light"
+                        icon={HiDocumentText}
+                        iconClassName="text-blue-600"
+                        label="Apostila"
+                        busy={exporting === "docx"}
+                        busyLabel="Exportando…"
+                        onClick={exportDocx}
+                        disabled={
+                           semMissoes || del.isDeleting || exporting !== null
+                        }
+                     />
+                  </PermBased>
+                  <PermBased resource="cegep.comiss" requiredPerm="update">
+                     <div className="hidden h-6 w-px bg-slate-200 sm:block" />
+                     <HeaderAction
+                        size="xs"
+                        icon={MdOutlineEdit}
+                        label="Editar"
+                        onClick={onEdit}
+                        disabled={del.isDeleting}
+                     />
+                  </PermBased>
+               </DetailHeader>
 
                {/* Identidade do militar — independente */}
                <ComissMilitarCard comiss={comiss} />

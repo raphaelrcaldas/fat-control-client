@@ -24,10 +24,13 @@ import {
    HiKey,
    HiCheckCircle,
    HiXCircle,
-   HiArrowLeft,
 } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
-import { PostoAvatar } from "@/components/posto/PostoAvatar";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },
@@ -157,179 +160,103 @@ export default function UserDetailsPage() {
    // desligada e `user` e undefined. Sem a guarda a tela anuncia "Usuario nao
    // encontrado" ao lado do toast que acabou de dizer que deu certo.
    if (!user && !isLoading && !deleteUser.isSuccess) {
-      // Falha que não é 404 é dita como falha: "não encontrado" depois de um
-      // erro de rede mandaria a pessoa procurar um militar que existe.
-      if (isError && !isNotFoundError(error)) {
-         return (
-            <div
-               role="alert"
-               className="flex h-96 flex-col items-center justify-center gap-4"
-            >
-               <p className="text-base text-gray-500">
-                  Não foi possível carregar o usuário.
-               </p>
-               <div className="flex gap-2">
-                  <Button
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-                  <Button
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                     onClick={() => router.push("/users")}
-                  >
-                     Voltar para lista de usuários
-                  </Button>
-               </div>
-            </div>
-         );
-      }
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">Usuário não encontrado.</p>
-            <Button
-               color="light"
-               size="sm"
-               className="text-xs"
-               onClick={() => router.push("/users")}
-            >
-               Voltar para lista de usuários
-            </Button>
-         </div>
+         <DetailUnavailable
+            backHref="/users"
+            backLabel="Usuários"
+            eyebrow="Usuários"
+            title="Usuário"
+            // Falha que não é 404 é dita como falha: "não encontrado" depois de
+            // um erro de rede mandaria a pessoa procurar um militar que existe.
+            // Sem o motivo, porque o serviço responde "não encontrado" também
+            // para falha sem mensagem.
+            notFound={!isError || isNotFoundError(error)}
+            notFoundTitle="Usuário não encontrado"
+            errorTitle="Não foi possível carregar o usuário"
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
+
+   const statusAtivo = user?.active ? "Ativo" : "Inativo";
 
    return (
       <div className="flex flex-col space-y-2">
          {/* Perfil do Usuário */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-5 sm:py-3.5">
-               <div className="flex items-center gap-2.5 sm:gap-4">
-                  {/* Voltar: no celular fica por conta do aparelho */}
-                  <button
-                     onClick={() => router.back()}
-                     className="hidden h-9 w-9 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
-                     title="Voltar"
-                  >
-                     <HiArrowLeft size={21} />
-                  </button>
-
-                  {user ? (
-                     <>
-                        {/* Avatar */}
-                        <PostoAvatar
-                           posto={user.p_g}
-                           decorativo
-                           className="size-[36px] sm:size-12"
-                           fallbackClassName="border-2 border-white/30 bg-white/20 text-xs text-white backdrop-blur-sm sm:text-lg"
-                        />
-
-                        {/* Nome e identificação */}
-                        <div className="min-w-0 flex-1">
-                           <div className="flex items-center gap-2">
-                              <h1
-                                 className="truncate text-lg font-bold text-white uppercase"
-                                 title={`${user.p_g} ${user.nome_guerra}`.toUpperCase()}
-                              >
-                                 {user.p_g} {user.nome_guerra}
-                              </h1>
-                              <span className="shrink-0 rounded bg-white/20 px-2 py-0.5 text-xs font-medium text-white">
-                                 #{userId}
-                              </span>
-                           </div>
-                           <p
-                              className="text-primary-100 truncate text-xs capitalize"
-                              title={user.nome_completo}
-                           >
-                              {user.nome_completo}
-                           </p>
-                        </div>
-                     </>
+            {/* O cabeçalho e as abas não dependem do dado; só a identidade
+                espera. O anúncio para leitor de tela fica no skeleton do painel
+                de dados. */}
+            <DetailHeader
+               embedded
+               backHref="/users"
+               backLabel="Usuários"
+               eyebrow={`Usuário · ${userId}`}
+               title={user && `${user.p_g} ${user.nome_guerra}`.toUpperCase()}
+               subtitle={
+                  user ? (
+                     <span title={user.nome_completo} className="capitalize">
+                        {user.nome_completo}
+                     </span>
+                  ) : null
+               }
+               media={
+                  user ? (
+                     <PostoInsignia
+                        posto={user.p_g}
+                        decorativo
+                        className="w-10 sm:w-11"
+                     />
                   ) : (
-                     // Casca imediata: o voltar e as abas não dependem do
-                     // dado; só a identidade espera. O anúncio para leitor de
-                     // tela fica no skeleton do painel de dados.
-                     <>
-                        <div
-                           aria-hidden
-                           className="size-[36px] shrink-0 animate-pulse rounded-full bg-white/25 sm:size-12"
-                        />
-                        <div aria-hidden className="min-w-0 flex-1 space-y-2">
-                           <div className="h-5 w-48 animate-pulse rounded bg-white/30" />
-                           <div className="h-3 w-64 animate-pulse rounded bg-white/20" />
-                        </div>
-                     </>
-                  )}
-
-                  {/* Info rápida (lado direito) */}
-                  {!user && (
-                     <div aria-hidden className="hidden gap-2 sm:flex">
-                        <div className="h-8 w-20 animate-pulse rounded bg-white/25" />
-                        <div className="h-8 w-20 animate-pulse rounded bg-white/25" />
-                     </div>
-                  )}
-                  <div className="hidden items-center gap-2 sm:flex">
-                     {user && user.active !== undefined && !podeEditar && (
-                        <span className="rounded bg-white/20 px-2 py-1 text-xs font-medium text-white">
-                           {user.active ? "Ativo" : "Inativo"}
-                        </span>
+                     <Skeleton className="h-7 w-10 shrink-0 sm:w-11" />
+                  )
+               }
+            >
+               {!user && <Skeleton className="h-8 w-20" />}
+               {user?.active !== undefined && !podeEditar && (
+                  <span className="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                     {statusAtivo}
+                  </span>
+               )}
+               {user?.active !== undefined && podeEditar && (
+                  <Button
+                     color="light"
+                     size="xs"
+                     onClick={toggleActive}
+                     disabled={updateUser.isPending}
+                     aria-busy={updateUser.isPending}
+                     title={
+                        user.active
+                           ? "Clique para desativar"
+                           : "Clique para ativar"
+                     }
+                  >
+                     {updateUser.isPending ? (
+                        <Spinner size="sm" color="primary" className="mr-1.5" />
+                     ) : user.active ? (
+                        <HiCheckCircle className="mr-1.5 h-4 w-4 text-green-600" />
+                     ) : (
+                        <HiXCircle className="mr-1.5 h-4 w-4 text-gray-500" />
                      )}
-                     {user && user.active !== undefined && podeEditar && (
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={toggleActive}
-                           disabled={updateUser.isPending}
-                           aria-busy={updateUser.isPending}
-                           title={
-                              user.active
-                                 ? "Clique para desativar"
-                                 : "Clique para ativar"
-                           }
-                        >
-                           {updateUser.isPending ? (
-                              <>
-                                 <Spinner
-                                    size="sm"
-                                    color="primary"
-                                    className="mr-1.5"
-                                 />
-                                 {user.active ? "Desativando…" : "Ativando…"}
-                              </>
-                           ) : (
-                              <>
-                                 {user.active ? (
-                                    <HiCheckCircle className="mr-1.5 h-4 w-4 text-green-600" />
-                                 ) : (
-                                    <HiXCircle className="mr-1.5 h-4 w-4 text-gray-500" />
-                                 )}
-                                 {user.active ? "Ativo" : "Inativo"}
-                              </>
-                           )}
-                        </Button>
-                     )}
-                     {user && (
-                        <PermBased resource="users" requiredPerm="delete">
-                           <Button
-                              color="light"
-                              size="xs"
-                              onClick={() => setShowDeleteModal(true)}
-                              title="Excluir usuário"
-                           >
-                              <MdDelete className="mr-1.5 h-4 w-4 text-red-600" />
-                              Excluir
-                           </Button>
-                        </PermBased>
-                     )}
-                  </div>
-               </div>
-            </div>
+                     {updateUser.isPending ? "Salvando…" : statusAtivo}
+                  </Button>
+               )}
+               {user && (
+                  <PermBased resource="users" requiredPerm="delete">
+                     <HeaderAction
+                        size="xs"
+                        color="light"
+                        icon={MdDelete}
+                        iconClassName="text-red-600"
+                        label="Excluir"
+                        title="Excluir usuário"
+                        className="hidden sm:flex"
+                        onClick={() => setShowDeleteModal(true)}
+                     />
+                  </PermBased>
+               )}
+            </DetailHeader>
 
             {/* Tabs */}
             <div className="border-b border-slate-200">

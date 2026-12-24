@@ -1,11 +1,5 @@
 import clsx from "clsx";
-import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   TextInput,
-} from "flowbite-react";
+import { Modal, ModalBody, ModalHeader, TextInput } from "flowbite-react";
 import { useEffect, useState } from "react";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { IoMdSearch } from "react-icons/io";
@@ -13,6 +7,7 @@ import { MdLocationCity } from "react-icons/md";
 import { CityResultRow } from "./CityResultRow";
 import { CityResultSkeleton } from "./CityResultSkeleton";
 import { type CityFetcher, useCitySearch } from "./useCitySearch";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface Local {
    codigo: number;
@@ -99,7 +94,12 @@ export function SearchLocal({
                      isFetching ? (
                         <CityResultSkeleton />
                      ) : isError ? (
-                        <ErrorState onRetry={() => refetch()} />
+                        <ErrorState
+                           embedded
+                           compact
+                           title="Não foi possível buscar as cidades"
+                           onRetry={refetch}
+                        />
                      ) : (
                         <EmptyState canSearch={canSearch} />
                      )
@@ -169,25 +169,6 @@ function GroupHeader({
          )}
       >
          {children}
-      </div>
-   );
-}
-
-function ErrorState({ onRetry }: { onRetry: () => void }) {
-   return (
-      <div
-         role="alert"
-         className="flex flex-col items-center justify-center px-4 py-12 text-center"
-      >
-         <p className="text-base font-semibold text-slate-700">
-            Não foi possível buscar as cidades
-         </p>
-         <p className="mt-2 max-w-xs text-xs text-slate-500">
-            Verifique a conexão e tente novamente
-         </p>
-         <Button size="xs" color="light" className="mt-4" onClick={onRetry}>
-            Tentar novamente
-         </Button>
       </div>
    );
 }

@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useEsfAerResumo } from "@/hooks/queries";
 import {
    getGroupSummaries,
@@ -121,26 +122,12 @@ export default function EsfAerPage() {
          {isLoading ? (
             <EsfAerSkeleton />
          ) : isError && items.length === 0 ? (
-            <div
-               role="alert"
-               className="flex flex-col items-center justify-center gap-1 rounded border border-slate-200 bg-white px-6 py-16 text-center shadow-sm"
-            >
-               <p className="text-xs font-semibold text-red-800">
-                  Não foi possível carregar o esforço aéreo
-               </p>
-               <p className="max-w-md text-xs text-slate-500">
-                  {error instanceof Error ? error.message : "Erro desconhecido"}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  className="mt-3"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar o esforço aéreo"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : items.length === 0 ? (
             <div className="flex items-center justify-center rounded border border-slate-200 bg-white py-16 shadow-sm">
                <p className="text-xs text-gray-500">
@@ -150,23 +137,11 @@ export default function EsfAerPage() {
          ) : (
             <>
                {isError && (
-                  <div
-                     role="status"
-                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800"
-                  >
-                     <span>
-                        Não foi possível atualizar o esforço aéreo. Exibindo a
-                        última consulta.
-                     </span>
-                     <Button
-                        color="light"
-                        size="xs"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                     >
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <StaleNotice
+                     message="Não foi possível atualizar o esforço aéreo"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
                <div
                   className={clsx(

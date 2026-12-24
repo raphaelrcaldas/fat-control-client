@@ -8,7 +8,8 @@ import {
    useMemo,
    useState,
 } from "react";
-import { Button } from "flowbite-react";
+import { Badge } from "flowbite-react";
+import { MdBadge } from "react-icons/md";
 import { useCartoes } from "@/hooks/queries";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
@@ -30,7 +31,9 @@ import {
    type SortDirection,
    type SortField,
 } from "./utils/listagem";
-import CartoesMasthead from "./components/CartoesMasthead";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import SummaryBar from "./components/SummaryBar";
 import SummaryBarSkeleton from "./components/SummaryBarSkeleton";
 import Filters from "./components/Filters";
@@ -44,6 +47,8 @@ import OrfaosAlert from "./components/OrfaosAlert";
 import { PermBased } from "../../hooks/usePermBased";
 
 const SEM_PG: string[] = [];
+const SUBTITULO =
+   "Controle de PTAI, TAI, CVI e proficiência linguística dos pilotos";
 
 export default function CartoesPage() {
    const { searchParams, setParams } = useSearchParamsUpdater();
@@ -244,7 +249,18 @@ export default function CartoesPage() {
 
    return (
       <div className="flex flex-col space-y-2">
-         <CartoesMasthead count={data ? data.length : null} />
+         <PageHeader
+            icon={MdBadge}
+            section="Instrução"
+            title="Cartões"
+            note={<span title={SUBTITULO}>{SUBTITULO}</span>}
+         >
+            {data && (
+               <Badge color="gray" size="sm" className="hidden sm:block">
+                  {data.length} {data.length === 1 ? "piloto" : "pilotos"}
+               </Badge>
+            )}
+         </PageHeader>
 
          {/* Documentos de inativos (gated por permissão de remoção) */}
          <PermBased resource="instrucao.cartoes" requiredPerm="delete">
@@ -311,49 +327,24 @@ export default function CartoesPage() {
                   </div>
                </>
             ) : isError && !data ? (
-               <div
-                  role="alert"
-                  className="flex flex-col items-center justify-center gap-1 border-t border-slate-200 px-6 py-12 text-center"
-               >
-                  <p className="text-xs font-semibold text-red-800">
-                     Não foi possível carregar os cartões
-                  </p>
-                  <p className="max-w-md text-xs text-slate-500">
-                     {error instanceof Error
-                        ? error.message
-                        : "Erro desconhecido"}
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     className="mt-3"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
+               <div className="border-t border-slate-200">
+                  <ErrorState
+                     embedded
+                     title="Não foi possível carregar os cartões"
+                     error={error}
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                </div>
             ) : (
                <>
                   {/* Falha num refetch com dado em cache: mantém a lista e avisa. */}
                   {isError && (
-                     <div
-                        role="status"
-                        className="flex flex-wrap items-center justify-between gap-2 border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800"
-                     >
-                        <span>
-                           Não foi possível atualizar os cartões. Exibindo a
-                           última consulta.
-                        </span>
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                        >
-                           Tentar novamente
-                        </Button>
-                     </div>
+                     <StaleNotice
+                        onRetry={refetch}
+                        retrying={isFetching}
+                        className="mx-3 mb-2"
+                     />
                   )}
                   <div
                      className={clsx(

@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ApiError } from "services/Api";
-import { Button } from "flowbite-react";
-import { FaPlane } from "react-icons/fa6";
+import { Badge } from "flowbite-react";
+import { FaPlane, FaPlus } from "react-icons/fa6";
 import { useToast } from "@/app/context/toast";
 import {
    useProjetos,
@@ -15,9 +14,12 @@ import {
    useTenants,
 } from "@/hooks/queries";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type { ProjetoAdminOut, ProjetoCreate } from "services/routes/projetos";
-import { ProjetosHeader } from "./components/ProjetosHeader";
 import {
    ProjetosTable,
    ProjetosTableSkeleton,
@@ -175,55 +177,47 @@ export default function AdminProjetosPage() {
 
    return (
       <div className="space-y-2">
-         <ProjetosHeader
-            count={projetosData ? projetosData.length : undefined}
-            onCreate={() => {
-               setEditando(null);
-               setShowForm(true);
-            }}
-         />
+         <PageHeader
+            tone="system"
+            icon={FaPlane}
+            section="Administração"
+            title="Projetos"
+         >
+            {projetosData && (
+               <Badge color="gray" size="sm" className="hidden sm:block">
+                  {projetosData.length}{" "}
+                  {projetosData.length === 1 ? "projeto" : "projetos"}
+               </Badge>
+            )}
+            <HeaderAction
+               icon={FaPlus}
+               label="Novo projeto"
+               color="light"
+               onClick={() => {
+                  setEditando(null);
+                  setShowForm(true);
+               }}
+            />
+         </PageHeader>
 
          {/* Refetch que falhou com o catálogo em tela: mantém e avisa */}
          {error && projetosData && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar o catálogo
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar o catálogo"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {isLoading ? (
             <ProjetosTableSkeleton />
          ) : error && !projetosData ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  {error instanceof ApiError && error.message
-                     ? error.message
-                     : "Erro ao carregar o catálogo de projetos. Por favor, tente novamente."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar o catálogo de projetos"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : projetos.length === 0 ? (
             <EmptyState
                icon={FaPlane}

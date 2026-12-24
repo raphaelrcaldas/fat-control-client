@@ -69,10 +69,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
 }: EtapasFilterPanelProps) {
    const { funcoes } = useFuncoes();
    return (
-      <div
-         id="filtros-panel"
-         className="border-t border-gray-200 bg-gray-50 p-3.5"
-      >
+      <div id="filtros-panel" className="bg-gray-50 p-3.5">
          {/* Grid de 6 colunas SO no mobile, onde o `flex-wrap` acomodava os
              campos pela largura fixa de cada um e produzia linhas
              desbalanceadas (origem sozinha ao lado das datas, tripulante

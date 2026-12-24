@@ -21,6 +21,7 @@ import type {
 
 // Fronteiras de rede/contexto do formulário da missão; as seções não
 // interessam ao cabeçalho.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useCreateUpdateMissao: () => ({ mutate: vi.fn(), isPending: false }),
    useDeleteMissao: () => ({ mutate: vi.fn(), isPending: false }),
@@ -413,7 +414,7 @@ describe("MissionPage: custo no cabeçalho", () => {
       render(
          <MissionPage missao={MISSAO} initialEdit={false} onClose={vi.fn()} />
       );
-      fireEvent.click(screen.getByRole("button", { name: "Editar missão" }));
+      fireEvent.click(screen.getByRole("button", { name: "Editar" }));
       expect(
          screen.queryByRole("button", {
             name: new RegExp(`^${TEXTOS_CUSTO.titulo}:`),

@@ -22,11 +22,13 @@ import type { MissaoGle } from "services/routes/cegep/gleMissoes";
 import { formatGleSaveError, gleFieldErrors } from "./gleErrors";
 import { MilitaresPicker, type MilitarSel } from "./components/MilitaresPicker";
 import { MissaoGleActionBar } from "./components/MissaoGleActionBar";
-import { MissaoGleHeader } from "./components/MissaoGleHeader";
 import { ResultadoGle } from "./components/ResultadoGle";
 import { TrechoRow, type TrechoForm } from "./components/TrechoRow";
 import { MissaoEditorSkeleton } from "./components/MissaoEditorSkeleton";
 import { ValidationModal } from "./components/ValidationModal";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { isNotFoundError } from "utils/apiErrors";
 
 function novoTrecho(): TrechoForm {
    return {
@@ -213,45 +215,37 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
 
    if (!ehNova && isError && !missao) {
       return (
-         <div className="space-y-2">
-            <MissaoGleHeader title="Missão" backHref="/cegep/gle?tab=missoes" />
-            <div
-               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center text-xs text-red-800 shadow-sm"
-               role="alert"
-            >
-               <p>
-                  {error instanceof Error
-                     ? error.message
-                     : "Missão não encontrada."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
-         </div>
+         <DetailUnavailable
+            backHref="/cegep/gle?tab=missoes"
+            backLabel="Missões"
+            eyebrow="Missões"
+            title="Missão"
+            notFound={isNotFoundError(error)}
+            notFoundTitle="Missão não encontrada"
+            errorTitle="Não foi possível carregar a missão"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
    return (
       <div className="space-y-2">
-         <MissaoGleHeader
-            title={ehNova ? "Nova missão" : descricao.trim() || "Missão"}
+         <DetailHeader
             backHref="/cegep/gle?tab=missoes"
-            actions={
-               <MissaoGleActionBar
-                  isNew={ehNova}
-                  isLoading={salvando}
-                  missao={apurado}
-                  onSave={salvar}
-                  onDelete={() => setConfirmarExclusao(true)}
-               />
-            }
-         />
+            backLabel="Missões"
+            eyebrow="Missões"
+            title={ehNova ? "Nova missão" : descricao.trim() || "Missão"}
+         >
+            <MissaoGleActionBar
+               isNew={ehNova}
+               isLoading={salvando}
+               missao={apurado}
+               onSave={salvar}
+               onDelete={() => setConfirmarExclusao(true)}
+            />
+         </DetailHeader>
 
          {!podeSalvar && (
             <p className="px-1 text-xs text-slate-500">

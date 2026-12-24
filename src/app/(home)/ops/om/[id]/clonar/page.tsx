@@ -3,17 +3,19 @@
 import { useParams, useRouter } from "next/navigation";
 import PermDenied from "@/app/components/permDenied";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { Button } from "flowbite-react";
 import { useOrdem, useFuncoes } from "@/hooks/queries";
 import { ApiError } from "services/Api";
 import { useToast } from "@/app/context/toast";
 import { OrdemFormContent } from "../../components/OrdemDetail/OrdemFormContent";
 import { OrdemDetailSkeleton } from "../../components/OrdemDetail/OrdemDetailSkeleton";
 import { getOmListUrl } from "../../utils/omListUrl";
+import { useVoltar } from "@/hooks/useVoltar";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 export default function ClonarOrdemPage() {
    const params = useParams<{ id: string }>();
    const router = useRouter();
+   const { voltar } = useVoltar(getOmListUrl());
    const { hasPerm } = usePermBased();
    const { push: pushToast } = useToast();
    // id inválido na URL não deve virar NaN silencioso nem request ao backend
@@ -31,7 +33,7 @@ export default function ClonarOrdemPage() {
    // com `tripulacao = {}` e crasha (ver ordemFormUtils.ts).
    const funcoes = useFuncoes();
 
-   const handleNavigateBack = () => {
+   const handleSaved = () => {
       // Volta para a lista preservando tab/página/filtros
       router.push(getOmListUrl());
    };
@@ -69,61 +71,36 @@ export default function ClonarOrdemPage() {
    const ordemFalhou = isError && !ordem && !isNotFound;
    const catalogoFalhou = funcoes.isError && funcoes.funcoes.length === 0;
 
-   if (ordemFalhou || catalogoFalhou) {
+   if (ordemFalhou || catalogoFalhou || !ordem) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">
-               {ordemFalhou
-                  ? "Erro ao carregar a Ordem de Missão."
-                  : "Erro ao carregar as funções da unidade."}
-            </p>
-            <div className="flex items-center gap-3">
-               {/* Recarrega só o que falhou: refazer a OM não traz de volta
-                   um catálogo que falhou, e vice-versa */}
-               <Button
-                  size="sm"
-                  className="text-xs"
-                  color="light"
-                  disabled={isFetching}
-                  onClick={() => {
-                     if (ordemFalhou) refetch();
-                     if (catalogoFalhou) funcoes.refetch();
-                  }}
-               >
-                  Tentar novamente
-               </Button>
-               <button
-                  onClick={handleNavigateBack}
-                  className="text-primary-600 min-h-[24px] text-xs font-medium hover:underline"
-               >
-                  Voltar para lista de ordens
-               </button>
-            </div>
-         </div>
-      );
-   }
-
-   if (!ordem) {
-      return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">
-               Ordem de Missão não encontrada para clonar.
-            </p>
-            <button
-               onClick={handleNavigateBack}
-               className="text-primary-600 min-h-[24px] text-xs font-medium hover:underline"
-            >
-               Voltar para lista de ordens
-            </button>
-         </div>
+         <DetailUnavailable
+            backHref={getOmListUrl()}
+            backLabel="Ordens de Missão"
+            eyebrow="Ordens de Missão"
+            title="Ordem de Missão"
+            notFound={!ordemFalhou && !catalogoFalhou}
+            notFoundTitle="Ordem de Missão não encontrada para clonar"
+            errorTitle={
+               ordemFalhou
+                  ? "Não foi possível carregar a Ordem de Missão"
+                  : "Não foi possível carregar as funções da unidade"
+            }
+            // Recarrega só o que falhou: refazer a OM não traz de volta um
+            // catálogo que falhou, e vice-versa
+            onRetry={() => {
+               if (ordemFalhou) refetch();
+               if (catalogoFalhou) funcoes.refetch();
+            }}
+            retrying={isFetching}
+         />
       );
    }
 
    return (
       <OrdemFormContent
          ordem={ordem}
-         onSave={handleNavigateBack}
-         onClose={handleNavigateBack}
+         onSave={handleSaved}
+         onClose={voltar}
          isNew={true}
          isCloning={true}
          onDraftCreated={handleDraftCreated}

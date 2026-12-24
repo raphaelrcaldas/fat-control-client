@@ -5,11 +5,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Label, Select } from "flowbite-react";
 import clsx from "clsx";
-import {
-   HiPlus,
-   HiOutlineBeaker,
-   HiOutlineExclamationCircle,
-} from "react-icons/hi";
+import { HiPlus, HiOutlineBeaker } from "react-icons/hi";
 import { usePropostas, useDeleteProposta } from "@/hooks/queries/usePropostas";
 import type { PropostaListItem } from "services/routes/cegep/propostas";
 import { useToast } from "@/app/context/toast";
@@ -20,6 +16,8 @@ import { PropostasList } from "./components/PropostasList";
 import { PropostasListSkeleton } from "./components/PropostasListSkeleton";
 import { CreatePropostaModal } from "./components/CreatePropostaModal";
 import { DeletePropostaModal } from "./components/DeletePropostaModal";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
  * Aba "Propostas": lista as propostas do sandbox (simulações de
@@ -131,26 +129,11 @@ export function PropostasTab() {
          {isLoading ? (
             <PropostasListSkeleton />
          ) : isError && !propostas ? (
-            <div
-               role="alert"
-               className="flex flex-col items-center gap-3 rounded border border-red-200 bg-red-50 py-10 text-center"
-            >
-               <HiOutlineExclamationCircle
-                  aria-hidden
-                  className="h-8 w-8 text-red-400"
-               />
-               <p className="text-xs font-medium text-red-800">
-                  Não foi possível carregar as propostas de {ano}.
-               </p>
-               <Button
-                  size="xs"
-                  color="light"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title={`Não foi possível carregar as propostas de ${ano}`}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : vazio ? (
             <div className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 py-10 text-center">
                <HiOutlineBeaker
@@ -185,26 +168,11 @@ export function PropostasTab() {
                {/* Refetch que falha com a lista em tela: mantém o dado e
                    avisa, sem trocar a tela pelo erro. */}
                {isError && (
-                  <p
-                     role="status"
-                     className="mb-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <HiOutlineExclamationCircle
-                        aria-hidden
-                        className="size-3.5 shrink-0"
-                     />
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar a lista
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     className="mb-2"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
                <PropostasList
                   propostas={lista}

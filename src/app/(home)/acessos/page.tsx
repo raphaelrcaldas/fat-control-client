@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button } from "flowbite-react";
 import { useUsersRoles, useRoles } from "@/hooks/queries/useRoles";
 import { useTenants } from "@/hooks/queries/useTenants";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { AcessosHeader } from "./components/AcessosHeader";
 import { AcessosSkeleton } from "./components/AcessosSkeleton";
 import { UsersTab } from "./components/UsersTab";
@@ -69,68 +70,30 @@ export default function AcessosPage() {
          />
 
          {catalogoErro && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível carregar perfis e organizações — adicionar e
-                  editar acessos ficam indisponíveis
-               </span>
-               <button
-                  type="button"
-                  onClick={() => {
-                     if (rolesError) refetchRoles();
-                     if (tenantsError) refetchTenants();
-                  }}
-                  disabled={rolesFetching || tenantsFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível carregar perfis e organizações — adicionar e editar acessos ficam indisponíveis"
+               onRetry={() => {
+                  if (rolesError) refetchRoles();
+                  if (tenantsError) refetchTenants();
+               }}
+               retrying={rolesFetching || tenantsFetching}
+            />
          )}
 
          {isPending ? (
             <AcessosSkeleton />
          ) : !userRoles ? (
             // Falha sem lista em tela: o skeleton ficaria preso para sempre
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar os acessos. Por favor, tente novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os acessos"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (
             <>
                {/* Refetch que falhou com a lista em tela: mantém e avisa */}
                {isError && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar a lista
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice onRetry={refetch} retrying={isFetching} />
                )}
                <UsersTab
                   tenants={tenants}

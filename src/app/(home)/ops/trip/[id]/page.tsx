@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Button, Spinner } from "flowbite-react";
 import clsx from "clsx";
 import {
@@ -10,7 +10,6 @@ import {
    HiClock,
    HiCheckCircle,
    HiXCircle,
-   HiArrowLeft,
 } from "react-icons/hi";
 import { useTrip, usePatchTrip } from "@/hooks/queries/useTrips";
 import { useToast } from "@/app/context/toast";
@@ -21,7 +20,10 @@ import { TripReadView } from "./components/TripReadView";
 import { TripHorasAnteriores } from "./components/TripHorasAnteriores";
 import { TripAudit } from "./components/TripAudit";
 import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
-import { PostoAvatar } from "@/components/posto/PostoAvatar";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { isNotFoundError } from "utils/apiErrors";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 const TABS = [
    { key: "dados", label: "Dados Cadastrais", icon: HiUser },
@@ -33,7 +35,6 @@ type TabKey = (typeof TABS)[number]["key"];
 
 export default function TripDetailsPage() {
    const params = useParams<{ id: string }>();
-   const router = useRouter();
    const tripId = Number(params.id);
    // Sem `ops.tripulantes.view` o backend recusa as horas anteriores e o
    // histórico com 403 e a aba cairia em erro: ela nem aparece.
@@ -62,6 +63,7 @@ export default function TripDetailsPage() {
       isLoading,
       isError,
       isFetching,
+      error,
       refetch,
    } = useTrip(tripId);
    const patchTrip = usePatchTrip();
@@ -94,32 +96,17 @@ export default function TripDetailsPage() {
 
    if (!trip) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">
-               {isError
-                  ? "Não foi possível carregar o tripulante."
-                  : "Tripulante não encontrado."}
-            </p>
-            {isError && (
-               <Button
-                  color="primary"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            )}
-            <Button
-               color="light"
-               size="sm"
-               className="text-xs"
-               onClick={() => router.push("/ops/trip")}
-            >
-               Voltar para lista de tripulantes
-            </Button>
-         </div>
+         <DetailUnavailable
+            backHref="/ops/trip"
+            backLabel="Tripulantes"
+            eyebrow="Tripulantes"
+            title="Tripulante"
+            notFound={!isError || isNotFoundError(error)}
+            notFoundTitle="Tripulante não encontrado"
+            errorTitle="Não foi possível carregar o tripulante"
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -127,93 +114,55 @@ export default function TripDetailsPage() {
       <div className="flex flex-col space-y-2">
          {/* Perfil do Tripulante */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-5 sm:py-3.5">
-               <div className="flex items-center gap-2.5 sm:gap-4">
-                  {/* Voltar: no celular fica por conta do aparelho */}
-                  <button
-                     onClick={() => router.back()}
-                     className="hidden h-9 w-9 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
-                     title="Voltar"
-                  >
-                     <HiArrowLeft size={21} />
-                  </button>
-
-                  {/* Avatar */}
-                  <PostoAvatar
+            <DetailHeader
+               embedded
+               backHref="/ops/trip"
+               backLabel="Tripulantes"
+               eyebrow={`Tripulante · ${trip.trig.toUpperCase()}`}
+               title={`${trip.user.posto?.short ?? ""} ${trip.user.nome_guerra}`
+                  .trim()
+                  .toUpperCase()}
+               subtitle={
+                  <span title={trip.user.nome_completo} className="capitalize">
+                     {trip.user.nome_completo}
+                  </span>
+               }
+               media={
+                  <PostoInsignia
                      posto={trip.user.posto?.short}
                      decorativo
-                     className="size-[36px] sm:size-12"
-                     fallbackClassName="border-2 border-white/30 bg-white/20 text-xs text-white backdrop-blur-sm sm:text-lg"
+                     className="w-10 sm:w-11"
                   />
-
-                  {/* Nome e identificação */}
-                  <div className="min-w-0 flex-1">
-                     <div className="flex items-center gap-2">
-                        <h1
-                           className="truncate text-lg font-bold text-white uppercase"
-                           title={`${trip.user.posto?.short ?? ""} ${trip.user.nome_guerra}`
-                              .trim()
-                              .toUpperCase()}
-                        >
-                           {trip.user.posto?.short} {trip.user.nome_guerra}
-                        </h1>
-                        <span className="shrink-0 rounded bg-white/20 px-2 py-0.5 text-xs font-medium text-white">
-                           #{trip.trig.toUpperCase()}
-                        </span>
-                     </div>
-                     <p
-                        className="text-primary-100 truncate text-xs capitalize"
-                        title={trip.user.nome_completo}
-                     >
-                        {trip.user.nome_completo}
-                     </p>
-                  </div>
-
-                  {/* Ações à direita, na mesma linha também no celular: o
-                      nome trunca antes de elas quebrarem ou sumirem. */}
-                  <div className="flex shrink-0 items-center gap-2">
-                     <PermBased
-                        resource="ops.tripulantes"
-                        requiredPerm="update"
-                     >
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={toggleActive}
-                           disabled={patchTrip.isPending}
-                           aria-busy={patchTrip.isPending}
-                           title={
-                              trip.active
-                                 ? "Clique para desativar"
-                                 : "Clique para ativar"
-                           }
-                        >
-                           {patchTrip.isPending ? (
-                              <>
-                                 <Spinner
-                                    size="sm"
-                                    color="primary"
-                                    className="sm:mr-1.5"
-                                 />
-                                 <span className="sr-only sm:not-sr-only">
-                                    Salvando…
-                                 </span>
-                              </>
-                           ) : (
-                              <>
-                                 {trip.active ? (
-                                    <HiCheckCircle className="mr-1.5 h-4 w-4 text-green-600" />
-                                 ) : (
-                                    <HiXCircle className="mr-1.5 h-4 w-4 text-gray-500" />
-                                 )}
-                                 {trip.active ? "Ativo" : "Inativo"}
-                              </>
-                           )}
-                        </Button>
-                     </PermBased>
-                  </div>
-               </div>
-            </div>
+               }
+            >
+               <PermBased resource="ops.tripulantes" requiredPerm="update">
+                  <Button
+                     color="light"
+                     size="xs"
+                     onClick={toggleActive}
+                     disabled={patchTrip.isPending}
+                     aria-busy={patchTrip.isPending}
+                     title={
+                        trip.active
+                           ? "Clique para desativar"
+                           : "Clique para ativar"
+                     }
+                  >
+                     {patchTrip.isPending ? (
+                        <Spinner size="sm" color="primary" className="mr-1.5" />
+                     ) : trip.active ? (
+                        <HiCheckCircle className="mr-1.5 h-4 w-4 text-green-600" />
+                     ) : (
+                        <HiXCircle className="mr-1.5 h-4 w-4 text-gray-500" />
+                     )}
+                     {patchTrip.isPending
+                        ? "Salvando…"
+                        : trip.active
+                          ? "Ativo"
+                          : "Inativo"}
+                  </Button>
+               </PermBased>
+            </DetailHeader>
 
             {/* Tabs */}
             <div className="border-b border-slate-200">

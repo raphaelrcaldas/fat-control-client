@@ -8,9 +8,8 @@ import {
    ModalBody,
    ModalFooter,
    ModalHeader,
-   Spinner,
 } from "flowbite-react";
-import { MdErrorOutline, MdLockOutline, MdSearchOff } from "react-icons/md";
+import { MdLockOutline, MdSearchOff } from "react-icons/md";
 import { EmptyState } from "@/components/ui/EmptyState";
 import {
    feedbackKeys,
@@ -26,6 +25,8 @@ import { STATUS_META, TIPO_META } from "@/components/feedback/feedbackMeta";
 import { Balao, Conversa } from "./Conversa";
 import { CampoMensagem } from "./CampoMensagem";
 import { ConversaSkeleton, SkeletonBaloes } from "./ConversaSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
  * Conversa de UM feedback do autor, em modal sobre "Meus feedbacks".
@@ -141,33 +142,13 @@ export function ConversaModal({
       // Falha sem NENHUM dado para mostrar. Nunca vira "não encontrado" —
       // a rede caiu, não o registro sumiu.
       corpo = (
-         <div
-            role="alert"
-            className="flex flex-col items-center gap-3 p-5 text-center"
-         >
-            <MdErrorOutline className="h-8 w-8 text-red-600" aria-hidden />
-            <div>
-               <p className="text-sm font-semibold text-slate-900">
-                  Não foi possível carregar este feedback
-               </p>
-               <p className="text-xs text-slate-500">
-                  A consulta falhou — verifique a conexão e tente novamente.
-               </p>
-            </div>
-            <Button
-               color="light"
-               size="sm"
-               className="text-xs"
-               onClick={() => refetch()}
-               disabled={isFetching}
-               aria-busy={isFetching}
-            >
-               {isFetching && (
-                  <Spinner size="sm" color="primary" className="mr-2" />
-               )}
-               Tentar novamente
-            </Button>
-         </div>
+         <ErrorState
+            embedded
+            compact
+            title="Não foi possível carregar este feedback"
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    } else {
       corpo = (
@@ -310,23 +291,11 @@ function LinhaDoTempo({
          {/* Dado em tela é de uma consulta anterior que falhou agora: a
              conversa continua montada, só um aviso discreto. */}
          {falhaAoAtualizar && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500"
-            >
-               <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar a conversa
-               </span>
-               <button
-                  type="button"
-                  onClick={onRetry}
-                  disabled={atualizando}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar a conversa"
+               onRetry={onRetry}
+               retrying={atualizando}
+            />
          )}
          <Conversa feedback={feedback} pendente={pendente} />
          {/* Placeholder semeado pela lista: só a abertura é dado real.

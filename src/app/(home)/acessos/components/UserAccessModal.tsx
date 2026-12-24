@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "flowbite-react";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { FaUserPen, FaUserPlus } from "react-icons/fa6";
 import type { RoleDetail } from "services/routes/security/roles";
 import type { Tenant } from "services/routes/tenants";
@@ -90,19 +91,13 @@ export function UserAccessModal({
             )}
 
             {form.baseError ? (
-               <div role="alert" className="space-y-2">
-                  <p className="text-xs text-red-700">
-                     Não foi possível carregar os perfis atuais.
-                  </p>
-                  <Button
-                     size="xs"
-                     color="light"
-                     onClick={form.retry}
-                     disabled={form.isReading}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  compact
+                  title="Não foi possível carregar os perfis atuais"
+                  onRetry={form.retry}
+                  retrying={form.isReading}
+               />
             ) : form.isLoadingBase ? (
                <RoleChecklistSkeleton
                   rows={roles.length}

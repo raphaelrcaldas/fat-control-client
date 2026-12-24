@@ -1,9 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Button } from "flowbite-react";
 import clsx from "clsx";
-import { TbArrowLeft, TbPencil, TbTrash } from "react-icons/tb";
+import { TbPencil, TbTrash } from "react-icons/tb";
 import { isoDateToShort, formatNaiveDate } from "@/../utils/dateHandler";
 import { PermBased } from "../../../hooks/usePermBased";
 import type { OperacaoDetail } from "services/routes/ops/operacoes";
@@ -13,6 +11,8 @@ import {
    STATUS_TEXT,
    TIPO_LABEL,
 } from "./operacaoUi";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
 
 interface Props {
    op: OperacaoDetail;
@@ -28,77 +28,56 @@ interface Props {
  * economiza a altura que o ícone consumia antes do primeiro número.
  */
 export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
-   const router = useRouter();
+   const numero = `Nº ${String(op.numero).padStart(3, "0")}`;
 
    return (
-      <header className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex flex-wrap items-start justify-between gap-3 px-3.5 py-2.5 sm:px-5">
-            <div className="min-w-0">
-               <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>{TIPO_LABEL[op.tipo]}</span>
-                  <span aria-hidden className="text-slate-300">
-                     ·
-                  </span>
-                  <span className="font-mono tabular-nums">
-                     Nº {String(op.numero).padStart(3, "0")}
-                  </span>
-                  <span aria-hidden className="text-slate-300">
-                     ·
-                  </span>
-                  <span
-                     className={clsx(
-                        "inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2 py-0.5 text-xs font-semibold ring-1 ring-slate-200 ring-inset",
-                        STATUS_TEXT[op.status]
-                     )}
-                  >
-                     <span
-                        aria-hidden
-                        className={clsx(
-                           "size-1.5 rounded-full",
-                           STATUS_DOT[op.status]
-                        )}
-                     />
-                     {STATUS_LABEL[op.status]}
-                  </span>
-               </div>
-               <h1 className="text-xl leading-tight font-semibold tracking-tight break-words text-slate-950 uppercase sm:text-[28px]">
-                  {op.nome}
-               </h1>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => router.push("/ops/operacoes")}
-                  className="gap-1.5"
+      <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+         <DetailHeader
+            embedded
+            backHref="/ops/operacoes"
+            backLabel="Operações"
+            eyebrow={`${TIPO_LABEL[op.tipo]} ${numero}`}
+            eyebrowShort={numero}
+            title={op.nome.toUpperCase()}
+            badge={
+               <span
+                  className={clsx(
+                     "inline-flex items-center gap-1 rounded-full bg-slate-50 px-1.5 text-[10px] font-semibold whitespace-nowrap ring-1 ring-slate-200 ring-inset",
+                     STATUS_TEXT[op.status]
+                  )}
                >
-                  <TbArrowLeft aria-hidden className="size-4" /> Operações
-               </Button>
-               <PermBased resource="ops.operacoes" requiredPerm="create">
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={onEdit}
-                     className="gap-1.5"
-                  >
-                     <TbPencil aria-hidden className="size-4" /> Editar
-                  </Button>
-               </PermBased>
-               <PermBased resource="ops.operacoes" requiredPerm="delete">
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={onDelete}
-                     aria-label="Excluir operação"
-                     title="Excluir operação"
-                     className="text-red-700"
-                  >
-                     <TbTrash aria-hidden className="size-4" />
-                  </Button>
-               </PermBased>
-            </div>
-         </div>
+                  <span
+                     aria-hidden
+                     className={clsx(
+                        "size-1.5 rounded-full",
+                        STATUS_DOT[op.status]
+                     )}
+                  />
+                  {STATUS_LABEL[op.status]}
+               </span>
+            }
+         >
+            <PermBased resource="ops.operacoes" requiredPerm="create">
+               <HeaderAction
+                  size="xs"
+                  color="light"
+                  icon={TbPencil}
+                  label="Editar"
+                  onClick={onEdit}
+               />
+            </PermBased>
+            <PermBased resource="ops.operacoes" requiredPerm="delete">
+               <HeaderAction
+                  size="xs"
+                  color="light"
+                  icon={TbTrash}
+                  iconClassName="text-red-700"
+                  label="Excluir"
+                  title="Excluir operação"
+                  onClick={onDelete}
+               />
+            </PermBased>
+         </DetailHeader>
 
          <dl className="grid grid-cols-2 border-t border-slate-200 bg-slate-50/70 md:grid-cols-4">
             <Fato rotulo="Período">
@@ -137,7 +116,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
                {op.obs}
             </p>
          )}
-      </header>
+      </div>
    );
 }
 

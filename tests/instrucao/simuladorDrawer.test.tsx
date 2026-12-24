@@ -9,6 +9,10 @@ import {
    SimuladorSidebarDrawer,
 } from "@/app/(home)/instrucao/simulador/missao/components/SimuladorSidebarDrawer";
 
+vi.mock("next/navigation", () => ({
+   useRouter: () => ({ push: vi.fn() }),
+}));
+
 function Harness() {
    const triggerRef = useRef<HTMLButtonElement>(null);
    const [open, setOpen] = useState(false);

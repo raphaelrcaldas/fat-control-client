@@ -2,7 +2,7 @@
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
-import { Button, Select, TextInput } from "flowbite-react";
+import { Select, TextInput } from "flowbite-react";
 import { FaFilter, FaKey, FaMagnifyingGlass } from "react-icons/fa6";
 import { useToast } from "@/app/context/toast";
 import {
@@ -19,6 +19,8 @@ import type {
 } from "services/routes/security/resources";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { compareActions } from "@/constants/admin/roles";
 import { PermissionFormModal } from "./PermissionFormModal";
@@ -279,43 +281,21 @@ export default function PermissionsTab() {
          {isLoading ? (
             <PermissionsTableSkeleton rows={8} />
          ) : blockingError ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs font-medium text-red-800">
-                  Não foi possível carregar as permissões.
-               </p>
-               <p className="text-xs text-red-700">{blockingError.message}</p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={handleRetry}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar as permissões"
+               error={blockingError}
+               onRetry={handleRetry}
+               retrying={isFetching}
+            />
          ) : (
             <>
                {/* Refetch que falhou com dado em tela: mantém a tabela e avisa */}
                {hasError && (
-                  <p
-                     role="status"
-                     className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar as permissões
-                     </span>
-                     <button
-                        type="button"
-                        onClick={handleRetry}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     message="Não foi possível atualizar as permissões"
+                     onRetry={handleRetry}
+                     retrying={isFetching}
+                  />
                )}
                {filteredPermissions.length === 0 ? (
                   <EmptyState

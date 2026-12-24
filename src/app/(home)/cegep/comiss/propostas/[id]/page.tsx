@@ -34,6 +34,8 @@ import { AddMilitaresModal } from "./components/AddMilitaresModal";
 import { EditLinhaModal } from "./components/EditLinhaModal";
 import { CompararCenariosModal } from "./components/CompararCenariosModal";
 import { SandboxSkeleton } from "./components/SandboxSkeleton";
+import { isNotFoundError } from "utils/apiErrors";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 const IMPACTO_ZERO: ImpactoFY = { aberturas: 0, fechamentos: 0, total: 0 };
 
@@ -70,6 +72,7 @@ export default function PropostaSandboxPage() {
 
    const {
       status,
+      error,
       draft,
       isDirty,
       dirtyCenarioIds,
@@ -352,12 +355,17 @@ export default function PropostaSandboxPage() {
 
    if (!idValido || status === "error") {
       return (
-         <AvisoTelaCheia
-            titulo="Não foi possível abrir a proposta"
-            texto="Ela não existe, foi excluída ou houve uma falha ao carregá-la."
-            onVoltar={() => router.push("/cegep/comiss?tab=propostas")}
-            onTentarNovamente={idValido ? reload : undefined}
-            tentandoNovamente={isReloading}
+         <DetailUnavailable
+            backHref="/cegep/comiss?tab=propostas"
+            backLabel="Propostas"
+            eyebrow="Comissionamentos"
+            title="Proposta"
+            notFound={!idValido || isNotFoundError(error)}
+            notFoundTitle="Proposta não encontrada"
+            errorTitle="Não foi possível carregar a proposta"
+            error={error}
+            onRetry={reload}
+            retrying={isReloading}
          />
       );
    }
@@ -470,30 +478,16 @@ function AvisoTelaCheia({
    titulo,
    texto,
    onVoltar,
-   onTentarNovamente,
-   tentandoNovamente = false,
 }: {
    titulo: string;
    texto: string;
    onVoltar: () => void;
-   onTentarNovamente?: () => void;
-   tentandoNovamente?: boolean;
 }) {
    return (
       <div className="flex h-96 flex-col items-center justify-center gap-3 text-center">
          <p className="text-base font-semibold text-slate-700">{titulo}</p>
          <p className="max-w-md text-xs text-slate-500">{texto}</p>
          <div className="flex items-center gap-2">
-            {onTentarNovamente && (
-               <Button
-                  size="xs"
-                  color="light"
-                  onClick={onTentarNovamente}
-                  disabled={tentandoNovamente}
-               >
-                  Tentar novamente
-               </Button>
-            )}
             <Button size="xs" color="light" onClick={onVoltar}>
                Voltar para as propostas
             </Button>

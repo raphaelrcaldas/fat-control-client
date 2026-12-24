@@ -69,7 +69,7 @@ export function MissaoEditorSkeleton() {
                   <span className="absolute top-0 left-0 h-full w-1 bg-slate-200 lg:hidden" />
                   <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1.5 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
                      <div className="flex items-center gap-1 sm:row-span-2">
-                        <div className="h-8 w-8 rounded-full bg-slate-100" />
+                        <div className="-my-0.5 -ml-1.5 size-9 rounded bg-slate-100" />
                         <div className="h-8 w-8 rounded-full bg-slate-100 lg:hidden" />
                      </div>
                      <div className="min-w-0">

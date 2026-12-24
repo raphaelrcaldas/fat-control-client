@@ -359,7 +359,7 @@ export async function getMissao(
    );
    const json = await readApiData<ApiResponse<MissaoComEtapasDetail>>(
       response,
-      (message) => message || "Missão não encontrada"
+      (message) => message || "Erro ao buscar a missão"
    );
    return json.data!;
 }

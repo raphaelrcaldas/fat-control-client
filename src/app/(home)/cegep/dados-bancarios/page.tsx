@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
-import { HiExclamation } from "react-icons/hi";
+import { HiOfficeBuilding, HiPlus } from "react-icons/hi";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useDadosBancarios, useDadosBancariosOrfaos } from "@/hooks/queries";
-import { DadosBancariosMasthead } from "./components/DadosBancariosMasthead";
 import { DadosBancariosToolbar } from "./components/DadosBancariosToolbar";
 import { OrfaosAlert } from "./components/OrfaosAlert";
 import { EmptyState } from "./components/EmptyState";
@@ -14,6 +12,10 @@ import ListDadosBancarios from "./components/listDadosBancarios";
 import ListDadosBancariosSkeleton from "./components/ListDadosBancariosSkeleton";
 import DetailDadosBancarios from "./components/detailDadosBancarios";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export default function DadosBancariosPage() {
    const [searchUser, setSearchUser] = useState("");
@@ -46,7 +48,24 @@ export default function DadosBancariosPage() {
 
    return (
       <div className="space-y-2">
-         <DadosBancariosMasthead onCreate={() => setShowCreate(true)} />
+         <PageHeader
+            icon={HiOfficeBuilding}
+            section="CEGEP"
+            title="Dados Bancários"
+            note={
+               <span title="Gerencie contas correntes dos militares">
+                  Gerencie contas correntes dos militares
+               </span>
+            }
+         >
+            <PermBased resource="cegep.dados_bancarios" requiredPerm="create">
+               <HeaderAction
+                  icon={HiPlus}
+                  label="Cadastrar"
+                  onClick={() => setShowCreate(true)}
+               />
+            </PermBased>
+         </PageHeader>
 
          <DadosBancariosToolbar
             search={searchUser}
@@ -75,22 +94,11 @@ export default function DadosBancariosPage() {
                <ListDadosBancariosSkeleton />
             ) : isError && dadosBancarios.length === 0 ? (
                // Erro nunca vira "nenhum registro": sem dado, mostra a falha.
-               <div
-                  role="alert"
-                  className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-8 text-center shadow-sm"
-               >
-                  <p className="text-xs font-medium text-red-800">
-                     Não foi possível carregar os dados bancários
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  title="Não foi possível carregar os dados bancários"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : dadosBancarios.length === 0 ? (
                <EmptyState
                   search={debouncedSearch}
@@ -99,29 +107,8 @@ export default function DadosBancariosPage() {
                />
             ) : (
                <div className="space-y-2">
-                  {/* Refetch que falha com a lista em tela: mantém o dado e
-                      avisa, sem trocar a tela pelo erro. */}
                   {isError && (
-                     <p
-                        role="status"
-                        className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                     >
-                        <HiExclamation
-                           aria-hidden
-                           className="size-3.5 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                           Não foi possível atualizar a lista
-                        </span>
-                        <button
-                           type="button"
-                           onClick={() => refetch()}
-                           disabled={isFetching}
-                           className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice onRetry={refetch} retrying={isFetching} />
                   )}
                   <ListDadosBancarios dados={dadosBancarios} />
                </div>

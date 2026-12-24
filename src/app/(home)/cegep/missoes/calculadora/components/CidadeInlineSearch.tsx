@@ -2,11 +2,10 @@
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import clsx from "clsx";
-import { Button, Spinner, TextInput } from "flowbite-react";
+import { Spinner, TextInput } from "flowbite-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaMapMarkerAlt } from "react-icons/fa";
-import { MdErrorOutline } from "react-icons/md";
 import { IoMdSearch } from "react-icons/io";
 import type { Cidade } from "services/routes/cities";
 import {
@@ -17,6 +16,8 @@ import {
    type RankedCidade,
    useCitySearch,
 } from "@/components/location/useCitySearch";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface CidadeInlineSearchProps {
    value: Cidade | undefined;
@@ -211,41 +212,25 @@ export function CidadeInlineSearch({
          className="fixed z-9999 max-h-64 min-w-56 overflow-y-auto rounded border border-slate-200 bg-white shadow-lg"
       >
          {isError && total > 0 && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar as cidades. Mostrando os últimos
-                  resultados.
-               </span>
-               <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <div onMouseDown={(e) => e.preventDefault()}>
+               <StaleNotice
+                  message="Não foi possível atualizar as cidades"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
+            </div>
          )}
          {isError && total === 0 ? (
-            <div
-               role="alert"
-               className="space-y-2 px-3 py-4 text-xs text-red-600"
-            >
-               <p>Não foi possível buscar cidades.</p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
+            // Sem o preventDefault, o toque no botão tira o foco do campo e
+            // fecha a lista
+            <div onMouseDown={(e) => e.preventDefault()}>
+               <ErrorState
+                  embedded
+                  compact
+                  title="Não foi possível buscar cidades"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             </div>
          ) : total === 0 ? (
             <div className="flex items-center justify-center gap-2 px-3 py-4 text-xs text-slate-500">

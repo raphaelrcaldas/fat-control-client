@@ -1,14 +1,14 @@
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { Button } from "flowbite-react";
 import clsx from "clsx";
 import {
    HiCheckCircle,
    HiChevronRight,
-   HiOutlineExclamationCircle,
    HiOutlineSearch,
    HiOutlineUser,
    HiOutlineUserGroup,
 } from "react-icons/hi";
+import { ErrorState } from "@/components/ui/ErrorState";
 import type { IconType } from "react-icons";
 import type { TripSearchItem } from "services/routes/trips";
 
@@ -60,26 +60,19 @@ export function TripulanteSearchResults({
                   description="Digite ao menos dois caracteres do nome ou trigrama."
                />
             ) : error ? (
-               <SearchMessage
-                  icon={HiOutlineExclamationCircle}
-                  title="Não foi possível buscar os tripulantes."
-                  description="Tente novamente para carregar os resultados."
-               >
-                  <Button
-                     color="light"
-                     size="xs"
-                     disabled={loading}
-                     onClick={() => {
-                        // A nova busca desmonta este botão (o estado de erro
-                        // cede ao de carregamento): o foco vai antes para o
-                        // cabeçalho de status, que continua montado.
-                        statusRef.current?.focus();
-                        onRetry();
-                     }}
-                  >
-                     Tentar novamente
-                  </Button>
-               </SearchMessage>
+               <ErrorState
+                  embedded
+                  compact
+                  title="Não foi possível buscar os tripulantes"
+                  retrying={loading}
+                  onRetry={() => {
+                     // A nova busca desmonta este botão (o estado de erro
+                     // cede ao de carregamento): o foco vai antes para o
+                     // cabeçalho de status, que continua montado.
+                     statusRef.current?.focus();
+                     onRetry();
+                  }}
+               />
             ) : loading && items.length === 0 ? (
                <SearchSkeleton />
             ) : items.length === 0 ? (
@@ -201,12 +194,10 @@ function SearchMessage({
    icon: Icon,
    title,
    description,
-   children,
 }: {
    icon: IconType;
    title: string;
    description: string;
-   children?: ReactNode;
 }) {
    return (
       <div className="flex h-full flex-col items-center justify-center gap-2.5 px-3.5 text-center">
@@ -215,7 +206,6 @@ function SearchMessage({
             <p className="text-xs font-medium text-slate-700">{title}</p>
             <p className="text-xs text-slate-600">{description}</p>
          </div>
-         {children}
       </div>
    );
 }

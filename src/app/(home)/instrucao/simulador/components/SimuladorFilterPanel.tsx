@@ -21,10 +21,7 @@ export function SimuladorFilterPanel({
    onPilotoChange,
 }: SimuladorFilterPanelProps) {
    return (
-      <div
-         id="filtros-panel"
-         className="border-t border-gray-200 bg-gray-50 px-5 py-3.5"
-      >
+      <div id="filtros-panel" className="bg-gray-50 px-5 py-3.5">
          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
             <div className="sm:w-32">
                <Label

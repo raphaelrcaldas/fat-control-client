@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { HiArrowLeft, HiCheckCircle } from "react-icons/hi";
+import { HiCheckCircle } from "react-icons/hi";
+import { DetailHeader } from "@/components/header/DetailHeader";
 import type { SituacaoCusto } from "services/routes/cegep/missoes";
 import {
    SituacaoCustoAviso,
@@ -37,34 +38,15 @@ export function MissionHeader({
    custo,
 }: MissionHeaderProps) {
    const selo = !custo && !isNew;
-   // Tudo numa linha só, inclusive a 360px: o que dá espaço é o rótulo dos
-   // botões virar ícone no celular (ver MissionActionBar), não a quebra de
-   // linha. Com os rótulos, ou o grupo caía para baixo ou espremia o "OM 104"
-   // até sumir do cabeçalho.
+
    return (
-      <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm sm:gap-4 sm:px-3.5">
-         <button
-            onClick={onBack}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200"
-            title="Voltar"
-         >
-            <HiArrowLeft className="h-4.5 w-4.5" />
-         </button>
-
-         {/* Só o identificador: a descrição tem campo próprio logo abaixo, e
-             repeti-la aqui gastava uma linha do cabeçalho dizendo o que a
-             tela já diz. */}
-         <div className="min-w-0 flex-1">
-            <h1
-               title={
-                  isNew ? "Nova Missão" : `${tipoDoc} ${nDoc}`.toUpperCase()
-               }
-               className="truncate text-lg font-bold text-slate-800 uppercase"
-            >
-               {isNew ? "Nova Missão" : `${tipoDoc} ${nDoc}`}
-            </h1>
-         </div>
-
+      <DetailHeader
+         backHref="/cegep/missoes"
+         backLabel="Missões"
+         onBack={onBack}
+         eyebrow="Missões"
+         title={isNew ? "Nova Missão" : `${tipoDoc} ${nDoc}`.toUpperCase()}
+      >
          {custo}
          {/* Integridade do cache de custos verificada ao abrir a missão.
              Missão nova ainda não foi persistida, logo não há o que verificar. */}
@@ -84,12 +66,7 @@ export function MissionHeader({
                <span className="hidden lg:inline">Integridade verificada</span>
             </div>
          )}
-
-         {actions && (
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-               {actions}
-            </div>
-         )}
-      </div>
+         {actions}
+      </DetailHeader>
    );
 }

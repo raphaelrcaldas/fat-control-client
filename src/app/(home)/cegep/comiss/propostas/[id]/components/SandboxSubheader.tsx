@@ -5,10 +5,10 @@ import { useMemo } from "react";
 import { Button, Label, Select, Spinner } from "flowbite-react";
 import clsx from "clsx";
 import { FaSave } from "react-icons/fa";
-import { HiArrowLeft } from "react-icons/hi";
 import { ComissSubheader } from "../../../components/ComissSubheader";
 import { getFiscalYears } from "../../../fiscalYears";
 import { InlineNameInput } from "./InlineNameInput";
+import { BackButton } from "@/components/header/BackButton";
 
 interface SandboxSubheaderProps {
    nome: string;
@@ -105,60 +105,58 @@ export function SandboxSubheader({
             </>
          }
       >
-         {/* Coluna flex com gap: o breadcrumb encostava no título. */}
-         <div className="flex min-w-0 flex-col items-start gap-2">
-            <button
-               type="button"
-               onClick={() => onNavigate(VOLTAR_HREF)}
-               className="text-primary-700 inline-flex items-center gap-1 text-xs leading-4 font-medium hover:underline"
-            >
-               <HiArrowLeft aria-hidden className="h-3.5 w-3.5" />
-               Propostas
-            </button>
-
-            {/* Título da tela: o editor inline mora dentro do h1 — em modo
-                leitura vira texto, para não convidar a uma edição que não
-                pode ser gravada. */}
-            <h1 className="max-w-full min-w-0">
-               {podeEditar ? (
-                  <InlineNameInput
-                     value={nome}
-                     onCommit={onRename}
-                     ariaLabel="Nome da proposta"
-                     /* Mesmo teto do schema (`nome: str max_length=120`). */
-                     maxLength={120}
-                  />
-               ) : (
-                  <span className="block truncate text-base font-semibold text-slate-900">
-                     {nome}
-                  </span>
-               )}
-            </h1>
-
-            {!podeEditar && (
-               <p className="text-xs text-slate-500">
-                  Somente leitura — você não tem permissão para alterar
-                  propostas.
-               </p>
-            )}
-
-            {/* Linha de estado: só aparece quando há o que dizer — o exercício
-                da proposta já está no seletor ao lado. */}
-            {(ano !== anoRef || isDirty) && (
-               <p className="text-xs text-slate-500">
-                  {ano !== anoRef && `Analisando ${ano}`}
-                  {isDirty && (
-                     <span
-                        className={clsx(
-                           "font-medium text-amber-600",
-                           ano !== anoRef && "ml-2"
-                        )}
-                     >
-                        alterações não salvas
+         <div className="flex min-w-0 items-start gap-2">
+            <BackButton
+               href={VOLTAR_HREF}
+               label="Propostas"
+               onBack={() => onNavigate(VOLTAR_HREF)}
+               backTitle="Voltar para Propostas"
+            />
+            <div className="flex min-w-0 flex-col items-start gap-2 pt-2">
+               {/* Título da tela: o editor inline mora dentro do h1 — em modo
+                   leitura vira texto, para não convidar a uma edição que não
+                   pode ser gravada. */}
+               <h1 className="max-w-full min-w-0">
+                  {podeEditar ? (
+                     <InlineNameInput
+                        value={nome}
+                        onCommit={onRename}
+                        ariaLabel="Nome da proposta"
+                        /* Mesmo teto do schema (`nome: str max_length=120`). */
+                        maxLength={120}
+                     />
+                  ) : (
+                     <span className="block truncate text-base font-semibold text-slate-900">
+                        {nome}
                      </span>
                   )}
-               </p>
-            )}
+               </h1>
+
+               {!podeEditar && (
+                  <p className="text-xs text-slate-500">
+                     Somente leitura — você não tem permissão para alterar
+                     propostas.
+                  </p>
+               )}
+
+               {/* Linha de estado: só aparece quando há o que dizer — o exercício
+                   da proposta já está no seletor ao lado. */}
+               {(ano !== anoRef || isDirty) && (
+                  <p className="text-xs text-slate-500">
+                     {ano !== anoRef && `Analisando ${ano}`}
+                     {isDirty && (
+                        <span
+                           className={clsx(
+                              "font-medium text-amber-600",
+                              ano !== anoRef && "ml-2"
+                           )}
+                        >
+                           alterações não salvas
+                        </span>
+                     )}
+                  </p>
+               )}
+            </div>
          </div>
       </ComissSubheader>
    );

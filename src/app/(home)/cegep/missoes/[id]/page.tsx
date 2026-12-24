@@ -2,6 +2,9 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useMissao } from "@/hooks/queries/useMissoes";
+import { isNotFoundError } from "utils/apiErrors";
+import { useVoltar } from "@/hooks/useVoltar";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 import { MissionPage } from "../components/MissionPage";
 import { MissionPageSkeleton } from "../components/MissionPageSkeleton";
 import { formatNaiveDate, formatNaiveDateTime } from "@/../utils/dateHandler";
@@ -224,6 +227,7 @@ export default function MissaoDetailPage() {
    const params = useParams<{ id: string }>();
    const router = useRouter();
    const missaoId = Number(params.id);
+   const { voltar } = useVoltar("/cegep/missoes");
    const {
       data: missao,
       isLoading,
@@ -232,10 +236,6 @@ export default function MissaoDetailPage() {
       error,
       refetch,
    } = useMissao(missaoId);
-
-   const handleNavigateBack = () => {
-      router.back();
-   };
 
    const handleClone = () => {
       router.push(`/cegep/missoes/new?clone_from=${missaoId}`);
@@ -247,44 +247,20 @@ export default function MissaoDetailPage() {
 
    // Erro só toma a tela quando não há missão em cache: um refetch que falha
    // (ex.: foco de janela) não pode derrubar o que já está em tela.
-   if (isError && !missao) {
-      return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">
-               {error instanceof Error
-                  ? error.message
-                  : "Erro ao carregar a missão."}
-            </p>
-            <div className="flex items-center gap-4">
-               <button
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="text-xs font-medium text-red-600 hover:underline disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-               <button
-                  onClick={handleNavigateBack}
-                  className="text-xs font-medium text-gray-600 hover:underline"
-               >
-                  Voltar
-               </button>
-            </div>
-         </div>
-      );
-   }
-
    if (!missao) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-base text-gray-500">Missão não encontrada.</p>
-            <button
-               onClick={handleNavigateBack}
-               className="text-xs font-medium text-red-600 hover:underline"
-            >
-               Voltar para lista de missões
-            </button>
-         </div>
+         <DetailUnavailable
+            backHref="/cegep/missoes"
+            backLabel="Missões"
+            eyebrow="Missões"
+            title="Missão"
+            notFound={!isError || isNotFoundError(error)}
+            notFoundTitle="Missão não encontrada"
+            errorTitle="Não foi possível carregar a missão"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -295,7 +271,7 @@ export default function MissaoDetailPage() {
          <MissionPage
             missao={missao}
             initialEdit={false}
-            onClose={handleNavigateBack}
+            onClose={voltar}
             onClone={handleClone}
             // O skeleton cobre a primeira carga (`isLoading` retornou acima):
             // aqui `isFetching` é sempre refetch com a missão em tela.

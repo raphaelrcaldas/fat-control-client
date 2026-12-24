@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "flowbite-react";
+import { Badge } from "flowbite-react";
 import { useToast } from "@/app/context/toast";
 import {
    useFuncoesCatalogo,
@@ -11,14 +11,17 @@ import {
    useSetFuncaoPosicoes,
 } from "@/hooks/queries";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { FaUserGroup } from "react-icons/fa6";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { FaPlus, FaUserGroup } from "react-icons/fa6";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type {
    Funcao,
    FuncaoPosicaoInput,
    FuncaoUpsert,
 } from "services/routes/funcs";
-import { FuncoesHeader } from "./components/FuncoesHeader";
 import { FuncoesTable, FuncoesTableSkeleton } from "./components/FuncoesTable";
 import { FuncaoFormModal } from "./components/FuncaoFormModal";
 import { PosicoesModal } from "./components/PosicoesModal";
@@ -107,56 +110,46 @@ export default function AdminFuncoesPage() {
 
    return (
       <div className="space-y-2">
-         <FuncoesHeader
-            count={isLoading ? undefined : funcoes.length}
-            onCreate={() => {
-               setEditando(null);
-               setShowForm(true);
-            }}
-         />
+         <PageHeader
+            tone="system"
+            icon={FaUserGroup}
+            section="Administração"
+            title="Funções"
+         >
+            {funcoesData && (
+               <Badge color="gray" size="sm" className="hidden sm:block">
+                  {funcoes.length} {funcoes.length === 1 ? "função" : "funções"}
+               </Badge>
+            )}
+            <HeaderAction
+               icon={FaPlus}
+               label="Nova função"
+               color="light"
+               onClick={() => {
+                  setEditando(null);
+                  setShowForm(true);
+               }}
+            />
+         </PageHeader>
 
          {/* Refetch que falhou com o catálogo em tela: mantém e avisa */}
          {error && funcoesData && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar o catálogo
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar o catálogo"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          {isLoading ? (
             <FuncoesTableSkeleton />
          ) : error && !funcoesData ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar o catálogo de funções.
-                  {error instanceof Error && error.message
-                     ? ` ${error.message}`
-                     : " Por favor, tente novamente."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar o catálogo de funções"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : funcoes.length === 0 ? (
             <EmptyState
                icon={FaUserGroup}

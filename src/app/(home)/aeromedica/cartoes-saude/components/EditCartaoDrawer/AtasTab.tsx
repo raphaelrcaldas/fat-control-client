@@ -25,6 +25,7 @@ import type {
 } from "services/routes/aeromedica/atas";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { formatDateFull } from "utils/dateHandler";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 export default function AtasTab({
    userId,
@@ -240,19 +241,13 @@ export default function AtasTab({
          {isLoading ? (
             <AtasTabSkeleton />
          ) : isError ? (
-            <div role="alert" className="space-y-2 py-4 text-center">
-               <p className="text-xs text-red-600 dark:text-red-400">
-                  Não foi possível carregar as atas.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               embedded
+               compact
+               title="Não foi possível carregar as atas"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : !atas || atas.length === 0 ? (
             <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center dark:border-gray-600">
                <HiDocumentText className="mb-3 h-9 w-9 text-gray-400" />

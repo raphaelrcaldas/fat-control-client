@@ -2,12 +2,13 @@
 
 import { ReactNode } from "react";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
 import { CrewIndispList } from "services/routes/indisps";
 import { IndispBoard } from "./board/IndispBoard";
 import { IndispBoardSkeleton } from "./board/IndispBoardSkeleton";
 import { LastIndisps } from "./panel/LastIndisps";
 import { LastIndispsSkeleton } from "./panel/LastIndispsSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface IndispContentProps {
    isLoading: boolean;
@@ -71,25 +72,12 @@ export function IndispContent({
       return (
          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
             {toolbar}
-            <div
-               role="alert"
-               className="m-auto max-w-md space-y-2 px-4 py-8 text-center"
-            >
-               <h2 className="text-xs font-semibold text-red-700">
-                  Erro ao carregar as indisponibilidades
-               </h2>
-               <p className="text-xs text-slate-600">
-                  Verifique a conexão e tente buscar os dados novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={onRetry}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               embedded
+               title="Não foi possível carregar as indisponibilidades"
+               onRetry={onRetry}
+               retrying={isFetching}
+            />
          </div>
       );
    }
@@ -122,20 +110,11 @@ export function IndispContent({
    return (
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
          {isError && (
-            <div
-               role="status"
-               className="flex shrink-0 flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
-            >
-               A atualização falhou — mostrando os últimos dados.
-               <button
-                  type="button"
-                  onClick={onRetry}
-                  disabled={isFetching}
-                  className="font-semibold underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </div>
+            <StaleNotice
+               className="shrink-0"
+               onRetry={onRetry}
+               retrying={isFetching}
+            />
          )}
          <div
             aria-busy={isFetching}

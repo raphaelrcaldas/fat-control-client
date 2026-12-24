@@ -13,6 +13,7 @@ import { TripulanteSearchModal } from "./TripulanteSearchModal";
 import { RelatorioAnualPanel } from "./RelatorioAnualPanel";
 import { RelatorioMensalPanel } from "./RelatorioMensalPanel";
 import { SelectDaUrl } from "@/components/SelectDaUrl";
+import { PageHeader } from "@/components/header/PageHeader";
 
 const MAX_INT32 = 2_147_483_647;
 const MESES = [
@@ -113,25 +114,7 @@ export function TripulantePage() {
 
    return (
       <div className="min-w-0 space-y-2">
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-            <div className="relative flex min-w-0 items-center gap-3 sm:gap-4">
-               <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                  <MdHail aria-hidden className="h-6 w-6" />
-               </div>
-               <div className="min-w-0">
-                  <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                     Estatística
-                  </span>
-                  <h1 className="text-xl leading-tight font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                     Tripulante
-                  </h1>
-               </div>
-            </div>
-         </header>
+         <PageHeader icon={MdHail} section="Estatística" title="Tripulante" />
          {/* Mensal + ano + botão numa linha só: a 360px (Galaxy S25) cabem com
              larguras justas aos textos (mês mais longo: Novembro) e gap menor;
              abaixo de 357px (mensal) o rótulo do botão vira sr-only. */}

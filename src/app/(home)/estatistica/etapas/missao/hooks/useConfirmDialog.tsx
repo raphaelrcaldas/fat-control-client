@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useVoltar } from "@/hooks/useVoltar";
 
 import { useMissaoDraftDispatch } from "../context/MissaoDraftContext";
 import type { useMissaoActions } from "./useMissaoActions";
@@ -22,7 +22,7 @@ interface UseConfirmDialogArgs {
  * confirmada e deriva o texto exibido no ConfirmModal.
  */
 export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
-   const router = useRouter();
+   const { voltar } = useVoltar("/estatistica/etapas");
    const dispatch = useMissaoDraftDispatch();
    const [dialog, setDialog] = useState<ConfirmDialog | null>(null);
 
@@ -37,7 +37,7 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
       if (!dialog) return;
       if (dialog.kind === "cancel") {
          setDialog(null);
-         router.back();
+         voltar();
          return;
       }
       if (dialog.kind === "revert") {
@@ -58,7 +58,7 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
             onSettled: () => setDialog(null),
          });
       }
-   }, [dialog, dispatch, router, deleteMutation]);
+   }, [dialog, dispatch, voltar, deleteMutation]);
 
    const config = useMemo(() => {
       if (!dialog) return null;

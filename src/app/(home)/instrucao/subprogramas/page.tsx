@@ -1,13 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-   FaBookOpen,
-   FaMagnifyingGlass,
-   FaTriangleExclamation,
-} from "react-icons/fa6";
-import { Button } from "flowbite-react";
-import { MdErrorOutline } from "react-icons/md";
+import { FaBookOpen, FaMagnifyingGlass, FaPlus } from "react-icons/fa6";
+import { Badge } from "flowbite-react";
 import { useToast } from "@/app/context/toast";
 import {
    useSubprogramas,
@@ -21,7 +16,11 @@ import type {
    Subprograma,
    SubprogramaUpsert,
 } from "services/routes/instrucao/subprogramas";
-import { SubprogramasHeader } from "./components/SubprogramasHeader";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { PermBased } from "../../hooks/usePermBased";
 import {
    SubprogramasTable,
    SubprogramasTableSkeleton,
@@ -118,53 +117,37 @@ export default function SubprogramasPage() {
 
    return (
       <div className="space-y-2">
-         <SubprogramasHeader
-            count={isLoading ? undefined : subprogramas.length}
-            onCreate={() => {
-               setEditando(null);
-               setShowForm(true);
-            }}
-         />
+         <PageHeader icon={FaBookOpen} section="Instrução" title="Subprogramas">
+            {subprogramasData && (
+               <Badge color="gray" size="sm" className="hidden sm:block">
+                  {subprogramas.length}{" "}
+                  {subprogramas.length === 1 ? "subprograma" : "subprogramas"}
+               </Badge>
+            )}
+            <PermBased resource="instrucao.subprogramas" requiredPerm="create">
+               <HeaderAction
+                  icon={FaPlus}
+                  label="Novo subprograma"
+                  onClick={() => {
+                     setEditando(null);
+                     setShowForm(true);
+                  }}
+               />
+            </PermBased>
+         </PageHeader>
 
          {error && subprogramasData && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  Não foi possível atualizar a lista
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice onRetry={refetch} retrying={isFetching} />
          )}
 
          {isLoading ? (
             <SubprogramasTableSkeleton />
          ) : error && !subprogramasData ? (
-            <EmptyState
-               icon={FaTriangleExclamation}
-               title="Erro ao carregar os subprogramas"
-               description={
-                  error instanceof Error ? error.message : "Tente novamente"
-               }
-               action={
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               }
+            <ErrorState
+               title="Não foi possível carregar os subprogramas"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
             />
          ) : subprogramas.length === 0 ? (
             <EmptyState

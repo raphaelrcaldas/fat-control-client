@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Button } from "flowbite-react";
+import { Button } from "flowbite-react";
 import clsx from "clsx";
 import { MdFlightTakeoff } from "react-icons/md";
 import { useSimuladorFilters } from "./hooks/useSimuladorFilters";
@@ -12,6 +12,8 @@ import { ActiveFilterTags } from "./components/ActiveFilterTags";
 import { DuplasList } from "./components/DuplasList/DuplasList";
 import { DuplasListSkeleton } from "./components/DuplasList/DuplasListSkeleton";
 import { SESSAO_LABEL } from "./helpers/itemLabel";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { PermBased } from "../../hooks/usePermBased";
 import { EtapasPendentesAlert } from "../../estatistica/etapas/components/EtapasPendentesAlert";
 
@@ -63,30 +65,25 @@ export default function SimuladorPage() {
             onClearAll={filters.clearFilters}
          />
 
-         {filters.isError && (
-            <Alert className="p-3.5 text-xs" color="failure">
-               <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span>
-                     {filters.hasDuplas
-                        ? "Não foi possível atualizar as sessões do simulador. Exibindo a última consulta disponível."
-                        : "Erro ao carregar as sessões do simulador. Verifique a conexão e tente novamente."}
-                  </span>
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={() => void filters.refetch()}
-                     disabled={filters.isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
-            </Alert>
-         )}
+         {filters.isError &&
+            (filters.hasDuplas ? (
+               <StaleNotice
+                  message="Não foi possível atualizar as sessões do simulador. Exibindo a última consulta disponível."
+                  onRetry={() => void filters.refetch()}
+                  retrying={filters.isFetching}
+               />
+            ) : (
+               <ErrorState
+                  title="Não foi possível carregar as sessões do simulador"
+                  onRetry={() => void filters.refetch()}
+                  retrying={filters.isFetching}
+               />
+            ))}
 
          {carregando && <DuplasListSkeleton />}
 
          {/* Com erro mas dados em cache, o filtro sem resultado ainda merece o
-             estado vazio: o alerta acima só fala da atualização que falhou. */}
+             estado vazio: o aviso acima só fala da atualização que falhou. */}
          {!carregando &&
             (!filters.isError || filters.hasDuplas) &&
             filters.totalDuplas === 0 && (

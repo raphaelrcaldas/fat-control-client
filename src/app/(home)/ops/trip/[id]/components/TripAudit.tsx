@@ -5,7 +5,7 @@ import { OPER_LABELS } from "@/constants/tripulantes/operacionalidade";
 import type { OperType } from "@/constants/tripulantes/types";
 import { formatNaiveDate } from "utils/dateHandler";
 import { Historico } from "@/components/audit/Historico";
-import { HistoricoRefetchAviso } from "@/components/audit/HistoricoRefetchAviso";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { TRIP_FIELD_LABELS } from "./tripFieldLabels";
 
 /**
@@ -53,9 +53,10 @@ export function TripAudit({ tripId }: { tripId: number }) {
    const falhou = isError && !data;
 
    const aviso = isError && !!data && (
-      <HistoricoRefetchAviso
+      <StaleNotice
+         message="Não foi possível atualizar o histórico"
          onRetry={() => refetch()}
-         isRetrying={isFetching}
+         retrying={isFetching}
       />
    );
 

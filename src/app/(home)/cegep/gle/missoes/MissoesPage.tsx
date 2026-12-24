@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "flowbite-react";
-import { HiExclamation, HiPlus } from "react-icons/hi";
+import { HiPlus } from "react-icons/hi";
 import { TbClipboardList } from "react-icons/tb";
 
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
@@ -11,6 +11,8 @@ import { useMissoesGle } from "@/hooks/queries/useGle";
 
 import { MissaoGleCard } from "./components/MissaoGleCard";
 import { MissoesSkeleton } from "./components/MissoesSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
  * Os trabalhos de apuração salvos da unidade.
@@ -52,23 +54,12 @@ export function MissoesPage() {
          {isLoading ? (
             <MissoesSkeleton />
          ) : isError && !missoes ? (
-            <div
-               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center text-xs text-red-800 shadow-sm"
-               role="alert"
-            >
-               <p>
-                  Não foi possível carregar as missões
-                  {error instanceof Error ? `: ${error.message}` : "."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar as missões"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (missoes ?? []).length === 0 ? (
             <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
                <EmptyState
@@ -82,23 +73,11 @@ export function MissoesPage() {
                {/* Refetch que falha com a lista em tela: mantém o dado e
                    avisa, sem trocar a tela pelo erro. */}
                {isError && (
-                  <p
-                     role="status"
-                     className="mb-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                  >
-                     <HiExclamation aria-hidden className="size-3.5 shrink-0" />
-                     <span className="min-w-0 flex-1 truncate">
-                        Não foi possível atualizar a lista
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => refetch()}
-                        disabled={isFetching}
-                        className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     className="mb-2"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
                <ul className="space-y-2">
                   {(missoes ?? []).map((missao) => (

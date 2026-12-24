@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Button, Timeline } from "flowbite-react";
+import { Timeline } from "flowbite-react";
 import { AuditTimelineItem } from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
@@ -19,6 +19,7 @@ import { HISTORICO_LIMIT } from "services/routes/aeromedica/cartoesSaude";
 import type { UserActionLog } from "services/routes/logs";
 import { formatDateFull } from "utils/dateHandler";
 import HistoricoTabSkeleton from "./HistoricoTabSkeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 // Rótulos dos campos que aparecem no before/after gravado pela API
 // (routers/aeromedica/cartoes.py e atas.py).
@@ -176,21 +177,14 @@ export default function HistoricoTab({ userId }: { userId: number }) {
    // "nada aconteceu" e "não consegui ler" é o ponto de uma auditoria.
    if (isError) {
       return (
-         <div role="alert" className="space-y-2 py-4 text-center">
-            <p className="text-xs text-red-600">
-               {error instanceof Error
-                  ? error.message
-                  : "Não foi possível carregar o histórico."}
-            </p>
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => refetch()}
-               disabled={isFetching}
-            >
-               Tentar novamente
-            </Button>
-         </div>
+         <ErrorState
+            embedded
+            compact
+            title="Não foi possível carregar o histórico"
+            error={error}
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 

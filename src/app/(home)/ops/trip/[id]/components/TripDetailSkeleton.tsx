@@ -1,9 +1,11 @@
 /**
- * Skeleton da casca da página de detalhe do tripulante. Espelha o hero, a
- * barra de abas e o conteúdo da aba da URL para zero layout-shift na carga.
+ * Skeleton da casca da página de detalhe do tripulante. Espelha o
+ * cabeçalho, a barra de abas e o conteúdo da aba da URL para zero layout-shift na carga.
  */
 
 import clsx from "clsx";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { usePermBased } from "../../../../hooks/usePermBased";
 import { TripHorasAnterioresSkeleton } from "./TripHorasAnterioresSkeleton";
 
@@ -49,58 +51,54 @@ export function TripDetailSkeleton({ abas, aba }: TripDetailSkeletonProps) {
    const { hasPerm } = usePermBased();
 
    return (
-      <div role="status" className="flex flex-col space-y-2">
-         <span className="sr-only">Carregando tripulante…</span>
-         <div
-            aria-hidden
-            className="animate-pulse overflow-hidden rounded border border-slate-200 bg-white shadow-sm"
-         >
-            {/* Hero */}
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-5 sm:py-3.5">
-               <div className="flex items-center gap-2.5 sm:gap-4">
-                  <div className="hidden h-9 w-9 shrink-0 rounded bg-white/25 sm:block" />
-                  <div className="size-[36px] shrink-0 rounded-full bg-white/25 sm:size-12" />
-                  <div className="min-w-0 flex-1 space-y-2">
-                     <div className="h-5 w-48 rounded bg-white/30" />
-                     <div className="h-3 w-64 rounded bg-white/20" />
-                  </div>
-                  <div className="flex shrink-0 gap-3">
-                     <div className="h-8 w-20 rounded bg-white/25" />
-                     <div className="hidden h-8 w-32 rounded bg-white/25 sm:block" />
-                  </div>
+      <div className="flex flex-col space-y-2">
+         <span role="status" className="sr-only">
+            Carregando tripulante…
+         </span>
+         <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+            <DetailHeader
+               embedded
+               backHref="/ops/trip"
+               backLabel="Tripulantes"
+               eyebrow="Tripulante"
+               subtitle={null}
+               media={<Skeleton className="h-7 w-10 shrink-0 sm:w-11" />}
+            >
+               <Skeleton className="h-8 w-20" />
+            </DetailHeader>
+
+            <div aria-hidden className="animate-pulse">
+               {/* Abas: mesmas medidas das reais; o rótulo invisível dá a largura. */}
+               <div className="flex overflow-hidden border-b border-slate-200 px-2 sm:px-5">
+                  {abas.map(({ key, label }) => (
+                     <div
+                        key={key}
+                        className={clsx(
+                           "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 text-xs font-medium whitespace-nowrap sm:px-3.5",
+                           key === aba
+                              ? "border-primary-500"
+                              : "border-transparent"
+                        )}
+                     >
+                        <span className="hidden h-4 w-4 sm:block" />
+                        <span className="rounded bg-slate-200 text-transparent">
+                           {label}
+                        </span>
+                     </div>
+                  ))}
                </div>
-            </div>
 
-            {/* Abas: mesmas medidas das reais; o rótulo invisível dá a largura. */}
-            <div className="flex overflow-hidden border-b border-slate-200 px-2 sm:px-5">
-               {abas.map(({ key, label }) => (
-                  <div
-                     key={key}
-                     className={clsx(
-                        "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 text-xs font-medium whitespace-nowrap sm:px-3.5",
-                        key === aba
-                           ? "border-primary-500"
-                           : "border-transparent"
-                     )}
-                  >
-                     <span className="hidden h-4 w-4 sm:block" />
-                     <span className="rounded bg-slate-200 text-transparent">
-                        {label}
-                     </span>
-                  </div>
-               ))}
-            </div>
-
-            {/* Conteúdo */}
-            <div className="p-2.5">
-               {aba === "horas" ? (
-                  // Sem o tripulante não se sabe se está ativo: vale a permissão.
-                  <TripHorasAnterioresSkeleton
-                     podeEditar={hasPerm("ops.tripulantes", "update")}
-                  />
-               ) : (
-                  <SectionSkeleton />
-               )}
+               {/* Conteúdo */}
+               <div className="p-2.5">
+                  {aba === "horas" ? (
+                     // Sem o tripulante não se sabe se está ativo: vale a permissão.
+                     <TripHorasAnterioresSkeleton
+                        podeEditar={hasPerm("ops.tripulantes", "update")}
+                     />
+                  ) : (
+                     <SectionSkeleton />
+                  )}
+               </div>
             </div>
          </div>
       </div>

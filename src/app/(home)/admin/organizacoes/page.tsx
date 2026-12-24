@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "flowbite-react";
+import { Badge, Button } from "flowbite-react";
 import { FaBuilding, FaPlus } from "react-icons/fa6";
 import { useToast } from "@/app/context/toast";
 import {
@@ -12,9 +12,12 @@ import {
 } from "@/hooks/queries";
 import type { Organizacao } from "services/routes/organizacoes";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useIsSystemAdmin } from "../../hooks/useSystemAdmin";
-import { OrganizacoesHeader } from "./components/OrganizacoesHeader";
 import { OrganizacaoFormModal } from "./components/OrganizacaoFormModal";
 import {
    OrganizacoesTable,
@@ -34,13 +37,8 @@ export default function OrganizacoesPage() {
    // descartaria o formulário. Então nem oferecemos a ação.
    const canManage = useIsSystemAdmin();
 
-   const {
-      data: organizacoes = [],
-      isLoading,
-      isFetching,
-      error,
-      refetch,
-   } = useOrganizacoes();
+   const { data, isLoading, isFetching, error, refetch } = useOrganizacoes();
+   const organizacoes = data ?? [];
    const createMutation = useCreateOrganizacao();
    const updateMutation = useUpdateOrganizacao();
    const deleteMutation = useDeleteOrganizacao();
@@ -122,52 +120,57 @@ export default function OrganizacoesPage() {
       }
    };
 
+   const header = (
+      <PageHeader
+         tone="system"
+         icon={FaBuilding}
+         section="Administração"
+         title="Organizações"
+      >
+         {data && (
+            <Badge color="gray" size="sm" className="hidden sm:block">
+               {organizacoes.length}{" "}
+               {organizacoes.length === 1 ? "organização" : "organizações"}
+            </Badge>
+         )}
+         {canManage && (
+            <HeaderAction
+               icon={FaPlus}
+               label="Nova Organização"
+               color="light"
+               onClick={handleOpenCreateModal}
+            />
+         )}
+      </PageHeader>
+   );
+
    if (isLoading) {
       return (
          <div className="space-y-2">
-            <OrganizacoesHeader
-               canManage={canManage}
-               onCreate={handleOpenCreateModal}
-            />
+            {header}
             <OrganizacoesTableSkeleton rows={8} canManage={canManage} />
          </div>
       );
    }
 
-   if (error) {
+   if (error && !data) {
       return (
          <div className="space-y-2">
-            <OrganizacoesHeader
-               canManage={canManage}
-               onCreate={handleOpenCreateModal}
+            {header}
+            <ErrorState
+               title="Não foi possível carregar as organizações"
+               onRetry={refetch}
+               retrying={isFetching}
             />
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  Erro ao carregar organizações. Por favor, tente novamente.
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
          </div>
       );
    }
 
    return (
       <div className="space-y-2">
-         <OrganizacoesHeader
-            count={organizacoes.length}
-            canManage={canManage}
-            onCreate={handleOpenCreateModal}
-         />
+         {header}
+
+         {error && <StaleNotice onRetry={refetch} retrying={isFetching} />}
 
          {organizacoes.length === 0 ? (
             <EmptyState

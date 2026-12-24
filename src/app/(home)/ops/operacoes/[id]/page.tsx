@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "flowbite-react";
-import { MdErrorOutline } from "react-icons/md";
 import { useToast } from "@/app/context/toast";
 import {
    useDeleteOperacao,
@@ -30,6 +28,9 @@ import {
    agruparPessoal,
    contarPorCirculo,
 } from "../components/pessoalAgrupado";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 /**
  * Detalhe da operação — um dossiê.
@@ -113,40 +114,18 @@ export default function OperacaoDetailPage() {
       const naoExiste =
          error instanceof OperacaoFetchError && error.status === 404;
       return (
-         <div
-            role="alert"
-            className="space-y-3 rounded border border-slate-200 bg-white px-4 py-12 text-center shadow-sm"
-         >
-            <p className="text-xs font-semibold text-slate-900">
-               {naoExiste
-                  ? "Operação não encontrada"
-                  : "Não foi possível carregar a operação"}
-            </p>
-            <p className="mx-auto max-w-[52ch] text-xs text-slate-600">
-               {naoExiste
-                  ? "Ela não existe ou foi excluída. Se você chegou por um link antigo, ele não vale mais."
-                  : "A requisição falhou. Verifique a conexão e tente novamente."}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 pt-1">
-               {!naoExiste && (
-                  <Button
-                     color="primary"
-                     size="xs"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               )}
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => router.push("/ops/operacoes")}
-               >
-                  Ver todas as operações
-               </Button>
-            </div>
-         </div>
+         <DetailUnavailable
+            backHref="/ops/operacoes"
+            backLabel="Operações"
+            eyebrow="Operações"
+            title="Operação"
+            notFound={naoExiste}
+            notFoundTitle="Operação não encontrada"
+            notFoundDescription="Ela não existe ou foi excluída. Se você chegou por um link antigo, ele não vale mais."
+            errorTitle="Não foi possível carregar a operação"
+            onRetry={refetch}
+            retrying={isFetching}
+         />
       );
    }
 
@@ -158,23 +137,11 @@ export default function OperacaoDetailPage() {
    return (
       <div className="space-y-2">
          {!!error && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <MdErrorOutline aria-hidden className="size-3.5 shrink-0" />
-               <span className="min-w-0 flex-1 truncate">
-                  A atualização falhou — mostrando os últimos dados.
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message="Não foi possível atualizar a operação"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
          {/* Teto de largura: sem ele as tabelas esticam com a janela e a linha
              do voo se parte em blocos distantes num monitor largo. As seções
@@ -245,10 +212,11 @@ export default function OperacaoDetailPage() {
                         Etapas
                      </SecaoTitulo>
                      {etapasErro ? (
-                        <ErroBloco
-                           mensagem="Não foi possível carregar as etapas."
-                           onTentar={() => refetchEtapas()}
-                           buscando={etapasBuscando}
+                        <ErrorState
+                           compact
+                           title="Não foi possível carregar as etapas"
+                           onRetry={refetchEtapas}
+                           retrying={etapasBuscando}
                         />
                      ) : (
                         <EtapasResumo
@@ -352,33 +320,5 @@ function SecaoTitulo({
          )}
          <span aria-hidden className="h-px flex-1 bg-slate-200" />
       </h2>
-   );
-}
-
-function ErroBloco({
-   mensagem,
-   onTentar,
-   buscando,
-}: {
-   mensagem: string;
-   onTentar: () => void;
-   buscando: boolean;
-}) {
-   return (
-      <div
-         role="alert"
-         className="space-y-3 rounded border border-slate-200 bg-white p-6 text-center shadow-sm"
-      >
-         <p className="text-xs text-red-700">{mensagem}</p>
-         <Button
-            color="light"
-            size="xs"
-            className="mx-auto"
-            onClick={onTentar}
-            disabled={buscando}
-         >
-            Tentar novamente
-         </Button>
-      </div>
    );
 }

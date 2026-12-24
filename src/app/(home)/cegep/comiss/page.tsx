@@ -11,6 +11,7 @@ import { ListaPage } from "./listaPage";
 import { GestaoFiscalPage } from "./gestaoFiscal";
 import { PropostasTab } from "./propostas/PropostasTab";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { PageHeader } from "@/components/header/PageHeader";
 
 const TAB_NAMES = ["registros", "gestao_fiscal", "propostas"] as const;
 
@@ -45,29 +46,11 @@ export default function ComissPage() {
 
    return (
       <div className="flex flex-col space-y-2">
-         {/* Masthead — referencia canonica (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <span
-               aria-hidden
-               className="bg-primary-600 absolute top-0 left-0 h-full w-1"
-            />
-
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
-                  <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <HiClipboardList className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                        Gestão CEGEP
-                     </span>
-                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                        Comissionamentos
-                     </h1>
-                  </div>
-               </div>
-            </div>
-         </header>
+         <PageHeader
+            icon={HiClipboardList}
+            section="Gestão CEGEP"
+            title="Comissionamentos"
+         />
 
          {/* Navegacao por abas — sobria */}
          <div className="flex gap-1 rounded border border-slate-200 bg-white p-1 shadow-sm">

@@ -1,3 +1,6 @@
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
+
 /** Espelha o `MissaoEditor`: cabeçalho com ações e as três seções. */
 function SecaoSkeleton({ children }: { children: React.ReactNode }) {
    return (
@@ -17,23 +20,18 @@ function SecaoSkeleton({ children }: { children: React.ReactNode }) {
 
 export function MissaoEditorSkeleton() {
    return (
-      <div role="status" className="space-y-2">
-         {/* A rota já tem um título durante o carregamento; o header real
-             substitui este skeleton assim que a missão chega. */}
-         <h1 className="sr-only">Carregando missão…</h1>
-
-         {/* Cabeçalho: voltar redondo, título e os dois botões de ação. */}
-         <div
-            aria-hidden
-            className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:gap-3 sm:px-3.5"
+      <div className="space-y-2">
+         <DetailHeader
+            backHref="/cegep/gle?tab=missoes"
+            backLabel="Missões"
+            eyebrow="Missões"
          >
-            <div className="h-[40px] w-[40px] shrink-0 animate-pulse rounded-full bg-slate-100" />
-            <div className="h-5 w-48 animate-pulse rounded bg-slate-100" />
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-               <div className="h-8 w-8 animate-pulse rounded bg-slate-100 sm:w-24" />
-               <div className="h-8 w-8 animate-pulse rounded bg-slate-100 sm:w-24" />
-            </div>
-         </div>
+            <Skeleton className="h-8 w-9 sm:w-24" />
+            <Skeleton className="h-8 w-9 sm:w-24" />
+         </DetailHeader>
+         <span role="status" className="sr-only">
+            Carregando missão…
+         </span>
 
          <SecaoSkeleton>
             <div className="h-[34px] animate-pulse rounded bg-slate-100" />

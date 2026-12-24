@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
 import { Drawer } from "flowbite-react";
 import { HiMenuAlt2, HiX } from "react-icons/hi";
 
@@ -12,6 +11,7 @@ import {
 } from "../context/MissaoDraftContext";
 import { selectEtapaTotals } from "../context/selectors";
 import { isDirty } from "../context/serialization";
+import { useVoltar } from "@/hooks/useVoltar";
 import { useToast } from "@/app/context/toast";
 import { formatDateFull, isoDateToShort } from "@/../utils/dateHandler";
 
@@ -34,7 +34,7 @@ interface MissaoEditorProps {
 export function MissaoEditor({ mode }: MissaoEditorProps) {
    const draft = useMissaoDraft();
    const dispatch = useMissaoDraftDispatch();
-   const router = useRouter();
+   const { voltar } = useVoltar("/estatistica/etapas");
    const { push } = useToast();
 
    // Drawer da sidebar nas telas < lg (no desktop a sidebar é fixa)
@@ -134,7 +134,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
          openConfirm({ kind: "cancel" });
          return;
       }
-      router.back();
+      voltar();
    }
 
    // Fechar o drawer junto é inócuo no desktop e necessário no mobile,

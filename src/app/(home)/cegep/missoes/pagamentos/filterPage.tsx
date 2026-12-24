@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
    Checkbox,
-   Button,
    Table,
    TableHead,
    TableHeadCell,
@@ -26,12 +25,10 @@ import {
    usePagamentosFilters,
 } from "./hooks/usePagamentosFilters";
 import { usePagamentosSelection } from "./hooks/usePagamentosSelection";
-import {
-   HiCurrencyDollar,
-   HiDocumentText,
-   HiExclamation,
-} from "react-icons/hi";
+import { HiCurrencyDollar, HiDocumentText } from "react-icons/hi";
 import { clsx } from "clsx";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export function FilterPage() {
    const [showFilters, setShowFilters] = useState(false);
@@ -127,19 +124,13 @@ export function FilterPage() {
                {isLoading && !misRecords ? (
                   <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
                ) : isError && !misRecords ? (
-                  <div className="flex flex-col items-center justify-center gap-3 p-16">
-                     <p className="text-xs font-medium text-red-800">
-                        Erro ao carregar os pagamentos
-                     </p>
-                     <p className="text-xs text-red-600">
-                        {error instanceof Error
-                           ? error.message
-                           : "Falha na comunicação com o servidor"}
-                     </p>
-                     <Button color="red" size="xs" onClick={() => refetch()}>
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <ErrorState
+                     embedded
+                     title="Não foi possível carregar os pagamentos"
+                     error={error}
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                ) : misRecords && misRecords.length > 0 ? (
                   <div>
                      <div className="flex flex-col gap-2 border-b border-slate-200 bg-gray-50 px-3 py-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:py-0.5">
@@ -222,26 +213,11 @@ export function FilterPage() {
                      {/* Refetch que falha com a lista em tela: mantém o dado e avisa,
                          sem trocar a tela pelo erro. */}
                      {isError && (
-                        <p
-                           role="status"
-                           className="m-2 flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-                        >
-                           <HiExclamation
-                              aria-hidden
-                              className="size-3.5 shrink-0"
-                           />
-                           <span className="min-w-0 flex-1 truncate">
-                              Não foi possível atualizar a lista
-                           </span>
-                           <button
-                              type="button"
-                              onClick={() => refetch()}
-                              disabled={isFetching}
-                              className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                           >
-                              Tentar novamente
-                           </button>
-                        </p>
+                        <StaleNotice
+                           className="m-2"
+                           onRetry={refetch}
+                           retrying={isFetching}
+                        />
                      )}
                      {/* Refetch: esmaece o que está em tela, sem spinner */}
                      <div

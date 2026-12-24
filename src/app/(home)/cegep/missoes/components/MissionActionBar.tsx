@@ -1,6 +1,6 @@
-import { Button, Spinner } from "flowbite-react";
 import { FaRegClone } from "react-icons/fa";
 import { HiCheck, HiPencilAlt, HiX } from "react-icons/hi";
+import { HeaderAction } from "@/components/header/HeaderAction";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 
 interface MissionActionBarProps {
@@ -20,11 +20,7 @@ interface MissionActionBarProps {
  * A exclusão não fica aqui: mora numa seção própria no fim da página
  * (`MissionPage`), longe das ações do dia a dia.
  *
- * Sem moldura própria: o cabeçalho já é o cartão. No celular o rótulo some e
- * fica só o ícone (`hidden sm:inline`, com `aria-label` no botão para não
- * perder o nome acessível) — mesmo padrão do cabeçalho do comissionamento. É
- * o que mantém título e ações na MESMA linha a 360px: com os rótulos, ou o
- * grupo quebrava para baixo ou espremia o "OM 104" até sumir.
+ * Sem moldura própria: o cabeçalho já é o cartão.
  */
 export function MissionActionBar({
    editMode,
@@ -36,74 +32,50 @@ export function MissionActionBar({
    onSave,
    onClone,
 }: MissionActionBarProps) {
+   if (!editMode) {
+      return (
+         <PermBased resource="cegep.missoes" requiredPerm="create">
+            <HeaderAction
+               size="xs"
+               icon={HiPencilAlt}
+               label="Editar"
+               onClick={onEdit}
+            />
+            {onClone && (
+               <HeaderAction
+                  size="xs"
+                  color="gray"
+                  icon={FaRegClone}
+                  label="Clonar"
+                  onClick={onClone}
+               />
+            )}
+         </PermBased>
+      );
+   }
+
    return (
       <>
-         {!editMode ? (
-            <>
-               <PermBased resource="cegep.missoes" requiredPerm="create">
-                  <Button
-                     color="primary"
-                     size="xs"
-                     aria-label="Editar missão"
-                     onClick={onEdit}
-                  >
-                     <HiPencilAlt className="size-4 sm:mr-2" />
-                     <span className="hidden sm:inline">Editar</span>
-                  </Button>
-               </PermBased>
-               {onClone && (
-                  <PermBased resource="cegep.missoes" requiredPerm="create">
-                     <Button
-                        color="gray"
-                        size="xs"
-                        aria-label="Clonar missão"
-                        onClick={onClone}
-                     >
-                        <FaRegClone className="size-4 sm:mr-2" />
-                        <span className="hidden sm:inline">Clonar</span>
-                     </Button>
-                  </PermBased>
-               )}
-            </>
-         ) : (
-            <>
-               {!isNew && (
-                  <Button
-                     onClick={onCancelEdit}
-                     color="alternative"
-                     size="xs"
-                     aria-label="Cancelar edição"
-                  >
-                     <HiX className="size-4 sm:mr-2" />
-                     <span className="hidden sm:inline">Cancelar</span>
-                  </Button>
-               )}
-               <PermBased resource="cegep.missoes" requiredPerm="create">
-                  <Button
-                     onClick={onSave}
-                     color="primary"
-                     size="xs"
-                     aria-label={isNew ? "Criar missão" : "Salvar alterações"}
-                     disabled={!isChanged || isLoading}
-                     aria-busy={isLoading}
-                     className="disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                     {isLoading ? (
-                        <Spinner size="sm" color="white" className="sm:mr-2" />
-                     ) : (
-                        <HiCheck className="size-4 sm:mr-2" />
-                     )}
-                     <span className="hidden sm:inline">
-                        {isLoading
-                           ? "Salvando…"
-                           : isNew
-                             ? "Criar Missão"
-                             : "Salvar Alterações"}
-                     </span>
-                  </Button>
-               </PermBased>
-            </>
+         {!isNew && (
+            <HeaderAction
+               size="xs"
+               color="alternative"
+               icon={HiX}
+               label="Cancelar"
+               onClick={onCancelEdit}
+            />
          )}
+         <PermBased resource="cegep.missoes" requiredPerm="create">
+            <HeaderAction
+               size="xs"
+               icon={HiCheck}
+               label={isNew ? "Criar Missão" : "Salvar Alterações"}
+               busy={isLoading}
+               busyLabel="Salvando…"
+               onClick={onSave}
+               disabled={!isChanged || isLoading}
+            />
+         </PermBased>
       </>
    );
 }

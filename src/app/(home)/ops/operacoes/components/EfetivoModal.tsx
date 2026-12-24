@@ -43,6 +43,7 @@ import type {
    OperacaoPessoalOut,
    FuncPessoal,
 } from "services/routes/ops/operacoes";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface Props {
    show: boolean;
@@ -312,20 +313,13 @@ export function EfetivoModal({ show, onClose, op }: Props) {
                 lista pronta por prop e falham junto com o dossiê. Não o
                 remova para "harmonizar" os quatro. */}
             {isError ? (
-               <div role="alert" className="space-y-3 p-6 text-center">
-                  <p className="text-xs text-red-700">
-                     Não foi possível carregar o efetivo.
-                  </p>
-                  <Button
-                     color="light"
-                     size="xs"
-                     className="mx-auto"
-                     onClick={() => refetch()}
-                     disabled={isFetching}
-                  >
-                     Tentar novamente
-                  </Button>
-               </div>
+               <ErrorState
+                  embedded
+                  compact
+                  title="Não foi possível carregar o efetivo"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
             ) : isLoading ? (
                <EfetivoSkeleton />
             ) : militares.length === 0 ? (

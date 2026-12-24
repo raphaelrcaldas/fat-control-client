@@ -2,14 +2,15 @@
 
 import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
 import { useEsfAerHistorico } from "@/hooks/queries/useEsfAer";
 import { useHistoricoFilters } from "./hooks/useHistoricoFilters";
 import { useHistoricoVisibility } from "./hooks/useHistoricoVisibility";
 import { useCarryForward } from "./hooks/useCarryForward";
 import { buildProgramColors } from "./utils";
-import { TbAlertTriangle, TbChartLine } from "react-icons/tb";
+import { TbChartLine } from "react-icons/tb";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { HistoricoHeader } from "./components/HistoricoHeader";
 import { HistoricoSkeleton } from "./components/HistoricoSkeleton";
 import { HistoricoToolbar } from "./components/HistoricoToolbar";
@@ -88,25 +89,12 @@ export default function HistoricoEsfAerPage() {
          ) : isError && !data ? (
             /* Falha de carga vem ANTES do vazio: sem isso a tela afirmaria
                que não há histórico sobre dados que nunca chegaram a ser lidos.
-               O guard `!data` respeita o `keepPreviousData` — com dado do ano
-               anterior em tela, quem avisa é a faixa de erro abaixo. */
-            <div role="alert">
-               <EmptyState
-                  icon={TbAlertTriangle}
-                  title={`Não foi possível carregar o histórico de ${anoRef}`}
-                  description="Verifique a conexão e tente novamente."
-                  action={
-                     <Button
-                        color="light"
-                        size="sm"
-                        className="text-xs"
-                        onClick={() => refetch()}
-                     >
-                        Tentar novamente
-                     </Button>
-                  }
-               />
-            </div>
+               Com dado em tela, quem avisa é a faixa abaixo. */
+            <ErrorState
+               title={`Não foi possível carregar o histórico de ${anoRef}`}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : !data || programas.length === 0 ? (
             <EmptyState
                icon={TbChartLine}
@@ -116,23 +104,13 @@ export default function HistoricoEsfAerPage() {
          ) : (
             <>
                {isError && (
-                  /* `keepPreviousData` mantém o ano anterior em tela quando o
-                     novo falha: sem esta faixa, os dados antigos apareceriam
-                     sob o rótulo do ano novo, sem nenhum sinal. Fica FORA do
-                     wrapper esmaecido — senão o botão de retry nasceria
+                  /* Fica FORA do wrapper esmaecido: senão o botão nasceria
                      `pointer-events-none` justamente quando é preciso. */
-                  <div
-                     role="alert"
-                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2"
-                  >
-                     <span className="flex items-center gap-2 text-xs text-red-800">
-                        <TbAlertTriangle aria-hidden className="h-4 w-4" />
-                        Falha ao atualizar: os dados abaixo não são de {anoRef}.
-                     </span>
-                     <Button color="light" size="xs" onClick={() => refetch()}>
-                        Tentar novamente
-                     </Button>
-                  </div>
+                  <StaleNotice
+                     message="Não foi possível atualizar o histórico"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
                )}
 
                {/* Em `lg` o grid ocupa o resto da altura da página e a linha

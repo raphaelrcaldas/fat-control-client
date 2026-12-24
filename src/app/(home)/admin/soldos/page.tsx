@@ -1,14 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button } from "flowbite-react";
 import { useSoldos } from "@/hooks/queries";
+import { HiCurrencyDollar, HiPlus } from "react-icons/hi";
+import { SystemAdminOnly } from "../../hooks/useSystemAdmin";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { SoldoPublic } from "services/routes/admin/soldos";
 import { SoldoFormData } from "./schemas/soldoSchema";
 import { resolveMid, sortSoldosByAnt } from "./helpers/soldoHelpers";
 import { useSoldosFilters } from "./hooks/useSoldosFilters";
 import { useSoldoMutations } from "./hooks/useSoldoMutations";
-import SoldosMasthead from "./components/SoldosMasthead";
 import SoldosFilters from "./components/SoldosFilters";
 import SoldoTable from "./components/SoldoTable";
 import SoldoTableSkeleton from "./components/SoldoTableSkeleton";
@@ -66,26 +70,29 @@ export default function SoldosPage() {
 
    return (
       <div className="space-y-2">
-         <SoldosMasthead onCreate={() => handleOpenModal()} />
+         <PageHeader
+            tone="system"
+            icon={HiCurrencyDollar}
+            section="Administração"
+            title="Soldos"
+         >
+            <SystemAdminOnly>
+               <HeaderAction
+                  icon={HiPlus}
+                  label="Novo Soldo"
+                  color="light"
+                  onClick={() => handleOpenModal()}
+               />
+            </SystemAdminOnly>
+         </PageHeader>
 
          {/* Refetch que falhou com a tabela em tela: mantém e avisa */}
          {error && soldosData && (
-            <p
-               role="status"
-               className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500"
-            >
-               <span className="min-w-0 flex-1 truncate">
-                  {errorMessage ?? "Não foi possível atualizar os soldos"}
-               </span>
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  className="min-h-[24px] shrink-0 font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               message={errorMessage ?? "Não foi possível atualizar os soldos"}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          )}
 
          <SoldosFilters
@@ -106,23 +113,12 @@ export default function SoldosPage() {
          )}
 
          {semDado ? (
-            <div
-               role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
-            >
-               <p className="text-xs text-red-800">
-                  {errorMessage ??
-                     "Erro ao carregar os soldos. Por favor, tente novamente."}
-               </p>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-               >
-                  Tentar novamente
-               </Button>
-            </div>
+            <ErrorState
+               title="Não foi possível carregar os soldos"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
          ) : (
             <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
                {isLoading ? (
