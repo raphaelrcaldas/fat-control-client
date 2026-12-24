@@ -1,4 +1,4 @@
-import { setCookie } from "cookies-next";
+import { getCookie, setCookie } from "cookies-next";
 import { switchOrg } from "services/routes/auth";
 import type { OrgScope } from "services/routes/users";
 import { getQueryClient } from "@/lib/queryClient";
@@ -28,6 +28,13 @@ export async function trocarOrg(
       const result = await switchOrg(org.organizacao_id);
       if (!result.ok || !result.data?.access_token) {
          return result.message || "Erro ao trocar de organização";
+      }
+      // Saiu (nesta ou em outra aba) durante o await: gravar recriaria a
+      // sessão, e o documento novo leva ao login. Token apenas diferente não
+      // impede: a troca foi pedida aqui e token, tema e marca vão juntos.
+      if (!getCookie("token")) {
+         window.location.assign("/");
+         return null;
       }
       const cookieOptions = { maxAge: 24 * 60 * 60, path: "/" };
       setCookie("token", result.data.access_token, cookieOptions);

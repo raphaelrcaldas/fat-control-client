@@ -80,6 +80,10 @@ export async function proxy(request: NextRequest) {
    }
 
    const response = NextResponse.next();
+   // Só a navegação de documento renova a sessão: a resposta de um prefetch ou
+   // de uma navegação interna pode chegar depois do Sair (ou da troca de org) e
+   // o `Set-Cookie` dela recriaria o token.
+   if (ehRequisicaoInterna(request)) return response;
    response.cookies.set("token", tokenValue ?? "", {
       maxAge:
          payload?.first_login === true
@@ -89,6 +93,16 @@ export async function proxy(request: NextRequest) {
    });
 
    return response;
+}
+
+/**
+ * `Sec-Fetch-Dest`, e não os cabeçalhos `RSC`/`Next-Router-Prefetch`: o Next os
+ * remove da requisição que o proxy recebe. Sem o cabeçalho (navegador antigo),
+ * trata como documento.
+ */
+function ehRequisicaoInterna(request: NextRequest) {
+   const destino = request.headers.get("sec-fetch-dest");
+   return destino !== null && destino !== "document";
 }
 
 function decodeJwtPayload(token: string): { first_login?: boolean } | null {
@@ -106,6 +120,13 @@ function decodeJwtPayload(token: string): { first_login?: boolean } | null {
 
 // Função auxiliar para centralizar a lógica de redirecionamento para o login
 async function redirectToLogin(request: NextRequest) {
+   // Requisição interna não inicia login: criaria um `pkce_code_verifier` que
+   // sobrescreve o de um login em andamento. Sem resposta RSC, o roteador do
+   // Next refaz a navegação como documento, e é essa que vai ao login.
+   if (ehRequisicaoInterna(request)) {
+      return new NextResponse(null, { status: 401 });
+   }
+
    if (!loginRedirect) {
       console.error(
          "ERRO: A variável de ambiente LOGIN_REDIRECT não está definida."

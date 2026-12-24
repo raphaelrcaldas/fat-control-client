@@ -60,22 +60,36 @@ export function ChangePassword({
             if (typeof currentToken === "string" && currentToken) {
                try {
                   const refreshRes = await refreshToken(currentToken);
-                  if (refreshRes.ok) {
-                     const json = await refreshRes.json();
-                     const newToken = json?.data?.access_token;
-                     if (newToken) {
-                        setCookie("token", newToken, {
-                           maxAge: 24 * 60 * 60,
-                           path: "/",
-                        });
-                     }
+                  const newToken = refreshRes.ok
+                     ? (await refreshRes.json())?.data?.access_token
+                     : undefined;
+                  const atual = getCookie("token");
+                  // A sessão acabou durante o await (Sair em outra aba): não a
+                  // recria, e o documento novo leva ao login.
+                  if (!atual) {
+                     window.location.assign("/");
+                     return;
+                  }
+                  // Token trocado em outra aba: não grava por cima e segue.
+                  if (atual === currentToken && newToken) {
+                     setCookie("token", newToken, {
+                        maxAge: 24 * 60 * 60,
+                        path: "/",
+                     });
                   }
                } catch {
-                  push({
-                     message:
-                        "Senha alterada, mas não foi possível renovar a sessão. Faça login novamente.",
-                     type: "error",
-                  });
+                  const atual = getCookie("token");
+                  if (!atual) {
+                     window.location.assign("/");
+                     return;
+                  }
+                  if (atual === currentToken) {
+                     push({
+                        message:
+                           "Senha alterada, mas não foi possível renovar a sessão. Faça login novamente.",
+                        type: "error",
+                     });
+                  }
                }
             }
 

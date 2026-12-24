@@ -80,7 +80,10 @@ const REDIRECT_RULES: RedirectRule[] = [
 
 /**
  * Reemite o token na org padrão do usuário (`POST auth/refresh_token`, que
- * revalida a org) e regrava o cookie. Devolve true se gravou um token novo.
+ * revalida a org) e regrava o cookie. Devolve true se há token novo no cookie
+ * para quem chamou buscar de novo: o gravado aqui, ou o que outra aba gravou
+ * durante o await (que não é sobrescrito). Sem cookie ao fim (o usuário saiu),
+ * não grava e devolve false.
  *
  * Anti-laço: no máximo uma reemissão por aba por minuto. A marca é gravada em
  * `sessionStorage` antes do await — deduplica 403 concorrentes e sobrevive ao
@@ -96,10 +99,16 @@ export async function reemitirTokenDaOrg(): Promise<boolean> {
       return false;
    }
    try {
+      const origem = getTokenFromCookies();
       const r = await parseApiResponse<{ access_token: string }>(
          await request("POST", "auth/refresh_token")
       );
       if (!r.ok || !r.data?.access_token) return false;
+      // Resposta atrasada: não recria a sessão de quem saiu nem grava por cima
+      // do token que outra aba trocou.
+      const atual = getTokenFromCookies();
+      if (!atual) return false;
+      if (atual !== origem) return true;
       setCookie("token", r.data.access_token, {
          maxAge: 24 * 60 * 60,
          path: "/",
