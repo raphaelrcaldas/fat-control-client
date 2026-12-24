@@ -105,7 +105,7 @@ export function Historico({
 
    return (
       <section className="space-y-2">
-         <Heading className="text-sm font-semibold text-slate-700">
+         <Heading className="text-xs font-semibold text-slate-700">
             {title}
          </Heading>
          {!isLoading && erroComDado && (
@@ -130,7 +130,7 @@ export function Historico({
             ) : erroSemDado ? (
                <div
                   role="alert"
-                  className="flex flex-wrap items-center gap-3 py-4 text-sm text-red-600"
+                  className="flex flex-wrap items-center gap-3 py-4 text-xs text-red-600"
                >
                   <span className="flex items-center gap-2">
                      <HiExclamationCircle className="h-5 w-5 shrink-0" />

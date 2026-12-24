@@ -34,10 +34,12 @@ const BAR_HEIGHTS = [
 
 // Espelha o theme do EsfAerTable.
 const TABLE_THEME = {
-   root: { base: "text-sm text-center" },
-   body: { cell: { base: "p-2" } },
+   root: { base: "text-xs text-center tracking-tight 2xl:tracking-normal" },
+   body: { cell: { base: "px-1 py-1.5 2xl:p-2" } },
    head: {
-      cell: { base: "p-2 bg-slate-100 border-b border-slate-300 text-sm" },
+      cell: {
+         base: "px-1 py-1.5 2xl:p-2 bg-slate-100 border-b border-slate-300 text-xs",
+      },
    },
 };
 
@@ -74,20 +76,20 @@ function MainTableSkeleton() {
                {MAIN_ROWS.map((_, r) => (
                   <TableRow key={r}>
                      <TableCell>
-                        <Bar className="mx-auto h-5 w-48" />
+                        <Bar className="mx-auto h-4 w-48" />
                      </TableCell>
                      <TableCell>
-                        <Bar className="mx-auto h-5 w-20" />
+                        <Bar className="mx-auto h-4 w-20" />
                      </TableCell>
                      <TableCell>
-                        <Bar className="mx-auto h-5 w-20 bg-slate-100" />
+                        <Bar className="mx-auto h-4 w-20 bg-slate-100" />
                      </TableCell>
                      <TableCell className="border-r border-slate-300">
-                        <Bar className="mx-auto h-5 w-20" />
+                        <Bar className="mx-auto h-4 w-20" />
                      </TableCell>
                      {MONTH_LABELS.map((m) => (
                         <TableCell key={m}>
-                           <Bar className="mx-auto h-5 w-14 bg-slate-100" />
+                           <Bar className="mx-auto h-4 w-14 bg-slate-100" />
                         </TableCell>
                      ))}
                   </TableRow>
@@ -96,20 +98,20 @@ function MainTableSkeleton() {
                {/* Linha de total */}
                <TableRow>
                   <TableCell className="bg-slate-300">
-                     <Bar className="mx-auto h-5 w-22 bg-slate-200" />
+                     <Bar className="mx-auto h-4 w-22 bg-slate-200" />
                   </TableCell>
                   <TableCell className="bg-slate-300">
-                     <Bar className="mx-auto h-5 w-20 bg-slate-200" />
+                     <Bar className="mx-auto h-4 w-20 bg-slate-200" />
                   </TableCell>
                   <TableCell className="bg-slate-300">
-                     <Bar className="mx-auto h-5 w-20 bg-slate-200" />
+                     <Bar className="mx-auto h-4 w-20 bg-slate-200" />
                   </TableCell>
                   <TableCell className="border-r border-slate-300 bg-slate-300">
-                     <Bar className="mx-auto h-5 w-20 bg-slate-200" />
+                     <Bar className="mx-auto h-4 w-20 bg-slate-200" />
                   </TableCell>
                   {MONTH_LABELS.map((m) => (
                      <TableCell key={m} className="bg-slate-300">
-                        <Bar className="mx-auto h-5 w-14 bg-slate-200" />
+                        <Bar className="mx-auto h-4 w-14 bg-slate-200" />
                      </TableCell>
                   ))}
                </TableRow>
@@ -133,14 +135,17 @@ function GroupCardsSkeleton() {
             <div
                key={i}
                className={clsx(
-                  "rounded border-t-4 bg-white p-4 shadow-sm",
+                  "rounded border-t-4 bg-white p-3.5 shadow-sm",
                   border
                )}
             >
-               <Bar className="mb-3 h-4 w-20" />
+               <Bar className="mb-2 h-4 w-20" />
                <div className="space-y-1">
                   {Array.from({ length: 3 }).map((_, j) => (
-                     <div key={j} className="flex justify-between">
+                     <div
+                        key={j}
+                        className="flex h-4 items-center justify-between"
+                     >
                         <Bar className="h-3 w-14 bg-slate-100" />
                         <Bar className="h-3 w-12" />
                      </div>

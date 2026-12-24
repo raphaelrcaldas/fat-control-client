@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../../tableTheme";
 import {
    Table,
    TableHead,
@@ -31,18 +32,18 @@ export function ResourcesTable({
 }: ResourcesTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-16">ID</TableHeadCell>
-                  <TableHeadCell className="w-48">Nome</TableHeadCell>
+                  <TableHeadCell className="w-14">ID</TableHeadCell>
+                  <TableHeadCell className="w-42">Nome</TableHeadCell>
                   <TableHeadCell className="hidden w-full sm:table-cell">
                      Descrição
                   </TableHeadCell>
-                  <TableHeadCell className="hidden w-36 whitespace-nowrap md:table-cell">
+                  <TableHeadCell className="hidden w-32 whitespace-nowrap md:table-cell">
                      Permissões
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -85,14 +86,14 @@ export function ResourcesTable({
                                     indisponível
                                  </span>
                               ) : (
-                                 <Skeleton className="h-4 w-16" />
+                                 <Skeleton className="h-4 w-14" />
                               )
                            ) : (
                               <span
                                  className={
                                     count === 0
                                        ? "text-xs text-gray-500"
-                                       : "text-sm text-gray-700 tabular-nums"
+                                       : "text-xs text-gray-700 tabular-nums"
                                  }
                               >
                                  {count === 0
@@ -108,14 +109,14 @@ export function ResourcesTable({
                                  className="inline-flex items-center justify-center rounded p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
                                  aria-label={`Editar recurso ${resource.name}`}
                               >
-                                 <FaPenToSquare className="h-4 w-4" />
+                                 <FaPenToSquare className="h-3.5 w-3.5" />
                               </button>
                               <button
                                  onClick={() => onDelete(resource)}
                                  className="inline-flex items-center justify-center rounded p-2 text-gray-500 transition-colors hover:bg-red-100 hover:text-red-600"
                                  aria-label={`Excluir recurso ${resource.name}`}
                               >
-                                 <FaTrashCan className="h-4 w-4" />
+                                 <FaTrashCan className="h-3.5 w-3.5" />
                               </button>
                            </div>
                         </TableCell>
@@ -135,18 +136,18 @@ export function ResourcesTableSkeleton({ rows = 8 }: { rows?: number }) {
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando recursos…</span>
-         <Table hoverable aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} hoverable aria-hidden>
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-16">ID</TableHeadCell>
-                  <TableHeadCell className="w-48">Nome</TableHeadCell>
+                  <TableHeadCell className="w-14">ID</TableHeadCell>
+                  <TableHeadCell className="w-42">Nome</TableHeadCell>
                   <TableHeadCell className="hidden w-full sm:table-cell">
                      Descrição
                   </TableHeadCell>
-                  <TableHeadCell className="hidden w-36 whitespace-nowrap md:table-cell">
+                  <TableHeadCell className="hidden w-32 whitespace-nowrap md:table-cell">
                      Permissões
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -158,13 +159,13 @@ export function ResourcesTableSkeleton({ rows = 8 }: { rows?: number }) {
                         <Skeleton className="h-3 w-6" />
                      </TableCell>
                      <TableCell>
-                        <Skeleton className="h-5 w-28 rounded-md" />
+                        <Skeleton className="h-5 w-25 rounded-md" />
                      </TableCell>
                      <TableCell className="hidden sm:table-cell">
                         <Skeleton className="h-4 w-full max-w-sm" />
                      </TableCell>
                      <TableCell className="hidden md:table-cell">
-                        <Skeleton className="h-4 w-16" />
+                        <Skeleton className="h-4 w-14" />
                      </TableCell>
                      <TableCell>
                         <div className="flex items-center justify-end gap-1">

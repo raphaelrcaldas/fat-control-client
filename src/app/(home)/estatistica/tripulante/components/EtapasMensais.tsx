@@ -41,13 +41,13 @@ export function EtapasMensais({
          tabIndex={0}
          className="focus-visible:outline-primary-600 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
-         <Table hoverable className="min-w-[960px] text-xs lg:text-sm">
+         <Table hoverable className="min-w-[960px] text-xs">
             <TableHead>
                <TableRow>
                   {COLUNAS_MENSAIS.map((coluna) => (
                      <TableHeadCell
                         key={coluna}
-                        className="px-3 py-2 text-center whitespace-nowrap text-slate-600"
+                        className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 sm:py-1.75"
                      >
                         {coluna}
                      </TableHeadCell>
@@ -57,30 +57,30 @@ export function EtapasMensais({
             <TableBody className="divide-y divide-slate-200">
                {etapas.map((etapa) => (
                   <TableRow key={etapa.id}>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-900 uppercase">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-900 uppercase sm:py-1.75">
                         {etapa.modelo}
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-600 tabular-nums">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 tabular-nums sm:py-1.75">
                         {etapa.anv}
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-900 uppercase">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-900 uppercase sm:py-1.75">
                         {etapa.funcoes
                            .map((funcao) => funcao.func_bordo)
                            .join(", ")}
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-600 tabular-nums">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 tabular-nums sm:py-1.75">
                         <DataRelatorio data={etapa.data} />
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-600 uppercase">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 uppercase sm:py-1.75">
                         {etapa.origem}
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-600 uppercase">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 uppercase sm:py-1.75">
                         {etapa.destino}
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-600 tabular-nums">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 tabular-nums sm:py-1.75">
                         {formatTime(etapa.dep)}
                      </TableCell>
-                     <TableCell className="px-3 py-2 text-center whitespace-nowrap text-slate-600 tabular-nums">
+                     <TableCell className="px-2.5 py-1.5 text-center whitespace-nowrap text-slate-600 tabular-nums sm:py-1.75">
                         {formatTime(etapa.arr)}
                      </TableCell>
                      {[etapa.tvoo, etapa.diurno, etapa.noturno, etapa.nvg].map(
@@ -88,7 +88,7 @@ export function EtapasMensais({
                            <TableCell
                               key={i}
                               className={clsx(
-                                 "px-3 py-2 text-center whitespace-nowrap tabular-nums",
+                                 "px-2.5 py-1.5 text-center whitespace-nowrap tabular-nums sm:py-1.75",
                                  i === 0
                                     ? "font-semibold text-slate-900"
                                     : "text-slate-600"
@@ -98,7 +98,7 @@ export function EtapasMensais({
                            </TableCell>
                         )
                      )}
-                     <TableCell className="px-3 py-2 text-center text-slate-600 tabular-nums">
+                     <TableCell className="px-2.5 py-1.5 text-center text-slate-600 tabular-nums sm:py-1.75">
                         {etapa.pousos}
                      </TableCell>
                   </TableRow>

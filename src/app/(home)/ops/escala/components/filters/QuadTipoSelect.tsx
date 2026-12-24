@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Label, Select } from "flowbite-react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useQuadsTypes } from "@/hooks/queries/useQuads";
 import type { EscalaFiltersState } from "../../types";
 
@@ -33,6 +34,8 @@ export function QuadTipoSelect({
          </Label>
          <Select
             id="esc-tipo"
+            sizing="sm"
+            theme={CAMPO_COMPACTO}
             value={value.tipo_quad_id ?? ""}
             onChange={(e) =>
                onChange({

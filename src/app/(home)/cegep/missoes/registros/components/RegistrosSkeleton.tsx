@@ -10,7 +10,7 @@ const CARD_MILITARES = [0, 1, 2, 3];
 
 function CardSkeleton() {
    return (
-      <div className="animate-pulse rounded border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="animate-pulse rounded border border-slate-200 bg-white p-3.5 shadow-sm">
          {/* Header: caixa de ícone + documento */}
          <div className="mb-1 flex items-center gap-3 p-2">
             <div className="h-9 w-9 shrink-0 rounded-md bg-slate-200" />
@@ -35,11 +35,11 @@ function CardSkeleton() {
             </div>
 
             {/* Militares */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
                {CARD_MILITARES.map((i) => (
                   <div
                      key={i}
-                     className="h-8 rounded-md border border-slate-200 bg-slate-100"
+                     className="h-[26px] rounded border border-slate-200 bg-slate-100"
                   />
                ))}
             </div>
@@ -86,7 +86,7 @@ function TableSkeleton() {
          aria-hidden
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
-         <table className="w-full text-left text-sm">
+         <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200">
                <tr>
                   {TABLE_HEADERS.map((h) => (
@@ -94,7 +94,7 @@ function TableSkeleton() {
                         key={h}
                         className={clsx(
                            "py-2 text-xs font-semibold text-slate-400 uppercase",
-                           h ? "px-4" : "px-1",
+                           h ? "px-3" : "px-1",
                            LARGURA_COLUNA[h]
                         )}
                      >
@@ -106,32 +106,32 @@ function TableSkeleton() {
             <tbody className="animate-pulse divide-y divide-slate-200">
                {Array.from({ length: ROW_COUNT }).map((_, i) => (
                   <tr key={i}>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="flex items-center gap-2">
                            <div className="h-6 w-6 shrink-0 rounded-md bg-slate-200" />
                            <div className="h-4 w-20 rounded bg-slate-200" />
                         </div>
                      </td>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-4 w-10 rounded bg-slate-100" />
                      </td>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-4 w-32 rounded bg-slate-100" />
                      </td>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-4 w-24 rounded bg-slate-100" />
                      </td>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-4 w-24 rounded bg-slate-100" />
                      </td>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-5 w-32 rounded bg-slate-100" />
                      </td>
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-5 w-24 rounded bg-slate-100" />
                      </td>
                      <td className="px-1 py-2" />
-                     <td className="px-4 py-2">
+                     <td className="px-3 py-2">
                         <div className="h-5 w-16 rounded-full bg-slate-100" />
                      </td>
                   </tr>
@@ -148,14 +148,14 @@ export function RegistrosSkeleton({
    viewMode: "cards" | "table";
 }) {
    return (
-      <div role="status" className="space-y-4">
+      <div role="status" className="space-y-3">
          <span className="sr-only">Carregando missões…</span>
          {/* Cabeçalho dos resultados (título + alternador de visão) */}
          <div aria-hidden className="flex items-center justify-between">
             <div className="h-6 w-56 animate-pulse rounded bg-slate-200" />
             <div className="flex overflow-hidden rounded border border-slate-200">
-               <div className="h-9 w-20 bg-slate-100" />
-               <div className="h-9 w-20 border-l border-slate-200 bg-slate-100" />
+               <div className="h-7 w-20 bg-slate-100" />
+               <div className="h-7 w-20 border-l border-slate-200 bg-slate-100" />
             </div>
          </div>
 

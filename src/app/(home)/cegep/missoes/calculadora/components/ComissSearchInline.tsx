@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Spinner, TextInput } from "flowbite-react";
@@ -137,6 +138,7 @@ export function ComissSearchInline({
       <div ref={containerRef} className="relative">
          <TextInput
             sizing="sm"
+            theme={CAMPO_COMPACTO}
             icon={HiSearch}
             placeholder="Buscar militar comissionado..."
             value={term}
@@ -170,7 +172,7 @@ export function ComissSearchInline({
                      role="option"
                      aria-disabled="true"
                      aria-selected={false}
-                     className="flex items-center justify-center gap-2 px-3 py-4 text-sm text-slate-500"
+                     className="flex items-center justify-center gap-2 px-3 py-4 text-xs text-slate-500"
                   >
                      {carregando ? (
                         <>
@@ -233,7 +235,7 @@ function ComissOption({
          )}
       >
          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-slate-800 uppercase">
+            <span className="block truncate text-xs font-semibold text-slate-800 uppercase">
                {user?.posto?.short ?? user?.p_g} {user?.nome_guerra}
             </span>
             {/* `slate-600`, não `-500`: sobre o `slate-100` da linha ativa o

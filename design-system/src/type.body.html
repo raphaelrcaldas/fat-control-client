@@ -39,16 +39,11 @@
 </style>
 
 <section class="spec-sec">
-   <p class="spec-h">Densidade — a raiz é 87.5%</p>
+   <p class="spec-h">Densidade — escala padrão do Tailwind</p>
    <p class="spec-note">
-      <code class="spec-code">html { font-size: 87.5% }</code> →
-      <strong>1rem = 14px</strong> na configuração padrão do navegador. Em
-      porcentagem, e não em <code class="spec-code">px</code>, de propósito: px
-      cravado anula a preferência de tamanho de fonte de quem enxerga mal.
-      <br />Consequência prática:
-      <code class="spec-code">size-6</code> renderiza 21px e
-      <strong>não</strong> cumpre o mínimo de 24px de alvo — por isso os alvos
-      são cravados em px.
+      A raiz não é alterada: <strong>1rem = 16px</strong> na configuração padrão
+      do navegador, e a preferência de tamanho de fonte de quem enxerga mal é
+      respeitada. <code class="spec-code">size-6</code> renderiza 24px.
    </p>
 </section>
 
@@ -73,7 +68,7 @@
    </div>
 
    <div class="t-row">
-      <div class="t-meta">corpo<br />0.875rem (12,25px)</div>
+      <div class="t-meta">corpo<br />0.875rem (14px)</div>
       <div style="font-size: 0.875rem">
          Texto corrido de tabela, formulário e descrição.
       </div>

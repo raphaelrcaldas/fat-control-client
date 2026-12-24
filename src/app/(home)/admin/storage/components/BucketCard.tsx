@@ -27,9 +27,9 @@ export function BucketCard({ bucket, totalBytes, partial }: BucketCardProps) {
    return (
       // flex-col: no grid o card é esticado até a altura do irmão, e o corpo
       // do estado ilegível usa flex-1 para centrar em vez de ficar pendurado.
-      <div className="flex flex-col space-y-3 rounded border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-col space-y-3 rounded border border-slate-200 bg-white p-4.5 shadow-sm">
          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 ring-1 ring-slate-200 ring-inset">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 ring-1 ring-slate-200 ring-inset">
                <MdStorage className="size-5" />
             </div>
             {/* Módulo em destaque, slug técnico embaixo: é o slug que aparece
@@ -38,7 +38,7 @@ export function BucketCard({ bucket, totalBytes, partial }: BucketCardProps) {
             <div className="min-w-0">
                <h3
                   title={rotulo ?? bucket.name}
-                  className="truncate leading-tight font-semibold text-gray-900"
+                  className="truncate text-sm leading-tight font-semibold text-gray-900"
                >
                   {rotulo ?? bucket.name}
                </h3>
@@ -58,14 +58,14 @@ export function BucketCard({ bucket, totalBytes, partial }: BucketCardProps) {
             <>
                <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-0.5">
-                     <p className="text-sm text-gray-500">Tamanho</p>
-                     <p className="text-lg font-bold text-gray-900 tabular-nums">
+                     <p className="text-xs text-gray-500">Tamanho</p>
+                     <p className="text-base font-bold text-gray-900 tabular-nums">
                         {formatSize(bucket.total_size)}
                      </p>
                   </div>
                   <div className="space-y-0.5">
-                     <p className="text-sm text-gray-500">Arquivos</p>
-                     <p className="text-lg font-bold text-gray-900 tabular-nums">
+                     <p className="text-xs text-gray-500">Arquivos</p>
+                     <p className="text-base font-bold text-gray-900 tabular-nums">
                         {bucket.total_objects.toLocaleString("pt-BR")}
                      </p>
                   </div>
@@ -80,7 +80,7 @@ export function BucketCard({ bucket, totalBytes, partial }: BucketCardProps) {
                       "apurado" quando há bucket ilegível: o denominador já
                       perdeu aquele bucket, então o sobrevivente reivindicaria
                       100% da torta sem ter direito a ela */}
-                  <p className="text-sm text-gray-500 tabular-nums">
+                  <p className="text-xs text-gray-500 tabular-nums">
                      {formatPercent(share)} do uso{" "}
                      {partial ? "apurado" : "total"} (relativa)
                   </p>
@@ -110,7 +110,7 @@ export function BucketCard({ bucket, totalBytes, partial }: BucketCardProps) {
             // card é esticado até a altura do irmão legível.
             <p
                role="status"
-               className="flex flex-1 items-center gap-2 text-sm text-amber-800"
+               className="flex flex-1 items-center gap-2 text-xs text-amber-800"
             >
                <HiExclamationCircle
                   aria-hidden
@@ -125,9 +125,9 @@ export function BucketCard({ bucket, totalBytes, partial }: BucketCardProps) {
 
 export function BucketCardSkeleton() {
    return (
-      <div className="space-y-3 rounded border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="space-y-3 rounded border border-slate-200 bg-white p-4.5 shadow-sm">
          <div className="flex items-center gap-3">
-            <Skeleton className="size-10 shrink-0 rounded-md" />
+            <Skeleton className="size-9 shrink-0 rounded-md" />
             <div className="space-y-1">
                <Skeleton className="h-5 w-32" />
                <Skeleton className="h-3.5 w-20" />

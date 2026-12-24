@@ -364,7 +364,7 @@ export function OrdemFormContent({
                         withBorderAccent
                      >
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                           <span className="text-sm">
+                           <span className="text-xs">
                               {/* No clone, a `ordem` monitorada é a de origem */}
                               {isCloning
                                  ? "A OM de origem foi alterada por outro usuário."
@@ -403,10 +403,10 @@ export function OrdemFormContent({
                               )}
                            >
                               <div className="flex flex-col gap-2">
-                                 <span className="text-sm font-semibold md:text-base">
+                                 <span className="text-xs font-semibold">
                                     Erro ao processar a operacao
                                  </span>
-                                 <span className="text-sm whitespace-pre-line">
+                                 <span className="text-xs whitespace-pre-line">
                                     {error}
                                  </span>
                               </div>
@@ -426,12 +426,12 @@ export function OrdemFormContent({
                               )}
                            >
                               <div className="flex flex-col gap-3">
-                                 <span className="text-sm font-semibold md:text-base">
+                                 <span className="text-xs font-semibold">
                                     Corrija os seguintes campos obrigatorios:
                                  </span>
                                  <ul
                                     className={clsx(
-                                       "ml-4 space-y-1.5 text-sm",
+                                       "ml-4 space-y-1.5 text-xs",
                                        "list-disc marker:text-yellow-600"
                                     )}
                                  >
@@ -450,9 +450,11 @@ export function OrdemFormContent({
                   {/* Exportações indisponíveis em rascunho: o documento só
                       faz sentido após a ordem ser aprovada */}
                   {isReadOnlyMode && formData.status !== "rascunho" && (
-                     <div className="flex justify-center gap-3">
+                     <div className="flex justify-center gap-2 sm:gap-3">
                         <Button
                            color="light"
+                           size="sm"
+                           className="px-3 text-xs whitespace-nowrap sm:px-4"
                            onClick={handleExportDocx}
                            disabled={isExporting || isSaving || isApproving}
                            aria-busy={isExporting}
@@ -477,6 +479,8 @@ export function OrdemFormContent({
                         >
                            <Button
                               color="light"
+                              size="sm"
+                              className="px-3 text-xs whitespace-nowrap sm:px-4"
                               onClick={handlePedidoLanche}
                               disabled={
                                  isGeneratingLanche || isSaving || isApproving
@@ -506,7 +510,7 @@ export function OrdemFormContent({
                   <FormSection
                      title="Informações"
                      accentClass="bg-blue-500"
-                     contentClassName="px-4 py-4 md:px-10"
+                     contentClassName="p-4"
                   >
                      <OrdemBasicInfo
                         formData={formData}
@@ -577,7 +581,7 @@ export function OrdemFormContent({
                   <FormSection
                      title="Classificação"
                      accentClass="bg-primary-600"
-                     contentClassName="px-4 py-4 md:px-10"
+                     contentClassName="p-4"
                      action={
                         isEditable ? (
                            <button

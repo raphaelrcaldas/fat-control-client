@@ -91,7 +91,7 @@ export function SituacaoCustoAviso({
          color={grave ? "failure" : "warning"}
          icon={HiExclamation}
          role="status"
-         className={className}
+         className={clsx("p-3.5 text-xs", className)}
       >
          {texto}
       </Alert>

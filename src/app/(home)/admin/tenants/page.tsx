@@ -137,9 +137,9 @@ export default function TenantsPage() {
             <TenantsHeader onRegister={() => setShowRegisterModal(true)} />
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   Erro ao carregar tenants. Por favor, tente novamente.
                </p>
                <Button

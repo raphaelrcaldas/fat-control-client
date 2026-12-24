@@ -79,12 +79,12 @@ export default function DadosBancariosPage() {
                   role="alert"
                   className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-8 text-center shadow-sm"
                >
-                  <p className="text-sm font-medium text-red-800">
+                  <p className="text-xs font-medium text-red-800">
                      Não foi possível carregar os dados bancários
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >

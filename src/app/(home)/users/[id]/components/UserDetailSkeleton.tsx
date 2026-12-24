@@ -6,8 +6,8 @@
 
 function FieldRowSkeleton() {
    return (
-      <div className="flex items-center gap-3 px-5 py-3.5">
-         <div className="h-9 w-9 shrink-0 rounded bg-slate-100" />
+      <div className="flex items-center gap-3 px-4 py-3">
+         <div className="h-7.5 w-7.5 shrink-0 rounded bg-slate-100" />
          <div className="space-y-1.5">
             <div className="h-2.5 w-24 rounded bg-slate-100" />
             <div className="h-4 w-40 rounded bg-slate-200" />
@@ -19,7 +19,7 @@ function FieldRowSkeleton() {
 function SectionSkeleton({ rows }: { rows: number }) {
    return (
       <div className="rounded border border-slate-200 bg-white shadow">
-         <div className="border-b border-slate-100 px-5 py-3">
+         <div className="border-b border-slate-100 px-4 py-2.5">
             <div className="h-4 w-36 rounded bg-slate-200" />
          </div>
          <div className="divide-y divide-slate-100">

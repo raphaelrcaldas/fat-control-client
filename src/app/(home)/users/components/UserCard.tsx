@@ -49,16 +49,16 @@ export function UserCard({ user }: UserCardProps) {
    return (
       <Link
          href={`/users/${user.id}`}
-         className="group block rounded border border-slate-200 bg-white p-3 shadow-sm transition-colors duration-150 hover:border-slate-300 active:bg-slate-50"
+         className="group block rounded border border-slate-200 bg-white p-2.5 shadow-sm transition-colors duration-150 hover:border-slate-300 active:bg-slate-50"
       >
-         <div className="flex items-center gap-3">
+         <div className="flex items-center gap-2.5">
             {/* Inativo tira a cor da marca do avatar: e o sinal que se le
                 antes de qualquer texto ao percorrer a lista. */}
             <PostoAvatar
                posto={user.p_g}
                decorativo
                neutro={!user.active}
-               className="size-10"
+               className="size-9"
                fallbackClassName={clsx(
                   "text-sm ring-1 ring-inset",
                   user.active
@@ -83,15 +83,18 @@ export function UserCard({ user }: UserCardProps) {
                      </Badge>
                   )}
                </div>
-               <p className="truncate text-xs text-slate-500 uppercase">
+               <p
+                  className="truncate text-xs text-slate-500 uppercase"
+                  title={user.nome_completo?.toUpperCase()}
+               >
                   {user.nome_completo}
                </p>
             </div>
 
-            <HiChevronRight className="size-5 shrink-0 text-slate-300 transition-colors duration-150 group-hover:text-slate-500" />
+            <HiChevronRight className="size-4 shrink-0 text-slate-300 transition-colors duration-150 group-hover:text-slate-500" />
          </div>
 
-         <div className="mt-2.5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-2">
+         <div className="mt-2 grid grid-cols-3 gap-3 border-t border-slate-100 pt-2">
             <Meta label="Quadro" value={user.quadro} />
             <Meta label="Esp" value={user.esp} />
             <Meta label="Unidade" value={unidade} />

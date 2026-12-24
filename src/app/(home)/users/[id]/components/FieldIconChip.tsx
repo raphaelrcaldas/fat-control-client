@@ -24,8 +24,8 @@ export function FieldIconChip({
    tone = "primary",
 }: FieldIconChipProps) {
    return (
-      <div className={clsx("shrink-0 rounded-md p-2.5", TONES[tone])}>
-         <Icon className="h-4 w-4" />
+      <div className={clsx("shrink-0 rounded-md p-2", TONES[tone])}>
+         <Icon className="h-3.5 w-3.5" />
       </div>
    );
 }

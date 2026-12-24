@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
    Checkbox,
    Button,
@@ -18,8 +18,13 @@ import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
 import { FiltersPanel } from "./components/FiltersPanel";
 import { UserMissionDetailModal } from "../../components/UserMissionDetailModal";
 import { usePagamentos } from "@/hooks/queries/usePagamentos";
+import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
-import { usePagamentosFilters } from "./hooks/usePagamentosFilters";
+import {
+   ITENS_POR_PAGINA,
+   ITENS_POR_PAGINA_PADRAO,
+   usePagamentosFilters,
+} from "./hooks/usePagamentosFilters";
 import { usePagamentosSelection } from "./hooks/usePagamentosSelection";
 import {
    HiCurrencyDollar,
@@ -74,6 +79,22 @@ export function FilterPage() {
    const totalRecords = data?.total ?? 0;
    const totalPages = data?.total_pages ?? 1;
 
+   // Com até 1000 registros por página, só a versão visível (cartões ou
+   // tabela) é montada.
+   const compacto = useAbaixoDe("md");
+
+   // Página que não existe mais (link antigo de quando havia menos registros
+   // por página, exclusão concorrente): vai à última. Só com resposta atual,
+   // nunca com o metadado da consulta anterior.
+   const alemDoFim =
+      !isPlaceholderData &&
+      !isError &&
+      totalRecords > 0 &&
+      currentPage > totalPages;
+   useEffect(() => {
+      if (alemDoFim) setCurrentPage(totalPages);
+   }, [alemDoFim, totalPages]);
+
    const {
       selectedAll,
       setSelectedAll,
@@ -84,10 +105,10 @@ export function FilterPage() {
       handleSelect,
    } = usePagamentosSelection(misRecords);
 
-   function handleShowDetail(record: PagamentoRecord) {
+   const handleShowDetail = useCallback((record: PagamentoRecord) => {
       setSelectedRecord(record);
       setShowModal(true);
-   }
+   }, []);
 
    return (
       <div className="space-y-2">
@@ -104,10 +125,10 @@ export function FilterPage() {
             <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
                {/* Loading inicial (sem dados) */}
                {isLoading && !misRecords ? (
-                  <PagamentosSkeleton rows={itemsPerPage} />
+                  <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
                ) : isError && !misRecords ? (
                   <div className="flex flex-col items-center justify-center gap-3 p-16">
-                     <p className="text-sm font-medium text-red-800">
+                     <p className="text-xs font-medium text-red-800">
                         Erro ao carregar os pagamentos
                      </p>
                      <p className="text-xs text-red-600">
@@ -115,7 +136,7 @@ export function FilterPage() {
                            ? error.message
                            : "Falha na comunicação com o servidor"}
                      </p>
-                     <Button color="red" size="sm" onClick={() => refetch()}>
+                     <Button color="red" size="xs" onClick={() => refetch()}>
                         Tentar novamente
                      </Button>
                   </div>
@@ -143,20 +164,20 @@ export function FilterPage() {
                            {selectedIds.length > 0 && (
                               <div className="w-full rounded border border-green-300 bg-green-50 px-2 py-1.5 shadow-sm sm:w-auto">
                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                                    <HiCurrencyDollar className="shrink-0 text-xl text-green-600" />
-                                    <p className="text-sm font-medium text-gray-700">
+                                    <HiCurrencyDollar className="shrink-0 text-lg text-green-600" />
+                                    <p className="text-xs font-medium text-gray-700">
                                        {selectedIds.length}{" "}
                                        {selectedIds.length === 1
                                           ? "registro selecionado"
                                           : "registros selecionados"}
                                     </p>
-                                    <p className="text-sm font-medium text-green-700 tabular-nums">
+                                    <p className="text-xs font-medium text-green-700 tabular-nums">
                                        {valorSoma.toLocaleString("pt-BR", {
                                           style: "currency",
                                           currency: "BRL",
                                        })}
                                     </p>
-                                    <p className="text-sm font-medium text-green-700 tabular-nums">
+                                    <p className="text-xs font-medium text-green-700 tabular-nums">
                                        {diariasSoma.toFixed(1)} diária
                                        {diariasSoma !== 1 ? "s" : ""}
                                     </p>
@@ -168,7 +189,7 @@ export function FilterPage() {
                             mobile (a paginação embaixo já situa; menos ruído no
                             cabeçalho denso). Reaparecem no sm+. */}
                         <div className="hidden items-center gap-3 sm:flex">
-                           <span className="text-sm text-gray-600">
+                           <span className="text-xs text-gray-600">
                               Exibindo{" "}
                               {Math.min(
                                  (currentPage - 1) * itemsPerPage + 1,
@@ -190,10 +211,11 @@ export function FilterPage() {
                               }
                               className="w-20"
                            >
-                              <option value={10}>10</option>
-                              <option value={20}>20</option>
-                              <option value={50}>50</option>
-                              <option value={100}>100</option>
+                              {ITENS_POR_PAGINA.map((n) => (
+                                 <option key={n} value={n}>
+                                    {n}
+                                 </option>
+                              ))}
                            </SelectDaUrl>
                         </div>
                      </div>
@@ -230,15 +252,18 @@ export function FilterPage() {
                      >
                         {/* Mobile (< md): cards empilhados — evita scroll horizontal */}
                         <div className="flex flex-col gap-3 p-2 sm:p-3 md:hidden">
-                           {misRecords?.map((record) => (
-                              <UserCard
-                                 key={record.user_mis.id}
-                                 record={record}
-                                 checked={selectedIdSet.has(record.user_mis.id)}
-                                 onSelect={handleSelect}
-                                 onShowDetail={handleShowDetail}
-                              />
-                           ))}
+                           {compacto &&
+                              misRecords?.map((record) => (
+                                 <UserCard
+                                    key={record.user_mis.id}
+                                    record={record}
+                                    checked={selectedIdSet.has(
+                                       record.user_mis.id
+                                    )}
+                                    onSelect={handleSelect}
+                                    onShowDetail={handleShowDetail}
+                                 />
+                              ))}
                         </div>
 
                         {/* Desktop (>= md): tabela */}
@@ -246,10 +271,11 @@ export function FilterPage() {
                            <Table
                               hoverable
                               theme={{
-                                 body: { cell: { base: "py-1 px-3" } },
+                                 root: { base: "text-xs" },
+                                 body: { cell: { base: "py-1 px-2 2xl:px-3" } },
                                  head: {
                                     cell: {
-                                       base: "bg-white border-b border-slate-200 px-3",
+                                       base: "bg-white border-b border-slate-200 px-2 2xl:px-3",
                                     },
                                  },
                               }}
@@ -288,17 +314,18 @@ export function FilterPage() {
                                  </TableRow>
                               </TableHead>
                               <TableBody className="divide-y">
-                                 {misRecords?.map((record) => (
-                                    <UserRow
-                                       key={record.user_mis.id}
-                                       record={record}
-                                       checked={selectedIdSet.has(
-                                          record.user_mis.id
-                                       )}
-                                       onSelect={handleSelect}
-                                       onShowDetail={handleShowDetail}
-                                    />
-                                 ))}
+                                 {!compacto &&
+                                    misRecords?.map((record) => (
+                                       <UserRow
+                                          key={record.user_mis.id}
+                                          record={record}
+                                          checked={selectedIdSet.has(
+                                             record.user_mis.id
+                                          )}
+                                          onSelect={handleSelect}
+                                          onShowDetail={handleShowDetail}
+                                       />
+                                    ))}
                               </TableBody>
                            </Table>
                         </div>
@@ -313,20 +340,23 @@ export function FilterPage() {
                         </div>
                      )}
                   </div>
-               ) : isLoading || (misRecords && isPlaceholderData) ? (
-                  // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):
-                  // depois do "Limpar" ela ainda é a do filtro antigo, e
+               ) : isLoading ||
+                 alemDoFim ||
+                 (misRecords && isPlaceholderData) ? (
+                  // A caminho da última página, ou lista vazia que é a da
+                  // consulta ANTERIOR (keepPreviousData): depois do "Limpar"
+                  // ela ainda é a do filtro antigo, e
                   // "Nenhum registro encontrado" não vale até a resposta nova.
-                  <PagamentosSkeleton rows={itemsPerPage} />
+                  <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
                ) : (
                   <div className="flex flex-col items-center justify-center gap-4 p-16">
                      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-100">
                         <HiDocumentText className="text-4xl text-gray-400" />
                      </div>
-                     <p className="text-lg font-medium text-gray-500">
+                     <p className="text-base font-medium text-gray-500">
                         Nenhum registro encontrado
                      </p>
-                     <p className="text-sm text-gray-400">
+                     <p className="text-xs text-gray-400">
                         Ajuste os filtros para encontrar resultados
                      </p>
                   </div>

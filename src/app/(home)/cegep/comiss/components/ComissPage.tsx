@@ -70,7 +70,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                         >
                            <Button
                               color="light"
-                              size="sm"
+                              size="xs"
                               aria-label="Exportar planilha"
                               onClick={exportSheet}
                               aria-busy={exporting === "sheet"}
@@ -82,7 +82,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                            >
                               {exporting === "sheet" ? (
                                  <Spinner
-                                    size="sm"
+                                    size="xs"
                                     color="primary"
                                     className="sm:mr-2"
                                  />
@@ -97,7 +97,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                            </Button>
                            <Button
                               color="light"
-                              size="sm"
+                              size="xs"
                               aria-label="Exportar apostila"
                               onClick={exportDocx}
                               aria-busy={exporting === "docx"}
@@ -109,7 +109,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                            >
                               {exporting === "docx" ? (
                                  <Spinner
-                                    size="sm"
+                                    size="xs"
                                     color="primary"
                                     className="sm:mr-2"
                                  />
@@ -130,7 +130,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                            <div className="hidden h-6 w-px bg-slate-200 sm:block" />
                            <Button
                               color="primary"
-                              size="sm"
+                              size="xs"
                               aria-label="Editar comissionamento"
                               onClick={onEdit}
                               disabled={del.isDeleting}
@@ -151,6 +151,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                    (mesma convenção do SituacaoCustoAviso); o resto é âmbar. */}
                {comiss.cache_inconsistente && (
                   <Alert
+                     className="p-3.5 text-xs"
                      color={
                         comiss.missoes?.some(
                            (m) => m.situacao_custo === "estrutura_invalida"
@@ -194,19 +195,19 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                   com ícone no mobile, foi quase acionada sem querer. Aqui
                   fica no fim da página, isolada das ações do dia a dia. */}
                <PermBased resource="cegep.comiss" requiredPerm="delete">
-                  <section className="flex flex-col gap-3 rounded border border-red-200 bg-white px-3 py-2.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
+                  <section className="flex flex-col gap-3 rounded border border-red-200 bg-white px-3 py-2 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
                      <div className="min-w-0">
                         <h2 className="text-sm font-semibold text-slate-900">
                            Excluir comissionamento
                         </h2>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-xs text-slate-600">
                            Não pode ser desfeito. Antes de confirmar, você vê as
                            missões vinculadas.
                         </p>
                      </div>
                      <Button
                         color="light"
-                        size="sm"
+                        size="xs"
                         aria-label="Excluir comissionamento"
                         onClick={del.open}
                         disabled={del.isDeleting}

@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function ForbiddenPage() {
    return (
-      <div className="mx-auto max-w-lg py-12">
+      <div className="mx-auto max-w-md py-10">
          <EmptyState
             icon={FaLock}
             title="Acesso negado"
@@ -17,7 +17,13 @@ export default function ForbiddenPage() {
                // (herda o tema da org), nunca `red`. Âncora, não `<Link>`: a
                // recarga de verdade remonta o AuthProvider, que reavalia a org
                // ativa (e reemite o token se ela foi revogada).
-               <Button as="a" href="/" color="primary">
+               <Button
+                  as="a"
+                  href="/"
+                  color="primary"
+                  size="sm"
+                  className="text-xs"
+               >
                   Voltar ao início
                </Button>
             }

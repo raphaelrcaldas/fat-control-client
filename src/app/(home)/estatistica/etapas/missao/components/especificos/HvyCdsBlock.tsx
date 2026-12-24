@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useId } from "react";
 import clsx from "clsx";
 import { Label, TextInput } from "flowbite-react";
@@ -41,17 +42,17 @@ export function HvyCdsBlock({
       // O remover fica fora do wrap: quando a largura nao comporta a linha,
       // os campos descem juntos e o X continua no canto, em vez de ir sozinho
       // para a segunda linha.
-      <div className="flex items-start gap-3 rounded border border-red-200 bg-red-50/40 px-3 py-1.5 shadow-sm">
+      <div className="flex items-start gap-2.5 rounded border border-red-200 bg-red-50/40 px-3 py-1.5 shadow-sm">
          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
             {/* Cabeçalho: rotulo curto para caber numa linha na largura maxima do editor */}
             <div
                className="inline-flex items-center gap-2"
                title="Lançamento de Carga"
             >
-               <span className="flex h-7 w-7 items-center justify-center rounded bg-red-100 text-red-600">
+               <span className="flex h-6 w-6 items-center justify-center rounded bg-red-100 text-red-600">
                   <HiOutlineCube className="h-4 w-4" />
                </span>
-               <span className="text-sm font-semibold text-gray-800">
+               <span className="text-xs font-semibold text-gray-800">
                   Carga
                </span>
                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
@@ -76,7 +77,7 @@ export function HvyCdsBlock({
                         aria-pressed={item.tipo === v}
                         onClick={() => onChange({ tipo: v })}
                         className={clsx(
-                           "w-16 px-2 py-1.75 text-xs font-bold focus:outline-none",
+                           "w-14 px-1.5 py-1.5 text-xs font-bold focus:outline-none",
                            item.tipo === v
                               ? "bg-red-800 text-white"
                               : "bg-white text-red-500 hover:bg-red-100",
@@ -102,7 +103,7 @@ export function HvyCdsBlock({
             />
 
             {/* Peso, radial e distancia quebram como um grupo */}
-            <div className="inline-flex items-center gap-3">
+            <div className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-2">
                {/* Peso */}
                <div className="inline-flex items-center gap-2">
                   <Label htmlFor={`${id}-peso`} className={inlineLabelClass}>
@@ -136,7 +137,8 @@ export function HvyCdsBlock({
                         }
                      }}
                      sizing="sm"
-                     className="w-20 text-center font-mono"
+                     theme={CAMPO_COMPACTO}
+                     className="w-18 text-center font-mono"
                      placeholder="0+"
                      title="Peso largado (0 = lançamento em branco)"
                   />
@@ -166,7 +168,8 @@ export function HvyCdsBlock({
                         })
                      }
                      sizing="sm"
-                     className="w-20 text-center font-mono"
+                     theme={CAMPO_COMPACTO}
+                     className="w-18 text-center font-mono"
                      placeholder="0–359"
                      title={
                         isBranco
@@ -203,7 +206,8 @@ export function HvyCdsBlock({
                         })
                      }
                      sizing="sm"
-                     className="w-20 text-center font-mono"
+                     theme={CAMPO_COMPACTO}
+                     className="w-18 text-center font-mono"
                      placeholder="≥1"
                      title={
                         isBranco
@@ -223,7 +227,7 @@ export function HvyCdsBlock({
             aria-label={`Remover lançamento de carga ${index + 1}`}
             title="Remover lançamento"
          >
-            <HiX className="h-5 w-5" />
+            <HiX className="h-4.5 w-4.5" />
          </button>
       </div>
    );

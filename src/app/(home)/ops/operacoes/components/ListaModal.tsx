@@ -52,7 +52,7 @@ export function ListaModal({
          theme={{
             root: {
                sizes: {
-                  "5xl": largura === "larga" ? "max-w-320" : "max-w-5xl",
+                  "5xl": largura === "larga" ? "max-w-280" : "max-w-4xl",
                },
             },
             content: {
@@ -65,11 +65,11 @@ export function ListaModal({
       >
          <ModalHeader
             theme={{
-               base: "flex shrink-0 items-start justify-between rounded-t border-b border-slate-200 p-4",
-               title: "text-base font-bold text-slate-900",
+               base: "flex shrink-0 items-start justify-between rounded-t border-b border-slate-200 p-3.5",
+               title: "text-sm font-bold text-slate-900",
             }}
          >
-            <span className="block text-base font-bold text-slate-900">
+            <span className="block text-base font-bold text-slate-900 max-sm:text-sm">
                {titulo}
             </span>
             <span className="mt-0.5 block text-xs font-normal text-slate-500">
@@ -84,7 +84,7 @@ export function ListaModal({
          </ModalBody>
 
          {rodape && (
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-600 tabular-nums">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 tabular-nums">
                {rodape}
             </div>
          )}
@@ -95,7 +95,7 @@ export function ListaModal({
 /** Faixa de ferramentas do modal — fica entre o cabeçalho e a lista. */
 export function ModalTools({ children }: { children: React.ReactNode }) {
    return (
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2">
          {children}
       </div>
    );
@@ -124,7 +124,7 @@ export function FiltroGrupo({
    return (
       <div
          className={clsx(
-            "flex min-w-0 items-center gap-2",
+            "flex min-w-0 items-center gap-1.5",
             largura === "cheia" ? "w-full" : "min-w-0 shrink"
          )}
       >

@@ -40,10 +40,11 @@ export function SearchUser({ onOpenChange }: SearchUserProps) {
       <>
          <Button
             color="primary"
-            className="font-semibold"
+            size="sm"
+            className="text-xs font-semibold"
             onClick={() => setShowSearch(true)}
          >
-            <GoPlus className="mr-2 h-5 w-5" /> Adicionar
+            <GoPlus className="mr-2 h-4 w-4" /> Adicionar
          </Button>
 
          <UserSearchModal

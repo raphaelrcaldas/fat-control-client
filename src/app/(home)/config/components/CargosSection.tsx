@@ -85,9 +85,9 @@ export function CargosSection() {
    }
 
    return (
-      <section className="space-y-2 rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="space-y-2 rounded border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
          <div>
-            <h2 className="text-sm font-semibold text-slate-700">
+            <h2 className="text-xs font-semibold text-slate-700">
                Cargos que assinam
             </h2>
             <p className="text-xs text-slate-500">
@@ -104,9 +104,9 @@ export function CargosSection() {
             // os cargos estão vagos (e redefini-los por cima)
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   Erro ao carregar os cargos. Por favor, tente novamente.
                </p>
                <Button
@@ -154,10 +154,10 @@ export function CargosSection() {
                      return (
                         <li
                            key={cargo}
-                           className="flex items-center gap-3 px-4 py-3"
+                           className="flex items-center gap-3 px-3.5 py-2.5"
                         >
-                           <div className="bg-primary-50 text-primary-600 ring-primary-100 grid size-9 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                              <HiOutlineUser className="size-5" />
+                           <div className="bg-primary-50 text-primary-600 ring-primary-100 grid size-8 shrink-0 place-items-center rounded-md ring-1 ring-inset">
+                              <HiOutlineUser className="size-4" />
                            </div>
 
                            <div className="min-w-0 flex-1">
@@ -165,16 +165,22 @@ export function CargosSection() {
                                  {CARGO_TITULOS[cargo]}
                               </p>
                               {assinatura ? (
-                                 <p className="truncate text-sm font-semibold text-slate-800">
+                                 <p
+                                    className="truncate text-xs font-semibold text-slate-800"
+                                    title={assinatura}
+                                 >
                                     {assinatura}
                                  </p>
                               ) : titular ? (
-                                 <p className="truncate text-sm font-semibold text-red-600">
+                                 <p
+                                    className="truncate text-xs font-semibold text-red-600"
+                                    title={`${titular.user.nome_guerra.toUpperCase()} — sem nome completo cadastrado`}
+                                 >
                                     {titular.user.nome_guerra.toUpperCase()} —
                                     sem nome completo cadastrado
                                  </p>
                               ) : (
-                                 <p className="text-sm text-slate-400 italic">
+                                 <p className="text-xs text-slate-400 italic">
                                     Não definido
                                  </p>
                               )}
@@ -182,22 +188,24 @@ export function CargosSection() {
 
                            <Button
                               size="xs"
+                              className="h-7 px-2"
                               color="light"
                               disabled={busy}
                               onClick={() => setEditando(cargo)}
                            >
-                              <HiOutlinePencil className="mr-1 size-4" />
+                              <HiOutlinePencil className="mr-1 size-3.5" />
                               {titular ? "Trocar" : "Definir"}
                            </Button>
 
                            {titular && (
                               <Button
                                  size="xs"
+                                 className="h-7 px-2"
                                  color="red"
                                  disabled={busy}
                                  onClick={() => handleRemove(cargo)}
                               >
-                                 <HiOutlineTrash className="size-4" />
+                                 <HiOutlineTrash className="size-3.5" />
                               </Button>
                            )}
                         </li>
@@ -227,13 +235,16 @@ function CargosSkeleton() {
             className="divide-y divide-slate-100 rounded border border-slate-200"
          >
             {CARGOS.map((cargo) => (
-               <li key={cargo} className="flex items-center gap-3 px-4 py-3">
-                  <div className="size-9 shrink-0 animate-pulse rounded-md bg-slate-200" />
+               <li
+                  key={cargo}
+                  className="flex items-center gap-3 px-3.5 py-2.5"
+               >
+                  <div className="size-8 shrink-0 animate-pulse rounded-md bg-slate-200" />
                   <div className="flex-1 space-y-1.5">
                      <div className="h-3 w-24 animate-pulse rounded bg-slate-100" />
                      <div className="h-4 w-56 animate-pulse rounded bg-slate-200" />
                   </div>
-                  <div className="h-6 w-16 animate-pulse rounded bg-slate-200" />
+                  <div className="h-7 w-16 animate-pulse rounded bg-slate-200" />
                </li>
             ))}
          </ul>

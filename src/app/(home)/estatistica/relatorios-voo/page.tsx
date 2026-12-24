@@ -250,13 +250,13 @@ function RelatoriosVooConteudo() {
          {isLoading ? (
             <RelatoriosSkeleton />
          ) : isError ? (
-            <div className="flex flex-col items-center gap-1 rounded border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-               <p className="text-sm font-semibold text-red-800">
+            <div className="flex flex-col items-center gap-1 rounded border border-slate-200 bg-white px-5 py-10 text-center shadow-sm">
+               <p className="text-xs font-semibold text-red-800">
                   Não foi possível carregar os relatórios.
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   className="mt-3"
                   onClick={() => refetch()}
                >
@@ -265,11 +265,11 @@ function RelatoriosVooConteudo() {
                </Button>
             </div>
          ) : grupos.length === 0 ? (
-            <div className="flex flex-col items-center gap-1 rounded border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+            <div className="flex flex-col items-center gap-1 rounded border border-slate-200 bg-white px-5 py-10 text-center shadow-sm">
                <HiDocumentText className="mb-2 h-7 w-7 text-slate-300" />
                {periodoVazio ? (
                   <>
-                     <p className="text-sm font-semibold text-slate-700">
+                     <p className="text-xs font-semibold text-slate-700">
                         Nenhum relatório no período
                      </p>
                      <p className="text-xs text-slate-500">
@@ -281,7 +281,7 @@ function RelatoriosVooConteudo() {
                      >
                         <Button
                            color="primary"
-                           size="sm"
+                           size="xs"
                            className="mt-3"
                            onClick={abrirEnvio}
                         >
@@ -293,7 +293,7 @@ function RelatoriosVooConteudo() {
                ) : (
                   filtroSemResultado && (
                      <>
-                        <p className="text-sm font-semibold text-slate-700">
+                        <p className="text-xs font-semibold text-slate-700">
                            Nenhum relatório com esses filtros
                         </p>
                         <p className="text-xs text-slate-500">
@@ -301,7 +301,7 @@ function RelatoriosVooConteudo() {
                         </p>
                         <Button
                            color="light"
-                           size="sm"
+                           size="xs"
                            className="mt-3"
                            onClick={verTodasAeronaves}
                         >
@@ -318,7 +318,7 @@ function RelatoriosVooConteudo() {
                   // `title`); a partir de `sm` cabe a completa. Sem
                   // `role="status"`: montada junto com o texto, a região
                   // viva não seria anunciada — é aviso estático da lista.
-                  <p className="flex items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  <p className="flex items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                      <HiExclamation className="size-4 shrink-0" aria-hidden />
                      <span
                         className="min-w-0 truncate sm:hidden"
@@ -393,7 +393,7 @@ function RelatoriosVooConteudo() {
                       h2/badge — só um cabeçalho em vez de dois. O
                       botão de fechar recebe o foco ao abrir — ver comentário
                       do drawerCloseRef acima. */}
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-2">
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2">
                      <h2
                         id="relatorio-drawer-titulo"
                         title={
@@ -401,7 +401,7 @@ function RelatoriosVooConteudo() {
                               ? `${noDrawer.anv} · ${formatDiaSemana(noDrawer.data)} · ${noDrawer.seq}º do dia`
                               : `${noDrawer.anv} · ${formatDiaSemana(noDrawer.data)}`
                         }
-                        className="flex min-w-0 items-baseline gap-2.5 truncate text-sm font-semibold text-slate-700"
+                        className="flex min-w-0 items-baseline gap-2.5 truncate text-xs font-semibold text-slate-700"
                      >
                         <span className="truncate">
                            <span className="font-mono">{noDrawer.anv}</span> ·{" "}

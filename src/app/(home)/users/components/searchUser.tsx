@@ -13,6 +13,7 @@ import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useUserSearch } from "@/hooks/queries";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import type { UserPublic } from "services/routes/users";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 const MIN_CHARS = 2;
 
@@ -63,18 +64,22 @@ export function SearchUser({
 
    return (
       <Modal
-         size="lg"
+         size="md"
          show={show}
          onClose={onClose}
          dismissible
          initialFocus={searchInputRef}
       >
-         <ModalHeader>Buscar Militar</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">Buscar Militar</span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-3">
                {/* Campo de busca — busca automática conforme digita */}
                <div className="relative">
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      ref={searchInputRef}
                      icon={IoMdSearch}
                      placeholder="Digite o nome do militar"
@@ -98,7 +103,7 @@ export function SearchUser({
                </div>
 
                {/* Painel de resultados */}
-               <div className="h-80 overflow-y-auto rounded border border-slate-200 bg-slate-50">
+               <div className="h-70 overflow-y-auto rounded border border-slate-200 bg-slate-50">
                   {!podeBuscar ? (
                      <EmptyState
                         icon={
@@ -133,7 +138,7 @@ export function SearchUser({
                            isFetching ? "opacity-50" : "opacity-100"
                         }`}
                      >
-                        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-500">
+                        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-500">
                            <HiOutlineUserGroup className="size-4" />
                            <span>
                               {users.length} militar
@@ -150,7 +155,7 @@ export function SearchUser({
                                        type="button"
                                        disabled={disabled}
                                        onClick={() => onSetUser(user)}
-                                       className="group enabled:hover:bg-primary-50 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                                       className="group enabled:hover:bg-primary-50 flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                        <FaCheckCircle
                                           className={`size-4 shrink-0 ${
@@ -159,7 +164,7 @@ export function SearchUser({
                                                 : "text-primary-500 group-hover:text-primary-700"
                                           }`}
                                        />
-                                       <span className="group-hover:text-primary-900 flex-1 text-sm font-medium text-slate-700 uppercase">
+                                       <span className="group-hover:text-primary-900 flex-1 text-xs font-medium text-slate-700 uppercase">
                                           {user.posto.short} {user.quadro}{" "}
                                           {user.esp} {user.nome_guerra}
                                        </span>
@@ -192,14 +197,14 @@ function SearchUserSkeleton() {
          <span className="sr-only">Buscando militares…</span>
          <div
             aria-hidden
-            className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2"
+            className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2"
          >
             <div className="size-4 animate-pulse rounded-full bg-slate-200" />
             <div className="h-3 w-32 animate-pulse rounded bg-slate-200" />
          </div>
          <ul className="divide-y divide-slate-100">
             {SKELETON_WIDTHS.map((w, i) => (
-               <li key={i} className="flex items-center gap-3 px-4 py-3">
+               <li key={i} className="flex items-center gap-3 px-3.5 py-2.5">
                   <div className="size-4 shrink-0 animate-pulse rounded-full bg-slate-200" />
                   <div
                      className={`h-3.5 animate-pulse rounded bg-slate-200 ${w}`}
@@ -215,7 +220,7 @@ function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
    return (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-slate-400">
          {icon}
-         <span className="text-sm">{text}</span>
+         <span className="text-xs">{text}</span>
       </div>
    );
 }

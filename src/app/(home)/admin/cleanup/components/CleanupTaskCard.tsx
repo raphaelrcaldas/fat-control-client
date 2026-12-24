@@ -22,15 +22,15 @@ export function CleanupTaskCard({
    const vazia = task.count === 0;
 
    return (
-      <div className="flex h-full flex-col gap-4 rounded border border-slate-200 bg-white p-5 shadow-sm">
-         <h2 className="text-sm leading-5 font-medium text-slate-700">
+      <div className="flex h-full flex-col gap-3.5 rounded border border-slate-200 bg-white p-4.5 shadow-sm">
+         <h2 className="text-xs leading-5 font-medium text-slate-700">
             {task.description}
          </h2>
          <div className="mt-auto flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
                {/* Contagem neutra: registro antigo é manutenção de rotina,
                    não alarme. O vermelho fica só no botão que apaga. */}
-               <p className="text-3xl leading-none font-bold text-slate-900 tabular-nums">
+               <p className="text-2xl leading-none font-bold text-slate-900 tabular-nums">
                   {task.count.toLocaleString("pt-BR")}
                </p>
                <p className="text-xs leading-5 text-slate-500">
@@ -42,14 +42,14 @@ export function CleanupTaskCard({
             {vazia ? (
                // Sem candidato não há ação: um "Excluir" vermelho desbotado
                // chamava atenção para o que não pode ser feito.
-               <span className="flex min-h-[32px] items-center gap-1.5 text-sm text-green-700">
+               <span className="flex min-h-[32px] items-center gap-1.5 text-xs text-green-700">
                   <HiCheckCircle aria-hidden className="size-4" />
                   Nada a limpar
                </span>
             ) : (
                <Button
                   color="red"
-                  size="sm"
+                  size="xs"
                   className="min-h-[32px] shrink-0"
                   disabled={disabled}
                   aria-busy={running}
@@ -80,7 +80,7 @@ export function CleanupTaskCardSkeleton() {
    return (
       <div
          aria-hidden
-         className="flex h-full flex-col gap-4 rounded border border-slate-200 bg-white p-5 shadow-sm"
+         className="flex h-full flex-col gap-3.5 rounded border border-slate-200 bg-white p-4.5 shadow-sm"
       >
          <Skeleton className="h-5 w-3/4" />
          <div className="mt-auto flex items-end justify-between gap-3">

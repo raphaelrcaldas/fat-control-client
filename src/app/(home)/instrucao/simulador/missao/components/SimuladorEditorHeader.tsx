@@ -47,10 +47,13 @@ export function SimuladorEditorHeader({
    onDelete,
 }: SimuladorEditorHeaderProps) {
    const showBlockedReason = Boolean(blockedReason) && !canSave && !isSaving;
+   // No celular o botão mostra só o verbo, para o título caber; o complemento
+   // segue no nome acessível.
+   const [verbo, ...complemento] = saveLabel.split(" ");
    return (
       <div
          className={clsx(
-            "grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-5 sm:py-3",
+            "grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-4 sm:py-2.5",
             EDITOR_TOP_H
          )}
       >
@@ -82,14 +85,11 @@ export function SimuladorEditorHeader({
          <div className="min-w-0">
             <h1
                title={title}
-               className="truncate text-lg font-semibold text-slate-900 sm:text-xl"
+               className="truncate text-sm font-semibold text-slate-900 sm:text-lg"
             >
                {title}
             </h1>
-            <p
-               title={subtitle}
-               className="truncate text-xs text-slate-500 sm:text-sm"
-            >
+            <p title={subtitle} className="truncate text-xs text-slate-500">
                {subtitle}
             </p>
          </div>
@@ -98,7 +98,7 @@ export function SimuladorEditorHeader({
             {canDelete && onDelete && (
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={onDelete}
                   disabled={isSaving}
                   aria-label="Excluir sessão"
@@ -114,7 +114,7 @@ export function SimuladorEditorHeader({
                   onClick={onSave}
                   form={formId}
                   color="primary"
-                  size="sm"
+                  size="xs"
                   disabled={!canSave || isSaving}
                   aria-busy={isSaving}
                >
@@ -124,7 +124,13 @@ export function SimuladorEditorHeader({
                         Salvando...
                      </>
                   ) : (
-                     saveLabel
+                     // um só filho no flex do botão: o espaço não colapsa
+                     <span>
+                        {verbo}{" "}
+                        <span className="sr-only sm:not-sr-only">
+                           {complemento.join(" ")}
+                        </span>
+                     </span>
                   )}
                </Button>
             )}

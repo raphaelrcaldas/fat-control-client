@@ -6,8 +6,8 @@
  * `shadow-sm` ou `shadow`. Raio maior nao e questao de gosto aqui — e desvio
  * do sistema.
  *
- * Em rem, pelo mesmo motivo do spacing: com raiz de 14px, `rounded` renderiza
- * 3.5px, e uma regua cravada em px acusaria todo card da tela.
+ * Em rem, pelo mesmo motivo do spacing: a raiz pode nao ser 16px, e uma regua
+ * cravada em px acusaria todo card da tela.
  */
 export function createShapeCollector({ allowedRadiiRem, pillMinPx }) {
    return {

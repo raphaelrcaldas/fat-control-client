@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Select } from "flowbite-react";
 import { splitMonthInput } from "@/../utils/dateHandler";
 import { getYearOptions } from "@/../utils/years";
@@ -30,6 +31,8 @@ export function MesAnoPicker({ value, onChange, error }: MesAnoPickerProps) {
    return (
       <>
          <Select
+            sizing="sm"
+            theme={CAMPO_COMPACTO}
             id="mes_ano_mes"
             aria-label="Mês de referência"
             value={mes}
@@ -45,12 +48,14 @@ export function MesAnoPicker({ value, onChange, error }: MesAnoPickerProps) {
             ))}
          </Select>
          <Select
+            sizing="sm"
+            theme={CAMPO_COMPACTO}
             id="mes_ano_ano"
             aria-label="Ano de referência"
             value={ano}
             onChange={(e) => emit(e.target.value, mes)}
             color={color}
-            className="w-24 shrink-0"
+            className="w-22 shrink-0"
          >
             <option value="">Ano</option>
             {anos.map((a) => (

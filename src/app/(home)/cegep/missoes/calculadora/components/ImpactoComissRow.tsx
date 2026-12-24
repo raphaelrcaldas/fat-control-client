@@ -51,7 +51,7 @@ export function ImpactoComissRow({
       <div className="py-3 first:pt-0 last:pb-0">
          <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-               <p className="truncate text-sm font-semibold text-slate-800 uppercase">
+               <p className="truncate text-xs font-semibold text-slate-800 uppercase">
                   {nome}
                </p>
                <p className="mt-0.5 font-mono text-[10px] tracking-[0.18em] text-slate-500 uppercase">
@@ -115,9 +115,7 @@ export function ImpactoComissRow({
                   onClick={() => setAberto((v) => !v)}
                   aria-expanded={aberto}
                   aria-controls={detalheId}
-                  // Medidas em px, não em `rem`: a raiz do client é 87,5%
-                  // (1rem = 14px), então `min-h-6` renderizaria 21px e não
-                  // cumpriria os 24px do WCAG 2.5.8 no mouse.
+                  // Alvo mínimo de 24px (WCAG 2.5.8), também no mouse.
                   className="flex min-h-[24px] items-center gap-1 rounded px-1.5 py-1 font-mono text-[10px] tracking-wider text-slate-500 uppercase transition-colors hover:bg-slate-100 hover:text-slate-700"
                >
                   detalhes
@@ -206,7 +204,7 @@ function Metrica({
          </span>
          <span
             className={clsx(
-               "font-mono text-base leading-none font-semibold tabular-nums",
+               "font-mono text-sm leading-none font-semibold tabular-nums",
                cor ?? "text-slate-900"
             )}
          >

@@ -16,7 +16,7 @@ function StatCardsSkeleton() {
                className="space-y-2 rounded border border-slate-200 bg-white p-3 shadow-sm"
             >
                <div className="h-3 w-12 animate-pulse rounded bg-slate-100" />
-               <div className="h-7 w-16 animate-pulse rounded bg-slate-200" />
+               <div className="h-6 w-16 animate-pulse rounded bg-slate-200" />
             </div>
          ))}
       </div>
@@ -81,7 +81,10 @@ export function SeboSkeleton({
             aria-hidden
             className="min-w-0 overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
          >
-            <Table theme={{ head: { cell: { base: "bg-white" } } }}>
+            <Table
+               className="text-xs"
+               theme={{ head: { cell: { base: "bg-white" } } }}
+            >
                <SeboTableHeader
                   visibleCols={visibleCols}
                   anoAnterior={anoAnterior}
@@ -93,13 +96,13 @@ export function SeboSkeleton({
                         className="border-l-4 border-l-transparent"
                      >
                         <TableCell className="hidden px-0.5 lg:table-cell">
-                           <div className="mx-auto h-5 w-6 animate-pulse rounded bg-slate-100" />
+                           <div className="mx-auto h-4 w-6 animate-pulse rounded bg-slate-100" />
                         </TableCell>
                         <TableCell className="hidden px-0.5 lg:table-cell">
-                           <div className="mx-auto h-5 w-32 animate-pulse rounded bg-slate-100" />
+                           <div className="mx-auto h-4 w-28 animate-pulse rounded bg-slate-100" />
                         </TableCell>
                         <TableCell className="px-0.5 lg:hidden">
-                           <div className="mx-auto h-5 w-8 animate-pulse rounded bg-slate-100" />
+                           <div className="mx-auto h-4 w-8 animate-pulse rounded bg-slate-100" />
                         </TableCell>
                         <TableCell className="px-0.5">
                            <div className="mx-auto h-6 w-12 animate-pulse rounded bg-slate-100" />
@@ -114,11 +117,11 @@ export function SeboSkeleton({
                         </TableCell>
                         {visibleCols.map((col) => (
                            <TableCell key={col.key} className="px-0.5">
-                              <div className="mx-auto h-6 w-20 animate-pulse rounded bg-slate-100" />
+                              <div className="mx-auto h-6 w-18 animate-pulse rounded bg-slate-100" />
                            </TableCell>
                         ))}
                         <TableCell className="px-0.5">
-                           <div className="mx-auto h-5 w-12 animate-pulse rounded bg-slate-100" />
+                           <div className="mx-auto h-4 w-12 animate-pulse rounded bg-slate-100" />
                         </TableCell>
                      </TableRow>
                   ))}
@@ -130,7 +133,7 @@ export function SeboSkeleton({
                className="hidden min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4 shadow-sm xl:block"
                aria-hidden
             >
-               <div className="h-7 w-48 animate-pulse rounded bg-slate-200" />
+               <div className="h-6 w-44 animate-pulse rounded bg-slate-200" />
                <SeboChartSkeleton />
             </div>
          )}

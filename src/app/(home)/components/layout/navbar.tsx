@@ -37,14 +37,14 @@ export default function Navbar({
    return (
       <nav
          aria-label="Barra superior"
-         className="to-primary-100 fixed top-0 right-0 left-0 z-50 flex h-16 items-center justify-between bg-linear-to-r from-white px-4 shadow-lg"
+         className="to-primary-100 fixed top-0 right-0 left-0 z-50 flex h-16 items-center justify-between gap-2 bg-linear-to-r from-white px-3 shadow-lg sm:px-4"
       >
          {/* min-w-0: deixa o bloco da marca ceder espaço ao OrgSwitcher em vez
              de empurrá-lo — em 360px os dois somavam a viewport inteira. */}
          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
                onClick={onToggleSidebar}
-               className="hover:bg-primary-100 focus-visible:ring-primary-600 flex items-center justify-center rounded transition-colors focus-visible:ring-2 focus-visible:outline-none"
+               className="hover:bg-primary-100 focus-visible:ring-primary-600 flex shrink-0 items-center justify-center rounded transition-colors focus-visible:ring-2 focus-visible:outline-none"
                aria-label={isSidebarOpen ? "Fechar menu" : "Abrir menu"}
                aria-expanded={isSidebarOpen}
             >
@@ -55,13 +55,14 @@ export default function Navbar({
                )}
             </button>
 
-            {/* Logo */}
-            <div className="flex items-center gap-2">
+            {/* Logo: no celular o nome fica em `text-base` para caber inteiro
+                ao lado dos botões. */}
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                {brasao ? (
                   <img
                      src={brasao}
                      alt={`Brasão ${activeOrg?.toUpperCase() ?? ""}`.trim()}
-                     className="h-10 w-10 object-contain drop-shadow-sm"
+                     className="h-9 w-9 shrink-0 object-contain drop-shadow-sm sm:h-10 sm:w-10"
                   />
                ) : (
                   isSistema && (
@@ -69,19 +70,22 @@ export default function Navbar({
                         role="img"
                         aria-label="Escopo de sistema — sem unidade"
                         title="Escopo de sistema — sem unidade"
-                        className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 shadow ring-1 ring-slate-200 ring-inset"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 shadow ring-1 ring-slate-200 ring-inset sm:h-10 sm:w-10"
                      >
                         <FaShieldHalved className="h-5 w-5" />
                      </div>
                   )
                )}
-               <span className="block truncate text-xl font-bold text-gray-800 sm:text-2xl">
+               <span
+                  title="FATCONTROL"
+                  className="block truncate text-base font-bold text-gray-800 sm:text-xl"
+               >
                   FAT<span className="text-primary-600">CONTROL</span>
                </span>
             </div>
          </div>
 
-         <div className="flex items-center gap-1">
+         <div className="flex shrink-0 items-center gap-1">
             {/* Some no contexto Sistema: o backend congela o `uae` a partir
                 da org ativa, então sem unidade não há a quem endereçar. */}
             {!isSistema && (
@@ -90,9 +94,9 @@ export default function Navbar({
                   onClick={() => setFeedbackAberto(true)}
                   aria-label="Enviar feedback"
                   title="Enviar feedback"
-                  className="hover:bg-primary-100 focus-visible:ring-primary-600 flex items-center justify-center rounded p-1.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                  className="hover:bg-primary-100 focus-visible:ring-primary-600 flex items-center justify-center rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:p-1.5"
                >
-                  <MdOutlineRateReview className="text-primary-600 h-6 w-6" />
+                  <MdOutlineRateReview className="text-primary-600 h-5 w-5" />
                </button>
             )}
             {/* Diretas ignoram a org ativa (dado da pessoa): o sino aparece

@@ -65,7 +65,7 @@ export function GerarGleDocxButton({ missao }: GerarGleDocxButtonProps) {
       // mobile, porque `sr-only` mantém o texto na árvore de acessibilidade.
       <Button
          color="light"
-         size="sm"
+         size="xs"
          onClick={gerar}
          disabled={gerando}
          aria-busy={gerando}
@@ -73,7 +73,7 @@ export function GerarGleDocxButton({ missao }: GerarGleDocxButtonProps) {
          {gerando ? (
             <Spinner size="sm" color="primary" className="sm:mr-2" />
          ) : (
-            <HiDocumentDownload className="size-4 sm:mr-2" />
+            <HiDocumentDownload className="size-3.5 sm:mr-2" />
          )}
          <span className="sr-only sm:not-sr-only">
             {gerando ? "Gerando…" : "Documento"}

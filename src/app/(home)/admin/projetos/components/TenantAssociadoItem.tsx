@@ -64,7 +64,7 @@ export function TenantAssociadoItem({
                <TenantChip id={id} tenant={tenant} />
                {tenant && (
                   <span
-                     className="truncate text-sm text-slate-600"
+                     className="truncate text-xs text-slate-600"
                      title={tenant.organizacao.sigla_3}
                   >
                      {tenant.organizacao.sigla_3}
@@ -106,7 +106,7 @@ export function TenantAssociadoItem({
                   if (!isRemovendo) cancelar();
                }}
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   {sigla} deixa de ver na hora as aeronaves do {modelo} e não
                   poderá mais escolhê-lo no cadastro de tripulante e de
                   aeronave. Os tripulantes dela com esse modelo continuam
@@ -116,7 +116,7 @@ export function TenantAssociadoItem({
                <div className="flex justify-end gap-2">
                   <Button
                      ref={cancelarRef}
-                     size="sm"
+                     size="xs"
                      color="light"
                      onClick={cancelar}
                      disabled={isRemovendo}
@@ -124,7 +124,7 @@ export function TenantAssociadoItem({
                      Cancelar
                   </Button>
                   <Button
-                     size="sm"
+                     size="xs"
                      color="red"
                      onClick={() => {
                         if (!isBusy) onConfirm();

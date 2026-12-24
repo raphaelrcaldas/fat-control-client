@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useMemo } from "react";
 import {
    Button,
@@ -205,7 +206,7 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                actions={
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      aria-label={comiss ? "Salvar" : "Adicionar"}
                      onClick={handleSaveComiss}
                      disabled={isLoading}
@@ -233,18 +234,18 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
             />
 
             {/* Selecao de Militar */}
-            <div className="flex items-center justify-center gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-center gap-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
                {user ? (
                   <div className="space-y-1 text-center">
-                     <span className="block font-semibold text-gray-900 uppercase">
+                     <span className="block text-sm font-semibold text-gray-900 uppercase">
                         {user.posto.mid} {user.esp} {user.nome_guerra}
                      </span>
-                     <span className="text-sm text-gray-600 capitalize">
+                     <span className="text-xs text-gray-600 capitalize">
                         {user.nome_completo}
                      </span>
                   </div>
                ) : (
-                  <span className="text-sm font-medium text-red-600">
+                  <span className="text-xs font-medium text-red-600">
                      Selecione um militar
                   </span>
                )}
@@ -252,12 +253,13 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                {!comiss && (
                   <Button
                      pill
+                     size="sm"
                      aria-label="Buscar militar"
                      onClick={() => setShowUserSearch(true)}
                      color="light"
                      className="transition-colors duration-200 hover:bg-white"
                   >
-                     <IoMdSearch className="size-5" />
+                     <IoMdSearch className="size-4" />
                   </Button>
                )}
             </div>
@@ -269,19 +271,21 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
             />
 
             {/* Documentos */}
-            <div className="space-y-3 rounded border border-slate-200 bg-white p-4 shadow-sm">
-               <h4 className="text-sm font-semibold tracking-wide text-gray-700 uppercase">
+            <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+               <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
                   Documentos
                </h4>
-               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div>
                      <Label
                         htmlFor="doc-prop"
-                        className="mb-2 block text-sm font-medium text-gray-700"
+                        className="mb-1.5 block text-xs font-medium text-gray-700"
                      >
                         Proposta
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="doc-prop"
                         required
                         value={docProp}
@@ -292,11 +296,13 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                   <div>
                      <Label
                         htmlFor="doc-aut"
-                        className="mb-2 block text-sm font-medium text-gray-700"
+                        className="mb-1.5 block text-xs font-medium text-gray-700"
                      >
                         Autorização
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="doc-aut"
                         required
                         value={docAut}
@@ -307,11 +313,13 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                   <div>
                      <Label
                         htmlFor="doc-enc"
-                        className="mb-2 block text-sm font-medium text-gray-700"
+                        className="mb-1.5 block text-xs font-medium text-gray-700"
                      >
                         Encerramento
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="doc-enc"
                         value={docEnc}
                         onChange={(e) => setDocEnc(e.target.value)}
@@ -322,14 +330,14 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
             </div>
 
             {/* Datas e Valores */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                {/* Abertura */}
-               <div className="rounded border border-emerald-200 bg-white p-5 shadow-sm">
-                  <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold text-emerald-800">
+               <div className="rounded border border-emerald-200 bg-white p-3.5 shadow-sm">
+                  <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-800">
                      <div className="h-2 w-2 rounded-full bg-emerald-500" />
                      Abertura
                   </h4>
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                      <div>
                         <Label
                            htmlFor="ab-data"
@@ -338,6 +346,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                            Data
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="ab-data"
                            type="date"
                            value={dataAb}
@@ -353,6 +363,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                               Qtd. Ajuda
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="ab-qtd"
                               value={qtdAjAb}
                               type="number"
@@ -373,6 +385,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                               Valor (R$)
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="ab-valor"
                               value={valAjAb}
                               min={0}
@@ -389,12 +403,12 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                </div>
 
                {/* Fechamento */}
-               <div className="rounded border border-orange-200 bg-white p-5 shadow-sm">
-                  <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold text-orange-800">
+               <div className="rounded border border-orange-200 bg-white p-3.5 shadow-sm">
+                  <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-orange-800">
                      <div className="h-2 w-2 rounded-full bg-orange-500" />
                      Fechamento
                   </h4>
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                      <div>
                         <Label
                            htmlFor="fc-data"
@@ -403,6 +417,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                            Data
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="fc-data"
                            type="date"
                            min={dataAb}
@@ -419,6 +435,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                               Qtd. Ajuda
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="fc-qtd"
                               value={qtdAjFc}
                               type="number"
@@ -439,6 +457,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                               Valor (R$)
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="fc-valor"
                               value={valAjFc}
                               min={0}
@@ -456,19 +476,21 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
             </div>
 
             {/* Configuracoes Adicionais */}
-            <div className="space-y-3 rounded border border-slate-200 bg-white p-4 shadow-sm">
-               <h4 className="text-sm font-semibold tracking-wide text-gray-700 uppercase">
+            <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+               <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
                   Configurações
                </h4>
-               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div>
                      <Label
                         htmlFor="status"
-                        className="mb-2 block text-sm font-medium text-gray-700"
+                        className="mb-1.5 block text-xs font-medium text-gray-700"
                      >
                         Status
                      </Label>
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="status"
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
@@ -483,11 +505,13 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                   <div>
                      <Label
                         htmlFor="dias-cumprir"
-                        className="mb-2 block text-sm font-medium text-gray-700"
+                        className="mb-1.5 block text-xs font-medium text-gray-700"
                      >
                         Dias a Cumprir
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="dias-cumprir"
                         type="number"
                         min={0}
@@ -499,7 +523,7 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                   <div className="flex flex-col justify-center">
                      <Label
                         htmlFor="dep"
-                        className="mb-2 block text-sm font-medium text-gray-700"
+                        className="mb-1.5 block text-xs font-medium text-gray-700"
                      >
                         Possui Dependente
                      </Label>
@@ -510,7 +534,7 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                            checked={dep}
                            onChange={(e) => setDep(e.target.checked)}
                         />
-                        <span className="text-sm text-gray-600">
+                        <span className="text-xs text-gray-600">
                            {dep ? "Sim" : "Não"}
                         </span>
                      </div>

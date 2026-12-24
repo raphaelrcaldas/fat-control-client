@@ -95,13 +95,13 @@ export function Pagination({
    };
 
    const btnBase =
-      "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700";
+      "flex items-center justify-center text-xs py-1.5 px-2.5 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700";
    const btnNav =
       "flex items-center justify-center h-full py-1.5 px-3 text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-500";
    const btnCompacto =
       "grid w-14 shrink-0 place-items-center border-slate-200 text-slate-600 transition-colors duration-150 active:bg-slate-100 disabled:text-slate-300 disabled:active:bg-transparent";
    const btnActive =
-      "flex items-center justify-center text-sm z-10 py-2 px-3 leading-tight text-primary-600 bg-primary-50 border border-primary-300 hover:bg-primary-100 hover:text-primary-700";
+      "flex items-center justify-center text-xs z-10 py-1.5 px-2.5 leading-tight text-primary-600 bg-primary-50 border border-primary-300 hover:bg-primary-100 hover:text-primary-700";
 
    return (
       <>
@@ -127,7 +127,7 @@ export function Pagination({
             ref={compactoRef}
             className={clsx(
                "relative flex w-full items-stretch overflow-hidden rounded border border-slate-200 bg-white shadow-sm sm:hidden",
-               "min-h-10"
+               "min-h-9"
             )}
          >
             <button
@@ -146,7 +146,7 @@ export function Pagination({
             <div className="focus-visible:outline-primary-600 relative min-w-0 flex-1 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:-outline-offset-2 has-[select:focus-visible]:outline-current">
                <span
                   aria-hidden
-                  className="flex h-full items-center justify-center gap-1 px-2 text-sm whitespace-nowrap text-slate-500"
+                  className="flex h-full items-center justify-center gap-1 px-2 text-xs whitespace-nowrap text-slate-500"
                >
                   Página
                   <strong className="font-semibold text-slate-900 tabular-nums">

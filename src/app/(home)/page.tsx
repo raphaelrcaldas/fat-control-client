@@ -53,62 +53,62 @@ export default function HomeApp() {
    };
 
    return (
-      // px-3: no mobile o padding do layout (p-1 = 3,5px) não dá respiro; aqui
+      // px-3: no mobile o padding do layout (p-1 = 4px) não dá respiro; aqui
       // soma ~1rem, mesma folga da tela de carregamento. Some no sm+, onde o
       // mx-auto + max-w já garante margem.
-      <div className="mx-auto w-full max-w-2xl px-3 pt-2 sm:max-w-3xl sm:px-0 sm:pt-6 lg:max-w-4xl">
+      <div className="mx-auto w-full max-w-xl px-3 pt-2 sm:max-w-2xl sm:px-0 sm:pt-5 lg:max-w-3xl">
          {/* Welcome Card */}
-         <div className="relative overflow-hidden rounded border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
+         <div className="relative overflow-hidden rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:p-7">
             {/* Espinha lateral tematizada — ecoa a linguagem dos cards/Masthead */}
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
-            <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
+            <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
                <PostoInsignia
                   posto={userPg}
                   decorativo
-                  className="w-20 sm:w-24 md:w-28"
+                  className="w-18 sm:w-20 md:w-24"
                />
 
                {/* User Info */}
                <div className="max-w-full min-w-0 flex-1 text-center sm:text-left">
-                  <h1 className="mb-2 text-xl tracking-tight text-gray-800 sm:text-2xl">
+                  <h1 className="mb-2 text-lg tracking-tight text-gray-800 sm:text-xl">
                      {getGreeting()},{" "}
                      <span className="font-bold uppercase">
                         {`${userPg} ${user}`}
                      </span>
                      !
                   </h1>
-                  <p className="mb-4 text-sm text-gray-600 sm:text-base">
+                  <p className="mb-3.5 text-xs text-gray-600 sm:text-sm">
                      Seja bem-vindo ao FATCONTROL
                   </p>
 
                   {/* Chips em uma única linha enquanto couber: nowrap interno
                       evita que um chip quebre e force o wrap do conjunto. O de
                       perfis quebra: quem acumula vê todos, também no toque. */}
-                  <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                     <div className="bg-primary-50 flex max-w-full min-w-0 items-center gap-2 rounded px-3 py-1.5">
+                  <div className="flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
+                     <div className="bg-primary-50 flex max-w-full min-w-0 items-center gap-2 rounded px-2.5 py-1.5">
                         <FaShieldAlt className="text-primary-500 shrink-0" />
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-xs font-medium text-gray-700">
                            {roles.length > 1 ? "Perfis" : "Perfil"}:{" "}
                            <span className="font-semibold uppercase">
                               {perfis}
                            </span>
                         </span>
                      </div>
-                     <div className="flex items-center gap-2 rounded bg-blue-50 px-3 py-1.5 whitespace-nowrap">
+                     <div className="flex items-center gap-2 rounded bg-blue-50 px-2.5 py-1.5 whitespace-nowrap">
                         <FaClock className="shrink-0 text-blue-500" />
-                        <span className="font-mono text-sm text-gray-700 tabular-nums">
+                        <span className="font-mono text-xs text-gray-700 tabular-nums">
                            {mounted
                               ? currentTime.toLocaleTimeString("pt-BR")
                               : "--:--:--"}
                         </span>
                      </div>
                      {(lastLogin || isFirstAccess) && (
-                        <div className="flex items-center gap-2 rounded bg-green-50 px-3 py-1.5 whitespace-nowrap">
+                        <div className="flex items-center gap-2 rounded bg-green-50 px-2.5 py-1.5 whitespace-nowrap">
                            <FaHistory className="shrink-0 text-green-500" />
-                           <span className="text-sm font-medium text-gray-700">
+                           <span className="text-xs font-medium text-gray-700">
                               {isFirstAccess ? (
                                  "Primeiro acesso"
                               ) : (

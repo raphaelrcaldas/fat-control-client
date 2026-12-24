@@ -17,13 +17,13 @@ export function RouteVisualization({
    tvoo,
 }: RouteVisualizationProps) {
    return (
-      <div className="text-primary-900 flex items-center gap-3">
+      <div className="text-primary-900 flex items-center gap-3 text-sm">
          <div className="text-center">
-            <p className="text-2xl font-black tracking-wider uppercase sm:text-3xl">
+            <p className="text-xl font-black tracking-wider uppercase sm:text-2xl">
                {origem}
             </p>
             <div className="mt-1 flex items-center justify-center gap-1.5">
-               <FaPlaneDeparture className="size-4" />
+               <FaPlaneDeparture className="size-3.5" />
                <span className="font-mono font-semibold">
                   {formatTime(dep)}Z
                </span>
@@ -41,11 +41,11 @@ export function RouteVisualization({
          </div>
 
          <div className="text-center">
-            <p className="text-2xl font-black tracking-wider uppercase sm:text-3xl">
+            <p className="text-xl font-black tracking-wider uppercase sm:text-2xl">
                {destino}
             </p>
             <div className="mt-1 flex items-center justify-center gap-1.5">
-               <FaPlaneArrival className="size-4" />
+               <FaPlaneArrival className="size-3.5" />
                <span className="font-mono font-semibold">
                   {formatTime(arr)}Z
                </span>

@@ -67,27 +67,27 @@ export function EspecificosSection({
 
    return (
       <section className="space-y-3">
-         <div className="flex flex-wrap items-center gap-2">
+         <div className="flex flex-wrap items-center gap-1.5">
             {ADD_BUTTONS.map(({ kind, label, Icon, className }) => (
                <button
                   key={kind}
                   type="button"
                   onClick={() => addEspecifico(kind)}
                   className={clsx(
-                     "flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-bold tracking-wide uppercase transition-colors focus:outline-none",
+                     "flex items-center gap-1 rounded border px-2 py-1.5 text-xs font-bold tracking-wide uppercase transition-colors focus:outline-none",
                      className
                   )}
                >
                   <HiPlus className="h-3.5 w-3.5" />
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-3.5 w-3.5" />
                   {label}
                </button>
             ))}
          </div>
 
          {total === 0 ? (
-            <div className="flex flex-col items-center rounded border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
-               <p className="text-sm font-medium text-gray-500">
+            <div className="flex flex-col items-center rounded border border-dashed border-gray-300 bg-gray-50 p-5 text-center">
+               <p className="text-xs font-medium text-gray-500">
                   Nenhum específico adicionado
                </p>
                <p className="mt-1 text-xs text-gray-500">

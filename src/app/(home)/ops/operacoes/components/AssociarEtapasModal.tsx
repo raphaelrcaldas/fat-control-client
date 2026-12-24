@@ -108,26 +108,31 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
    }
 
    return (
-      <Modal show={show} size="2xl" onClose={onClose} dismissible>
+      <Modal show={show} size="xl" onClose={onClose} dismissible>
          <ModalHeader>
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 text-base sm:text-lg">
                <MdLink className="text-primary-600 h-5 w-5" />
                Associar etapas
             </span>
          </ModalHeader>
          <ModalBody>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-4 py-3">
-               <h3 className="text-lg leading-tight font-bold text-slate-800">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+               <h3 className="text-base leading-tight font-bold text-slate-800">
                   {op.nome}
                </h3>
-               <span className="bg-primary-600 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-sm font-bold text-white tabular-nums">
+               <span className="bg-primary-600 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-bold text-white tabular-nums">
                   <MdCalendarToday className="h-4 w-4" />
                   {isoDateToString(op.data_inicio)} –{" "}
                   {isoDateToString(op.data_fim)}
                </span>
             </div>
 
-            <Alert color="info" icon={MdInfoOutline} className="mb-3" rounded>
+            <Alert
+               color="info"
+               icon={MdInfoOutline}
+               className="mb-3 text-xs"
+               rounded
+            >
                As etapas candidatas são as compreendidas dentro do período da
                operação. Etapas já vinculadas a outra operação aparecem
                bloqueadas (cada etapa pertence a no máximo uma operação).
@@ -203,7 +208,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                      role="alert"
                      className="flex h-full flex-col items-center justify-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center"
                   >
-                     <p className="text-sm font-semibold text-red-700">
+                     <p className="text-xs font-semibold text-red-700">
                         Não foi possível carregar as etapas candidatas
                      </p>
                      <Button
@@ -217,7 +222,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                   </div>
                ) : lista.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center">
-                     <p className="text-sm font-semibold text-slate-600">
+                     <p className="text-xs font-semibold text-slate-600">
                         Nenhuma etapa candidata no período
                      </p>
                      <p className="mt-1 text-xs text-slate-400">
@@ -226,7 +231,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                   </div>
                ) : (
                   <div className="h-full overflow-y-auto rounded border border-slate-300 shadow">
-                     <table className="w-full text-sm">
+                     <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-white shadow-[inset_0_-1px_0_var(--color-slate-200)]">
                            <tr className="text-center font-mono text-[10px] tracking-[0.15em] text-slate-500 uppercase">
                               <th className="w-8 px-3 py-2" />
@@ -312,7 +317,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
             </div>
          </ModalBody>
 
-         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-3">
+         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-2.5">
             <div className="flex items-center gap-3 font-mono text-xs text-slate-500 tabular-nums">
                <span>
                   <strong className="text-slate-800">{preview.etapas}</strong>{" "}
@@ -336,6 +341,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                <Button
                   color="gray"
                   size="sm"
+                  className="text-xs"
                   onClick={onClose}
                   disabled={associarMutation.isPending}
                >
@@ -344,6 +350,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                <Button
                   color="primary"
                   size="sm"
+                  className="text-xs"
                   disabled={preview.etapas === 0 || associarMutation.isPending}
                   aria-busy={associarMutation.isPending}
                   onClick={handleAssociar}

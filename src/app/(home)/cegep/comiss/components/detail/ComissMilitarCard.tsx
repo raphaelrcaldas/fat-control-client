@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { formatSaram } from "@/constants";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { spineColor } from "../../comissDerivacoes";
 import { StatusComissChip, TipoComissChip } from "../comissChips";
@@ -18,22 +19,39 @@ export function ComissMilitarCard({ comiss }: { comiss: ComissWithMiss }) {
    return (
       <div
          className={clsx(
-            "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded border border-l-4 border-slate-200 bg-white px-4 py-3 shadow-sm",
+            "flex items-center justify-between gap-3 rounded border border-l-4 border-slate-200 bg-white px-3.5 py-2.5 shadow-sm",
             spineColor(comiss)
          )}
       >
+         <PostoInsignia
+            posto={user.posto.short}
+            decorativo
+            className="w-10 sm:w-11"
+         />
          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-bold tracking-wide text-slate-900 uppercase sm:text-lg">
+            <h2
+               className="truncate text-sm font-bold tracking-wide text-slate-900 uppercase sm:text-base"
+               title={`${user.posto.mid} ${user.nome_guerra}`.toUpperCase()}
+            >
                {user.posto.mid} {user.nome_guerra}
             </h2>
-            <p className="truncate text-sm text-slate-600 capitalize">
-               {user.nome_completo} ({formatSaram(user.saram)})
+            <p
+               className="truncate text-xs text-slate-600 capitalize"
+               title={user.nome_completo}
+            >
+               <span className="sm:hidden">{formatSaram(user.saram)}</span>
+               <span className="hidden sm:inline">
+                  {user.nome_completo} ({formatSaram(user.saram)})
+               </span>
             </p>
          </div>
 
-         <div className="flex shrink-0 items-center gap-2">
+         <div className="flex shrink-0 flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-2">
             <TipoComissChip periodo={!!comiss.dias_cumprir} />
-            <StatusComissChip status={comiss.status} />
+            <StatusComissChip
+               status={comiss.status}
+               className="max-sm:w-full"
+            />
          </div>
       </div>
    );

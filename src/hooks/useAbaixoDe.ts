@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 /** Breakpoints do Tailwind, na expressão que a media query entende. */
 const BREAKPOINTS = {
@@ -19,19 +19,18 @@ export type Breakpoint = keyof typeof BREAKPOINTS;
  * select não é elemento e não aceita classe responsiva) e `inert`, que é
  * atributo. Layout continua sendo trabalho de classe responsiva.
  *
- * A consulta usa a expressão IDÊNTICA à do Tailwind, e o número não é o que
- * parece: dentro de uma media query o `rem` se resolve contra o tamanho
- * INICIAL de fonte (16px), ignorando a raiz de 87,5% do client — então `md:`
- * é 768px, não os 672px que a conta ingênua daria.
+ * A consulta usa a expressão IDÊNTICA à do Tailwind (`md:` é 48rem, 768px).
  *
- * O primeiro render é sempre o de desktop (`false`), inclusive no servidor:
- * quem depender disso para MOSTRAR algo no mobile deve fazê-lo por classe, não
- * por este hook.
+ * O primeiro render é sempre o de desktop (`false`), inclusive no servidor: em
+ * componente renderizado no servidor, mostre por classe, não por este hook. No
+ * navegador, o valor é corrigido antes da pintura.
  */
 export function useAbaixoDe(breakpoint: Breakpoint): boolean {
    const [compacto, setCompacto] = useState(false);
 
-   useEffect(() => {
+   // Layout effect: corrige o valor antes da pintura. Com `useEffect`, quem
+   // monta só a versão visível piscava vazio no celular com dado em cache.
+   useLayoutEffect(() => {
       const mq = window.matchMedia(`(min-width: ${BREAKPOINTS[breakpoint]})`);
       const aplicar = () => setCompacto(!mq.matches);
       aplicar();

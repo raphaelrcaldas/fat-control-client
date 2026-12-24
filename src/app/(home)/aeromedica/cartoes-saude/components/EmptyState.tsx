@@ -21,12 +21,12 @@ export default function EmptyState({
         : "Nenhum militar cadastrado nesta organização.";
 
    return (
-      <div className="flex h-64 flex-col items-center justify-center px-4 text-center">
+      <div className="flex h-56 flex-col items-center justify-center px-4 text-center">
          <MdHealthAndSafety className="mb-4 h-12 w-12 text-gray-400" />
-         <p className="font-medium text-gray-600">
+         <p className="text-sm font-medium text-gray-600">
             Nenhum resultado encontrado
          </p>
-         <p className="mt-1 text-sm text-gray-500">{description}</p>
+         <p className="mt-1 text-xs text-gray-500">{description}</p>
       </div>
    );
 }

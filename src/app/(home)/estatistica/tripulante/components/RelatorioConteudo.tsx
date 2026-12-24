@@ -37,15 +37,15 @@ const COLUNAS: {
    Icone?: IconType;
    largura: string;
 }[] = [
-   { nome: "Aeronave", sigla: "ANV", largura: "w-[14%]" },
-   { nome: "Função", sigla: "FUNC", largura: "w-[9%]" },
-   { nome: "Horas", Icone: MdOutlineSchedule, largura: "w-[11%]" },
-   { nome: "Diurno", Icone: MdOutlineWbSunny, largura: "w-[11%]" },
+   { nome: "Aeronave", sigla: "ANV", largura: "w-[13%]" },
+   { nome: "Função", sigla: "FUNC", largura: "w-[8%]" },
+   { nome: "Horas", Icone: MdOutlineSchedule, largura: "w-[13%]" },
+   { nome: "Diurno", Icone: MdOutlineWbSunny, largura: "w-[12%]" },
    { nome: "Noturno", Icone: MdOutlineNightsStay, largura: "w-[11%]" },
    { nome: "NVG", Icone: GiOwl, largura: "w-[11%]" },
-   { nome: "Pousos", sigla: "POU", largura: "w-[8%]" },
-   { nome: "Etapas", sigla: "ETP", largura: "w-[8%]" },
-   { nome: "Último voo", sigla: "ULT VOO", largura: "w-[17%]" },
+   { nome: "Pousos", sigla: "POU", largura: "w-[7%]" },
+   { nome: "Etapas", sigla: "ETP", largura: "w-[7%]" },
+   { nome: "Último voo", sigla: "ULT VOO", largura: "w-[18%]" },
 ];
 
 function LinhasAeronavesFuncoes({
@@ -62,14 +62,20 @@ function LinhasAeronavesFuncoes({
          aria-label={`${titulo}: detalhamento por aeronave e função`}
          className="focus-visible:ring-primary-500 overflow-x-auto focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
       >
-         <Table className="text-xs lg:text-sm">
+         <Table
+            className="text-xs"
+            theme={{
+               head: { cell: { base: "py-1.5 sm:py-1.75" } },
+               body: { cell: { base: "py-1.5 sm:py-1.75" } },
+            }}
+         >
             <TableHead>
                <TableRow>
                   {COLUNAS.map(({ nome, sigla, Icone, largura }) => (
                      <TableHeadCell
                         key={nome}
                         className={clsx(
-                           "bg-transparent px-0 text-center font-normal whitespace-nowrap text-slate-600 lg:w-auto lg:bg-gray-50 lg:px-6 lg:text-gray-700",
+                           "bg-transparent px-0 text-center font-normal tracking-tighter whitespace-nowrap text-slate-600 lg:w-auto lg:bg-gray-50 lg:px-5 lg:tracking-normal lg:text-gray-700",
                            largura
                         )}
                         title={nome}
@@ -89,10 +95,10 @@ function LinhasAeronavesFuncoes({
             <TableBody className="divide-y divide-slate-200">
                {linhas.map((linha) => (
                   <TableRow key={`${linha.modelo}-${linha.func}`}>
-                     <TableCell className="px-0 text-center whitespace-nowrap text-slate-900 uppercase lg:px-6">
+                     <TableCell className="px-0 text-center whitespace-nowrap text-slate-900 uppercase lg:px-5">
                         {linha.modelo}
                      </TableCell>
-                     <TableCell className="px-0 text-center font-semibold text-slate-900 uppercase lg:px-6">
+                     <TableCell className="px-0 text-center font-semibold text-slate-900 uppercase lg:px-5">
                         {linha.func}
                      </TableCell>
                      {[linha.tvoo, linha.diurno, linha.noturno, linha.nvg].map(
@@ -100,7 +106,7 @@ function LinhasAeronavesFuncoes({
                            <TableCell
                               key={index}
                               className={clsx(
-                                 "px-0 text-center tabular-nums lg:px-6",
+                                 "px-0 text-center tabular-nums lg:px-5",
                                  index === 0
                                     ? "font-semibold text-slate-900"
                                     : "text-slate-600"
@@ -110,13 +116,13 @@ function LinhasAeronavesFuncoes({
                            </TableCell>
                         )
                      )}
-                     <TableCell className="px-0 text-center text-slate-600 tabular-nums lg:px-6">
+                     <TableCell className="px-0 text-center text-slate-600 tabular-nums lg:px-5">
                         {linha.pousos}
                      </TableCell>
-                     <TableCell className="px-0 text-center text-slate-600 tabular-nums lg:px-6">
+                     <TableCell className="px-0 text-center text-slate-600 tabular-nums lg:px-5">
                         {linha.etapas}
                      </TableCell>
-                     <TableCell className="px-0 text-center whitespace-nowrap text-slate-600 tabular-nums lg:px-6">
+                     <TableCell className="px-0 text-center whitespace-nowrap text-slate-600 tabular-nums lg:px-5">
                         <DataRelatorio data={linha.ultimo_voo} />
                      </TableCell>
                   </TableRow>
@@ -146,7 +152,7 @@ function NotaSemRegime({
       ? projetos.reduce((soma, p) => soma - p.horas_cadastro, semRegime)
       : semRegime;
    return (
-      <div className="space-y-1 border-t border-slate-200 px-4 py-2 text-xs text-slate-600">
+      <div className="space-y-1 border-t border-slate-200 px-3.5 py-2 text-xs text-slate-600">
          {temCadastro && (
             <>
                <p>
@@ -190,13 +196,13 @@ function BlocoAnual({
 }) {
    return (
       <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
-            <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>
+         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2.5">
+            <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
             <span className="flex items-baseline gap-1.5 whitespace-nowrap">
                <span className="text-xs text-slate-600">Total</span>
                <span
                   className={clsx(
-                     "text-sm font-semibold tabular-nums",
+                     "text-xs font-semibold tabular-nums",
                      resumo.total.tvoo === 0
                         ? "text-slate-500"
                         : "text-slate-700"
@@ -207,7 +213,7 @@ function BlocoAnual({
             </span>
          </div>
          {resumo.total.etapas === 0 ? (
-            <p className="px-4 py-3 text-sm text-slate-600">
+            <p className="px-3.5 py-2.5 text-xs text-slate-600">
                Nenhuma etapa registrada neste ano.
             </p>
          ) : (
@@ -248,7 +254,7 @@ export function RelatorioConteudo({
             simuladores={simuladores}
          />
          {etapas === 0 && tvoo === 0 ? (
-            <p className="rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+            <p className="rounded border border-dashed border-slate-300 bg-slate-50 px-3.5 py-7 text-center text-xs text-slate-600">
                Nenhuma etapa registrada em {relatorio.ano}.
             </p>
          ) : (

@@ -77,20 +77,20 @@ export function SearchLocal({
       <Modal size="xl" show={show} onClose={onClose} dismissible>
          <ModalHeader className="border-b border-slate-200 pb-4">
             <div className="flex items-center gap-2">
-               <MdLocationCity className="text-primary-600 size-6" />
-               <span className="text-xl font-semibold text-gray-800">
+               <MdLocationCity className="text-primary-600 size-5" />
+               <span className="text-base font-semibold text-gray-800 sm:text-lg">
                   Buscar Cidade
                </span>
             </div>
          </ModalHeader>
-         <ModalBody className="p-6">
-            <div className="space-y-4">
+         <ModalBody className="p-5">
+            <div className="space-y-3.5">
                <TextInput
                   autoFocus
                   placeholder="Digite o nome da cidade..."
                   value={searchCity}
                   onChange={(e) => setSearchCity(e.target.value)}
-                  sizing="lg"
+                  sizing="md"
                   icon={IoMdSearch}
                />
 
@@ -137,7 +137,7 @@ export function SearchLocal({
                </div>
 
                {total > 0 && (
-                  <p className="text-center text-sm text-gray-500">
+                  <p className="text-center text-xs text-gray-500">
                      <span className="text-primary-600 font-semibold">
                         {total}
                      </span>
@@ -177,12 +177,12 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
    return (
       <div
          role="alert"
-         className="flex flex-col items-center justify-center px-4 py-16 text-center"
+         className="flex flex-col items-center justify-center px-4 py-12 text-center"
       >
-         <p className="text-lg font-semibold text-slate-700">
+         <p className="text-base font-semibold text-slate-700">
             Não foi possível buscar as cidades
          </p>
-         <p className="mt-2 max-w-xs text-sm text-slate-500">
+         <p className="mt-2 max-w-xs text-xs text-slate-500">
             Verifique a conexão e tente novamente
          </p>
          <Button size="xs" color="light" className="mt-4" onClick={onRetry}>
@@ -194,25 +194,25 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
 
 function EmptyState({ canSearch }: { canSearch: boolean }) {
    return (
-      <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+      <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
          <div className="mb-4 rounded-full bg-slate-100 p-4">
-            <FaMapMarkerAlt className="size-12 text-slate-400" />
+            <FaMapMarkerAlt className="size-10 text-slate-400" />
          </div>
          {canSearch ? (
             <>
-               <p className="text-lg font-semibold text-slate-700">
+               <p className="text-base font-semibold text-slate-700">
                   Nenhuma cidade encontrada
                </p>
-               <p className="mt-2 max-w-xs text-sm text-slate-500">
+               <p className="mt-2 max-w-xs text-xs text-slate-500">
                   Tente buscar com um nome diferente
                </p>
             </>
          ) : (
             <>
-               <p className="text-lg font-semibold text-slate-700">
+               <p className="text-base font-semibold text-slate-700">
                   Pronto para buscar
                </p>
-               <p className="mt-2 max-w-xs text-sm text-slate-500">
+               <p className="mt-2 max-w-xs text-xs text-slate-500">
                   Digite o nome de uma cidade
                </p>
             </>

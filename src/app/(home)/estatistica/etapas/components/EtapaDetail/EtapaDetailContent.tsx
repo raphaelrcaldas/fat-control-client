@@ -27,18 +27,18 @@ interface EtapaDetailContentProps {
 export function EtapaDetailContent({ etapa }: EtapaDetailContentProps) {
    return (
       <div className="flex h-full flex-col rounded">
-         <div className="shrink-0 border-b border-slate-200 bg-white px-3 pt-3 pb-3 text-slate-800 sm:px-6 sm:pt-5 sm:pb-4">
+         <div className="shrink-0 border-b border-slate-200 bg-white px-3 pt-3 pb-3 text-sm text-slate-800 sm:px-5 sm:pt-4 sm:pb-3.5">
             <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">
-               <span className="text-primary-600 font-mono text-sm font-bold">
+               <span className="text-primary-600 font-mono text-xs font-bold">
                   #{etapa.id}
                </span>
                <div className="bg-primary-200 h-4 w-px" />
                <div className="bg-primary-100 flex items-center gap-1.5 rounded px-2.5 py-1 font-medium text-slate-700">
-                  <HiCalendar className="text-primary-700 size-5" />
+                  <HiCalendar className="text-primary-700 size-4.5" />
                   {formatDateFull(etapa.data)}
                </div>
                <div className="bg-primary-100 flex items-center gap-1.5 rounded px-2.5 py-1 font-semibold text-slate-700">
-                  <MdAirplanemodeActive className="text-primary-700 size-5" />
+                  <MdAirplanemodeActive className="text-primary-700 size-4.5" />
                   FAB {etapa.anv}
                </div>
             </div>
@@ -58,31 +58,31 @@ export function EtapaDetailContent({ etapa }: EtapaDetailContentProps) {
             tabIndex={0}
             role="region"
             aria-label="Detalhes da etapa"
-            className="flex-1 overflow-y-auto bg-gray-50/50 p-3 sm:p-5"
+            className="flex-1 overflow-y-auto bg-gray-50/50 p-3 sm:p-4"
          >
             {(!etapa.sagem || !etapa.parte1) && (
-               <div className="mb-5 flex flex-col gap-2">
+               <div className="mb-4 flex flex-col gap-2">
                   {!etapa.sagem && (
-                     <div className="flex items-center gap-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
-                        <span className="text-base">&#9888;</span>
+                     <div className="flex items-center gap-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">
+                        <span className="text-sm">&#9888;</span>
                         NÃO REGISTRADO NO SAGEM
                      </div>
                   )}
                   {!etapa.parte1 && (
-                     <div className="flex items-center gap-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
-                        <span className="text-base">&#9888;</span>
+                     <div className="flex items-center gap-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">
+                        <span className="text-sm">&#9888;</span>
                         RELATÓRIO NÃO RECOLHIDO
                      </div>
                   )}
                </div>
             )}
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-               <div className="col-span-2 space-y-5">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+               <div className="col-span-2 space-y-4">
                   {etapa.obs && (
-                     <div className="flex items-start gap-2.5 rounded border border-slate-200 bg-slate-50 px-4 py-3">
+                     <div className="flex items-start gap-2.5 rounded border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                         <HiAnnotation className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                        <p className="text-sm leading-relaxed text-slate-600">
+                        <p className="text-xs leading-relaxed text-slate-600">
                            {etapa.obs}
                         </p>
                      </div>

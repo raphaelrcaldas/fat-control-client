@@ -24,7 +24,7 @@ export function EscalaFilters({
 
    return (
       <div className="rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-2">
+         <div className="flex items-center gap-3 border-b border-slate-200 px-3.5 py-2">
             {/* Era `slate-400` (2,63:1) — o tracking largo a 10px já é o pior
                 caso de legibilidade da tela. */}
             <span className="font-mono text-[10px] font-bold tracking-[0.3em] text-slate-500 uppercase">
@@ -44,7 +44,7 @@ export function EscalaFilters({
             </div>
          </div>
 
-         <div className="grid grid-cols-1 gap-3 px-4 py-3 md:grid-cols-12">
+         <div className="grid grid-cols-1 gap-3 px-3.5 py-2.5 md:grid-cols-12">
             <DateRangeFields
                value={value}
                onChange={onChange}

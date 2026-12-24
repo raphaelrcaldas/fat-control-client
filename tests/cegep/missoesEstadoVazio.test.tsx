@@ -8,7 +8,11 @@ import {
    render,
    screen,
 } from "@testing-library/react";
-import { comitarEAguardar, reiniciar } from "../helpers/navegacaoPendente";
+import {
+   comitarEAguardar,
+   escritas,
+   reiniciar,
+} from "../helpers/navegacaoPendente";
 
 vi.mock("next/navigation", async () =>
    (await import("../helpers/navegacaoPendente")).moduloNavegacao(
@@ -50,8 +54,12 @@ vi.mock("@/app/(home)/cegep/missoes/registros/components/tableMission", () => ({
    TableMission: () => null,
 }));
 vi.mock("@/app/(home)/cegep/missoes/pagamentos/components/userRow", () => ({
-   UserRow: () => null,
-   UserCard: () => null,
+   UserRow: () => (
+      <tr>
+         <td>linha da tabela</td>
+      </tr>
+   ),
+   UserCard: () => <p>cartão</p>,
 }));
 vi.mock("@/app/(home)/cegep/components/UserMissionDetailModal", () => ({
    UserMissionDetailModal: () => null,
@@ -77,6 +85,12 @@ const resultadoPagamentos = (extra = {}) =>
    vazio({ data: { items: [], total: 0, total_pages: 1 }, ...extra });
 
 beforeEach(() => {
+   // O jsdom não implementa `matchMedia`, que `useAbaixoDe` lê: desktop.
+   window.matchMedia = (() => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   })) as unknown as typeof window.matchMedia;
    reiniciar();
    window.localStorage.clear();
 });
@@ -136,5 +150,61 @@ describe("cegep/missoes pagamentos — estado vazio depois do commit do 'Limpar'
       consultas.pagamentos.mockReturnValue(resultadoPagamentos());
       rerender(<FilterPage />);
       expect(screen.getByText("Nenhum registro encontrado")).toBeTruthy();
+   });
+});
+
+describe("cegep/missoes pagamentos — página que não existe mais", () => {
+   const foraDoFim = (extra = {}) =>
+      resultadoPagamentos({
+         data: { items: [], total: 120, total_pages: 3 },
+         ...extra,
+      });
+
+   it("link antigo além do fim leva à última página, sem dizer que não há registro", () => {
+      consultas.pagamentos.mockReturnValue(foraDoFim());
+      reiniciar("page=8&per_page=10");
+      render(<FilterPage />);
+
+      expect(screen.queryByText("Nenhum registro encontrado")).toBeNull();
+      expect(screen.getByText("Carregando pagamentos…")).toBeTruthy();
+
+      expect(escritas).toEqual(["/cegep/missoes?page=3&per_page=10"]);
+   });
+
+   it("metadado da consulta anterior não corrige o endereço", () => {
+      consultas.pagamentos.mockReturnValue(
+         foraDoFim({ isPlaceholderData: true })
+      );
+      reiniciar("page=8");
+      render(<FilterPage />);
+
+      expect(escritas).toEqual([]);
+   });
+});
+
+describe("cegep/missoes pagamentos — só a versão visível é montada", () => {
+   const comRegistro = () =>
+      resultadoPagamentos({
+         data: {
+            items: [{ user_mis: { id: 1 }, missao: {} }],
+            total: 1,
+            total_pages: 1,
+         },
+      });
+
+   it.each([
+      ["desktop", true, "linha da tabela", "cartão"],
+      ["celular", false, "cartão", "linha da tabela"],
+   ])("%s", (_, matches, montado, ausente) => {
+      window.matchMedia = (() => ({
+         matches,
+         addEventListener: () => {},
+         removeEventListener: () => {},
+      })) as unknown as typeof window.matchMedia;
+      consultas.pagamentos.mockReturnValue(comRegistro());
+      render(<FilterPage />);
+
+      expect(screen.getByText(montado)).toBeTruthy();
+      expect(screen.queryByText(ausente)).toBeNull();
    });
 });

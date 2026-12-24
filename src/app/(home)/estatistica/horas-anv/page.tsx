@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import { Button, Select, Label } from "flowbite-react";
 import { TbPlaneInflight } from "react-icons/tb";
@@ -38,14 +39,14 @@ export default function HorasAnvPage() {
    return (
       <div className="flex flex-col space-y-2">
          {/* Masthead — linguagem tática padrão do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
 
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+            <div className="relative flex items-center justify-between gap-2 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <TbPlaneInflight className="h-6 w-6" />
                   </div>
@@ -53,7 +54,10 @@ export default function HorasAnvPage() {
                      <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Estatística
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1
+                        title="Horas por Aeronave"
+                        className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
+                     >
                         <span className="hidden sm:inline">
                            Horas por Aeronave
                         </span>
@@ -71,9 +75,12 @@ export default function HorasAnvPage() {
                   </Label>
                   <Select
                      id="anoRef"
+                     sizing="sm"
+                     // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+                     theme={CAMPO_COMPACTO}
                      value={anoRef}
                      onChange={(e) => setAnoRef(Number(e.target.value))}
-                     className="w-24"
+                     className="w-20 sm:w-24"
                   >
                      {getYearOptions().map((year) => (
                         <option key={year} value={year}>
@@ -101,7 +108,7 @@ export default function HorasAnvPage() {
                <Button
                   color="light"
                   size="sm"
-                  className="mt-3"
+                  className="mt-3 text-xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
@@ -122,7 +129,7 @@ export default function HorasAnvPage() {
                {isError && (
                   <div
                      role="status"
-                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800"
+                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800"
                   >
                      <span>
                         Não foi possível atualizar as horas por aeronave.
@@ -131,6 +138,7 @@ export default function HorasAnvPage() {
                      <Button
                         color="light"
                         size="sm"
+                        className="text-xs"
                         onClick={() => refetch()}
                         disabled={isFetching}
                      >

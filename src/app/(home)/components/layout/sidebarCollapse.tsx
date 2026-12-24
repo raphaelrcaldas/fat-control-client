@@ -47,16 +47,16 @@ export default function SidebarCollapse({
          <button
             onClick={() => setIsOpen(!isOpen)}
             /* Mesma razão do SidebarItem: faixa da largura da gaveta cobra
-               32px de altura, não 44 — e o `py-3` já entrega 42px. */
-            className={`focus-visible:ring-primary-600 flex w-full items-center justify-between gap-3 rounded px-4 py-3 transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none ${
+               32px de altura, não 44 — e o `py-2.5` já entrega 40px. */
+            className={`focus-visible:ring-primary-600 flex w-full items-center justify-between gap-2.5 rounded px-3.5 py-2.5 text-sm transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none ${
                hasActiveChild
                   ? "bg-primary-50 text-primary-700"
                   : "text-gray-700 hover:bg-gray-100"
             } `}
             aria-expanded={isOpen}
          >
-            <div className="flex items-center gap-3">
-               <Icon className="h-5 w-5 shrink-0" />
+            <div className="flex items-center gap-2.5">
+               <Icon className="h-4 w-4 shrink-0" />
                <span className="font-medium">{item.label}</span>
             </div>
             <IoChevronDown

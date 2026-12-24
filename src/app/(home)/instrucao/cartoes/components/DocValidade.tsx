@@ -37,7 +37,7 @@ const DocValidade = memo(function DocValidade({
 
    if (!validade && !(idioma && nivel)) {
       return (
-         <span className="text-sm text-gray-400" title="Sem data">
+         <span className="text-xs text-gray-400" title="Sem data">
             <span aria-hidden>—</span>
             <span className="sr-only">Sem data</span>
          </span>
@@ -84,7 +84,7 @@ const DocValidade = memo(function DocValidade({
          {/* Espaços explícitos: no flex não ocupam lugar, mas separam as
              palavras no nome acessível de quem contém a célula (o card). */}{" "}
          <span
-            className="font-mono text-sm font-medium tabular-nums md:text-xs lg:text-sm"
+            className="font-mono text-xs font-medium tabular-nums"
             style={{ color: colors.text }}
          >
             {validade ? isoDateToString(validade) : "—"}

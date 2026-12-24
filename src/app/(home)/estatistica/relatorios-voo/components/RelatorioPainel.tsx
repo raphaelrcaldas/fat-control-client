@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Badge, Button, TextInput } from "flowbite-react";
@@ -140,7 +141,7 @@ export function RelatorioPainel({
       >
          <div
             className={clsx(
-               "flex flex-wrap items-center gap-3 border-b border-slate-200 px-4 py-3",
+               "flex flex-wrap items-center gap-2.5 border-b border-slate-200 px-3.5 py-2.5",
                // No compacto o título mora na barra do Drawer (h2 lá,
                // `aria-labelledby`); repeti-lo aqui duplicaria o heading.
                // A linha de ações permanece, alinhada à direita.
@@ -149,7 +150,7 @@ export function RelatorioPainel({
          >
             {!compacto && (
                <div className="flex items-baseline gap-2.5">
-                  <h2 className="text-lg font-extrabold text-slate-900">
+                  <h2 className="text-base font-extrabold text-slate-900">
                      <span className="font-mono">{relatorio.anv}</span> ·{" "}
                      {formatDiaSemana(relatorio.data)}
                   </h2>
@@ -237,15 +238,15 @@ export function RelatorioPainel({
                   <span className="sr-only">Carregando PDF…</span>
                </div>
             ) : arquivo.isError || !arquivo.data ? (
-               <p className="p-6 text-center text-sm text-red-700">
+               <p className="p-5 text-center text-xs text-red-700">
                   Não foi possível abrir o PDF.
                </p>
             ) : compacto ? (
-               <div className="flex w-full flex-col items-center gap-3 p-6 text-center">
-                  <span className="bg-primary-50 text-primary-600 ring-primary-100 grid h-14 w-14 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <HiDocumentText className="h-7 w-7" />
+               <div className="flex w-full flex-col items-center gap-2.5 p-5 text-center">
+                  <span className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
+                     <HiDocumentText className="h-6 w-6" />
                   </span>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-xs text-slate-600">
                      {relatorio.num_paginas
                         ? `${relatorio.num_paginas} ${relatorio.num_paginas === 1 ? "página" : "páginas"} · `
                         : ""}
@@ -254,11 +255,10 @@ export function RelatorioPainel({
                   <Button
                      as="a"
                      color="primary"
-                     size="lg"
                      href={arquivo.data}
                      target="_blank"
                      rel="noopener noreferrer"
-                     className="w-full max-w-xs"
+                     className="w-full max-w-70"
                   >
                      <HiExternalLink className="mr-2 h-4 w-4" />
                      Abrir PDF
@@ -279,7 +279,7 @@ export function RelatorioPainel({
             )}
          </div>
 
-         <div className="flex shrink-0 flex-wrap gap-4 border-t border-slate-200 px-4 py-3 text-xs">
+         <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-2.5 border-t border-slate-200 px-3.5 py-2.5 text-xs">
             <span className="flex min-w-0 flex-col">
                <span className="text-[11px] text-slate-500">Tamanho</span>
                <span className="truncate font-semibold text-slate-800">
@@ -322,6 +322,7 @@ export function RelatorioPainel({
                Observação
                <TextInput
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   value={obs}
                   maxLength={500}
                   disabled={!podeEditar}

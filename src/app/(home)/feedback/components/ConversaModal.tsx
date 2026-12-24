@@ -143,19 +143,21 @@ export function ConversaModal({
       corpo = (
          <div
             role="alert"
-            className="flex flex-col items-center gap-3 p-6 text-center"
+            className="flex flex-col items-center gap-3 p-5 text-center"
          >
             <MdErrorOutline className="h-8 w-8 text-red-600" aria-hidden />
             <div>
-               <p className="font-semibold text-slate-900">
+               <p className="text-sm font-semibold text-slate-900">
                   Não foi possível carregar este feedback
                </p>
-               <p className="text-sm text-slate-500">
+               <p className="text-xs text-slate-500">
                   A consulta falhou — verifique a conexão e tente novamente.
                </p>
             </div>
             <Button
                color="light"
+               size="sm"
+               className="text-xs"
                onClick={() => refetch()}
                disabled={isFetching}
                aria-busy={isFetching}
@@ -190,11 +192,11 @@ export function ConversaModal({
                aria-hidden
                className="size-4 shrink-0 text-slate-500"
             />
-            <p className="min-w-0 flex-1 text-sm text-slate-700">
+            <p className="min-w-0 flex-1 text-xs text-slate-700">
                Conversa encerrada — este feedback foi marcado como{" "}
                {status.label}.
             </p>
-            <Button size="sm" color="light" onClick={onNovoFeedback}>
+            <Button size="xs" color="light" onClick={onNovoFeedback}>
                Novo feedback
             </Button>
          </div>
@@ -217,19 +219,19 @@ export function ConversaModal({
       <Modal
          show={feedbackId !== null}
          onClose={onClose}
-         size="3xl"
+         size="2xl"
          dismissible
          className="items-start md:py-8"
       >
          {/* `min-w-0` no título: sem ele o `<h3>` do Flowbite não encolhe,
              o truncamento não acontece e o X de fechar é empurrado. */}
          <ModalHeader
-            className="border-slate-200 p-4"
+            className="border-slate-200 p-3.5"
             theme={{ title: "min-w-0 flex-1" }}
          >
             <span className="flex min-w-0 items-center gap-2">
                <span
-                  className="min-w-0 truncate text-base font-bold text-slate-900 sm:text-lg"
+                  className="min-w-0 truncate text-sm font-bold text-slate-900 sm:text-base"
                   title={visivel?.titulo}
                >
                   {visivel?.titulo ?? "Feedback"}
@@ -251,7 +253,7 @@ export function ConversaModal({
                </span>
             )}
          </ModalHeader>
-         <ModalBody className="min-h-[40dvh] bg-slate-50 p-4">
+         <ModalBody className="min-h-[40dvh] bg-slate-50 p-3.5">
             {corpo}
          </ModalBody>
          {rodape && (

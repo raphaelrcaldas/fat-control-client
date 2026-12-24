@@ -54,18 +54,18 @@ export function trackSpan(
 }
 
 /**
- * ESCALA TIPOGRÁFICA DA GRADE — dois degraus, não seis.
+ * ESCALA TIPOGRÁFICA DA GRADE — um tamanho, dois papéis.
  *
  * A grade chegou a ter 8,5 / 9 / 10 / 10,5 / 11 e 11,5px espremidos numa faixa
  * de 3px. Hierarquia se lê por degrau: com 0,5px de diferença o olho não
- * ranqueia nada, só registra "tudo pequeno e tudo parecido". Os papéis são
- * dois, então os tamanhos são dois — o que separa dentro de cada degrau é
- * PESO, CAIXA e COR, não meio pixel a mais:
+ * ranqueia nada, só registra "tudo pequeno e tudo parecido". Os dois papéis
+ * usam `text-xs` (12px), o piso de leitura; o que os separa é PESO, CAIXA e
+ * COR, não meio pixel a mais:
  *
- * - `TEXTO_VARREDURA` (`text-xs`, 10,5px) — rótulo de apoio: mês, TRIP,
+ * - `TEXTO_VARREDURA` (`text-xs`, 12px) — rótulo de apoio: mês, TRIP,
  *   sigla do dia, código e período da faixa, separador de alunos. Sempre em
  *   caixa alta com tracking aberto.
- * - `TEXTO_DADO` (`text-sm`, 12,25px) — número do dia, trigrama e motivo.
+ * - `TEXTO_DADO` (`text-xs`, 12px) — número do dia, trigrama e motivo.
  *   Os dois papéis usam tokens e acompanham a preferência de fonte do usuário.
  *
  * As constantes carregam SÓ o tamanho, de propósito: peso, caixa e cor ficam
@@ -78,7 +78,7 @@ export function trackSpan(
  * 10px + h1), que é compartilhado com todas as telas e não se mexe aqui.
  */
 export const TEXTO_VARREDURA = "text-xs";
-export const TEXTO_DADO = "text-sm";
+export const TEXTO_DADO = "text-xs";
 
 /** Largura de N colunas na trilha — mês, régua e skeleton medem por aqui. */
 export function colWidth(days: number, total: number): string {
@@ -95,8 +95,8 @@ export const MIN_DIAS_ROTULO = 3;
 /**
  * Abaixo disso a faixa NÃO leva cadeado.
  *
- * Numa faixa de 1 dia (~35px) o cadeado, o gap e o padding somavam 47px de
- * conteúdo: o código de 3 letras era cortado e "REP" virava "REI" — uma
+ * Numa faixa de 1 dia, cadeado, gap e padding somavam mais largura que a
+ * própria faixa: o código de 3 letras era cortado e "REP" virava "REI" — uma
  * legenda que mente é pior que legenda nenhuma, e o código é o único
  * desempate entre os quatro motivos que dividem o vermelho. O cadeado
  * sobrevive no `aria-label` e no `title`.

@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Select, Label, Checkbox } from "flowbite-react";
 import clsx from "clsx";
 import { SectionWrapper } from "../../../components/SectionWrapper";
@@ -23,17 +24,19 @@ export function ClassificacaoSection({
 }: ClassificacaoSectionProps) {
    return (
       <SectionWrapper title="Classificação">
-         <div className="space-y-4">
+         <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3 sm:gap-6">
-               <div className="space-y-2">
+               <div className="space-y-1.5">
                   <Label
                      htmlFor="class-tipo-missao"
-                     className="block text-sm font-medium text-slate-600"
+                     className="block text-xs font-medium text-slate-600"
                   >
                      Tipo de Missão
                   </Label>
                   {editMode ? (
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="class-tipo-missao"
                         value={tipo}
                         onChange={(e) => setTipo(e.target.value)}
@@ -50,7 +53,7 @@ export function ClassificacaoSection({
                      <div className="inline-block">
                         <span
                            className={clsx(
-                              "inline-flex items-center rounded px-3 py-2 text-sm font-bold tracking-wide text-white uppercase shadow-sm",
+                              "inline-flex items-center rounded px-3 py-1.5 text-xs font-bold tracking-wide text-white uppercase shadow-sm",
                               {
                                  "bg-amber-500": tipo === "opr",
                                  "bg-blue-500": tipo === "adm",
@@ -63,15 +66,17 @@ export function ClassificacaoSection({
                      </div>
                   )}
                </div>
-               <div className="space-y-2">
+               <div className="space-y-1.5">
                   <Label
                      htmlFor="class-natureza"
-                     className="block text-sm font-medium text-slate-600"
+                     className="block text-xs font-medium text-slate-600"
                   >
                      Natureza
                   </Label>
                   {editMode ? (
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="class-natureza"
                         value={ind}
                         onChange={(e) => setInd(e.target.value)}
@@ -85,7 +90,7 @@ export function ClassificacaoSection({
                      <div className="inline-block">
                         <span
                            className={clsx(
-                              "inline-flex items-center rounded px-4 py-2 text-sm font-bold tracking-wide uppercase shadow-sm",
+                              "inline-flex items-center rounded px-3 py-1.5 text-xs font-bold tracking-wide uppercase shadow-sm",
                               {
                                  "bg-emerald-500 text-white": ind === "ind",
                                  "bg-slate-200 text-slate-700": ind === "n_ind",
@@ -102,7 +107,7 @@ export function ClassificacaoSection({
 
             <div className="flex items-center gap-3 border-t border-slate-200 pt-2">
                <Label
-                  className="font-medium text-slate-500"
+                  className="text-xs font-medium text-slate-500"
                   htmlFor="class-internacional"
                >
                   <span aria-hidden>🌎</span> Internacional:
@@ -117,7 +122,7 @@ export function ClassificacaoSection({
                ) : (
                   <span
                      className={clsx(
-                        "rounded-md px-3 py-1 font-semibold uppercase",
+                        "rounded-md px-2.5 py-1 text-sm font-semibold uppercase",
                         {
                            "bg-green-100 text-green-700": internacional,
                            "bg-slate-200 text-slate-600": !internacional,

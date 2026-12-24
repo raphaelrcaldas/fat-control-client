@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useRef } from "react";
 import { Badge, Button, Label, TextInput, Spinner } from "flowbite-react";
 import AtasTabSkeleton from "./AtasTabSkeleton";
@@ -215,7 +216,7 @@ export default function AtasTab({
                   />
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      onClick={() => fileInputRef.current?.click()}
                      disabled={isExtracting}
                      aria-busy={isExtracting}
@@ -240,7 +241,7 @@ export default function AtasTab({
             <AtasTabSkeleton />
          ) : isError ? (
             <div role="alert" className="space-y-2 py-4 text-center">
-               <p className="text-sm text-red-600 dark:text-red-400">
+               <p className="text-xs text-red-600 dark:text-red-400">
                   Não foi possível carregar as atas.
                </p>
                <Button
@@ -254,11 +255,11 @@ export default function AtasTab({
             </div>
          ) : !atas || atas.length === 0 ? (
             <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center dark:border-gray-600">
-               <HiDocumentText className="mb-3 h-10 w-10 text-gray-400" />
-               <p className="font-medium text-gray-600 dark:text-gray-300">
+               <HiDocumentText className="mb-3 h-9 w-9 text-gray-400" />
+               <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                   Nenhuma ata anexada
                </p>
-               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {canUpload
                      ? "Envie o PDF da última inspeção: os dados são lidos automaticamente e atualizam a validade do CEMAL."
                      : "Você não tem permissão para anexar atas."}
@@ -330,8 +331,8 @@ function ManualForm({
       <div
          className={
             isSuccess
-               ? "rounded border border-green-300 bg-green-50 p-4 dark:border-green-700 dark:bg-green-900/20"
-               : "rounded border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-900/20"
+               ? "rounded border border-green-300 bg-green-50 p-3.5 dark:border-green-700 dark:bg-green-900/20"
+               : "rounded border border-amber-300 bg-amber-50 p-3.5 dark:border-amber-700 dark:bg-amber-900/20"
          }
       >
          <div className="flex items-start gap-3">
@@ -352,8 +353,8 @@ function ManualForm({
                <p
                   className={
                      isSuccess
-                        ? "text-sm font-semibold text-green-800 dark:text-green-300"
-                        : "text-sm font-semibold text-amber-800 dark:text-amber-300"
+                        ? "text-xs font-semibold text-green-800 dark:text-green-300"
+                        : "text-xs font-semibold text-amber-800 dark:text-amber-300"
                   }
                >
                   {nomeConflito
@@ -385,7 +386,7 @@ function ManualForm({
                   <span className="text-xs text-amber-700 dark:text-amber-400">
                      Nome na ata
                   </span>
-                  <p className="text-sm font-semibold text-gray-900 uppercase dark:text-white">
+                  <p className="text-xs font-semibold text-gray-900 uppercase dark:text-white">
                      {nomeConflito.nomeAta}
                   </p>
                </div>
@@ -393,7 +394,7 @@ function ManualForm({
                   <span className="text-xs text-amber-700 dark:text-amber-400">
                      Nome no sistema
                   </span>
-                  <p className="text-sm font-semibold text-gray-900 uppercase dark:text-white">
+                  <p className="text-xs font-semibold text-gray-900 uppercase dark:text-white">
                      {nomeConflito.nomeSistema}
                   </p>
                </div>
@@ -402,9 +403,13 @@ function ManualForm({
 
          <div className="mt-4 space-y-3">
             <div>
-               <Label htmlFor="manual_letra">Letra de finalidade</Label>
+               <Label className="text-xs" htmlFor="manual_letra">
+                  Letra de finalidade
+               </Label>
                <div className="mt-1">
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="manual_letra"
                      type="text"
                      placeholder="Ex: H"
@@ -419,11 +424,15 @@ function ManualForm({
                   />
                </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                <div>
-                  <Label htmlFor="manual_realizacao">Data de realização</Label>
+                  <Label className="text-xs" htmlFor="manual_realizacao">
+                     Data de realização
+                  </Label>
                   <div className="mt-1">
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="manual_realizacao"
                         type="date"
                         value={form.data_realizacao}
@@ -437,9 +446,13 @@ function ManualForm({
                   </div>
                </div>
                <div>
-                  <Label htmlFor="manual_validade">Validade</Label>
+                  <Label className="text-xs" htmlFor="manual_validade">
+                     Validade
+                  </Label>
                   <div className="mt-1">
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="manual_validade"
                         type="date"
                         value={form.validade_inspsau}
@@ -517,13 +530,13 @@ function AtaCard({
                </Badge>
                <div className="h-8 w-px bg-gray-200 dark:bg-gray-600" />
                <div className="space-y-0.5">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                      Realização:{" "}
                      <span className="font-medium text-gray-800 dark:text-gray-200">
                         {formatDateFull(ata.data_realizacao) || "—"}
                      </span>
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                      Validade:{" "}
                      <span className="font-medium text-gray-800 dark:text-gray-200">
                         {formatDateFull(ata.validade_inspsau) || "—"}

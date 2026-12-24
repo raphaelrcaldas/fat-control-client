@@ -184,14 +184,14 @@ export function MissionPage({
                            <h2 className="text-sm font-semibold text-slate-900">
                               Excluir missão
                            </h2>
-                           <p className="text-sm text-slate-600">
+                           <p className="text-xs text-slate-600">
                               Não pode ser desfeito. Antes de confirmar, você vê
                               os dados da missão.
                            </p>
                         </div>
                         <Button
                            color="light"
-                           size="sm"
+                           size="xs"
                            aria-label="Excluir missão"
                            onClick={() => form.setShowDeleteModal(true)}
                            className="shrink-0"

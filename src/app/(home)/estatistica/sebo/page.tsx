@@ -35,7 +35,7 @@ export default function SeboPage() {
    return (
       <div className="flex min-w-0 flex-col space-y-2">
          {/* Masthead — linguagem tática padrão do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
@@ -49,7 +49,7 @@ export default function SeboPage() {
                   <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                      Estatística
                   </span>
-                  <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                  <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                      Pau de Sebo
                   </h1>
                </div>
@@ -59,7 +59,7 @@ export default function SeboPage() {
          <FilterPanel filters={f} />
 
          {f.isError && (
-            <Alert color="failure">
+            <Alert className="p-3.5 text-xs" color="failure">
                <div className="flex flex-wrap items-center justify-between gap-3">
                   <span>
                      {hasData
@@ -143,7 +143,7 @@ export default function SeboPage() {
                >
                   <h2
                      id="sebo-chart-title"
-                     className="text-lg font-semibold text-slate-800"
+                     className="text-base font-semibold text-slate-800"
                   >
                      Gráfico de Horas de Voo
                   </h2>

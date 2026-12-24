@@ -69,23 +69,23 @@ export default function OperacoesPage() {
    return (
       <div className="flex flex-col space-y-2">
          {/* Masthead — referência canônica de cabeçalho do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             {/* Espinha vermelha — ecoa a espinha das linhas */}
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
 
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <TbPlaneInflight className="h-6 w-6" />
                   </div>
                   <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
+                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] whitespace-nowrap uppercase">
                         Gestão Operacional
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                         Operações
                      </h1>
                   </div>
@@ -94,8 +94,9 @@ export default function OperacoesPage() {
                <PermBased resource="ops.operacoes" requiredPerm="create">
                   <Button
                      color="primary"
+                     size="sm"
                      onClick={() => setShowForm(true)}
-                     className="font-semibold whitespace-nowrap"
+                     className="text-xs font-semibold whitespace-nowrap"
                   >
                      <HiPlus className="h-4 w-4 sm:mr-2" />
                      <span className="sr-only sm:not-sr-only">
@@ -131,7 +132,7 @@ export default function OperacoesPage() {
                   role="alert"
                   className="flex flex-col items-center gap-1 px-6 py-12 text-center"
                >
-                  <p className="text-sm font-semibold text-red-800">
+                  <p className="text-xs font-semibold text-red-800">
                      Não foi possível carregar as operações
                   </p>
                   <p className="text-xs text-slate-500">
@@ -139,7 +140,7 @@ export default function OperacoesPage() {
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      className="mt-3"
                      onClick={() => refetch()}
                      disabled={isFetching}
@@ -156,7 +157,7 @@ export default function OperacoesPage() {
                   />
                   {filtrando ? (
                      <>
-                        <p className="text-sm font-semibold text-slate-700">
+                        <p className="text-xs font-semibold text-slate-700">
                            Nenhuma operação encontrada
                         </p>
                         <p className="text-xs text-slate-500">
@@ -164,7 +165,7 @@ export default function OperacoesPage() {
                         </p>
                         <Button
                            color="light"
-                           size="sm"
+                           size="xs"
                            className="mt-3"
                            onClick={() => setFilters(defaults)}
                         >
@@ -173,7 +174,7 @@ export default function OperacoesPage() {
                      </>
                   ) : (
                      <>
-                        <p className="text-sm font-semibold text-slate-700">
+                        <p className="text-xs font-semibold text-slate-700">
                            Nenhuma operação no período
                         </p>
                         <p className="text-xs text-slate-500">
@@ -188,7 +189,7 @@ export default function OperacoesPage() {
                   {error && (
                      <div
                         role="status"
-                        className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+                        className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900"
                      >
                         A atualização falhou — mostrando os últimos dados.
                         <button

@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { Label, Textarea } from "flowbite-react";
 
 interface MissaoObsFieldProps {
@@ -28,7 +29,7 @@ export default function MissaoObsField({
          <Label
             htmlFor={id}
             className={
-               labelVisible ? "text-sm font-semibold text-slate-800" : "sr-only"
+               labelVisible ? "text-xs font-semibold text-slate-800" : "sr-only"
             }
          >
             Observações da missão
@@ -40,7 +41,7 @@ export default function MissaoObsField({
             disabled={disabled}
             placeholder="Observações da missão (opcional)"
             rows={rows}
-            className={className}
+            className={clsx("text-xs", className)}
          />
       </>
    );

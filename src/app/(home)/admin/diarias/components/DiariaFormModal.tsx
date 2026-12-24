@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalHeader,
@@ -51,17 +52,23 @@ export function DiariaFormModal({
    const isDisabled = isSubmitting;
 
    return (
-      <Modal show={show} onClose={isDisabled ? undefined : onClose} size="xl">
+      <Modal show={show} onClose={isDisabled ? undefined : onClose} size="lg">
          <ModalHeader>
-            {isCreating ? "Nova Diaria" : "Editar Valor de Diaria"}
+            <span className="block text-base sm:text-lg">
+               {isCreating ? "Nova Diaria" : "Editar Valor de Diaria"}
+            </span>
          </ModalHeader>
          <ModalBody>
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form onSubmit={onSubmit} className="space-y-3.5">
                {isCreating && (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                      <div>
-                        <Label htmlFor="grupo_cid">Grupo Cidade</Label>
+                        <Label className="text-xs" htmlFor="grupo_cid">
+                           Grupo Cidade
+                        </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="grupo_cid"
                            value={formData.grupo_cid}
                            onChange={(e) =>
@@ -77,19 +84,23 @@ export function DiariaFormModal({
                            ))}
                         </Select>
                         {errors.grupo_cid ? (
-                           <HelperText color="failure">
+                           <HelperText color="failure" className="text-xs">
                               {errors.grupo_cid}
                            </HelperText>
                         ) : (
-                           <HelperText color="gray">
+                           <HelperText color="gray" className="text-xs">
                               {descricaoCidade[formData.grupo_cid] ||
                                  "Selecione um grupo"}
                            </HelperText>
                         )}
                      </div>
                      <div>
-                        <Label htmlFor="grupo_pg">Grupo P/G</Label>
+                        <Label className="text-xs" htmlFor="grupo_pg">
+                           Grupo P/G
+                        </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="grupo_pg"
                            value={formData.grupo_pg}
                            onChange={(e) =>
@@ -105,11 +116,11 @@ export function DiariaFormModal({
                            ))}
                         </Select>
                         {errors.grupo_pg ? (
-                           <HelperText color="failure">
+                           <HelperText color="failure" className="text-xs">
                               {errors.grupo_pg}
                            </HelperText>
                         ) : (
-                           <HelperText color="gray">
+                           <HelperText color="gray" className="text-xs">
                               {descricaoPg[formData.grupo_pg] ||
                                  "Selecione um grupo"}
                            </HelperText>
@@ -118,9 +129,13 @@ export function DiariaFormModal({
                   </div>
                )}
 
-               <div className="grid max-w-60 items-center">
-                  <Label htmlFor="valor">Valor (R$)</Label>
+               <div className="grid max-w-52 items-center">
+                  <Label className="text-xs" htmlFor="valor">
+                     Valor (R$)
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="valor"
                      type="text"
                      inputMode="decimal"
@@ -139,18 +154,24 @@ export function DiariaFormModal({
                      )}
                   />
                   {errors.valor ? (
-                     <HelperText color="failure">{errors.valor}</HelperText>
+                     <HelperText color="failure" className="text-xs">
+                        {errors.valor}
+                     </HelperText>
                   ) : (
-                     <HelperText color="gray">
+                     <HelperText color="gray" className="text-xs">
                         Digite o valor em reais (ex: 150,00)
                      </HelperText>
                   )}
                </div>
 
-               <div className="grid grid-cols-2 gap-4">
+               <div className="grid grid-cols-2 gap-3.5">
                   <div>
-                     <Label htmlFor="data_inicio">Data Início</Label>
+                     <Label className="text-xs" htmlFor="data_inicio">
+                        Data Início
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="data_inicio"
                         type="date"
                         value={formData.data_inicio}
@@ -161,19 +182,23 @@ export function DiariaFormModal({
                         color={errors.data_inicio ? "failure" : undefined}
                      />
                      {errors.data_inicio ? (
-                        <HelperText color="failure">
+                        <HelperText color="failure" className="text-xs">
                            {errors.data_inicio}
                         </HelperText>
                      ) : formData.data_inicio ? (
-                        <HelperText color="gray">
+                        <HelperText color="gray" className="text-xs">
                            {formatDiariaDate(formData.data_inicio)}
                         </HelperText>
                      ) : null}
                   </div>
 
                   <div>
-                     <Label htmlFor="data_fim">Data Fim (opcional)</Label>
+                     <Label className="text-xs" htmlFor="data_fim">
+                        Data Fim (opcional)
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="data_fim"
                         type="date"
                         value={formData.data_fim}
@@ -185,15 +210,15 @@ export function DiariaFormModal({
                         color={errors.data_fim ? "failure" : undefined}
                      />
                      {errors.data_fim ? (
-                        <HelperText color="failure">
+                        <HelperText color="failure" className="text-xs">
                            {errors.data_fim}
                         </HelperText>
                      ) : formData.data_fim ? (
-                        <HelperText color="gray">
+                        <HelperText color="gray" className="text-xs">
                            {formatDiariaDate(formData.data_fim)}
                         </HelperText>
                      ) : (
-                        <HelperText color="gray">
+                        <HelperText color="gray" className="text-xs">
                            Deixe em branco para vigência indeterminada
                         </HelperText>
                      )}
@@ -201,10 +226,18 @@ export function DiariaFormModal({
                </div>
 
                <div className="flex justify-end gap-2 pt-4">
-                  <Button color="gray" onClick={onClose} disabled={isDisabled}>
+                  <Button
+                     className="text-xs"
+                     size="sm"
+                     color="gray"
+                     onClick={onClose}
+                     disabled={isDisabled}
+                  >
                      Cancelar
                   </Button>
                   <Button
+                     className="text-xs"
+                     size="sm"
                      type="submit"
                      color="dark"
                      disabled={!hasChanges || isDisabled}

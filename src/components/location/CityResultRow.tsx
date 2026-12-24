@@ -16,7 +16,7 @@ export function CityResultRow({
          type="button"
          onClick={onSelect}
          className={clsx(
-            "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
+            "flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors",
             destaque
                ? "bg-amber-50 hover:bg-amber-100"
                : "bg-white hover:bg-slate-50"
@@ -28,7 +28,7 @@ export function CityResultRow({
                destaque ? "text-amber-500" : "text-slate-400"
             )}
          />
-         <span className="flex-1 font-medium text-slate-800">
+         <span className="flex-1 text-sm font-medium text-slate-800">
             {cidade.nome}
          </span>
          {destaque && cidade.usos != null && (

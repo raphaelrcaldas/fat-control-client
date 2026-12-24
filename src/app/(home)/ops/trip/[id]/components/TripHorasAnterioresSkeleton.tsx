@@ -20,15 +20,12 @@ export function TripHorasAnterioresSkeleton({
             aria-hidden
             className="animate-pulse divide-y divide-slate-100 rounded border border-slate-200 bg-white shadow"
          >
-            <div className="px-5 py-3">
-               <div className="h-[17.5px] w-32 rounded bg-slate-200" />
+            <div className="px-4 py-2.5">
+               <div className="h-4 w-28 rounded bg-slate-200" />
             </div>
-            {["h-[48px]", "h-[32px]"].map((altura) => (
-               <div
-                  key={altura}
-                  className="flex items-center gap-3 px-5 py-3.5"
-               >
-                  <div className="size-9 shrink-0 rounded-md bg-slate-100" />
+            {["h-13.75", "h-9.25"].map((altura) => (
+               <div key={altura} className="flex items-center gap-3 px-4 py-3">
+                  <div className="size-7.5 shrink-0 rounded-md bg-slate-100" />
                   <div className={`w-40 rounded bg-slate-100 ${altura}`} />
                </div>
             ))}
@@ -37,25 +34,25 @@ export function TripHorasAnterioresSkeleton({
                   key={i}
                   className={
                      i === 0
-                        ? "flex items-center gap-4 bg-gray-50 px-5 py-2"
-                        : "flex h-[39px] items-center gap-4 px-5"
+                        ? "flex items-center gap-4 bg-gray-50 px-4 py-2"
+                        : "flex h-[41px] items-center gap-4 px-4"
                   }
                >
                   <div className="flex-1">
-                     <div className="h-[17.5px] w-16 rounded bg-slate-200 sm:w-24" />
+                     <div className="h-4 w-16 rounded bg-slate-200 sm:w-24" />
                   </div>
                   {[0, 1, 2].map((col) => (
                      <div key={col} className={COL_FIXA}>
-                        <div className="h-[17.5px] w-12 rounded bg-slate-100 sm:w-16" />
+                        <div className="h-4 w-12 rounded bg-slate-100 sm:w-16" />
                      </div>
                   ))}
                   {podeEditar && <div className="w-[52px] shrink-0" />}
                </div>
             ))}
             {podeEditar && (
-               <div className="flex justify-between gap-2 px-5 py-3">
-                  <div className="h-[31.5px] w-36 rounded-md bg-slate-100" />
-                  <div className="h-[31.5px] w-20 rounded-md bg-slate-100" />
+               <div className="flex justify-between gap-2 px-4 py-2.5">
+                  <div className="h-8 w-32 rounded-md bg-slate-100" />
+                  <div className="h-8 w-18 rounded-md bg-slate-100" />
                </div>
             )}
          </div>

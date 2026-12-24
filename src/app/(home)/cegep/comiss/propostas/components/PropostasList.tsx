@@ -55,11 +55,13 @@ export function PropostasList({
                               e.stopPropagation();
                               onOpen(p.id);
                            }}
-                           className="focus-visible:ring-primary-500 flex max-w-full min-w-0 items-center rounded text-left font-medium text-slate-900 focus:outline-none focus-visible:ring-2"
+                           className="focus-visible:ring-primary-500 flex max-w-full min-w-0 items-center rounded text-left text-sm font-medium text-slate-900 focus:outline-none focus-visible:ring-2"
                         >
-                           <span className="truncate">{p.nome}</span>
+                           <span className="truncate" title={p.nome}>
+                              {p.nome}
+                           </span>
                         </button>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-xs text-slate-600">
                            {p.ano_ref} · {p.cenarios_count}{" "}
                            {p.cenarios_count === 1 ? "cenário" : "cenários"} ·
                            atualizado em {formatDateTime(p.updated_at) ?? "—"}
@@ -104,7 +106,7 @@ export function PropostasList({
 
          <div className="hidden overflow-hidden rounded bg-white shadow-sm ring-1 ring-slate-200 md:block">
             <div className="overflow-x-auto">
-               <Table hoverable striped>
+               <Table hoverable striped theme={{ root: { base: "text-xs" } }}>
                   <TableHead>
                      <TableRow>
                         <TableHeadCell className="bg-slate-50">

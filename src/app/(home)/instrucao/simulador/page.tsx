@@ -64,7 +64,7 @@ export default function SimuladorPage() {
          />
 
          {filters.isError && (
-            <Alert color="failure">
+            <Alert className="p-3.5 text-xs" color="failure">
                <div className="flex flex-wrap items-center justify-between gap-3">
                   <span>
                      {filters.hasDuplas
@@ -94,12 +94,12 @@ export default function SimuladorPage() {
                   <div className="mb-4 rounded-full bg-gray-100 p-4">
                      <MdFlightTakeoff className="h-12 w-12 text-gray-400" />
                   </div>
-                  <p className="mb-2 text-lg font-semibold text-gray-900">
+                  <p className="mb-2 text-base font-semibold text-gray-900">
                      {filters.listaFiltrada
                         ? "Nenhuma dupla encontrada"
                         : "Nenhuma dupla disponível"}
                   </p>
-                  <p className="max-w-md text-sm text-gray-500">
+                  <p className="max-w-md text-xs text-gray-500">
                      {filters.listaFiltrada
                         ? "Não foram encontrados resultados com os filtros aplicados."
                         : "Crie uma nova dupla para registrar a primeira sessão de simulador."}
@@ -107,7 +107,7 @@ export default function SimuladorPage() {
                   {filters.hasActiveFilters && (
                      <Button
                         color="light"
-                        size="sm"
+                        size="xs"
                         onClick={filters.clearFilters}
                         className="mt-3"
                      >

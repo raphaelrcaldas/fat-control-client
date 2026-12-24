@@ -58,7 +58,7 @@ export function FuncGroupDropZone({
    return (
       <div
          ref={setNodeRef}
-         className={clsx("flex min-h-20 flex-col border shadow-sm", zoneClass)}
+         className={clsx("flex min-h-18 flex-col border shadow-sm", zoneClass)}
       >
          <div
             className={clsx(
@@ -85,7 +85,7 @@ export function FuncGroupDropZone({
                <button
                   type="button"
                   onClick={onRemoveAll}
-                  className="-my-1 grid size-7 place-items-center rounded opacity-60 hover:opacity-100"
+                  className="-my-1 grid size-6 place-items-center rounded opacity-60 hover:opacity-100"
                   title="Limpar todos"
                   aria-label={`Limpar todos de ${funcLabel}`}
                >
@@ -94,12 +94,12 @@ export function FuncGroupDropZone({
             )}
          </div>
 
-         <div className="flex flex-col gap-1 p-1.5">
+         <div className="flex flex-col gap-1 p-1">
             {/* Assigned trips */}
             {trips.map((t) => (
                <div
                   key={t.tripId}
-                  className="flex items-center gap-1 border border-slate-200 bg-white px-1.5 py-1 text-sm uppercase shadow md:text-xs"
+                  className="flex items-center gap-0.5 border border-slate-200 bg-white px-1 py-1 text-xs uppercase shadow"
                >
                   <span
                      className="min-w-0 flex-1 font-medium text-gray-700 sm:truncate"
@@ -126,7 +126,7 @@ export function FuncGroupDropZone({
                      onClick={() => onRemove(t.tripId)}
                      title={`Remover ${t.nomeGuerra.toUpperCase()}`}
                      aria-label={`Remover ${t.nomeGuerra} da função ${funcLabel}`}
-                     className="-my-1 ml-0.5 grid size-7 shrink-0 place-items-center text-gray-400 hover:text-red-500"
+                     className="-my-1 -mr-0.5 grid size-6 shrink-0 place-items-center text-gray-400 hover:text-red-500"
                   >
                      <HiX className="h-3 w-3" />
                   </button>

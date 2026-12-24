@@ -126,7 +126,7 @@ export function CustoPainel({
    if (estado === "invalido") {
       corpo = (
          <>
-            <p className="text-base font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700">
                {TEXTOS_CUSTO.indisponivel}
             </p>
             {aviso}
@@ -137,7 +137,7 @@ export function CustoPainel({
       corpo = (
          <>
             {aviso}
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500">
                {TEXTOS_CUSTO.semPernoites}
             </p>
          </>
@@ -199,7 +199,7 @@ export function CustoPainel({
             <h2
                ref={tituloRef}
                tabIndex={-1}
-               className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 outline-none"
+               className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800 outline-none"
             >
                {TEXTOS_CUSTO.memoriaCalculo}
             </h2>
@@ -247,7 +247,7 @@ function VistaTodos({
             <span className="shrink-0 text-xs text-slate-500">
                {TEXTOS_CUSTO.totalMissao}
             </span>
-            <span className="text-xl font-bold whitespace-nowrap text-slate-900 tabular-nums">
+            <span className="text-lg font-bold whitespace-nowrap text-slate-900 tabular-nums">
                {valorCheio(custos.total)}
             </span>
          </div>
@@ -292,7 +292,7 @@ function VistaTodos({
                      return (
                         <li
                            key={a.sit}
-                           className="flex items-center gap-2 py-1.5 text-sm"
+                           className="flex items-center gap-2 py-1.5 text-xs"
                         >
                            <span
                               title={rotulo}
@@ -337,7 +337,7 @@ function VistaDetalhe({
                <div className="min-w-0 flex-1">
                   <p
                      title={militar.identificacao}
-                     className="truncate text-base text-slate-900 uppercase"
+                     className="truncate text-sm text-slate-900 uppercase"
                   >
                      <span className="font-bold">{militar.posto}</span>{" "}
                      <span className="font-semibold">{militar.nomeGuerra}</span>
@@ -360,7 +360,7 @@ function VistaDetalhe({
                      </span>
                   </p>
                </div>
-               <span className="shrink-0 text-xl font-bold whitespace-nowrap text-slate-900 tabular-nums">
+               <span className="shrink-0 text-lg font-bold whitespace-nowrap text-slate-900 tabular-nums">
                   {militar.totalTexto}
                </span>
             </div>
@@ -411,7 +411,7 @@ function VistaDetalhe({
                ))}
             </ul>
             {detalhe.acrescimoMissao && (
-               <div className="flex items-center gap-2 rounded border border-slate-200 px-3 py-2 text-sm shadow-sm">
+               <div className="flex items-center gap-2 rounded border border-slate-200 px-3 py-2 text-xs shadow-sm">
                   <span
                      title={detalhe.acrescimoMissao.rotulo}
                      className="min-w-0 flex-1 truncate text-slate-700"
@@ -508,7 +508,7 @@ function CabecalhoPernoite({
    totalTexto: string;
 }) {
    return (
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-xs">
          <span
             aria-hidden
             className={clsx(

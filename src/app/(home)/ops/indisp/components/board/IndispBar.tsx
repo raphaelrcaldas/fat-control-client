@@ -38,6 +38,9 @@ export function IndispBar({ bar, total, selected, onOpen }: IndispBarProps) {
    // até o padding disputa espaço com as três letras que são o ÚNICO desempate
    // entre os quatro motivos que dividem o vermelho.
    const apertada = dias < MIN_DIAS_CADEADO;
+   // Na faixa apertada a seta encolhe e perde a folga interna do ícone, para o
+   // código caber inteiro.
+   const classeSeta = clsx("shrink-0", apertada && "-mx-0.5 size-2.5");
 
    return (
       <Element
@@ -62,7 +65,7 @@ export function IndispBar({ bar, total, selected, onOpen }: IndispBarProps) {
          className={clsx(
             "absolute z-20 flex items-center overflow-hidden text-left leading-none font-semibold whitespace-nowrap shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] transition-[filter] hover:brightness-95",
             TEXTO_DADO,
-            apertada ? "justify-center gap-0.5 px-0.5" : "gap-1.5 px-2",
+            apertada ? "justify-center px-0" : "gap-1.5 px-2 lg:gap-1",
             // Canto reto no lado em que o período continua fora da janela.
             bar.cutLeft ? "rounded-l-none" : "rounded-l",
             bar.cutRight ? "rounded-r-none" : "rounded-r",
@@ -71,13 +74,13 @@ export function IndispBar({ bar, total, selected, onOpen }: IndispBarProps) {
             bar.bar
          )}
       >
-         {bar.cutLeft && <HiChevronLeft aria-hidden className="shrink-0" />}
+         {bar.cutLeft && <HiChevronLeft aria-hidden className={classeSeta} />}
          {bar.locked && !apertada && (
             <HiLockClosed aria-hidden className="shrink-0" />
          )}
          {/* `leading-none` REPETIDO em cada filho, e não só na faixa: as
              utilidades de tamanho do Tailwind trazem o `line-height` junto
-             (aqui o `text-xs` do código resolvia para 10,5px/14px) e
+             (aqui o `text-xs` do código resolvia para 12px/16px) e
              sobrescrevem o da faixa. Com caixas de alturas diferentes o
              `items-center` centrava as CAIXAS, não os glifos, e o código de
              três letras assentava ~1px fora do rótulo — medido no navegador.
@@ -87,7 +90,8 @@ export function IndispBar({ bar, total, selected, onOpen }: IndispBarProps) {
              bloco, e o desvio aumenta em vez de sumir. */}
          <code
             className={clsx(
-               "shrink-0 font-mono leading-none font-bold tracking-wider",
+               "shrink-0 font-mono leading-none font-bold",
+               !apertada && "tracking-wider",
                TEXTO_VARREDURA
             )}
          >
@@ -111,7 +115,10 @@ export function IndispBar({ bar, total, selected, onOpen }: IndispBarProps) {
             </span>
          )}
          {bar.cutRight && (
-            <HiChevronRight aria-hidden className="ml-auto shrink-0" />
+            <HiChevronRight
+               aria-hidden
+               className={clsx(classeSeta, !apertada && "ml-auto")}
+            />
          )}
       </Element>
    );

@@ -22,6 +22,7 @@ export function TripIndispTableSkeleton() {
             aria-hidden
             className="text-center uppercase"
             theme={{
+               root: { base: "text-xs" },
                head: { cell: { base: "px-2 whitespace-nowrap" } },
                body: { cell: { base: "px-2 whitespace-nowrap" } },
             }}

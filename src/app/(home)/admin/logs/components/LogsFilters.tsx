@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import { Button, Label, Select, TextInput } from "flowbite-react";
 import { HiChevronDown, HiFilter, HiSearch, HiX } from "react-icons/hi";
@@ -59,6 +60,8 @@ export function LogsFilters({
             {/* Busca — sempre visível, é o filtro de uso corrente */}
             <div className="flex items-center gap-2 lg:flex-1">
                <TextInput
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   icon={HiSearch}
                   className="flex-1"
                   aria-label="Buscar por nome de guerra ou nome completo"
@@ -71,6 +74,7 @@ export function LogsFilters({
                    custava uma linha inteira da tela para repetir o que o próprio
                    controle pode dizer */}
                <Button
+                  size="sm"
                   color="light"
                   type="button"
                   onClick={() => setOpen((v) => !v)}
@@ -80,8 +84,8 @@ export function LogsFilters({
                      periodo ? ", com período" : ""
                   }`}
                   // `self-stretch h-auto`: altura da busca (linha `items-center`;
-                  // o `h-10` do Button md deixava 1,6px mais baixo).
-                  className="h-auto shrink-0 self-stretch lg:hidden"
+                  // o `h-10` do Button md deixava 2px mais baixo).
+                  className="h-auto shrink-0 self-stretch text-xs lg:hidden"
                >
                   <HiFilter className="size-4 shrink-0" />
                   <span className="mx-2 max-w-24 truncate">{actionShort}</span>
@@ -114,10 +118,12 @@ export function LogsFilters({
                <div className="overflow-hidden lg:overflow-visible">
                   <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3 lg:flex lg:items-center lg:gap-3 lg:pt-0">
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         value={actionFilter}
                         aria-label="Filtrar por ação"
                         onChange={(e) => onActionChange(e.target.value)}
-                        className="col-span-2 sm:col-span-1 lg:w-44"
+                        className="col-span-2 sm:col-span-1 lg:w-39"
                      >
                         {ACTION_OPTIONS.map((opt) => (
                            <option key={opt.value} value={opt.value}>
@@ -126,19 +132,21 @@ export function LogsFilters({
                         ))}
                      </Select>
 
-                     {/* Lado a lado, os dois campos de data ficam com ~137px
-                         no celular e o seletor nativo corta o próprio ícone —
+                     {/* Lado a lado, os dois campos de data não cabem no
+                         celular e o seletor nativo corta o próprio ícone —
                          abaixo de `sm` cada um ocupa a linha inteira */}
                      <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
                         {/* Largura fixa nos dois rótulos: sem isso "De" e "Até"
                             dão larguras diferentes aos campos de data */}
                         <Label
                            htmlFor="logs-date-start"
-                           className="w-7 shrink-0 text-sm text-gray-500"
+                           className="w-7 shrink-0 text-xs text-gray-500"
                         >
                            De
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="logs-date-start"
                            type="date"
                            className="w-full"
@@ -151,11 +159,13 @@ export function LogsFilters({
                      <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
                         <Label
                            htmlFor="logs-date-end"
-                           className="w-7 shrink-0 text-sm text-gray-500"
+                           className="w-7 shrink-0 text-xs text-gray-500"
                         >
                            Até
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="logs-date-end"
                            type="date"
                            className="w-full"
@@ -167,10 +177,11 @@ export function LogsFilters({
 
                      {hasRefinements && (
                         <Button
+                           size="sm"
                            color="light"
                            type="button"
                            onClick={onClearFilters}
-                           className="col-span-2 shrink-0 sm:col-span-3 sm:w-fit sm:justify-self-end lg:w-auto"
+                           className="col-span-2 shrink-0 text-xs sm:col-span-3 sm:w-fit sm:justify-self-end lg:w-auto"
                         >
                            <HiX className="mr-2 h-4 w-4" />
                            Limpar

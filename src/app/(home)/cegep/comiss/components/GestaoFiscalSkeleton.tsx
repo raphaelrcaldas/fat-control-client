@@ -51,7 +51,7 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
                      <FaintBar className="h-3 w-32" />
                      <FaintBar className="h-4 w-4" />
                   </div>
-                  <Bar className="mb-4 h-8 w-40" />
+                  <Bar className="mb-4 h-8 w-36" />
                   <div className="mb-1 flex justify-between">
                      <FaintBar className="h-4 w-28" />
                      <FaintBar className="h-4 w-12" />
@@ -108,7 +108,7 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
             </ul>
 
             <div className="hidden overflow-x-auto md:block">
-               <Table striped theme={COMISS_TABLE_THEME}>
+               <Table striped className="text-xs" theme={COMISS_TABLE_THEME}>
                   <TableHead>
                      <TableRow>
                         {COLUMNS.map((label, i) => (

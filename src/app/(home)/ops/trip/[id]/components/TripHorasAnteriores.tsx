@@ -142,14 +142,14 @@ export function TripHorasAnteriores({
       return (
          <div
             role="alert"
-            className="flex flex-col items-center gap-3 py-16 text-center"
+            className="flex flex-col items-center gap-3 py-14 text-center"
          >
-            <p className="text-gray-500">
+            <p className="text-sm text-gray-500">
                Não foi possível carregar as horas anteriores.
             </p>
             <Button
                color="primary"
-               size="sm"
+               size="xs"
                onClick={() => refetch()}
                disabled={isFetching}
             >
@@ -292,6 +292,7 @@ export function TripHorasAnteriores({
          )}
          {semLinha.length > 0 && (
             <Alert
+               className="p-3.5 text-xs"
                color="warning"
                icon={HiExclamation}
                onDismiss={() => setAvisos([])}
@@ -339,7 +340,7 @@ export function TripHorasAnteriores({
                         }
                      />
                      {cadastro.linhas.length === 0 ? (
-                        <p className="px-5 py-4 text-sm text-gray-500">
+                        <p className="px-4 py-3.5 text-xs text-gray-500">
                            Nenhum projeto informado: o saldo anterior é zero.
                         </p>
                      ) : (
@@ -352,12 +353,12 @@ export function TripHorasAnteriores({
                         />
                      )}
                      {podeEditar && (
-                        <div className="flex items-start justify-between gap-2 px-5 py-3">
+                        <div className="flex items-start justify-between gap-2 px-4 py-2.5">
                            <div className="flex min-w-0 flex-wrap items-center gap-2">
                               <Button
                                  id={ID_ADICIONAR}
                                  color="light"
-                                 size="sm"
+                                 size="xs"
                                  disabled={ocupado || semMaisProjetos}
                                  aria-describedby={
                                     semMaisProjetos ? ID_ESGOTADO : undefined
@@ -380,7 +381,7 @@ export function TripHorasAnteriores({
                            </div>
                            <Button
                               color="light"
-                              size="sm"
+                              size="xs"
                               className="shrink-0"
                               id={ID_EXCLUIR}
                               disabled={ocupado}
@@ -405,7 +406,7 @@ export function TripHorasAnteriores({
                      <Button
                         id={ID_CADASTRAR}
                         color="primary"
-                        size="sm"
+                        size="xs"
                         className="mx-auto"
                         onClick={() => {
                            criandoRef.current = true;

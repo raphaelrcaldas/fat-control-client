@@ -11,6 +11,7 @@ import {
 } from "@/hooks/queries";
 import { getFuncColors } from "@/constants/tripulantes/funcoes";
 import type { FuncaoOrgItem } from "services/routes/funcs";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 /**
  * Funções que a unidade opera.
@@ -114,10 +115,10 @@ export function FuncoesSection() {
    }
 
    return (
-      <section className="space-y-2 rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="space-y-2 rounded border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-               <h2 className="text-sm font-semibold text-slate-700">
+               <h2 className="text-xs font-semibold text-slate-700">
                   Funções operadas
                </h2>
                <p className="text-xs text-slate-500">
@@ -129,6 +130,7 @@ export function FuncoesSection() {
 
             <Button
                size="xs"
+               className="h-7"
                color="primary"
                disabled={!alterado || salvar.isPending || bloqueado}
                aria-busy={salvar.isPending}
@@ -141,7 +143,7 @@ export function FuncoesSection() {
                   </>
                ) : (
                   <>
-                     <HiOutlineCheck className="mr-1 size-4" />
+                     <HiOutlineCheck className="mr-1 size-3.5" />
                      Salvar
                   </>
                )}
@@ -153,9 +155,9 @@ export function FuncoesSection() {
          ) : bloqueado ? (
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   Erro ao carregar as funções da unidade. Por favor, tente
                   novamente.
                </p>
@@ -196,7 +198,7 @@ export function FuncoesSection() {
                      return (
                         <li
                            key={func.cod}
-                           className="flex flex-wrap items-center gap-3 px-4 py-3"
+                           className="flex flex-wrap items-center gap-3 px-3.5 py-2.5"
                         >
                            <Checkbox
                               id={`func-${func.cod}`}
@@ -206,7 +208,7 @@ export function FuncoesSection() {
                            />
 
                            <span
-                              className={`grid size-9 shrink-0 place-items-center rounded-md font-mono text-xs font-bold uppercase ${colors.badge}`}
+                              className={`grid size-8 shrink-0 place-items-center rounded-md font-mono text-xs font-bold uppercase ${colors.badge}`}
                            >
                               {func.cod}
                            </span>
@@ -215,7 +217,7 @@ export function FuncoesSection() {
                               htmlFor={`func-${func.cod}`}
                               className="min-w-0 flex-1 cursor-pointer"
                            >
-                              <span className="block text-sm font-semibold text-slate-800">
+                              <span className="block text-xs font-semibold text-slate-800">
                                  {func.nome}
                               </span>
                               <span className="block text-xs text-slate-500">
@@ -229,7 +231,8 @@ export function FuncoesSection() {
 
                            <TextInput
                               sizing="sm"
-                              className="w-full sm:w-56"
+                              theme={CAMPO_COMPACTO}
+                              className="w-full sm:w-48"
                               placeholder="Nome nesta unidade (opcional)"
                               disabled={!marcada}
                               value={nomes[func.cod] ?? ""}
@@ -267,14 +270,14 @@ function FuncoesSkeleton() {
             className="divide-y divide-slate-100 rounded border border-slate-200"
          >
             {Array.from({ length: 6 }).map((_, i) => (
-               <li key={i} className="flex items-center gap-3 px-4 py-3">
+               <li key={i} className="flex items-center gap-3 px-3.5 py-2.5">
                   <div className="size-4 shrink-0 animate-pulse rounded bg-slate-200" />
-                  <div className="size-9 shrink-0 animate-pulse rounded-md bg-slate-200" />
+                  <div className="size-8 shrink-0 animate-pulse rounded-md bg-slate-200" />
                   <div className="flex-1 space-y-1.5">
                      <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
                      <div className="h-3 w-24 animate-pulse rounded bg-slate-100" />
                   </div>
-                  <div className="h-8 w-56 animate-pulse rounded bg-slate-100" />
+                  <div className="h-8 w-48 animate-pulse rounded bg-slate-100" />
                </li>
             ))}
          </ul>

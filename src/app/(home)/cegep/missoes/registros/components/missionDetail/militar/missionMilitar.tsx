@@ -43,7 +43,7 @@ export const MissionMilitar = memo(function MissionMilitar({
             onClick={handleClick}
          >
             {/* Informações do militar */}
-            <div className="flex flex-1 gap-1">
+            <div className="flex min-w-0 flex-1 gap-1">
                {!simple && (
                   <span
                      className={clsx(
@@ -57,12 +57,17 @@ export const MissionMilitar = memo(function MissionMilitar({
                )}
                <div
                   className={clsx(
-                     "flex items-center gap-1 truncate text-xs font-medium uppercase",
+                     "flex min-w-0 items-center gap-1 text-xs font-medium uppercase",
                      config.textColor
                   )}
                >
                   <span className="font-bold">{userMis.p_g}</span>{" "}
-                  <span>{userMis.user.nome_guerra}</span>
+                  <span
+                     className="truncate"
+                     title={userMis.user.nome_guerra.toUpperCase()}
+                  >
+                     {userMis.user.nome_guerra}
+                  </span>
                </div>
             </div>
          </div>

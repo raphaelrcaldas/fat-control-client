@@ -36,11 +36,11 @@ export const MissaoCard = memo(function MissaoCard({
       <div className="mx-0.5 overflow-hidden rounded border border-gray-300 bg-white shadow">
          {/* Header da missao */}
          <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white py-1.5 pr-1.5">
-            {/* Coluna w-10 espelhando a 1ª célula (w-10) das linhas de etapa, para
+            {/* Coluna w-9 espelhando a 1ª célula (w-9) das linhas de etapa, para
                 o checkbox da missão cair exatamente sobre os das etapas. A
-                folga de 7.5px de cada lado comporta o anel de foco (ring-2 +
+                folga de 8px de cada lado comporta o anel de foco (ring-2 +
                 offset-2 = 4px), que o `overflow-hidden` do card cortava. */}
-            <div className="flex w-10 shrink-0 items-center justify-center">
+            <div className="flex w-9 shrink-0 items-center justify-center">
                {/* Tamanho do tema (20px), sem `size-*` local: o mesmo das
                    etapas. Sem alvo de 44px — densidade priorizada sobre a
                    ergonomia de toque nesta lista.
@@ -58,11 +58,11 @@ export const MissaoCard = memo(function MissaoCard({
                   className="cursor-pointer"
                />
             </div>
-            <span className="text-sm font-medium text-slate-800">
+            <span className="text-xs font-medium text-slate-800">
                {missao.titulo ?? `Missão #${missao.id}`}
             </span>
             {missao.obs && (
-               <span className="rounded-full border border-yellow-300 bg-yellow-100/80 px-4 py-0.5 text-xs font-semibold text-yellow-800">
+               <span className="rounded-full border border-yellow-300 bg-yellow-100/80 px-3.5 py-0.5 text-xs font-semibold text-yellow-800">
                   {missao.obs}
                </span>
             )}

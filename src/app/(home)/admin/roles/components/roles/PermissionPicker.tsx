@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import { Checkbox, TextInput } from "flowbite-react";
 import { FaMagnifyingGlass } from "react-icons/fa6";
@@ -40,10 +41,12 @@ export function PermissionPicker({
 
    return (
       <fieldset disabled={disabled} className="min-w-0 space-y-2">
-         <legend className="mb-1 text-sm font-semibold text-slate-700">
+         <legend className="mb-1 text-xs font-semibold text-slate-700">
             Permissões
          </legend>
          <TextInput
+            sizing="sm"
+            theme={CAMPO_COMPACTO}
             type="search"
             icon={FaMagnifyingGlass}
             aria-label="Buscar permissão"
@@ -57,7 +60,7 @@ export function PermissionPicker({
          />
 
          {groups.length === 0 && (
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500">
                Nenhuma permissão encontrada
             </p>
          )}
@@ -111,7 +114,7 @@ export function PermissionPicker({
                               />
                               <label
                                  htmlFor={id}
-                                 className="flex min-h-[24px] min-w-0 flex-1 items-center gap-2 text-sm"
+                                 className="flex min-h-[24px] min-w-0 flex-1 items-center gap-2 text-xs"
                                  title={permission.description}
                               >
                                  <span className="shrink-0 font-medium text-slate-800">

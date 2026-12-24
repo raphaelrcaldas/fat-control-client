@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Select, Label, TextInput } from "flowbite-react";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
@@ -18,16 +19,18 @@ export function DocumentoSection({
 }: DocumentoSectionProps) {
    return (
       <SectionWrapper title="Documento de Referência">
-         <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-2">
+         <div className="grid grid-cols-2 gap-4 sm:gap-6">
+            <div className="space-y-1.5">
                <Label
                   htmlFor="doc-tipo-ordem"
-                  className="text-sm font-medium text-slate-600"
+                  className="text-xs font-medium text-slate-600"
                >
                   Tipo de Ordem
                </Label>
                {editMode ? (
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="doc-tipo-ordem"
                      value={tipoDoc}
                      onChange={(e) => setTipoDoc(e.target.value)}
@@ -39,21 +42,23 @@ export function DocumentoSection({
                   </Select>
                ) : (
                   <div className="rounded border border-slate-200 bg-white px-4 py-2">
-                     <span className="text-base font-semibold text-slate-800 uppercase">
+                     <span className="text-sm font-semibold text-slate-800 uppercase">
                         {tipoDoc}
                      </span>
                   </div>
                )}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
                <Label
                   htmlFor="doc-n-documento"
-                  className="text-sm font-medium text-slate-600"
+                  className="text-xs font-medium text-slate-600"
                >
                   Nº do Documento
                </Label>
                {editMode ? (
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="doc-n-documento"
                      className="w-full"
                      value={nDoc}
@@ -75,7 +80,7 @@ export function DocumentoSection({
                   />
                ) : (
                   <div className="rounded border border-slate-200 bg-white px-4 py-2">
-                     <span className="text-base font-semibold text-slate-800">
+                     <span className="text-sm font-semibold text-slate-800">
                         {nDoc}
                      </span>
                   </div>

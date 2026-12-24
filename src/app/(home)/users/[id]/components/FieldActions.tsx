@@ -10,8 +10,8 @@ import { Spinner } from "flowbite-react";
 import { HiPencil, HiCheck, HiX } from "react-icons/hi";
 
 /**
- * Base dos botões-ícone (lápis, salvar, cancelar): alvo de 24×24px em px
- * cravado (a raiz é 87,5%, `size-6` daria 21px), igual para mouse e dedo.
+ * Base dos botões-ícone (lápis, salvar, cancelar): alvo de 24×24px, igual
+ * para mouse e dedo.
  * Foco em cinza neutro: o primary da 11GT é vermelho e leria como erro.
  */
 const ICON_BTN =

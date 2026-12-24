@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import clsx from "clsx";
 import { Button, Label, Select } from "flowbite-react";
 import { FaPenToSquare, FaTrashCan, FaListCheck } from "react-icons/fa6";
@@ -30,7 +31,7 @@ export function PaopAnoBar({
    const status = STATUS_META[selecionado.status];
 
    return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-slate-200 bg-white p-2.5 shadow-sm">
          <div className="flex items-center gap-2">
             <Label
                htmlFor="paop-ano-sel"
@@ -43,7 +44,8 @@ export function PaopAnoBar({
             <Select
                id="paop-ano-sel"
                sizing="sm"
-               className="w-48"
+               theme={CAMPO_COMPACTO}
+               className="w-40"
                value={selecionado.id}
                onChange={(e) => onSelect(Number(e.target.value))}
             >
@@ -64,12 +66,12 @@ export function PaopAnoBar({
             {status.label}
          </span>
 
-         <span className="text-sm text-slate-600 tabular-nums">
+         <span className="text-xs text-slate-600 tabular-nums">
             {formatDateFull(selecionado.data_ini)} —{" "}
             {formatDateFull(selecionado.data_fim)}
          </span>
 
-         <span className="text-sm text-slate-500">
+         <span className="text-xs text-slate-500">
             {selecionado.total_subprogramas} subprograma
             {selecionado.total_subprogramas === 1 ? "" : "s"}
          </span>

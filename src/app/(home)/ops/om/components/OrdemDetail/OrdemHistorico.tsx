@@ -47,7 +47,7 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
          ) : isError && !hasData ? (
             <div
                role="alert"
-               className="flex flex-wrap items-center gap-3 text-sm text-red-600"
+               className="flex flex-wrap items-center gap-3 text-xs text-red-600"
             >
                <span className="flex items-center gap-2">
                   <HiExclamationCircle className="h-5 w-5 shrink-0" />
@@ -72,7 +72,7 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
                   />
                )}
                {events.length === 0 ? (
-                  <p className="flex items-center justify-center gap-2 py-4 text-sm text-slate-500">
+                  <p className="flex items-center justify-center gap-2 py-4 text-xs text-slate-500">
                      <HiClock className="h-4 w-4 shrink-0 text-slate-400" />
                      Nenhuma alteração desde a criação desta OM.
                   </p>

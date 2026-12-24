@@ -18,7 +18,7 @@ export default function SoldosFilters({
    disabled,
 }: SoldosFiltersProps) {
    return (
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3.5">
          <div className="flex flex-wrap gap-2">
             {CIRCULO_OPTIONS.map((option) => (
                <button
@@ -27,7 +27,7 @@ export default function SoldosFilters({
                   onClick={() => onCirculoChange(option.value)}
                   disabled={disabled}
                   className={clsx(
-                     "rounded border px-4 py-2 text-sm font-medium transition-colors",
+                     "rounded border px-3.5 py-2 text-xs font-medium transition-colors",
                      circulo === option.value
                         ? "border-slate-300 bg-slate-100 text-slate-700"
                         : "border-slate-200 bg-white text-gray-600 hover:bg-gray-50"
@@ -38,7 +38,7 @@ export default function SoldosFilters({
             ))}
          </div>
 
-         <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-4 py-2">
+         <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3.5 py-2">
             <Checkbox
                id="onlyActive"
                checked={onlyActive}
@@ -46,7 +46,7 @@ export default function SoldosFilters({
                disabled={disabled}
                color="dark"
             />
-            <Label htmlFor="onlyActive" className="cursor-pointer">
+            <Label htmlFor="onlyActive" className="cursor-pointer text-xs">
                Somente vigentes
             </Label>
          </div>

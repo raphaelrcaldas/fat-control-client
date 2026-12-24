@@ -4,6 +4,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import { IoMdSearch } from "react-icons/io";
 import { MdClose, MdFilterList } from "react-icons/md";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Badge, Button, TextInput } from "flowbite-react";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { isoDateToShort } from "@/../utils/dateHandler";
@@ -123,7 +124,7 @@ export function OperacoesFilters({
                      onClick={() => patch({ status: tab.key })}
                      disabled={disabled}
                      className={clsx(
-                        "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-semibold transition-colors",
+                        "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition-colors",
                         active
                            ? clsx(accent.border, accent.text)
                            : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
@@ -146,7 +147,7 @@ export function OperacoesFilters({
          {/* Deck de controles */}
          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200 bg-slate-50/70 p-2">
             {/* Busca + gatilho do disclosure (só no mobile) */}
-            <div className="flex w-full items-center gap-2 sm:w-72">
+            <div className="flex w-full items-center gap-2 sm:w-56">
                <div className="flex-1">
                   <TextInput
                      icon={IoMdSearch}
@@ -157,12 +158,13 @@ export function OperacoesFilters({
                      value={value.q}
                      onChange={(e) => patch({ q: e.target.value })}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      disabled={disabled}
                   />
                </div>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   className="shrink-0 sm:hidden"
                   onClick={() => setFiltrosAbertos((aberto) => !aberto)}
                   disabled={disabled}
@@ -244,7 +246,8 @@ export function OperacoesFilters({
                               type="date"
                               aria-label="Início do período"
                               sizing="sm"
-                              className="min-w-0 flex-1 sm:w-40 sm:flex-initial"
+                              theme={CAMPO_COMPACTO}
+                              className="min-w-0 flex-1 sm:w-32 sm:flex-initial"
                               value={value.date_start}
                               disabled={disabled}
                               onChange={(e) =>
@@ -260,7 +263,8 @@ export function OperacoesFilters({
                               type="date"
                               aria-label="Fim do período"
                               sizing="sm"
-                              className="min-w-0 flex-1 sm:w-40 sm:flex-initial"
+                              theme={CAMPO_COMPACTO}
+                              className="min-w-0 flex-1 sm:w-32 sm:flex-initial"
                               value={value.date_end}
                               disabled={disabled}
                               onChange={(e) =>

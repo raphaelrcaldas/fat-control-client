@@ -31,7 +31,7 @@ export function DeleteLogModal({
          onClose={onClose}
          onConfirm={onConfirm}
          description={
-            <div className="space-y-4">
+            <div className="space-y-3.5">
                <p>
                   Esta ação não pode ser desfeita. O registro será removido
                   permanentemente.

@@ -118,8 +118,8 @@ export function OrdensInstrucaoSection({
          </div>
 
          {oiItems.length === 0 ? (
-            <div className="flex flex-col items-center gap-1 rounded border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
-               <p className="text-sm font-medium text-gray-500">
+            <div className="flex flex-col items-center gap-1 rounded border border-dashed border-gray-300 bg-gray-50 p-5 text-center">
+               <p className="text-xs font-medium text-gray-500">
                   Nenhuma Ordem de Instrução associada
                </p>
                <p className="text-xs text-gray-500">
@@ -151,7 +151,7 @@ export function OrdensInstrucaoSection({
                   (showErrors && pendencias.length > 0)) && (
                   <div
                      role="alert"
-                     className="space-y-1 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                     className="space-y-1 rounded border border-red-200 bg-red-50 p-2.5 text-xs text-red-700"
                   >
                      {somaDiverge && tvoo > 0 && (
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -218,7 +218,7 @@ function OiRow({
    const id = useId();
 
    return (
-      <div className="relative grid grid-cols-2 items-end gap-3 border border-gray-200 bg-white p-3 pr-10 shadow-sm sm:grid-cols-[1fr_1fr_auto_80px_auto] sm:pr-4">
+      <div className="relative grid grid-cols-2 items-end gap-3 border border-gray-200 bg-white p-2.5 pr-9 shadow-sm sm:grid-cols-[1fr_1fr_auto_5.5rem_auto] sm:pr-3.5">
          {/* Esforço Aéreo */}
          <div className="col-span-2 flex flex-col text-left sm:col-span-1">
             <Label htmlFor={`${id}-esf`} className={fieldLabelClass}>
@@ -314,11 +314,11 @@ function OiRow({
             <button
                type="button"
                onClick={onRemove}
-               className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-red-50 hover:text-red-600"
+               className="flex h-7 w-7 items-center justify-center rounded-full text-gray-400 hover:bg-red-50 hover:text-red-600"
                title="Remover OI"
                aria-label={`Remover Ordem de Instrução ${num}`}
             >
-               <HiX className="h-5 w-5" />
+               <HiX className="h-4.5 w-4.5" />
             </button>
          </div>
       </div>

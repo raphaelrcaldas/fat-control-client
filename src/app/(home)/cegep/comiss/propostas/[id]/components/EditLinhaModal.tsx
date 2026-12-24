@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useRef, useState } from "react";
 import {
    Button,
@@ -166,7 +167,7 @@ function LinhaFormContent({
    return (
       <>
          <ModalHeader>
-            <span className="block text-base leading-5 font-semibold text-slate-900">
+            <span className="block text-sm leading-5 font-semibold text-slate-900">
                Editar linha
             </span>
             <span className="mt-0.5 block text-xs leading-4 font-medium text-slate-500 uppercase">
@@ -221,7 +222,7 @@ function LinhaFormContent({
                   />
                </div>
 
-               <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+               <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
                   {/* Duas pernas no mesmo exercício: um número só, dito uma
                       vez — repeti-lo sugere que são valores diferentes. */}
                   {Math.abs(impactoNoAno - subtotal) < 0.005 ? (
@@ -252,7 +253,7 @@ function LinhaFormContent({
                {erros.length > 0 && (
                   <div
                      role="alert"
-                     className="flex gap-2 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                     className="flex gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
                   >
                      <HiOutlineExclamationCircle
                         aria-hidden
@@ -267,12 +268,12 @@ function LinhaFormContent({
                )}
 
                <div className="flex justify-end gap-2">
-                  <Button color="light" size="sm" onClick={onClose}>
+                  <Button color="light" size="xs" onClick={onClose}>
                      Cancelar
                   </Button>
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      onClick={aplicar}
                      disabled={!podeSalvar}
                   >
@@ -336,8 +337,8 @@ function PernaFieldset({
    const anosFiscais = getFiscalYears(ano ? [ano] : []);
 
    return (
-      <fieldset className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-         <legend className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-800">
+      <fieldset className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+         <legend className="flex items-center gap-2 px-1 text-xs font-semibold text-slate-800">
             <span className="text-slate-500">{icone}</span>
             {titulo}
          </legend>
@@ -351,10 +352,12 @@ function PernaFieldset({
                   Valor-base
                </Label>
                <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-sm text-slate-500">
+                  <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-xs text-slate-500">
                      R$
                   </span>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id={`${idPrefix}-base`}
                      ref={inputRef}
                      inputMode="numeric"
@@ -390,7 +393,7 @@ function PernaFieldset({
                   {QTDS_AJUDA.map((q) => (
                      <Button
                         key={q}
-                        size="sm"
+                        size="xs"
                         color={qtd === q ? "primary" : "light"}
                         aria-pressed={qtd === q}
                         onClick={() => onQtdChange(q)}
@@ -417,7 +420,7 @@ function PernaFieldset({
                   // dele não existe. Campo lido, não escolhido.
                   <p
                      id={`${idPrefix}-ano`}
-                     className="flex items-baseline gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 tabular-nums"
+                     className="flex items-baseline gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 tabular-nums"
                   >
                      {ano}
                      <span className="text-xs font-normal text-slate-500">
@@ -426,6 +429,8 @@ function PernaFieldset({
                   </p>
                ) : (
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id={`${idPrefix}-ano`}
                      value={ano || ""}
                      onChange={(e) => onAnoChange?.(Number(e.target.value))}

@@ -45,14 +45,14 @@ export function UserAudit({ userId }: { userId?: number }) {
       return (
          <div className="space-y-2">
             {aviso}
-            <div className="flex flex-col items-center justify-center py-16">
-               <div className="mb-4 rounded-full bg-gray-100 p-4">
-                  <HiClock className="h-12 w-12 text-gray-400" />
+            <div className="flex flex-col items-center justify-center py-14">
+               <div className="mb-4 rounded-full bg-gray-100 p-3.5">
+                  <HiClock className="h-10 w-10 text-gray-400" />
                </div>
-               <h2 className="mb-2 text-lg font-semibold text-gray-900">
+               <h2 className="mb-2 text-base font-semibold text-gray-900">
                   Nenhum histórico encontrado
                </h2>
-               <p className="text-center text-gray-500">
+               <p className="text-center text-sm text-gray-500">
                   Ainda não há registro de alterações para este usuário.
                </p>
             </div>

@@ -117,12 +117,12 @@ export default function OperacaoDetailPage() {
             role="alert"
             className="space-y-3 rounded border border-slate-200 bg-white px-4 py-12 text-center shadow-sm"
          >
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-xs font-semibold text-slate-900">
                {naoExiste
                   ? "Operação não encontrada"
                   : "Não foi possível carregar a operação"}
             </p>
-            <p className="mx-auto max-w-[52ch] text-sm text-slate-600">
+            <p className="mx-auto max-w-[52ch] text-xs text-slate-600">
                {naoExiste
                   ? "Ela não existe ou foi excluída. Se você chegou por um link antigo, ele não vale mais."
                   : "A requisição falhou. Verifique a conexão e tente novamente."}
@@ -131,7 +131,7 @@ export default function OperacaoDetailPage() {
                {!naoExiste && (
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >
@@ -140,7 +140,7 @@ export default function OperacaoDetailPage() {
                )}
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => router.push("/ops/operacoes")}
                >
                   Ver todas as operações
@@ -369,10 +369,10 @@ function ErroBloco({
          role="alert"
          className="space-y-3 rounded border border-slate-200 bg-white p-6 text-center shadow-sm"
       >
-         <p className="text-sm text-red-700">{mensagem}</p>
+         <p className="text-xs text-red-700">{mensagem}</p>
          <Button
             color="light"
-            size="sm"
+            size="xs"
             className="mx-auto"
             onClick={onTentar}
             disabled={buscando}

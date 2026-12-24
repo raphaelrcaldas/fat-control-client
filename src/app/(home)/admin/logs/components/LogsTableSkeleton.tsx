@@ -10,12 +10,12 @@ function LogRowSkeleton({ showAction }: { showAction: boolean }) {
       <TableRow aria-hidden className="bg-white">
          <TableCell className="w-px align-middle">
             {/* Sem ano nem segundos, a coluna é mais estreita no mobile */}
-            <Skeleton className="h-4 w-16 md:w-28" />
+            <Skeleton className="h-4 w-14 md:w-25" />
          </TableCell>
          {/* max-w-0 como na linha real: a coluna elástica precisa nascer com a
              mesma regra, senão o skeleton mede outra largura */}
          <TableCell className="max-w-0 align-middle">
-            <Skeleton className="h-4 w-32 max-w-full" />
+            <Skeleton className="h-4 w-28 max-w-full" />
          </TableCell>
          <TableCell className="w-px align-middle">
             <div className="flex items-center justify-center gap-1.5">
@@ -33,7 +33,7 @@ function LogRowSkeleton({ showAction }: { showAction: boolean }) {
          </TableCell>
          <TableCell className="w-px align-middle">
             {/* Só o dot no mobile; a pílula com rótulo volta no md+ */}
-            <Skeleton className="mx-auto size-2 rounded-full md:h-6 md:w-20 md:rounded" />
+            <Skeleton className="mx-auto size-2 rounded-full md:h-6 md:w-18 md:rounded" />
          </TableCell>
          <TableCell className="w-px align-middle">
             <Skeleton className="size-8 rounded" />

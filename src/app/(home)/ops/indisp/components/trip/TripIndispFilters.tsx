@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import clsx from "clsx";
 import {
@@ -49,6 +50,7 @@ export function TripIndispFilters({
       <div>
          <Button
             color="light"
+            size="xs"
             fullSized
             className={clsx("justify-between", showFilters && "rounded-b-none")}
             onClick={() => setShowFilters((visible) => !visible)}
@@ -83,7 +85,7 @@ export function TripIndispFilters({
             <div className="min-h-0 overflow-hidden">
                <div
                   inert={!showFilters}
-                  className="space-y-4 rounded rounded-t-none border border-slate-200 bg-gray-50 p-4"
+                  className="space-y-3 rounded rounded-t-none border border-slate-200 bg-gray-50 p-3.5"
                >
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                      <div className="space-y-1.5">
@@ -97,6 +99,7 @@ export function TripIndispFilters({
                            id="filtro-inicio"
                            type="date"
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            value={dateFrom}
                            max={showFuture ? undefined : dateTo}
                            onChange={(event) => setDateFrom(event.target.value)}
@@ -113,6 +116,7 @@ export function TripIndispFilters({
                            id="filtro-fim"
                            type="date"
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            value={dateTo}
                            min={dateFrom}
                            disabled={showFuture}
@@ -132,7 +136,7 @@ export function TripIndispFilters({
                            setShowFuture(event.target.checked)
                         }
                      />
-                     <span className="text-sm text-gray-600">
+                     <span className="text-xs text-gray-600">
                         Exibir futuras
                      </span>
                   </Label>
@@ -147,6 +151,7 @@ export function TripIndispFilters({
                      <Select
                         id="filtro-tipo"
                         sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         value={mtv}
                         onChange={(event) => setMtv(event.target.value)}
                      >

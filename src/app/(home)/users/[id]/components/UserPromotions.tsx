@@ -65,7 +65,7 @@ function AddPromoForm({ userId }: { userId: number }) {
    return (
       <form
          onSubmit={handleSubmit}
-         className="flex items-end gap-2 rounded border border-slate-200 bg-gray-50 p-2 sm:gap-3 sm:p-4"
+         className="flex items-end gap-2 rounded border border-slate-200 bg-gray-50 p-2 sm:gap-3 sm:p-3.5"
       >
          <div className="min-w-0 flex-1 sm:w-[180px] sm:flex-none">
             <Label
@@ -77,7 +77,14 @@ function AddPromoForm({ userId }: { userId: number }) {
             <Select
                id="promo-pg"
                sizing="sm"
-               theme={{ field: { select: { base: ALTURA_CONTROLE } } }}
+               theme={{
+                  field: {
+                     select: {
+                        base: ALTURA_CONTROLE,
+                        sizes: { sm: "p-2 text-xs" },
+                     },
+                  },
+               }}
                value={pg}
                onChange={(e) => setPg(e.target.value)}
             >
@@ -102,7 +109,14 @@ function AddPromoForm({ userId }: { userId: number }) {
                id="promo-data"
                type="date"
                sizing="sm"
-               theme={{ field: { input: { base: ALTURA_CONTROLE } } }}
+               theme={{
+                  field: {
+                     input: {
+                        base: ALTURA_CONTROLE,
+                        sizes: { sm: "p-2 text-xs" },
+                     },
+                  },
+               }}
                value={data}
                onChange={(e) => setData(e.target.value)}
             />
@@ -110,7 +124,7 @@ function AddPromoForm({ userId }: { userId: number }) {
          <Button
             type="submit"
             color="primary"
-            size="sm"
+            size="xs"
             disabled={createPromo.isPending}
             aria-busy={createPromo.isPending}
             className={clsx("shrink-0", ALTURA_CONTROLE)}
@@ -168,10 +182,10 @@ function PromoRow({
    }
 
    return (
-      <div className="group flex items-center gap-3 px-5 py-3.5">
-         <PostoAvatar posto={pgShort} decorativo className="size-9" />
+      <div className="group flex items-center gap-3 px-4 py-3">
+         <PostoAvatar posto={pgShort} decorativo className="size-8" />
          <div className="min-w-0 flex-1">
-            <p className="text-sm leading-tight font-semibold text-gray-900 capitalize">
+            <p className="text-xs leading-tight font-semibold text-gray-900 capitalize">
                {label}
             </p>
             <p className="text-xs text-gray-500">{formatDateFull(dataPromo)}</p>
@@ -227,16 +241,16 @@ export function UserPromotions({ userId }: { userId: number }) {
       return (
          <div
             role="alert"
-            className="flex flex-col items-center justify-center gap-3 py-16"
+            className="flex flex-col items-center justify-center gap-3 py-14"
          >
-            <p className="font-medium text-red-600">
+            <p className="text-sm font-medium text-red-600">
                {error instanceof Error
                   ? error.message
                   : "Erro ao carregar promoções"}
             </p>
             <Button
                color="light"
-               size="sm"
+               size="xs"
                onClick={() => refetch()}
                disabled={isFetching}
             >
@@ -247,18 +261,18 @@ export function UserPromotions({ userId }: { userId: number }) {
    }
 
    return (
-      <div className="space-y-5">
+      <div className="space-y-4">
          {canManage && <AddPromoForm userId={userId} />}
 
          <div className="rounded border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-5 py-3">
-               <h2 className="flex items-center gap-2 text-sm font-bold text-gray-900">
+            <div className="border-b border-slate-100 px-4 py-2.5">
+               <h2 className="flex items-center gap-2 text-xs font-bold text-gray-900">
                   <HiArrowUp className="text-primary-600 h-4 w-4" />
                   Progressão de Carreira
                </h2>
             </div>
             {promos.length === 0 ? (
-               <p className="px-5 py-8 text-center text-sm text-gray-500">
+               <p className="px-4 py-7 text-center text-xs text-gray-500">
                   Nenhuma promoção registrada para este militar.
                </p>
             ) : (

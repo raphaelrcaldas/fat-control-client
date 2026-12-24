@@ -48,14 +48,14 @@ export function DeleteOrdemModal({
          isLoading={isDeleting}
          description={
             <>
-               <p className="mb-3 text-sm text-gray-500">
+               <p className="mb-3 text-xs text-gray-500">
                   Tem certeza que deseja excluir {confirmText}{" "}
-                  <span className="font-mono text-xl font-bold text-gray-900 uppercase">
+                  <span className="font-mono text-lg font-bold text-gray-900 uppercase">
                      {ordemIdentificacao}
                   </span>
                   ?
                </p>
-               <p className="text-sm text-red-400">
+               <p className="text-xs text-red-400">
                   Esta ação não pode ser desfeita.
                </p>
             </>

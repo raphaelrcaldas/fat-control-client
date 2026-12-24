@@ -59,7 +59,7 @@ export function WeekCalendarSkeleton({
                                 : "bg-white"
                         )}
                      >
-                        <div className="flex min-h-38 flex-col justify-start gap-1 p-1">
+                        <div className="flex min-h-34 flex-col justify-start gap-1 p-1">
                            {Array.from({ length: chips }).map((_, chipIdx) => (
                               <div
                                  key={chipIdx}

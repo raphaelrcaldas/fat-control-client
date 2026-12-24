@@ -49,9 +49,9 @@ export function PromoHistoryNotice({
 
    if (promos.length === 0) {
       return (
-         <div className="flex items-start gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3">
+         <div className="flex items-start gap-3 rounded border border-sky-200 bg-sky-50 px-3.5 py-2.5">
             <HiInformationCircle className="mt-0.5 h-5 w-5 shrink-0 text-sky-500" />
-            <div className="min-w-0 text-sm text-sky-800">
+            <div className="min-w-0 text-xs text-sky-800">
                <p className="font-semibold">Nenhuma promoção registrada</p>
                <p className="mt-1 text-sky-700">
                   Este militar ainda não possui histórico de progressão de
@@ -82,9 +82,9 @@ export function PromoHistoryNotice({
       postoGradRecords.find((p) => p.short === latest.p_g)?.mid || latest.p_g;
 
    return (
-      <div className="flex items-start gap-3 rounded border border-amber-300 bg-amber-50 px-4 py-3">
+      <div className="flex items-start gap-3 rounded border border-amber-300 bg-amber-50 px-3.5 py-2.5">
          <HiExclamation className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-         <div className="min-w-0 text-sm text-amber-800">
+         <div className="min-w-0 text-xs text-amber-800">
             <p className="font-semibold">
                Cadastro divergente do histórico de promoções
             </p>

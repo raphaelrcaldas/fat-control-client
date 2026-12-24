@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import {
    Label,
@@ -126,15 +127,15 @@ export function ConfigPage() {
    };
 
    return (
-      <div className="flex h-full flex-col gap-4">
+      <div className="flex h-full flex-col gap-3">
          {/* Header */}
          <section className="shrink-0">
             <div className="flex items-center justify-between">
                <div>
-                  <h5 className="text-xl font-semibold text-gray-800">
+                  <h5 className="text-lg font-semibold text-gray-800">
                      Configurações
                   </h5>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs text-gray-500">
                      Gerencie etiquetas e outras configurações do módulo de
                      missões
                   </p>
@@ -151,7 +152,7 @@ export function ConfigPage() {
                   role="alert"
                   className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-8 text-center shadow-sm"
                >
-                  <p className="text-sm font-medium text-red-800">
+                  <p className="text-xs font-medium text-red-800">
                      Não foi possível carregar as etiquetas
                   </p>
                   <Button
@@ -164,7 +165,7 @@ export function ConfigPage() {
                   </Button>
                </div>
             ) : (
-               <div className="rounded border border-slate-200 bg-white p-4">
+               <div className="rounded border border-slate-200 bg-white p-3.5">
                   {/* Refetch que falha com a lista já em tela: mantém o dado
                       e avisa, em vez de trocar a tela pelo erro. */}
                   {isError && (
@@ -189,10 +190,10 @@ export function ConfigPage() {
                         </button>
                      </p>
                   )}
-                  <div className="mb-4 flex items-center justify-between">
-                     <div className="flex items-center gap-2">
-                        <HiTag className="text-primary-600 h-5 w-5" />
-                        <h6 className="text-sm font-medium text-gray-700">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                     <div className="flex min-w-0 items-center gap-2">
+                        <HiTag className="text-primary-600 hidden h-4 w-4 shrink-0 sm:block" />
+                        <h6 className="truncate text-xs font-medium text-gray-700 sm:text-sm">
                            Gerenciador de Etiquetas
                         </h6>
                         <Badge color="primary" size="sm">
@@ -203,6 +204,7 @@ export function ConfigPage() {
                         <Button
                            color="primary"
                            size="xs"
+                           className="shrink-0 whitespace-nowrap"
                            onClick={openCreateModal}
                         >
                            <HiPlus className="mr-1.5 h-3 w-3" />
@@ -212,30 +214,35 @@ export function ConfigPage() {
                   </div>
 
                   {/* Lista de Etiquetas */}
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                      {etiquetas.map((etiqueta, index) => (
                         <div
                            key={etiqueta.id ?? `etiqueta-${index}`}
-                           className="flex items-center justify-between rounded border border-slate-200 bg-white p-2.5 transition-all hover:border-slate-200"
+                           className="flex min-w-0 items-center justify-between gap-1 rounded border border-slate-200 bg-white p-2.5 transition-all hover:border-slate-200"
                         >
-                           <div className="flex items-center gap-3">
+                           <div className="flex min-w-0 items-center gap-2">
                               <span
-                                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-white"
+                                 className="inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-white"
                                  style={{ backgroundColor: etiqueta.cor }}
                               >
-                                 <HiTag className="h-3 w-3" />
-                                 {etiqueta.nome}
+                                 <HiTag className="h-3 w-3 shrink-0" />
+                                 <span
+                                    className="truncate"
+                                    title={etiqueta.nome}
+                                 >
+                                    {etiqueta.nome}
+                                 </span>
                               </span>
                               {etiqueta.descricao && (
                                  <p
-                                    className="max-w-37.5 truncate text-xs text-gray-500"
+                                    className="min-w-0 truncate text-xs text-gray-500"
                                     title={etiqueta.descricao}
                                  >
                                     {etiqueta.descricao}
                                  </p>
                               )}
                            </div>
-                           <div className="flex items-center gap-1">
+                           <div className="flex shrink-0 items-center gap-1">
                               {/* Editar é o mesmo POST de criar na API */}
                               <PermBased
                                  resource="cegep.missoes"
@@ -274,7 +281,7 @@ export function ConfigPage() {
                   {etiquetas.length === 0 && (
                      <div className="py-8 text-center">
                         <HiTag className="mx-auto mb-3 h-12 w-12 text-gray-300" />
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                            Nenhuma etiqueta criada
                         </p>
                         <PermBased
@@ -283,7 +290,7 @@ export function ConfigPage() {
                         >
                            <button
                               onClick={openCreateModal}
-                              className="text-primary-700 hover:text-primary-800 mt-2 text-sm font-medium"
+                              className="text-primary-700 hover:text-primary-800 mt-2 text-xs font-medium"
                            >
                               Criar primeira etiqueta
                            </button>
@@ -298,41 +305,41 @@ export function ConfigPage() {
          <Modal
             show={!!etiquetaToDelete}
             onClose={() => setEtiquetaToDelete(null)}
-            size="md"
+            size="sm"
          >
             <ModalHeader className="border-b border-red-200 bg-linear-to-r from-red-50 to-orange-50">
                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-red-300 bg-red-100">
-                     <HiExclamation className="text-xl text-red-600" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-red-300 bg-red-100">
+                     <HiExclamation className="text-lg text-red-600" />
                   </div>
                   <div>
-                     <h3 className="text-lg font-bold text-red-900">
+                     <h3 className="text-sm font-bold text-red-900">
                         Excluir Etiqueta
                      </h3>
-                     <p className="text-sm text-red-700">
+                     <p className="text-xs text-red-700">
                         Esta ação não pode ser desfeita
                      </p>
                   </div>
                </div>
             </ModalHeader>
-            <ModalBody className="py-6">
-               <div className="space-y-4">
+            <ModalBody className="py-5">
+               <div className="space-y-3.5">
                   <div className="flex items-center gap-3 rounded bg-gray-50 p-3">
                      <div
                         className="h-4 w-4 shrink-0 rounded-full"
                         style={{ backgroundColor: etiquetaToDelete?.cor }}
                      />
-                     <span className="font-medium text-gray-800">
+                     <span className="text-sm font-medium text-gray-800">
                         {etiquetaToDelete?.nome}
                      </span>
                   </div>
                   <div className="rounded border border-amber-200 bg-amber-50 p-3">
-                     <p className="text-sm text-amber-800">
+                     <p className="text-xs text-amber-800">
                         <strong>Atenção:</strong> Esta etiqueta será removida de
                         todas as missões onde foi atribuída.
                      </p>
                   </div>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-xs text-gray-600">
                      Tem certeza que deseja excluir esta etiqueta?
                   </p>
                </div>
@@ -340,6 +347,8 @@ export function ConfigPage() {
             <ModalFooter className="border-t border-slate-200 bg-gray-50">
                <div className="flex w-full justify-end gap-3">
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="gray"
                      onClick={() => setEtiquetaToDelete(null)}
                      disabled={saving}
@@ -347,6 +356,8 @@ export function ConfigPage() {
                      Cancelar
                   </Button>
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="red"
                      onClick={handleConfirmDelete}
                      disabled={saving}
@@ -369,23 +380,25 @@ export function ConfigPage() {
          <Modal
             show={isModalOpen}
             onClose={() => setIsModalOpen(false)}
-            size="md"
+            size="sm"
          >
             <ModalHeader>
-               {isEditing ? "Editar Etiqueta" : "Nova Etiqueta"}
+               <span className="block text-base sm:text-lg">
+                  {isEditing ? "Editar Etiqueta" : "Nova Etiqueta"}
+               </span>
             </ModalHeader>
             <ModalBody>
-               <div className="space-y-4">
+               <div className="space-y-3.5">
                   {/* Preview Area */}
-                  <div className="flex flex-col items-center rounded border border-slate-200 bg-gray-50 py-4">
+                  <div className="flex flex-col items-center rounded border border-slate-200 bg-gray-50 py-3.5">
                      <span className="mb-2 text-xs font-medium text-gray-500">
                         PREVIEW
                      </span>
                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors"
                         style={{ backgroundColor: formData.cor || "#3B82F6" }}
                      >
-                        <HiTag className="h-4 w-4" />
+                        <HiTag className="h-3.5 w-3.5" />
                         {formData.nome || "Nome da etiqueta"}
                      </span>
                   </div>
@@ -393,11 +406,13 @@ export function ConfigPage() {
                   <div>
                      <Label
                         htmlFor="etiqueta-nome"
-                        className="mb-1.5 flex text-sm font-medium text-gray-700"
+                        className="mb-1.5 flex text-xs font-medium text-gray-700"
                      >
                         Nome <span className="ml-1 text-red-500">*</span>
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="etiqueta-nome"
                         type="text"
                         value={formData.nome || ""}
@@ -412,11 +427,13 @@ export function ConfigPage() {
                   <div>
                      <Label
                         htmlFor="etiqueta-descricao"
-                        className="mb-1.5 flex text-sm font-medium text-gray-700"
+                        className="mb-1.5 flex text-xs font-medium text-gray-700"
                      >
                         Descrição
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="etiqueta-descricao"
                         type="text"
                         value={formData.descricao || ""}
@@ -431,7 +448,7 @@ export function ConfigPage() {
                   </div>
 
                   <div>
-                     <Label className="mb-1.5 flex text-sm font-medium text-gray-700">
+                     <Label className="mb-1.5 flex text-xs font-medium text-gray-700">
                         Cor
                      </Label>
                      <div className="flex flex-wrap gap-2 rounded border border-slate-200 bg-gray-50 p-3">
@@ -443,14 +460,14 @@ export function ConfigPage() {
                                  onClick={() =>
                                     setFormData({ ...formData, cor })
                                  }
-                                 className={`group relative flex h-8 w-8 items-center justify-center rounded-full transition-all ${isSelected ? "ring-primary-500 ring-2 ring-offset-2" : "hover:scale-110"}`}
+                                 className={`group relative flex h-7 w-7 items-center justify-center rounded-full transition-all ${isSelected ? "ring-primary-500 ring-2 ring-offset-2" : "hover:scale-110"}`}
                                  style={{ backgroundColor: cor }}
                                  title={cor}
                                  aria-label={`Selecionar cor ${cor}`}
                                  aria-pressed={isSelected}
                               >
                                  {isSelected && (
-                                    <HiCheck className="h-5 w-5 text-white drop-shadow-sm" />
+                                    <HiCheck className="h-4 w-4 text-white drop-shadow-sm" />
                                  )}
                               </button>
                            );
@@ -461,6 +478,8 @@ export function ConfigPage() {
             </ModalBody>
             <ModalFooter className="flex justify-end gap-2 bg-gray-50">
                <Button
+                  size="sm"
+                  className="text-xs"
                   color="gray"
                   onClick={() => setIsModalOpen(false)}
                   disabled={saving}
@@ -468,6 +487,8 @@ export function ConfigPage() {
                   Cancelar
                </Button>
                <Button
+                  size="sm"
+                  className="text-xs"
                   color="primary"
                   onClick={handleSaveEtiqueta}
                   disabled={saving || !formData.nome}

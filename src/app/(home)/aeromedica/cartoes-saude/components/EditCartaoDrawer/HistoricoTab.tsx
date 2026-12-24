@@ -177,7 +177,7 @@ export default function HistoricoTab({ userId }: { userId: number }) {
    if (isError) {
       return (
          <div role="alert" className="space-y-2 py-4 text-center">
-            <p className="text-sm text-red-600">
+            <p className="text-xs text-red-600">
                {error instanceof Error
                   ? error.message
                   : "Não foi possível carregar o histórico."}
@@ -197,13 +197,13 @@ export default function HistoricoTab({ userId }: { userId: number }) {
    if (logs.length === 0) {
       return (
          <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center">
-            <HiClock className="mb-3 h-10 w-10 text-gray-400" />
-            <p className="font-medium text-gray-600">
+            <HiClock className="mb-3 h-9 w-9 text-gray-400" />
+            <p className="text-sm font-medium text-gray-600">
                Sem registros de alteração
             </p>
             {/* Sem "agora": o texto continuaria dizendo isso daqui a um ano
                 para todo militar que nunca teve alteração. */}
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-gray-500">
                Alterações anteriores à implantação da auditoria não constam da
                trilha.
             </p>

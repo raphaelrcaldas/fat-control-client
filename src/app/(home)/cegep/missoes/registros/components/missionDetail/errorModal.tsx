@@ -21,16 +21,16 @@ export function ErrorModal({
                <div className="rounded-md bg-red-100 p-2 shadow-sm">
                   <MdError className="size-6 text-red-600" />
                </div>
-               <span className="text-xl font-bold text-gray-800">
+               <span className="text-lg font-bold text-gray-800">
                   {errorTitle}
                </span>
             </div>
          </ModalHeader>
-         <ModalBody className="p-6">
+         <ModalBody className="p-4 sm:p-5">
             <div className="flex flex-col gap-6">
                {/* Mensagem de erro */}
                <div className="rounded border-l-4 border-red-500 bg-red-50 p-4">
-                  <p className="text-sm font-medium whitespace-pre-wrap text-gray-800">
+                  <p className="text-xs font-medium whitespace-pre-wrap text-gray-800">
                      {errorMessage}
                   </p>
                </div>
@@ -38,13 +38,14 @@ export function ErrorModal({
                {/* Botão de fechar */}
                <div className="flex justify-center pt-2">
                   <Button
+                     size="sm"
                      color="gray"
-                     className="w-32"
+                     className="w-32 text-xs"
                      onClick={onClose}
                      type="button"
                   >
                      <div className="flex items-center gap-2">
-                        <MdClose className="size-5" />
+                        <MdClose className="size-4" />
                         <span>Fechar</span>
                      </div>
                   </Button>

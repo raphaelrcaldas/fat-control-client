@@ -54,7 +54,7 @@ export function FeedbackCard({
          type="button"
          onClick={() => onAbrir(feedback.id)}
          className={clsx(
-            "group relative block w-full rounded border border-slate-200 bg-white py-3 pr-9 pl-3 text-left shadow-sm transition-colors",
+            "group relative block w-full rounded border border-slate-200 bg-white py-2.5 pr-8 pl-2.5 text-left shadow-sm transition-colors",
             "hover:border-primary-600/40 hover:shadow-md",
             "focus-visible:ring-primary-600 outline-none focus-visible:ring-2"
          )}
@@ -63,13 +63,13 @@ export function FeedbackCard({
          }${quem ? `, última mensagem de ${quem}` : ""}`}
       >
          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600">
-               <Icone className="size-4" aria-hidden />
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600">
+               <Icone className="size-3.5" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
                <div className="flex min-w-0 items-center gap-2">
                   <h2
-                     className="min-w-0 flex-1 truncate text-sm font-bold text-slate-900"
+                     className="min-w-0 flex-1 truncate text-xs font-bold text-slate-900"
                      title={feedback.titulo}
                   >
                      {feedback.titulo}
@@ -92,10 +92,10 @@ export function FeedbackCard({
             </div>
          </div>
 
-         <div className="mt-2 flex min-w-0 items-center gap-2">
+         <div className="mt-1.5 flex min-w-0 items-center gap-2">
             <p
                className={clsx(
-                  "min-w-0 flex-1 truncate text-sm",
+                  "min-w-0 flex-1 truncate text-xs",
                   novaMensagem ? "text-slate-900" : "text-slate-600"
                )}
                title={quem ? `${quem}: ${previa}` : previa}
@@ -119,7 +119,7 @@ export function FeedbackCard({
 
          <HiChevronRight
             aria-hidden
-            className="group-hover:text-primary-600 absolute top-1/2 right-3 size-4 -translate-y-1/2 text-slate-300"
+            className="group-hover:text-primary-600 absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-slate-300"
          />
       </button>
    );

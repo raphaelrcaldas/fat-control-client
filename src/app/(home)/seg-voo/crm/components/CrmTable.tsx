@@ -23,7 +23,7 @@ const SimpleDateCell = memo(function SimpleDateCell({
    dateStr: string | null | undefined;
 }) {
    return (
-      <span className="text-sm text-gray-700 tabular-nums">
+      <span className="text-xs text-gray-700 tabular-nums">
          {formatDate(dateStr)}
       </span>
    );
@@ -33,14 +33,14 @@ const SimpleDateCell = memo(function SimpleDateCell({
 // sem competir com o nome do militar.
 const TrigCell = memo(function TrigCell({ trig }: { trig: string }) {
    return (
-      <span className="font-mono text-sm font-semibold tracking-wide text-slate-600 uppercase">
+      <span className="font-mono text-xs font-semibold tracking-wide text-slate-600 uppercase">
          {trig}
       </span>
    );
 });
 
 // Função com a cor do catálogo da org (mesmo chip de /admin/funcoes): a cor
-// é o que deixa a coluna varrível de relance. `w-12` fixo para o chip não
+// é o que deixa a coluna varrível de relance. `w-10` fixo para o chip não
 // mudar de largura entre códigos e a coluna não oscilar linha a linha.
 const FuncCell = memo(function FuncCell({
    func,
@@ -54,7 +54,7 @@ const FuncCell = memo(function FuncCell({
    return (
       <span
          className={clsx(
-            "inline-grid w-12 place-items-center rounded px-2 py-0.5 font-mono text-xs font-bold uppercase ring-1 ring-inset",
+            "inline-grid w-10 place-items-center rounded px-2 py-0.5 font-mono text-xs font-bold uppercase ring-1 ring-inset",
             badge
          )}
          title={label}
@@ -75,9 +75,9 @@ const DateCell = memo(function DateCell({
 
    return (
       <div className="flex items-center justify-center gap-1.5">
-         <Icon className={clsx("h-4 w-4 shrink-0", config.color)} />
+         <Icon className={clsx("h-3.5 w-3.5 shrink-0", config.color)} />
          <span
-            className={clsx("text-sm font-medium tabular-nums", config.color)}
+            className={clsx("text-xs font-medium tabular-nums", config.color)}
          >
             {formatDate(dateStr)}
          </span>
@@ -108,7 +108,7 @@ const SortableHeader = memo(function SortableHeader({
    return (
       <TableHeadCell
          className={clsx(
-            "cursor-pointer px-4 py-2 font-semibold transition-colors select-none hover:text-gray-900",
+            "cursor-pointer px-3 py-2 font-semibold transition-colors select-none hover:text-gray-900",
             !alignStart && "text-center"
          )}
          onClick={() => onSort(field)}
@@ -217,21 +217,21 @@ const CrmRow = memo(function CrmRow({
          >
             <span className="sr-only">{`Status: ${config.label}`}</span>
          </TableCell>
-         <TableCell className="px-4 py-2 font-medium whitespace-nowrap text-gray-900 uppercase">
+         <TableCell className="px-3 py-2 font-medium whitespace-nowrap text-gray-900 uppercase">
             <p className="font-semibold">
                {item.p_g} {item.nome_guerra}
             </p>
          </TableCell>
-         <TableCell className="px-4 py-2 text-center whitespace-nowrap">
+         <TableCell className="px-3 py-2 text-center whitespace-nowrap">
             <TrigCell trig={item.trig} />
          </TableCell>
-         <TableCell className="px-4 py-2 text-center whitespace-nowrap">
+         <TableCell className="px-3 py-2 text-center whitespace-nowrap">
             <FuncCell func={item.func} label={funcLabel} badge={funcBadge} />
          </TableCell>
-         <TableCell className="px-4 py-2 text-center whitespace-nowrap">
+         <TableCell className="px-3 py-2 text-center whitespace-nowrap">
             <SimpleDateCell dateStr={item.crm?.data_realizacao} />
          </TableCell>
-         <TableCell className="px-4 py-2 whitespace-nowrap">
+         <TableCell className="px-3 py-2 whitespace-nowrap">
             <DateCell dateStr={item.crm?.data_validade} />
          </TableCell>
       </TableRow>
@@ -277,7 +277,7 @@ const CrmTable = memo(function CrmTable({
 
    return (
       <div className="overflow-x-auto">
-         <Table hoverable>
+         <Table hoverable theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0">
@@ -291,13 +291,13 @@ const CrmTable = memo(function CrmTable({
                      onSort={onSort}
                      alignStart
                   />
-                  <TableHeadCell className="px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="px-3 py-2 text-center font-semibold">
                      Trigrama
                   </TableHeadCell>
-                  <TableHeadCell className="px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="px-3 py-2 text-center font-semibold">
                      Função
                   </TableHeadCell>
-                  <TableHeadCell className="px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="px-3 py-2 text-center font-semibold">
                      Realização
                   </TableHeadCell>
                   <SortableHeader

@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import { TextInput, Button } from "flowbite-react";
 import { HiSearch, HiX } from "react-icons/hi";
@@ -68,7 +69,7 @@ export default function Filters({
 
    return (
       <>
-         <div className="flex flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center">
+         <div className="flex flex-col gap-3 p-3 md:flex-row md:flex-wrap md:items-center">
             <div className="flex gap-2 md:min-w-64 md:flex-1 md:basis-64">
                <div className="min-w-0 flex-1">
                   <TextInput
@@ -79,7 +80,8 @@ export default function Filters({
                      placeholder="Buscar por nome ou SARAM..."
                      value={busca}
                      onChange={(e) => onBuscaChange(e.target.value)}
-                     sizing="md"
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                   />
                </div>
                <Button
@@ -89,9 +91,8 @@ export default function Filters({
                   onClick={() => setShowFilters((v) => !v)}
                   aria-expanded={showFilters}
                   aria-controls="cartoes-instrucao-filtros"
-                  // `h-auto`: estica até a altura da busca (o `h-10` do
-                  // Button md fica 1,6px abaixo do TextInput md).
-                  className="h-auto shrink-0 md:hidden"
+                  // `h-auto`: estica até a altura da busca, ao lado.
+                  className="h-auto shrink-0 px-3 text-xs md:hidden"
                >
                   <span className="flex items-center gap-1.5">
                      <MdFilterList className="h-4 w-4" />
@@ -113,6 +114,7 @@ export default function Filters({
                   options={pgOptions}
                   selected={filterPG}
                   onChange={onFilterPGChange}
+                  sizing="sm"
                   placeholder="P/G"
                   ariaLabel="Posto/graduação"
                   className="min-w-0 md:w-44"
@@ -132,11 +134,12 @@ export default function Filters({
                >
                   <span
                      aria-hidden
-                     className="shrink-0 text-sm font-medium text-slate-600"
+                     className="shrink-0 text-xs font-medium text-slate-600"
                   >
                      Cartão
                   </span>
                   <SegmentedControl
+                     sizing="sm"
                      options={CARTAO_OPTIONS}
                      value={cartao}
                      onChange={onCartaoChange}
@@ -151,7 +154,7 @@ export default function Filters({
              a lista não descer quando os dados chegam. `min-h`: o "Limpar
              filtros" é mais alto que o texto. */}
          {!semDados && (
-            <div className="flex min-h-11 items-center justify-between border-t border-slate-200 bg-gray-50 px-4 py-2 text-sm">
+            <div className="flex min-h-10 items-center justify-between border-t border-slate-200 bg-gray-50 px-3 py-1.5 text-xs">
                {isLoading ? (
                   <div
                      aria-hidden

@@ -12,7 +12,7 @@ export default function MissaoPage() {
    if (!Number.isFinite(id)) {
       return (
          <div
-            className="rounded border border-slate-200 bg-white p-4 text-sm text-red-800 shadow-sm"
+            className="rounded border border-slate-200 bg-white p-4 text-xs text-red-800 shadow-sm"
             role="alert"
          >
             Missão inválida.

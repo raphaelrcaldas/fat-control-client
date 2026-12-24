@@ -7,8 +7,8 @@ const STAT_CARDS = [0, 1, 2, 3];
 const TABLE_ROWS = [0, 1, 2];
 
 /** Larguras fixas por subcoluna — espelham HorasAnvTable (HV_W / PSO_W). */
-const HV_W = "min-w-12";
-const PSO_W = "min-w-8";
+const HV_W = "min-w-10";
+const PSO_W = "min-w-7";
 
 /** Célula numérica em estado de carregamento (bloco pulse centralizado). */
 function SkelNumCell({
@@ -28,8 +28,8 @@ function SkelNumCell({
             className
          )}
       >
-         {/* Altura de uma linha de texto da célula real (17,5px) */}
-         <div className="flex h-[17.5px] items-center justify-center">
+         {/* Altura de uma linha de texto da célula real (16px) */}
+         <div className="flex h-4 items-center justify-center">
             <div
                className={clsx(
                   "h-3 animate-pulse rounded",
@@ -51,7 +51,7 @@ export function HorasAnvSkeleton() {
             {STAT_CARDS.map((i) => (
                <div
                   key={i}
-                  className="rounded border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded border border-slate-200 bg-white p-3 shadow-sm sm:p-3.5"
                >
                   <div className="flex items-center gap-3">
                      <div className="hidden h-10 w-10 shrink-0 animate-pulse rounded-md bg-slate-200 sm:block" />
@@ -59,12 +59,12 @@ export function HorasAnvSkeleton() {
                         <div className="flex h-[15px] items-center">
                            <div className="h-2.5 w-16 animate-pulse rounded bg-slate-100" />
                         </div>
-                        <div className="flex h-[26.25px] items-center">
+                        <div className="flex h-6.25 items-center">
                            <div className="h-5 w-24 animate-pulse rounded bg-slate-200" />
                         </div>
                      </div>
                   </div>
-                  <div className="mt-2 flex h-[14px] items-center">
+                  <div className="mt-2 flex h-4 items-center">
                      <div className="h-2.5 w-32 animate-pulse rounded bg-slate-100" />
                   </div>
                </div>
@@ -74,13 +74,13 @@ export function HorasAnvSkeleton() {
          {/* Tabela — espelha a matriz 12 meses × HV/PSO de HorasAnvTable */}
          <div aria-hidden>
             <div className="max-h-[70vh] overflow-auto rounded border border-slate-200 bg-white shadow-sm">
-               <table className="w-full border-collapse text-center text-sm whitespace-nowrap">
+               <table className="w-full border-collapse text-center text-xs whitespace-nowrap">
                   <thead>
                      {/* Linha 1: ANV + mês cobrindo HV/PSO + Total (texto estático) */}
                      <tr>
                         <th
                            rowSpan={2}
-                           className="sticky top-0 left-0 z-30 h-7 border-r border-b border-slate-300 bg-slate-100 px-3 align-middle font-bold text-slate-700"
+                           className="sticky top-0 left-0 z-30 h-7 border-r border-b border-slate-300 bg-slate-100 px-2 align-middle font-bold text-slate-700"
                         >
                            ANV
                         </th>
@@ -149,8 +149,8 @@ export function HorasAnvSkeleton() {
                   <tbody className="divide-y divide-slate-100">
                      {TABLE_ROWS.map((row) => (
                         <tr key={row}>
-                           <td className="sticky left-0 z-10 border-r border-slate-300 bg-white px-3 py-1.5">
-                              <div className="flex h-[17.5px] items-center justify-center">
+                           <td className="sticky left-0 z-10 border-r border-slate-300 bg-white px-2 py-1.5">
+                              <div className="flex h-4 items-center justify-center">
                                  <div className="h-3 w-9 animate-pulse rounded bg-slate-200" />
                               </div>
                            </td>
@@ -178,7 +178,7 @@ export function HorasAnvSkeleton() {
 
                      {/* Linha TOTAL */}
                      <tr>
-                        <td className="sticky left-0 z-10 border-t border-r border-slate-300 bg-slate-200 px-3 py-1.5 font-bold text-slate-800">
+                        <td className="sticky left-0 z-10 border-t border-r border-slate-300 bg-slate-200 px-2 py-1.5 font-bold text-slate-800">
                            TOTAL
                         </td>
                         {MONTH_LABELS.map((m) => (

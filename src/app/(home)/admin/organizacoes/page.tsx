@@ -143,9 +143,9 @@ export default function OrganizacoesPage() {
             />
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   Erro ao carregar organizações. Por favor, tente novamente.
                </p>
                <Button
@@ -180,7 +180,12 @@ export default function OrganizacoesPage() {
                }
                action={
                   canManage && (
-                     <Button color="light" onClick={handleOpenCreateModal}>
+                     <Button
+                        className="text-xs"
+                        size="sm"
+                        color="light"
+                        onClick={handleOpenCreateModal}
+                     >
                         <FaPlus className="mr-2 h-4 w-4" />
                         Nova Organização
                      </Button>

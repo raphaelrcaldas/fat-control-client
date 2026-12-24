@@ -40,21 +40,26 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
    };
 
    return (
-      <Modal show={!!result} size="3xl" onClose={onClose} dismissible>
-         <ModalHeader>Resultado da Importação</ModalHeader>
+      <Modal show={!!result} size="2xl" onClose={onClose} dismissible>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Resultado da Importação
+            </span>
+         </ModalHeader>
          <ModalBody>
             {result && (
                <div>
                   <div ref={resultRef} className="bg-white p-2">
-                     <h3 className="mb-2 text-center text-lg font-semibold">
+                     <h3 className="mb-2 text-center text-base font-semibold">
                         Ano Referência: {result.ano_ref}
                      </h3>
-                     <h3 className="mb-4 text-center text-sm text-gray-500">
+                     <h3 className="mb-3.5 text-center text-xs text-gray-500">
                         Verificado em {dateStr}
                      </h3>
                      <Table
                         theme={{
                            root: {
+                              base: "w-full text-left text-xs text-gray-500",
                               wrapper:
                                  "relative overflow-x-auto rounded border border-slate-200 shadow-sm",
                            },
@@ -62,16 +67,16 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
                      >
                         <TableHead>
                            <TableRow className="text-center">
-                              <TableHeadCell className="bg-gray-200 px-3 py-2">
+                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
                                  Esforço Aéreo
                               </TableHeadCell>
-                              <TableHeadCell className="bg-gray-200 px-3 py-2">
+                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
                                  Antes
                               </TableHeadCell>
-                              <TableHeadCell className="bg-gray-200 px-3 py-2">
+                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
                                  Depois
                               </TableHeadCell>
-                              <TableHeadCell className="bg-gray-200 px-3 py-2">
+                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
                                  Variação
                               </TableHeadCell>
                            </TableRow>
@@ -95,7 +100,7 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
                                     >
                                        {row.descricao}
                                     </TableCell>
-                                    <TableCell className="px-3 py-2">
+                                    <TableCell className="px-2.5 py-1.75">
                                        {isNew ? (
                                           <span className="text-xs text-gray-400">
                                              novo
@@ -104,7 +109,7 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
                                           minutesToTime(antes)
                                        )}
                                     </TableCell>
-                                    <TableCell className="px-3 py-2">
+                                    <TableCell className="px-2.5 py-1.75">
                                        {isRemoved ? (
                                           <span className="text-xs text-gray-400">
                                              removido
@@ -115,7 +120,7 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
                                     </TableCell>
                                     <TableCell
                                        className={clsx(
-                                          "px-3 py-2 font-semibold",
+                                          "px-2.5 py-1.75 font-semibold",
                                           {
                                              "text-green-700": diff > 0,
                                              "text-red-600": diff < 0,
@@ -129,17 +134,17 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
                            })}
                            {/* Total */}
                            <TableRow className="text-center font-semibold text-gray-900">
-                              <TableCell className="bg-gray-100 px-3 py-2 text-left">
+                              <TableCell className="bg-gray-100 px-2.5 py-1.75 text-left">
                                  Total Esquadrão
                               </TableCell>
-                              <TableCell className="bg-gray-100 px-3 py-2">
+                              <TableCell className="bg-gray-100 px-2.5 py-1.75">
                                  {minutesToTime(result.total_antes)}
                               </TableCell>
-                              <TableCell className="bg-gray-100 px-3 py-2">
+                              <TableCell className="bg-gray-100 px-2.5 py-1.75">
                                  {minutesToTime(result.total_depois)}
                               </TableCell>
                               <TableCell
-                                 className={clsx("bg-gray-100 px-3 py-2", {
+                                 className={clsx("bg-gray-100 px-2.5 py-1.75", {
                                     "text-green-700":
                                        result.total_depois -
                                           result.total_antes >
@@ -158,8 +163,10 @@ export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
                         </TableBody>
                      </Table>
                   </div>
-                  <div className="mt-4 flex justify-center">
+                  <div className="mt-3.5 flex justify-center">
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="primary"
                         onClick={handleDownload}
                         disabled={isCapturing}

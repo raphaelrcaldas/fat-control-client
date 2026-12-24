@@ -11,6 +11,7 @@ import { MultiSelect } from "@/components/MultiSelect";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import type { FuncType, OperType } from "../types/trip.types";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 type TripFilterState = {
    name: string;
@@ -98,11 +99,13 @@ export function TripFilters({
    }
 
    return (
-      <div className="space-y-3 border-b border-slate-200 p-3 sm:p-4">
+      <div className="space-y-3 border-b border-slate-200 p-3">
          <div className="flex flex-col md:flex-row md:items-center md:gap-3">
             <div className="flex gap-3 md:flex-1">
                <div className="flex-1">
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      icon={HiSearch}
                      type="search"
                      aria-label="Buscar tripulante"
@@ -112,11 +115,10 @@ export function TripFilters({
                      disabled={disabled}
                   />
                </div>
-               {/* `h-auto`: estica até a altura da busca (o `h-10` do Button md
-                   deixava 1,6px mais baixo — ver frontend-armadilhas.md). */}
+               {/* `h-auto`: estica até a altura da busca, ao lado. */}
                <Button
                   color="light"
-                  className="h-auto shrink-0 md:hidden"
+                  className="h-auto shrink-0 text-xs md:hidden"
                   onClick={() => setFiltersOpen((open) => !open)}
                   disabled={disabled}
                   aria-expanded={filtersOpen}
@@ -155,9 +157,10 @@ export function TripFilters({
                          e radios de dentro. */}
                      <fieldset
                         disabled={disabled}
-                        className="w-full min-w-0 disabled:opacity-50 md:w-44"
+                        className="w-full min-w-0 disabled:opacity-50 md:w-40"
                      >
                         <MultiSelect
+                           sizing="sm"
                            options={postoGradRecords.map((posto) => ({
                               value: posto.short,
                               label: posto.mid,
@@ -174,9 +177,10 @@ export function TripFilters({
                      <div className="flex gap-3 md:contents">
                         <fieldset
                            disabled={disabled}
-                           className="min-w-0 flex-1 disabled:opacity-50 md:w-40 md:flex-none"
+                           className="min-w-0 flex-1 disabled:opacity-50 md:w-36 md:flex-none"
                         >
                            <MultiSelect
+                              sizing="sm"
                               options={funcoes.map((f) => ({
                                  value: f.cod,
                                  label: compacto
@@ -191,9 +195,10 @@ export function TripFilters({
 
                         <fieldset
                            disabled={disabled}
-                           className="min-w-0 flex-1 disabled:opacity-50 md:w-48 md:flex-none"
+                           className="min-w-0 flex-1 disabled:opacity-50 md:w-44 md:flex-none"
                         >
                            <MultiSelect
+                              sizing="sm"
                               options={Object.entries(OPER_LABELS).map(
                                  ([key, value]) => ({
                                     value: key,
@@ -217,6 +222,7 @@ export function TripFilters({
                         className="w-full min-w-0 self-start disabled:opacity-50 md:w-auto"
                      >
                         <SegmentedControl
+                           sizing="sm"
                            options={[
                               { label: "Ativos", value: "true" },
                               { label: "Inativos", value: "false" },

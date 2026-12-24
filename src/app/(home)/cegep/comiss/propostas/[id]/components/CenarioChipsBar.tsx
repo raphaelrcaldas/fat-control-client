@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Button,
@@ -75,7 +76,7 @@ export function CenarioChipsBar({
    const podeComparar = cenarios.length > 1;
 
    return (
-      <div className="rounded border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
+      <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             {/* `relative` para o indicador de overflow; o gradiente à direita
                 avisa que o trilho de cenários continua fora da tela no
@@ -112,7 +113,7 @@ export function CenarioChipsBar({
                         type="button"
                         onClick={onAdd}
                         title="Duplica o cenário ativo como ponto de partida"
-                        className="focus-visible:ring-primary-500 flex w-36 shrink-0 flex-col items-center justify-center gap-1 rounded border border-dashed border-slate-300 px-3 py-2 text-slate-500 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus-visible:ring-2"
+                        className="focus-visible:ring-primary-500 flex w-32 shrink-0 flex-col items-center justify-center gap-1 rounded border border-dashed border-slate-300 px-3 py-2 text-slate-500 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus-visible:ring-2"
                      >
                         <HiOutlinePlus className="h-4 w-4" />
                         <span className="text-xs font-semibold">
@@ -125,7 +126,7 @@ export function CenarioChipsBar({
 
             <div className="flex shrink-0 items-center gap-2">
                <Button
-                  size="sm"
+                  size="xs"
                   color="light"
                   onClick={onCompare}
                   disabled={!podeComparar}
@@ -143,7 +144,7 @@ export function CenarioChipsBar({
                    inteiro, em vez de virar dois itens desabilitados. */}
                {podeEditar && (
                   <Dropdown
-                     size="sm"
+                     size="xs"
                      color="light"
                      arrowIcon={false}
                      disabled={!ativo}
@@ -214,11 +215,15 @@ function RenomearCenarioModal({
    const valido = nome.trim().length > 0;
 
    return (
-      <Modal show={!!cenario} size="md" onClose={onClose} dismissible>
-         <ModalHeader>Renomear cenário</ModalHeader>
+      <Modal show={!!cenario} size="sm" onClose={onClose} dismissible>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">Renomear cenário</span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-3">
                <TextInput
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   id="cenario-nome"
                   value={nome}
                   autoFocus
@@ -234,12 +239,12 @@ function RenomearCenarioModal({
                   continua vindo da ordem dos cenários.
                </p>
                <div className="flex justify-end gap-2">
-                  <Button color="light" size="sm" onClick={onClose}>
+                  <Button color="light" size="xs" onClick={onClose}>
                      Cancelar
                   </Button>
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      disabled={!valido}
                      onClick={() => onConfirm(nome.trim())}
                   >
@@ -265,17 +270,17 @@ function RemoverCenarioModal({
    const linhas = cenario?.linhas.length ?? 0;
 
    return (
-      <Modal show={!!cenario} size="md" onClose={onClose} popup dismissible>
+      <Modal show={!!cenario} size="sm" onClose={onClose} popup dismissible>
          <ModalHeader />
          <ModalBody>
             <div className="px-2 pb-2 text-center">
-               <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-                  <HiOutlineExclamationTriangle className="h-8 w-8 text-red-600" />
+               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                  <HiOutlineExclamationTriangle className="h-7 w-7 text-red-600" />
                </div>
-               <h3 className="mb-2 text-lg font-semibold text-slate-900">
+               <h3 className="mb-2 text-sm font-semibold text-slate-900">
                   Remover “{cenario?.nome}”?
                </h3>
-               <p className="mb-6 text-sm text-slate-600">
+               <p className="mb-5 text-xs text-slate-600">
                   {linhas === 0
                      ? "O cenário está vazio."
                      : linhas === 1
@@ -284,10 +289,20 @@ function RemoverCenarioModal({
                   A remoção só vale de fato quando você salvar a proposta.
                </p>
                <div className="flex justify-center gap-3">
-                  <Button color="red" onClick={onConfirm}>
+                  <Button
+                     color="red"
+                     size="sm"
+                     className="text-xs"
+                     onClick={onConfirm}
+                  >
                      Sim, remover
                   </Button>
-                  <Button color="light" onClick={onClose}>
+                  <Button
+                     color="light"
+                     size="sm"
+                     className="text-xs"
+                     onClick={onClose}
+                  >
                      Cancelar
                   </Button>
                </div>

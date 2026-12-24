@@ -23,7 +23,7 @@ export function TotaisMensais({
          tabIndex={0}
          className="focus-visible:outline-primary-600 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
-         <Table hoverable className="text-xs sm:text-sm">
+         <Table hoverable className="text-xs">
             <TableHead>
                <TableRow>
                   {[
@@ -36,7 +36,7 @@ export function TotaisMensais({
                   ].map((nome) => (
                      <TableHeadCell
                         key={nome}
-                        className="px-2 py-2 text-center text-slate-600"
+                        className="px-1.5 py-1.5 text-center text-slate-600 sm:px-2 sm:py-1.75"
                      >
                         {nome}
                      </TableHeadCell>
@@ -50,7 +50,7 @@ export function TotaisMensais({
                   { periodo: "Geral", metricas: resumo.acumulado_geral },
                ].map(({ periodo, metricas }) => (
                   <TableRow key={periodo}>
-                     <TableCell className="px-2 py-2 text-center font-semibold text-slate-900">
+                     <TableCell className="px-1.5 py-1.5 text-center font-semibold text-slate-900 sm:px-2 sm:py-1.75">
                         {periodo}
                      </TableCell>
                      {[
@@ -61,12 +61,12 @@ export function TotaisMensais({
                      ].map((valor, i) => (
                         <TableCell
                            key={i}
-                           className="px-2 py-2 text-center text-slate-600 tabular-nums"
+                           className="px-1.5 py-1.5 text-center text-slate-600 tabular-nums sm:px-2 sm:py-1.75"
                         >
                            {minutesToTime(valor)}
                         </TableCell>
                      ))}
-                     <TableCell className="px-2 py-2 text-center text-slate-600 tabular-nums">
+                     <TableCell className="px-1.5 py-1.5 text-center text-slate-600 tabular-nums sm:px-2 sm:py-1.75">
                         {metricas.pousos}
                      </TableCell>
                   </TableRow>

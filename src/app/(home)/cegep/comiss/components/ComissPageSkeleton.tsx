@@ -29,9 +29,9 @@ function FieldCell() {
 /** Casca de uma seção (`SectionWrapper`): espinha + título e conteúdo. */
 function Section({ children }: { children: React.ReactNode }) {
    return (
-      <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-         <div className="mb-4 flex items-center gap-2">
-            <div className="h-4 w-1 rounded-full bg-slate-200" />
+      <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+         <div className="mb-3 flex items-center gap-2">
+            <div className="h-3.5 w-1 rounded-full bg-slate-200" />
             <Bar className="h-3.5 w-44" />
          </div>
          {children}
@@ -50,7 +50,7 @@ export function ComissPageSkeleton() {
          <span className="sr-only">Carregando comissionamento…</span>
          <div aria-hidden className="flex w-full max-w-7xl flex-col gap-2">
             {/* Barra de comando: voltar + titulo + acoes */}
-            <div className="flex items-center justify-between gap-3 rounded border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:px-4">
+            <div className="flex items-center justify-between gap-3 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm sm:px-4">
                <div className="flex items-center gap-3">
                   <Bar className="h-9 w-9 shrink-0" />
                   <Bar className="h-5 w-40" />
@@ -62,21 +62,22 @@ export function ComissPageSkeleton() {
                </div>
             </div>
 
-            {/* Identidade do militar — card com espinha e chips */}
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded border border-l-4 border-slate-200 border-l-slate-200 bg-white px-4 py-3 shadow-sm">
+            {/* Identidade do militar — insígnia, nome e chips */}
+            <div className="flex items-center justify-between gap-3 rounded border border-l-4 border-slate-200 border-l-slate-200 bg-white px-3.5 py-2.5 shadow-sm">
+               <Bar className="h-7 w-10 shrink-0 sm:w-11" />
                <div className="min-w-0 flex-1 space-y-1.5">
                   <Bar className="h-5 w-48 max-w-full" />
-                  <FaintBar className="h-3.5 w-64 max-w-full" />
+                  <FaintBar className="h-3.5 w-20 max-w-full sm:w-64" />
                </div>
-               <div className="flex shrink-0 items-center gap-2">
+               <div className="flex shrink-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
                   <Bar className="h-5 w-22" />
-                  <Bar className="h-5 w-20" />
+                  <Bar className="h-5 w-22 sm:w-20" />
                </div>
             </div>
 
             {/* Documentos de Referência */}
             <Section>
-               <div className="grid grid-cols-3 gap-2 sm:gap-3">
+               <div className="grid grid-cols-2 gap-2 min-[22.5rem]:grid-cols-3 sm:gap-3">
                   <FieldCell />
                   <FieldCell />
                   <FieldCell />
@@ -87,9 +88,9 @@ export function ComissPageSkeleton() {
             <Section>
                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {Array.from({ length: 2 }).map((_, i) => (
-                     <div key={i} className="rounded bg-slate-50 p-4">
+                     <div key={i} className="rounded bg-slate-50 p-3">
                         <Bar className="mb-3 h-4 w-24" />
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-3 sm:gap-4">
                            <StatCell />
                            <StatCell />
                            <StatCell />
@@ -101,7 +102,7 @@ export function ComissPageSkeleton() {
 
             {/* Classificação */}
             <Section>
-               <div className="grid grid-cols-3 gap-2 sm:gap-3">
+               <div className="grid grid-cols-2 gap-2 min-[22.5rem]:grid-cols-3 sm:gap-3">
                   <FieldCell />
                   <FieldCell />
                   <FieldCell />
@@ -110,8 +111,8 @@ export function ComissPageSkeleton() {
 
             {/* Métricas */}
             <Section>
-               <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-4">
+               <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-4">
                      <StatCell />
                      <StatCell />
                      <StatCell />
@@ -132,7 +133,7 @@ export function ComissPageSkeleton() {
                   {Array.from({ length: 3 }).map((_, i) => (
                      <div
                         key={i}
-                        className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4"
+                        className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:gap-4"
                      >
                         <Bar className="h-5 w-20 shrink-0" />
                         <FaintBar className="h-4 min-w-0 flex-1" />

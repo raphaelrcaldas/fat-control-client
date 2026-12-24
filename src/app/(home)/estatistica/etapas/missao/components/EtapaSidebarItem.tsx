@@ -82,7 +82,7 @@ function EtapaSidebarItemBase({
          aria-current={selected ? "true" : undefined}
          className={clsx(
             // scroll-m: o scrollIntoView deixa folga além do fade da lista
-            "relative flex w-full scroll-my-4 flex-col gap-2 overflow-hidden border border-gray-200 bg-white p-3 pl-4 text-left shadow transition",
+            "relative flex w-full scroll-my-4 flex-col gap-2 overflow-hidden border border-gray-200 bg-white p-2.5 pl-3.5 text-left shadow transition",
             "focus-visible:outline-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 enabled:hover:border-gray-300 enabled:hover:bg-gray-50",
             // Desabilitado (simulador, durante gravação): sem hover nem cursor
             // de clique, e esmaecido — sem isso o card parece interativo.
@@ -102,7 +102,7 @@ function EtapaSidebarItemBase({
       >
          <div className="flex min-w-0 flex-col gap-1">
             <div className="flex min-w-0 items-center justify-between gap-3">
-               <div className="flex min-w-0 items-center gap-1 text-sm font-semibold text-gray-900">
+               <div className="flex min-w-0 items-center gap-1 text-xs font-semibold text-gray-900">
                   {/* No mobile o card e a unica pista de qual etapa e qual — o
                       titulo "Etapa 01" do header nunca aparece junto do drawer */}
                   <span className="mr-0.5 shrink-0 font-mono text-xs text-gray-500">
@@ -128,7 +128,7 @@ function EtapaSidebarItemBase({
                      ? "sem horário"
                      : `${depHora}–${arrHora}`}
                </span>
-               <span className="flex shrink-0 items-center gap-1 font-mono text-sm font-semibold text-gray-900">
+               <span className="flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-gray-900">
                   {!alertas && (
                      <HiCheck
                         role="img"

@@ -42,7 +42,7 @@ export function UserMissionDetailModal({
              ModalContent (tema define `rounded`), senão sobra branco nos cantos */}
          <div className="relative flex max-h-[90vh] flex-col overflow-hidden rounded">
             {/* Header */}
-            <div className="from-primary-500 to-primary-700 shrink-0 bg-linear-to-r p-4 text-white">
+            <div className="from-primary-500 to-primary-700 shrink-0 bg-linear-to-r p-3.5 text-white">
                <button
                   onClick={onClose}
                   className="absolute top-3 right-3 z-10 rounded p-1.5 transition-colors hover:bg-white/20"
@@ -51,21 +51,21 @@ export function UserMissionDetailModal({
                   <HiX className="h-5 w-5" />
                </button>
 
-               <div className="mr-10 flex flex-wrap items-start justify-between gap-4">
+               <div className="flex flex-wrap items-start justify-between gap-3 sm:mr-10 sm:gap-4">
                   {/* Documento e Militar */}
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
-                     <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-md border-2 border-white/30 bg-white/20 backdrop-blur-sm">
+                  <div className="mr-7 flex min-w-0 flex-1 items-center gap-3 sm:mr-0">
+                     <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md border-2 border-white/30 bg-white/20 backdrop-blur-sm">
                         <span className="text-[10px] font-medium uppercase">
                            {missao.tipo_doc}
                         </span>
-                        <span className="text-lg font-bold">
+                        <span className="text-base font-bold">
                            {missao.n_doc}
                         </span>
                      </div>
 
                      <div className="min-w-0">
-                        <div className="mb-1 flex min-w-0 items-center justify-start gap-2">
-                           <h2 className="min-w-0 text-xl font-bold uppercase">
+                        <div className="mb-1 flex min-w-0 flex-wrap items-center justify-start gap-x-2 gap-y-1">
+                           <h2 className="min-w-0 text-base font-bold uppercase sm:text-lg">
                               {user_mis.p_g} {user_mis.user.nome_guerra}
                            </h2>
                            <Badge
@@ -77,7 +77,7 @@ export function UserMissionDetailModal({
                         </div>
                         {missao.desc && (
                            <p
-                              className="text-primary-100 truncate text-sm font-semibold"
+                              className="text-primary-100 truncate text-xs font-semibold"
                               title={missao.desc}
                            >
                               {missao.desc}
@@ -87,9 +87,9 @@ export function UserMissionDetailModal({
                   </div>
 
                   {/* Datas */}
-                  <div className="flex shrink-0 flex-wrap items-center gap-4">
-                     <div className="flex items-center gap-2 rounded bg-white/20 px-3 py-2 text-sm">
-                        <HiCalendar className="h-4 w-4" />
+                  <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:gap-3">
+                     <div className="flex items-center gap-2 rounded bg-white/20 px-2 py-1.5 text-xs sm:px-3">
+                        <HiCalendar className="h-4 w-4 shrink-0" />
                         <div className="flex flex-col">
                            <span className="text-primary-100 text-[10px]">
                               Afastamento
@@ -97,8 +97,8 @@ export function UserMissionDetailModal({
                            <span className="font-mono">{afast}</span>
                         </div>
                      </div>
-                     <div className="flex items-center gap-2 rounded bg-white/20 px-3 py-2 text-sm">
-                        <HiCalendar className="h-4 w-4" />
+                     <div className="flex items-center gap-2 rounded bg-white/20 px-2 py-1.5 text-xs sm:px-3">
+                        <HiCalendar className="h-4 w-4 shrink-0" />
                         <div className="flex flex-col">
                            <span className="text-primary-100 text-[10px]">
                               Regresso
@@ -110,10 +110,10 @@ export function UserMissionDetailModal({
                </div>
             </div>
 
-            <ModalBody className="flex-1 overflow-y-auto p-4">
+            <ModalBody className="flex-1 overflow-y-auto p-3.5">
                <SituacaoCustoAviso
                   situacao={missao.situacao_custo}
-                  className="mb-4"
+                  className="mb-3"
                />
                <MisPntsTable
                   pernoites={pnts}

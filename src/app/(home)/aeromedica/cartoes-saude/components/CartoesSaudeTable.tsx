@@ -39,9 +39,9 @@ const DateCell = memo(function DateCell({
 
    return (
       <div className="flex items-center justify-center gap-1.5">
-         <Icon className={clsx("h-4 w-4 shrink-0", config.color)} />
+         <Icon className={clsx("h-3.5 w-3.5 shrink-0", config.color)} />
          <span
-            className={clsx("text-sm font-medium tabular-nums", config.color)}
+            className={clsx("text-xs font-medium tabular-nums", config.color)}
          >
             {formatDate(dateStr)}
          </span>
@@ -55,14 +55,14 @@ const DateCell = memo(function DateCell({
 
 const AtaCell = memo(function AtaCell({ temAta }: { temAta: boolean | null }) {
    if (temAta === null) {
-      return <span className="text-sm text-gray-400">—</span>;
+      return <span className="text-xs text-gray-400">—</span>;
    }
 
    // Coluna própria (e não uma segunda linha em CEMAL): o aviso aparecia em
    // 62% das linhas, virava textura e deixava a altura de linha irregular.
    return temAta ? (
       <span className="flex items-center justify-center" title="Ata anexada">
-         <MdAttachFile className="h-4 w-4 text-slate-400" aria-hidden />
+         <MdAttachFile className="h-3.5 w-3.5 text-slate-400" aria-hidden />
          <span className="sr-only">Ata anexada</span>
       </span>
    ) : (
@@ -70,7 +70,7 @@ const AtaCell = memo(function AtaCell({ temAta }: { temAta: boolean | null }) {
          className="flex items-center justify-center"
          title="Sem ata anexada"
       >
-         <MdErrorOutline className="h-4 w-4 text-amber-700" aria-hidden />
+         <MdErrorOutline className="h-3.5 w-3.5 text-amber-700" aria-hidden />
          <span className="sr-only">Sem ata anexada</span>
       </span>
    );
@@ -103,7 +103,7 @@ const SortableHeader = memo(function SortableHeader({
    return (
       <TableHeadCell
          className={clsx(
-            "cursor-pointer px-4 py-2 font-semibold transition-colors select-none hover:text-gray-900",
+            "cursor-pointer px-3 py-2 font-semibold transition-colors select-none hover:text-gray-900",
             !alignStart && "text-center"
          )}
          onClick={() => onSort(field)}
@@ -151,7 +151,7 @@ const SortableHeader = memo(function SortableHeader({
 
 // Altura da linha é a do conteúdo: no dedo a tabela nem aparece (abaixo de
 // `md` a lista é de cards), então não há por que inflar a linha aqui.
-const CELL = "px-4 py-2 whitespace-nowrap";
+const CELL = "px-3 py-2 whitespace-nowrap";
 
 const CartoesSaudeRow = memo(function CartoesSaudeRow({
    item,
@@ -305,7 +305,7 @@ export default function CartoesSaudeTable({
       // `rounded-b`: o card pai não recorta (cortaria menus abertos dentro
       // dele), então o arredondamento da base mora aqui.
       <div className="overflow-x-auto rounded-b">
-         <Table hoverable>
+         <Table hoverable theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0">
@@ -335,10 +335,10 @@ export default function CartoesSaudeTable({
                      onSort={onSort}
                      alignStart
                   />
-                  <TableHeadCell className="px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="px-3 py-2 text-center font-semibold">
                      Prontuário
                   </TableHeadCell>
-                  <TableHeadCell className="w-12 px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="w-12 px-3 py-2 text-center font-semibold">
                      Ata
                   </TableHeadCell>
                   <SortableHeader

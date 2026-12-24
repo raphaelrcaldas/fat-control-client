@@ -64,7 +64,7 @@ export function IndicadoresMatriz({
             role="region"
             aria-label={`Matriz mensal de indicadores de ${anoRef}`}
          >
-            <table className="w-full border-collapse text-right text-sm whitespace-nowrap">
+            <table className="w-full border-collapse text-right text-xs whitespace-nowrap">
                <thead>
                   <tr>
                      <th className="sticky left-0 z-20 border-r border-b border-slate-300 bg-slate-100 px-3 py-2 text-left font-bold text-slate-700">
@@ -74,7 +74,7 @@ export function IndicadoresMatriz({
                         <th
                            key={m}
                            className={clsx(
-                              "min-w-16 border-b border-l border-slate-200 px-2 py-2 font-mono text-[11px] font-bold tracking-wide uppercase",
+                              "min-w-14 border-b border-l border-slate-200 px-2 py-2 font-mono text-[11px] font-bold tracking-wide uppercase",
                               i === highlightMonth
                                  ? "bg-primary-50 text-primary-700"
                                  : "bg-slate-100 text-slate-600"

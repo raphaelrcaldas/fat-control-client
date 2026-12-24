@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useRef, useState, type RefObject } from "react";
 import {
    Button,
@@ -49,12 +50,14 @@ export function ProjetoFormModal({
       <Modal
          show={show}
          onClose={onClose}
-         size="md"
+         size="sm"
          dismissible={!isSaving}
          initialFocus={editando ? modeloRef : idRef}
       >
          <ModalHeader>
-            {editando ? `Editar projeto ${projeto.modelo}` : "Novo projeto"}
+            <span className="block text-base sm:text-lg">
+               {editando ? `Editar projeto ${projeto.modelo}` : "Novo projeto"}
+            </span>
          </ModalHeader>
          <ProjetoForm
             key={projeto?.id_projeto ?? "novo"}
@@ -124,10 +127,14 @@ function ProjetoForm({
    return (
       <form onSubmit={handleSubmit}>
          <ModalBody>
-            <div className="grid grid-cols-[--spacing(24)_1fr] gap-4">
+            <div className="grid grid-cols-[--spacing(24)_1fr] gap-3.5">
                <div className="flex flex-col gap-2">
-                  <Label htmlFor="projeto-id">Identificador</Label>
+                  <Label className="text-xs" htmlFor="projeto-id">
+                     Identificador
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="projeto-id"
                      ref={idRef}
                      value={idProjeto}
@@ -155,8 +162,12 @@ function ProjetoForm({
                </div>
 
                <div className="flex flex-col gap-2">
-                  <Label htmlFor="projeto-modelo">Modelo</Label>
+                  <Label className="text-xs" htmlFor="projeto-modelo">
+                     Modelo
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="projeto-modelo"
                      ref={modeloRef}
                      value={modeloTexto}
@@ -175,7 +186,7 @@ function ProjetoForm({
                {idComErro && (
                   <p
                      id="projeto-id-erro"
-                     className="col-span-2 -mt-2 text-sm text-red-600"
+                     className="col-span-2 -mt-2 text-xs text-red-600"
                   >
                      O identificador tem 2 letras ou dígitos.
                   </p>
@@ -199,14 +210,15 @@ function ProjetoForm({
 
                <div className="col-span-2 flex flex-col gap-1">
                   {editando ? (
-                     <p className="text-sm text-slate-700">
+                     <p className="text-xs text-slate-700">
                         <span className="font-medium">Simulador:</span>{" "}
                         {projeto.is_sim ? "sim" : "não"}
                      </p>
                   ) : (
-                     // Mesmo controle das caixas do formulário de aeronave; o
-                     // padding leva o alvo do pill (21px) ao piso de 24px.
+                     // Mesmo controle das caixas do formulário de aeronave; o pill
+                     // já tem 24px e o padding dá folga ao alvo.
                      <ToggleSwitch
+                        theme={{ root: { label: "text-xs" } }}
                         label="Simulador"
                         checked={isSim}
                         color="dark"
@@ -226,6 +238,8 @@ function ProjetoForm({
          </ModalBody>
          <ModalFooter>
             <Button
+               className="text-xs"
+               size="sm"
                type="submit"
                color="dark"
                // `aria-disabled` em voo, não `disabled`: o botão focado por
@@ -243,7 +257,13 @@ function ProjetoForm({
                   "Salvar"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               className="text-xs"
+               size="sm"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalBody,
@@ -130,18 +131,18 @@ export function FormMilitar({
                <div className="bg-primary-100 rounded-md p-2 shadow-sm">
                   <HiUserCircle className="text-primary-600 h-6 w-6" />
                </div>
-               <span className="text-xl font-semibold text-gray-800">
+               <span className="text-lg font-semibold text-gray-800">
                   {userMis ? "Editar Militar" : "Adicionar Militar"}
                </span>
             </div>
          </ModalHeader>
-         <ModalBody className="p-6">
+         <ModalBody className="p-4 sm:p-5">
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                {/* Card de Seleção do Militar */}
                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 shadow-sm">
                   <div className="flex flex-col gap-2">
                      <div className="flex items-center justify-between">
-                        <Label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                        <Label className="flex items-center gap-2 text-xs font-semibold text-gray-700">
                            <HiUserCircle className="text-primary-600 h-5 w-5" />
                            Militar Selecionado
                         </Label>
@@ -149,7 +150,7 @@ export function FormMilitar({
                            pill
                            color="primary"
                            onClick={() => setShowUserSearch(true)}
-                           size="sm"
+                           size="xs"
                         >
                            <IoMdSearch className="mr-2 h-4 w-4" />
                            Buscar
@@ -159,7 +160,7 @@ export function FormMilitar({
                      <div className="flex items-center justify-center p-2">
                         {user ? (
                            <div className="border-primary-200 rounded border bg-white px-6 py-3 shadow-sm">
-                              <span className="text-base font-semibold text-gray-800 uppercase">
+                              <span className="text-sm font-semibold text-gray-800 uppercase">
                                  <span className="text-primary-600">
                                     {user.p_g}
                                  </span>{" "}
@@ -172,7 +173,7 @@ export function FormMilitar({
                         ) : (
                            <div className="flex items-center gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-red-500">
                               <HiXCircle className="h-5 w-5" />
-                              <span className="text-sm font-medium">
+                              <span className="text-xs font-medium">
                                  Nenhum militar selecionado
                               </span>
                            </div>
@@ -192,10 +193,12 @@ export function FormMilitar({
                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {/* Posto/Graduação */}
                   <div className="flex flex-col gap-2">
-                     <Label className="text-sm font-semibold text-gray-700">
+                     <Label className="text-xs font-semibold text-gray-700">
                         Posto/Graduação
                      </Label>
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         value={pgMis}
                         onChange={(e) => setPgMis(e.target.value)}
                      >
@@ -215,10 +218,12 @@ export function FormMilitar({
 
                   {/* Situação */}
                   <div className="flex flex-col gap-2">
-                     <Label className="text-sm font-semibold text-gray-700">
+                     <Label className="text-xs font-semibold text-gray-700">
                         Situação
                      </Label>
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         value={sit}
                         onChange={(e) => setSit(e.target.value)}
                      >
@@ -236,19 +241,21 @@ export function FormMilitar({
                <div className="mt-4 flex justify-center gap-3 border-t border-slate-200 pt-6">
                   {userMis && (
                      <Button
+                        size="sm"
                         color="red"
                         onClick={handleDeleteClick}
-                        className="min-w-32"
+                        className="min-w-32 text-xs"
                      >
                         <HiTrash className="mr-2 h-4 w-4" />
                         Excluir
                      </Button>
                   )}
                   <Button
+                     size="sm"
                      type="submit"
                      color="green"
                      disabled={!isChanged}
-                     className="min-w-32"
+                     className="min-w-32 text-xs"
                   >
                      <HiCheckCircle className="mr-2 h-4 w-4" />
                      Salvar

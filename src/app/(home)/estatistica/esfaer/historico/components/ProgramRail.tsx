@@ -5,6 +5,7 @@ import { Button, TextInput } from "flowbite-react";
 import { TbSearch, TbX } from "react-icons/tb";
 import clsx from "clsx";
 import { getGroupColor } from "../constants";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { ProgramRow } from "./ProgramRow";
 import type { HistPrograma } from "services/routes/estatistica/esfAer";
 
@@ -125,7 +126,7 @@ export function ProgramRail({
    }, [isolated]);
 
    return (
-      <div className="flex flex-col rounded border border-slate-200 bg-white p-4 shadow-sm lg:h-full lg:min-h-0">
+      <div className="flex flex-col rounded border border-slate-200 bg-white p-3.5 shadow-sm lg:h-full lg:min-h-0">
          <div className="flex shrink-0 items-baseline justify-between gap-2">
             <h2 className="font-mono text-[11px] font-bold tracking-[0.2em] text-slate-500 uppercase">
                {/* Sob busca a contagem é "N de M": exibir só o total mentiria
@@ -138,7 +139,7 @@ export function ProgramRail({
             </span>
          </div>
 
-         <div className="relative mt-3 shrink-0">
+         <div className="relative mt-2.5 shrink-0">
             <TextInput
                type="text"
                icon={TbSearch}
@@ -147,19 +148,28 @@ export function ProgramRail({
                onChange={(e) => onQueryChange(e.target.value)}
                sizing="sm"
                // Sem isto o texto digitado passa por baixo do botão de
-               // limpar. Vai em `input.base` (o tema CONCATENA): o slot
+               // limpar. Vai em `sizes.sm`, junto do `p-2`: em `input.base` o
+               // `p-2` vem depois e apaga o `pr-9`. O slot
                // `withIcon.on` é o `pl-10` da lupa à esquerda — sobrescrevê-lo
                // colocaria o texto sob o ícone de busca. `withRightIcon` não
                // serve: só é aplicado quando existe a prop `rightIcon`.
-               theme={{ field: { input: { base: "pr-9" } } }}
+               theme={{
+                  field: {
+                     input: {
+                        sizes: {
+                           sm: `${CAMPO_COMPACTO.field.input.sizes.sm} pr-9`,
+                        },
+                     },
+                  },
+               }}
             />
             {query && (
                <button
                   type="button"
                   onClick={onQueryClear}
                   aria-label="Limpar busca"
-                  // w-7: 24,5px com raiz de 87,5% — acima dos 24px do
-                  // WCAG 2.5.8 em qualquer ponteiro.
+                  // w-7: 28px — acima dos 24px do WCAG 2.5.8 em qualquer
+                  // ponteiro.
                   className="absolute inset-y-0 right-0 flex w-7 items-center justify-center text-slate-500 hover:text-slate-700"
                >
                   <TbX className="h-4 w-4" />
@@ -173,14 +183,14 @@ export function ProgramRail({
          <div
             ref={listRef}
             className={clsx(
-               "mt-3 max-h-[420px] overflow-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1",
+               "mt-2.5 max-h-[420px] overflow-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1",
                hasMore &&
                   "mask-[linear-gradient(to_bottom,black_calc(100%-24px),transparent_100%)]"
             )}
          >
             {filtered.length === 0 ? (
                <div className="flex flex-col items-center gap-2 px-1 py-6 text-center">
-                  <p className="text-sm text-slate-500">
+                  <p className="text-xs text-slate-500">
                      {/* A query entra truncada: sem o corte, uma busca longa
                          (ou colada) estoura a largura do rail. */}
                      Nenhum esforço encontrado para{" "}

@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Label, TextInput } from "flowbite-react";
 import { clsx } from "clsx";
 import {
@@ -56,7 +57,7 @@ export function FiltersPanel({ filters, show }: Props) {
                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
                   {/* Tipo da Ordem */}
                   <div>
-                     <Label className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
                         <HiDocumentText className="text-gray-500" />
                         Tipo da Ordem
                      </Label>
@@ -76,7 +77,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="pg-n-ordem"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiHashtag className="text-gray-500" />
                         Nº da Ordem
@@ -102,12 +103,13 @@ export function FiltersPanel({ filters, show }: Props) {
                         }}
                         placeholder="Número"
                         sizing="sm"
+                        theme={CAMPO_COMPACTO}
                      />
                   </div>
 
                   {/* Tipo de Missão */}
                   <div>
-                     <Label className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
                         <HiClipboardList className="text-gray-500" />
                         Tipo de Missão
                      </Label>
@@ -126,7 +128,7 @@ export function FiltersPanel({ filters, show }: Props) {
 
                   {/* Situação */}
                   <div>
-                     <Label className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
                         <HiTag className="text-gray-500" />
                         Situação
                      </Label>
@@ -147,7 +149,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="pg-militar"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiUser className="text-gray-500" />
                         Militar
@@ -159,6 +161,7 @@ export function FiltersPanel({ filters, show }: Props) {
                         onChange={(e) => handleUserSearchChange(e.target.value)}
                         placeholder="Nome completo ou de guerra"
                         sizing="sm"
+                        theme={CAMPO_COMPACTO}
                      />
                   </div>
 
@@ -166,7 +169,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="pg-afastamento"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiCalendar className="text-gray-500" />
                         Afastamento
@@ -185,7 +188,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="pg-regresso"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiCalendar className="text-gray-500" />
                         Regresso

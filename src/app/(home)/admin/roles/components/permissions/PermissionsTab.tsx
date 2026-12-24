@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { Button, Select, TextInput } from "flowbite-react";
 import { FaFilter, FaKey, FaMagnifyingGlass } from "react-icons/fa6";
@@ -220,6 +221,8 @@ export default function PermissionsTab() {
    const filterControls = (
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
          <TextInput
+            sizing="sm"
+            theme={CAMPO_COMPACTO}
             id="permission-search"
             type="text"
             icon={FaMagnifyingGlass}
@@ -227,7 +230,7 @@ export default function PermissionsTab() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             disabled={!ready}
-            className="w-full sm:w-48"
+            className="w-full sm:w-42"
             aria-label="Buscar permissões"
          />
          <div className="flex items-center gap-2">
@@ -236,11 +239,13 @@ export default function PermissionsTab() {
                aria-hidden="true"
             />
             <Select
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="resource-filter"
                value={resourceFilter}
                onChange={(e) => setResourceFilter(e.target.value)}
                disabled={!ready}
-               className="w-full sm:w-56"
+               className="w-full sm:w-49"
                aria-label="Filtrar por recurso"
             >
                <option value="all">Todos os recursos</option>
@@ -255,7 +260,7 @@ export default function PermissionsTab() {
    );
 
    return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
          {/* Casca imediata: título e filtros montam já; contagem e "Nova
              Permissão" esperam o dado (o formulário precisa dos recursos) */}
          <SectionHeader
@@ -276,15 +281,15 @@ export default function PermissionsTab() {
          ) : blockingError ? (
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm font-medium text-red-800">
+               <p className="text-xs font-medium text-red-800">
                   Não foi possível carregar as permissões.
                </p>
-               <p className="text-sm text-red-700">{blockingError.message}</p>
+               <p className="text-xs text-red-700">{blockingError.message}</p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={handleRetry}
                   disabled={isFetching}
                >
@@ -333,7 +338,7 @@ export default function PermissionsTab() {
                                  setSearchTerm("");
                                  setResourceFilter("all");
                               }}
-                              className="text-sm text-blue-600 hover:underline"
+                              className="text-xs text-blue-600 hover:underline"
                            >
                               Limpar filtros
                            </button>

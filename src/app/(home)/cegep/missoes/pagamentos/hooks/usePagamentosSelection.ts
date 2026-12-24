@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
 
 /**
@@ -36,22 +36,21 @@ export function usePagamentosSelection(misRecords: PagamentoRecord[] | null) {
       }
    }, [selectedAll, misRecords]);
 
-   function handleSelect(
-      id: number,
-      valor: number,
-      diarias: number,
-      checked: boolean
-   ) {
-      if (checked) {
-         setSelectedIds((prev) => [...prev, id]);
-         setValorSoma((prev) => prev + Number(valor));
-         setDiariasSoma((prev) => prev + Number(diarias));
-      } else {
-         setSelectedIds((prev) => prev.filter((item) => item !== id));
-         setValorSoma((prev) => prev - Number(valor));
-         setDiariasSoma((prev) => prev - Number(diarias));
-      }
-   }
+   // Estável: com até 1000 linhas em tela, marcar uma só redesenha a dela.
+   const handleSelect = useCallback(
+      (id: number, valor: number, diarias: number, checked: boolean) => {
+         if (checked) {
+            setSelectedIds((prev) => [...prev, id]);
+            setValorSoma((prev) => prev + Number(valor));
+            setDiariasSoma((prev) => prev + Number(diarias));
+         } else {
+            setSelectedIds((prev) => prev.filter((item) => item !== id));
+            setValorSoma((prev) => prev - Number(valor));
+            setDiariasSoma((prev) => prev - Number(diarias));
+         }
+      },
+      []
+   );
 
    return {
       selectedAll,

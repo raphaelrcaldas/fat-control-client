@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
@@ -215,6 +216,7 @@ export function InlineTripSearch({
                placeholder="Trigrama ou nome..."
                icon={HiSearch}
                sizing="sm"
+               theme={CAMPO_COMPACTO}
                role="combobox"
                aria-expanded={isOpen}
                aria-controls={listboxId}

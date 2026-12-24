@@ -32,17 +32,17 @@ export function MissoesPage() {
    return (
       <div className="space-y-2">
          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-slate-600">
+            <p className="text-xs text-slate-600">
                Apurações salvas desta unidade. Abra uma para conferir ou
                corrigir o cálculo.
             </p>
             <PermBased resource="cegep.gle" requiredPerm="create">
                <Button
                   color="primary"
-                  size="sm"
+                  size="xs"
                   onClick={() => router.push("/cegep/gle/missoes/nova")}
                >
-                  <HiPlus className="mr-1.5 h-4 w-4" />
+                  <HiPlus className="mr-1.5 h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Nova missão</span>
                   <span className="sm:hidden">Nova</span>
                </Button>
@@ -53,7 +53,7 @@ export function MissoesPage() {
             <MissoesSkeleton />
          ) : isError && !missoes ? (
             <div
-               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center text-sm text-red-800 shadow-sm"
+               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center text-xs text-red-800 shadow-sm"
                role="alert"
             >
                <p>
@@ -62,7 +62,7 @@ export function MissoesPage() {
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
@@ -70,7 +70,7 @@ export function MissoesPage() {
                </Button>
             </div>
          ) : (missoes ?? []).length === 0 ? (
-            <div className="rounded border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
                <EmptyState
                   icon={TbClipboardList}
                   title="Nenhuma missão salva"

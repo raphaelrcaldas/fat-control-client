@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalBody,
@@ -185,61 +186,63 @@ export function FormPernoite({
       <Modal size="xl" show={showFormPnt} onClose={onClose} dismissible>
          <ModalHeader className="border-b border-slate-200">
             <div className="flex items-center gap-2">
-               <span className="text-xl font-bold text-gray-800">
+               <span className="text-lg font-bold text-gray-800">
                   {pnt ? "Editar Pernoite" : "Novo Pernoite"}
                </span>
             </div>
          </ModalHeader>
-         <ModalBody className="p-6">
+         <ModalBody className="p-3.5 sm:p-4">
             {/* Informação das datas da missão */}
-            <div className="mb-4 rounded border border-amber-200 bg-amber-50 p-4">
+            <div className="mb-3 rounded border border-amber-200 bg-amber-50 p-3">
                <h4 className="mb-2 text-xs font-semibold tracking-wide text-amber-800 uppercase">
                   Período da Missão
                </h4>
-               <div className="flex items-center justify-center gap-6">
+               <div className="flex items-center justify-center gap-3 sm:gap-6">
                   <div className="flex flex-col items-center">
                      <span className="mb-1 text-xs font-medium text-gray-600">
                         Afastamento
                      </span>
-                     <span className="rounded bg-white px-4 py-2 text-base font-bold text-gray-800 shadow-sm">
+                     <span className="rounded bg-white px-2 py-1.5 text-xs font-bold text-gray-800 shadow-sm sm:px-4 sm:text-sm">
                         {afast ? formatNaiveDate(afast) : "Não informado"}
                      </span>
                   </div>
                   <div className="flex items-center">
-                     <HiArrowRight className="h-6 w-6 text-amber-600" />
+                     <HiArrowRight className="h-4 w-4 text-amber-600 sm:h-5 sm:w-5" />
                   </div>
                   <div className="flex flex-col items-center">
                      <span className="mb-1 text-xs font-medium text-gray-600">
                         Regresso
                      </span>
-                     <span className="rounded bg-white px-4 py-2 text-base font-bold text-gray-800 shadow-sm">
+                     <span className="rounded bg-white px-2 py-1.5 text-xs font-bold text-gray-800 shadow-sm sm:px-4 sm:text-sm">
                         {regres ? formatNaiveDate(regres) : "Não informado"}
                      </span>
                   </div>
                </div>
-               <p className="mt-3 text-center text-xs font-medium text-amber-700">
+               <p className="mt-2 text-center text-xs font-medium text-amber-700">
                   O pernoite deve estar dentro deste período
                </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                {/* Seção de Datas */}
-               <div className="rounded border border-slate-200 bg-slate-50 p-5">
-                  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-700">
+               <div className="rounded border border-slate-200 bg-slate-50 p-3">
+                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-600 text-xs text-white">
                         1
                      </span>
                      Período do Pernoite
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-2 sm:gap-4">
                      <div className="flex flex-col gap-2">
                         <Label
                            htmlFor="pnt-data-ini"
-                           className="text-sm font-medium text-gray-700"
+                           className="text-xs font-medium text-gray-700"
                         >
                            Data de Início
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="pnt-data-ini"
                            type="date"
                            value={dataIni}
@@ -254,11 +257,13 @@ export function FormPernoite({
                      <div className="flex flex-col gap-2">
                         <Label
                            htmlFor="pnt-data-fim"
-                           className="text-sm font-medium text-gray-700"
+                           className="text-xs font-medium text-gray-700"
                         >
                            Data de Fim
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="pnt-data-fim"
                            type="date"
                            value={dataFim}
@@ -274,8 +279,8 @@ export function FormPernoite({
                </div>
 
                {/* Seção de Localidade */}
-               <div className="rounded border border-slate-200 bg-slate-50 p-5">
-                  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-700">
+               <div className="rounded border border-slate-200 bg-slate-50 p-3">
+                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-600 text-xs text-white">
                         2
                      </span>
@@ -286,7 +291,7 @@ export function FormPernoite({
                         <div className="flex-1 rounded border border-green-300 bg-white px-4 py-3 shadow-sm">
                            <div className="flex items-center gap-2">
                               <span className="h-2 w-2 rounded-full bg-green-500"></span>
-                              <span className="text-base font-semibold text-gray-800">
+                              <span className="text-sm font-semibold text-gray-800">
                                  {local.nome}, {local.uf}
                               </span>
                            </div>
@@ -295,21 +300,21 @@ export function FormPernoite({
                         <div className="flex-1 rounded border border-red-300 bg-white px-4 py-3 shadow-sm">
                            <div className="flex items-center gap-2">
                               <span className="h-2 w-2 rounded-full bg-red-500"></span>
-                              <span className="text-sm font-medium text-red-600">
+                              <span className="text-xs font-medium text-red-600">
                                  Nenhuma localidade selecionada
                               </span>
                            </div>
                         </div>
                      )}
                      <Button
-                        size="lg"
+                        size="sm"
                         pill
                         onClick={() => setShowSearchLocal(true)}
                         color="primary"
                         className="shadow-sm"
                         aria-label="Buscar localidade"
                      >
-                        <IoMdSearch className="size-5" />
+                        <IoMdSearch className="size-4" />
                      </Button>
                   </div>
 
@@ -324,21 +329,21 @@ export function FormPernoite({
                </div>
 
                {/* Seção de Opções */}
-               <div className="rounded border border-slate-200 bg-slate-50 p-5">
-                  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-700">
+               <div className="rounded border border-slate-200 bg-slate-50 p-3">
+                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-600 text-xs text-white">
                         3
                      </span>
                      Opções Adicionais
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-2 sm:gap-4">
                      <div
-                        className="cursor-pointer rounded border border-slate-200 bg-white p-4 hover:border-green-300"
+                        className="cursor-pointer rounded border border-slate-200 bg-white p-2.5 hover:border-green-300"
                         onClick={() => setAcDesloc(!acDesloc)}
                      >
-                        <div className="flex items-center justify-between">
-                           <div className="flex flex-col">
-                              <span className="cursor-pointer text-sm font-semibold text-gray-800">
+                        <div className="flex items-center justify-between gap-2">
+                           <div className="flex min-w-0 flex-col">
+                              <span className="cursor-pointer text-xs font-semibold text-gray-800">
                                  Acréscimo Deslocamento
                               </span>
                               <span className="text-xs text-gray-500">
@@ -355,14 +360,14 @@ export function FormPernoite({
 
                      <div
                         className={clsx(
-                           "cursor-pointer rounded border bg-white p-4 hover:border-amber-300",
+                           "cursor-pointer rounded border bg-white p-2.5 hover:border-amber-300",
                            meiaPendente ? "border-red-300" : "border-slate-200"
                         )}
                         onClick={() => setMeiaDiaria(!meiaDiaria)}
                      >
-                        <div className="flex items-center justify-between">
-                           <div className="flex flex-col">
-                              <span className="cursor-pointer text-sm font-semibold text-gray-800">
+                        <div className="flex items-center justify-between gap-2">
+                           <div className="flex min-w-0 flex-col">
+                              <span className="cursor-pointer text-xs font-semibold text-gray-800">
                                  Meia Diária
                               </span>
                               <span className="text-xs text-gray-500">
@@ -394,10 +399,11 @@ export function FormPernoite({
                </div>
 
                {/* Botões de Ação */}
-               <div className="flex justify-center gap-3 border-t border-slate-200 pt-4">
+               <div className="flex justify-center gap-2 border-t border-slate-200 pt-3 sm:gap-3">
                   <Button
+                     size="sm"
                      color="gray"
-                     className="w-32"
+                     className="flex-1 px-2 text-xs sm:w-32 sm:flex-none"
                      onClick={onClose}
                      type="button"
                   >
@@ -406,8 +412,9 @@ export function FormPernoite({
 
                   {pnt && (
                      <Button
+                        size="sm"
                         onClick={onDelete}
-                        className="w-32"
+                        className="flex-1 px-2 text-xs sm:w-32 sm:flex-none"
                         color="red"
                         type="button"
                      >
@@ -416,8 +423,9 @@ export function FormPernoite({
                   )}
 
                   <Button
+                     size="sm"
                      color="primary"
-                     className="w-32"
+                     className="flex-1 px-2 text-xs sm:w-32 sm:flex-none"
                      type="submit"
                      disabled={!isChanged}
                   >

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Label, TextInput } from "flowbite-react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { todayIso } from "@/../utils/dateHandler";
 import type { EscalaFiltersState } from "../../types";
 
@@ -42,6 +43,8 @@ export function DateRangeFields({
                      date_end: nextEnd,
                   });
                }}
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                className="font-mono tabular-nums"
                disabled={disabled}
             />
@@ -62,6 +65,8 @@ export function DateRangeFields({
                onChange={(e) =>
                   onChange({ ...value, date_end: e.target.value })
                }
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                className="font-mono tabular-nums"
                disabled={disabled}
             />

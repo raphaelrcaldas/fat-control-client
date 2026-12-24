@@ -90,7 +90,7 @@ export const EtapaRow = memo(function EtapaRow({
             <span
                key={`${func}-${m.trig}`}
                className={clsx(
-                  "rounded border border-current/20 px-2 py-0.5 font-mono text-xs font-semibold uppercase",
+                  "rounded border border-current/20 px-1.25 py-0 font-mono text-xs font-semibold uppercase",
                   colors.badge
                )}
                title={`[${m.func_bordo}]  ${m.p_g} ${m.nome_guerra}`.toUpperCase()}
@@ -112,8 +112,9 @@ export const EtapaRow = memo(function EtapaRow({
                   className="flex items-center justify-center gap-1.5 text-xs font-medium"
                >
                   <span
+                     title={oi.esf_aer}
                      className={clsx(
-                        "w-60 truncate",
+                        "w-48 truncate",
                         oi.esf_aer.includes("COMAE")
                            ? "text-blue-700"
                            : oi.esf_aer.includes("COMPREP")
@@ -151,16 +152,16 @@ export const EtapaRow = memo(function EtapaRow({
                : !parte1 && "bg-emerald-50 hover:bg-emerald-100"
          )}
       >
-         {/* px-0 + caixa w-10 ancorada à esquerda: em `table-layout: auto` o
-             `w-10` da célula é só preferência — sobrando espaço, o navegador
+         {/* px-0 + caixa w-9 ancorada à esquerda: em `table-layout: auto` o
+             `w-9` da célula é só preferência — sobrando espaço, o navegador
              estica a coluna e um checkbox centrado escorrega para a direita,
              saindo do eixo dos checkboxes de missão/página. Com a caixa flush
-             à esquerda o eixo fica fixo em 17.5px. A folga de 7.5px à esquerda
+             à esquerda o eixo fica fixo em 18px. A folga de 8px à esquerda
              comporta o anel de foco (4px), que o `overflow-x-auto` cortava. */}
-         <TableCell className="w-10 px-0">
-            <div className="flex w-10 items-center justify-center">
-               {/* Glifo compacto e discreto (17.5px), abaixo do piso de 24px
-                   do WCAG — densidade priorizada nesta lista densa. */}
+         <TableCell className="w-9 px-0">
+            <div className="flex w-9 items-center justify-center">
+               {/* Checkbox de 20px (o do tema), abaixo do piso de 24px do
+                   WCAG — densidade priorizada nesta lista densa. */}
                <Checkbox
                   color="primary"
                   checked={checked}
@@ -170,37 +171,37 @@ export const EtapaRow = memo(function EtapaRow({
                />
             </div>
          </TableCell>
-         <TableCell className="w-12 font-mono text-slate-500 sm:w-20">
+         <TableCell className="w-10 font-mono text-slate-500 sm:w-18">
             <span className="sm:hidden">{isoDateToShort(data)}</span>
             <span className="hidden sm:inline">{isoDateToString(data)}</span>
          </TableCell>
-         <TableCell className="w-12 font-mono font-bold text-slate-800 uppercase sm:w-14">
+         <TableCell className="w-10 font-mono font-bold text-slate-800 uppercase sm:w-12">
             {origem}
          </TableCell>
-         <TableCell className="w-12 font-mono font-bold text-slate-800 uppercase sm:w-14">
+         <TableCell className="w-10 font-mono font-bold text-slate-800 uppercase sm:w-12">
             {destino}
          </TableCell>
-         <TableCell className="w-13 font-mono text-slate-600 sm:w-16">
+         <TableCell className="w-11 font-mono text-slate-600 sm:w-14">
             {formatTime(dep)}
          </TableCell>
-         <TableCell className="w-13 font-mono text-slate-600 sm:w-16">
+         <TableCell className="w-11 font-mono text-slate-600 sm:w-14">
             {formatTime(arr)}
          </TableCell>
-         <TableCell className="w-13 font-mono text-slate-900 sm:w-16">
+         <TableCell className="w-11 font-mono text-slate-900 sm:w-14">
             {minutesToTime(tvoo)}
          </TableCell>
-         <TableCell className="hidden w-14 font-mono text-slate-700 sm:table-cell">
+         <TableCell className="hidden w-12 font-mono text-slate-700 sm:table-cell">
             {anv}
          </TableCell>
          <TableCell className="hidden w-5 font-mono text-slate-400 sm:table-cell">
             {pousos > 1 ? pousos : null}
          </TableCell>
-         <TableCell className="hidden w-80 md:table-cell">{oiList}</TableCell>
+         <TableCell className="hidden w-68 md:table-cell">{oiList}</TableCell>
          {/* `lg` considera a viewport inteira, inclusive a sidebar. Sem um
              piso, o table-layout auto comprime esta coluna até a largura de
              um badge e transforma a tripulação numa torre vertical. O wrapper
              da tabela já oferece overflow-x para a largura excedente. */}
-         <TableCell className="hidden min-w-36 lg:table-cell">
+         <TableCell className="hidden min-w-32 lg:table-cell">
             {tripBadges.length > 0 ? (
                <div className="flex flex-wrap items-center gap-0.5">
                   {tripBadges}
@@ -209,7 +210,7 @@ export const EtapaRow = memo(function EtapaRow({
                <span className="text-gray-300">&mdash;</span>
             )}
          </TableCell>
-         <TableCell className="w-10 px-2 sm:w-12">
+         <TableCell className="w-9 pr-1 pl-0.5 sm:w-10 sm:px-1.5">
             <div className="flex items-center gap-0.5">
                <Button
                   size="xs"
@@ -217,9 +218,9 @@ export const EtapaRow = memo(function EtapaRow({
                   onClick={() => onDetailEtapa(id)}
                   title="Detalhes da etapa"
                   aria-label="Detalhes da etapa"
-                  className="min-h-0 min-w-0 p-1.5"
+                  className="h-7 min-h-0 min-w-0 p-1 sm:p-1.25"
                >
-                  <HiEye className="size-4" />
+                  <HiEye className="size-3.5" />
                </Button>
                {/* Editar etapa existente = `update` no backend (PUT
                    /estatistica/etapas/:id, dependencies=[UpdateEtapa]).
@@ -232,9 +233,9 @@ export const EtapaRow = memo(function EtapaRow({
                      onClick={() => onEditEtapa(id)}
                      title="Editar etapa"
                      aria-label="Editar etapa"
-                     className="min-h-0 min-w-0 p-1.5"
+                     className="h-7 min-h-0 min-w-0 p-1 sm:p-1.25"
                   >
-                     <HiPencilAlt className="size-4" />
+                     <HiPencilAlt className="size-3.5" />
                   </Button>
                </PermBased>
             </div>

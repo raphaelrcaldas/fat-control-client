@@ -39,14 +39,14 @@ export default function PilotSearchDropdown({
             {sortPilotos(pilots).map((p) => (
                <div
                   key={p.trip_id}
-                  className="border-primary-200 bg-primary-50/60 flex items-center gap-3 rounded border px-4 py-2.5"
+                  className="border-primary-200 bg-primary-50/60 flex items-center gap-3 rounded border px-3 py-2"
                >
                   <div className="min-w-0 flex-1">
-                     <p className="text-sm font-semibold text-gray-900 uppercase">
+                     <p className="text-xs font-semibold text-gray-900 uppercase">
                         {p.p_g} {p.nome_guerra}
                      </p>
                   </div>
-                  <span className="border-primary-200 text-primary-700 rounded border bg-white px-2 py-1 text-xs font-semibold">
+                  <span className="border-primary-200 text-primary-700 rounded border bg-white px-1.5 py-0.5 text-xs font-semibold">
                      1P
                   </span>
                   {showSearch && (

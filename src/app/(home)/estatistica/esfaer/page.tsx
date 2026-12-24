@@ -125,7 +125,7 @@ export default function EsfAerPage() {
                role="alert"
                className="flex flex-col items-center justify-center gap-1 rounded border border-slate-200 bg-white px-6 py-16 text-center shadow-sm"
             >
-               <p className="text-sm font-semibold text-red-800">
+               <p className="text-xs font-semibold text-red-800">
                   Não foi possível carregar o esforço aéreo
                </p>
                <p className="max-w-md text-xs text-slate-500">
@@ -133,7 +133,7 @@ export default function EsfAerPage() {
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   className="mt-3"
                   onClick={() => refetch()}
                   disabled={isFetching}
@@ -143,7 +143,7 @@ export default function EsfAerPage() {
             </div>
          ) : items.length === 0 ? (
             <div className="flex items-center justify-center rounded border border-slate-200 bg-white py-16 shadow-sm">
-               <p className="text-sm text-gray-500">
+               <p className="text-xs text-gray-500">
                   Nenhum esforço aéreo alocado ou voado para {anoRef}.
                </p>
             </div>
@@ -152,7 +152,7 @@ export default function EsfAerPage() {
                {isError && (
                   <div
                      role="status"
-                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800"
+                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800"
                   >
                      <span>
                         Não foi possível atualizar o esforço aéreo. Exibindo a
@@ -160,7 +160,7 @@ export default function EsfAerPage() {
                      </span>
                      <Button
                         color="light"
-                        size="sm"
+                        size="xs"
                         onClick={() => refetch()}
                         disabled={isFetching}
                      >
@@ -199,7 +199,7 @@ export default function EsfAerPage() {
                   />
                   <EsfAerGroupCards groups={groupSummaries} />
 
-                  <div className="col-span-full hidden grid-cols-1 gap-4 lg:grid lg:grid-cols-3">
+                  <div className="col-span-full hidden w-full grid-cols-1 gap-4 lg:grid lg:grid-cols-3">
                      <div className="lg:col-span-2">
                         <EsfAerChartLine
                            totalAlocado={totalAlocado}

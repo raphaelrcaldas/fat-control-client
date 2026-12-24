@@ -27,19 +27,19 @@ function ultimaGravacao(dado: DadosBancariosWithUser): string {
 
 /**
  * Compartilhado com o skeleton (zero shift). Padding lateral menor que o
- * `px-6` do tema (21px × 2 × 9 colunas): com ele a tabela estourava 108px a
- * 1280. O tema do projeto não separa as linhas — a régua vem do `divide-y`.
+ * `px-6` do tema (24px × 2 × 9 colunas): com ele a tabela estourava a 1280. O tema do projeto não separa as linhas — a régua vem do `divide-y`.
  */
 export const TABELA_DADOS_BANCARIOS_THEME = {
+   root: { base: "text-xs" },
    head: {
       base: "text-slate-500",
       cell: {
-         base: "border-b border-slate-200 bg-slate-50 px-3 font-semibold 2xl:px-5",
+         base: "border-b border-slate-200 bg-slate-50 px-2 font-semibold 2xl:px-5",
       },
    },
    body: {
       base: "divide-y divide-slate-100",
-      cell: { base: "px-3 2xl:px-5" },
+      cell: { base: "px-2 2xl:px-5" },
    },
    row: { base: "border-slate-100", hovered: "hover:bg-slate-50" },
 };
@@ -247,8 +247,8 @@ export default function ListDadosBancarios({ dados }: ListDadosBancariosProps) {
                         {/* Código antes do nome: os códigos formam uma coluna
                             alinhada e o nome do banco fica legível sozinho. */}
                         <TableCell>
-                           <span className="inline-flex items-baseline gap-2">
-                              <span className="w-7 text-xs text-slate-500 tabular-nums">
+                           <span className="inline-flex items-baseline gap-1">
+                              <span className="w-6 text-xs text-slate-500 tabular-nums">
                                  {dado.codigo_banco}
                               </span>
                               <span className="text-slate-700">

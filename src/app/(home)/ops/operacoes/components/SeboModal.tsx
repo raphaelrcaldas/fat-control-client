@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Table,
    TableHead,
@@ -85,6 +86,7 @@ export function SeboModal({ show, onClose, opNome, sebo }: Props) {
                <TextInput
                   icon={IoMdSearch}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   placeholder="buscar tripulante…"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
@@ -117,7 +119,7 @@ export function SeboModal({ show, onClose, opNome, sebo }: Props) {
       >
          {rows.length === 0 ? (
             <div className="flex min-h-70 flex-col items-center justify-center gap-2 px-4 text-center">
-               <p className="text-sm font-semibold text-slate-600">
+               <p className="text-xs font-semibold text-slate-600">
                   Nenhum tripulante neste recorte
                </p>
                <Button color="light" size="xs" onClick={limparFiltros}>
@@ -125,7 +127,10 @@ export function SeboModal({ show, onClose, opNome, sebo }: Props) {
                </Button>
             </div>
          ) : (
-            <Table aria-label="Ranking completo de horas por tripulante">
+            <Table
+               aria-label="Ranking completo de horas por tripulante"
+               theme={{ root: { base: "text-xs" } }}
+            >
                <TableHead className="sticky top-0 z-10">
                   <TableRow>
                      <TableHeadCell className="px-3 normal-case">

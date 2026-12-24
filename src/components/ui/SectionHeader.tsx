@@ -35,7 +35,7 @@ export function SectionHeader({
    return (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
          <div className="flex items-center gap-3">
-            <Heading className="text-xl font-semibold text-gray-900 dark:text-white">
+            <Heading className="text-lg font-semibold text-gray-900 dark:text-white">
                {title}
             </Heading>
             {count !== undefined && (
@@ -48,6 +48,8 @@ export function SectionHeader({
             {children}
             {showCreateButton && (
                <Button
+                  size="sm"
+                  className="text-xs"
                   color={createButtonColor}
                   onClick={onCreateClick}
                   aria-label={createLabel}

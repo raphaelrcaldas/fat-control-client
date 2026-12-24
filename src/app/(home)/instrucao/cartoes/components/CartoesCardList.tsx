@@ -49,9 +49,9 @@ const CartaoCard = memo(function CartaoCard({
          >
             <span className="sr-only">{`Situação: ${STATUS_LABELS[status]}`}</span>
          </span>
-         <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
+         <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
             <span
-               className="block truncate text-sm font-semibold text-gray-900 uppercase"
+               className="block truncate text-xs font-semibold text-gray-900 uppercase"
                title={`${item.p_g} ${item.nome_guerra}`.toUpperCase()}
             >
                <span className="sr-only">{verbo} cartão de</span> {item.p_g}{" "}

@@ -15,6 +15,8 @@ type SegmentedControlProps<T extends string> = {
    /** Rótulo do grupo para leitor de tela — descreva a pergunta, não a resposta. */
    ariaLabel: string;
    className?: string;
+   /** Acompanha o `sizing` dos campos ao lado. */
+   sizing?: "sm" | "md";
 };
 
 /**
@@ -31,8 +33,8 @@ type SegmentedControlProps<T extends string> = {
  * cada uma como parada de Tab. Com radios o grupo vira uma parada só e as setas
  * passeiam entre as opções, de graça.
  *
- * A altura sai de `py-2` mais o `p-0.5` do trilho: 37px, a mesma dos inputs
- * Flowbite `md` que costumam ficar ao lado. No dedo cada opção vai a 44px.
+ * A altura sai do `py`, do `p-0.5` e da borda do trilho: 42px no `md` e 34px no
+ * `sm`, as mesmas dos inputs Flowbite que costumam ficar ao lado.
  */
 export function SegmentedControl<T extends string>({
    options,
@@ -40,6 +42,7 @@ export function SegmentedControl<T extends string>({
    onChange,
    ariaLabel,
    className,
+   sizing = "md",
 }: SegmentedControlProps<T>) {
    const name = useId();
 
@@ -58,7 +61,8 @@ export function SegmentedControl<T extends string>({
             <label
                key={option.value}
                className={clsx(
-                  "has-[:focus-visible]:outline-primary-600 flex flex-1 cursor-pointer items-center justify-center rounded px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors select-none has-[:focus-visible]:outline-[2px] has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:[outline-style:solid]",
+                  "has-[:focus-visible]:outline-primary-600 flex flex-1 cursor-pointer items-center justify-center rounded px-3 font-medium whitespace-nowrap transition-colors select-none has-[:focus-visible]:outline-[2px] has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:[outline-style:solid]",
+                  sizing === "sm" ? "py-1.5 text-xs" : "py-2 text-sm",
                   value === option.value
                      ? "bg-white text-slate-900 shadow-sm"
                      : "text-slate-500 hover:text-slate-800"

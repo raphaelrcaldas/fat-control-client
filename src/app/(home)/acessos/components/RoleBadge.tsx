@@ -12,7 +12,7 @@ export function RoleBadge({ roleName }: RoleBadgeProps) {
    return (
       <span
          title={label}
-         className={`inline-block max-w-[96px] truncate rounded px-1.5 py-1 align-middle text-xs font-medium sm:max-w-[176px] sm:px-2.5 sm:text-sm ${colors.bg} ${colors.text}`}
+         className={`inline-block max-w-[96px] truncate rounded px-1.5 py-1 align-middle text-xs font-medium sm:max-w-[176px] sm:px-2 ${colors.bg} ${colors.text}`}
       >
          {label}
       </span>

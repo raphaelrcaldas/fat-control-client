@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { TextInput } from "flowbite-react";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 
@@ -69,6 +70,8 @@ export function DateFilterInput({
             digitar(e.target.value);
          }}
          sizing={sizing}
+         // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+         theme={CAMPO_COMPACTO}
          color={invalid ? "failure" : "gray"}
       />
    );

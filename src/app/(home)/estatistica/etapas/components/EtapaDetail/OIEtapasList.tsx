@@ -26,7 +26,7 @@ export function OIEtapasList({ items }: { items: OIEtapaItem[] }) {
             return (
                <div
                   key={`${oi.esf_aer_id}-${oi.tipo_missao_id}-${oi.reg}-${i}`}
-                  className="flex flex-wrap items-center gap-3 rounded border border-gray-200 bg-white p-3 shadow-sm"
+                  className="flex flex-wrap items-center gap-3 rounded border border-gray-200 bg-white p-2.5 shadow-sm"
                >
                   <div className="flex items-center gap-1.5">
                      <RegIcon
@@ -44,14 +44,14 @@ export function OIEtapasList({ items }: { items: OIEtapaItem[] }) {
 
                   <div className="flex items-center justify-center gap-1.5">
                      <FaClock className="h-3.5 w-3.5 shrink-0 text-blue-500" />
-                     <span className="font-mono text-sm font-bold text-gray-900">
+                     <span className="font-mono text-xs font-bold text-gray-900">
                         {minutesToTime(oi.tvoo)}
                      </span>
                   </div>
 
                   <div className="h-4 w-px bg-gray-200" />
 
-                  <span className="w-16 rounded border border-slate-300 bg-slate-100 px-2 py-1 text-center text-xs font-bold tracking-wider text-slate-800 uppercase shadow-sm">
+                  <span className="w-14 rounded border border-slate-300 bg-slate-100 px-2 py-1 text-center text-xs font-bold tracking-wider text-slate-800 uppercase shadow-sm">
                      {oi.tipo_missao_cod}
                   </span>
 

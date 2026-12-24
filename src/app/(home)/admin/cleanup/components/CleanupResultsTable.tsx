@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Badge,
    Table,
@@ -41,7 +42,7 @@ function formatDuracao(segundos: number): string {
 function Detalhe({ task }: { task: CleanupTaskResult }) {
    if (task.errors.length === 0) return null;
    return (
-      <span className="text-sm break-words text-red-700">
+      <span className="text-xs break-words text-red-700">
          {task.errors.join(", ")}
       </span>
    );
@@ -65,14 +66,18 @@ export function CleanupResultsTable({
       <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
          <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
             <div className="min-w-0 space-y-0.5">
-               <h3 className="font-semibold text-gray-800">
+               <h3 className="text-sm font-semibold text-gray-800">
                   Resultado da última execução
                </h3>
-               <p className="text-sm text-gray-500">
+               <p className="text-xs text-gray-500">
                   Executado em {formatDateTimeFull(results.executed_at)}
                </p>
             </div>
-            <Badge color="gray" size="lg" className="shrink-0 tabular-nums">
+            <Badge
+               color="gray"
+               size="lg"
+               className="shrink-0 text-sm tabular-nums"
+            >
                {results.total_deleted.toLocaleString("pt-BR")}{" "}
                {results.total_deleted === 1 ? "removido" : "removidos"}
             </Badge>
@@ -84,12 +89,12 @@ export function CleanupResultsTable({
             {results.tasks.map((task) => (
                <li key={task.task_name} className="space-y-2 px-5 py-3">
                   <div className="flex items-start justify-between gap-3">
-                     <p className="text-sm font-medium text-slate-800">
+                     <p className="text-xs font-medium text-slate-800">
                         {nome(task)}
                      </p>
                      <StatusBadge status={task.status} />
                   </div>
-                  <p className="text-sm text-slate-500 tabular-nums">
+                  <p className="text-xs text-slate-500 tabular-nums">
                      {task.rows_affected.toLocaleString("pt-BR")} removidos ·{" "}
                      {formatDuracao(task.duration_seconds)}
                   </p>
@@ -99,7 +104,12 @@ export function CleanupResultsTable({
          </ul>
 
          <div className="hidden overflow-x-auto md:block">
-            <Table theme={{ head: { cell: { base: "bg-white" } } }}>
+            <Table
+               theme={{
+                  ...ADMIN_TABLE_THEME,
+                  head: { cell: { base: "bg-white px-3 sm:px-5" } },
+               }}
+            >
                <TableHead>
                   <TableRow>
                      <TableHeadCell>Tarefa</TableHeadCell>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Label, Select, TextInput, Textarea } from "flowbite-react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    INDISP_OPTIONS,
    type IndispMtv,
@@ -24,10 +25,15 @@ export function IndispFormFields({
    return (
       <div className="space-y-4">
          <div className="grid gap-2">
-            <Label htmlFor="mtv" className="font-semibold text-gray-700">
+            <Label
+               htmlFor="mtv"
+               className="text-xs font-semibold text-gray-700"
+            >
                Motivo <span className="text-red-500">*</span>
             </Label>
             <Select
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="mtv"
                className="w-full"
                value={values.mtv}
@@ -52,11 +58,13 @@ export function IndispFormFields({
             <div className="grid gap-2">
                <Label
                   htmlFor="date_start"
-                  className="font-semibold text-gray-700"
+                  className="text-xs font-semibold text-gray-700"
                >
                   Data de Início <span className="text-red-500">*</span>
                </Label>
                <TextInput
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   id="date_start"
                   type="date"
                   value={values.dateStart}
@@ -68,11 +76,13 @@ export function IndispFormFields({
             <div className="grid gap-2">
                <Label
                   htmlFor="date_end"
-                  className="font-semibold text-gray-700"
+                  className="text-xs font-semibold text-gray-700"
                >
                   Data de Fim <span className="text-red-500">*</span>
                </Label>
                <TextInput
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   id="date_end"
                   type="date"
                   value={values.dateEnd}
@@ -85,14 +95,17 @@ export function IndispFormFields({
          </div>
 
          <div className="grid gap-2">
-            <Label htmlFor="obs" className="font-semibold text-gray-700">
+            <Label
+               htmlFor="obs"
+               className="text-xs font-semibold text-gray-700"
+            >
                Observações
             </Label>
             <Textarea
                id="obs"
                placeholder="Detalhes adicionais sobre a indisponibilidade..."
                value={values.obs}
-               className="placeholder-slate-500"
+               className="text-xs placeholder-slate-500"
                rows={3}
                onChange={(e) => setField("obs", e.target.value)}
                disabled={readOnly}

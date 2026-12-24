@@ -20,14 +20,14 @@ export default function CrmTableSkeleton({ rows = 15 }: { rows?: number }) {
    return (
       <div role="status" className="overflow-x-auto">
          <span className="sr-only">Carregando CRM…</span>
-         <Table aria-hidden>
+         <Table aria-hidden theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0" />
                   {BAR_WIDTHS.map((w, i) => (
-                     <TableHeadCell key={i} className="px-4 py-2">
+                     <TableHeadCell key={i} className="px-3 py-2">
                         <div
-                           className={`h-5 ${w} animate-pulse rounded bg-slate-200 ${i > 0 ? "mx-auto" : ""}`}
+                           className={`h-4 ${w} animate-pulse rounded bg-slate-200 ${i > 0 ? "mx-auto" : ""}`}
                         />
                      </TableHeadCell>
                   ))}
@@ -38,7 +38,7 @@ export default function CrmTableSkeleton({ rows = 15 }: { rows?: number }) {
                   <TableRow key={r} className="border-b border-slate-200">
                      <TableCell className="w-1 animate-pulse bg-slate-200 p-0" />
                      {BAR_WIDTHS.map((w, c) => (
-                        <TableCell key={c} className="px-4 py-2">
+                        <TableCell key={c} className="px-3 py-2">
                            <div
                               className={`h-5 ${w} animate-pulse rounded bg-slate-200 ${c > 0 ? "mx-auto" : ""}`}
                            />

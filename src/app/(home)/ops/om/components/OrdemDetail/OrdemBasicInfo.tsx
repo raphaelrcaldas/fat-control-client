@@ -146,13 +146,14 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
 
    // Celular: grade de 4 colunas — Nº OM (curto) divide a linha com o
    // documento de referência; descrição na largura toda; aeronave e esforço
-   // aéreo meio a meio. Desktop segue em linha única (md:flex)
+   // aéreo meio a meio. No tablet a linha única cortava
+   // a descrição; ela só volta no desktop (xl:flex)
    return (
-      <div className="grid grid-cols-4 gap-4 md:flex">
-         <div className="col-span-1 md:w-24">
+      <div className="grid grid-cols-4 gap-x-3 gap-y-3 xl:flex">
+         <div className="col-span-1 xl:w-24">
             <label
                htmlFor="numero-om"
-               className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase"
+               className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase"
             >
                Nº OM
             </label>
@@ -172,11 +173,11 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                placeholder="AUTO"
                maxLength={10}
                aria-label="Número da Ordem de Missão"
-               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border-2 border-gray-200 bg-white px-3 py-2.5 text-center font-mono text-base text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border-2 border-gray-200 bg-white px-1 py-2 text-center font-mono text-sm text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
          </div>
-         <div className="col-span-3 md:flex-1">
-            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
+         <div className="col-span-3 min-w-0 xl:flex-2">
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
                Documento Referência
             </label>
             <input
@@ -190,7 +191,7 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                disabled={!isEditable}
                placeholder="FIEX-001/2025"
                maxLength={100}
-               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border-2 border-gray-200 bg-white px-3 py-2.5 text-base text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border-2 border-gray-200 bg-white px-2.5 py-2 text-sm text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
             {isEditable && (formData.doc_ref?.length ?? 0) >= 80 && (
                <p
@@ -205,8 +206,8 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                </p>
             )}
          </div>
-         <div className="col-span-4 md:flex-1">
-            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
+         <div className="col-span-4 min-w-0 xl:flex-3">
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
                Descrição da Missão
                <span className="text-red-500">*</span>
             </label>
@@ -220,7 +221,7 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                placeholder="EX: TRANSPORTE DE AUTORIDADE"
                maxLength={100}
                className={clsx(
-                  "w-full rounded border-2 bg-white px-3 py-2.5 text-base text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
+                  "w-full rounded border-2 bg-white px-2.5 py-2 text-sm text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
                   validationErrors?.tipo
                      ? "border-red-300 focus:border-red-400 focus:ring-red-400"
                      : "focus:border-primary-400 focus:ring-primary-400 border-gray-200"
@@ -239,10 +240,10 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                </p>
             )}
          </div>
-         <div className="col-span-2 md:w-42">
+         <div className="col-span-2 xl:w-32">
             <label
                htmlFor="om-aeronave"
-               className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase"
+               className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase"
             >
                Aeronave
                <span className="text-red-500">*</span>
@@ -261,7 +262,7 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                      (aeronavesCarregando || aeronavesErro))
                }
                className={clsx(
-                  "w-full rounded border-2 bg-white px-3 py-2.5 text-center text-base text-gray-900 transition-all focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
+                  "w-full rounded border-2 bg-white px-2.5 py-2 text-center text-sm text-gray-900 transition-all focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
                   validationErrors?.matriculaAeronave
                      ? "border-red-300 focus:border-red-400 focus:ring-red-400"
                      : "focus:border-primary-400 focus:ring-primary-400 border-gray-200"
@@ -281,8 +282,8 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                ))}
             </select>
          </div>
-         <div className="col-span-2 md:w-fit">
-            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
+         <div className="col-span-2 xl:w-fit">
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
                Esf. Aéreo
             </label>
             <TimeInput
@@ -291,7 +292,7 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                disabled={!isEditable}
                placeholder="00:00"
                className={clsx(
-                  "w-full rounded border-2 bg-white px-3 py-2.5 text-center font-mono text-base text-gray-900 transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 md:w-28",
+                  "w-full rounded border-2 bg-white px-2.5 py-2 text-center font-mono text-sm text-gray-900 transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 xl:w-24",
                   erroEsfAer
                      ? "border-red-300 focus:border-red-400 focus:ring-red-400"
                      : "focus:border-primary-400 focus:ring-primary-400 border-gray-200"

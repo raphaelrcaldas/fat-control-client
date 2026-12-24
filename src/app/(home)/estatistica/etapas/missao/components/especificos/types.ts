@@ -52,4 +52,4 @@ export function parseIntOrNull(
  * aparecer tambem sobre o fundo `red-50` do bloco de carga.
  */
 export const removeButtonClass =
-   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-red-100 hover:text-red-600";
+   "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-red-100 hover:text-red-600";

@@ -26,6 +26,7 @@ import { onlyLettersKeyDown, onlyNumbersKeyDown } from "./utils";
 import { formatPhone, formatCpf, formatSaram } from "@/constants/formats";
 import { SectionCard } from "../SectionCard";
 import type { CreateUserFormData } from "../../schemas/userFormSchema";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 interface FormSectionProps {
    register: UseFormRegister<CreateUserFormData>;
@@ -36,7 +37,7 @@ interface FormSectionProps {
 }
 
 /** Grid compartilhado das seções: 2 colunas no sm+, 1 no mobile. */
-const FORM_GRID = "grid grid-cols-1 gap-x-4 gap-y-3 p-4 sm:grid-cols-2";
+const FORM_GRID = "grid grid-cols-1 gap-x-3.5 gap-y-3 p-3.5 sm:grid-cols-2";
 
 type AnyFieldError =
    | RhfFieldError
@@ -66,8 +67,12 @@ export function PersonalDataSection({ register, errors }: FormSectionProps) {
          bodyClassName={FORM_GRID}
       >
          <div className="sm:col-span-2">
-            <Label htmlFor="nome_completo">Nome Completo</Label>
+            <Label htmlFor="nome_completo" className="text-xs">
+               Nome Completo
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="nome_completo"
                {...register("nome_completo")}
                autoComplete="off"
@@ -81,8 +86,12 @@ export function PersonalDataSection({ register, errors }: FormSectionProps) {
          </div>
 
          <div>
-            <Label htmlFor="cpf">CPF</Label>
+            <Label htmlFor="cpf" className="text-xs">
+               CPF
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="cpf"
                {...cpfRest}
                onChange={(e) => {
@@ -101,8 +110,12 @@ export function PersonalDataSection({ register, errors }: FormSectionProps) {
          </div>
 
          <div>
-            <Label htmlFor="nasc">Data de Nascimento</Label>
+            <Label htmlFor="nasc" className="text-xs">
+               Data de Nascimento
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="nasc"
                type="date"
                {...register("nasc")}
@@ -115,8 +128,12 @@ export function PersonalDataSection({ register, errors }: FormSectionProps) {
          </div>
 
          <div>
-            <Label htmlFor="email_pess">Email Pessoal</Label>
+            <Label htmlFor="email_pess" className="text-xs">
+               Email Pessoal
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="email_pess"
                type="email"
                {...register("email_pess")}
@@ -130,8 +147,12 @@ export function PersonalDataSection({ register, errors }: FormSectionProps) {
          </div>
 
          <div>
-            <Label htmlFor="telefone">Telefone</Label>
+            <Label htmlFor="telefone" className="text-xs">
+               Telefone
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="telefone"
                type="tel"
                {...phoneRest}
@@ -176,8 +197,12 @@ export function MilitaryDataSection({
          bodyClassName={FORM_GRID}
       >
          <div>
-            <Label htmlFor="p_g">Posto/Graduação *</Label>
+            <Label htmlFor="p_g" className="text-xs">
+               Posto/Graduação *
+            </Label>
             <Select
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="p_g"
                defaultValue=""
                {...register("p_g")}
@@ -198,12 +223,15 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="quadro">Quadro</Label>
+            <Label htmlFor="quadro" className="text-xs">
+               Quadro
+            </Label>
             <Controller
                name="quadro"
                control={control}
                render={({ field }) => (
                   <SearchableSelect
+                     sizing="sm"
                      options={quadroOptions}
                      value={field.value || ""}
                      onChange={field.onChange}
@@ -216,12 +244,15 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="esp">Especialidade</Label>
+            <Label htmlFor="esp" className="text-xs">
+               Especialidade
+            </Label>
             <Controller
                name="esp"
                control={control}
                render={({ field }) => (
                   <SearchableSelect
+                     sizing="sm"
                      options={especialidadeOptions}
                      value={field.value || ""}
                      onChange={field.onChange}
@@ -234,8 +265,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="nome_guerra">Nome de Guerra *</Label>
+            <Label htmlFor="nome_guerra" className="text-xs">
+               Nome de Guerra *
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="nome_guerra"
                {...register("nome_guerra")}
                autoComplete="off"
@@ -248,8 +283,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="saram">SARAM *</Label>
+            <Label htmlFor="saram" className="text-xs">
+               SARAM *
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="saram"
                {...saramRest}
                onChange={(e) => {
@@ -268,8 +307,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="id_fab">ID FAB</Label>
+            <Label htmlFor="id_fab" className="text-xs">
+               ID FAB
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="id_fab"
                {...register("id_fab")}
                autoComplete="off"
@@ -283,8 +326,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="email_fab">Email Zimbra</Label>
+            <Label htmlFor="email_fab" className="text-xs">
+               Email Zimbra
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="email_fab"
                type="email"
                {...register("email_fab")}
@@ -298,8 +345,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="data_praca">Data de Praça</Label>
+            <Label htmlFor="data_praca" className="text-xs">
+               Data de Praça
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="data_praca"
                type="date"
                {...register("data_praca")}
@@ -312,8 +363,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="ult_promo">Última Promoção</Label>
+            <Label htmlFor="ult_promo" className="text-xs">
+               Última Promoção
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="ult_promo"
                type="date"
                {...register("ult_promo")}
@@ -326,8 +381,12 @@ export function MilitaryDataSection({
          </div>
 
          <div>
-            <Label htmlFor="ant_rel">Antiguidade Relativa</Label>
+            <Label htmlFor="ant_rel" className="text-xs">
+               Antiguidade Relativa
+            </Label>
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="ant_rel"
                type="number"
                min={1}
@@ -341,9 +400,9 @@ export function MilitaryDataSection({
          </div>
 
          {showActive && (
-            <div className="flex items-center gap-2 rounded bg-gray-50 p-3 sm:col-span-2">
+            <div className="flex items-center gap-2 rounded bg-gray-50 p-2.5 sm:col-span-2">
                <Checkbox id="active" color="primary" {...register("active")} />
-               <Label htmlFor="active" className="cursor-pointer">
+               <Label htmlFor="active" className="cursor-pointer text-xs">
                   Usuário ativo
                </Label>
             </div>

@@ -15,7 +15,7 @@ export function ComissMetricas({ comiss }: { comiss: ComissWithMiss }) {
 
    return (
       <SectionWrapper title="Métricas">
-         <div className="space-y-4">
+         <div className="space-y-3">
             {!comiss.dias_cumprir && (
                <div className="flex items-center gap-2 rounded border border-blue-200 bg-blue-50 p-2 text-xs text-blue-800">
                   <IoMdInformationCircleOutline className="size-4 shrink-0 text-blue-600" />
@@ -28,7 +28,7 @@ export function ComissMetricas({ comiss }: { comiss: ComissWithMiss }) {
 
             {/* Mesma hierarquia da listagem: referencia, cumprido e o
                 restante em destaque. */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
                {metricas.map((m, i) => (
                   <MetricaCard
                      key={m.label}
@@ -38,8 +38,8 @@ export function ComissMetricas({ comiss }: { comiss: ComissWithMiss }) {
                ))}
             </div>
 
-            <div className="space-y-2">
-               <div className="flex items-center justify-between text-sm">
+            <div className="space-y-1.5">
+               <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-600">Completude</span>
                   <span className="font-semibold text-gray-900 tabular-nums">
                      {`${comiss.completude}%`}

@@ -17,7 +17,7 @@ export function DadosBancariosToolbar({
    isError,
 }: DadosBancariosToolbarProps) {
    return (
-      <div className="flex items-center gap-3 rounded border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="flex items-center gap-3 rounded border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
          <div className="relative min-w-0 flex-1">
             <TextInput
                id="dados-bancarios-busca"
@@ -31,9 +31,15 @@ export function DadosBancariosToolbar({
                   if (e.key === "Escape" && search) onSearchChange("");
                }}
                autoComplete="off"
+               sizing="sm"
                // Espaço para o botão de limpar; vai em `input.base` porque o
                // `withIcon.on` é o `pl-10` da lupa (ver ProgramRail).
-               theme={{ field: { input: { base: "pr-9" } } }}
+               // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+               theme={{
+                  field: {
+                     input: { base: "pr-9", sizes: { sm: "p-2 text-xs" } },
+                  },
+               }}
             />
             {search && (
                <button
@@ -47,7 +53,7 @@ export function DadosBancariosToolbar({
             )}
          </div>
 
-         <span className="shrink-0 text-sm text-slate-600">
+         <span className="shrink-0 text-xs text-slate-600">
             Total:{" "}
             {isLoading ? (
                <span className="inline-block h-4 w-6 animate-pulse rounded bg-slate-200 align-middle" />

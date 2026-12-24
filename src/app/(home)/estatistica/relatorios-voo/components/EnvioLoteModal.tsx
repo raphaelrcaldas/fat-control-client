@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
@@ -193,9 +194,13 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
          dismissible={linhas.length === 0 && !enviando}
          onClose={fechar}
       >
-         <ModalHeader>Enviar relatórios</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Enviar relatórios
+            </span>
+         </ModalHeader>
          <ModalBody className="space-y-3">
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500">
                Cada arquivo precisa da aeronave e do dia do voo. O nome no
                arquivo é gerado a partir deles.
             </p>
@@ -219,7 +224,7 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
                   e.preventDefault();
                   if (!enviando) adicionar(e.dataTransfer.files);
                }}
-               className="border-primary-300 bg-primary-50 text-primary-700 flex min-h-20 w-full flex-col items-center justify-center gap-1.5 rounded border-2 border-dashed p-3 text-center text-sm aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:flex-row sm:gap-3 sm:p-0 sm:text-left"
+               className="border-primary-300 bg-primary-50 text-primary-700 flex min-h-18 w-full flex-col items-center justify-center gap-1.5 rounded border-2 border-dashed p-3 text-center text-xs aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:flex-row sm:gap-3 sm:p-0 sm:text-left"
             >
                <HiUpload className="h-5 w-5 shrink-0" />
                <span>
@@ -277,6 +282,7 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
                      <div className="grid grid-cols-2 gap-2 lg:contents">
                         <Select
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            aria-label={`Aeronave de ${l.file.name}`}
                            value={l.anv}
                            disabled={bloqueado || invalido}
@@ -293,6 +299,7 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
                         </Select>
                         <TextInput
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            type="date"
                            aria-label={`Dia do voo de ${l.file.name}`}
                            max={todayIso()}
@@ -351,16 +358,24 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
                relatório e envie de novo.
             </div>
          </ModalBody>
-         <ModalFooter className="justify-between">
-            <span className="text-xs text-slate-600">
+         <ModalFooter className="justify-between gap-2 px-3.5 sm:px-5">
+            <span className="text-xs whitespace-nowrap text-slate-600">
                <strong>{prontas.length}</strong> de {linhas.length} prontos para
                envio
             </span>
             <div className="flex gap-2">
-               <Button color="light" onClick={fechar} disabled={enviando}>
+               <Button
+                  size="sm"
+                  className="text-xs whitespace-nowrap"
+                  color="light"
+                  onClick={fechar}
+                  disabled={enviando}
+               >
                   Fechar
                </Button>
                <Button
+                  size="sm"
+                  className="text-xs whitespace-nowrap"
                   color="primary"
                   onClick={enviarTodas}
                   disabled={enviando || prontas.length === 0}

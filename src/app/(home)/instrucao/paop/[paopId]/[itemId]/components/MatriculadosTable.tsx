@@ -28,21 +28,30 @@ export function MatriculadosTable({
 }: MatriculadosTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table
+            hoverable
+            theme={{
+               root: { base: "text-xs" },
+               head: { cell: { base: "px-1.5 sm:px-4" } },
+               body: { cell: { base: "px-1.5 sm:px-4" } },
+            }}
+         >
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-16 text-center">#</TableHeadCell>
-                  <TableHeadCell className="w-24 text-center">
+                  <TableHeadCell className="w-8 text-center sm:w-16">
+                     #
+                  </TableHeadCell>
+                  <TableHeadCell className="w-16 text-center sm:w-24">
                      Trigrama
                   </TableHeadCell>
-                  <TableHeadCell className="w-28 text-center">
+                  <TableHeadCell className="w-14 text-center sm:w-28">
                      Posto
                   </TableHeadCell>
                   <TableHeadCell>Nome</TableHeadCell>
-                  <TableHeadCell className="w-32 text-center">
+                  <TableHeadCell className="w-20 text-center sm:w-32">
                      Inclusão
                   </TableHeadCell>
-                  <TableHeadCell className="w-20 text-center">
+                  <TableHeadCell className="w-12 text-center sm:w-20">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -53,7 +62,7 @@ export function MatriculadosTable({
                      <TableCell className="text-center text-slate-500 tabular-nums">
                         {i + 1}
                      </TableCell>
-                     <TableCell className="text-center font-mono text-sm font-bold text-slate-800 uppercase">
+                     <TableCell className="text-center font-mono text-xs font-bold text-slate-800 uppercase">
                         {trip.trig}
                      </TableCell>
                      <TableCell className="text-center text-slate-600 uppercase">
@@ -107,23 +116,29 @@ export function MatriculadosTableSkeleton() {
             aria-hidden
             className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
          >
-            <Table>
+            <Table
+               theme={{
+                  root: { base: "text-xs" },
+                  head: { cell: { base: "px-1.5 sm:px-4" } },
+                  body: { cell: { base: "px-1.5 sm:px-4" } },
+               }}
+            >
                <TableHead>
                   <TableRow>
-                     <TableHeadCell className="w-16 text-center">
+                     <TableHeadCell className="w-8 text-center sm:w-16">
                         #
                      </TableHeadCell>
-                     <TableHeadCell className="w-24 text-center">
+                     <TableHeadCell className="w-16 text-center sm:w-24">
                         Trigrama
                      </TableHeadCell>
-                     <TableHeadCell className="w-28 text-center">
+                     <TableHeadCell className="w-14 text-center sm:w-28">
                         Posto
                      </TableHeadCell>
                      <TableHeadCell>Nome</TableHeadCell>
-                     <TableHeadCell className="w-32 text-center">
+                     <TableHeadCell className="w-20 text-center sm:w-32">
                         Inclusão
                      </TableHeadCell>
-                     <TableHeadCell className="w-20 text-center" />
+                     <TableHeadCell className="w-12 text-center sm:w-20" />
                   </TableRow>
                </TableHead>
                <TableBody className="divide-y">

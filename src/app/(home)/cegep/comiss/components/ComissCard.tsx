@@ -37,13 +37,13 @@ export function ComissCard({ comiss }: ComissCardProps) {
             absoluto), codificando o MODULO como na tabela — com o fechado
             sobrepondo. Ver `spineColor`. */
          className={clsx(
-            "focus-visible:outline-primary-600 block border-l-4 px-4 py-3 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50",
+            "focus-visible:outline-primary-600 block border-l-4 px-2 py-2.5 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50",
             spineColor(comiss)
          )}
       >
          <div className="flex items-center gap-2">
             <span
-               className="min-w-0 flex-1 truncate font-semibold text-slate-800 uppercase"
+               className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 uppercase"
                title={`${user?.p_g ?? ""} ${user?.nome_guerra ?? ""}`.trim()}
             >
                {user?.p_g} {user?.nome_guerra}
@@ -73,7 +73,9 @@ export function ComissCard({ comiss }: ComissCardProps) {
             </span>
          </div>
 
-         <div className="mt-1.5 flex items-center gap-3 text-xs text-slate-500">
+         {/* `flex-wrap`: quando não cabe, o Módulo desce inteiro para a linha
+             de baixo, sem cortar o selo. */}
+         <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
             {/* Mesma hierarquia da tabela: referência, cumprido, e o restante
                 em destaque — é ele que diz se ainda há o que fazer. */}
             <CardDias label="Previsto" valor={previsto} peso="referencia" />
@@ -114,11 +116,11 @@ function CardDias({
    return (
       /* `whitespace-nowrap`: no comparativo o valor e `~ 53`, e o espaco antes
          do numero era ponto de quebra — a linha virava duas. */
-      <span className="flex items-baseline gap-1 whitespace-nowrap">
+      <span className="flex items-baseline gap-0.5 whitespace-nowrap">
          <span>{label}</span>
          <span
             className={clsx(
-               "text-sm tabular-nums",
+               "text-xs tabular-nums",
                negativo ? "font-bold text-red-600" : PESO_DIAS[peso]
             )}
          >

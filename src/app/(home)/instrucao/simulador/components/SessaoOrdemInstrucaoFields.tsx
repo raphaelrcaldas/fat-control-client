@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Alert, Button, Select } from "flowbite-react";
 import Field from "./Field";
 import type { SessaoForm } from "../hooks/useSessaoForm";
@@ -35,9 +36,9 @@ export default function SessaoOrdemInstrucaoFields({
    } = form;
 
    return (
-      <div className="space-y-3 rounded border border-slate-200 bg-gray-50 p-4 shadow-sm">
+      <div className="space-y-3 rounded border border-slate-200 bg-gray-50 p-3.5 shadow-sm">
          {isDataError && (
-            <Alert color="failure">
+            <Alert className="p-3.5 text-xs" color="failure">
                <div className="flex flex-wrap items-center gap-3">
                   <p>{dataErrorMessage}</p>
                   <Button
@@ -59,6 +60,7 @@ export default function SessaoOrdemInstrucaoFields({
                   value={tipoMissaoId ?? ""}
                   onChange={(e) => setTipoMissaoId(Number(e.target.value))}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                >
                   {(tiposMissaoData ?? []).map((t) => (
                      <option key={t.id} value={t.id}>
@@ -73,6 +75,7 @@ export default function SessaoOrdemInstrucaoFields({
                   value={reg}
                   onChange={(e) => setReg(e.target.value as "d" | "n" | "v")}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                >
                   <option value="d">Diurno</option>
                   <option value="n">Noturno</option>

@@ -36,7 +36,7 @@ export function DateTimePicker({
    return (
       <div className="flex flex-row gap-2">
          <input
-            className="block w-40 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-center text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500"
+            className="block w-36 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-center text-xs text-gray-900 focus:border-blue-500 focus:ring-blue-500"
             type="date"
             value={date}
             min={min ? min.split("T")[0] : ""}
@@ -64,7 +64,7 @@ export function DateTimePicker({
             </div>
             <input
                type="time"
-               className="block w-24 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm leading-none text-gray-900 focus:border-blue-500 focus:ring-blue-500"
+               className="block w-22 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-xs leading-none text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                value={time}
                onChange={(e) => {
                   setTime(e.target.value);

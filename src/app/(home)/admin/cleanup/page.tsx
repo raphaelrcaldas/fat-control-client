@@ -90,9 +90,9 @@ export default function CleanupPage() {
          {semDado && (
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   Erro ao carregar a prévia da limpeza. Por favor, tente
                   novamente.
                </p>
@@ -132,7 +132,7 @@ export default function CleanupPage() {
                <div
                   role={loadingPreview ? "status" : undefined}
                   className={clsx(
-                     "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4",
+                     "grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4",
                      isFetching &&
                         !loadingPreview &&
                         "opacity-50 transition-opacity"

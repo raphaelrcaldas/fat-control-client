@@ -34,7 +34,7 @@ const DocLine = memo(function DocLine({
 
    return (
       <div className="flex items-center gap-1.5 font-mono text-xs">
-         <span className="w-14 shrink-0 font-bold tracking-wide text-slate-400">
+         <span className="w-12 shrink-0 font-bold tracking-wide text-slate-400">
             {tag}
          </span>
          {numero ? (
@@ -93,9 +93,12 @@ const PassaporteCard = memo(function PassaporteCard({
          <span className={clsx("w-1 shrink-0", config.dot)}>
             <span className="sr-only">{`Status: ${config.label}`}</span>
          </span>
-         <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
+         <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
             <div className="flex items-center justify-between gap-2">
-               <span className="truncate text-sm font-semibold text-gray-900 uppercase">
+               <span
+                  className="truncate text-xs font-semibold text-gray-900 uppercase"
+                  title={`${item.p_g} ${item.nome_guerra}`.toUpperCase()}
+               >
                   {item.p_g} {item.nome_guerra}
                </span>
                {item.passaporte && (
@@ -136,9 +139,9 @@ const PassaportesCardList = memo(function PassaportesCardList({
 }: PassaportesCardListProps) {
    if (data.length === 0) {
       return (
-         <div className="flex h-64 flex-col items-center justify-center">
-            <FaPassport className="mb-4 h-16 w-16 text-gray-300" />
-            <p className="text-lg font-medium text-gray-500">
+         <div className="flex h-56 flex-col items-center justify-center">
+            <FaPassport className="mb-3.5 h-14 w-14 text-gray-300" />
+            <p className="text-base font-medium text-gray-500">
                Nenhum resultado encontrado
             </p>
             {hasActiveFilters && (

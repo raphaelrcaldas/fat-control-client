@@ -34,7 +34,7 @@ export function ResultadoPanel({
    pnts,
 }: ResultadoPanelProps) {
    return (
-      <div className="min-w-0 rounded border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="min-w-0 rounded border border-slate-200 bg-white px-2.5 py-3.5 shadow-sm sm:px-3.5">
          <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                Resultado
@@ -97,7 +97,7 @@ function ErroBanner({
 }) {
    return (
       <div className="flex flex-wrap items-start justify-between gap-2 rounded border border-red-200 bg-red-50 px-3 py-2">
-         <div className="flex items-start gap-1.5 text-sm text-red-800">
+         <div className="flex items-start gap-1.5 text-xs text-red-800">
             <HiExclamation className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="min-w-0">
                {/* O 400 de falta de valor vigente vem multilinha
@@ -150,7 +150,7 @@ function ResultadoConteudo({
          </div>
 
          {/* Resumo por combinação — nota fiscal (colunas alinhadas) */}
-         <div className="rounded border border-slate-200 bg-slate-50 p-3">
+         <div className="rounded border border-slate-200 bg-slate-50 px-2 py-2.5 sm:px-3">
             <div className="overflow-x-auto">
                <table className="w-full min-w-max border-collapse font-mono text-xs tabular-nums">
                   <thead>
@@ -158,13 +158,13 @@ function ResultadoConteudo({
                         <th className="pb-1 text-left font-normal">
                            Combinação
                         </th>
-                        <th className="pb-1 pl-2 text-right font-normal sm:pl-4">
+                        <th className="pb-1 pl-1.5 text-right font-normal sm:pl-4">
                            Unit.
                         </th>
-                        <th className="pb-1 pl-2 text-right font-normal sm:pl-4">
+                        <th className="pb-1 pl-1.5 text-right font-normal sm:pl-4">
                            Qtd
                         </th>
-                        <th className="pb-1 pl-2 text-right font-normal sm:pl-4">
+                        <th className="pb-1 pl-1.5 text-right font-normal sm:pl-4">
                            Subtotal
                         </th>
                      </tr>
@@ -180,13 +180,13 @@ function ResultadoConteudo({
                                  c.p_g.toUpperCase()}{" "}
                               · {SITUACAO_CONFIG[c.sit].label}
                            </td>
-                           <td className="py-1 pl-2 text-right whitespace-nowrap text-slate-600 sm:pl-4">
+                           <td className="py-1 pl-1.5 text-right whitespace-nowrap text-slate-600 sm:pl-4">
                               {realCurrency(c.valor_unitario)}
                            </td>
-                           <td className="py-1 pl-2 text-right whitespace-nowrap text-slate-500 sm:pl-4">
+                           <td className="py-1 pl-1.5 text-right whitespace-nowrap text-slate-500 sm:pl-4">
                               ×{c.qtd}
                            </td>
-                           <td className="py-1 pl-2 text-right font-semibold whitespace-nowrap text-slate-900 sm:pl-4">
+                           <td className="py-1 pl-1.5 text-right font-semibold whitespace-nowrap text-slate-900 sm:pl-4">
                               {realCurrency(c.subtotal)}
                            </td>
                         </tr>
@@ -199,7 +199,7 @@ function ResultadoConteudo({
                <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
                   Total geral
                </span>
-               <span className="font-mono text-base font-bold text-slate-900 tabular-nums">
+               <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
                   {realCurrency(resultado.total_geral)}
                </span>
             </div>

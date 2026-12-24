@@ -120,11 +120,11 @@ export function DocumentoImagem({ tripId, tipo, url }: DocumentoImagemProps) {
                <img
                   src={currentUrl}
                   alt={LABELS[tipo]}
-                  className="h-48 w-full rounded border border-slate-200 object-cover shadow-sm"
+                  className="h-42 w-full rounded border border-slate-200 object-cover shadow-sm"
                />
             </a>
          ) : (
-            <div className="flex h-48 w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-slate-300 bg-gray-50 text-gray-400">
+            <div className="flex h-42 w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-slate-300 bg-gray-50 text-gray-400">
                <HiPhotograph className="h-8 w-8" />
                <span className="text-xs font-medium">Sem imagem</span>
             </div>

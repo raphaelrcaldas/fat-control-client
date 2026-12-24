@@ -145,9 +145,9 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
                   className="space-y-3"
                >
                   <fieldset disabled={form.isPending} className="space-y-3">
-                     <div className="space-y-3 rounded border border-slate-200 bg-white p-4 shadow-sm">
+                     <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
                         <div className="flex items-center justify-between gap-3">
-                           <h2 className="text-sm font-semibold text-slate-800">
+                           <h2 className="text-xs font-semibold text-slate-800">
                               Piloto da sessão
                            </h2>
                            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-600">
@@ -164,7 +164,7 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
 
                      <section
                         aria-label="Observações da missão"
-                        className="space-y-2 rounded border border-slate-200 bg-white p-4 shadow-sm lg:hidden"
+                        className="space-y-2 rounded border border-slate-200 bg-white p-3.5 shadow-sm lg:hidden"
                      >
                         <MissaoObsField
                            id="simulador-nova-missao-obs-mobile"
@@ -172,7 +172,7 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
                            onChange={setObs}
                            labelVisible
                            rows={3}
-                           className="resize-y text-sm"
+                           className="resize-y text-xs"
                         />
                      </section>
 
@@ -181,7 +181,7 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
                   </fieldset>
 
                   {form.isPending && (
-                     <div className="flex items-center justify-end gap-2 text-sm text-slate-500">
+                     <div className="flex items-center justify-end gap-2 text-xs text-slate-500">
                         <Spinner size="sm" color="primary" />
                         Criando dupla...
                      </div>

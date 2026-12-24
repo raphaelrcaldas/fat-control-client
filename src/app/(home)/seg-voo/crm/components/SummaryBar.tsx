@@ -58,28 +58,29 @@ const CounterButton = memo(function CounterButton({
          onClick={() => onToggle(status)}
          title={nome}
          className={clsx(
-            "rounded border px-2 py-1 text-left transition-colors",
+            "flex flex-col rounded border px-1.5 py-1 text-left transition-colors",
             active
                ? clsx(cfg.bg, cfg.border, "shadow-sm")
                : "border-slate-200 bg-white hover:bg-gray-50"
          )}
       >
-         <span className="flex items-baseline justify-between gap-1">
+         {/* `flex-wrap` em vez de `truncate`: sem largura, o número desce
+             para baixo do rótulo, que nunca é cortado. */}
+         <span className="flex flex-wrap items-baseline justify-between gap-x-1">
             <span
                className={clsx(
-                  "truncate text-[9px] font-semibold tracking-widest uppercase",
+                  "text-[9px] font-semibold tracking-widest whitespace-nowrap uppercase",
                   cfg.color
                )}
             >
                {cfg.label}
             </span>
-            <span
-               className={clsx("text-base font-bold tabular-nums", cfg.color)}
-            >
+            <span className={clsx("text-sm font-bold tabular-nums", cfg.color)}>
                {count}
             </span>
          </span>
-         <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-gray-200">
+         {/* `mt-auto`: com a quebra, a barra assenta no fundo e alinha. */}
+         <span className="mt-auto block h-1 w-full overflow-hidden rounded-full bg-gray-200">
             <span
                className={clsx("block h-full rounded-full", cfg.dot)}
                style={{ width: `${pct}%` }}
@@ -114,13 +115,13 @@ const SummaryBar = memo(function SummaryBar({
       onStatusFilterChange(statusFilter === status ? "all" : status);
 
    return (
-      <div className="flex items-center gap-3 overflow-hidden rounded border border-slate-200 bg-white p-2.5 shadow-sm">
-         <div className="flex w-28 shrink-0 items-center gap-2 sm:w-36">
+      <div className="flex items-center gap-2.5 overflow-hidden rounded border border-slate-200 bg-white p-2.5 shadow-sm">
+         <div className="flex w-24 shrink-0 items-center gap-2 sm:w-32">
             <span className="bg-primary-50 text-primary-600 grid h-8 w-8 shrink-0 place-items-center rounded-md">
                <MdGroups className="h-4 w-4" />
             </span>
             <span className="min-w-0">
-               <span className="block truncate text-sm font-bold text-gray-800">
+               <span className="block truncate text-xs font-bold text-gray-800">
                   Situação
                </span>
                <span className="block text-[11px] whitespace-nowrap text-gray-500 tabular-nums">

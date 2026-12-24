@@ -43,11 +43,14 @@ export function UserTable({ usuarios, cart }: UserTableProps) {
       <div className="hidden min-h-100 overflow-x-auto lg:block">
          <Table
             hoverable
+            className="text-xs"
             theme={{
-               body: { cell: { base: "px-2.5 py-1 xl:px-4" } },
+               // `px-1.5` até `xl`: em 1024px o `px-2.5` empurrava o botão
+               // de detalhes para fora da área visível.
+               body: { cell: { base: "px-1.5 py-1 xl:px-2.5 2xl:px-4" } },
                head: {
                   cell: {
-                     base: "bg-gray-50 px-2.5 xl:px-4",
+                     base: "bg-gray-50 px-1.5 xl:px-2.5 2xl:px-4",
                   },
                },
             }}
@@ -121,7 +124,7 @@ export function UserTable({ usuarios, cart }: UserTableProps) {
                               aria-label={`Selecionar ${user.nome_guerra}`}
                            />
                         </TableCell>
-                        <TableCell className="text-sm font-medium whitespace-nowrap text-slate-600 uppercase">
+                        <TableCell className="font-medium whitespace-nowrap text-slate-600 uppercase">
                            {user.posto.short}
                         </TableCell>
                         <TableCell className="text-gray-600 uppercase">
@@ -166,7 +169,7 @@ export function UserTable({ usuarios, cart }: UserTableProps) {
                                em cinquenta linhas virava um carimbo, e a cor
                                ja diz o estado. O texto fica em slate — verde
                                no rotulo dobrava o mesmo sinal. */}
-                           <span className="inline-flex items-center gap-1.5 text-sm">
+                           <span className="inline-flex items-center gap-1.5">
                               <span
                                  aria-hidden
                                  className={clsx(
@@ -192,7 +195,7 @@ export function UserTable({ usuarios, cart }: UserTableProps) {
                               href={`/users/${user.id}`}
                               aria-label={`Detalhes de ${user.nome_guerra}`}
                               title={`Detalhes de ${user.nome_guerra.toUpperCase()}`}
-                              className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1.5 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+                              className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
                            >
                               <HiChevronRight className="h-4 w-4" />
                            </Link>

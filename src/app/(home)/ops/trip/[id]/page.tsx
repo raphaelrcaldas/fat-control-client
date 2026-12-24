@@ -95,7 +95,7 @@ export default function TripDetailsPage() {
    if (!trip) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                {isError
                   ? "Não foi possível carregar o tripulante."
                   : "Tripulante não encontrado."}
@@ -103,13 +103,20 @@ export default function TripDetailsPage() {
             {isError && (
                <Button
                   color="primary"
+                  size="sm"
+                  className="text-xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
                   Tentar novamente
                </Button>
             )}
-            <Button color="light" onClick={() => router.push("/ops/trip")}>
+            <Button
+               color="light"
+               size="sm"
+               className="text-xs"
+               onClick={() => router.push("/ops/trip")}
+            >
                Voltar para lista de tripulantes
             </Button>
          </div>
@@ -120,30 +127,30 @@ export default function TripDetailsPage() {
       <div className="flex flex-col space-y-2">
          {/* Perfil do Tripulante */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-6 sm:py-4">
+            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-5 sm:py-3.5">
                <div className="flex items-center gap-2.5 sm:gap-4">
                   {/* Voltar: no celular fica por conta do aparelho */}
                   <button
                      onClick={() => router.back()}
-                     className="hidden h-10 w-10 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
+                     className="hidden h-9 w-9 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
                      title="Voltar"
                   >
-                     <HiArrowLeft size={24} />
+                     <HiArrowLeft size={21} />
                   </button>
 
                   {/* Avatar */}
                   <PostoAvatar
                      posto={trip.user.posto?.short}
                      decorativo
-                     className="size-[36px] sm:size-14"
-                     fallbackClassName="border-2 border-white/30 bg-white/20 text-sm text-white backdrop-blur-sm sm:text-xl"
+                     className="size-[36px] sm:size-12"
+                     fallbackClassName="border-2 border-white/30 bg-white/20 text-xs text-white backdrop-blur-sm sm:text-lg"
                   />
 
                   {/* Nome e identificação */}
                   <div className="min-w-0 flex-1">
                      <div className="flex items-center gap-2">
                         <h1
-                           className="truncate text-xl font-bold text-white uppercase"
+                           className="truncate text-lg font-bold text-white uppercase"
                            title={`${trip.user.posto?.short ?? ""} ${trip.user.nome_guerra}`
                               .trim()
                               .toUpperCase()}
@@ -154,7 +161,10 @@ export default function TripDetailsPage() {
                            #{trip.trig.toUpperCase()}
                         </span>
                      </div>
-                     <p className="text-primary-100 truncate text-sm capitalize">
+                     <p
+                        className="text-primary-100 truncate text-xs capitalize"
+                        title={trip.user.nome_completo}
+                     >
                         {trip.user.nome_completo}
                      </p>
                   </div>
@@ -168,7 +178,7 @@ export default function TripDetailsPage() {
                      >
                         <Button
                            color="light"
-                           size="sm"
+                           size="xs"
                            onClick={toggleActive}
                            disabled={patchTrip.isPending}
                            aria-busy={patchTrip.isPending}
@@ -208,7 +218,7 @@ export default function TripDetailsPage() {
             {/* Tabs */}
             <div className="border-b border-slate-200">
                <nav
-                  className="flex gap-0 overflow-x-auto px-2 sm:px-6"
+                  className="flex gap-0 overflow-x-auto px-2 sm:px-5"
                   aria-label="Abas do tripulante"
                >
                   {tabs.map((tab) => (
@@ -222,7 +232,7 @@ export default function TripDetailsPage() {
                            activeTab === tab.key ? "page" : undefined
                         }
                         className={clsx(
-                           "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-3 text-sm font-medium whitespace-nowrap transition-colors sm:px-4",
+                           "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5",
                            activeTab === tab.key
                               ? "border-primary-500 text-primary-600"
                               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
@@ -237,7 +247,7 @@ export default function TripDetailsPage() {
             </div>
 
             {/* Conteúdo da Tab */}
-            <div className="p-3">
+            <div className="p-2.5">
                {activeTab === "dados" && (
                   <TripReadView trip={trip} tripId={tripId} />
                )}

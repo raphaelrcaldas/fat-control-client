@@ -234,7 +234,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
          role="group"
          aria-label={subtitleAriaLabel}
       >
-         <span className="font-mono text-sm font-semibold tracking-wide text-gray-700">
+         <span className="font-mono text-xs font-semibold tracking-wide text-gray-700">
             {selectedEtapa.form.origem || "----"}
             <span className="mx-1 text-gray-400">→</span>
             {selectedEtapa.form.destino || "----"}
@@ -245,7 +245,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                   ·
                </span>
                {/* sem o ano no mobile: com ele o ANV quebrava de linha */}
-               <span className="text-sm text-gray-500 tabular-nums">
+               <span className="text-xs text-gray-500 tabular-nums">
                   <span className="sm:hidden">
                      {isoDateToShort(selectedEtapa.form.data)}
                   </span>
@@ -260,7 +260,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                <span aria-hidden className="text-gray-300">
                   ·
                </span>
-               <span className="text-sm text-gray-500 tabular-nums">
+               <span className="text-xs text-gray-500 tabular-nums">
                   {selectedEtapa.form.dep}–{selectedEtapa.form.arr}
                </span>
             </>
@@ -270,7 +270,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                <span aria-hidden className="text-gray-300">
                   ·
                </span>
-               <span className="text-sm font-semibold text-gray-500 tabular-nums">
+               <span className="text-xs font-semibold text-gray-500 tabular-nums">
                   <span className="mr-1 text-[10px] font-bold tracking-wider text-gray-500">
                      ANV
                   </span>
@@ -362,12 +362,12 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                   // Abaixo do navbar (fixed, z-50, 4rem): ancorado em top-0 o
                   // cabeçalho do drawer ficava por baixo dele e o X não recebia
                   // nem clique nem toque
-                  className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-80 flex-col overflow-hidden p-0 lg:hidden"
+                  className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-72 max-w-[calc(100vw-(--spacing(4)))] flex-col overflow-hidden p-0 lg:hidden"
                >
                   {/* Header próprio em vez do DrawerHeader do Flowbite: o dele
                       é um <h5> fixo, que quebra a ordem de headings (h2 → h5) */}
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-4 py-2">
-                     <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-3.5 py-2">
+                     <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-700">
                         <HiMenuAlt2 aria-hidden className="h-4 w-4" />
                         Etapas da missão
                      </h2>
@@ -376,7 +376,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                         type="button"
                         onClick={() => setSidebarOpen(false)}
                         aria-label="Fechar painel de etapas"
-                        className="focus-visible:outline-primary-500 grid size-9 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2"
+                        className="focus-visible:outline-primary-500 grid size-8 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2"
                      >
                         <HiX className="h-5 w-5" />
                      </button>

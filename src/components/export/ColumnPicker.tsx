@@ -122,15 +122,14 @@ export function ColumnPicker<T>({
       44px no mobile.
 
       Um tamanho so, identico no dedo e no mouse: ver
-      `docs/ai/rules/frontend.md`. `min-h` em px, nunca `size-6`, porque a
-      raiz do client e 87.5% e 1.5rem renderiza 21px. */
+      `docs/ai/rules/frontend.md`. */
    const renderCheckbox = (column: ExportColumn<T>) => {
       const inputId = `${baseId}-col-${column.key}`;
       return (
          <Label
             key={column.key}
             htmlFor={inputId}
-            className="flex min-h-[24px] cursor-pointer items-center gap-2 text-sm text-slate-700 transition-colors hover:text-slate-900"
+            className="flex min-h-[24px] cursor-pointer items-center gap-2 text-xs text-slate-700 transition-colors hover:text-slate-900"
          >
             <Checkbox
                id={inputId}

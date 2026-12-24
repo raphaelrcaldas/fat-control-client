@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Label, TextInput } from "flowbite-react";
@@ -215,7 +216,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
          <div className="space-y-2">
             <MissaoGleHeader title="Missão" backHref="/cegep/gle?tab=missoes" />
             <div
-               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center text-sm text-red-800 shadow-sm"
+               className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center text-xs text-red-800 shadow-sm"
                role="alert"
             >
                <p>
@@ -225,7 +226,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
@@ -269,11 +270,12 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                onChange={(e) => setDescricao(e.target.value)}
                placeholder="OS 168-BAGL-26042026"
                sizing="sm"
+               theme={CAMPO_COMPACTO}
                color={erros.descricao ? "failure" : undefined}
                disabled={!podeSalvar}
             />
             {erros.descricao && (
-               <p className="mt-1 text-sm text-red-600" role="alert">
+               <p className="mt-1 text-xs text-red-600" role="alert">
                   {erros.descricao}
                </p>
             )}
@@ -286,9 +288,9 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                   <button
                      type="button"
                      onClick={() => setTrechos((ts) => [...ts, novoTrecho()])}
-                     className="group text-primary-600 hover:text-primary-700 flex items-center gap-1.5 text-sm font-semibold transition-all"
+                     className="group text-primary-600 hover:text-primary-700 flex items-center gap-1.5 text-xs font-semibold transition-all"
                   >
-                     <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+                     <HiPlus className="h-3.5 w-3.5 transition-transform group-hover:scale-110" />
                      Adicionar
                   </button>
                )
@@ -318,7 +320,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                ))}
             </div>
             {erros.trechos && (
-               <p className="mt-2 text-sm text-red-600" role="alert">
+               <p className="mt-2 text-xs text-red-600" role="alert">
                   {erros.trechos}
                </p>
             )}
@@ -327,7 +329,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
             {erroLocalidades && !localidades && (
                <p
                   role="status"
-                  className="mt-2 flex items-center gap-2 text-sm text-red-700"
+                  className="mt-2 flex items-center gap-2 text-xs text-red-700"
                >
                   Não foi possível carregar as localidades.
                   <button
@@ -357,7 +359,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                      aria-haspopup="dialog"
                      className="text-primary-600 hover:text-primary-700 h-[24px] px-2"
                   >
-                     <HiPlus className="h-4 w-4 sm:mr-1.5" />
+                     <HiPlus className="h-3.5 w-3.5 sm:mr-1.5" />
                      <span>Adicionar</span>
                   </Button>
                )
@@ -371,7 +373,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                podeSalvar={podeSalvar}
             />
             {erros.militares && (
-               <p className="mt-1 text-sm text-red-600" role="alert">
+               <p className="mt-1 text-xs text-red-600" role="alert">
                   {erros.militares}
                </p>
             )}
@@ -379,7 +381,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
 
          {apurado && !ehNova && (
             <>
-               <h2 className="px-1 pt-2 text-sm font-semibold text-slate-700">
+               <h2 className="px-1 pt-2 text-xs font-semibold text-slate-700">
                   Apuração salva
                </h2>
                <ResultadoGle calculo={apurado} />

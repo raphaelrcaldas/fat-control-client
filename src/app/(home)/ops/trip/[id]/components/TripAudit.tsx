@@ -65,14 +65,14 @@ export function TripAudit({ tripId }: { tripId: number }) {
       return (
          <div className="space-y-2">
             {aviso}
-            <div className="flex flex-col items-center justify-center py-16">
-               <div className="mb-4 rounded-full bg-gray-100 p-4">
-                  <HiClock className="h-12 w-12 text-gray-400" />
+            <div className="flex flex-col items-center justify-center py-14">
+               <div className="mb-4 rounded-full bg-gray-100 p-3.5">
+                  <HiClock className="h-10 w-10 text-gray-400" />
                </div>
-               <h2 className="mb-2 text-lg font-semibold text-gray-900">
+               <h2 className="mb-2 text-base font-semibold text-gray-900">
                   Sem registros de alteração
                </h2>
-               <p className="max-w-sm text-center text-gray-500">
+               <p className="max-w-sm text-center text-sm text-gray-500">
                   O registro de alterações deste tripulante começou a ser
                   guardado agora — mudanças feitas antes deste momento não
                   entraram na auditoria.

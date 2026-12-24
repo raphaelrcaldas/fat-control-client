@@ -17,13 +17,14 @@ export function IndispDeleteConfirm({
       <>
          <span
             role="status"
-            className="w-full text-sm font-medium text-slate-700"
+            className="w-full text-xs font-medium text-slate-700"
          >
             {isDeleting ? "Excluindo…" : "Confirmar exclusão?"}
          </span>
          <Button
             color="red"
-            size="md"
+            size="sm"
+            className="text-xs"
             onClick={onConfirm}
             disabled={isDeleting}
             aria-busy={isDeleting}
@@ -44,7 +45,8 @@ export function IndispDeleteConfirm({
          </Button>
          <Button
             color="light"
-            size="md"
+            size="sm"
+            className="text-xs"
             onClick={onCancel}
             disabled={isDeleting}
          >

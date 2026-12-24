@@ -34,7 +34,7 @@ export function ConfirmCleanupModal({
          onClose={onClose}
          onConfirm={onConfirm}
          description={
-            <div className="space-y-4">
+            <div className="space-y-3.5">
                <p>
                   Esta ação removerá permanentemente{" "}
                   <span className="font-bold text-red-700 tabular-nums">

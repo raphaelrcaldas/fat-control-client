@@ -94,7 +94,7 @@ export default function FilterPanel({
    );
 
    const selectTheme = {
-      field: { select: { sizes: { md: "h-10 py-0 pl-3 pr-8 text-sm" } } },
+      field: { select: { sizes: { md: "h-9 py-0 pl-3 pr-8 text-xs" } } },
    };
 
    return (
@@ -102,13 +102,13 @@ export default function FilterPanel({
          aria-label="Filtros do Pau de Sebo"
          className="min-w-0 rounded border border-slate-200 bg-white p-3 shadow-sm"
       >
-         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-4">
+         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-3">
             {/* Função + Ano formam um par até o xl: no tablet a linha não
                 comporta os quatro grupos e o Ano, empurrado à direita, caía
                 sozinho numa segunda linha. No xl o par se desfaz e o Ano
                 volta ao canto direito. */}
             <div className="grid grid-cols-[minmax(0,1fr)_--spacing(24)] gap-3 sm:grid-cols-[--spacing(36)_--spacing(24)] sm:gap-4 xl:contents">
-               <div className="min-w-0 space-y-2 xl:w-36 xl:flex-none">
+               <div className="min-w-0 space-y-2 xl:w-32 xl:flex-none">
                   <Label
                      htmlFor="seboFunc"
                      className="block text-xs font-medium text-slate-600"
@@ -129,7 +129,7 @@ export default function FilterPanel({
                      ))}
                   </Select>
                </div>
-               <div className="min-w-0 space-y-2 xl:order-last xl:ml-auto xl:w-24 xl:flex-none">
+               <div className="min-w-0 space-y-2 xl:order-last xl:ml-auto xl:w-22 xl:flex-none">
                   <Label
                      htmlFor="seboAno"
                      className="block text-xs font-medium text-slate-600"
@@ -174,7 +174,7 @@ export default function FilterPanel({
                   aria-expanded={graficoNaPagina ? mostrarGrafico : undefined}
                   aria-controls={graficoNaPagina ? "sebo-grafico" : undefined}
                   onClick={() => setMostrarGrafico(!mostrarGrafico)}
-                  className="h-10 text-xs font-semibold"
+                  className="h-9 text-xs font-semibold"
                >
                   {mostrarGrafico ? (
                      <TbChartBarOff aria-hidden className="mr-1.5 h-4 w-4" />
@@ -204,7 +204,7 @@ export default function FilterPanel({
                            active={filter.checked}
                            onToggle={() => filter.set(!filter.checked)}
                            activeClass={filter.activeClass}
-                           className="w-10"
+                           className="w-9"
                         >
                            {getOperSigla(filter.id, isPilot)}
                         </ToggleChip>
@@ -226,7 +226,7 @@ export default function FilterPanel({
                      <ToggleChip
                         active={soO3}
                         onToggle={() => setSoO3(!soO3)}
-                        className="w-10"
+                        className="w-9"
                      >
                         O3
                      </ToggleChip>
@@ -269,7 +269,7 @@ export default function FilterPanel({
                            // filtro: tom claro para não se confundir com o IN
                            // sólido (perigo) ao lado, que na 11GT tem a mesma cor.
                            activeClass="border border-primary-300 bg-primary-50 text-primary-700 hover:bg-primary-100"
-                           className="w-16"
+                           className="w-14 xl:w-13"
                         >
                            {col.label}
                         </ToggleChip>

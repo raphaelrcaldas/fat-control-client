@@ -6,9 +6,8 @@
  * divida. Muitos valores distintos tambem indicam espacamento decidido caso a
  * caso, nao por sistema.
  *
- * Medido em REM, nao em px: com `html {font-size:14px}` (o caso do `client`) a
- * grade de 4px simplesmente nao existe — `p-2` rende 7px. Em rem a regua vale
- * para qualquer base.
+ * Medido em REM, nao em px: a raiz pode nao ser 16px (preferencia de fonte do
+ * navegador). Em rem a regua vale para qualquer base.
  */
 export function createSpacingCollector({ gridRem }) {
    const PROPS = [

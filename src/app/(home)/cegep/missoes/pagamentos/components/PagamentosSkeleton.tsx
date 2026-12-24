@@ -36,13 +36,13 @@ export function PagamentosSkeleton({ rows = 15 }: { rows?: number }) {
 
          {/* Tabela */}
          <div aria-hidden className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-xs">
                <thead className="border-b border-slate-200">
                   <tr>
                      {COLS.map((c, i) => (
                         <th
                            key={i}
-                           className="px-3 py-2 text-center text-xs font-semibold text-slate-400 uppercase"
+                           className="px-2 py-2 text-center text-xs font-semibold text-slate-400 uppercase 2xl:px-3"
                         >
                            {c.label}
                         </th>
@@ -53,7 +53,7 @@ export function PagamentosSkeleton({ rows = 15 }: { rows?: number }) {
                   {Array.from({ length: rows }).map((_, r) => (
                      <tr key={r}>
                         {COLS.map((c, i) => (
-                           <td key={i} className="px-3 py-1.5">
+                           <td key={i} className="px-2 py-1.5 2xl:px-3">
                               <div
                                  className={`mx-auto h-6 ${c.w} rounded bg-slate-100`}
                               />

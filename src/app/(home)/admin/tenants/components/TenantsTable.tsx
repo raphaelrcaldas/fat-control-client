@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Table,
    TableHead,
@@ -35,20 +36,20 @@ export function TenantsTable({
 }: TenantsTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-16">
+                  <TableHeadCell className="w-14">
                      <span className="sr-only">Brasão</span>
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">Sigla</TableHeadCell>
-                  <TableHeadCell className="w-40">Nome</TableHeadCell>
-                  <TableHeadCell className="w-32">Tema</TableHeadCell>
-                  <TableHeadCell className="w-36">Status</TableHeadCell>
-                  <TableHeadCell className="hidden w-36 whitespace-nowrap md:table-cell">
+                  <TableHeadCell className="w-21">Sigla</TableHeadCell>
+                  <TableHeadCell className="w-35">Nome</TableHeadCell>
+                  <TableHeadCell className="w-28">Tema</TableHeadCell>
+                  <TableHeadCell className="w-32">Status</TableHeadCell>
+                  <TableHeadCell className="hidden w-32 whitespace-nowrap md:table-cell">
                      Registrado em
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -61,7 +62,7 @@ export function TenantsTable({
                   return (
                      <TableRow key={tenant.organizacao_id} className="bg-white">
                         <TableCell>
-                           <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
+                           <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
                               {brasao ? (
                                  <img
                                     src={brasao}
@@ -69,7 +70,7 @@ export function TenantsTable({
                                     className="h-full w-full object-contain"
                                  />
                               ) : (
-                                 <FaImage className="h-4 w-4 text-slate-300" />
+                                 <FaImage className="h-3.5 w-3.5 text-slate-300" />
                               )}
                            </div>
                         </TableCell>
@@ -97,13 +98,14 @@ export function TenantsTable({
                         </TableCell>
                         <TableCell>
                            <ToggleSwitch
+                              theme={{ root: { label: "text-xs" } }}
                               checked={tenant.active}
                               onChange={() => onToggleActive(tenant)}
                               disabled={isUpdating}
                               color="success"
                               label={tenant.active ? "Ativo" : "Inativo"}
                               className={clsx(
-                                 "[&_span]:text-sm [&_span]:font-medium",
+                                 "[&_span]:text-xs [&_span]:font-medium",
                                  tenant.active
                                     ? "[&_span]:text-gray-700"
                                     : "[&_span]:text-gray-400"
@@ -127,7 +129,7 @@ export function TenantsTable({
                                     className="inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
                                     aria-label={`Configurar aparência do tenant ${tenant.organizacao.sigla}`}
                                  >
-                                    <FaPalette className="h-4 w-4" />
+                                    <FaPalette className="h-3.5 w-3.5" />
                                  </button>
                               </Tooltip>
                               <Tooltip content="Descadastrar tenant">
@@ -137,7 +139,7 @@ export function TenantsTable({
                                     className="inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
                                     aria-label={`Descadastrar tenant ${tenant.organizacao.sigla}`}
                                  >
-                                    <FaTrashCan className="h-4 w-4" />
+                                    <FaTrashCan className="h-3.5 w-3.5" />
                                  </button>
                               </Tooltip>
                            </div>
@@ -158,20 +160,20 @@ export function TenantsTableSkeleton({ rows = 6 }: { rows?: number }) {
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando tenants…</span>
-         <Table hoverable aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} hoverable aria-hidden>
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-16">
+                  <TableHeadCell className="w-14">
                      <span className="sr-only">Brasão</span>
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">Sigla</TableHeadCell>
-                  <TableHeadCell className="w-40">Nome</TableHeadCell>
-                  <TableHeadCell className="w-32">Tema</TableHeadCell>
-                  <TableHeadCell className="w-36">Status</TableHeadCell>
-                  <TableHeadCell className="hidden w-36 whitespace-nowrap md:table-cell">
+                  <TableHeadCell className="w-21">Sigla</TableHeadCell>
+                  <TableHeadCell className="w-35">Nome</TableHeadCell>
+                  <TableHeadCell className="w-28">Tema</TableHeadCell>
+                  <TableHeadCell className="w-32">Status</TableHeadCell>
+                  <TableHeadCell className="hidden w-32 whitespace-nowrap md:table-cell">
                      Registrado em
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -180,10 +182,10 @@ export function TenantsTableSkeleton({ rows = 6 }: { rows?: number }) {
                {Array.from({ length: rows }).map((_, i) => (
                   <TableRow key={i} className="bg-white">
                      <TableCell>
-                        <Skeleton className="h-9 w-9 rounded" />
+                        <Skeleton className="h-8 w-8 rounded" />
                      </TableCell>
                      <TableCell>
-                        <Skeleton className="h-4 w-16" />
+                        <Skeleton className="h-4 w-14" />
                      </TableCell>
                      <TableCell>
                         <Skeleton className="h-4 w-full max-w-xs" />
@@ -191,7 +193,7 @@ export function TenantsTableSkeleton({ rows = 6 }: { rows?: number }) {
                      <TableCell>
                         <div className="flex items-center gap-2">
                            <Skeleton className="h-3.5 w-3.5 rounded-full" />
-                           <Skeleton className="h-4 w-16" />
+                           <Skeleton className="h-4 w-14" />
                         </div>
                      </TableCell>
                      <TableCell>
@@ -201,7 +203,7 @@ export function TenantsTableSkeleton({ rows = 6 }: { rows?: number }) {
                         </div>
                      </TableCell>
                      <TableCell className="hidden md:table-cell">
-                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-4 w-21" />
                      </TableCell>
                      <TableCell>
                         <div className="flex items-center justify-end gap-1">

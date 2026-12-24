@@ -6,6 +6,7 @@ import type { Tenant } from "services/routes/tenants";
 import { useAuth } from "@/app/context/auth";
 import { tenantLabel } from "../helpers/tenantLabel";
 import type { AccessUser } from "../helpers/types";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 /** Militar e organização do fluxo "Adicionar". */
 export function AccessTargetFields({
@@ -35,18 +36,21 @@ export function AccessTargetFields({
       <>
          <Button
             color="light"
+            size="sm"
             disabled={disabled}
             onClick={onSearch}
-            className="w-full"
+            className="w-full text-xs"
          >
             <FaSearch aria-hidden className="mr-2" />
             {user ? "Trocar militar" : "Buscar militar"}
          </Button>
          <div className="space-y-1">
-            <Label htmlFor="acesso-org" className="text-sm font-semibold">
+            <Label htmlFor="acesso-org" className="text-xs font-semibold">
                Organização
             </Label>
             <Select
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="acesso-org"
                value={orgId ?? ""}
                disabled={!isSystemAdmin || disabled}

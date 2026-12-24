@@ -7,8 +7,8 @@ import { useSyncExternalStore } from "react";
  *
  * Mesma escada progressiva de `ops/indisp`, com valores próprios e bem mais
  * baixos: lá a célula é uma faixa contínua e comporta 21 dias, aqui ela
- * carrega o par hora+rota ("1230Z SBGL - SBAF"), que precisa de ~132px para
- * não ser cortado. Como a grade não rola na horizontal (o arrasto navega no
+ * carrega o par hora+rota ("1230Z" sobre "SBGL - SBAF"), que não é cortado
+ * com colunas de ~130px (medido a 768, 1280 e 1536). Como a grade não rola na horizontal (o arrasto navega no
  * tempo, e os dois gestos colidiriam), o número de dias é o que decide a
  * largura da coluna — medido com `table-fixed` na largura útil de cada
  * breakpoint.

@@ -72,7 +72,7 @@ export default function ClonarOrdemPage() {
    if (ordemFalhou || catalogoFalhou) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                {ordemFalhou
                   ? "Erro ao carregar a Ordem de Missão."
                   : "Erro ao carregar as funções da unidade."}
@@ -81,6 +81,8 @@ export default function ClonarOrdemPage() {
                {/* Recarrega só o que falhou: refazer a OM não traz de volta
                    um catálogo que falhou, e vice-versa */}
                <Button
+                  size="sm"
+                  className="text-xs"
                   color="light"
                   disabled={isFetching}
                   onClick={() => {
@@ -92,7 +94,7 @@ export default function ClonarOrdemPage() {
                </Button>
                <button
                   onClick={handleNavigateBack}
-                  className="text-primary-600 text-sm font-medium hover:underline"
+                  className="text-primary-600 min-h-[24px] text-xs font-medium hover:underline"
                >
                   Voltar para lista de ordens
                </button>
@@ -104,12 +106,12 @@ export default function ClonarOrdemPage() {
    if (!ordem) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                Ordem de Missão não encontrada para clonar.
             </p>
             <button
                onClick={handleNavigateBack}
-               className="text-primary-600 text-sm font-medium hover:underline"
+               className="text-primary-600 min-h-[24px] text-xs font-medium hover:underline"
             >
                Voltar para lista de ordens
             </button>

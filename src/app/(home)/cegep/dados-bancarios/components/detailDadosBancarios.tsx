@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import {
    Modal,
@@ -76,18 +77,20 @@ export default function DetailDadosBancarios({
 
    return (
       <>
-         <Modal show={show} onClose={onClose} size="lg" dismissible={!isBusy}>
+         <Modal show={show} onClose={onClose} size="md" dismissible={!isBusy}>
             <ModalHeader>
-               {!isEdit
-                  ? "Cadastrar Dados Bancários"
-                  : canSave
-                    ? "Editar Dados Bancários"
-                    : "Dados Bancários"}
+               <span className="block text-base sm:text-lg">
+                  {!isEdit
+                     ? "Cadastrar Dados Bancários"
+                     : canSave
+                       ? "Editar Dados Bancários"
+                       : "Dados Bancários"}
+               </span>
             </ModalHeader>
             <ModalBody>
                <fieldset
                   disabled={!canSave || isLoading}
-                  className="min-w-0 space-y-6"
+                  className="min-w-0 space-y-5"
                >
                   <UserSelector
                      value={selectedUser}
@@ -101,11 +104,15 @@ export default function DetailDadosBancarios({
 
                   {/* Seleção de Banco */}
                   <div>
-                     <Label htmlFor="banco_select">Banco *</Label>
+                     <Label className="text-xs" htmlFor="banco_select">
+                        Banco *
+                     </Label>
                      <p className="mt-1 mb-2 text-xs text-gray-500 dark:text-gray-400">
                         Selecione a instituição bancária
                      </p>
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="banco_select"
                         value={formData.codigo_banco}
                         onChange={handleBancoSelect}
@@ -123,17 +130,21 @@ export default function DetailDadosBancarios({
                         ))}
                      </Select>
                      {(errors.banco || errors.codigo_banco) && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="mt-1 text-xs text-red-600">
                            {errors.banco || errors.codigo_banco}
                         </p>
                      )}
                   </div>
 
                   {/* Agência e Conta */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3">
                      <div>
-                        <Label htmlFor="agencia">Agência *</Label>
+                        <Label className="text-xs" htmlFor="agencia">
+                           Agência *
+                        </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="agencia"
                            name="agencia"
                            value={formData.agencia}
@@ -142,14 +153,18 @@ export default function DetailDadosBancarios({
                            color={errors.agencia ? "failure" : "gray"}
                         />
                         {errors.agencia && (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.agencia}
                            </p>
                         )}
                      </div>
                      <div>
-                        <Label htmlFor="conta">Conta Corrente *</Label>
+                        <Label className="text-xs" htmlFor="conta">
+                           Conta Corrente *
+                        </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="conta"
                            name="conta"
                            value={formData.conta}
@@ -158,7 +173,7 @@ export default function DetailDadosBancarios({
                            color={errors.conta ? "failure" : "gray"}
                         />
                         {errors.conta && (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.conta}
                            </p>
                         )}
@@ -169,7 +184,9 @@ export default function DetailDadosBancarios({
 
                   {/* Mês/Ano de referência */}
                   <div>
-                     <Label htmlFor="mes_ano_mes">Mês/Ano de referência</Label>
+                     <Label className="text-xs" htmlFor="mes_ano_mes">
+                        Mês/Ano de referência
+                     </Label>
                      <p className="mt-1 mb-2 text-xs text-gray-500 dark:text-gray-400">
                         Mês a que os valores de remuneração e auxílio transporte
                         se referem
@@ -184,12 +201,12 @@ export default function DetailDadosBancarios({
                               error={!!errors.mes_ano}
                            />
                         </div>
-                        {/* sm:h-auto: o h-10 do Button (35px) ficava 1,6px
-                            abaixo dos selects (36,6px); sem ele, estica na
-                            linha. */}
+                        {/* sm:h-auto: o h-9 do Button (36px) não casa com os
+                            selects (34px); sem ele, estica na linha. */}
                         <Button
+                           size="sm"
                            color="light"
-                           className="shrink-0 sm:h-auto"
+                           className="shrink-0 text-xs sm:h-auto"
                            onClick={handleSyncPortal}
                            disabled={isSyncing || isLoading}
                            aria-busy={isSyncing}
@@ -202,23 +219,27 @@ export default function DetailDadosBancarios({
                                  className="mr-2"
                               />
                            ) : (
-                              <HiCloudDownload className="mr-2 h-4 w-4" />
+                              <HiCloudDownload className="mr-2 h-3.5 w-3.5" />
                            )}
                            {isSyncing ? "Buscando…" : "Buscar no Portal"}
                         </Button>
                      </div>
                      {errors.mes_ano && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="mt-1 text-xs text-red-600">
                            {errors.mes_ano}
                         </p>
                      )}
                   </div>
 
                   {/* Remuneração e Auxílio Transporte */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3">
                      <div>
-                        <Label htmlFor="remuneracao">Remuneração (R$)</Label>
+                        <Label className="text-xs" htmlFor="remuneracao">
+                           Remuneração (R$)
+                        </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="remuneracao"
                            name="remuneracao"
                            type="number"
@@ -230,7 +251,7 @@ export default function DetailDadosBancarios({
                            color={errors.remuneracao ? "failure" : "gray"}
                         />
                         {errors.remuneracao ? (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.remuneracao}
                            </p>
                         ) : (
@@ -242,10 +263,12 @@ export default function DetailDadosBancarios({
                         )}
                      </div>
                      <div>
-                        <Label htmlFor="aux_transp">
+                        <Label className="text-xs" htmlFor="aux_transp">
                            Auxílio Transporte (R$)
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="aux_transp"
                            name="aux_transp"
                            type="number"
@@ -257,7 +280,7 @@ export default function DetailDadosBancarios({
                            color={errors.aux_transp ? "failure" : "gray"}
                         />
                         {errors.aux_transp ? (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.aux_transp}
                            </p>
                         ) : (
@@ -272,7 +295,9 @@ export default function DetailDadosBancarios({
                </fieldset>
             </ModalBody>
             <ModalFooter>
-               <div className="flex w-full justify-between">
+               {/* Três ações não cabem numa linha a 360px: quebra, e o
+                   destrutivo fica sozinho, afastado das outras duas. */}
+               <div className="flex w-full flex-wrap justify-between gap-2">
                   <div>
                      {isEdit && (
                         <PermBased
@@ -283,19 +308,22 @@ export default function DetailDadosBancarios({
                                vermelha e o "Atualizar" (primary) ficava idêntico
                                a um Deletar preenchido. */}
                            <Button
+                              size="sm"
                               color="light"
-                              className="text-red-700 hover:bg-red-50"
+                              className="text-xs text-red-700 hover:bg-red-50"
                               onClick={() => setShowDeleteConfirm(true)}
                               disabled={isLoading}
                            >
-                              <HiTrash className="mr-2 h-4 w-4" />
+                              <HiTrash className="mr-2 h-3.5 w-3.5" />
                               Deletar
                            </Button>
                         </PermBased>
                      )}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="ml-auto flex gap-2">
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="gray"
                         onClick={onClose}
                         disabled={isLoading}
@@ -307,6 +335,8 @@ export default function DetailDadosBancarios({
                         requiredPerm={isEdit ? "update" : "create"}
                      >
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="primary"
                            onClick={save}
                            disabled={isLoading}

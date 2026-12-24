@@ -27,6 +27,7 @@ import {
    EDITOR_W,
 } from "@/app/(home)/users/[id]/components/fieldStyles";
 import { TRIP_FIELD_LABELS } from "./tripFieldLabels";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 const ERROR_LABELS = { fields: TRIP_FIELD_LABELS };
 
@@ -167,7 +168,7 @@ export function EditableTripField({
       return (
          <div
             id={`field-${fieldName}`}
-            className="flex items-center gap-3 px-5 py-3"
+            className="flex items-center gap-3 px-4 py-2.5"
          >
             <FieldIconChip icon={Icon} tone="blue" />
             <div className="min-w-0 flex-1">
@@ -179,6 +180,8 @@ export function EditableTripField({
                   <div className={clsx(EDITOR_W, CONTROL_TEXT)}>
                      {type === "select" && options ? (
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            aria-label={label}
                            value={localValue}
                            aria-disabled={saving}
@@ -199,6 +202,8 @@ export function EditableTripField({
                         </Select>
                      ) : (
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            aria-label={label}
                            type={type}
                            value={localValue}
@@ -227,7 +232,7 @@ export function EditableTripField({
    return (
       <div
          id={`field-${fieldName}`}
-         className="flex items-center gap-3 px-5 py-3.5"
+         className="flex items-center gap-3 px-4 py-3"
       >
          <FieldIconChip icon={Icon} />
          <div className="min-w-0">
@@ -235,7 +240,7 @@ export function EditableTripField({
                {label}
             </p>
             <div className="flex items-center gap-1.5">
-               <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
+               <p className="text-xs leading-tight font-semibold text-gray-900 select-all">
                   {value || "—"}
                </p>
                <PermBased resource="ops.tripulantes" requiredPerm="update">

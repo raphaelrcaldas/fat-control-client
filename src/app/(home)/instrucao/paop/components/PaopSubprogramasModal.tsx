@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
    Button,
@@ -81,7 +82,11 @@ export function PaopSubprogramasModal({
 
    return (
       <Modal show={show} onClose={onClose} size="2xl">
-         <ModalHeader>Subprogramas do PAOP {ano}</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Subprogramas do PAOP {ano}
+            </span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-3">
                <TextInput
@@ -90,6 +95,7 @@ export function PaopSubprogramasModal({
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
 
                {isLoading ? (
@@ -99,7 +105,7 @@ export function PaopSubprogramasModal({
                      role="alert"
                      className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
                   >
-                     <p className="text-sm text-red-800">
+                     <p className="text-xs text-red-800">
                         Erro ao carregar os subprogramas. Por favor, tente
                         novamente.
                      </p>
@@ -113,11 +119,11 @@ export function PaopSubprogramasModal({
                      </Button>
                   </div>
                ) : subprogramas.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
+                  <p className="py-8 text-center text-xs text-slate-500">
                      A unidade ainda não tem subprograma cadastrado.
                   </p>
                ) : filtrados.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
+                  <p className="py-8 text-center text-xs text-slate-500">
                      Nenhum subprograma para essa busca.
                   </p>
                ) : (
@@ -128,7 +134,7 @@ export function PaopSubprogramasModal({
                            <li key={subprograma.id}>
                               <Label
                                  htmlFor={`sp-${subprograma.id}`}
-                                 className="flex cursor-pointer items-center gap-3 rounded border border-slate-200 p-2 hover:bg-slate-50"
+                                 className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded border border-slate-200 p-2 hover:bg-slate-50 sm:flex-nowrap"
                               >
                                  <Checkbox
                                     id={`sp-${subprograma.id}`}
@@ -137,14 +143,20 @@ export function PaopSubprogramasModal({
                                     disabled={bloqueado}
                                     onChange={() => alternar(subprograma.id)}
                                  />
-                                 <span className="font-mono text-sm font-bold whitespace-nowrap text-slate-800">
+                                 <span className="font-mono text-xs font-bold whitespace-nowrap text-slate-800">
                                     {subprograma.codigo}
                                  </span>
-                                 <span className="min-w-0 flex-1 truncate text-sm text-slate-700">
+                                 <span
+                                    title={subprograma.descricao}
+                                    className="min-w-0 flex-1 basis-24 truncate text-xs text-slate-700 sm:basis-0"
+                                 >
                                     {subprograma.descricao}
                                  </span>
-                                 <TipoBadge tipo={subprograma.tipo} />
-                                 <FuncBadge func={subprograma.func} />
+                                 {/* abaixo de sm os selos descem juntos */}
+                                 <span className="ml-auto flex shrink-0 gap-2 sm:gap-3">
+                                    <TipoBadge tipo={subprograma.tipo} />
+                                    <FuncBadge func={subprograma.func} />
+                                 </span>
                               </Label>
                               {bloqueado && (
                                  <p className="mt-0.5 ml-9 text-xs text-slate-500">
@@ -161,6 +173,8 @@ export function PaopSubprogramasModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               size="sm"
+               className="text-xs"
                color="primary"
                disabled={isSaving || isLoading || isError}
                onClick={() => onSubmit(marcados)}
@@ -175,7 +189,13 @@ export function PaopSubprogramasModal({
                   "Salvar"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               size="sm"
+               className="text-xs"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

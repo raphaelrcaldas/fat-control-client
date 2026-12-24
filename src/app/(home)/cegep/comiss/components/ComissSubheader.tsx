@@ -27,7 +27,7 @@ export function ComissSubheader({
    return (
       <div
          className={clsx(
-            "flex gap-3 rounded border border-slate-200 bg-white px-4 py-3 shadow-sm",
+            "flex gap-3 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm",
             compact
                ? "items-center justify-between"
                : "flex-col sm:flex-row sm:items-center sm:justify-between"

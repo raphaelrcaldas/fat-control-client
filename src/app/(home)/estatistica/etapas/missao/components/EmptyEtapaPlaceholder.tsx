@@ -4,12 +4,12 @@ import { HiOutlineClipboardList } from "react-icons/hi";
 
 export function EmptyEtapaPlaceholder() {
    return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
+      <div className="flex flex-col items-center justify-center gap-3 rounded border border-dashed border-gray-300 bg-white px-5 py-14 text-center">
          <HiOutlineClipboardList
-            className="h-10 w-10 text-gray-300"
+            className="h-9 w-9 text-gray-300"
             aria-hidden
          />
-         <p className="text-sm font-medium text-gray-600">
+         <p className="text-xs font-medium text-gray-600">
             Selecione uma etapa
          </p>
          <p className="max-w-xs text-xs text-gray-500">

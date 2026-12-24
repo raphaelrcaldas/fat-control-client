@@ -20,13 +20,13 @@ export function EmptyState({
    action,
 }: EmptyStateProps) {
    return (
-      <div className="rounded border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
-         <Icon className="mx-auto mb-4 h-12 w-12 text-gray-400 dark:text-gray-500" />
-         <Title className="font-medium text-gray-600 dark:text-gray-300">
+      <div className="rounded border border-slate-200 bg-white p-7 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
+         <Icon className="mx-auto mb-4 h-10 w-10 text-gray-400 dark:text-gray-500" />
+         <Title className="text-sm font-medium text-gray-600 dark:text-gray-300">
             {title}
          </Title>
          {description && (
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                {description}
             </p>
          )}

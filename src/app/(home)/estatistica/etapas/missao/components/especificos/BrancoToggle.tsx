@@ -25,7 +25,7 @@ export function BrancoToggle({ active, onToggle }: BrancoToggleProps) {
          onClick={onToggle}
          title="Lançamento em branco: procedimento executado, nada largado"
          className={clsx(
-            "rounded border px-2.5 py-1.75 text-xs font-bold tracking-wide uppercase focus:outline-none",
+            "rounded border px-2.5 py-1.5 text-xs font-bold tracking-wide uppercase focus:outline-none",
             active
                ? "border-slate-700 bg-slate-700 text-white"
                : "border-slate-300 bg-white text-slate-500 hover:bg-slate-100"

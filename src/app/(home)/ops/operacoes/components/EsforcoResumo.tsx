@@ -47,7 +47,12 @@ export function EsforcoResumo({
                Nenhum esforço aéreo registrado nas etapas associadas.
             </PainelVazio>
          ) : (
-            <Table>
+            <Table
+               theme={{
+                  root: { base: "text-xs" },
+                  head: { cell: { base: "py-1.5" } },
+               }}
+            >
                <TableHead>
                   <TableRow>
                      <TableHeadCell className="px-3 normal-case">

@@ -165,18 +165,25 @@ export default function UserDetailsPage() {
                role="alert"
                className="flex h-96 flex-col items-center justify-center gap-4"
             >
-               <p className="text-lg text-gray-500">
+               <p className="text-base text-gray-500">
                   Não foi possível carregar o usuário.
                </p>
                <div className="flex gap-2">
                   <Button
                      color="light"
+                     size="sm"
+                     className="text-xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >
                      Tentar novamente
                   </Button>
-                  <Button color="light" onClick={() => router.push("/users")}>
+                  <Button
+                     color="light"
+                     size="sm"
+                     className="text-xs"
+                     onClick={() => router.push("/users")}
+                  >
                      Voltar para lista de usuários
                   </Button>
                </div>
@@ -185,8 +192,13 @@ export default function UserDetailsPage() {
       }
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">Usuário não encontrado.</p>
-            <Button color="light" onClick={() => router.push("/users")}>
+            <p className="text-base text-gray-500">Usuário não encontrado.</p>
+            <Button
+               color="light"
+               size="sm"
+               className="text-xs"
+               onClick={() => router.push("/users")}
+            >
                Voltar para lista de usuários
             </Button>
          </div>
@@ -197,15 +209,15 @@ export default function UserDetailsPage() {
       <div className="flex flex-col space-y-2">
          {/* Perfil do Usuário */}
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-6 sm:py-4">
+            <div className="from-primary-500 to-primary-700 bg-linear-to-r px-3 py-2 sm:px-5 sm:py-3.5">
                <div className="flex items-center gap-2.5 sm:gap-4">
                   {/* Voltar: no celular fica por conta do aparelho */}
                   <button
                      onClick={() => router.back()}
-                     className="hidden h-10 w-10 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
+                     className="hidden h-9 w-9 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:flex"
                      title="Voltar"
                   >
-                     <HiArrowLeft size={24} />
+                     <HiArrowLeft size={21} />
                   </button>
 
                   {user ? (
@@ -214,15 +226,15 @@ export default function UserDetailsPage() {
                         <PostoAvatar
                            posto={user.p_g}
                            decorativo
-                           className="size-[36px] sm:size-14"
-                           fallbackClassName="border-2 border-white/30 bg-white/20 text-sm text-white backdrop-blur-sm sm:text-xl"
+                           className="size-[36px] sm:size-12"
+                           fallbackClassName="border-2 border-white/30 bg-white/20 text-xs text-white backdrop-blur-sm sm:text-lg"
                         />
 
                         {/* Nome e identificação */}
                         <div className="min-w-0 flex-1">
                            <div className="flex items-center gap-2">
                               <h1
-                                 className="truncate text-xl font-bold text-white uppercase"
+                                 className="truncate text-lg font-bold text-white uppercase"
                                  title={`${user.p_g} ${user.nome_guerra}`.toUpperCase()}
                               >
                                  {user.p_g} {user.nome_guerra}
@@ -231,7 +243,10 @@ export default function UserDetailsPage() {
                                  #{userId}
                               </span>
                            </div>
-                           <p className="text-primary-100 truncate text-sm capitalize">
+                           <p
+                              className="text-primary-100 truncate text-xs capitalize"
+                              title={user.nome_completo}
+                           >
                               {user.nome_completo}
                            </p>
                         </div>
@@ -243,7 +258,7 @@ export default function UserDetailsPage() {
                      <>
                         <div
                            aria-hidden
-                           className="size-[36px] shrink-0 animate-pulse rounded-full bg-white/25 sm:size-14"
+                           className="size-[36px] shrink-0 animate-pulse rounded-full bg-white/25 sm:size-12"
                         />
                         <div aria-hidden className="min-w-0 flex-1 space-y-2">
                            <div className="h-5 w-48 animate-pulse rounded bg-white/30" />
@@ -261,14 +276,14 @@ export default function UserDetailsPage() {
                   )}
                   <div className="hidden items-center gap-2 sm:flex">
                      {user && user.active !== undefined && !podeEditar && (
-                        <span className="rounded bg-white/20 px-2 py-1 text-sm font-medium text-white">
+                        <span className="rounded bg-white/20 px-2 py-1 text-xs font-medium text-white">
                            {user.active ? "Ativo" : "Inativo"}
                         </span>
                      )}
                      {user && user.active !== undefined && podeEditar && (
                         <Button
                            color="light"
-                           size="sm"
+                           size="xs"
                            onClick={toggleActive}
                            disabled={updateUser.isPending}
                            aria-busy={updateUser.isPending}
@@ -303,7 +318,7 @@ export default function UserDetailsPage() {
                         <PermBased resource="users" requiredPerm="delete">
                            <Button
                               color="light"
-                              size="sm"
+                              size="xs"
                               onClick={() => setShowDeleteModal(true)}
                               title="Excluir usuário"
                            >
@@ -320,7 +335,7 @@ export default function UserDetailsPage() {
             <div className="border-b border-slate-200">
                <nav
                   ref={navRef}
-                  className="flex [scrollbar-width:none] gap-0 overflow-x-auto px-6 [&::-webkit-scrollbar]:hidden"
+                  className="flex [scrollbar-width:none] gap-0 overflow-x-auto px-5 [&::-webkit-scrollbar]:hidden"
                   aria-label="Abas do usuário"
                >
                   {tabs.map((tab) => (
@@ -329,7 +344,7 @@ export default function UserDetailsPage() {
                         ref={activeTab === tab.key ? activeTabRef : undefined}
                         onClick={() => handleTabChange(tab.key)}
                         className={clsx(
-                           "flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors",
+                           "flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition-colors",
                            activeTab === tab.key
                               ? "border-primary-500 text-primary-600"
                               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
@@ -343,7 +358,7 @@ export default function UserDetailsPage() {
             </div>
 
             {/* Conteúdo da Tab */}
-            <div className="p-3">
+            <div className="p-2.5">
                {activeTab === "dados" &&
                   (user ? (
                      <UserReadView user={user} userId={userId} />

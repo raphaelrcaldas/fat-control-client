@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Button,
@@ -67,12 +68,16 @@ export function PosicoesModal({
    const temRepetido = new Set(codigos).size !== codigos.length;
 
    return (
-      <Modal show={show} onClose={onClose} size="2xl">
-         <ModalHeader>Posições a bordo — {funcao?.nome ?? ""}</ModalHeader>
+      <Modal show={show} onClose={onClose} size="xl">
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Posições a bordo — {funcao?.nome ?? ""}
+            </span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-2">
                {linhas.length === 0 && (
-                  <p className="py-6 text-center text-sm text-slate-500">
+                  <p className="py-6 text-center text-xs text-slate-500">
                      Nenhuma posição cadastrada.
                   </p>
                )}
@@ -82,13 +87,14 @@ export function PosicoesModal({
                      key={index}
                      className="flex flex-wrap items-end gap-2 rounded border border-slate-200 p-2"
                   >
-                     <div className="w-20">
+                     <div className="w-18">
                         <Label htmlFor={`pos-cod-${index}`} className="text-xs">
                            Código
                         </Label>
                         <TextInput
-                           id={`pos-cod-${index}`}
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id={`pos-cod-${index}`}
                            maxLength={2}
                            value={linha.cod}
                            onChange={(e) =>
@@ -99,7 +105,7 @@ export function PosicoesModal({
                         />
                      </div>
 
-                     <div className="min-w-40 flex-1">
+                     <div className="min-w-32 flex-1">
                         <Label
                            htmlFor={`pos-nome-${index}`}
                            className="text-xs"
@@ -107,8 +113,9 @@ export function PosicoesModal({
                            Nome
                         </Label>
                         <TextInput
-                           id={`pos-nome-${index}`}
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id={`pos-nome-${index}`}
                            value={linha.nome}
                            onChange={(e) =>
                               atualizar(index, { nome: e.target.value })
@@ -116,7 +123,7 @@ export function PosicoesModal({
                         />
                      </div>
 
-                     <div className="w-32">
+                     <div className="w-28">
                         <Label
                            htmlFor={`pos-tipo-${index}`}
                            className="text-xs"
@@ -124,8 +131,9 @@ export function PosicoesModal({
                            Tipo
                         </Label>
                         <Select
-                           id={`pos-tipo-${index}`}
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id={`pos-tipo-${index}`}
                            value={linha.tipo}
                            onChange={(e) =>
                               atualizar(index, {
@@ -142,7 +150,7 @@ export function PosicoesModal({
                         </Select>
                      </div>
 
-                     <div className="min-w-40 flex-1">
+                     <div className="min-w-32 flex-1">
                         <Label
                            htmlFor={`pos-desc-${index}`}
                            className="text-xs"
@@ -150,8 +158,9 @@ export function PosicoesModal({
                            Descrição
                         </Label>
                         <TextInput
-                           id={`pos-desc-${index}`}
                            sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id={`pos-desc-${index}`}
                            value={linha.descricao ?? ""}
                            onChange={(e) =>
                               atualizar(index, { descricao: e.target.value })
@@ -204,6 +213,8 @@ export function PosicoesModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               className="text-xs"
+               size="sm"
                color="primary"
                disabled={isSaving || temVazio || temRepetido}
                aria-busy={isSaving}
@@ -227,7 +238,13 @@ export function PosicoesModal({
                   "Salvar posições"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               className="text-xs"
+               size="sm"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

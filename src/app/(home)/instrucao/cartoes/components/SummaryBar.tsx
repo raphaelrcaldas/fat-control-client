@@ -79,7 +79,7 @@ const CounterButton = memo(function CounterButton({
             {STATUS_LABELS[status]}
          </span>
          <span
-            className="mt-auto mb-1 block text-base leading-tight font-bold tabular-nums"
+            className="mt-auto mb-1 block text-sm leading-tight font-bold tabular-nums"
             style={{ color: colors.text }}
          >
             {count}
@@ -106,11 +106,11 @@ function DocSummary({
    onToggle: (doc: string, status: CartaoStatus) => void;
 }) {
    return (
-      <div className="flex items-center gap-2.5 bg-white p-2.5">
+      <div className="flex items-center gap-2 bg-white p-2 sm:gap-2.5">
          {/* Identidade: sigla e cobertura. O "sem data" tem contador próprio;
              aqui a leitura é de quantos do efetivo já têm a data lançada. */}
-         <div className="w-14 shrink-0 sm:w-24" title={doc.nome}>
-            <span className="block truncate text-sm font-bold text-gray-800">
+         <div className="w-12 shrink-0 sm:w-24" title={doc.nome}>
+            <span className="block truncate text-xs font-bold text-gray-800">
                {doc.label}
             </span>
             <span className="block text-[11px] whitespace-nowrap text-gray-500 tabular-nums">

@@ -16,12 +16,12 @@ export function OperacaoDetailSkeleton() {
                         <div className="h-4 w-12 animate-pulse rounded bg-slate-100" />
                         <div className="h-5 w-20 animate-pulse rounded-full bg-slate-100" />
                      </div>
-                     <div className="h-[26.25px] w-64 max-w-full animate-pulse rounded bg-slate-200 sm:h-[35px]" />
+                     <div className="h-[25px] w-64 max-w-full animate-pulse rounded bg-slate-200 sm:h-[35px]" />
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                     <div className="h-[31.5px] w-28 animate-pulse rounded-md bg-slate-100" />
-                     <div className="h-[31.5px] w-20 animate-pulse rounded-md bg-slate-100" />
-                     <div className="size-[31.5px] animate-pulse rounded-md bg-slate-100" />
+                     <div className="h-[32px] w-28 animate-pulse rounded-md bg-slate-100" />
+                     <div className="h-[32px] w-20 animate-pulse rounded-md bg-slate-100" />
+                     <div className="size-[32px] animate-pulse rounded-md bg-slate-100" />
                   </div>
                </div>
                <div className="grid grid-cols-2 border-t border-slate-200 bg-slate-50/70 md:grid-cols-4">
@@ -107,7 +107,7 @@ export function OperacaoDetailSkeleton() {
                               i === 1 ? "h-[198px] overflow-hidden" : undefined
                            }
                         >
-                           <div className="h-[29px] border-b border-slate-200 bg-slate-50" />
+                           <div className="h-7 border-b border-slate-200 bg-slate-50" />
                            <div className="divide-y divide-slate-100">
                               {[0, 1, 2, 3, 4].map((r) => (
                                  <div
@@ -119,21 +119,21 @@ export function OperacaoDetailSkeleton() {
                                           className={
                                              i === 1
                                                 ? "h-[18px] w-36 max-w-full animate-pulse rounded bg-slate-200"
-                                                : "h-[17.5px] w-36 max-w-full animate-pulse rounded bg-slate-200"
+                                                : "h-4 w-36 max-w-full animate-pulse rounded bg-slate-200"
                                           }
                                        />
                                        {i === 0 && r < 4 && (
                                           <div className="mt-1 h-[3px] w-24 animate-pulse rounded-sm bg-slate-100" />
                                        )}
                                     </div>
-                                    <div className="h-[17.5px] w-8 animate-pulse rounded bg-slate-100" />
-                                    <div className="h-[17.5px] w-12 animate-pulse rounded bg-slate-100" />
+                                    <div className="h-4 w-8 animate-pulse rounded bg-slate-100" />
+                                    <div className="h-4 w-12 animate-pulse rounded bg-slate-100" />
                                  </div>
                               ))}
                            </div>
                         </div>
                         {i === 1 && (
-                           <div className="flex h-[29px] items-center justify-center border-t border-slate-200 bg-slate-50">
+                           <div className="flex h-[33px] items-center justify-center border-t border-slate-200 bg-slate-50">
                               <div className="h-3 w-32 animate-pulse rounded bg-slate-200" />
                            </div>
                         )}
@@ -174,7 +174,7 @@ export function OperacaoDetailSkeleton() {
                            </div>
                         ))}
                      </div>
-                     <div className="flex h-[29px] items-center justify-center border-t border-slate-200 bg-slate-50">
+                     <div className="flex h-[33px] items-center justify-center border-t border-slate-200 bg-slate-50">
                         <div className="h-3 w-24 animate-pulse rounded bg-slate-200" />
                      </div>
                   </PainelResumo>

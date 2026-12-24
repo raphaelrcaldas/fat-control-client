@@ -5,6 +5,7 @@ import { Label, Select, TextInput } from "flowbite-react";
 import { MdSearch } from "react-icons/md";
 import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { useFuncoes } from "@/hooks/queries";
 
@@ -70,7 +71,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
    return (
       <div
          id="filtros-panel"
-         className="border-t border-gray-200 bg-gray-50 p-4"
+         className="border-t border-gray-200 bg-gray-50 p-3.5"
       >
          {/* Grid de 6 colunas SO no mobile, onde o `flex-wrap` acomodava os
              campos pela largura fixa de cada um e produzia linhas
@@ -83,7 +84,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
              isso cada campo carrega `col-span-*` e o `sm:col-auto` que o
              desliga. */}
          <div className="grid grid-cols-6 gap-2 sm:flex sm:flex-wrap">
-            <div className="col-span-3 sm:col-auto sm:w-32">
+            <div className="col-span-3 sm:col-auto sm:w-28">
                <Label
                   htmlFor="filtro-data-ini"
                   className="mb-1 block text-xs font-medium text-gray-700"
@@ -98,7 +99,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                />
             </div>
 
-            <div className="col-span-3 sm:col-auto sm:w-32">
+            <div className="col-span-3 sm:col-auto sm:w-28">
                <Label
                   htmlFor="filtro-data-fim"
                   className="mb-1 block text-xs font-medium text-gray-700"
@@ -113,7 +114,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                />
             </div>
 
-            <div className="col-span-2 sm:col-auto sm:w-20">
+            <div className="col-span-2 sm:col-auto sm:w-18">
                <Label
                   htmlFor="filtro-origem"
                   className="mb-1 block text-xs font-medium text-gray-700"
@@ -128,11 +129,12 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                      setFilterOrigem(e.target.value.slice(0, 4).toUpperCase())
                   }
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   maxLength={4}
                />
             </div>
 
-            <div className="col-span-2 sm:col-auto sm:w-20">
+            <div className="col-span-2 sm:col-auto sm:w-18">
                <Label
                   htmlFor="filtro-destino"
                   className="mb-1 block text-xs font-medium text-gray-700"
@@ -147,11 +149,12 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                      setFilterDestino(e.target.value.slice(0, 4).toUpperCase())
                   }
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   maxLength={4}
                />
             </div>
 
-            <div className="col-span-2 sm:col-auto sm:w-28">
+            <div className="col-span-2 sm:col-auto sm:w-24">
                <Label className="mb-1 block text-xs font-medium text-gray-700">
                   Aeronave
                </Label>
@@ -165,7 +168,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                />
             </div>
 
-            <div className="col-span-6 sm:col-auto sm:w-72">
+            <div className="col-span-6 sm:col-auto sm:w-64">
                <Label
                   htmlFor="filtro-esf-aer"
                   className="mb-1 block text-xs font-medium text-gray-700"
@@ -183,7 +186,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                />
             </div>
 
-            <div className="col-span-6 sm:col-auto sm:w-52">
+            <div className="col-span-6 sm:col-auto sm:w-44">
                <Label className="mb-1 block text-xs font-medium text-gray-700">
                   Tipo de Missão
                </Label>
@@ -218,7 +221,8 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                            : "Digite um trigrama ou nome para filtrar por função"
                      }
                      sizing="sm"
-                     className="[&_select]:w-16 [&_select]:rounded-none [&_select]:border-0 [&_select]:border-r [&_select]:border-gray-300 [&_select]:bg-transparent [&_select]:shadow-none [&_select]:focus:border-gray-300 [&_select]:focus:ring-0 [&_select]:disabled:cursor-not-allowed [&_select]:disabled:opacity-50"
+                     theme={CAMPO_COMPACTO}
+                     className="[&_select]:w-14 [&_select]:rounded-none [&_select]:border-0 [&_select]:border-r [&_select]:border-gray-300 [&_select]:bg-transparent [&_select]:shadow-none [&_select]:focus:border-gray-300 [&_select]:focus:ring-0 [&_select]:disabled:cursor-not-allowed [&_select]:disabled:opacity-50"
                   >
                      <option value="">--</option>
                      {funcoes.map((f) => (
@@ -234,6 +238,7 @@ export const EtapasFilterPanel = memo(function EtapasFilterPanel({
                      value={filterTrip}
                      onChange={(e) => setFilterTrip(e.target.value)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      className="flex-1 [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-none [&_input]:focus:border-0 [&_input]:focus:ring-0"
                   />
                </div>

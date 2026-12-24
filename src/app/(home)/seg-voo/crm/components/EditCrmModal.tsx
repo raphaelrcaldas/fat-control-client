@@ -93,21 +93,25 @@ const EditCrmModal = memo(function EditCrmModal({
 
    return (
       <>
-         <Modal show={show} onClose={handleClose} size="md" dismissible>
-            <ModalHeader>{isEdit ? "Editar CRM" : "Cadastrar CRM"}</ModalHeader>
+         <Modal show={show} onClose={handleClose} size="sm" dismissible>
+            <ModalHeader>
+               <span className="block text-base sm:text-lg">
+                  {isEdit ? "Editar CRM" : "Cadastrar CRM"}
+               </span>
+            </ModalHeader>
             <ModalBody>
-               <div className="space-y-6">
+               <div className="space-y-5">
                   {/* Informações do militar */}
-                  <div className="rounded border border-slate-200 bg-gray-50 p-4">
-                     <p className="text-sm font-semibold text-gray-900 uppercase">
+                  <div className="rounded border border-slate-200 bg-gray-50 p-3.5">
+                     <p className="text-xs font-semibold text-gray-900 uppercase">
                         {item.p_g} {item.nome_guerra}
                      </p>
                      {item.nome_completo && (
-                        <p className="mt-1 text-sm text-gray-500 uppercase">
+                        <p className="mt-1 text-xs text-gray-500 uppercase">
                            {item.nome_completo}
                         </p>
                      )}
-                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500">
+                     <div className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-gray-500">
                         {item.saram && (
                            <span>SARAM: {formatSaram(item.saram)}</span>
                         )}
@@ -121,7 +125,7 @@ const EditCrmModal = memo(function EditCrmModal({
                   </div>
 
                   {/* Campos de data */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                      <SimpleDateField
                         label="Data de Realização"
                         name="data_realizacao"
@@ -140,11 +144,15 @@ const EditCrmModal = memo(function EditCrmModal({
                </div>
             </ModalBody>
             <ModalFooter>
-               <div className="flex w-full justify-between">
+               {/* Três ações não cabem numa linha a 360px: quebra, e o
+                   destrutivo fica sozinho, afastado das outras duas. */}
+               <div className="flex w-full flex-wrap justify-between gap-2">
                   <div>
                      {isEdit && (
                         <PermBased resource="seg_voo.crm" requiredPerm="delete">
                            <Button
+                              size="sm"
+                              className="text-xs"
                               color="red"
                               onClick={() => setShowDeleteConfirm(true)}
                               disabled={isLoading}
@@ -155,8 +163,10 @@ const EditCrmModal = memo(function EditCrmModal({
                         </PermBased>
                      )}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="ml-auto flex gap-2">
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="light"
                         onClick={onClose}
                         disabled={isLoading}
@@ -170,6 +180,8 @@ const EditCrmModal = memo(function EditCrmModal({
                         {/* `primary` (marca da org), não `red`: vermelho aqui
                             fica indistinguível do botão de deletar ao lado. */}
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="primary"
                            onClick={handleSave}
                            disabled={isLoading}

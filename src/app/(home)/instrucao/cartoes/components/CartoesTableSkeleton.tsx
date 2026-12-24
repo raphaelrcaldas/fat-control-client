@@ -19,7 +19,7 @@ export default function CartoesTableSkeleton({ rows = 8 }: { rows?: number }) {
    return (
       <div role="status" className="overflow-x-auto">
          <span className="sr-only">Carregando cartões dos pilotos…</span>
-         <Table aria-hidden>
+         <Table aria-hidden theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0" />
@@ -45,7 +45,7 @@ export default function CartoesTableSkeleton({ rows = 8 }: { rows?: number }) {
                      </TableCell>
                      {/* Nome numa linha: o botão real tem `min-h-[20px]`. */}
                      <TableCell className="w-1/4 max-w-0 px-4 py-2">
-                        <div className="flex h-[20px] items-center">
+                        <div className="flex h-5.5 items-center">
                            <div
                               className={`h-4 max-w-full ${NOMES[r % NOMES.length]} animate-pulse rounded bg-slate-200`}
                            />
@@ -56,7 +56,7 @@ export default function CartoesTableSkeleton({ rows = 8 }: { rows?: number }) {
                            key={d}
                            className="px-2 py-2 whitespace-nowrap"
                         >
-                           <div className="mx-auto flex h-[14px] w-[61px] items-center gap-1">
+                           <div className="mx-auto flex h-4 w-17.5 items-center gap-1">
                               <div className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-slate-200" />
                               <div className="h-3 flex-1 animate-pulse rounded bg-slate-200" />
                            </div>

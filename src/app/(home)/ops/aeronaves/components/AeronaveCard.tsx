@@ -19,11 +19,11 @@ export function AeronaveCard({ aeronave, onEdit }: AeronaveCardProps) {
             aeronave.active ? "bg-white" : "bg-gray-50/60"
          )}
       >
-         <div className="flex items-center justify-between gap-3 px-4 py-3">
+         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
             <div className="flex min-w-0 items-center gap-3">
                <span
                   className={clsx(
-                     "inline-flex w-12 shrink-0 items-center justify-center rounded py-1 text-sm font-bold tracking-wide",
+                     "inline-flex w-11 shrink-0 items-center justify-center rounded py-1 text-xs font-bold tracking-wide",
                      situacaoMeta(aeronave.sit).badge
                   )}
                >
@@ -33,7 +33,7 @@ export function AeronaveCard({ aeronave, onEdit }: AeronaveCardProps) {
                   <div className="flex items-center gap-2">
                      <span
                         className={clsx(
-                           "font-mono text-lg font-semibold tracking-wider",
+                           "font-mono text-base font-semibold tracking-wider",
                            // Sem `line-through`: riscado significa
                            // excluído/cancelado, e inativa não é apagada —
                            // ainda por cima cortando a matrícula, que é o
@@ -76,8 +76,8 @@ export function AeronaveCard({ aeronave, onEdit }: AeronaveCardProps) {
          </div>
 
          {aeronave.obs && (
-            <div className="border-t border-slate-100 px-4 py-2.5">
-               <p className="text-sm whitespace-pre-line text-gray-600">
+            <div className="border-t border-slate-100 px-3.5 py-2">
+               <p className="text-xs whitespace-pre-line text-gray-600">
                   {aeronave.obs}
                </p>
             </div>

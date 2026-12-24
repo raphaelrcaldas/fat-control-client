@@ -75,12 +75,16 @@ export function TypeFuncsModal({
       <Modal
          show={show}
          onClose={handleClose}
-         size="md"
+         size="sm"
          dismissible={!isSaving}
       >
-         <ModalHeader>Funções que concorrem</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Funções que concorrem
+            </span>
+         </ModalHeader>
          <ModalBody className="space-y-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500">
                Selecione as funções que concorrem ao quadrinho{" "}
                <span className="font-semibold text-slate-700 uppercase">
                   {typeName}
@@ -88,7 +92,7 @@ export function TypeFuncsModal({
                .
             </p>
             {foraDoCatalogo.length > 0 && (
-               <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+               <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                   A unidade não opera mais{" "}
                   <span className="font-mono font-semibold uppercase">
                      {foraDoCatalogo.join(", ")}
@@ -97,7 +101,7 @@ export function TypeFuncsModal({
                </p>
             )}
             {isError ? (
-               <p className="text-sm text-red-700" role="alert">
+               <p className="text-xs text-red-700" role="alert">
                   Não foi possível carregar as funções da unidade.{" "}
                   <button
                      type="button"
@@ -110,27 +114,27 @@ export function TypeFuncsModal({
             ) : isLoading ? (
                <div role="status">
                   <span className="sr-only">Carregando funções…</span>
-                  <div aria-hidden className="grid grid-cols-2 gap-3">
+                  <div aria-hidden className="grid grid-cols-2 gap-2">
                      {Array.from({ length: 6 }).map((_, i) => (
                         <div
                            key={i}
-                           className="h-[38px] animate-pulse rounded bg-slate-100"
+                           className="h-[34px] animate-pulse rounded bg-slate-100"
                         />
                      ))}
                   </div>
                </div>
             ) : funcoes.length === 0 ? (
-               <p className="text-sm text-slate-500">
+               <p className="text-xs text-slate-500">
                   A unidade não opera nenhuma função. Configure-as em
                   Configurações.
                </p>
             ) : (
-               <div className="grid grid-cols-2 gap-3">
+               <div className="grid grid-cols-2 gap-2">
                   {funcoes.map((func) => (
                      <Label
                         key={func.cod}
                         htmlFor={`func-${func.cod}`}
-                        className="flex min-w-0 cursor-pointer items-center gap-2 rounded border border-slate-200 px-3 py-2 hover:bg-slate-50"
+                        className="flex min-w-0 cursor-pointer items-center gap-2 rounded border border-slate-200 px-2.5 py-2 text-xs hover:bg-slate-50"
                      >
                         <Checkbox
                            id={`func-${func.cod}`}
@@ -148,6 +152,8 @@ export function TypeFuncsModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               size="sm"
+               className="text-xs"
                color="primary"
                onClick={handleSubmit}
                disabled={isSaving || semCatalogo}
@@ -162,7 +168,13 @@ export function TypeFuncsModal({
                   "Salvar"
                )}
             </Button>
-            <Button color="gray" onClick={onClose} disabled={isSaving}>
+            <Button
+               size="sm"
+               className="text-xs"
+               color="gray"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

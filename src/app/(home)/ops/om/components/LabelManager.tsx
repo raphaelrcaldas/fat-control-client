@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalHeader,
@@ -178,10 +179,14 @@ export function LabelManager({
          <Modal
             show={isOpen}
             onClose={handleClose}
-            size="lg"
+            size="md"
             dismissible={!isLoading}
          >
-            <ModalHeader>Gerenciar etiquetas</ModalHeader>
+            <ModalHeader>
+               <span className="block text-base sm:text-lg">
+                  Gerenciar etiquetas
+               </span>
+            </ModalHeader>
             {/* Uma rolagem só — a do próprio ModalBody. A lista tinha altura
                 travada e rolagem própria, mostrando 4 etiquetas por vez */}
             <ModalBody>
@@ -189,14 +194,14 @@ export function LabelManager({
                   {mostraForm && (
                      <form
                         ref={formRef}
-                        className="space-y-3 rounded border border-slate-200 bg-slate-50 p-4"
+                        className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3.5"
                         onSubmit={(e) => {
                            e.preventDefault();
                            handleSave();
                         }}
                      >
                         <div className="flex items-center justify-between gap-3">
-                           <h3 className="min-w-0 truncate text-sm font-semibold text-slate-700">
+                           <h3 className="min-w-0 truncate text-xs font-semibold text-slate-700">
                               {editing
                                  ? `Editando: ${editing.nome}`
                                  : "Nova etiqueta"}
@@ -213,9 +218,16 @@ export function LabelManager({
 
                         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
                            <div>
-                              <Label htmlFor="etiqueta-nome">Nome</Label>
+                              <Label
+                                 htmlFor="etiqueta-nome"
+                                 className="text-xs"
+                              >
+                                 Nome
+                              </Label>
                               <TextInput
                                  id="etiqueta-nome"
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
                                  ref={nomeRef}
                                  placeholder="LOCAL, NACIONAL, REVO…"
                                  value={formData.nome}
@@ -229,21 +241,23 @@ export function LabelManager({
                                  }
                               />
                               {nomeDuplicado && (
-                                 <p className="mt-1 text-sm text-red-600">
+                                 <p className="mt-1 text-xs text-red-600">
                                     Já existe uma etiqueta com esse nome.
                                  </p>
                               )}
                            </div>
                            <div>
-                              <Label htmlFor="etiqueta-cor">Cor</Label>
+                              <Label htmlFor="etiqueta-cor" className="text-xs">
+                                 Cor
+                              </Label>
                               {/* Cor livre, como antes (decisão do usuário):
                                   o nome sai sempre escuro no chip, então a
                                   cor não compromete a leitura. Caixa com o
-                                  mesmo p-2.5 + borda do TextInput ao lado,
+                                  mesmo p-2 + borda do TextInput ao lado,
                                   para as duas alturas baterem; o seletor
                                   tem 24px (régua de alvo) e o -my devolve a
                                   sobra ao padding, sem engordar a caixa */}
-                              <label className="focus-within:ring-primary-500 flex cursor-pointer items-center gap-2 rounded border border-gray-300 bg-white p-2.5 focus-within:ring-1">
+                              <label className="focus-within:ring-primary-500 flex cursor-pointer items-center gap-2 rounded border border-gray-300 bg-white p-2 focus-within:ring-1">
                                  <input
                                     type="color"
                                     id="etiqueta-cor"
@@ -254,7 +268,7 @@ export function LabelManager({
                                           cor: e.target.value,
                                        })
                                     }
-                                    className="-my-[3.25px] size-[24px] cursor-pointer rounded border-0 bg-transparent p-0"
+                                    className="-my-1 size-[24px] cursor-pointer rounded border-0 bg-transparent p-0"
                                  />
                                  <span className="font-mono text-xs text-slate-600 uppercase">
                                     {formData.cor}
@@ -264,7 +278,10 @@ export function LabelManager({
                         </div>
 
                         <div>
-                           <Label htmlFor="etiqueta-descricao">
+                           <Label
+                              htmlFor="etiqueta-descricao"
+                              className="text-xs"
+                           >
                               Descrição{" "}
                               <span className="font-normal text-slate-500">
                                  (opcional)
@@ -272,6 +289,8 @@ export function LabelManager({
                            </Label>
                            <TextInput
                               id="etiqueta-descricao"
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               placeholder="Aparece ao passar o mouse na etiqueta"
                               value={formData.descricao}
                               maxLength={255}
@@ -288,7 +307,7 @@ export function LabelManager({
                            {editing && (
                               <Button
                                  color="light"
-                                 size="sm"
+                                 size="xs"
                                  onClick={resetForm}
                                  disabled={isSaving}
                               >
@@ -298,13 +317,13 @@ export function LabelManager({
                            <Button
                               type="submit"
                               color="primary"
-                              size="sm"
+                              size="xs"
                               disabled={!podeSalvar}
                               aria-busy={isSaving}
                            >
                               {isSaving ? (
                                  <Spinner
-                                    size="sm"
+                                    size="xs"
                                     color="white"
                                     className="mr-2"
                                  />
@@ -346,7 +365,7 @@ export function LabelManager({
                                     className="flex items-center gap-3 px-3 py-2"
                                  >
                                     <div className="size-3 shrink-0 rounded-full bg-slate-200" />
-                                    <div className="h-[36px] flex-1 space-y-1.5 py-0.5">
+                                    <div className="h-8 flex-1 space-y-1.5 py-0.5">
                                        <div className="h-3.5 w-32 rounded bg-slate-200" />
                                        <div className="h-3 w-48 rounded bg-slate-100" />
                                     </div>
@@ -357,7 +376,7 @@ export function LabelManager({
                      ) : labelsError && labels.length === 0 ? (
                         <div
                            role="alert"
-                           className="flex flex-wrap items-center gap-3 py-4 text-sm text-red-700"
+                           className="flex flex-wrap items-center gap-3 py-4 text-xs text-red-700"
                         >
                            Não foi possível carregar as etiquetas.
                            {onRetry && (
@@ -367,7 +386,7 @@ export function LabelManager({
                            )}
                         </div>
                      ) : labels.length === 0 ? (
-                        <p className="py-4 text-center text-sm text-slate-500">
+                        <p className="py-4 text-center text-xs text-slate-500">
                            Nenhuma etiqueta cadastrada.
                         </p>
                      ) : (
@@ -389,7 +408,7 @@ export function LabelManager({
                                        style={{ backgroundColor: label.cor }}
                                     />
                                     <div className="min-w-0 flex-1">
-                                       <p className="truncate text-sm font-medium text-slate-800">
+                                       <p className="truncate text-xs font-medium text-slate-800">
                                           {label.nome}
                                        </p>
                                        {label.descricao && (
@@ -433,7 +452,12 @@ export function LabelManager({
                </div>
             </ModalBody>
             <ModalFooter className="justify-end">
-               <Button color="light" onClick={handleClose}>
+               <Button
+                  size="sm"
+                  className="text-xs"
+                  color="light"
+                  onClick={handleClose}
+               >
                   Fechar
                </Button>
             </ModalFooter>

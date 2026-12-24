@@ -26,7 +26,7 @@ export function ResultadoGle({ calculo }: { calculo: MissaoGle }) {
                <span className="block text-xs text-slate-500">
                   Multiplicador total
                </span>
-               <span className="font-mono text-lg font-bold text-slate-900">
+               <span className="font-mono text-base font-bold text-slate-900">
                   {calculo.multiplicador}
                </span>
             </div>
@@ -34,7 +34,7 @@ export function ResultadoGle({ calculo }: { calculo: MissaoGle }) {
                <span className="block text-xs text-slate-500">
                   Percentual do soldo
                </span>
-               <span className="text-lg font-bold text-slate-900">
+               <span className="text-base font-bold text-slate-900">
                   {calculo.percentual}
                </span>
             </div>
@@ -45,7 +45,7 @@ export function ResultadoGle({ calculo }: { calculo: MissaoGle }) {
          ))}
 
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <table className="w-full text-sm">
+            <table className="w-full text-xs">
                <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
                      <th className="px-3 py-2 text-left font-medium">
@@ -121,7 +121,7 @@ function TrechoResultado({ trecho }: { trecho: TrechoCalculado }) {
                {trecho.dias_contados === 1 ? "dia" : "dias"}
                <HiChevronDown
                   className={clsx(
-                     "h-4 w-4 transition-transform",
+                     "h-3.5 w-3.5 transition-transform",
                      aberto && "rotate-180"
                   )}
                />

@@ -13,8 +13,8 @@ interface HorasAnvTableProps {
 
 /** Larguras fixas por subcoluna — mantêm todos os meses uniformes,
  *  com ou sem dados. */
-const HV_W = "min-w-12";
-const PSO_W = "min-w-8";
+const HV_W = "min-w-10";
+const PSO_W = "min-w-7";
 
 /** Célula numérica: mostra o valor ou um traço sutil quando zerado. */
 function NumCell({
@@ -55,7 +55,7 @@ export function HorasAnvTable({ data, anoRef }: HorasAnvTableProps) {
             tabIndex={0}
             className="focus-visible:ring-primary-600 max-h-[70vh] overflow-auto rounded border border-slate-200 bg-white shadow-sm focus-visible:ring-2 focus-visible:outline-none"
          >
-            <table className="w-full border-collapse text-center text-sm whitespace-nowrap">
+            <table className="w-full border-collapse text-center text-xs whitespace-nowrap">
                <caption className="sr-only">
                   Horas de voo e pousos por aeronave, por mês, em {anoRef}
                </caption>
@@ -65,7 +65,7 @@ export function HorasAnvTable({ data, anoRef }: HorasAnvTableProps) {
                      <th
                         scope="col"
                         rowSpan={2}
-                        className="sticky top-0 left-0 z-30 h-7 border-r border-b border-slate-300 bg-slate-100 px-3 align-middle font-bold text-slate-700"
+                        className="sticky top-0 left-0 z-30 h-7 border-r border-b border-slate-300 bg-slate-100 px-2 align-middle font-bold text-slate-700"
                      >
                         ANV
                      </th>
@@ -167,7 +167,7 @@ export function HorasAnvTable({ data, anoRef }: HorasAnvTableProps) {
                      <tr key={item.matricula} className="group">
                         <th
                            scope="row"
-                           className="sticky left-0 z-10 border-r border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-800 group-hover:bg-slate-50"
+                           className="sticky left-0 z-10 border-r border-slate-300 bg-white px-2 py-1.5 font-bold text-slate-800 group-hover:bg-slate-50"
                         >
                            {item.matricula}
                         </th>
@@ -218,7 +218,7 @@ export function HorasAnvTable({ data, anoRef }: HorasAnvTableProps) {
                   <tr className="font-bold text-slate-800">
                      <th
                         scope="row"
-                        className="sticky left-0 z-10 border-t border-r border-slate-300 bg-slate-200 px-3 py-1.5"
+                        className="sticky left-0 z-10 border-t border-r border-slate-300 bg-slate-200 px-2 py-1.5"
                      >
                         TOTAL
                      </th>

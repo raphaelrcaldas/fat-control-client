@@ -81,8 +81,8 @@ export function ConfirmModal({
           * `theme` faz merge (twMerge) com o do Flowbite e com o global; o merge
           * so acrescenta ou substitui classes em conflito, nunca remove. No
           * header, `popup` vira a coluna centralizada e o X sai do fluxo
-          * (`absolute end-2 top-2`, ocupa de 7px a 35px do topo): `pt-10`
-          * (35px) comeca o icone exatamente onde o X termina; o que os separa
+          * (`absolute end-2 top-2`, ocupa de 8px a 40px do topo): `pt-10`
+          * (40px) comeca o icone exatamente onde o X termina; o que os separa
           * e a posicao horizontal (X no canto `end-2`, icone centralizado), e o
           * X nao desloca o conteudo. O toque fora fecha no celular gracas ao
           * tema global (`modal.root`/`modal.content` em `context/theme.tsx`).
@@ -97,13 +97,13 @@ export function ConfirmModal({
             theme={{
                base: "relative",
                popup: "p-6 pt-10 pb-0",
-               title: "mb-2 flex w-full flex-col items-center text-center text-lg font-semibold text-gray-900 dark:text-white",
+               title: "mb-2 flex w-full flex-col items-center text-center text-base font-semibold text-gray-900 dark:text-white",
                close: { base: "absolute end-2 top-2" },
             }}
          >
             <Icon
                aria-hidden="true"
-               className={`mx-auto mb-4 h-14 w-14 ${iconColor}`}
+               className={`mx-auto mb-3.5 h-12 w-12 ${iconColor}`}
             />
             {title}
          </ModalHeader>
@@ -112,13 +112,15 @@ export function ConfirmModal({
                {description && (
                   <div
                      id={descId}
-                     className="mb-5 text-sm text-gray-500 dark:text-gray-400"
+                     className="mb-5 text-xs text-gray-500 dark:text-gray-400"
                   >
                      {description}
                   </div>
                )}
-               <div className="flex justify-center gap-4">
+               <div className="flex justify-center gap-3">
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color={confirmButtonColor}
                      onClick={onConfirm}
                      disabled={isLoading || confirmDisabled}
@@ -142,6 +144,8 @@ export function ConfirmModal({
                   </Button>
                   <Button
                      ref={cancelRef}
+                     size="sm"
+                     className="text-xs"
                      color="gray"
                      onClick={handleClose}
                      disabled={isLoading}

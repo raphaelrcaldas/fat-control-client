@@ -44,24 +44,25 @@ export function KpiCard({
    const isLg = size === "lg";
 
    return (
-      <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-         <div className="flex items-center gap-3">
+      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm sm:p-3.5">
+         <div className="flex items-center gap-2 sm:gap-3">
             <div
                className={clsx(
-                  "bg-primary-50 text-primary-600 ring-primary-100 grid shrink-0 place-items-center rounded-md ring-1 ring-inset",
-                  isLg ? "h-10 w-10" : "h-9 w-9"
+                  // Em 320px o ícone (decorativo) sai: o número precisa da largura.
+                  "bg-primary-50 text-primary-600 ring-primary-100 grid shrink-0 place-items-center rounded-md ring-1 ring-inset max-[359px]:hidden",
+                  isLg ? "h-9 w-9" : "h-8 w-8"
                )}
             >
                {icon}
             </div>
             <div className="min-w-0">
-               <span className="block font-mono text-[10px] font-bold tracking-[0.15em] text-slate-500 uppercase">
+               <span className="block font-mono text-[10px] font-bold text-slate-500 uppercase sm:tracking-[0.15em]">
                   {label}
                </span>
                <span
                   className={clsx(
-                     "block truncate leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums",
-                     isLg ? "text-2xl" : "text-xl"
+                     "flex flex-wrap items-baseline gap-x-1 leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums",
+                     isLg ? "text-xl" : "text-lg"
                   )}
                >
                   {isLoading ? (
@@ -69,18 +70,18 @@ export function KpiCard({
                         aria-hidden
                         className={clsx(
                            "block w-20 animate-pulse rounded bg-slate-200",
-                           isLg ? "h-[26px]" : "h-[22px]"
+                           isLg ? "h-6.25" : "h-5.5"
                         )}
                      />
                   ) : value == null ? (
-                     <span className="text-sm font-medium text-slate-500 italic">
+                     <span className="text-xs font-medium text-slate-500 italic">
                         Indisponível
                      </span>
                   ) : (
                      value
                   )}
                   {unit && value != null && !isLoading && (
-                     <span className="ml-1 text-sm font-bold text-slate-500">
+                     <span className="text-xs font-bold text-slate-500">
                         {unit}
                      </span>
                   )}

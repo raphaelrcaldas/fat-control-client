@@ -86,7 +86,7 @@ export function MatrizComposicao({
 
    if (!linhas.length) {
       return (
-         <p className="rounded border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500">
+         <p className="rounded border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500">
             Nenhum militar nos cenários ainda.
          </p>
       );
@@ -96,7 +96,7 @@ export function MatrizComposicao({
       <section className="space-y-2">
          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-               <h3 className="text-sm font-semibold text-slate-900">
+               <h3 className="text-xs font-semibold text-slate-900">
                   Composição
                </h3>
                <p className="text-xs text-slate-500">
@@ -121,7 +121,7 @@ export function MatrizComposicao({
          </div>
 
          <div className="overflow-x-auto rounded border border-slate-200">
-            <Table>
+            <Table theme={{ root: { base: "text-xs" } }}>
                <TableHead>
                   <TableRow>
                      {/* Coluna-âncora: com 3+ cenários a tabela rola na

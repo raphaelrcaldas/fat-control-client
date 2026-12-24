@@ -203,14 +203,14 @@ export function ActiveFiltersBar({
          </div>
          <Button
             color="light"
-            size="sm"
+            size="xs"
             onClick={onToggleFilters}
             aria-expanded={showFilters}
             aria-controls={PAINEL_FILTROS_ID}
             className="focus-visible:outline-primary-600 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
          >
             <HiFilter className="mr-2 h-4 w-4" />
-            <span className="w-11 text-left">
+            <span className="w-12 text-left">
                {showFilters ? "Ocultar" : "Filtros"}
             </span>
             {hasActiveFilters && (

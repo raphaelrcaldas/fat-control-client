@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useId } from "react";
 import clsx from "clsx";
 import { Button, Textarea, TextInput } from "flowbite-react";
@@ -112,6 +113,8 @@ export function MissaoSidebar({
                {onTituloChange !== undefined ? (
                   // Editável no lugar: parece título até receber o foco
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id={tituloId}
                      value={tituloValue ?? ""}
                      onChange={(e) => onTituloChange(e.target.value)}
@@ -119,14 +122,14 @@ export function MissaoSidebar({
                      autoComplete="off"
                      disabled={disabled}
                      className={inlineField(
-                        "[&_input]:min-h-[24px] [&_input]:py-0 [&_input]:text-xl [&_input]:leading-tight [&_input]:font-extrabold [&_input]:tracking-tight [&_input]:text-slate-900"
+                        "[&_input]:min-h-[24px] [&_input]:py-0 [&_input]:text-lg [&_input]:leading-tight [&_input]:font-extrabold [&_input]:tracking-tight [&_input]:text-slate-900"
                      )}
                   />
                ) : (
                   <h2
                      id={tituloId}
                      title={tituloMissao}
-                     className="truncate text-xl leading-tight font-extrabold tracking-tight text-slate-900"
+                     className="truncate text-lg leading-tight font-extrabold tracking-tight text-slate-900"
                   >
                      {tituloMissao}
                   </h2>
@@ -187,7 +190,7 @@ export function MissaoSidebar({
                {onAddEtapa && (
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={onAddEtapa}
                      disabled={disabled}
                      className="flex-1 basis-0 font-semibold"
@@ -199,7 +202,7 @@ export function MissaoSidebar({
                {onDeleteMissao && (
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={onDeleteMissao}
                      disabled={disabled}
                      className="flex-1 basis-0 font-semibold text-red-700 hover:text-red-800"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { Spinner, TextInput } from "flowbite-react";
@@ -319,7 +320,10 @@ export function TripulanteSelect({
                   >
                      {trip.trig}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-xs leading-none font-medium text-gray-700 uppercase">
+                  <span
+                     className="min-w-0 flex-1 truncate text-xs leading-none font-medium text-gray-700 uppercase"
+                     title={`${trip.user.p_g} ${trip.user.nome_guerra}`.toUpperCase()}
+                  >
                      {trip.user.p_g} {trip.user.nome_guerra}
                   </span>
                   {!disabled && (
@@ -364,6 +368,7 @@ export function TripulanteSelect({
                         placeholder="Trigrama ou nome..."
                         icon={IoSearchSharp}
                         sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         role="combobox"
                         aria-expanded={isOpen}
                         aria-controls={listboxId}

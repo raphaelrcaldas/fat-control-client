@@ -14,7 +14,7 @@ export default function MilitarInfo({ item }: { item: TripCartoesOut }) {
    return (
       <div className="min-w-0">
          <p
-            className="truncate text-base font-semibold text-gray-900 uppercase dark:text-white"
+            className="truncate text-sm font-semibold text-gray-900 uppercase dark:text-white"
             title={identificacao.toUpperCase()}
          >
             {identificacao}

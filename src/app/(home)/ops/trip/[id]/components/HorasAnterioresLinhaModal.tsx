@@ -21,7 +21,6 @@ import {
    Spinner,
    TextInput,
 } from "flowbite-react";
-import clsx from "clsx";
 import { HiExclamation } from "react-icons/hi";
 import type {
    HorasAnteriores,
@@ -45,6 +44,7 @@ import {
    type ErrosLinha,
 } from "./horasAnterioresForm";
 import type { ResultadoGravacao } from "./HorasAnterioresCampos";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 interface HorasAnterioresLinhaModalProps {
    show: boolean;
@@ -217,13 +217,15 @@ function Formulario({
    return (
       <Modal
          show={visivel}
-         size="lg"
+         size="md"
          onClose={fechar}
          dismissible={!salvando}
          initialFocus={projetoRef}
       >
          <ModalHeader as="h2">
-            {original ? "Editar projeto" : "Adicionar projeto"}
+            <span className="block text-base sm:text-lg">
+               {original ? "Editar projeto" : "Adicionar projeto"}
+            </span>
          </ModalHeader>
          <ModalBody>
             <form
@@ -237,6 +239,8 @@ function Formulario({
                   <Campo campo="projeto" label="Projeto" erro={erros.projeto}>
                      {/* `select` não tem `readOnly`. */}
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         {...controle("projeto")}
                         ref={projetoRef}
                         disabled={salvando}
@@ -260,6 +264,8 @@ function Formulario({
                      erro={erros.ultimoVoo}
                   >
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         {...controle("ultimoVoo")}
                         ref={vooRef}
                         readOnly={salvando}
@@ -274,6 +280,8 @@ function Formulario({
 
                   <Campo campo="total" label="Horas totais" erro={erros.total}>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         {...controle("total")}
                         readOnly={salvando}
                         placeholder="HHHH:MM"
@@ -283,6 +291,8 @@ function Formulario({
                   </Campo>
                   <Campo campo="ano" label="Horas no ano" erro={erros.ano}>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         {...controle("ano")}
                         readOnly={salvando}
                         placeholder="HHHH:MM"
@@ -294,20 +304,28 @@ function Formulario({
 
                {/* O alerta abaixo já traz o erro geral da API. */}
                {erros.geral && !falha && (
-                  <p role="alert" className="text-sm text-red-600">
+                  <p role="alert" className="text-xs text-red-600">
                      {erros.geral}
                   </p>
                )}
                {falha && (
                   <div ref={falhaRef}>
                      <Alert color="failure" icon={HiExclamation}>
-                        <span className="whitespace-pre-line">{falha}</span>
+                        <span className="text-xs whitespace-pre-line">
+                           {falha}
+                        </span>
                      </Alert>
                   </div>
                )}
 
                <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                  <Button color="gray" onClick={fechar} disabled={salvando}>
+                  <Button
+                     color="gray"
+                     size="sm"
+                     className="text-xs"
+                     onClick={fechar}
+                     disabled={salvando}
+                  >
                      Cancelar
                   </Button>
                   {/* `aria-disabled`: `disabled` tiraria o foco de quem enviou pelo
@@ -315,6 +333,8 @@ function Formulario({
                   <Button
                      type="submit"
                      color="primary"
+                     size="sm"
+                     className="text-xs"
                      aria-disabled={salvando}
                      aria-busy={salvando}
                   >
@@ -344,7 +364,10 @@ interface CampoProps {
 function Campo({ campo, label, erro, children }: CampoProps) {
    return (
       <div className="min-w-0">
-         <Label htmlFor={`horas-ant-linha-${campo}`} className="mb-1 block">
+         <Label
+            htmlFor={`horas-ant-linha-${campo}`}
+            className="mb-1 block text-xs"
+         >
             {label}
          </Label>
          {children}

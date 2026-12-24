@@ -75,11 +75,13 @@ export function EsfAerTable({
          <Table
             striped
             theme={{
-               root: { base: "text-sm text-center" },
-               body: { cell: { base: "p-2" } },
+               root: {
+                  base: "text-xs text-center tracking-tight 2xl:tracking-normal",
+               },
+               body: { cell: { base: "px-1 py-1.5 2xl:p-2" } },
                head: {
                   cell: {
-                     base: "p-2 bg-slate-100 border-b border-slate-300 text-sm",
+                     base: "px-1 py-1.5 2xl:p-2 bg-slate-100 border-b border-slate-300 text-xs",
                   },
                },
             }}

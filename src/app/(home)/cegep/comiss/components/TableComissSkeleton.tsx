@@ -44,7 +44,10 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
          {/* Mobile: espelha o `ComissCard` */}
          <ul aria-hidden className="divide-y divide-slate-100 md:hidden">
             {Array.from({ length: rows }).map((_, i) => (
-               <li key={i} className="border-l-4 border-l-slate-200 px-4 py-3">
+               <li
+                  key={i}
+                  className="border-l-4 border-l-slate-200 px-2 py-2.5"
+               >
                   <div className="flex items-center gap-2">
                      <Bar className="h-4 flex-1" />
                      <Bar className="h-5 w-20 shrink-0" />
@@ -55,10 +58,10 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                      <Bar className="h-1.5 flex-1" />
                      <Bar className="h-4 w-8 shrink-0" />
                   </div>
-                  <div className="mt-1.5 flex items-center gap-3">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                     <Bar className="h-4 w-16" />
                      <Bar className="h-4 w-20" />
-                     <Bar className="h-4 w-24" />
-                     <Bar className="h-4 w-20" />
+                     <Bar className="h-4 w-16" />
                      <Bar className="ml-auto h-5 w-20 shrink-0" />
                   </div>
                </li>
@@ -66,7 +69,7 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
          </ul>
 
          <div aria-hidden className="hidden overflow-x-auto md:block">
-            <Table striped theme={COMISS_TABLE_THEME}>
+            <Table striped className="text-xs" theme={COMISS_TABLE_THEME}>
                <TableHead>
                   <TableRow>
                      {COLUMNS.map((label, i) => (

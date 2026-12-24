@@ -34,7 +34,7 @@ export function ComissMissoesList({
                   ))}
                </div>
             ) : (
-               <div className="p-8 text-center text-sm text-gray-500">
+               <div className="p-6 text-center text-xs text-gray-500">
                   Nenhuma missão adicionada
                </div>
             )}

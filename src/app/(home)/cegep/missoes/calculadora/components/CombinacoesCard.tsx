@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import {
    Button,
@@ -64,7 +65,7 @@ export function CombinacoesCard({
    }
 
    return (
-      <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
          <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                Militares
@@ -72,7 +73,7 @@ export function CombinacoesCard({
             <button
                type="button"
                onClick={addRow}
-               className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-sm font-semibold transition-all"
+               className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"
             >
                <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                adicionar
@@ -216,6 +217,7 @@ function PostoGradSelect({
    return (
       <Select
          sizing="sm"
+         theme={CAMPO_COMPACTO}
          value={value}
          color={isDuplicate ? "failure" : "gray"}
          aria-label="Posto/graduação"
@@ -242,6 +244,7 @@ function SituacaoSelect({
    return (
       <Select
          sizing="sm"
+         theme={CAMPO_COMPACTO}
          value={value}
          color={isDuplicate ? "failure" : "gray"}
          aria-label="Situação"
@@ -307,6 +310,7 @@ function QtdInput({
          </Button>
          <TextInput
             sizing="sm"
+            theme={CAMPO_COMPACTO}
             type="text"
             inputMode="numeric"
             className="w-14 text-center [&_input]:px-1 [&_input]:text-center"

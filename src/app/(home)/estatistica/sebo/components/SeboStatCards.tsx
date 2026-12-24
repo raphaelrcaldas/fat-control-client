@@ -29,7 +29,7 @@ export function SeboStatCards({ stats }: SeboStatCardsProps) {
                </div>
                <div
                   className={clsx(
-                     "text-lg font-bold tabular-nums",
+                     "text-base font-bold tabular-nums",
                      c.accent ? "text-primary-600" : "text-slate-900"
                   )}
                >

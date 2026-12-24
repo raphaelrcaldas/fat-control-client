@@ -27,13 +27,17 @@ export function UserCreateModal({ show, setShow }: UserCreateModalProps) {
 
    return (
       <Modal
-         theme={{ body: { base: "p-3 md:p-5" } }}
+         theme={{ body: { base: "p-3 md:p-4" } }}
          show={show}
-         size="3xl"
+         size="2xl"
          onClose={handleClose}
          dismissible
       >
-         <ModalHeader>Cadastrar novo usuário</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Cadastrar novo usuário
+            </span>
+         </ModalHeader>
          <ModalBody>
             <UserForm userId={null} onSuccess={handleClose} />
          </ModalBody>

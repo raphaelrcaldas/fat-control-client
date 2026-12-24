@@ -91,7 +91,7 @@ export function RegisPage() {
                <RegistrosSkeleton viewMode={viewMode} />
             ) : isError && !missoes ? (
                <div className="flex flex-col items-center justify-center gap-3 rounded border border-red-200 bg-red-50 p-8">
-                  <p className="text-sm font-medium text-red-800">
+                  <p className="text-xs font-medium text-red-800">
                      Erro ao carregar as missões
                   </p>
                   <p className="text-xs text-red-600">
@@ -99,7 +99,7 @@ export function RegisPage() {
                         ? error.message
                         : "Falha na comunicação com o servidor"}
                   </p>
-                  <Button color="red" size="sm" onClick={() => refetch()}>
+                  <Button color="red" size="xs" onClick={() => refetch()}>
                      Tentar novamente
                   </Button>
                </div>
@@ -137,22 +137,22 @@ export function RegisPage() {
                   {/* Results Grid */}
                   {missoes?.length === 0 ? (
                      <div className="flex flex-col items-center justify-center rounded border border-slate-200 bg-gray-50 p-8">
-                        <p className="mb-3 text-sm text-gray-600">
+                        <p className="mb-3 text-xs text-gray-600">
                            Nenhuma missão encontrada
                         </p>
                         {hasActiveFilters && (
                            <button
                               onClick={clearFilters}
-                              className="text-primary-700 hover:text-primary-800 text-sm"
+                              className="text-primary-700 hover:text-primary-800 text-xs"
                            >
                               Limpar Filtros
                            </button>
                         )}
                      </div>
                   ) : (
-                     <div className="space-y-4">
+                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                           <h3 className="text-lg font-bold text-gray-800">
+                           <h3 className="text-base font-bold text-gray-800">
                               Registros Encontrados ({total})
                            </h3>
                            <div className="flex overflow-hidden rounded border border-slate-200">
@@ -161,7 +161,7 @@ export function RegisPage() {
                                  aria-label="Ver em cards"
                                  onClick={() => setViewMode("cards")}
                                  className={clsx(
-                                    "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors",
+                                    "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors",
                                     viewMode === "cards"
                                        ? "bg-primary-600 text-white"
                                        : "bg-white text-gray-600 hover:bg-gray-50"
@@ -175,7 +175,7 @@ export function RegisPage() {
                                  aria-label="Ver em tabela"
                                  onClick={() => setViewMode("table")}
                                  className={clsx(
-                                    "flex items-center gap-1.5 border-l border-slate-200 px-3 py-1.5 text-sm font-medium transition-colors",
+                                    "flex items-center gap-1.5 border-l border-slate-200 px-3 py-1.5 text-xs font-medium transition-colors",
                                     viewMode === "table"
                                        ? "bg-primary-600 text-white"
                                        : "bg-white text-gray-600 hover:bg-gray-50"
@@ -204,7 +204,7 @@ export function RegisPage() {
                            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-4 sm:flex-row">
                               {/* Contagem so com o rodape em linha: ver
                                   `LogsTable`. */}
-                              <p className="hidden text-sm text-gray-600 sm:block">
+                              <p className="hidden text-xs text-gray-600 sm:block">
                                  Mostrando{" "}
                                  <span className="font-medium text-gray-900">
                                     {(currentPage - 1) * perPage + 1}

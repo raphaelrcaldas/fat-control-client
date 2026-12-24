@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import {
    Button,
@@ -150,37 +151,39 @@ export function TratarFeedbackModal({
       <Modal
          show={show}
          onClose={() => !salvando && onClose()}
-         size="3xl"
+         size="2xl"
          dismissible={!salvando}
          className="items-start md:py-8"
       >
          {/* Mesmo cabeçalho do modal do autor (`ConversaModal`): título,
              selo do status ATUAL e a meta numa linha que trunca. */}
          <ModalHeader
-            className="border-slate-200 p-4"
+            className="border-slate-200 p-3.5"
             theme={{ title: "min-w-0 flex-1" }}
          >
-            <span className="flex min-w-0 items-center gap-2">
-               <span
-                  className="min-w-0 truncate text-base font-bold text-slate-900 sm:text-lg"
-                  title={feedback.titulo}
-               >
-                  {feedback.titulo}
+            <span className="block text-base sm:text-lg">
+               <span className="flex min-w-0 items-center gap-2">
+                  <span
+                     className="min-w-0 truncate text-sm font-bold text-slate-900 sm:text-base"
+                     title={feedback.titulo}
+                  >
+                     {feedback.titulo}
+                  </span>
+                  <span
+                     className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badge}`}
+                  >
+                     {statusMeta.label}
+                  </span>
                </span>
                <span
-                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badge}`}
+                  className="block truncate text-xs font-normal text-slate-500"
+                  title={metaTopo}
                >
-                  {statusMeta.label}
+                  {metaTopo}
                </span>
-            </span>
-            <span
-               className="block truncate text-xs font-normal text-slate-500"
-               title={metaTopo}
-            >
-               {metaTopo}
             </span>
          </ModalHeader>
-         <ModalBody className="p-4">
+         <ModalBody className="p-3.5">
             <div className="space-y-3">
                <ConversaTimeline
                   feedback={feedback}
@@ -192,12 +195,12 @@ export function TratarFeedbackModal({
                />
 
                <div>
-                  <Label htmlFor="feedback-mensagem" className="text-sm">
+                  <Label htmlFor="feedback-mensagem" className="text-xs">
                      Mensagem ao autor
                   </Label>
                   <Textarea
                      id="feedback-mensagem"
-                     className="mt-1"
+                     className="mt-1 text-xs"
                      rows={3}
                      maxLength={MENSAGEM_MAX}
                      value={texto}
@@ -225,11 +228,13 @@ export function TratarFeedbackModal({
                </div>
 
                <div className="flex flex-wrap items-end justify-between gap-2">
-                  <div className="min-w-44">
-                     <Label htmlFor="feedback-status" className="text-sm">
+                  <div className="min-w-39">
+                     <Label htmlFor="feedback-status" className="text-xs">
                         Status
                      </Label>
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="feedback-status"
                         className="mt-1"
                         value={status}
@@ -247,6 +252,8 @@ export function TratarFeedbackModal({
                   </div>
                   <div className="flex gap-2">
                      <Button
+                        className="text-xs"
+                        size="sm"
                         color="light"
                         onClick={onClose}
                         disabled={salvando}
@@ -254,6 +261,8 @@ export function TratarFeedbackModal({
                         Fechar
                      </Button>
                      <Button
+                        className="text-xs"
+                        size="sm"
                         color="primary"
                         onClick={handleSalvar}
                         disabled={!habilitado}
@@ -412,7 +421,7 @@ function BalaoAdmin({
             >
                {nome}
             </p>
-            <p className="text-sm break-words whitespace-pre-line">{texto}</p>
+            <p className="text-xs break-words whitespace-pre-line">{texto}</p>
             <p
                className={clsx(
                   "mt-1 text-right text-[11px]",

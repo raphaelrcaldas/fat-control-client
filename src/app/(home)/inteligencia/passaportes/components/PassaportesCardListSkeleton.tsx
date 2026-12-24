@@ -16,13 +16,13 @@ export default function PassaportesCardListSkeleton({
                className="flex overflow-hidden rounded border border-slate-200 bg-white shadow-sm"
             >
                <div className="w-1 shrink-0 animate-pulse bg-slate-200" />
-               <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
+               <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
                   <div className="flex items-center justify-between gap-2">
-                     <div className="h-4 w-32 animate-pulse rounded bg-slate-200" />
-                     <div className="h-4 w-32 animate-pulse rounded bg-slate-100" />
+                     <div className="h-4 w-28 animate-pulse rounded bg-slate-200" />
+                     <div className="h-5 w-28 animate-pulse rounded bg-slate-100" />
                   </div>
-                  <div className="h-3 w-52 animate-pulse rounded bg-slate-100" />
-                  <div className="h-3 w-44 animate-pulse rounded bg-slate-100" />
+                  <div className="h-4 w-52 animate-pulse rounded bg-slate-100" />
+                  <div className="h-4 w-44 animate-pulse rounded bg-slate-100" />
                </div>
             </div>
          ))}

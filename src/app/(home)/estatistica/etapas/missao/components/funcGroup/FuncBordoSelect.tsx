@@ -104,7 +104,7 @@ export function FuncBordoSelect({
                   openList();
                }
             }}
-            className="focus:border-primary-400 focus:ring-primary-400 flex min-h-7 w-11 items-center justify-between border border-gray-300 bg-gray-50 px-1 py-0.5 text-[10px] font-bold text-gray-700 focus:ring-1 focus:outline-none"
+            className="focus:border-primary-400 focus:ring-primary-400 flex min-h-6 w-9 items-center justify-between border border-gray-300 bg-gray-50 px-1 py-0.5 text-[10px] font-bold text-gray-700 focus:ring-1 focus:outline-none"
          >
             <span>{value}</span>
             <HiChevronDown className="h-2.5 w-2.5 text-gray-400" />

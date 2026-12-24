@@ -42,7 +42,7 @@ export function RoleModalShell({
    return (
       <Modal
          show
-         size="lg"
+         size="md"
          onClose={() => {
             if (!isSaving) onClose();
          }}
@@ -50,10 +50,10 @@ export function RoleModalShell({
       >
          <ModalHeader as="div" className="border-b">
             <div className="flex min-w-0 items-center gap-3">
-               <div className="bg-primary-100 flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+               <div className="bg-primary-100 flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
                   <Icon className="text-primary-600" />
                </div>
-               <h3 className="min-w-0 truncate text-xl font-semibold">
+               <h3 className="min-w-0 truncate text-base font-semibold sm:text-lg">
                   {title}
                </h3>
             </div>
@@ -67,10 +67,12 @@ export function RoleModalShell({
              fora da vista ao tocar em Salvar; aqui o body encolhe e o alerta
              fica sempre visível. `px-6` alinha com o padding do body. */}
          {error && (
-            <div className="px-6 pb-4">
+            <div className="px-6 pb-3.5">
                <Alert color="failure" icon={FaExclamationTriangle}>
-                  <span className="font-medium">Erro:</span> {error}
-                  {errorAction}
+                  <span className="text-xs">
+                     <span className="font-medium">Erro:</span> {error}
+                     {errorAction}
+                  </span>
                </Alert>
             </div>
          )}
@@ -79,18 +81,20 @@ export function RoleModalShell({
             <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
                <Button
                   color="light"
+                  size="sm"
                   onClick={onClose}
                   disabled={isSaving}
-                  className="flex-1 sm:flex-none"
+                  className="flex-1 text-xs sm:flex-none"
                >
                   Cancelar
                </Button>
                <Button
                   color="primary"
+                  size="sm"
                   onClick={onConfirm}
                   disabled={isSaving || confirmDisabled}
                   aria-busy={isSaving}
-                  className="flex-1 sm:flex-none"
+                  className="flex-1 text-xs sm:flex-none"
                >
                   {isSaving ? (
                      <div className="flex items-center gap-2">

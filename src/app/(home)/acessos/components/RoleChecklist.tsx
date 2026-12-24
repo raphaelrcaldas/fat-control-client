@@ -21,7 +21,7 @@ export function RoleChecklist({
 }) {
    return (
       <fieldset>
-         <legend className="mb-1 text-sm font-semibold text-slate-700">
+         <legend className="mb-1 text-xs font-semibold text-slate-700">
             Perfis
          </legend>
          {isSystemScope && (
@@ -34,7 +34,7 @@ export function RoleChecklist({
                const checked = checkedIds.includes(role.id);
                const id = `acesso-perfil-${role.id}`;
                return (
-                  <li key={role.id} className="flex items-start gap-2 py-1.5">
+                  <li key={role.id} className="flex items-start gap-2 py-1">
                      <Checkbox
                         id={id}
                         color="primary"
@@ -51,7 +51,7 @@ export function RoleChecklist({
                      <div className="min-w-0 flex-1">
                         <label
                            htmlFor={id}
-                           className="block min-h-[24px] truncate text-sm font-medium text-slate-800"
+                           className="block min-h-[24px] truncate text-xs font-medium text-slate-800"
                            title={roleLabel(role.name)}
                         >
                            {roleLabel(role.name)}
@@ -83,7 +83,7 @@ export function RoleChecklistSkeleton({
    return (
       <div role="status">
          <span className="sr-only">Carregando perfis atuais…</span>
-         <p aria-hidden className="mb-1 text-sm font-semibold text-slate-700">
+         <p aria-hidden className="mb-1 text-xs font-semibold text-slate-700">
             Perfis
          </p>
          {isSystemScope && (
@@ -93,9 +93,9 @@ export function RoleChecklistSkeleton({
          )}
          <ul aria-hidden className="divide-y divide-slate-100">
             {Array.from({ length: rows }).map((_, i) => (
-               <li key={i} className="flex items-start gap-2 py-1.5">
+               <li key={i} className="flex items-start gap-2 py-1">
                   <Skeleton className="mt-0.5 size-[20px] shrink-0" />
-                  <div className="flex h-[38px] flex-col gap-2">
+                  <div className="flex h-10 flex-col gap-2">
                      <Skeleton className="h-4 w-32" />
                      <Skeleton className="h-3 w-24" />
                   </div>

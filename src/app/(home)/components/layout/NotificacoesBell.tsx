@@ -179,9 +179,9 @@ export function NotificacoesBell() {
             // `rounded-lg`) e a borda `slate-200`.
             theme={{ base: "rounded border-slate-200 shadow-sm" }}
             content={
-               <div className="w-80">
+               <div className="w-80 max-w-[calc(100vw-(--spacing(4)))]">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
-                     <span className="text-sm font-semibold text-slate-900">
+                     <span className="text-xs font-semibold text-slate-900">
                         Notificações
                      </span>
                      {mostrarMarcarTodas && (
@@ -204,7 +204,7 @@ export function NotificacoesBell() {
                         // anunciar a falha em vez de fingir que não há
                         // notificação.
                         <div role="alert" className="px-4 py-6 text-center">
-                           <p className="text-sm font-medium text-red-600">
+                           <p className="text-xs font-medium text-red-600">
                               Não foi possível carregar as notificações
                            </p>
                            <p className="mt-1 text-xs text-slate-500">
@@ -212,7 +212,7 @@ export function NotificacoesBell() {
                            </p>
                         </div>
                      ) : notificacoes.length === 0 ? (
-                        <p className="px-4 py-6 text-center text-sm text-slate-500">
+                        <p className="px-4 py-6 text-center text-xs text-slate-500">
                            Nenhuma notificação
                         </p>
                      ) : (
@@ -242,10 +242,10 @@ export function NotificacoesBell() {
                type="button"
                aria-label={ariaLabel}
                title="Notificações"
-               className="hover:bg-primary-100 focus-visible:ring-primary-600 relative flex items-center justify-center rounded p-1.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+               className="hover:bg-primary-100 focus-visible:ring-primary-600 relative flex items-center justify-center rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:p-1.5"
             >
                <HiOutlineBell
-                  className="text-primary-600 h-6 w-6"
+                  className="text-primary-600 h-5 w-5"
                   aria-hidden
                />
                {(naoLidas > 0 || contadorError) && (
@@ -312,7 +312,7 @@ function NotificacaoItem({
             <span
                title={n.titulo}
                className={clsx(
-                  "block truncate text-sm",
+                  "block truncate text-xs",
                   naoLida
                      ? "font-semibold text-slate-900"
                      : "font-medium text-slate-500"

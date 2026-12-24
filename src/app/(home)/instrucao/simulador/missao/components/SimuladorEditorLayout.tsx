@@ -27,7 +27,7 @@ export function SimuladorEditorLayout({
                {header}
                <div
                   ref={contentRef}
-                  className="flex-1 overflow-y-auto p-3 sm:p-5"
+                  className="flex-1 overflow-y-auto p-3 sm:p-4"
                >
                   <div className="mx-auto max-w-4xl">{content}</div>
                </div>

@@ -50,13 +50,13 @@ export default function MeusFeedbacksPage() {
    return (
       <div className="space-y-2">
          {/* Masthead — padrão canônico de `ops/operacoes/page.tsx`. */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <MdOutlineRateReview className="h-6 w-6" aria-hidden />
                   </div>
@@ -64,15 +64,19 @@ export default function MeusFeedbacksPage() {
                      <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Suporte
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1
+                        title="Meus feedbacks"
+                        className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
+                     >
                         Meus feedbacks
                      </h1>
                   </div>
                </div>
                <Button
                   color="primary"
+                  size="sm"
                   onClick={() => setNovoAberto(true)}
-                  className="font-semibold whitespace-nowrap"
+                  className="text-xs font-semibold whitespace-nowrap"
                >
                   <HiPlus className="h-4 w-4 sm:mr-2" aria-hidden />
                   <span className="sr-only sm:not-sr-only">Novo feedback</span>
@@ -90,18 +94,23 @@ export default function MeusFeedbacksPage() {
          {isError && feedbacks.length === 0 && (
             <div
                role="alert"
-               className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-8 text-center shadow-sm"
+               className="flex flex-col items-center gap-3 rounded border border-red-200 bg-white p-7 text-center shadow-sm"
             >
                <MdErrorOutline className="h-8 w-8 text-red-600" aria-hidden />
                <div>
-                  <p className="font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900">
                      Não foi possível carregar seus feedbacks
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-xs text-slate-500">
                      Verifique a conexão e tente novamente.
                   </p>
                </div>
-               <Button color="light" onClick={() => refetch()}>
+               <Button
+                  color="light"
+                  size="sm"
+                  className="text-xs"
+                  onClick={() => refetch()}
+               >
                   Tentar novamente
                </Button>
             </div>
@@ -113,7 +122,12 @@ export default function MeusFeedbacksPage() {
                title="Você ainda não enviou nada"
                description="Achou um problema ou tem uma ideia para o sistema? Conte para a gente."
                action={
-                  <Button color="primary" onClick={() => setNovoAberto(true)}>
+                  <Button
+                     color="primary"
+                     size="sm"
+                     className="text-xs"
+                     onClick={() => setNovoAberto(true)}
+                  >
                      <HiPlus className="mr-2 h-4 w-4" aria-hidden />
                      Enviar feedback
                   </Button>
@@ -145,7 +159,7 @@ export default function MeusFeedbacksPage() {
                      </button>
                   </p>
                )}
-               <div className="space-y-3">
+               <div className="space-y-2.5">
                   {feedbacks.map((feedback) => (
                      <FeedbackCard
                         key={feedback.id}

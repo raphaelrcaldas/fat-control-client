@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -107,11 +108,13 @@ export function EnviarFeedbackModal({
          size="2xl"
          dismissible={!isSending}
       >
-         <ModalHeader>Enviar feedback</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">Enviar feedback</span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-4">
                <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm text-slate-500">
+                  <p className="text-xs text-slate-500">
                      {rota
                         ? `Sobre a tela ${rota} — a administração recebe junto com o endereço.`
                         : "Sobre o sistema em geral."}
@@ -144,7 +147,7 @@ export function EnviarFeedbackModal({
                </div>
 
                <fieldset>
-                  <legend className="mb-1 text-sm font-medium text-slate-900">
+                  <legend className="mb-1 text-xs font-medium text-slate-900">
                      Tipo
                   </legend>
                   {/* Botões em vez de Select: são quatro opções fixas e a
@@ -181,13 +184,15 @@ export function EnviarFeedbackModal({
                </fieldset>
 
                <div>
-                  <Label htmlFor="feedback-titulo" className="text-sm">
+                  <Label htmlFor="feedback-titulo" className="text-xs">
                      Assunto
                   </Label>
                   {/* Sem `color="failure"`: o tema custom substitui as
                       `colors` do input, então o erro se comunica pelo texto
                       e pelo `aria-invalid`, não pela borda. */}
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="feedback-titulo"
                      className="mt-1"
                      maxLength={TITULO_MAX}
@@ -205,7 +210,7 @@ export function EnviarFeedbackModal({
                      <p
                         id="feedback-titulo-erro"
                         role="alert"
-                        className="mt-1 text-sm text-red-600"
+                        className="mt-1 text-xs text-red-600"
                      >
                         {erroTitulo}
                      </p>
@@ -213,12 +218,12 @@ export function EnviarFeedbackModal({
                </div>
 
                <div>
-                  <Label htmlFor="feedback-descricao" className="text-sm">
+                  <Label htmlFor="feedback-descricao" className="text-xs">
                      Detalhes
                   </Label>
                   <Textarea
                      id="feedback-descricao"
-                     className="mt-1"
+                     className="mt-1 text-xs"
                      rows={6}
                      maxLength={DESCRICAO_MAX}
                      value={descricao}
@@ -236,7 +241,7 @@ export function EnviarFeedbackModal({
                         <span
                            id="feedback-descricao-erro"
                            role="alert"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                         >
                            {erroDescricao}
                         </span>
@@ -251,6 +256,8 @@ export function EnviarFeedbackModal({
 
                <div className="flex justify-end gap-2">
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="light"
                      onClick={handleClose}
                      disabled={isSending}
@@ -258,6 +265,8 @@ export function EnviarFeedbackModal({
                      Cancelar
                   </Button>
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="primary"
                      onClick={handleSend}
                      disabled={isSending}

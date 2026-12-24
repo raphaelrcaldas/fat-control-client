@@ -34,10 +34,10 @@ export function QuadsGroupCard({
 
    return (
       <div className="rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-3.5 py-2.5">
             <div className="min-w-0">
                <h2
-                  className="truncate text-lg font-semibold text-slate-900 uppercase"
+                  className="truncate text-base font-semibold text-slate-900 uppercase"
                   title={group.long}
                >
                   {group.long}
@@ -49,7 +49,7 @@ export function QuadsGroupCard({
             <div className="flex shrink-0 items-center gap-2">
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => onEditGroup(group)}
                   aria-label={`Editar grupo ${group.short}`}
                >
@@ -57,7 +57,7 @@ export function QuadsGroupCard({
                </Button>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => onDeleteGroup(group)}
                   aria-label={`Excluir grupo ${group.short}`}
                >
@@ -68,18 +68,18 @@ export function QuadsGroupCard({
 
          <div className="divide-y divide-slate-200">
             {group.types.length === 0 ? (
-               <p className="px-4 py-3 text-sm text-slate-500">
+               <p className="px-3.5 py-2.5 text-xs text-slate-500">
                   Nenhum tipo cadastrado neste grupo.
                </p>
             ) : (
                group.types.map((type) => (
                   <div
                      key={type.id}
-                     className="flex items-center justify-between gap-3 px-4 py-3"
+                     className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3"
                   >
                      <div className="min-w-0">
                         <p
-                           className="truncate font-medium text-slate-800 uppercase"
+                           className="truncate text-sm font-medium text-slate-800 uppercase"
                            title={`${type.long} (${type.short})`}
                         >
                            {type.long}
@@ -87,7 +87,7 @@ export function QuadsGroupCard({
                               {type.short}
                            </span>
                         </p>
-                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                        <div className="mt-1 flex flex-wrap items-center gap-0.5 sm:gap-1">
                            {type.funcs_list.length === 0 ? (
                               <span className="text-xs text-slate-500">
                                  Nenhuma função associada
@@ -102,7 +102,7 @@ export function QuadsGroupCard({
                                        key={func}
                                        title={label(func)}
                                        className={clsx(
-                                          "inline-flex items-center rounded border px-2 py-0.5 font-mono text-xs font-semibold uppercase",
+                                          "inline-flex items-center rounded border px-1 py-0.5 font-mono text-xs font-semibold uppercase",
                                           colors(func).badge
                                        )}
                                     >
@@ -112,7 +112,7 @@ export function QuadsGroupCard({
                            )}
                         </div>
                      </div>
-                     <div className="flex shrink-0 items-center gap-2">
+                     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                         <Button
                            color="light"
                            size="xs"
@@ -148,10 +148,10 @@ export function QuadsGroupCard({
             )}
          </div>
 
-         <div className="border-t border-slate-200 px-4 py-3">
+         <div className="border-t border-slate-200 px-3.5 py-2.5">
             <Button
                color="light"
-               size="sm"
+               size="xs"
                onClick={() => onAddType(group)}
                aria-label={`Novo tipo no grupo ${group.short}`}
             >

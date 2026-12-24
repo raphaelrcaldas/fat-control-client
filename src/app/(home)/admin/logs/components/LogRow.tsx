@@ -103,7 +103,7 @@ export function LogRow({ log, tema, showAction, onDeleteClick }: LogRowProps) {
          {/* w-px encolhe cada coluna até o conteúdo — sem isso o auto-layout
              reparte a largura por igual e sobram buracos entre as células.
              Só Usuário fica elástica e absorve a folga */}
-         <TableCell className="w-px align-middle font-mono text-xs whitespace-nowrap text-slate-500 md:text-sm">
+         <TableCell className="w-px align-middle font-mono text-xs whitespace-nowrap text-slate-500 md:text-xs">
             {dayMonth ? (
                <>
                   {/* Ano e segundos saem no mobile: custam largura e raramente
@@ -129,7 +129,7 @@ export function LogRow({ log, tema, showAction, onDeleteClick }: LogRowProps) {
             </span>
          </TableCell>
 
-         <TableCell className="w-px text-center align-middle text-xs whitespace-nowrap md:text-sm">
+         <TableCell className="w-px text-center align-middle text-xs whitespace-nowrap md:text-xs">
             <UnidadeTag unidade={log.user.unidade} tema={tema} />
          </TableCell>
 
@@ -149,7 +149,7 @@ export function LogRow({ log, tema, showAction, onDeleteClick }: LogRowProps) {
          <TableCell className="w-px align-middle">
             <button
                onClick={() => onDeleteClick(log)}
-               className="grid size-8 place-items-center rounded text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+               className="grid size-7 place-items-center rounded text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
                aria-label={`Excluir log de ${log.user.nome_guerra}`}
                type="button"
             >

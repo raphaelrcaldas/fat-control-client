@@ -27,7 +27,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
          {/* A `<label>` ocupa a celula inteira, para a sobra em volta do
              quadrinho tambem marcar em vez de ser area morta. */}
          <TableCell className="w-10 p-0 2xl:p-0">
-            <label className="flex cursor-pointer items-center py-2 pl-3 2xl:pl-6">
+            <label className="flex cursor-pointer items-center py-2 pl-3 2xl:pl-5">
                <Checkbox
                   color="primary"
                   checked={checked}
@@ -36,15 +36,15 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
                />
             </label>
          </TableCell>
-         <TableCell className="text-sm font-medium whitespace-nowrap text-slate-600 uppercase">
+         <TableCell className="font-medium whitespace-nowrap text-slate-600 uppercase">
             {user.posto.short}
          </TableCell>
 
-         <TableCell className="hidden text-sm whitespace-nowrap text-slate-500 uppercase lg:table-cell">
+         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase lg:table-cell">
             {user.quadro}
          </TableCell>
 
-         <TableCell className="hidden text-sm whitespace-nowrap text-slate-500 uppercase lg:table-cell">
+         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase lg:table-cell">
             {user.esp}
          </TableCell>
 
@@ -70,7 +70,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
 
          {/* Identificador operacional: peso e mono dao o destaque que a cor de
              marca dava, sem pintar cinquenta acentos primary na coluna. */}
-         <TableCell className="text-center font-mono text-sm font-semibold tracking-wider text-slate-900 uppercase">
+         <TableCell className="text-center font-mono font-semibold tracking-wider text-slate-900 uppercase">
             {trip.trig}
          </TableCell>
 
@@ -79,7 +79,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
          </TableCell>
 
          <TableCell className="hidden text-center lg:table-cell">
-            <span className="inline-flex items-center gap-1.5 text-sm">
+            <span className="inline-flex items-center gap-1.5">
                <span
                   aria-hidden
                   className={clsx(
@@ -103,7 +103,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
                   href={href}
                   aria-label={`Detalhes de ${user.nome_guerra}`}
                   title={`Detalhes de ${user.nome_guerra.toUpperCase()}`}
-                  className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1.5 text-[length:--spacing(2.8)] text-slate-500 uppercase transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+                  className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1 text-[length:--spacing(2.8)] text-slate-500 uppercase transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
                >
                   <HiChevronRight className="h-4 w-4" />
                </Link>

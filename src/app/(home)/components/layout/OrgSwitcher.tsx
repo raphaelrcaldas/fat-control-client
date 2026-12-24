@@ -52,7 +52,7 @@ export function OrgSwitcher() {
    return (
       // shrink-0 + ml-2: o switcher nunca é comprimido pela marca — quem cede
       // espaço na navbar estreita é o wordmark (min-w-0/truncate no navbar).
-      <div ref={wrapperRef} className="ml-2 shrink-0">
+      <div ref={wrapperRef} className="ml-1 shrink-0 sm:ml-2">
          {/* Fica até a página ir embora: no sucesso `trocarOrg` recarrega e
              nunca devolve o controle, então não há `setSwitchingTo(null)`. */}
          {switchingTo && (
@@ -72,7 +72,7 @@ export function OrgSwitcher() {
                   disabled={!!switchingTo}
                   className="group flex items-center focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                >
-                  <span className="group-focus-visible:ring-primary-600 flex items-center gap-2 rounded bg-white/60 px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors group-hover:bg-white group-focus-visible:ring-2">
+                  <span className="group-focus-visible:ring-primary-600 flex items-center gap-1.5 rounded bg-white/60 px-2 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition-colors group-hover:bg-white group-focus-visible:ring-2 sm:gap-2 sm:px-3">
                      <FaBuilding className="text-primary-600" />
                      {orgLabel(current)}
                      <FaChevronDown

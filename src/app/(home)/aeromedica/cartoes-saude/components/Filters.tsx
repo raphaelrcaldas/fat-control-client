@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 
 import { TextInput, Button } from "flowbite-react";
@@ -47,7 +48,7 @@ function FilterButton({
          // Estado também para leitor de tela: o ativo era só a cor.
          aria-pressed={active}
          onClick={onClick}
-         // `h-auto`: sem o `h-8` do xs (28px), o botao estica ate a altura
+         // `h-auto`: sem o `h-8` do xs (32px), o botao estica ate a altura
          // do trilho (`items-stretch`), que e a dos inputs.
          className="h-auto"
       >
@@ -126,29 +127,31 @@ export default function Filters({
 
    return (
       <>
-         <div className="flex flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center">
-            <div className="flex gap-2 md:min-w-64 md:flex-1 md:basis-64">
+         <div className="flex flex-col gap-3 p-3.5 md:flex-row md:flex-wrap md:items-center">
+            <div className="flex gap-2 md:min-w-56 md:flex-1 md:basis-56">
                <div className="min-w-0 flex-1">
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      disabled={isLoading}
                      icon={HiSearch}
                      placeholder="Buscar por nome de guerra ou completo..."
                      value={searchUser}
                      onChange={(e) => onSearchChange(e.target.value)}
-                     sizing="md"
                   />
                </div>
                <Button
                   disabled={isLoading}
                   type="button"
+                  size="sm"
                   color={activeCount > 0 ? "primary" : "light"}
                   onClick={() => setShowFilters((v) => !v)}
                   aria-expanded={showFilters}
                   aria-controls="cartoes-filtros"
-                  // `h-auto`: estica ate a altura da busca. O `h-10` do Button
-                  // md conta a borda por dentro e o TextInput md por fora —
-                  // lado a lado, o botao ficava 1,5px mais baixo.
-                  className="h-auto shrink-0 md:hidden"
+                  // `h-auto`: estica ate a altura da busca. O `h-9` do Button
+                  // sm conta a borda por dentro e o TextInput sm por fora —
+                  // lado a lado, o botao ficava 2px mais baixo.
+                  className="h-auto shrink-0 px-3 text-xs md:hidden"
                >
                   <span className="flex items-center gap-1.5">
                      <MdFilterList className="h-4 w-4" />
@@ -171,28 +174,30 @@ export default function Filters({
                    linha de filtros. */}
                <div className="grid grid-cols-2 gap-3 md:contents">
                   <MultiSelect
+                     sizing="sm"
                      disabled={isLoading}
                      options={PG_OPTIONS}
                      selected={filterPG}
                      onChange={onFilterPGChange}
                      placeholder="P/G"
-                     className="min-w-0 md:w-44"
+                     className="min-w-0 md:w-40"
                   />
 
                   <MultiSelect
+                     sizing="sm"
                      disabled={isLoading}
                      options={funcOptions}
                      selected={filterFunc}
                      onChange={onFilterFuncChange}
                      placeholder="Função"
-                     className="min-w-0 md:w-44"
+                     className="min-w-0 md:w-40"
                   />
                </div>
 
-               {/* Trilho e "Sem ata" tem a altura dos inputs `md` em qualquer
+               {/* Trilho e "Sem ata" tem a altura dos inputs `sm` em qualquer
                    largura — dividindo a linha com eles ou quebrando para a
-                   proxima. A conta e a do TextInput md: `p-2.5` + linha
-                   `text-sm` = 2.5rem, mais a borda. `box-content` deixa a borda
+                   proxima. A conta e a do TextInput compacto: `p-2` + linha
+                   `text-xs` = 2rem, mais a borda. `box-content` deixa a borda
                    FORA do minimo, arredondada pelo navegador igual a do input
                    (em tela com escala, 1px vira 0,73px — um `+2px` cravado
                    sobrava meio pixel). Em rem, para acompanhar o tamanho de
@@ -200,7 +205,7 @@ export default function Filters({
                <div className="flex flex-wrap items-stretch gap-2">
                   {/* Tripulante — abaixo de 430px os ícones saem (os rótulos
                       já dizem tudo). */}
-                  <div className="box-content flex min-h-9 items-stretch gap-1 rounded border border-slate-200 bg-white p-0.5 max-[430px]:[&_svg]:hidden">
+                  <div className="box-content flex min-h-7 items-stretch gap-1 rounded border border-slate-200 bg-white p-0.5 max-[430px]:[&_svg]:hidden">
                      <FilterButton
                         disabled={isLoading}
                         active={tripFilter === "all"}
@@ -234,7 +239,7 @@ export default function Filters({
                      type="button"
                      size="xs"
                      color={semAta ? "primary" : "light"}
-                     className="box-content h-auto min-h-10"
+                     className="box-content h-auto min-h-8"
                      aria-pressed={semAta}
                      onClick={() => onSemAtaChange(!semAta)}
                   >
@@ -254,7 +259,7 @@ export default function Filters({
          {/* min-h: o botão "Limpar filtros" (que só existe depois do
              carregamento) é mais alto que o texto — sem o piso, a tabela ainda
              descia 17px quando os dados chegavam com filtro ativo. */}
-         <div className="flex min-h-11 items-center justify-between border-t border-slate-200 bg-gray-50 px-4 py-2 text-sm">
+         <div className="flex min-h-10 items-center justify-between border-t border-slate-200 bg-gray-50 px-3.5 py-2 text-xs">
             <div className="flex items-center gap-4">
                {isLoading ? (
                   <div aria-hidden>

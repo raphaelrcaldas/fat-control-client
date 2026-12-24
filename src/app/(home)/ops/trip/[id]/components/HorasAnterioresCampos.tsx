@@ -38,6 +38,7 @@ import {
    Recusa,
    validarDataCadastro,
 } from "./horasAnterioresForm";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 const AJUDA_DATA =
    "Data do extrato do sistema oficial. Voos a partir desta data contam pelas etapas lançadas aqui.";
@@ -127,8 +128,8 @@ function LinhaCampo({ icon, label, editando, children }: LinhaCampoProps) {
    return (
       <div
          className={clsx(
-            "flex items-center gap-3 px-5",
-            editando ? "py-3" : "py-3.5"
+            "flex items-center gap-3 px-4",
+            editando ? "py-2.5" : "py-3"
          )}
       >
          <FieldIconChip icon={icon} tone={editando ? "blue" : undefined} />
@@ -220,6 +221,8 @@ export function CampoDataCadastro({
                <div className="flex items-center gap-1.5">
                   <div className={clsx(EDITOR_W, CONTROL_TEXT)}>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         ref={inputRef}
                         aria-label="Data de cadastro"
                         aria-invalid={!!erro}
@@ -251,7 +254,7 @@ export function CampoDataCadastro({
             </>
          ) : (
             <div className="flex items-center gap-1.5">
-               <p className="text-sm leading-tight font-semibold text-gray-900 tabular-nums">
+               <p className="text-xs leading-tight font-semibold text-gray-900 tabular-nums">
                   {valor ? formatDateFull(valor) : "—"}
                </p>
                {props.podeEditar && (
@@ -330,7 +333,7 @@ export function CampoObservacao({ valor, onSalvar, ...props }: CampoObsProps) {
                         )}
                         color={erro ? "failure" : "gray"}
                         rows={3}
-                        className="text-sm"
+                        className="text-xs"
                         value={obs}
                         readOnly={salvando}
                         onChange={(e) => {
@@ -361,7 +364,7 @@ export function CampoObservacao({ valor, onSalvar, ...props }: CampoObsProps) {
             </>
          ) : (
             <div className="flex items-center gap-1.5">
-               <p className="min-w-0 text-sm font-semibold break-words whitespace-pre-line text-gray-900">
+               <p className="min-w-0 text-xs font-semibold break-words whitespace-pre-line text-gray-900">
                   {valor || "—"}
                </p>
                {props.podeEditar && (

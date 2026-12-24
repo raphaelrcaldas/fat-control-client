@@ -24,7 +24,7 @@ export function GrupoBadge({ grupo, size = "sm" }: GrupoBadgeProps) {
             "inline-flex items-center justify-center rounded font-bold tabular-nums",
             size === "sm"
                ? "min-w-[24px] px-1.5 py-0.5 text-xs"
-               : "min-w-[28px] px-2 py-1 text-sm",
+               : "min-w-[28px] px-2 py-1 text-xs",
             isA
                ? "bg-slate-800 text-white"
                : "border border-slate-300 bg-white text-slate-700"

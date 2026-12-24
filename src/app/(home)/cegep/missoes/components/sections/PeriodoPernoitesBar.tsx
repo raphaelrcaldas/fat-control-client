@@ -90,7 +90,7 @@ export function PeriodoPernoitesBar({
 
    if (motivoSemFaixa || dias.length === 0) {
       return (
-         <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 shadow-sm">
+         <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 shadow-sm">
             <HiInformationCircle
                className="h-4 w-4 shrink-0 text-slate-500"
                aria-hidden
@@ -210,7 +210,7 @@ export function PeriodoPernoitesBar({
 
    return (
       <figure className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
-         <figcaption className="text-sm font-medium text-slate-700">
+         <figcaption className="text-xs font-medium text-slate-700">
             {formatDayMonthShort(inicio)} → {formatDayMonthShort(fim)}
          </figcaption>
 
@@ -277,7 +277,7 @@ export function PeriodoPernoitesBar({
             )}
          </div>
 
-         <p className="mt-1 min-h-[20px] text-sm text-slate-700">
+         <p className="mt-1 min-h-[20px] text-xs text-slate-700">
             {ativo ? (
                <>
                   <span className="font-medium">

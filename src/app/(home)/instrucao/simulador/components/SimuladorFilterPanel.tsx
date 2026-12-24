@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Label, Select, TextInput } from "flowbite-react";
 import { HiSearch } from "react-icons/hi";
 
@@ -22,7 +23,7 @@ export function SimuladorFilterPanel({
    return (
       <div
          id="filtros-panel"
-         className="border-t border-gray-200 bg-gray-50 p-4"
+         className="border-t border-gray-200 bg-gray-50 px-5 py-3.5"
       >
          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
             <div className="sm:w-32">
@@ -40,6 +41,7 @@ export function SimuladorFilterPanel({
                   value={ano}
                   onChange={(event) => onAnoChange(event.target.value)}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                >
                   {yearOptions.map((year) => (
                      <option key={year} value={year}>
@@ -63,6 +65,7 @@ export function SimuladorFilterPanel({
                   value={filterPiloto}
                   onChange={(event) => onPilotoChange(event.target.value)}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
             </div>
          </div>

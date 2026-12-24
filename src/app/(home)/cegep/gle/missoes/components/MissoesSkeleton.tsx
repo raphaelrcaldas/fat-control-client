@@ -21,7 +21,7 @@ export function MissoesSkeleton({ cards = 3 }: { cards?: number }) {
                         <div className="h-3 w-32 animate-pulse rounded bg-slate-100" />
                      </div>
                   </div>
-                  <div className="h-5 w-5 shrink-0 animate-pulse rounded bg-slate-100" />
+                  <div className="h-4 w-4 shrink-0 animate-pulse rounded bg-slate-100" />
                </div>
             </div>
          ))}

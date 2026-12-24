@@ -88,13 +88,13 @@ export const MissionPernoite = memo(function MissionPernoite({
                         )}
                      />
                   ) : (
-                     <MdCalendarToday className="text-sm text-gray-500" />
+                     <MdCalendarToday className="text-xs text-gray-500" />
                   )}
-                  <span className="font-mono text-sm tracking-tighter whitespace-nowrap text-gray-700 tabular-nums sm:tracking-normal">
+                  <span className="font-mono text-xs tracking-tighter whitespace-nowrap text-gray-700 tabular-nums sm:tracking-normal">
                      {dataIni}
                   </span>
                   <span className="text-gray-400">→</span>
-                  <span className="font-mono text-sm tracking-tighter whitespace-nowrap text-gray-700 tabular-nums sm:tracking-normal">
+                  <span className="font-mono text-xs tracking-tighter whitespace-nowrap text-gray-700 tabular-nums sm:tracking-normal">
                      {dataFim}
                   </span>
                </div>
@@ -102,7 +102,7 @@ export const MissionPernoite = memo(function MissionPernoite({
                {/* Localização */}
                <div className="flex min-w-0 items-center">
                   <span
-                     className="truncate text-sm text-gray-800"
+                     className="truncate text-xs text-gray-800"
                      title={`${pnt.cidade.nome}, ${pnt.cidade.uf}`}
                   >
                      {pnt.cidade.nome}, {pnt.cidade.uf}

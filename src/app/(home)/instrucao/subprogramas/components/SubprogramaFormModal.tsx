@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Button,
@@ -72,13 +73,21 @@ export function SubprogramaFormModal({
    return (
       <Modal show={show} onClose={onClose} size="lg">
          <ModalHeader>
-            {subprograma ? `Editar ${subprograma.codigo}` : "Novo subprograma"}
+            <span className="block text-base sm:text-lg">
+               {subprograma
+                  ? `Editar ${subprograma.codigo}`
+                  : "Novo subprograma"}
+            </span>
          </ModalHeader>
          <ModalBody>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="sub-codigo">Código</Label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+               <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="sub-codigo" className="text-xs">
+                     Código
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="sub-codigo"
                      value={form.codigo}
                      maxLength={7}
@@ -99,9 +108,13 @@ export function SubprogramaFormModal({
                   </p>
                </div>
 
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="sub-tipo">Tipo</Label>
+               <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="sub-tipo" className="text-xs">
+                     Tipo
+                  </Label>
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="sub-tipo"
                      value={form.tipo}
                      onChange={(e) =>
@@ -120,8 +133,12 @@ export function SubprogramaFormModal({
                </div>
 
                <div className="flex flex-col gap-2 sm:col-span-2">
-                  <Label htmlFor="sub-descricao">Descrição</Label>
+                  <Label htmlFor="sub-descricao" className="text-xs">
+                     Descrição
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="sub-descricao"
                      value={form.descricao}
                      maxLength={120}
@@ -133,8 +150,12 @@ export function SubprogramaFormModal({
                </div>
 
                <div className="flex flex-col gap-2 sm:col-span-2">
-                  <Label htmlFor="sub-func">Função</Label>
+                  <Label htmlFor="sub-func" className="text-xs">
+                     Função
+                  </Label>
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="sub-func"
                      value={form.func}
                      onChange={(e) =>
@@ -155,8 +176,11 @@ export function SubprogramaFormModal({
                </div>
 
                <div className="flex flex-col gap-2 sm:col-span-2">
-                  <Label htmlFor="sub-observacoes">Observações</Label>
+                  <Label htmlFor="sub-observacoes" className="text-xs">
+                     Observações
+                  </Label>
                   <Textarea
+                     className="text-xs"
                      id="sub-observacoes"
                      rows={3}
                      value={form.observacoes ?? ""}
@@ -172,6 +196,8 @@ export function SubprogramaFormModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               size="sm"
+               className="text-xs"
                color="primary"
                disabled={!podeSalvar || isSaving}
                aria-busy={isSaving}
@@ -188,7 +214,13 @@ export function SubprogramaFormModal({
                   "Salvar"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               size="sm"
+               className="text-xs"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

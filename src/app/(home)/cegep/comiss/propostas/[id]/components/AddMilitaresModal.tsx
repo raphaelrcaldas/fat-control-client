@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useRef, useState } from "react";
 import {
    Modal,
@@ -82,11 +83,17 @@ export function AddMilitaresModal({
          dismissible
          initialFocus={searchInputRef}
       >
-         <ModalHeader>Adicionar militares · {cenarioNome}</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Adicionar militares · {cenarioNome}
+            </span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-3">
                <div className="relative">
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      ref={searchInputRef}
                      icon={IoMdSearch}
                      placeholder="Digite o nome do militar"
@@ -167,7 +174,7 @@ export function AddMilitaresModal({
                                           onToggle(user, !selecionado);
                                        }}
                                        className={clsx(
-                                          "group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
+                                          "group flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors",
                                           buscando && "cursor-wait",
                                           selecionado
                                              ? "bg-primary-50"
@@ -190,7 +197,7 @@ export function AddMilitaresModal({
                                        ) : (
                                           <FaRegCircle className="size-4 shrink-0 text-slate-300" />
                                        )}
-                                       <span className="group-hover:text-primary-900 flex-1 text-sm font-medium text-slate-700 uppercase">
+                                       <span className="group-hover:text-primary-900 flex-1 text-xs font-medium text-slate-700 uppercase">
                                           {user.p_g} {user.quadro} {user.esp}{" "}
                                           {user.nome_guerra}
                                        </span>
@@ -244,7 +251,7 @@ function ResultadosSkeleton() {
             </div>
             <ul className="divide-y divide-slate-100">
                {SKELETON_WIDTHS.map((w, i) => (
-                  <li key={i} className="flex items-center gap-3 px-4 py-3">
+                  <li key={i} className="flex items-center gap-3 px-3.5 py-2.5">
                      <div className="size-4 shrink-0 animate-pulse rounded-full bg-slate-200" />
                      <div
                         className={clsx(
@@ -264,7 +271,7 @@ function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
    return (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-slate-500">
          {icon}
-         <span className="text-sm">{text}</span>
+         <span className="text-xs">{text}</span>
       </div>
    );
 }

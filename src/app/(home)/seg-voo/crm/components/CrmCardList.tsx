@@ -42,9 +42,12 @@ const CrmCard = memo(function CrmCard({
          <span className={clsx("w-1 shrink-0", config.dot)}>
             <span className="sr-only">{`Status: ${config.label}`}</span>
          </span>
-         <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
+         <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
             <div className="flex items-center justify-between gap-2">
-               <span className="truncate text-sm font-semibold text-gray-900 uppercase">
+               <span
+                  className="truncate text-xs font-semibold text-gray-900 uppercase"
+                  title={`${item.p_g} ${item.nome_guerra}`.toUpperCase()}
+               >
                   {item.p_g} {item.nome_guerra}
                </span>
                <span className="flex shrink-0 items-center gap-1.5">
@@ -53,7 +56,7 @@ const CrmCard = memo(function CrmCard({
                   </span>
                   <span
                      className={clsx(
-                        "inline-grid w-12 place-items-center rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ring-1 ring-inset",
+                        "inline-grid w-10 place-items-center rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ring-1 ring-inset",
                         funcBadge
                      )}
                      title={funcLabel}

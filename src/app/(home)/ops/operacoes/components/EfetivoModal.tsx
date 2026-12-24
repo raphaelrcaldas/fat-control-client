@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Table,
    TableHead,
@@ -213,6 +214,7 @@ export function EfetivoModal({ show, onClose, op }: Props) {
                      <TextInput
                         icon={IoMdSearch}
                         sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         placeholder="buscar militar…"
                         value={busca}
                         onChange={(e) => setBusca(e.target.value)}
@@ -311,12 +313,12 @@ export function EfetivoModal({ show, onClose, op }: Props) {
                 remova para "harmonizar" os quatro. */}
             {isError ? (
                <div role="alert" className="space-y-3 p-6 text-center">
-                  <p className="text-sm text-red-700">
+                  <p className="text-xs text-red-700">
                      Não foi possível carregar o efetivo.
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      className="mx-auto"
                      onClick={() => refetch()}
                      disabled={isFetching}
@@ -328,7 +330,7 @@ export function EfetivoModal({ show, onClose, op }: Props) {
                <EfetivoSkeleton />
             ) : militares.length === 0 ? (
                <div className="flex min-h-70 flex-col items-center justify-center gap-2 px-4 text-center">
-                  <p className="text-sm font-semibold text-slate-600">
+                  <p className="text-xs font-semibold text-slate-600">
                      Nenhum militar registrado
                   </p>
                   <p className="text-xs text-slate-500">
@@ -346,7 +348,7 @@ export function EfetivoModal({ show, onClose, op }: Props) {
                </div>
             ) : visiveis.length === 0 ? (
                <div className="flex min-h-70 flex-col items-center justify-center gap-2 px-4 text-center">
-                  <p className="text-sm font-semibold text-slate-600">
+                  <p className="text-xs font-semibold text-slate-600">
                      Nenhum militar neste recorte
                   </p>
                   <p className="text-xs text-slate-500">
@@ -378,7 +380,13 @@ export function EfetivoModal({ show, onClose, op }: Props) {
 
                   {/* --------------------------- desktop --------------------------- */}
                   <div className="hidden md:block">
-                     <Table>
+                     <Table
+                        theme={{
+                           root: { base: "text-xs" },
+                           head: { cell: { base: "px-5" } },
+                           body: { cell: { base: "px-5" } },
+                        }}
+                     >
                         <TableHead className="sticky top-0 z-10">
                            <TableRow>
                               <SortableHeadCell
@@ -637,7 +645,7 @@ function EfetivoItemMobile({
 
    return (
       <li
-         className={`px-4 py-3 ${!primeira ? "border-l-2 border-l-slate-200 pl-5" : ""}`}
+         className={`px-3.5 py-2.5 ${!primeira ? "border-l-2 border-l-slate-200 pl-5" : ""}`}
       >
          {primeira ? (
             <div className="flex items-baseline justify-between gap-2">

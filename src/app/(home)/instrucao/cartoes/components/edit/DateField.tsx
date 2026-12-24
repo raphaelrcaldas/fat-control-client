@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useRef, type ReactNode } from "react";
 import { Button, Label, TextInput } from "flowbite-react";
 import { HiX } from "react-icons/hi";
@@ -39,13 +40,15 @@ export default function DateField({
          {/* min-h fixo: o botão de limpar (24px), posicionado nesta linha,
              aparece e some sem empurrar o campo. */}
          <div className="flex min-h-[24px] items-center gap-2 pr-[32px]">
-            <Label htmlFor={name} className="flex items-center gap-1.5">
+            <Label htmlFor={name} className="flex items-center gap-1.5 text-xs">
                {label}
                {changed && <AlteradoMarker />}
             </Label>
          </div>
          <div className="mt-1">
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                ref={inputRef}
                id={name}
                name={name}
@@ -84,7 +87,7 @@ export default function DateField({
          )}
          <ValidadeHint id={hintId} value={value} />
          {error && (
-            <p id={errorId} className="mt-1 text-sm text-red-600">
+            <p id={errorId} className="mt-1 text-xs text-red-600">
                {error}
             </p>
          )}

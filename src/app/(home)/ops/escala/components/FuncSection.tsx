@@ -23,7 +23,7 @@ export function FuncSection({ bucket, index }: FuncSectionProps) {
    return (
       <section
          className={clsx(
-            "relative flex w-full flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm sm:w-68 sm:shrink-0 sm:grow-0",
+            "relative flex w-full flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm sm:w-60 sm:shrink-0 sm:grow-0",
             // A coluna não é clicável — o realce fica só no mouse, onde lê
             // como profundidade. No dedo, `hover` gruda depois do toque e
             // sugere uma interação que não existe.
@@ -32,7 +32,7 @@ export function FuncSection({ bucket, index }: FuncSectionProps) {
       >
          <div className={clsx("absolute inset-y-0 left-0 w-1.5", colors.bar)} />
 
-         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 px-5 py-3 pl-7">
+         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 px-4 py-2.5 pl-6">
             <div className="flex items-baseline gap-3">
                <span
                   className={clsx(
@@ -42,15 +42,15 @@ export function FuncSection({ bucket, index }: FuncSectionProps) {
                >
                   {String(index).padStart(2, "0")}
                </span>
-               <h2 className="text-lg leading-none font-extrabold tracking-tight text-slate-900 uppercase">
+               <h2 className="text-base leading-none font-extrabold tracking-tight text-slate-900 uppercase">
                   {label}
                </h2>
             </div>
 
             {/* `w-full` força o bloco de contagens SEMPRE para a segunda
                 linha. Sem isso ele só quebrava quando o nome da função era
-                longo, e colunas vizinhas ficavam com cabeçalhos de 66px e
-                39px — 27px de desalinho entre as réguas "DISPONÍVEIS". Também
+                longo, e colunas vizinhas ficavam com cabeçalhos de alturas
+                diferentes e desalinho entre as réguas "DISPONÍVEIS". Também
                 é o que o skeleton assume. */}
             <div className="flex w-full items-center gap-3 font-mono text-[11px] tracking-widest uppercase tabular-nums">
                <div className="flex items-center gap-1.5 text-emerald-700">
@@ -67,7 +67,7 @@ export function FuncSection({ bucket, index }: FuncSectionProps) {
             </div>
          </header>
 
-         <div className="space-y-5 px-4 py-4 pl-6">
+         <div className="space-y-4 px-3.5 py-3.5 pl-5">
             <SubList
                title="Disponíveis"
                count={efetivos}
@@ -146,7 +146,7 @@ function SubList({
                   // A rotação do chevron é o ÚNICO sinal gráfico de
                   // aberto/fechado, então ele carrega significado e cai no
                   // 1.4.11 (3:1). Em `slate-400` media 2,63:1.
-                  "shrink-0 text-sm text-slate-500 transition-transform",
+                  "shrink-0 text-xs text-slate-500 transition-transform",
                   open && "rotate-180"
                )}
                aria-hidden="true"

@@ -15,17 +15,24 @@ interface PermDeniedProps {
 export default function PermDenied({ comAcoes = false }: PermDeniedProps) {
    return (
       <div className="flex h-screen flex-col items-center justify-center text-center">
-         <h1 className="text-2xl font-bold text-gray-700">Acesso Negado</h1>
-         <p className="text-base uppercase">
+         <h1 className="text-xl font-bold text-gray-700">Acesso Negado</h1>
+         <p className="text-sm uppercase">
             Você não tem permissão para acessar esta página.
          </p>
          {comAcoes && (
             <div className="mt-4 flex gap-2">
                {/* Recarga de verdade: remonta o AuthProvider, que reavalia a org */}
-               <Button color="primary" onClick={() => window.location.reload()}>
+               <Button
+                  size="sm"
+                  className="text-xs"
+                  color="primary"
+                  onClick={() => window.location.reload()}
+               >
                   Tentar novamente
                </Button>
                <Button
+                  size="sm"
+                  className="text-xs"
                   color="light"
                   onClick={() => {
                      clearSessionCookies();

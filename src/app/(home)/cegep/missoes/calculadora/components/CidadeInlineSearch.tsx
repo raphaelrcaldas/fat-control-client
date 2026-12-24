@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import clsx from "clsx";
 import { Button, Spinner, TextInput } from "flowbite-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -233,7 +234,7 @@ export function CidadeInlineSearch({
          {isError && total === 0 ? (
             <div
                role="alert"
-               className="space-y-2 px-3 py-4 text-sm text-red-600"
+               className="space-y-2 px-3 py-4 text-xs text-red-600"
             >
                <p>Não foi possível buscar cidades.</p>
                <Button
@@ -247,7 +248,7 @@ export function CidadeInlineSearch({
                </Button>
             </div>
          ) : total === 0 ? (
-            <div className="flex items-center justify-center gap-2 px-3 py-4 text-sm text-slate-500">
+            <div className="flex items-center justify-center gap-2 px-3 py-4 text-xs text-slate-500">
                {isFetching ? (
                   <>
                      <Spinner size="sm" color="primary" />
@@ -335,6 +336,7 @@ export function CidadeInlineSearch({
       <div ref={containerRef} className={clsx("relative", className)}>
          <TextInput
             sizing="sm"
+            theme={CAMPO_COMPACTO}
             icon={IoMdSearch}
             placeholder="Buscar cidade..."
             value={displayValue}
@@ -379,7 +381,7 @@ function CidadeOption({
          onClick={onSelect}
          onMouseEnter={onMouseEnter}
          className={clsx(
-            "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors",
+            "flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors",
             isActive
                ? "bg-slate-100"
                : destaque

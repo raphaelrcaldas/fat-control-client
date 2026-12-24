@@ -21,7 +21,7 @@ export function ImportInputPanel({
    onSend,
 }: ImportInputPanelProps) {
    return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
          <LineNumberedTextarea
             value={rawText}
             onChange={onRawTextChange}
@@ -30,6 +30,8 @@ export function ImportInputPanel({
 
          <div className="flex gap-2">
             <Button
+               size="sm"
+               className="text-xs"
                color="primary"
                onClick={onParse}
                disabled={!rawText.trim()}
@@ -37,12 +39,17 @@ export function ImportInputPanel({
                Parsear Dados
             </Button>
             {parsedRows.length > 0 && errors.length === 0 && (
-               <Button color="green" onClick={onSend}>
+               <Button
+                  size="sm"
+                  className="text-xs"
+                  color="green"
+                  onClick={onSend}
+               >
                   Enviar
                </Button>
             )}
             {parsedRows.length > 0 && (
-               <span className="self-center text-sm text-gray-500">
+               <span className="self-center text-xs text-gray-500">
                   {parsedRows.length} linha(s) importada(s)
                </span>
             )}
@@ -53,7 +60,7 @@ export function ImportInputPanel({
                role="alert"
                className="rounded border border-red-300 bg-red-50 p-3"
             >
-               <p className="mb-2 text-sm font-semibold text-red-700">
+               <p className="mb-2 text-xs font-semibold text-red-700">
                   {errors.length} erro(s) - corrija os dados e tente novamente:
                </p>
                <ul className="space-y-1">

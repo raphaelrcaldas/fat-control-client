@@ -65,7 +65,7 @@ export default function OrdemDetailPage() {
    if (ordemFalhou || catalogoFalhou) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                {ordemFalhou
                   ? "Erro ao carregar a Ordem de Missão."
                   : "Erro ao carregar as funções da unidade."}
@@ -74,6 +74,8 @@ export default function OrdemDetailPage() {
                {/* Recarrega só o que falhou: refazer a OM não traz de volta
                    um catálogo que falhou, e vice-versa */}
                <Button
+                  size="sm"
+                  className="text-xs"
                   color="light"
                   disabled={isFetching}
                   onClick={() => {
@@ -85,7 +87,7 @@ export default function OrdemDetailPage() {
                </Button>
                <button
                   onClick={handleNavigateBack}
-                  className="text-primary-600 py-1 text-sm font-medium hover:underline"
+                  className="text-primary-600 py-1 text-xs font-medium hover:underline"
                >
                   Voltar
                </button>
@@ -97,12 +99,12 @@ export default function OrdemDetailPage() {
    if (!ordem) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                Ordem de Missão não encontrada.
             </p>
             <button
                onClick={handleNavigateBack}
-               className="text-primary-600 py-1 text-sm font-medium hover:underline"
+               className="text-primary-600 py-1 text-xs font-medium hover:underline"
             >
                Voltar
             </button>

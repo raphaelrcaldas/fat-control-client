@@ -56,7 +56,11 @@ export function SeboTable({
 
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable theme={{ head: { cell: { base: "bg-white" } } }}>
+         <Table
+            hoverable
+            className="text-xs"
+            theme={{ head: { cell: { base: "bg-white" } } }}
+         >
             <SeboTableHeader
                visibleCols={visibleCols}
                anoAnterior={anoAnterior}

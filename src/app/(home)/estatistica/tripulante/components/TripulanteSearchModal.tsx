@@ -9,6 +9,7 @@ import {
    TextInput,
 } from "flowbite-react";
 import { HiChevronLeft, HiChevronRight, HiOutlineSearch } from "react-icons/hi";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import type { TripSearchItem } from "services/routes/trips";
 import {
    SEARCH_PAGE_SIZE,
@@ -79,13 +80,19 @@ export function TripulanteSearchModal({
          dismissible
          initialFocus={inputRef}
       >
-         <ModalHeader as="h2">Buscar tripulante</ModalHeader>
+         <ModalHeader as="h2">
+            <span className="block text-base sm:text-lg">
+               Buscar tripulante
+            </span>
+         </ModalHeader>
          <ModalBody>
             <div className="space-y-3">
                <TextInput
                   ref={inputRef}
                   aria-label="Buscar por nome ou trigrama"
                   icon={HiOutlineSearch}
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   placeholder="Nome ou trigrama"
                   value={search}
                   autoComplete="off"

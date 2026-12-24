@@ -78,12 +78,12 @@ export function EtapasResumo({
                      ))}
                   </div>
                   <div className="hidden h-[193px] overflow-hidden md:block">
-                     <div className="h-[33px] border-b border-slate-200 bg-slate-50" />
+                     <div className="h-7 border-b border-slate-200 bg-slate-50" />
                      <div className="divide-y divide-slate-100">
                         {Array.from({ length: TOPO }).map((_, i) => (
                            <div
                               key={i}
-                              className="flex h-[32px] items-center gap-3 px-3"
+                              className="flex h-[33px] items-center gap-3 px-3"
                            >
                               {[
                                  "w-20",
@@ -105,7 +105,7 @@ export function EtapasResumo({
                         ))}
                      </div>
                   </div>
-                  <div className="flex h-[29px] items-center justify-center border-t border-slate-200 bg-slate-50">
+                  <div className="flex h-[33px] items-center justify-center border-t border-slate-200 bg-slate-50">
                      <div className="h-3 w-28 rounded bg-slate-200" />
                   </div>
                </div>
@@ -117,8 +117,8 @@ export function EtapasResumo({
    if (etapas.length === 0) {
       return (
          <PainelResumo titulo="Voos associados">
-            <div className="flex flex-col items-center gap-1.5 px-4 py-10 text-center">
-               <p className="text-sm font-semibold text-slate-800">
+            <div className="flex flex-col items-center gap-1.5 px-3.5 py-9 text-center">
+               <p className="text-xs font-semibold text-slate-800">
                   Nenhuma etapa associada
                </p>
                <p className="max-w-[46ch] text-xs leading-relaxed text-slate-600">
@@ -203,7 +203,13 @@ export function EtapasResumo({
                    entre elas em vez de cair inteira na última — antes a Lub
                    recebia 127px contra 47 das irmãs, e o número flutuava longe
                    do cabeçalho. */}
-               <Table className="w-full">
+               <Table
+                  className="w-full"
+                  theme={{
+                     root: { base: "text-xs" },
+                     head: { cell: { base: "py-1.5" } },
+                  }}
+               >
                   <TableHead>
                      <TableRow>
                         <TableHeadCell className="w-px px-3 text-center normal-case">

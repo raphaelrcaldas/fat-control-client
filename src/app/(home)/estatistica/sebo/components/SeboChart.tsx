@@ -164,10 +164,10 @@ export default function SeboChart({
          <SeboStatCards stats={stats} />
 
          {/* Controle da zona de tolerância */}
-         <div className="flex items-center gap-3 text-sm">
+         <div className="flex items-center gap-3 text-xs">
             <Label
                htmlFor="sebo-margin"
-               className="font-medium whitespace-nowrap text-slate-700"
+               className="text-xs font-medium whitespace-nowrap text-slate-700"
             >
                Zona de tolerância
             </Label>

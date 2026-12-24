@@ -55,9 +55,9 @@ export function PlanoMetricCards({
       return (
          <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2"
          >
-            <p className="flex items-center gap-2 text-sm text-red-800">
+            <p className="flex items-center gap-2 text-xs text-red-800">
                <HiOutlineExclamationTriangle
                   aria-hidden
                   className="h-4 w-4 shrink-0"
@@ -82,8 +82,8 @@ export function PlanoMetricCards({
       <>
          {/* Aviso ÚNICO de teto ausente: antes cada cartão repetia a frase. */}
          {!isLoading && total.semTeto && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-amber-50 px-4 py-2.5">
-               <p className="flex items-center gap-2 text-sm text-amber-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-amber-50 px-3.5 py-2">
+               <p className="flex items-center gap-2 text-xs text-amber-900">
                   <HiOutlineExclamationTriangle
                      aria-hidden
                      className="h-4 w-4 shrink-0"

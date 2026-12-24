@@ -77,11 +77,13 @@ export default function EditarMissaoPage() {
 
    if (!enabled) {
       return (
-         <div className="space-y-3 px-6 py-6">
-            <Alert color="failure">ID de missão inválido.</Alert>
+         <div className="space-y-3 px-5 py-5">
+            <Alert color="failure" className="text-xs">
+               ID de missão inválido.
+            </Alert>
             <Button
                color="light"
-               size="sm"
+               size="xs"
                onClick={() => router.push("/estatistica/etapas")}
             >
                <HiArrowLeft className="mr-2 h-4 w-4" />
@@ -95,8 +97,8 @@ export default function EditarMissaoPage() {
    // `data` fica undefined e o guard `!data` seguraria o skeleton para sempre
    if (isError) {
       return (
-         <div className="space-y-3 px-6 py-6">
-            <Alert color="failure">
+         <div className="space-y-3 px-5 py-5">
+            <Alert color="failure" className="text-xs">
                {error instanceof Error
                   ? error.message
                   : "Erro ao carregar a missão"}
@@ -104,13 +106,13 @@ export default function EditarMissaoPage() {
             <div className="flex flex-wrap gap-2">
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => router.push("/estatistica/etapas")}
                >
                   <HiArrowLeft className="mr-2 h-4 w-4" />
                   Voltar à lista
                </Button>
-               <Button color="light" size="sm" onClick={() => refetch()}>
+               <Button color="light" size="xs" onClick={() => refetch()}>
                   <HiRefresh className="mr-2 h-4 w-4" />
                   Tentar novamente
                </Button>

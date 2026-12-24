@@ -93,7 +93,7 @@ export function ExportCartBar<T>({
       >
          <div
             className={clsx(
-               "animate-enter pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-slate-200 bg-white px-4 py-3 shadow-lg",
+               "animate-enter pointer-events-auto flex flex-wrap items-center gap-x-2 gap-y-2 rounded border border-slate-200 bg-white px-3 py-2.5 shadow-lg sm:gap-x-4 sm:px-3.5",
                compact
                   ? "w-fit max-w-[calc(100vw-(--spacing(6)))]"
                   : wide
@@ -103,7 +103,7 @@ export function ExportCartBar<T>({
          >
             <div
                className={clsx(
-                  "flex min-w-0 items-center gap-3",
+                  "flex min-w-0 items-center gap-2 sm:gap-3",
                   compact ? "flex-none" : "flex-1"
                )}
             >
@@ -111,9 +111,11 @@ export function ExportCartBar<T>({
                    quem usa leitor de tela, nao so vista. */}
                <p
                   role="status"
-                  className="shrink-0 text-sm font-semibold text-slate-900"
+                  className="shrink-0 text-xs font-semibold text-slate-900"
                >
-                  <span className="text-primary-600 text-lg">{cart.count}</span>{" "}
+                  <span className="text-primary-600 text-base">
+                     {cart.count}
+                  </span>{" "}
                   {cart.count === 1 ? noun.one : noun.many}
                </p>
 
@@ -148,12 +150,12 @@ export function ExportCartBar<T>({
                   withIcon
                />
                {onReview && (
-                  <Button color="light" size="sm" onClick={onReview}>
+                  <Button color="light" size="xs" onClick={onReview}>
                      <HiOutlineViewList className="mr-1.5 h-4 w-4" />
                      Revisar
                   </Button>
                )}
-               <Button color="primary" size="sm" onClick={onExport}>
+               <Button color="primary" size="xs" onClick={onExport}>
                   <HiDownload className="mr-1.5 h-4 w-4" />
                   Exportar
                </Button>

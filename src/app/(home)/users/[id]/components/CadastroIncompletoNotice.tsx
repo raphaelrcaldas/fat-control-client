@@ -18,9 +18,9 @@ export function CadastroIncompletoNotice({
    if (pendentes.length === 0) return null;
 
    return (
-      <div className="flex items-start gap-3 rounded border border-amber-300 bg-amber-50 px-4 py-3">
+      <div className="flex items-start gap-3 rounded border border-amber-300 bg-amber-50 px-3.5 py-2.5">
          <HiExclamation className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-         <div className="min-w-0 text-sm text-amber-800">
+         <div className="min-w-0 text-xs text-amber-800">
             <p className="font-semibold">Cadastro incompleto</p>
             <p className="mt-1 text-amber-700">
                {pendentes.length === 1
@@ -33,7 +33,7 @@ export function CadastroIncompletoNotice({
                      key={field}
                      type="button"
                      onClick={() => requestFocus(field)}
-                     className="rounded border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-100"
+                     className="rounded border border-amber-300 bg-white px-2 py-1 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-100"
                   >
                      {USER_FIELD_LABELS[field] ?? field}
                   </button>

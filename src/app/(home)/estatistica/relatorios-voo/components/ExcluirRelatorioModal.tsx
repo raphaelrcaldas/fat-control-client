@@ -31,9 +31,13 @@ export function ExcluirRelatorioModal(props: Props) {
          initialFocus={cancelarRef}
          onClose={props.onFechar}
       >
-         <ModalHeader>Excluir relatório</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Excluir relatório
+            </span>
+         </ModalHeader>
          <ModalBody>
-            <p className="text-sm text-slate-700">
+            <p className="text-xs text-slate-700">
                O relatório da{" "}
                <strong className="font-mono">{relatorio.anv}</strong> de{" "}
                {formatDiaSemana(relatorio.data)} será apagado do arquivo e do
@@ -43,6 +47,8 @@ export function ExcluirRelatorioModal(props: Props) {
          <ModalFooter>
             <Button
                color="red"
+               size="sm"
+               className="text-xs"
                onClick={props.onConfirmar}
                disabled={props.excluindo}
                aria-busy={props.excluindo}
@@ -59,6 +65,8 @@ export function ExcluirRelatorioModal(props: Props) {
             <Button
                ref={cancelarRef}
                color="light"
+               size="sm"
+               className="text-xs"
                onClick={props.onFechar}
                disabled={props.excluindo}
             >

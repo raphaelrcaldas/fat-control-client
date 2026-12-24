@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Label, Select } from "flowbite-react";
 import type { LangField } from "../../cartoes.config";
 import DateField from "./DateField";
@@ -49,16 +50,16 @@ export default function IdiomaFields({
    return (
       <div className="rounded border border-slate-200 bg-gray-50 p-3 dark:border-gray-600 dark:bg-gray-800">
          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-gray-900 dark:text-white">
+            <p className="text-xs font-semibold text-gray-900 dark:text-white">
                {field.lang}
             </p>
             <NivelRegua nivel={nivel} />
          </div>
-         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {readOnly ? (
                // Em leitura o nível é texto: um Select desabilitado só
                // repetiria o valor com cara de campo.
-               <p className="flex min-h-[24px] items-center gap-1 self-start text-sm text-gray-700 dark:text-gray-300">
+               <p className="flex min-h-[24px] items-center gap-1 self-start text-xs text-gray-700 dark:text-gray-300">
                   <span className="text-gray-500 dark:text-gray-400">
                      Nível
                   </span>
@@ -77,7 +78,7 @@ export default function IdiomaFields({
                       abriga o botão de limpar): os dois campos alinham. */}
                   <Label
                      htmlFor={field.levelName}
-                     className="flex min-h-[24px] items-center gap-1.5"
+                     className="flex min-h-[24px] items-center gap-1.5 text-xs"
                   >
                      Nível
                      {sufixo}
@@ -85,6 +86,8 @@ export default function IdiomaFields({
                   </Label>
                   <div className="mt-1">
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id={field.levelName}
                         name={field.levelName}
                         value={nivel}
@@ -102,7 +105,7 @@ export default function IdiomaFields({
                      </Select>
                   </div>
                   {nivelError && (
-                     <p id={errorId} className="mt-1 text-sm text-red-600">
+                     <p id={errorId} className="mt-1 text-xs text-red-600">
                         {nivelError}
                      </p>
                   )}

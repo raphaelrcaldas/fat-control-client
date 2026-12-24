@@ -53,7 +53,7 @@ export function InlineNameInput({
             aria-label={`${ariaLabel}: ${value}. Clique para renomear`}
             className="focus-visible:ring-primary-500 group inline-flex max-w-full items-center gap-2 rounded text-left focus:outline-none focus-visible:ring-2"
          >
-            <span className="truncate text-base font-semibold text-slate-900">
+            <span className="truncate text-sm font-semibold text-slate-900">
                {value}
             </span>
             <HiOutlinePencil
@@ -84,7 +84,7 @@ export function InlineNameInput({
                setEditing(false);
             }
          }}
-         className="focus:border-primary-500 focus:ring-primary-500 w-full max-w-md rounded border border-slate-300 bg-white px-2 py-1 text-base font-semibold text-slate-900"
+         className="focus:border-primary-500 focus:ring-primary-500 w-full max-w-md rounded border border-slate-300 bg-white px-2 py-1 text-sm font-semibold text-slate-900"
       />
    );
 }

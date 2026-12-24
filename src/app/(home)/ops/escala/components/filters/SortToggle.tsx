@@ -59,7 +59,7 @@ function SortButton({ active, onClick, label, disabled }: SortButtonProps) {
             // dois botões — abaixo do piso de 24px do WCAG 2.5.8 e sem direito
             // à exceção de espaçamento, porque estão colados. `min-h-[24px]`
             // fecha o piso.
-            "inline-flex min-h-[24px] items-center justify-center rounded-sm px-2.5 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+            "inline-flex min-h-[24px] items-center justify-center rounded-sm px-2 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50",
             active
                ? "bg-white text-slate-900 shadow-sm"
                : // `slate-500` sobre o `slate-100` do trilho dava 4,34:1.

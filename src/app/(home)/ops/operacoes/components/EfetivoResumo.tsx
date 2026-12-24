@@ -68,13 +68,13 @@ export function EfetivoResumo({
    if (erro) {
       return (
          <PainelResumo titulo="Militares envolvidos">
-            <div role="alert" className="space-y-3 px-4 py-10 text-center">
-               <p className="text-sm text-red-700">
+            <div role="alert" className="space-y-3 px-3.5 py-9 text-center">
+               <p className="text-xs text-red-700">
                   Não foi possível carregar o efetivo.
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   className="mx-auto"
                   onClick={onRecarregar}
                   disabled={recarregando}
@@ -114,8 +114,8 @@ export function EfetivoResumo({
    if (militares.length === 0) {
       return (
          <PainelResumo titulo="Militares envolvidos">
-            <div className="flex flex-col items-center gap-1.5 px-4 py-10 text-center">
-               <p className="text-sm font-semibold text-slate-800">
+            <div className="flex flex-col items-center gap-1.5 px-3.5 py-9 text-center">
+               <p className="text-xs font-semibold text-slate-800">
                   Nenhum militar registrado
                </p>
                <p className="max-w-[46ch] text-xs leading-relaxed text-slate-600">
@@ -225,7 +225,12 @@ export function EfetivoResumo({
          >
             {/* Mesma altura de cinco linhas das Etapas, ao lado. */}
             <div className="h-[193px] overflow-y-hidden">
-               <Table>
+               <Table
+                  theme={{
+                     root: { base: "text-xs" },
+                     head: { cell: { base: "py-1.5" } },
+                  }}
+               >
                   <TableHead>
                      <TableRow>
                         {/* A largura sobrando vai para a barra de presença, não

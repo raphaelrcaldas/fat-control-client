@@ -16,7 +16,7 @@ export function LastIndisps({ indisps }: { indisps: CrewIndispList[] }) {
    return (
       <LastIndispsFrame>
          {lastIndisps.length === 0 && (
-            <p className="col-span-5 p-3 text-center text-sm text-slate-600">
+            <p className="col-span-5 p-3 text-center text-xs text-slate-600">
                Nenhuma atualização neste período.
             </p>
          )}
@@ -61,7 +61,7 @@ function LastIndispRow({
          aria-label={`${item.trig}, ${indispTheme?.label ?? item.mtv}, ${dateIni} a ${dateEnd}, ${status} em ${lastChangeDate}`}
          title={`${indispTheme?.label ?? item.mtv} · ${status} em ${lastChangeDate}`}
          className={clsx(
-            "col-span-5 grid w-full grid-cols-subgrid items-center justify-items-center rounded border-b border-slate-100 px-1.5 py-1.5 text-center text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none focus-visible:ring-inset",
+            "col-span-5 grid w-full grid-cols-subgrid items-center justify-items-center rounded border-b border-slate-100 px-1.5 py-1 text-center text-xs whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none focus-visible:ring-inset",
             item.isDeleted
                ? "bg-red-50 hover:bg-red-100"
                : item.wasModified

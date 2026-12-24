@@ -29,6 +29,7 @@ import { roleLabel, type RoleFilterOption } from "../helpers/access";
 import type { AccessRow } from "../helpers/types";
 import { ProfileChips } from "./ProfileChips";
 import { ScopeBadge } from "./ScopeBadge";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 interface UsersTableProps {
    rows: AccessRow[];
@@ -53,10 +54,10 @@ interface UsersTableProps {
    onRemove: (row: AccessRow) => void;
 }
 
-/** A seta do select é background a 12px da direita: o `p-2.5` do tamanho md
+/** A seta do select é background a 12px da direita: o padding do tamanho sm
  *  apaga o `pr-10` da base (twMerge), então o padding direito volta aqui. */
 export const SELECT_THEME = {
-   field: { select: { sizes: { md: "py-2.5 pl-2.5 pr-7 text-sm" } } },
+   field: { select: { sizes: { sm: "py-2 pl-2 pr-7 text-xs" } } },
 };
 
 export const UsersTable = memo(function UsersTable({
@@ -86,8 +87,10 @@ export const UsersTable = memo(function UsersTable({
          {/* Toolbar: busca + perfil + atualizar. Uma linha só no mobile: a busca
              cede (flex-1 min-w-0), o select tem largura fixa e estreita (o
              texto da opção trunca no select nativo) e o botão não encolhe */}
-         <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 p-4">
+         <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 p-3.5">
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                icon={FaMagnifyingGlass}
                className="min-w-0 flex-1"
                value={filterName}
@@ -98,6 +101,7 @@ export const UsersTable = memo(function UsersTable({
                }
             />
             <Select
+               sizing="sm"
                className="w-[112px] shrink-0 sm:w-[200px]"
                aria-label="Filtrar por perfil"
                theme={SELECT_THEME}
@@ -117,7 +121,8 @@ export const UsersTable = memo(function UsersTable({
             </Select>
             <Tooltip content="Atualizar lista">
                <Button
-                  className="shrink-0 px-3 sm:px-5"
+                  className="h-[34px] shrink-0 px-3 sm:px-4"
+                  size="sm"
                   color="light"
                   onClick={onRefresh}
                   disabled={isUpdating}
@@ -129,16 +134,16 @@ export const UsersTable = memo(function UsersTable({
          </div>
 
          <div className="overflow-x-auto">
-            <Table hoverable>
+            <Table hoverable theme={{ root: { base: "text-xs" } }}>
                <TableHead>
                   <TableRow>
-                     <TableHeadCell className="px-2 sm:px-6">
+                     <TableHeadCell className="px-2 sm:px-5">
                         Usuário
                      </TableHeadCell>
-                     <TableHeadCell className="px-2 sm:px-6">
+                     <TableHeadCell className="px-2 sm:px-5">
                         Perfil
                      </TableHeadCell>
-                     <TableHeadCell className="hidden px-6 sm:table-cell">
+                     <TableHeadCell className="hidden px-5 sm:table-cell">
                         Escopo
                      </TableHeadCell>
                      <TableHeadCell className="px-2 text-center sm:px-6">
@@ -151,7 +156,7 @@ export const UsersTable = memo(function UsersTable({
                      <TableRow>
                         <TableCell colSpan={4} className="py-12 text-center">
                            <div className="flex flex-col items-center gap-2">
-                              <FaUsers className="text-5xl text-gray-300" />
+                              <FaUsers className="text-4xl text-gray-300" />
                               <p className="font-medium text-gray-600">
                                  {hasFilter
                                     ? "Nenhum usuário encontrado"
@@ -200,9 +205,9 @@ export const UsersTable = memo(function UsersTable({
                                     <span
                                        className={clsx(
                                           "min-w-0 truncate text-gray-900 uppercase sm:max-w-none",
-                                          // Inativo: o ícone (12px) + o gap (7px)
-                                          // saem do orçamento do nome, para a
-                                          // coluna não passar da largura atual
+                                          // Inativo: o ícone e o gap saem do
+                                          // orçamento do nome, para a coluna
+                                          // não alargar
                                           row.user.active
                                              ? "max-w-[115px]"
                                              : "max-w-[95px]"
@@ -237,13 +242,13 @@ export const UsersTable = memo(function UsersTable({
                                     )}
                                  </div>
                               </TableCell>
-                              <TableCell className="px-2 sm:px-6">
+                              <TableCell className="px-2 sm:px-5">
                                  <ProfileChips
                                     roles={row.roles}
                                     userName={userName}
                                  />
                               </TableCell>
-                              <TableCell className="hidden px-6 sm:table-cell">
+                              <TableCell className="hidden px-5 sm:table-cell">
                                  <ScopeBadge
                                     sigla={
                                        row.organizacaoId
@@ -258,7 +263,7 @@ export const UsersTable = memo(function UsersTable({
                                     }
                                  />
                               </TableCell>
-                              <TableCell className="px-2 sm:px-6">
+                              <TableCell className="px-1.5 sm:px-5">
                                  <div className="flex justify-center gap-1 sm:gap-2">
                                     <Tooltip
                                        content={
@@ -269,7 +274,7 @@ export const UsersTable = memo(function UsersTable({
                                     >
                                        <Button
                                           size="xs"
-                                          className="px-2 sm:px-3"
+                                          className="h-7 px-1.5 sm:px-2.5"
                                           color="light"
                                           data-editar
                                           onClick={() => onEdit(row)}
@@ -280,21 +285,21 @@ export const UsersTable = memo(function UsersTable({
                                                 : `Editar acesso de ${userName}`
                                           }
                                        >
-                                          <FaUserPen className="size-4 text-gray-600" />
+                                          <FaUserPen className="size-3.5 text-gray-600" />
                                        </Button>
                                     </Tooltip>
                                     {showDevLogin && (
                                        <Tooltip content="Login como usuário (dev)">
                                           <Button
                                              size="xs"
-                                             className="px-2 sm:px-3"
+                                             className="h-7 px-1.5 sm:px-2.5"
                                              color="light"
                                              onClick={() =>
                                                 onDevLogin(row.user.id)
                                              }
                                              aria-label={`Login como ${userName} (dev)`}
                                           >
-                                             <FaArrowRightToBracket className="size-4 text-blue-600" />
+                                             <FaArrowRightToBracket className="size-3.5 text-blue-600" />
                                           </Button>
                                        </Tooltip>
                                     )}
@@ -307,7 +312,7 @@ export const UsersTable = memo(function UsersTable({
                                     >
                                        <Button
                                           size="xs"
-                                          className="px-2 sm:px-3"
+                                          className="h-7 px-1.5 sm:px-2.5"
                                           color="light"
                                           disabled={isSelf}
                                           onClick={() => onRemove(row)}
@@ -317,7 +322,7 @@ export const UsersTable = memo(function UsersTable({
                                                 : `Remover acesso de ${userName}`
                                           }
                                        >
-                                          <FaRegTrashCan className="size-4 text-red-600" />
+                                          <FaRegTrashCan className="size-3.5 text-red-600" />
                                        </Button>
                                     </Tooltip>
                                  </div>

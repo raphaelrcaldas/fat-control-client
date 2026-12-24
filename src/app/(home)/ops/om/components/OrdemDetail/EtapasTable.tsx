@@ -96,7 +96,7 @@ export const EtapasTable = memo(function EtapasTable({
          <div className="space-y-3">
             {/* Header com link adicionar */}
             <div className="flex items-center justify-between">
-               <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-700 uppercase">
+               <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
                   <div className="h-4 w-1 rounded-full bg-amber-500"></div>
                   Etapas
                   <span className="text-red-500">*</span>
@@ -108,7 +108,7 @@ export const EtapasTable = memo(function EtapasTable({
                   <button
                      type="button"
                      onClick={onAddEtapa}
-                     className="group flex min-h-[24px] items-center gap-1.5 text-sm font-semibold text-amber-600 transition-colors hover:text-amber-700"
+                     className="group flex min-h-[24px] items-center gap-1.5 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700"
                   >
                      <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                      Adicionar
@@ -127,7 +127,7 @@ export const EtapasTable = memo(function EtapasTable({
                    celular. A largura sobra para a rolagem lateral da região */}
                <Table
                   hoverable
-                  className="text-center whitespace-nowrap"
+                  className="text-center text-xs whitespace-nowrap"
                   theme={ETAPAS_TABLE_THEME}
                >
                   <TableHead>
@@ -161,7 +161,7 @@ export const EtapasTable = memo(function EtapasTable({
                               className="py-8 text-center text-gray-500"
                            >
                               <div className="flex flex-col items-center gap-2">
-                                 <span className="text-sm">
+                                 <span className="text-xs">
                                     Nenhuma etapa cadastrada
                                  </span>
                               </div>
@@ -281,7 +281,7 @@ export const EtapasTable = memo(function EtapasTable({
                   {/* Detalhes da etapa */}
                   {deleteConfirmIndex !== null &&
                      etapas[deleteConfirmIndex] && (
-                        <div className="mb-4 rounded bg-gray-50 p-3 text-left font-mono text-sm">
+                        <div className="mb-4 rounded bg-gray-50 p-3 text-left font-mono text-xs">
                            <div className="grid grid-cols-2 gap-2">
                               <div>
                                  <span className="text-xs text-gray-500">
@@ -328,7 +328,7 @@ export const EtapasTable = memo(function EtapasTable({
                            </div>
                         </div>
                      )}
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs text-gray-500">
                      Tem certeza que deseja excluir esta etapa?
                   </p>
                </>

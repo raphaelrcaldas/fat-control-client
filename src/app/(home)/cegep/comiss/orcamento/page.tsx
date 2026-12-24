@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -182,7 +183,7 @@ export default function OrcamentoAnualPage() {
       return (
          <div className="flex w-full justify-center">
             <div className="flex w-full max-w-7xl flex-col gap-4">
-               <div className="flex items-center gap-2 text-sm text-gray-600">
+               <div className="flex items-center gap-2 text-xs text-gray-600">
                   <button
                      type="button"
                      onClick={() =>
@@ -195,7 +196,7 @@ export default function OrcamentoAnualPage() {
                   </button>
                </div>
                <div className="rounded border border-slate-200 bg-white p-10 text-center shadow-sm">
-                  <p className="text-sm font-medium text-gray-700">
+                  <p className="text-xs font-medium text-gray-700">
                      Você não tem permissão para editar o teto orçamentário.
                   </p>
                </div>
@@ -206,9 +207,9 @@ export default function OrcamentoAnualPage() {
 
    return (
       <div className="flex w-full justify-center">
-         <div className="flex w-full max-w-7xl flex-col gap-6">
+         <div className="flex w-full max-w-7xl flex-col gap-4">
             {/* BREADCRUMB */}
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 text-xs text-gray-600">
                <button
                   onClick={() => router.push("/cegep/comiss?tab=gestao_fiscal")}
                   className="text-primary-700 inline-flex items-center gap-1 font-medium hover:underline"
@@ -224,17 +225,17 @@ export default function OrcamentoAnualPage() {
 
             {/* HEADER */}
             <div>
-               <h1 className="text-xl font-bold text-gray-900">
+               <h1 className="text-lg font-bold text-gray-900">
                   Editar Teto Orçamentário
                </h1>
-               <p className="text-sm text-gray-500">
+               <p className="text-xs text-gray-500">
                   Ajuste os valores do teto global e a distribuição de cotas
                   para o exercício fiscal selecionado.
                </p>
             </div>
 
             {/* CARD DE EDIÇÃO */}
-            <div className="rounded border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                {isLoading ? (
                   <OrcamentoFormSkeleton />
                ) : isError && !orcamento ? (
@@ -244,7 +245,7 @@ export default function OrcamentoAnualPage() {
                      role="alert"
                      className="flex flex-col items-center gap-3 py-8 text-center"
                   >
-                     <p className="text-sm font-medium text-red-800">
+                     <p className="text-xs font-medium text-red-800">
                         Não foi possível carregar o orçamento de {ano}
                      </p>
                      <Button
@@ -259,11 +260,11 @@ export default function OrcamentoAnualPage() {
                ) : (
                   <div
                      className={clsx(
-                        "space-y-6 transition-opacity",
+                        "space-y-4 transition-opacity",
                         isPlaceholderData && "opacity-50"
                      )}
                   >
-                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {/* ANO */}
                         <div>
                            <Label
@@ -273,6 +274,8 @@ export default function OrcamentoAnualPage() {
                               Exercício Fiscal
                            </Label>
                            <Select
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="ano"
                               className="mt-1"
                               value={ano}
@@ -300,10 +303,12 @@ export default function OrcamentoAnualPage() {
                               Orçamento Total (Global)
                            </Label>
                            <div className="relative mt-1">
-                              <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-gray-500">
+                              <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500">
                                  R$
                               </span>
                               <TextInput
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
                                  id="total"
                                  inputMode="numeric"
                                  value={formatCents(totalCents)}
@@ -327,12 +332,12 @@ export default function OrcamentoAnualPage() {
                      <hr className="border-gray-100" />
 
                      <div>
-                        <h3 className="mb-3 text-sm font-semibold text-gray-800">
+                        <h3 className="mb-3 text-xs font-semibold text-gray-800">
                            Distribuição de Cotas
                         </h3>
 
-                        <div className="rounded bg-slate-50 p-4">
-                           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="rounded bg-slate-50 p-3.5">
+                           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                               <div>
                                  <Label
                                     htmlFor="abertura"
@@ -341,10 +346,12 @@ export default function OrcamentoAnualPage() {
                                     Cota para Aberturas
                                  </Label>
                                  <div className="relative mt-1">
-                                    <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-gray-500">
+                                    <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500">
                                        R$
                                     </span>
                                     <TextInput
+                                       sizing="sm"
+                                       theme={CAMPO_COMPACTO}
                                        id="abertura"
                                        inputMode="numeric"
                                        value={formatCents(aberturaCents)}
@@ -372,10 +379,12 @@ export default function OrcamentoAnualPage() {
                                     Cota para Fechamentos
                                  </Label>
                                  <div className="relative mt-1">
-                                    <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-gray-500">
+                                    <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500">
                                        R$
                                     </span>
                                     <TextInput
+                                       sizing="sm"
+                                       theme={CAMPO_COMPACTO}
                                        id="fechamento"
                                        inputMode="numeric"
                                        value={formatCents(fechamentoCents)}
@@ -400,7 +409,7 @@ export default function OrcamentoAnualPage() {
 
                      {/* BARRA DE ALOCAÇÃO */}
                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between text-xs">
                            <span className="text-gray-600">
                               Total Distribuído: {realCurrency(distribuido)}
                            </span>
@@ -438,7 +447,7 @@ export default function OrcamentoAnualPage() {
                      </div>
 
                      {!canSave && !isPlaceholderData && (
-                        <p className="text-sm text-slate-600">
+                        <p className="text-xs text-slate-600">
                            {orcamento
                               ? "Seu perfil não permite alterar o teto deste exercício."
                               : "Seu perfil não permite cadastrar o teto deste exercício."}
@@ -448,6 +457,8 @@ export default function OrcamentoAnualPage() {
                      {/* AÇÕES */}
                      <div className="flex justify-end gap-2">
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="gray"
                            onClick={() =>
                               router.push("/cegep/comiss?tab=gestao_fiscal")
@@ -457,6 +468,8 @@ export default function OrcamentoAnualPage() {
                            Cancelar
                         </Button>
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="primary"
                            onClick={handleSave}
                            disabled={
@@ -490,23 +503,23 @@ export default function OrcamentoAnualPage() {
 
             {/* HISTÓRICO */}
             <div className="rounded border border-slate-200 bg-white shadow-sm">
-               <div className="border-b border-gray-100 bg-gray-50/50 px-5 py-3">
-                  <h3 className="font-semibold text-gray-800">
+               <div className="border-b border-gray-100 bg-gray-50/50 px-4 py-2.5">
+                  <h3 className="text-sm font-semibold text-gray-800">
                      Histórico de Alterações
                   </h3>
                   <p className="text-xs text-gray-500">
                      Mudanças de teto e cotas deste exercício fiscal.
                   </p>
                </div>
-               <div className="p-5">
+               <div className="p-4">
                   {isLoading ? (
                      <HistoricoSkeleton />
                   ) : isError && !orcamento ? (
-                     <p className="py-6 text-center text-sm text-gray-500">
+                     <p className="py-6 text-center text-xs text-gray-500">
                         Histórico indisponível: o orçamento não foi carregado.
                      </p>
                   ) : !orcamento ? (
-                     <p className="py-6 text-center text-sm text-gray-500">
+                     <p className="py-6 text-center text-xs text-gray-500">
                         Nenhum orçamento cadastrado para este ano.
                      </p>
                   ) : isPlaceholderData || logsLoading ? (
@@ -516,7 +529,7 @@ export default function OrcamentoAnualPage() {
                         role="alert"
                         className="flex flex-col items-center gap-3 py-6 text-center"
                      >
-                        <p className="text-sm font-medium text-red-800">
+                        <p className="text-xs font-medium text-red-800">
                            Não foi possível carregar o histórico
                         </p>
                         <Button
@@ -529,7 +542,7 @@ export default function OrcamentoAnualPage() {
                         </Button>
                      </div>
                   ) : logs.length === 0 ? (
-                     <p className="py-6 text-center text-sm text-gray-500">
+                     <p className="py-6 text-center text-xs text-gray-500">
                         Sem registros de alteração.
                      </p>
                   ) : (
@@ -591,7 +604,7 @@ function OrcamentoLogEntry({ log }: { log: OrcamentoLog }) {
          <span className="absolute -inset-s-6.5 mt-1.5 flex h-3 w-3 items-center justify-center rounded-full border border-slate-300 bg-slate-100"></span>
          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-               <span className="text-sm font-semibold text-gray-800">
+               <span className="text-xs font-semibold text-gray-800">
                   {action}
                </span>
                {log.user && (

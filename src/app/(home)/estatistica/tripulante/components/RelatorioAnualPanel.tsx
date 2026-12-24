@@ -21,7 +21,7 @@ export function RelatorioAnualPanel({
    return (
       <div className="space-y-2">
          {query.isError && !naoEncontrado && (
-            <Alert color="failure">
+            <Alert color="failure" className="text-xs">
                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                      {query.data
@@ -42,29 +42,35 @@ export function RelatorioAnualPanel({
          {naoEncontrado ? (
             <div
                role="alert"
-               className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-sm text-slate-600"
+               className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 px-3.5 py-9 text-center text-xs text-slate-600"
             >
                <p>Tripulante não encontrado nesta organização.</p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={onBuscar}
-                  className="gap-2"
+                  className="gap-1.5"
                >
-                  <HiOutlineSearch aria-hidden className="h-4 w-4 shrink-0" />
+                  <HiOutlineSearch
+                     aria-hidden
+                     className="h-3.5 w-3.5 shrink-0"
+                  />
                   Buscar tripulante
                </Button>
             </div>
          ) : !tripId ? (
-            <div className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-sm text-slate-600">
+            <div className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 px-3.5 py-9 text-center text-xs text-slate-600">
                <p>Selecione um tripulante para consultar suas horas no ano.</p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={onBuscar}
-                  className="gap-2"
+                  className="gap-1.5"
                >
-                  <HiOutlineSearch aria-hidden className="h-4 w-4 shrink-0" />
+                  <HiOutlineSearch
+                     aria-hidden
+                     className="h-3.5 w-3.5 shrink-0"
+                  />
                   Buscar tripulante
                </Button>
             </div>

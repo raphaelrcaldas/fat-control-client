@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useEffect } from "react";
 import {
    Modal,
@@ -102,18 +103,24 @@ export function ResourceFormModal({
       <Modal
          show={show}
          onClose={handleClose}
-         size="md"
+         size="sm"
          dismissible={!isSaving}
       >
          <ModalHeader>
-            {editingResource ? "Editar Recurso" : "Novo Recurso"}
+            <span className="block text-base sm:text-lg">
+               {editingResource ? "Editar Recurso" : "Novo Recurso"}
+            </span>
          </ModalHeader>
          <form onSubmit={handleSubmit}>
             <ModalBody>
-               <div className="space-y-4">
+               <div className="space-y-3.5">
                   <div className="space-y-1">
-                     <Label htmlFor="resource-name">Nome</Label>
+                     <Label className="text-xs" htmlFor="resource-name">
+                        Nome
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="resource-name"
                         name="name"
                         type="text"
@@ -130,7 +137,7 @@ export function ResourceFormModal({
                      {formErrors.name && (
                         <p
                            id="resource-name-error"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                            role="alert"
                         >
                            {formErrors.name}
@@ -139,8 +146,12 @@ export function ResourceFormModal({
                   </div>
 
                   <div className="space-y-1">
-                     <Label htmlFor="resource-description">Descrição</Label>
+                     <Label className="text-xs" htmlFor="resource-description">
+                        Descrição
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="resource-description"
                         name="description"
                         type="text"
@@ -158,7 +169,7 @@ export function ResourceFormModal({
                      {formErrors.description && (
                         <p
                            id="resource-description-error"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                            role="alert"
                         >
                            {formErrors.description}
@@ -169,6 +180,8 @@ export function ResourceFormModal({
             </ModalBody>
             <ModalFooter>
                <Button
+                  className="text-xs"
+                  size="sm"
                   type="submit"
                   color="dark"
                   disabled={isSaving}
@@ -188,7 +201,13 @@ export function ResourceFormModal({
                      "Criar"
                   )}
                </Button>
-               <Button color="light" onClick={onClose} disabled={isSaving}>
+               <Button
+                  className="text-xs"
+                  size="sm"
+                  color="light"
+                  onClick={onClose}
+                  disabled={isSaving}
+               >
                   Cancelar
                </Button>
             </ModalFooter>

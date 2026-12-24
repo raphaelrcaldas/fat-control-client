@@ -77,8 +77,8 @@ export function EtapasTable({
              checkbox cair sobre os das missões/etapas. */}
          {/* pl-px compensa a borda de 1px do card das missões, que empurra o
              conteúdo interno e tirava esta barra do eixo por 1px. */}
-         <div className="mx-0.5 flex h-9 flex-wrap items-center gap-2 pr-1 pl-px">
-            <div className="flex w-10 shrink-0 items-center justify-center">
+         <div className="mx-0.5 flex h-8 flex-wrap items-center gap-2 pr-1 pl-px">
+            <div className="flex w-9 shrink-0 items-center justify-center">
                <Checkbox
                   id="select-all-etapas"
                   color="primary"
@@ -92,7 +92,7 @@ export function EtapasTable({
             </div>
             <Label
                htmlFor="select-all-etapas"
-               className="cursor-pointer text-sm font-medium text-gray-600"
+               className="cursor-pointer text-xs font-medium text-gray-600"
             >
                Selecionar todas as etapas exibidas
             </Label>

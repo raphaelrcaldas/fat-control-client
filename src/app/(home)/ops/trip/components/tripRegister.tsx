@@ -20,6 +20,7 @@ import {
 } from "../utils/validateTrigrama";
 import { FuncFields } from "./FuncFields";
 import type { TripRegisterFormFields } from "../types/trip.types";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 type TripRegisterProps = {
    user: UserPublic;
@@ -115,37 +116,48 @@ export function TripRegister({
    return (
       <>
          {externalShow === undefined && (
-            <Button color="red" onClick={() => setInternalShow(true)}>
-               <HiUserAdd className="mr-2 size-5" />
+            <Button
+               color="red"
+               size="sm"
+               className="text-xs"
+               onClick={() => setInternalShow(true)}
+            >
+               <HiUserAdd className="mr-2 size-4" />
                <span>Adicionar</span>
             </Button>
          )}
 
-         <Modal show={show} size="lg" onClose={closeModal} dismissible>
-            <ModalHeader>Cadastrar Tripulante</ModalHeader>
+         <Modal show={show} size="md" onClose={closeModal} dismissible>
+            <ModalHeader>
+               <span className="block text-base sm:text-lg">
+                  Cadastrar Tripulante
+               </span>
+            </ModalHeader>
             <ModalBody>
                <form
                   onSubmit={handleSubmit(registerTrip)}
-                  className="space-y-4"
+                  className="space-y-3.5"
                >
-                  <div className="rounded border border-red-200 bg-red-50 p-4 text-center text-base uppercase">
+                  <div className="rounded border border-red-200 bg-red-50 p-3.5 text-center text-sm uppercase">
                      <div className="font-semibold text-slate-800">
                         {`${user.posto.short} ${user.quadro ?? ""} ${user.esp ?? ""} ${user.nome_guerra}`}
                      </div>
-                     <div className="mt-1 text-sm text-slate-600 capitalize">
+                     <div className="mt-1 text-xs text-slate-600 capitalize">
                         {user.nome_completo}
                      </div>
-                     <div className="mt-1 text-sm font-semibold text-slate-500">
+                     <div className="mt-1 text-xs font-semibold text-slate-500">
                         {user.unidade}
                      </div>
                   </div>
 
-                  <div className="rounded border border-slate-200 bg-slate-50 p-4">
+                  <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
                      <div className="flex flex-col gap-2">
-                        <Label htmlFor="trig" className="text-sm font-semibold">
+                        <Label htmlFor="trig" className="text-xs font-semibold">
                            Trigrama <span className="text-red-500">*</span>
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="trig"
                            {...register("trig", {
                               ...trigramaValidationRules,
@@ -164,15 +176,15 @@ export function TripRegister({
                            }}
                         />
                         {errors.trig && (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.trig?.message}
                            </p>
                         )}
                      </div>
                   </div>
 
-                  <div className="rounded border border-slate-200 bg-slate-50 p-4">
-                     <h4 className="mb-3 text-sm font-semibold text-slate-700">
+                  <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
+                     <h4 className="mb-3 text-xs font-semibold text-slate-700">
                         Função do Tripulante
                      </h4>
                      <FuncFields
@@ -185,6 +197,8 @@ export function TripRegister({
                   <div className="flex justify-center gap-3 pt-2">
                      <Button
                         color="gray"
+                        size="sm"
+                        className="text-xs"
                         onClick={closeModal}
                         disabled={createTripMutation.isPending}
                      >
@@ -192,6 +206,8 @@ export function TripRegister({
                      </Button>
                      <Button
                         color="red"
+                        size="sm"
+                        className="text-xs"
                         type="submit"
                         disabled={createTripMutation.isPending}
                         aria-busy={createTripMutation.isPending}
@@ -203,7 +219,7 @@ export function TripRegister({
                            </div>
                         ) : (
                            <div className="flex items-center gap-2">
-                              <HiUserAdd className="size-5" />
+                              <HiUserAdd className="size-4" />
                               <span>Cadastrar</span>
                            </div>
                         )}

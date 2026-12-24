@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { useToast } from "@/app/context/toast";
 import { useRouter } from "next/navigation";
 import { getCookie, setCookie } from "cookies-next";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 interface ChangePwdSchema {
    oldPassword: string;
@@ -101,8 +102,8 @@ export function ChangePassword({
 
    return (
       <div className="flex h-full items-center justify-center">
-         <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-md">
-            <h2 className="mb-6 text-center text-2xl font-semibold">
+         <div className="w-full max-w-sm rounded-lg bg-white p-5 shadow-md">
+            <h2 className="mb-5 text-center text-xl font-semibold">
                Alterar Senha
             </h2>
             <form onSubmit={handleSubmit(handlePasswordChange)}>
@@ -127,9 +128,13 @@ export function ChangePassword({
 
                <div className="mb-4">
                   <div className="mb-2">
-                     <Label htmlFor="newPassword">Nova Senha</Label>
+                     <Label htmlFor="newPassword" className="text-xs">
+                        Nova Senha
+                     </Label>
                   </div>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="newPassword"
                      {...register("newPassword", {
                         required: "Nova senha é obrigatória",
@@ -147,19 +152,21 @@ export function ChangePassword({
                      color={errors.newPassword ? "failure" : undefined}
                   />
                   {errors.newPassword && (
-                     <p className="mt-1 text-sm text-red-600">
+                     <p className="mt-1 text-xs text-red-600">
                         {errors.newPassword.message}
                      </p>
                   )}
                </div>
 
-               <div className="mb-6">
+               <div className="mb-5">
                   <div className="mb-2">
-                     <Label htmlFor="confirmPassword">
+                     <Label htmlFor="confirmPassword" className="text-xs">
                         Confirmar Nova Senha
                      </Label>
                   </div>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="confirmPassword"
                      {...register("confirmPassword", {
                         required: "Confirmação de senha é obrigatória",
@@ -170,7 +177,7 @@ export function ChangePassword({
                      color={errors.confirmPassword ? "failure" : undefined}
                   />
                   {errors.confirmPassword && (
-                     <p className="mt-1 text-sm text-red-600">
+                     <p className="mt-1 text-xs text-red-600">
                         {errors.confirmPassword.message}
                      </p>
                   )}
@@ -181,13 +188,21 @@ export function ChangePassword({
                      <Button
                         type="button"
                         color="light"
+                        size="sm"
+                        className="text-xs"
                         disabled={isLoading}
                         onClick={onCancel}
                      >
                         {cancelLabel}
                      </Button>
                   )}
-                  <Button type="submit" disabled={isLoading} color="blue">
+                  <Button
+                     type="submit"
+                     size="sm"
+                     className="text-xs"
+                     disabled={isLoading}
+                     color="blue"
+                  >
                      {isLoading ? (
                         <>
                            <Spinner size="sm" color="white" />

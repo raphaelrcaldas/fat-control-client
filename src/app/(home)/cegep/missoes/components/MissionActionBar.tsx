@@ -43,7 +43,7 @@ export function MissionActionBar({
                <PermBased resource="cegep.missoes" requiredPerm="create">
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      aria-label="Editar missão"
                      onClick={onEdit}
                   >
@@ -55,7 +55,7 @@ export function MissionActionBar({
                   <PermBased resource="cegep.missoes" requiredPerm="create">
                      <Button
                         color="gray"
-                        size="sm"
+                        size="xs"
                         aria-label="Clonar missão"
                         onClick={onClone}
                      >
@@ -71,7 +71,7 @@ export function MissionActionBar({
                   <Button
                      onClick={onCancelEdit}
                      color="alternative"
-                     size="sm"
+                     size="xs"
                      aria-label="Cancelar edição"
                   >
                      <HiX className="size-4 sm:mr-2" />
@@ -82,7 +82,7 @@ export function MissionActionBar({
                   <Button
                      onClick={onSave}
                      color="primary"
-                     size="sm"
+                     size="xs"
                      aria-label={isNew ? "Criar missão" : "Salvar alterações"}
                      disabled={!isChanged || isLoading}
                      aria-busy={isLoading}

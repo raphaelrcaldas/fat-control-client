@@ -58,12 +58,6 @@
    --primary-900: oklch(0.379 0.146 265.522);
 }
 
-/* Densidade do sistema: 1rem = 14px. Em `%`, e nao `px`, de proposito —
-   `px` cravado anula a preferencia de tamanho de fonte de quem enxerga mal. */
-html {
-   font-size: 87.5%;
-}
-
 body {
    margin: 0;
    padding: 2rem;

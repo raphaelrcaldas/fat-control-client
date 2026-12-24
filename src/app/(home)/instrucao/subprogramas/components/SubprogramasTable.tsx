@@ -30,7 +30,14 @@ export function SubprogramasTable({
 }: SubprogramasTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table
+            hoverable
+            theme={{
+               root: { base: "text-xs" },
+               head: { cell: { base: "px-2 sm:px-4" } },
+               body: { cell: { base: "px-2 sm:px-4" } },
+            }}
+         >
             <TableHead>
                <TableRow>
                   <TableHeadCell className="w-28 text-center">
@@ -51,7 +58,7 @@ export function SubprogramasTable({
             <TableBody className="divide-y">
                {subprogramas.map((subprograma) => (
                   <TableRow key={subprograma.id} className="bg-white">
-                     <TableCell className="text-center font-mono text-sm font-bold whitespace-nowrap text-slate-800">
+                     <TableCell className="text-center font-mono text-xs font-bold whitespace-nowrap text-slate-800">
                         {subprograma.codigo}
                      </TableCell>
                      <TableCell>
@@ -119,7 +126,13 @@ export function SubprogramasTableSkeleton() {
             aria-hidden
             className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
          >
-            <Table>
+            <Table
+               theme={{
+                  root: { base: "text-xs" },
+                  head: { cell: { base: "px-2 sm:px-4" } },
+                  body: { cell: { base: "px-2 sm:px-4" } },
+               }}
+            >
                <TableHead>
                   <TableRow>
                      <TableHeadCell className="w-28 text-center">

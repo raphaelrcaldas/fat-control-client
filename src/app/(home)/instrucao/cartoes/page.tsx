@@ -315,7 +315,7 @@ export default function CartoesPage() {
                   role="alert"
                   className="flex flex-col items-center justify-center gap-1 border-t border-slate-200 px-6 py-12 text-center"
                >
-                  <p className="text-sm font-semibold text-red-800">
+                  <p className="text-xs font-semibold text-red-800">
                      Não foi possível carregar os cartões
                   </p>
                   <p className="max-w-md text-xs text-slate-500">
@@ -325,7 +325,7 @@ export default function CartoesPage() {
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      className="mt-3"
                      onClick={() => refetch()}
                      disabled={isFetching}
@@ -339,7 +339,7 @@ export default function CartoesPage() {
                   {isError && (
                      <div
                         role="status"
-                        className="flex flex-wrap items-center justify-between gap-2 border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800"
+                        className="flex flex-wrap items-center justify-between gap-2 border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800"
                      >
                         <span>
                            Não foi possível atualizar os cartões. Exibindo a

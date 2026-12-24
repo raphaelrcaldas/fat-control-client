@@ -212,11 +212,11 @@ export function QuadsTrip({
                conteúdo variava de 44,2px (um dígito) a 57px (três) — três
                dígitos espremiam, e o trigrama escorregava ~6px de uma linha
                para a outra, justo na coluna que o olho usa como régua ao
-               descer a grade. Os 4,5rem comportam trigrama e contagem de três
+               descer a grade. Os 4rem comportam trigrama e contagem de três
                dígitos com folga; `justify-between` prende um em cada ponta,
                então "CLD 0" e "BRG 43" começam e terminam no mesmo x. */
-            className="flex w-18 items-center justify-between gap-1 rounded px-1 text-sm font-medium uppercase transition-colors hover:bg-gray-100"
-            size="sm"
+            className="flex w-16 items-center justify-between gap-1 rounded px-1 text-xs font-medium uppercase transition-colors hover:bg-gray-100"
+            size="xs"
             aria-label={`${trip.trig}: ${totalQuads} ${totalQuads === 1 ? "quadrinho" : "quadrinhos"} — ver lista de ${userName}`}
          >
             {/* `flex-1 text-center`: o trigrama se centra no espaço que sobra
@@ -244,7 +244,7 @@ export function QuadsTrip({
 
          <Modal
             show={openModal}
-            size="lg"
+            size="md"
             onClose={handleCloseModal}
             popup
             dismissible
@@ -266,9 +266,9 @@ export function QuadsTrip({
                 de título (`h3` por padrão) — sem isso, `h3` dentro de `h3`. */}
             <ModalHeader
                as="div"
-               className="border-b border-slate-200 px-4 pt-4 pb-3"
+               className="border-b border-slate-200 px-3.5 pt-3.5 pb-2.5"
             >
-               <h3 className="flex items-center gap-2 text-base font-bold text-gray-900 uppercase">
+               <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 uppercase">
                   <HiOutlineUser
                      aria-hidden
                      className="size-4 shrink-0 text-slate-400"
@@ -286,7 +286,7 @@ export function QuadsTrip({
                </p>
             </ModalHeader>
 
-            <ModalBody className="p-4">
+            <ModalBody className="p-3.5">
                {/* `max-h-[55vh]`, e não `h-96`: a altura era FIXA, então dois
                    quadrinhos reservavam os mesmos 336px que quinze — o resto
                    virava vazio dentro de uma moldura. Agora a caixa tem a
@@ -319,7 +319,7 @@ export function QuadsTrip({
                               </button>
                            </div>
                         )}
-                        <Table>
+                        <Table theme={{ root: { base: "text-xs" } }}>
                            <TableHead>
                               <TableRow>
                                  {comSelecao && (
@@ -395,7 +395,7 @@ export function QuadsTrip({
                 cada botão até o rótulo quebrar em duas linhas dentro dele
                 ("Adicionar / Quadrinho"). Melhor descer um botão de linha do
                 que espremer os três. */}
-            <ModalFooter className="flex-wrap justify-center gap-2 border-slate-200 p-4">
+            <ModalFooter className="flex-wrap justify-center gap-2 border-slate-200 p-3.5">
                {nSelecionados > 0 && (
                   <button
                      type="button"
@@ -409,7 +409,7 @@ export function QuadsTrip({
                   {nSelecionados > 0 && (
                      <Button
                         color="gray"
-                        size="sm"
+                        size="xs"
                         disabled={batchDeleting}
                         aria-busy={batchDeleting}
                         onClick={() => setShowBatchDeleteConfirm(true)}
@@ -434,7 +434,7 @@ export function QuadsTrip({
                   <Button
                      ref={addQuadBtnRef}
                      color="primary"
-                     size="sm"
+                     size="xs"
                      onClick={() => setShowForm(true)}
                      className="shrink-0 whitespace-nowrap"
                   >
@@ -527,7 +527,7 @@ function QuadRow({
                         className="inline-flex cursor-pointer items-center justify-center rounded p-2 text-blue-500 transition-all duration-200 hover:bg-blue-500 hover:text-white active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
                         aria-label={`Editar quadrinho ${displayValue}`}
                      >
-                        <FaEdit className="size-5" />
+                        <FaEdit className="size-4" />
                      </button>
                   )}
                </PermBased>
@@ -583,16 +583,16 @@ function ErrorState({
    isFetching: boolean;
 }) {
    return (
-      <div className="flex flex-col items-center justify-center gap-2 px-4 py-10">
-         <p className="text-sm font-semibold text-gray-700">
+      <div className="flex flex-col items-center justify-center gap-2 px-3.5 py-9">
+         <p className="text-xs font-semibold text-gray-700">
             Erro ao carregar os quadrinhos
          </p>
-         <p className="text-center text-sm text-gray-500">
+         <p className="text-center text-xs text-gray-500">
             Não foi possível buscar os dados deste tripulante.
          </p>
          <Button
             color="light"
-            size="sm"
+            size="xs"
             className="mt-1"
             onClick={onRetry}
             disabled={isFetching}
@@ -608,7 +608,7 @@ function ErrorState({
    merece mais espaço do que a lista teria. */
 function EmptyState() {
    return (
-      <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-gray-500">
+      <div className="flex items-center justify-center gap-2 px-3.5 py-7 text-xs text-gray-500">
          <TbSquareOff aria-hidden className="size-5 shrink-0" />
          Nenhum quadrinho registrado
       </div>
@@ -636,15 +636,25 @@ function ConfirmDeleteModal({
          <ModalHeader />
          <ModalBody>
             <div className="text-center">
-               <FaRegTrashCan className="mx-auto mb-4 h-14 w-14 text-red-500" />
-               <h3 className="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
+               <FaRegTrashCan className="mx-auto mb-3.5 h-12 w-12 text-red-500" />
+               <h3 className="mb-4 text-base font-normal text-gray-500 dark:text-gray-400">
                   {message}
                </h3>
-               <div className="flex justify-center gap-4">
-                  <Button color="red" onClick={onConfirm}>
+               <div className="flex justify-center gap-3">
+                  <Button
+                     size="sm"
+                     className="text-xs"
+                     color="red"
+                     onClick={onConfirm}
+                  >
                      Sim, deletar
                   </Button>
-                  <Button color="gray" onClick={onCancel}>
+                  <Button
+                     size="sm"
+                     className="text-xs"
+                     color="gray"
+                     onClick={onCancel}
+                  >
                      Cancelar
                   </Button>
                </div>

@@ -37,9 +37,9 @@ export const HEURISTICS = {
     * (`p-1.5` = 0.375rem, `p-2.5` = 0.625rem), que sao classes oficiais — cobrar
     * 0.25rem acusaria de "fora do sistema" quem esta usando o sistema.
     *
-    * Medido em REM, nao em px: o `client` usa raiz de 87.5% (1rem = 14px), entao
-    * a escala inteira encolhe e um `p-2` rende 7px. Regua em px acusaria a tela
-    * toda de estar fora da grade quando ela so esta noutra base.
+    * Medido em REM, nao em px: a raiz segue a preferencia de fonte do
+    * navegador, e uma regua em px acusaria a tela toda de estar fora da grade
+    * quando ela so esta noutra base.
     */
    spacing: { gridRem: 0.125 },
 

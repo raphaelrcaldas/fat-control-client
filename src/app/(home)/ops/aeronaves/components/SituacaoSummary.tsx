@@ -21,7 +21,7 @@ const cardButtonBase =
 // tinta leve e um degrau de sombra. Sem anel: o contorno de 3px saturado
 // gritava, e o anel fica reservado ao foco por teclado, que assim continua
 // distinguível. A borda continua com 1px para não mexer na geometria (o
-// skeleton espelha 65,8px). Rótulo mais escuro e contagem em `font-bold`
+// skeleton espelha 62,5px). Rótulo mais escuro e contagem em `font-bold`
 // somam canais não cromáticos.
 const cardTransition = "transition duration-200 ease-out";
 const cardUnselected =
@@ -62,7 +62,7 @@ export function SituacaoSummary({
             className={clsx(
                cardButtonBase,
                cardTransition,
-               "flex items-center justify-between rounded border px-3 py-2.5",
+               "flex items-center justify-between rounded border px-2.5 py-2",
                selectedSituacao === null
                   ? "border-primary-600 bg-primary-50/50 shadow"
                   : cardUnselected
@@ -81,13 +81,13 @@ export function SituacaoSummary({
                </p>
                <p
                   className={clsx(
-                     "mt-0.5 text-2xl text-gray-900",
+                     "mt-0.5 text-xl text-gray-900",
                      selectedSituacao === null ? "font-bold" : "font-semibold"
                   )}
                >
                   {totalActive}
                   {totalInactive > 0 && (
-                     <span className="ml-1 text-sm font-normal text-gray-600">
+                     <span className="ml-1 text-xs font-normal text-gray-600">
                         / {aeronaves.length}
                      </span>
                   )}
@@ -112,7 +112,7 @@ export function SituacaoSummary({
                   className={clsx(
                      cardButtonBase,
                      cardTransition,
-                     "relative flex items-center justify-between overflow-hidden rounded border px-3 py-2.5",
+                     "relative flex items-center justify-between overflow-hidden rounded border px-2.5 py-2",
                      // Estado selecionado: ver o comentário de `cardTransition`.
                      isSelected
                         ? [item.summarySelected, "shadow"]
@@ -138,7 +138,7 @@ export function SituacaoSummary({
                      </p>
                      <p
                         className={clsx(
-                           "mt-0.5 text-2xl text-gray-900",
+                           "mt-0.5 text-xl text-gray-900",
                            isSelected ? "font-bold" : "font-semibold"
                         )}
                      >

@@ -13,12 +13,12 @@ export default function FormSection({
    return (
       <section
          aria-labelledby={titleId}
-         className="space-y-3 border-t border-gray-200 pt-4 dark:border-gray-700"
+         className="space-y-3 border-t border-gray-200 pt-3.5 dark:border-gray-700"
       >
          <div>
             <h4
                id={titleId}
-               className="text-sm font-semibold text-gray-900 dark:text-white"
+               className="text-xs font-semibold text-gray-900 dark:text-white"
             >
                {title}
             </h4>

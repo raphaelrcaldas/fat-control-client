@@ -29,14 +29,14 @@ export function HistoricoSkeleton() {
          {/* Card do chart */}
          <div
             aria-hidden
-            className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm lg:min-h-0"
+            className="flex flex-col gap-2.5 rounded border border-slate-200 bg-white p-3.5 shadow-sm lg:min-h-0"
          >
-            {/* Faixa de controles (mesmo `border-b pb-3` da real) */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+            {/* Faixa de controles (mesmo `border-b pb-2.5` da real) */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2.5">
                {TOOLBAR_CHIPS.map((w, i) => (
                   <div
                      key={i}
-                     className={`h-[34px] ${w} animate-pulse rounded bg-slate-200`}
+                     className={`h-[26px] ${w} animate-pulse rounded bg-slate-200`}
                   />
                ))}
                {/* Ações fixas: "Extrato" e "Ver ano todo" */}
@@ -45,8 +45,8 @@ export function HistoricoSkeleton() {
                   <div className="h-8 w-28 animate-pulse rounded bg-slate-100" />
                </div>
             </div>
-            {/* Leitura do Total (valor em `text-lg`) */}
-            <div className="h-[18px] w-64 shrink-0 animate-pulse rounded bg-slate-200" />
+            {/* Leitura do Total (valor em `text-base`) */}
+            <div className="h-4 w-64 shrink-0 animate-pulse rounded bg-slate-200" />
             {/* Principal (mesmo wrapper da real) + brush (78px + 15px de
                 respiro do Apex), sem gap entre os dois. */}
             <div className="flex flex-col lg:min-h-0 lg:flex-1">
@@ -58,7 +58,7 @@ export function HistoricoSkeleton() {
          {/* Rail de programas */}
          <div
             aria-hidden
-            className="flex flex-col rounded border border-slate-200 bg-white p-4 shadow-sm lg:min-h-0"
+            className="flex flex-col rounded border border-slate-200 bg-white p-3.5 shadow-sm lg:min-h-0"
          >
             {/* Cabeçalho "PROGRAMAS (n)" + dica */}
             <div className="flex items-baseline justify-between gap-2">
@@ -66,11 +66,11 @@ export function HistoricoSkeleton() {
                <div className="h-3 w-24 animate-pulse rounded bg-slate-100" />
             </div>
             {/* Busca */}
-            <div className="mt-3 h-[34px] w-full animate-pulse rounded bg-slate-100" />
+            <div className="mt-2.5 h-8.5 w-full animate-pulse rounded bg-slate-100" />
 
             {/* Seções: cabeçalho do grupo + linhas de uma linha só (checkbox,
                 dot, nome, atual e Δ). Mesmo teto/crescimento da lista real. */}
-            <div className="mt-3 max-h-[420px] overflow-hidden lg:max-h-none lg:min-h-0 lg:flex-1">
+            <div className="mt-2.5 max-h-[420px] overflow-hidden lg:max-h-none lg:min-h-0 lg:flex-1">
                {RAIL_SECOES.map((linhas, s) => (
                   <div key={s} className="pb-2">
                      <div className="flex items-center gap-2 py-1.5">

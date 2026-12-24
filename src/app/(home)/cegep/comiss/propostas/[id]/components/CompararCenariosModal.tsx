@@ -63,11 +63,15 @@ export function CompararCenariosModal({
 
    return (
       <Modal show={show} size="7xl" onClose={onClose} dismissible>
-         <ModalHeader>Comparar cenários · exercício {ano}</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Comparar cenários · exercício {ano}
+            </span>
+         </ModalHeader>
          <ModalBody className="space-y-4">
             {/* Faixa de contexto: o que é igual para todos os cenários fica
                 dito uma vez, em vez de repetido em cada cartão. */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                <span>
                   <strong className="font-semibold text-slate-700">
                      {cenarios.length}

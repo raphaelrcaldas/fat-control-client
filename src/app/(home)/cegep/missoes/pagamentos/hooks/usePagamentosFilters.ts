@@ -21,6 +21,10 @@ function getDefaultIni(): string {
 export const defaultIni = getDefaultIni();
 export const defaultFim = todayIso();
 
+/** Registros por página; o primeiro é o padrão. O último é o teto da API. */
+export const ITENS_POR_PAGINA = [50, 100, 200, 500, 1000];
+export const ITENS_POR_PAGINA_PADRAO = ITENS_POR_PAGINA[0];
+
 /** Escolhas de lista (multisselect), exibidas na hora. */
 type Listas = {
    tipoDoc: string[];
@@ -57,7 +61,12 @@ export function usePagamentosFilters() {
    const dataInicio = getStringParam(searchParams, "ini", defaultIni);
    const dataFim = getStringParam(searchParams, "fim", defaultFim);
    const currentPage = Number(getStringParam(searchParams, "page", "1"));
-   const itemsPerPage = Number(getStringParam(searchParams, "per_page", "10"));
+   // Valor fora da lista (link antigo com 10 ou 20, URL digitada) vira o padrão:
+   // o select não teria opção para ele, e acima do teto a API recusa a consulta.
+   const perPageDaUrl = Number(getStringParam(searchParams, "per_page"));
+   const itemsPerPage = ITENS_POR_PAGINA.includes(perPageDaUrl)
+      ? perPageDaUrl
+      : ITENS_POR_PAGINA_PADRAO;
 
    // Rascunho local dos campos livres (feedback imediato + URL com debounce).
    const [localUserSearch, digitarUser, limparUser] = useCampoDaUrl(
@@ -144,7 +153,8 @@ export function usePagamentosFilters() {
 
    function setItemsPerPage(value: number) {
       setParams({
-         per_page: value === 10 ? undefined : String(value),
+         per_page:
+            value === ITENS_POR_PAGINA_PADRAO ? undefined : String(value),
          page: undefined,
       });
    }

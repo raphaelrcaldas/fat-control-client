@@ -66,10 +66,9 @@ export function installDomUtils() {
    };
 
    /**
-    * 1rem em px. NAO assumir 16: o `client` usa `html {font-size:14px}`, entao a
-    * escala inteira do Tailwind encolhe (um `p-2` rende 7px, nao 8px). Grade e
-    * raio precisam ser medidos em rem, senao acusamos a tela toda de estar fora
-    * do sistema quando ela so esta noutra base.
+    * 1rem em px. NAO assumir 16: a raiz segue a preferencia de fonte do
+    * navegador. Grade e raio precisam ser medidos em rem, senao acusamos a tela
+    * toda de estar fora do sistema quando ela so esta noutra base.
     */
    const rootFontSize = parseFloat(
       getComputedStyle(document.documentElement).fontSize

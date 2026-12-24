@@ -17,16 +17,17 @@ import { LogRow } from "./LogRow";
 import { LogsTableSkeleton } from "./LogsTableSkeleton";
 
 // Padding folgado do tema global engolia a largura útil no mobile: com 6
-// colunas, o px-6 padrão custava ~48px por coluna só de respiro. O px-2 é o
+// colunas, o px-6 padrão custava ~48px por coluna só de respiro. O px-1.5 é o
 // piso que ainda separa as colunas sem roubar a largura do nome — abaixo dele
 // dot, sigla e hora encostam; acima, o nome começa a ser truncado.
 const LOGS_TABLE_THEME = {
+   root: { base: "text-xs" },
    // Cabeçalho respira mais que o corpo de propósito: é uma linha só, e o ar
    // acima dos rótulos é o que separa a faixa de título da lista.
-   head: { cell: { base: "bg-white px-2 py-2.5 md:px-6 md:py-3" } },
+   head: { cell: { base: "bg-white px-1.5 py-2.5 md:px-5 md:py-2.5" } },
    // `py-0` no corpo: no dedo quem dita a altura da linha é o alvo de 44px do
    // botão de excluir, e qualquer padding vertical só empilha em cima dele.
-   body: { cell: { base: "px-2 py-0 md:px-6 md:py-2" } },
+   body: { cell: { base: "px-1.5 py-0 md:px-5 md:py-2" } },
 };
 
 interface LogsTableProps {
@@ -77,7 +78,7 @@ export function LogsTable({
             action={
                <button
                   onClick={onRetry}
-                  className="text-sm text-slate-700 underline hover:text-slate-900"
+                  className="text-xs text-slate-700 underline hover:text-slate-900"
                   type="button"
                >
                   Tentar novamente
@@ -101,7 +102,7 @@ export function LogsTable({
                hasSearch ? (
                   <button
                      onClick={onClearSearch}
-                     className="text-sm text-slate-700 underline hover:text-slate-900"
+                     className="text-xs text-slate-700 underline hover:text-slate-900"
                      type="button"
                   >
                      Limpar filtros
@@ -195,7 +196,7 @@ export function LogsTable({
          {!loading && total > 0 && (
             <nav
                className={clsx(
-                  "flex flex-col items-center justify-between gap-3 border-t border-slate-200 p-3 sm:flex-row sm:p-4",
+                  "flex flex-col items-center justify-between gap-3 border-t border-slate-200 p-3 sm:flex-row sm:p-3.5",
                   "transition-opacity",
                   isFetching && "pointer-events-none opacity-50"
                )}
@@ -205,7 +206,7 @@ export function LogsTable({
                    custa o dobro da altura do paginador para dizer o que ele ja
                    diz ("Pagina 2 de 5"), e empurra a navegacao para fora da
                    tela no celular. */}
-               <span className="hidden text-sm font-normal text-gray-500 sm:inline">
+               <span className="hidden text-xs font-normal text-gray-500 sm:inline">
                   Mostrando{" "}
                   <span className="font-semibold text-gray-900">
                      {(page - 1) * perPage + 1}-

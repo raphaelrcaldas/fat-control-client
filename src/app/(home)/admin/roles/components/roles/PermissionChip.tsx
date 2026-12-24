@@ -15,7 +15,7 @@ export function PermissionChip({
       <span
          title={permission.description}
          className={clsx(
-            "inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-medium",
+            "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
             chip.bg,
             chip.text,
             chip.border

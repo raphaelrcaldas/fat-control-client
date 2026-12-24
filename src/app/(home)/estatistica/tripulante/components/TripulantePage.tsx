@@ -30,7 +30,7 @@ const MESES = [
    "Dezembro",
 ];
 
-// Select na mesma altura e fonte do `Button size="sm"` (h-9, text-sm), em todos os
+// Select na mesma altura e fonte do `Button size="xs"` (h-8, text-xs), em todos os
 // breakpoints: o `sm` do Flowbite troca a fonte por breakpoint e destoa do botão.
 // Desabilitado (ano único), continua legível: sem opacidade reduzida, texto no
 // tom normal e sem a seta, que prometeria uma escolha.
@@ -38,7 +38,7 @@ const anoSelectTheme = {
    field: {
       select: {
          base: "disabled:bg-none disabled:text-slate-900 disabled:opacity-100",
-         sizes: { sm: "h-9 py-0 pr-8 pl-3 text-sm" },
+         sizes: { sm: "h-8 py-0 pr-6 pl-2.5 text-xs" },
       },
    },
 };
@@ -48,7 +48,7 @@ const anoSelectTheme = {
 const tabsTheme = {
    tablist: {
       tabitem: {
-         base: "rounded-t focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset",
+         base: "rounded-t p-3.5 text-xs focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset",
          variant: {
             underline: {
                base: "rounded-t",
@@ -113,12 +113,12 @@ export function TripulantePage() {
 
    return (
       <div className="min-w-0 space-y-2">
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
-            <div className="relative flex min-w-0 items-center gap-4">
+            <div className="relative flex min-w-0 items-center gap-3 sm:gap-4">
                <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                   <MdHail aria-hidden className="h-6 w-6" />
                </div>
@@ -126,7 +126,7 @@ export function TripulantePage() {
                   <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                      Estatística
                   </span>
-                  <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                  <h1 className="text-xl leading-tight font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                      Tripulante
                   </h1>
                </div>
@@ -137,7 +137,7 @@ export function TripulantePage() {
              abaixo de 357px (mensal) o rótulo do botão vira sr-only. */}
          <section
             aria-label="Filtros do relatório"
-            className="flex flex-wrap items-end gap-x-2 gap-y-2 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:gap-x-3"
+            className="flex flex-wrap items-end gap-x-2 gap-y-2 rounded border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm sm:gap-x-2.5"
          >
             {mensal && (
                <SelectDaUrl
@@ -148,7 +148,7 @@ export function TripulantePage() {
                   onChange={(valor) => setParams({ mes: valor })}
                   theme={anoSelectTheme}
                   clearTheme={{ field: { select: { sizes: { sm: true } } } }}
-                  className="w-28 sm:w-32"
+                  className="w-24 sm:w-28"
                >
                   {MESES.map((nome, i) => (
                      <option key={nome} value={i + 1}>
@@ -157,7 +157,7 @@ export function TripulantePage() {
                   ))}
                </SelectDaUrl>
             )}
-            <div className="w-20">
+            <div className="w-16 sm:w-18">
                <SelectDaUrl
                   id="ano-relatorio"
                   aria-label="Ano do relatório"
@@ -179,11 +179,11 @@ export function TripulantePage() {
                id="selecionar-tripulante"
                ref={buscarRef}
                color="light"
-               size="sm"
+               size="xs"
                onClick={() => setShowSearch(true)}
-               className="shrink-0 gap-2"
+               className="shrink-0 gap-1.5 px-2.5 sm:px-3"
             >
-               <HiOutlineSearch aria-hidden className="h-4 w-4 shrink-0" />
+               <HiOutlineSearch aria-hidden className="h-3.5 w-3.5 shrink-0" />
                <span className={clsx(mensal && "max-[356px]:sr-only")}>
                   {tripId ? "Trocar tripulante" : "Buscar tripulante"}
                </span>

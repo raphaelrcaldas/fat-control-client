@@ -77,8 +77,8 @@ export function PlanoMetricCard({
    });
 
    return (
-      <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
-         <div className="mb-2 flex items-start justify-between">
+      <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
+         <div className="mb-1.5 flex items-start justify-between">
             <span className="block text-xs leading-4 font-bold tracking-wider text-slate-500 uppercase">
                {label}
             </span>
@@ -95,7 +95,7 @@ export function PlanoMetricCard({
                   <span
                      title="Projetado: consolidado do exercício + rascunho"
                      className={clsx(
-                        "text-3xl font-bold tabular-nums",
+                        "text-2xl font-bold tabular-nums",
                         stats.excedeTeto ? "text-red-600" : "text-slate-900"
                      )}
                   >
@@ -126,7 +126,7 @@ export function PlanoMetricCard({
                {/* Sem teto some só o que depende dele (o "de R$ X" e o
                    percentual); a composição do projetado continua — é ela que
                    diz quanto o exercício já tem comprometido. */}
-               <div className="mt-1 mb-4 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+               <div className="mt-1 mb-3 flex flex-wrap items-baseline justify-between gap-x-2 text-xs">
                   <span className="text-slate-500 tabular-nums">
                      {stats.semTeto
                         ? "Comprometido"
@@ -181,7 +181,7 @@ function CarregandoStats({ label }: { label: string }) {
       <div role="status">
          <span className="sr-only">Carregando {label}…</span>
          <div aria-hidden className="space-y-3">
-            <div className="h-8 w-40 animate-pulse rounded bg-slate-200" />
+            <div className="h-7 w-40 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-32 animate-pulse rounded bg-slate-100" />
             <div className="h-2.5 w-full animate-pulse rounded-full bg-slate-100" />
          </div>

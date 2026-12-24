@@ -36,7 +36,7 @@ export function EscalaResults({
    return (
       <div
          className={clsx(
-            "flex flex-wrap items-start gap-4 transition-opacity",
+            "flex flex-wrap items-start gap-3.5 transition-opacity",
             isFetching && "opacity-50"
          )}
       >

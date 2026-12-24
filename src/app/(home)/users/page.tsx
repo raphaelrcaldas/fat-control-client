@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useMemo, useState } from "react";
 import { Badge, Button, Label, TextInput } from "flowbite-react";
 import {
@@ -134,7 +135,7 @@ export default function UsersPage() {
       // inteira para cima. Ate `lg` nao ha barra de carrinho, nem folga.
       <div className="flex flex-col space-y-2 lg:pb-24">
          {/* Masthead */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
@@ -150,7 +151,7 @@ export default function UsersPage() {
                      <p className="text-primary-600 font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Cadastro
                      </p>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                         Usuários
                      </h1>
                   </div>
@@ -159,8 +160,9 @@ export default function UsersPage() {
                <PermBased resource="users" requiredPerm="create">
                   <Button
                      color="primary"
+                     size="sm"
                      onClick={() => setShowCreateModal(true)}
-                     className="font-semibold whitespace-nowrap"
+                     className="text-xs font-semibold whitespace-nowrap"
                   >
                      <HiUserAdd className="h-4 w-4 sm:mr-2" />
                      <span className="sr-only sm:not-sr-only">
@@ -176,8 +178,8 @@ export default function UsersPage() {
                 única esmagava a busca a ~77px — largura de meio placeholder.
                 O `border-b` é o que separa a barra do cabeçalho da tabela, como
                 em /ops/trip. */}
-            <div className="flex flex-col border-b border-slate-200 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-3">
-               <div className="flex flex-1 gap-3">
+            <div className="flex flex-col border-b border-slate-200 p-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
+               <div className="flex flex-1 gap-3 lg:min-w-60">
                   <div className="flex-1">
                      <TextInput
                         icon={HiSearch}
@@ -186,15 +188,15 @@ export default function UsersPage() {
                         placeholder="Buscar por nome de guerra ou nome completo..."
                         value={filterName}
                         onChange={(e) => setSearch(e.target.value)}
-                        sizing="md"
+                        sizing="sm"
+                        // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+                        theme={CAMPO_COMPACTO}
                      />
                   </div>
-                  {/* `h-auto`: estica até a altura da busca. O `h-10` do Button
-                      md conta a borda por dentro e o TextInput md por fora —
-                      lado a lado, o botão ficava 2px mais baixo. */}
+                  {/* `h-auto`: estica até a altura da busca, ao lado. */}
                   <Button
                      color="light"
-                     className="h-auto shrink-0 lg:hidden"
+                     className="h-auto shrink-0 text-xs lg:hidden"
                      onClick={() => setFiltersOpen((open) => !open)}
                      aria-expanded={filtersOpen}
                      aria-controls="users-filters"
@@ -230,7 +232,8 @@ export default function UsersPage() {
                            selected={filterPG}
                            onChange={setPG}
                            placeholder="Todos P/G"
-                           className="w-full lg:w-44"
+                           sizing="sm"
+                           className="w-full lg:w-40"
                         />
                         <SearchableSelect
                            options={quadroOptions}
@@ -238,7 +241,8 @@ export default function UsersPage() {
                            onChange={setQuadro}
                            placeholder="Todos Quadros"
                            clearable
-                           className="w-full lg:w-44"
+                           sizing="sm"
+                           className="w-full lg:w-40"
                         />
                         <SearchableSelect
                            options={especialidadeOptions}
@@ -246,13 +250,15 @@ export default function UsersPage() {
                            onChange={setEsp}
                            placeholder="Todas Especialidades"
                            clearable
-                           className="w-full lg:w-44"
+                           sizing="sm"
+                           className="w-full lg:w-40"
                         />
                         <SegmentedControl
                            options={STATUS_OPTIONS}
                            value={String(filterActive) as "true" | "false"}
                            onChange={(value) => setActive(value === "true")}
                            ariaLabel="Situação do usuário"
+                           sizing="sm"
                            className="w-full self-start lg:w-auto"
                         />
                      </div>
@@ -275,15 +281,17 @@ export default function UsersPage() {
                      aria-hidden
                   />
                   <div>
-                     <h2 className="text-lg font-semibold text-gray-900">
+                     <h2 className="text-base font-semibold text-gray-900">
                         Não foi possível carregar os usuários
                      </h2>
-                     <p className="text-sm text-gray-500">
+                     <p className="text-xs text-gray-500">
                         Verifique a conexão e tente novamente.
                      </p>
                   </div>
                   <Button
                      color="light"
+                     size="sm"
+                     className="text-xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >
@@ -299,14 +307,14 @@ export default function UsersPage() {
             ) : usuarios.length === 0 ? (
                <div className="flex h-64 flex-col items-center justify-center">
                   <div className="mb-4 rounded-full bg-gray-100 p-4">
-                     <HiUsers className="h-12 w-12 text-gray-400" />
+                     <HiUsers className="h-10 w-10 text-gray-400" />
                   </div>
-                  <h2 className="mb-2 text-lg font-semibold text-gray-900">
+                  <h2 className="mb-2 text-base font-semibold text-gray-900">
                      {hasFilters
                         ? "Nenhum usuário encontrado"
                         : "Nenhum usuário cadastrado"}
                   </h2>
-                  <p className="mb-4 max-w-md text-center text-gray-500">
+                  <p className="mb-4 max-w-md text-center text-xs text-gray-500">
                      {hasFilters
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
                         : podeCriar
@@ -314,16 +322,23 @@ export default function UsersPage() {
                           : "Os usuários cadastrados aparecem aqui."}
                   </p>
                   {hasFilters ? (
-                     <Button color="light" onClick={clearFilters}>
+                     <Button
+                        color="light"
+                        size="sm"
+                        className="text-xs"
+                        onClick={clearFilters}
+                     >
                         Limpar filtros
                      </Button>
                   ) : (
                      <PermBased resource="users" requiredPerm="create">
                         <Button
                            color="primary"
+                           size="sm"
+                           className="text-xs"
                            onClick={() => setShowCreateModal(true)}
                         >
-                           <HiUserAdd className="mr-2 h-5 w-5" />
+                           <HiUserAdd className="mr-2 h-4 w-4" />
                            Adicionar Primeiro Usuário
                         </Button>
                      </PermBased>
@@ -397,7 +412,7 @@ export default function UsersPage() {
                          ("Pagina 2 de 3"), e empurrava a navegacao para fora
                          da tela. */}
                      <div className="hidden items-center gap-4 lg:flex">
-                        <span className="text-sm font-normal text-gray-500">
+                        <span className="text-xs font-normal text-gray-500">
                            Mostrando{" "}
                            <span className="font-semibold text-gray-900">
                               {(paginaExibida - 1) * porPaginaExibido + 1}-
@@ -414,7 +429,7 @@ export default function UsersPage() {
                         <div className="flex items-center gap-2">
                            <Label
                               htmlFor="perPage"
-                              className="text-sm text-gray-500"
+                              className="text-xs text-gray-500"
                            >
                               Por página:
                            </Label>

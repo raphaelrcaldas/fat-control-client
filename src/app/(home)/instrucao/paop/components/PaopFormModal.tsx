@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Button,
@@ -81,13 +82,19 @@ export function PaopFormModal({
    return (
       <Modal show={show} onClose={onClose} size="md">
          <ModalHeader>
-            {editando ? `Editar PAOP ${paop.ano}` : "Novo PAOP"}
+            <span className="block text-base sm:text-lg">
+               {editando ? `Editar PAOP ${paop.ano}` : "Novo PAOP"}
+            </span>
          </ModalHeader>
          <ModalBody>
-            <div className="grid grid-cols-2 gap-4">
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="paop-ano">Ano</Label>
+            <div className="grid grid-cols-2 gap-3">
+               <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="paop-ano" className="text-xs">
+                     Ano
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="paop-ano"
                      type="number"
                      min={2000}
@@ -107,9 +114,13 @@ export function PaopFormModal({
                   )}
                </div>
 
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="paop-status">Situação</Label>
+               <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="paop-status" className="text-xs">
+                     Situação
+                  </Label>
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="paop-status"
                      value={form.status}
                      onChange={(e) =>
@@ -127,9 +138,13 @@ export function PaopFormModal({
                   </Select>
                </div>
 
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="paop-ini">Início</Label>
+               <div className="flex min-w-0 flex-col gap-2">
+                  <Label htmlFor="paop-ini" className="text-xs">
+                     Início
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="paop-ini"
                      type="date"
                      value={form.data_ini}
@@ -139,9 +154,13 @@ export function PaopFormModal({
                   />
                </div>
 
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="paop-fim">Fim</Label>
+               <div className="flex min-w-0 flex-col gap-2">
+                  <Label htmlFor="paop-fim" className="text-xs">
+                     Fim
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="paop-fim"
                      type="date"
                      value={form.data_fim}
@@ -160,6 +179,8 @@ export function PaopFormModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               size="sm"
+               className="text-xs"
                color="primary"
                disabled={!podeSalvar || isSaving}
                aria-busy={isSaving}
@@ -174,7 +195,13 @@ export function PaopFormModal({
                   "Salvar"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               size="sm"
+               className="text-xs"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

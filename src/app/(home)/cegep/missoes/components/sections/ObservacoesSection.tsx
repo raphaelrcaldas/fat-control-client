@@ -20,14 +20,16 @@ export function ObservacoesSection({
                onChange={(e) => setObs(e.target.value)}
                placeholder="RETORNO OM XXX"
                rows={4}
-               className="w-full"
+               className="w-full text-xs"
             />
          ) : (
-            <div className="min-h-25 rounded border border-slate-200 bg-white px-4 py-3">
+            <div className="min-h-22 rounded border border-slate-200 bg-white px-3.5 py-2.5">
                {obs ? (
-                  <p className="whitespace-pre-wrap text-slate-700">{obs}</p>
+                  <p className="text-sm whitespace-pre-wrap text-slate-700">
+                     {obs}
+                  </p>
                ) : (
-                  <div className="flex h-full items-center justify-center text-sm text-slate-400 italic">
+                  <div className="flex h-full items-center justify-center text-xs text-slate-400 italic">
                      Nenhuma observação adicionada
                   </div>
                )}

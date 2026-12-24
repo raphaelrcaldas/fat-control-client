@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo } from "react";
 import { Button, Label, Select, Spinner } from "flowbite-react";
 import clsx from "clsx";
@@ -55,13 +56,14 @@ export function SandboxSubheader({
                <div className="flex items-center gap-2">
                   <Label
                      htmlFor="sandbox-exercicio"
-                     className="text-sm text-slate-600"
+                     className="text-xs text-slate-600"
                   >
                      Exercício
                   </Label>
                   <Select
                      id="sandbox-exercicio"
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      value={ano}
                      onChange={(e) => onAnoChange(Number(e.target.value))}
                      className="min-w-28"
@@ -76,7 +78,7 @@ export function SandboxSubheader({
 
                {podeEditar && (
                   <Button
-                     size="sm"
+                     size="xs"
                      color="primary"
                      onClick={onSave}
                      disabled={!isDirty || isSaving}
@@ -127,14 +129,14 @@ export function SandboxSubheader({
                      maxLength={120}
                   />
                ) : (
-                  <span className="block truncate text-lg font-semibold text-slate-900">
+                  <span className="block truncate text-base font-semibold text-slate-900">
                      {nome}
                   </span>
                )}
             </h1>
 
             {!podeEditar && (
-               <p className="text-sm text-slate-500">
+               <p className="text-xs text-slate-500">
                   Somente leitura — você não tem permissão para alterar
                   propostas.
                </p>
@@ -143,7 +145,7 @@ export function SandboxSubheader({
             {/* Linha de estado: só aparece quando há o que dizer — o exercício
                 da proposta já está no seletor ao lado. */}
             {(ano !== anoRef || isDirty) && (
-               <p className="text-sm text-slate-500">
+               <p className="text-xs text-slate-500">
                   {ano !== anoRef && `Analisando ${ano}`}
                   {isDirty && (
                      <span

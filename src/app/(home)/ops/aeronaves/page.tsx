@@ -59,23 +59,23 @@ export default function AeronavesPage() {
    return (
       <div className="space-y-2">
          {/* Masthead — referência canônica (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             {/* Espinha — ecoa a espinha dos cards */}
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
 
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <MdFlightTakeoff className="h-6 w-6" />
                   </div>
                   <div className="min-w-0">
-                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
+                     <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] whitespace-nowrap uppercase">
                         Gestão Operacional
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                         Aeronaves
                      </h1>
                   </div>
@@ -84,8 +84,9 @@ export default function AeronavesPage() {
                <PermBased resource={"ops.aeronaves"} requiredPerm={"create"}>
                   <Button
                      color="primary"
+                     size="sm"
                      onClick={handleOpenCreate}
-                     className="font-semibold whitespace-nowrap"
+                     className="text-xs font-semibold whitespace-nowrap"
                   >
                      <HiPlus className="h-4 w-4 sm:mr-2" />
                      {/* Header numa linha só no celular: lá o botão fica só
@@ -124,20 +125,20 @@ export default function AeronavesPage() {
          ) : showError ? (
             <div
                role="alert"
-               className="flex h-64 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm"
+               className="flex h-56 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm"
             >
-               <div className="mb-4 rounded-full bg-red-50 p-4">
-                  <HiExclamationCircle className="h-12 w-12 text-red-500" />
+               <div className="mb-3.5 rounded-full bg-red-50 p-3.5">
+                  <HiExclamationCircle className="h-10 w-10 text-red-500" />
                </div>
-               <h2 className="mb-2 text-lg font-semibold text-gray-900">
+               <h2 className="mb-2 text-base font-semibold text-gray-900">
                   Não foi possível carregar as aeronaves
                </h2>
-               <p className="mb-4 text-sm text-gray-500">
+               <p className="mb-3.5 text-xs text-gray-500">
                   Verifique sua conexão e tente novamente
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
@@ -145,19 +146,19 @@ export default function AeronavesPage() {
                </Button>
             </div>
          ) : aeronaves.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
-               <div className="mb-4 rounded-full bg-gray-100 p-4">
-                  <MdFlightTakeoff className="h-12 w-12 text-gray-400" />
+            <div className="flex h-56 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
+               <div className="mb-3.5 rounded-full bg-gray-100 p-3.5">
+                  <MdFlightTakeoff className="h-10 w-10 text-gray-400" />
                </div>
-               <h2 className="mb-2 text-lg font-semibold text-gray-900">
+               <h2 className="mb-2 text-base font-semibold text-gray-900">
                   Nenhuma aeronave cadastrada
                </h2>
-               <p className="mb-4 text-sm text-gray-500">
+               <p className="mb-3.5 text-xs text-gray-500">
                   Cadastre a primeira aeronave para começar
                </p>
 
                <PermBased resource={"ops.aeronaves"} requiredPerm={"create"}>
-                  <Button color="primary" onClick={handleOpenCreate} size="sm">
+                  <Button color="primary" onClick={handleOpenCreate} size="xs">
                      <HiPlus className="mr-2 h-4 w-4" />
                      Cadastrar Aeronave
                   </Button>
@@ -178,19 +179,19 @@ export default function AeronavesPage() {
                />
 
                {filteredAeronaves.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
-                     <div className="mb-4 rounded-full bg-gray-100 p-4">
-                        <MdFlightTakeoff className="h-12 w-12 text-gray-400" />
+                  <div className="flex h-56 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
+                     <div className="mb-3.5 rounded-full bg-gray-100 p-3.5">
+                        <MdFlightTakeoff className="h-10 w-10 text-gray-400" />
                      </div>
-                     <h2 className="mb-2 text-lg font-semibold text-gray-900">
+                     <h2 className="mb-2 text-base font-semibold text-gray-900">
                         Nenhuma aeronave nesta situação
                      </h2>
-                     <p className="mb-4 text-sm text-gray-500">
+                     <p className="mb-3.5 text-xs text-gray-500">
                         Ajuste o filtro para ver outras aeronaves da frota
                      </p>
                      <Button
                         color="light"
-                        size="sm"
+                        size="xs"
                         onClick={() => setSelectedSituacao(null)}
                      >
                         Limpar filtro
@@ -205,7 +206,7 @@ export default function AeronavesPage() {
                      />
 
                      {/* Mobile Cards */}
-                     <div className="space-y-3 md:hidden">
+                     <div className="space-y-2.5 md:hidden">
                         {filteredAeronaves.map((aeronave) => (
                            <AeronaveCard
                               key={aeronave.matricula}

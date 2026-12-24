@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Table,
    TableHead,
@@ -27,9 +28,9 @@ interface TiposMissaoTableProps {
  * a sobra e o texto trunca nela, em vez de alargar a tabela — assim código,
  * descrição e ações cabem no celular sem rolagem horizontal.
  */
-const COL_COD = "w-24";
+const COL_COD = "w-21";
 const COL_DESC = "w-full max-w-0";
-const COL_ACOES = "w-28";
+const COL_ACOES = "w-25";
 
 function TiposMissaoTableHead() {
    return (
@@ -53,13 +54,13 @@ export function TiposMissaoTable({
 }: TiposMissaoTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <TiposMissaoTableHead />
             <TableBody className="divide-y">
                {tipos.map((tipo) => (
                   <TableRow key={tipo.id} className="bg-white">
                      <TableCell className={COL_COD}>
-                        <span className="font-mono text-sm font-bold whitespace-nowrap text-slate-800">
+                        <span className="font-mono text-xs font-bold whitespace-nowrap text-slate-800">
                            {tipo.cod}
                         </span>
                      </TableCell>
@@ -106,7 +107,7 @@ export function TiposMissaoTable({
 }
 
 /** Larguras fixas das descrições fantasmas — padrão estável, sem Math.random. */
-const DESC_WIDTHS = ["w-48", "w-64", "w-40", "w-56", "w-72", "w-44"];
+const DESC_WIDTHS = ["w-42", "w-64", "w-35", "w-49", "w-72", "w-39"];
 
 export function TiposMissaoTableSkeleton({ rows = 8 }: { rows?: number }) {
    return (
@@ -115,7 +116,7 @@ export function TiposMissaoTableSkeleton({ rows = 8 }: { rows?: number }) {
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando tipos de missão…</span>
-         <Table hoverable aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} hoverable aria-hidden>
             <TiposMissaoTableHead />
             <TableBody className="divide-y">
                {Array.from({ length: rows }).map((_, i) => (

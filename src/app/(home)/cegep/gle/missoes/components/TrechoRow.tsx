@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Button, Label, TextInput } from "flowbite-react";
 import { HiTrash } from "react-icons/hi";
 
@@ -78,6 +79,7 @@ export function TrechoRow({
                   value={trecho.chegada}
                   onChange={(e) => onChange({ chegada: e.target.value })}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
             </div>
 
@@ -94,6 +96,7 @@ export function TrechoRow({
                   value={trecho.afastamento}
                   onChange={(e) => onChange({ afastamento: e.target.value })}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
             </div>
 
@@ -110,7 +113,7 @@ export function TrechoRow({
                   }
                   className="h-[34px] w-[34px] p-0 text-red-600 disabled:text-slate-300"
                >
-                  <HiTrash className="h-4 w-4" />
+                  <HiTrash className="h-3.5 w-3.5" />
                   <span className="sr-only">Remover trecho</span>
                </Button>
             </div>

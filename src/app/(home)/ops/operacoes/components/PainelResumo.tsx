@@ -29,7 +29,7 @@ export function PainelResumo({
    return (
       <section className="flex min-w-0 flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
          <header className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
-            <h2 className="text-sm font-bold text-slate-900">{titulo}</h2>
+            <h2 className="text-xs font-bold text-slate-900">{titulo}</h2>
             {resumo && (
                <span className="shrink-0 text-xs text-slate-500 tabular-nums">
                   {resumo}

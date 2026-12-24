@@ -11,7 +11,7 @@ export function ResultadosInfo({
    return (
       // aria-live: o total muda sozinho quando o filtro refaz a busca, sem
       // que nada receba foco — sem isso o leitor de tela nao anuncia.
-      <span aria-live="polite" className="text-sm font-normal text-gray-500">
+      <span aria-live="polite" className="text-xs font-normal text-gray-500">
          <span className="font-semibold text-gray-900">{totalMissoes}</span>{" "}
          {totalMissoes === 1 ? "missão" : "missões"}
          <span className="ml-1 font-normal">

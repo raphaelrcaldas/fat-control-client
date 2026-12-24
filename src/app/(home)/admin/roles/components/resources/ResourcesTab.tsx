@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { Button, TextInput } from "flowbite-react";
 import { FaCubes, FaMagnifyingGlass } from "react-icons/fa6";
@@ -188,6 +189,8 @@ export default function ResourcesTab() {
 
    const searchControl = (
       <TextInput
+         sizing="sm"
+         theme={CAMPO_COMPACTO}
          id="resource-search"
          type="text"
          icon={FaMagnifyingGlass}
@@ -195,13 +198,13 @@ export default function ResourcesTab() {
          value={searchTerm}
          onChange={(e) => setSearchTerm(e.target.value)}
          disabled={!ready}
-         className="w-full sm:w-64"
+         className="w-full sm:w-56"
          aria-label="Buscar recursos"
       />
    );
 
    return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
          {/* Casca imediata: título e busca montam já; contagem e "Novo
              Recurso" esperam o dado */}
          <SectionHeader
@@ -220,15 +223,15 @@ export default function ResourcesTab() {
          ) : blockingError ? (
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm font-medium text-red-800">
+               <p className="text-xs font-medium text-red-800">
                   Não foi possível carregar os recursos.
                </p>
-               <p className="text-sm text-red-700">{blockingError.message}</p>
+               <p className="text-xs text-red-700">{blockingError.message}</p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
@@ -280,7 +283,7 @@ export default function ResourcesTab() {
                            <button
                               type="button"
                               onClick={() => setSearchTerm("")}
-                              className="text-sm text-blue-600 hover:underline"
+                              className="text-xs text-blue-600 hover:underline"
                            >
                               Limpar busca
                            </button>

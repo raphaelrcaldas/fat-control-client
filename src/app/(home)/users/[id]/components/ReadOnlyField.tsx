@@ -21,14 +21,14 @@ export function ReadOnlyField({
    return (
       <div
          id={fieldName ? `field-${fieldName}` : undefined}
-         className="flex items-center gap-3 px-5 py-3.5"
+         className="flex items-center gap-3 px-4 py-3"
       >
          <FieldIconChip icon={Icon} />
          <div className="min-w-0 flex-1">
             <p className="mb-0.5 text-xs font-medium tracking-wide text-gray-500 uppercase">
                {label}
             </p>
-            <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
+            <p className="text-xs leading-tight font-semibold text-gray-900 select-all">
                {value || "—"}
             </p>
          </div>

@@ -15,7 +15,7 @@ function Bar({ className }: { className?: string }) {
 function DuplaCardSkeleton() {
    return (
       <div className="mx-0.5 overflow-hidden rounded-md border border-slate-200 bg-white shadow">
-         <div className="flex items-center gap-2 bg-white py-2.5 pr-1.5 pl-3">
+         <div className="flex items-center gap-2 bg-white py-2 pr-1.5 pl-3">
             {/* Periodo, observacao, dupla, total e chevron — a mesma ordem
                 do cabecalho real. */}
             <Bar className="hidden h-4 w-20 shrink-0 bg-slate-100 sm:block" />

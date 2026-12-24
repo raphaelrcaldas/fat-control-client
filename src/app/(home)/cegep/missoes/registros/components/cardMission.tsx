@@ -25,7 +25,7 @@ export const CardMission = memo(function CardMission({
    );
 
    return (
-      <div className="relative w-full rounded border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow">
+      <div className="relative w-full rounded border border-slate-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow">
          {/* Etiquetas no topo do card (somente exibição) */}
          {etiquetas.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3">
@@ -55,11 +55,11 @@ export const CardMission = memo(function CardMission({
                   "bg-orange-600": missao.tipo_doc == "os",
                })}
             >
-               <HiDocumentText className="text-xl text-white" />
+               <HiDocumentText className="text-base text-white" />
             </div>
             <div className="min-w-0 flex-1">
                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-bold text-gray-800 uppercase">
+                  <h3 className="text-sm font-bold text-gray-800 uppercase">
                      {missao.tipo_doc} {missao.n_doc}
                   </h3>
                   {missao.internacional && (
@@ -67,7 +67,7 @@ export const CardMission = memo(function CardMission({
                         role="img"
                         aria-label="Internacional"
                         title="Internacional"
-                        className="text-lg"
+                        className="text-sm"
                      >
                         🌎
                      </span>
@@ -91,12 +91,12 @@ export const CardMission = memo(function CardMission({
                   })}
                >
                   <MdDescription
-                     className={clsx("mt-0.5 shrink-0 text-lg", {
+                     className={clsx("mt-0.5 shrink-0 text-sm", {
                         "text-blue-600": missao.tipo_doc == "om",
                         "text-orange-600": missao.tipo_doc == "os",
                      })}
                   />
-                  <p className="text-sm text-gray-700 uppercase">
+                  <p className="text-xs text-gray-700 uppercase">
                      {missao.obs}
                   </p>
                </div>
@@ -110,14 +110,14 @@ export const CardMission = memo(function CardMission({
                         <span className="text-xs font-medium text-gray-500 uppercase">
                            Afastamento
                         </span>
-                        <span className="font-mono text-sm text-gray-800">
+                        <span className="font-mono text-xs text-gray-800">
                            {ini}
                         </span>
                      </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                     <span className="text-xl text-gray-400">&rarr;</span>
+                     <span className="text-base text-gray-400">&rarr;</span>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -125,7 +125,7 @@ export const CardMission = memo(function CardMission({
                         <span className="text-xs font-medium text-gray-500 uppercase">
                            Regresso
                         </span>
-                        <span className="font-mono text-sm text-gray-800">
+                        <span className="font-mono text-xs text-gray-800">
                            {fim}
                         </span>
                      </div>
@@ -135,7 +135,7 @@ export const CardMission = memo(function CardMission({
 
             {/* Pernoites */}
             {missao.pernoites.length > 0 && (
-               <div className="flex flex-col gap-2">
+               <div className="flex flex-col gap-1.5">
                   {missao.pernoites.map((pnt) => (
                      <PernoiteCardMis key={pnt.id} pnt={pnt} />
                   ))}
@@ -145,7 +145,7 @@ export const CardMission = memo(function CardMission({
             {/* Militares */}
             {missao.users.length > 0 && (
                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                      {missao.users.map((user) => (
                         <MissionMilitar
                            key={user.id}
@@ -175,11 +175,11 @@ const PernoiteCardMis = memo(function PernoiteCardMis({ pnt }: { pnt: any }) {
          {/* Datas */}
          <div className="flex items-center gap-2 truncate pl-1">
             <div className="flex items-center gap-1.5">
-               <span className="font-mono text-sm text-gray-700">
+               <span className="font-mono text-xs text-gray-700">
                   {dataIni}
                </span>
                <span className="text-xs text-gray-400">&rarr;</span>
-               <span className="font-mono text-sm text-gray-700">
+               <span className="font-mono text-xs text-gray-700">
                   {dataFim}
                </span>
             </div>
@@ -187,7 +187,10 @@ const PernoiteCardMis = memo(function PernoiteCardMis({ pnt }: { pnt: any }) {
 
          {/* Localização */}
          <div className="flex flex-1 items-center gap-1.5 truncate">
-            <span className="truncate text-xs font-medium text-gray-800 uppercase">
+            <span
+               className="truncate text-xs font-medium text-gray-800 uppercase"
+               title={`${pnt.cidade.nome}-${pnt.cidade.uf}`}
+            >
                {pnt.cidade.nome}-{pnt.cidade.uf}
             </span>
          </div>

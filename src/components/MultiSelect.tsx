@@ -7,7 +7,7 @@ import { HiChevronDown } from "react-icons/hi";
 type FlowbiteSizing = "sm" | "md" | "lg";
 
 const SIZING_CLASSES: Record<FlowbiteSizing, string> = {
-   sm: "p-2 sm:text-xs",
+   sm: "p-2 text-xs",
    md: "p-2.5 text-sm",
    lg: "p-4 sm:text-base",
 };
@@ -244,7 +244,7 @@ export function MultiSelect({
                role="option"
                aria-disabled="true"
                aria-selected={false}
-               className="px-3 py-2 text-center text-sm text-gray-500"
+               className="px-3 py-2 text-center text-xs text-gray-500"
             >
                Nenhuma opção disponível
             </div>
@@ -263,7 +263,7 @@ export function MultiSelect({
                      onMouseDown={(e) => e.preventDefault()}
                      onClick={() => toggleOption(option.value)}
                      onMouseMove={() => setActiveIndex(i)}
-                     className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 ${
+                     className={`flex cursor-pointer items-center gap-2.5 px-3 py-2 ${
                         isSelected
                            ? ativa
                               ? "bg-primary-100"
@@ -302,7 +302,7 @@ export function MultiSelect({
                         )}
                      </div>
                      <span
-                        className={`flex-1 text-sm select-none ${
+                        className={`flex-1 text-xs select-none ${
                            isSelected
                               ? "text-primary-700 font-medium"
                               : "text-gray-700"

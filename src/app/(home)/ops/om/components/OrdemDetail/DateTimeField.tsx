@@ -4,7 +4,7 @@ import { roundTimeToFiveMinutes } from "utils/dateHandler";
 
 // Classe base dos inputs do EtapaModal (compartilhada com os demais campos)
 export const inputBaseClass =
-   "w-full min-w-0 rounded border bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-transparent focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+   "w-full min-w-0 rounded border bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-transparent focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function FieldError({
    children = "Obrigatório",

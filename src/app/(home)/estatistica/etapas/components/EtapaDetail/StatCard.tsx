@@ -54,7 +54,7 @@ export function StatCard({
       >
          <div
             className={clsx(
-               "flex h-8 w-8 shrink-0 items-center justify-center rounded",
+               "flex h-7 w-7 shrink-0 items-center justify-center rounded",
                styles.iconBg
             )}
          >
@@ -64,7 +64,7 @@ export function StatCard({
             <p className="text-[10px] font-medium tracking-wide text-gray-500 uppercase">
                {label}
             </p>
-            <p className="truncate font-mono text-sm font-bold text-gray-900">
+            <p className="truncate font-mono text-xs font-bold text-gray-900">
                {value ?? <span className="text-gray-300">&mdash;</span>}
             </p>
          </div>

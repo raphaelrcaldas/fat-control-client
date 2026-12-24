@@ -58,7 +58,7 @@ export function MissaoHeader({
       // landmark-unique no axe
       <div
          className={clsx(
-            "relative flex w-full shrink-0 items-center border-b border-gray-200 bg-white px-3 py-2 sm:px-6 sm:py-3 lg:py-0",
+            "relative flex w-full shrink-0 items-center border-b border-gray-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5 lg:py-0",
             EDITOR_TOP_H
          )}
       >
@@ -73,14 +73,14 @@ export function MissaoHeader({
              uma faixa própria. Os metadados ocupam a largura toda no mobile e
              só se alinham sob o título a partir de sm, onde voltar e ações
              ocupam as duas linhas (row-span-2) e centram no bloco inteiro. */}
-         <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
-            <div className="flex items-center gap-1 empty:hidden sm:row-span-2">
+         <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
+            <div className="flex items-center gap-0.5 empty:hidden sm:row-span-2 sm:gap-1">
                {onBack && (
                   <button
                      type="button"
                      onClick={onBack}
                      aria-label="Voltar"
-                     className="focus-visible:outline-primary-500 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2"
+                     className="focus-visible:outline-primary-500 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2"
                   >
                      <HiArrowLeft className="h-5 w-5" />
                   </button>
@@ -91,7 +91,7 @@ export function MissaoHeader({
                      onClick={onOpenSidebar}
                      aria-label="Abrir painel de etapas"
                      title="Etapas da missão"
-                     className="focus-visible:outline-primary-500 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 lg:hidden"
+                     className="focus-visible:outline-primary-500 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 lg:hidden"
                   >
                      <HiMenuAlt2 className="h-5 w-5" />
                   </button>
@@ -101,12 +101,27 @@ export function MissaoHeader({
             <div className="min-w-0">
                {eyebrow && (
                   // no desktop a missão já está no masthead da sidebar, ao lado
-                  <p className="text-primary-600 truncate font-mono text-[10px] font-bold tracking-[0.3em] uppercase lg:hidden">
-                     {eyebrow}
-                  </p>
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-1 sm:gap-x-2 lg:hidden">
+                     <p
+                        title={eyebrow}
+                        className="text-primary-600 truncate font-mono text-[10px] font-bold tracking-wider uppercase sm:tracking-[0.3em]"
+                     >
+                        {eyebrow}
+                     </p>
+                     {/* abaixo de sm o selo sobe para cá (e só desce se não couber,
+                         sem cortar a missão): ao lado do título,
+                         este virava "Eta…" */}
+                     {titleBadge && (
+                        <span className="shrink-0 sm:hidden">{titleBadge}</span>
+                     )}
+                  </div>
                )}
-               <div className="flex min-w-0 items-center gap-2">
-                  <h1 className="truncate text-lg leading-tight font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+               {/* a partir de sm os selos descem em vez de cortar o título */}
+               <div className="flex min-w-0 items-center gap-2 sm:flex-wrap sm:gap-y-1">
+                  <h1
+                     title={titleSuffix ? `${title}${titleSuffix}` : title}
+                     className="truncate text-base leading-tight font-extrabold tracking-tight text-slate-900 sm:shrink-0 sm:text-xl"
+                  >
                      {title}
                      {titleSuffix && (
                         // some no mobile: ali cada px do título conta
@@ -115,7 +130,11 @@ export function MissaoHeader({
                         </span>
                      )}
                   </h1>
-                  {titleBadge && <span className="shrink-0">{titleBadge}</span>}
+                  {titleBadge && (
+                     <span className="hidden shrink-0 sm:block">
+                        {titleBadge}
+                     </span>
+                  )}
                   {dirty && (
                      <>
                         {/* No mobile o pill "Não salvo" rouba a largura do título;
@@ -138,7 +157,7 @@ export function MissaoHeader({
                </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1 sm:row-span-2 sm:gap-2">
+            <div className="flex shrink-0 items-center gap-0.5 sm:row-span-2 sm:gap-2">
                {/* Abaixo de sm as ações secundárias vão para um kebab: em linha,
                    os três botões estouravam a largura de 360px e empurravam o
                    Salvar para 1px da borda */}
@@ -152,7 +171,7 @@ export function MissaoHeader({
                            type="button"
                            aria-label="Mais ações da etapa"
                            disabled={isSaving}
-                           className="focus-visible:outline-primary-500 flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 disabled:opacity-50 sm:hidden"
+                           className="focus-visible:outline-primary-500 flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 disabled:opacity-50 sm:hidden"
                         >
                            <HiDotsVertical className="h-5 w-5" />
                         </button>
@@ -173,7 +192,7 @@ export function MissaoHeader({
                {onDeleteEtapa && (
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={onDeleteEtapa}
                      disabled={isSaving}
                      title="Excluir etapa"
@@ -186,7 +205,7 @@ export function MissaoHeader({
                {dirty && onRevert && (
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={onRevert}
                      disabled={isSaving}
                      title="Desfazer todas as alterações desde a última carga"
@@ -202,7 +221,7 @@ export function MissaoHeader({
                   <span
                      role="status"
                      title="Nenhuma alteração para salvar"
-                     className="inline-flex w-24 items-center justify-center gap-1.5 text-sm font-medium text-gray-500 sm:w-32"
+                     className="inline-flex w-18 items-center justify-center gap-1.5 text-xs font-medium text-gray-500 sm:w-24"
                   >
                      <HiCheck aria-hidden className="h-4 w-4 text-green-600" />
                      Salvo
@@ -210,8 +229,8 @@ export function MissaoHeader({
                ) : (
                   <Button
                      color="primary"
-                     size="sm"
-                     className="w-24 sm:w-32"
+                     size="xs"
+                     className="min-w-18 sm:w-24"
                      onClick={onSave}
                      disabled={isSaving}
                      aria-busy={isSaving}

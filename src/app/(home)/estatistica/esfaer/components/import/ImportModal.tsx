@@ -51,9 +51,11 @@ export function ImportModal({ show, setShow, anoRef }: ImportModalProps) {
             dismissible={!showConfirm && !isPending}
          >
             <ModalHeader>
-               Importar Esforço Aéreo —{" "}
-               <span className="bg-primary-100 text-primary-800 rounded px-2 py-0.5 font-bold">
-                  {anoRef}
+               <span className="block text-base sm:text-lg">
+                  Importar Esforço Aéreo —{" "}
+                  <span className="bg-primary-100 text-primary-800 rounded px-2 py-0.5 font-bold">
+                     {anoRef}
+                  </span>
                </span>
             </ModalHeader>
             <ModalBody>

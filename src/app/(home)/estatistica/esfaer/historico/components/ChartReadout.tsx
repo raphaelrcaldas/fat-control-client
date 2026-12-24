@@ -37,7 +37,7 @@ export function ChartReadout({
    destaque = false,
 }: ChartReadoutProps) {
    return (
-      <span className="inline-flex items-baseline gap-1.5">
+      <span className="inline-flex items-baseline gap-1">
          {/* Dot cheio = linha sólida (Total); anel = tracejada (Σ grupo). */}
          <span
             aria-hidden
@@ -54,7 +54,7 @@ export function ChartReadout({
          <span
             className={clsx(
                "font-mono font-semibold text-slate-900 tabular-nums",
-               destaque ? "text-lg leading-none font-bold" : "text-xs"
+               destaque ? "text-base leading-none font-bold" : "text-xs"
             )}
          >
             {minutesToTime(atual)}

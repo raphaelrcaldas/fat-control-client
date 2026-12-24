@@ -37,7 +37,7 @@ export function MissaoGleActionBar({
          >
             <Button
                color="primary"
-               size="sm"
+               size="xs"
                onClick={onSave}
                disabled={isLoading}
                aria-busy={isLoading}
@@ -46,7 +46,7 @@ export function MissaoGleActionBar({
                {isLoading ? (
                   <Spinner size="sm" color="white" className="sm:mr-2" />
                ) : (
-                  <HiCheck className="size-4 sm:mr-2" />
+                  <HiCheck className="size-3.5 sm:mr-2" />
                )}
                <span className="sr-only sm:not-sr-only">
                   {isLoading ? "Salvando…" : isNew ? "Criar missão" : "Salvar"}
@@ -65,12 +65,12 @@ export function MissaoGleActionBar({
                <Button
                   color="red"
                   outline
-                  size="sm"
+                  size="xs"
                   onClick={onDelete}
                   disabled={isLoading}
                   className="disabled:cursor-not-allowed disabled:opacity-50"
                >
-                  <HiTrash className="size-4 sm:mr-2" />
+                  <HiTrash className="size-3.5 sm:mr-2" />
                   <span className="sr-only sm:not-sr-only">Excluir</span>
                </Button>
             </PermBased>

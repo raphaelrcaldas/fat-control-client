@@ -51,10 +51,9 @@ export function QuadsBoard({
          )}
       >
          {/* Subheader — identifica o grupo/tipo do quadro */}
-         {/* `flex-wrap`: no celular o contador (tripulantes · quadrinhos ·
-             média) não cabe ao lado do grupo/tipo e espremia os dois até
-             "SO… P…". Quebrando, o contador desce para uma linha só dele e o
-             nome do quadro volta a ser lido inteiro. */}
+         {/* O contador (tripulantes · quadrinhos · média) só aparece a partir
+             de `sm`: no celular ele ocupava uma linha a mais. `flex-wrap`
+             evita que, em telas médias, ele esprema o nome do quadro. */}
          <div className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-50 py-2.5 pr-4 pl-5">
             {/* Espinha de marca — ecoa a espinha dos cards e do masthead */}
             <span
@@ -68,7 +67,7 @@ export function QuadsBoard({
                   <div className="h-3 w-24 animate-pulse rounded bg-slate-100" />
                </div>
             ) : !groupName ? (
-               <span aria-hidden className="text-sm font-bold text-slate-500">
+               <span aria-hidden className="text-xs font-bold text-slate-500">
                   —
                </span>
             ) : (
@@ -93,7 +92,7 @@ export function QuadsBoard({
                 fatia a lista de cada linha (corta o que todos já têm em comum),
                 então o array em tela não é a contagem real do tripulante. */}
             {mostrandoLinhas && (
-               <span className="ml-auto shrink-0 text-xs text-slate-500 tabular-nums">
+               <span className="ml-auto hidden shrink-0 text-xs text-slate-500 tabular-nums sm:inline">
                   {quads.length}{" "}
                   {quads.length === 1 ? "tripulante" : "tripulantes"}
                   <span aria-hidden className="mx-1.5 text-slate-300">
@@ -116,7 +115,7 @@ export function QuadsBoard({
          {isError && !erroSemDado && !isLoading && (
             <div
                role="status"
-               className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+               className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900"
             >
                A atualização falhou — mostrando os últimos dados.
                <button
@@ -179,15 +178,15 @@ function ErrorBoard({
 }) {
    return (
       <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 whitespace-normal">
-         <p className="text-sm font-semibold text-slate-700">
+         <p className="text-xs font-semibold text-slate-700">
             Erro ao carregar os quadrinhos
          </p>
-         <p className="text-center text-sm text-slate-500">
+         <p className="text-center text-xs text-slate-500">
             Não foi possível buscar os dados. Verifique a conexão.
          </p>
          <Button
             color="light"
-            size="sm"
+            size="xs"
             className="mt-1"
             onClick={onRetry}
             disabled={isFetching}
@@ -204,12 +203,12 @@ function EmptyBoard({ hasTypes }: { hasTypes: boolean }) {
          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
             <HiOutlineClipboardList className="h-8 w-8 text-slate-400" />
          </div>
-         <p className="text-sm font-semibold text-slate-700">
+         <p className="text-xs font-semibold text-slate-700">
             {hasTypes
                ? "Nenhum quadrinho encontrado"
                : "Nenhum quadrinho configurado"}
          </p>
-         <p className="text-center text-sm text-slate-500">
+         <p className="text-center text-xs text-slate-500">
             {hasTypes
                ? "Não há registros para a função e o quadrinho selecionados."
                : "Esta organização ainda não tem tipos de quadrinho para esta função."}
@@ -220,7 +219,7 @@ function EmptyBoard({ hasTypes }: { hasTypes: boolean }) {
                   as={Link}
                   href="/ops/quads/gerenciar"
                   color="light"
-                  size="sm"
+                  size="xs"
                   className="mt-1 font-semibold"
                >
                   <FaSliders className="mr-2 h-4 w-4" />

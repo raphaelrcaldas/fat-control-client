@@ -66,11 +66,11 @@ export function GestaoFiscalCard({
 
          {/* Sem teto o número grande passa a ser o comprometido: exibir o teto
              zerado como destaque seria dizer que o exercício não tem nada. */}
-         <div className="mb-4 text-3xl font-bold text-slate-900">
+         <div className="mb-4 text-2xl font-bold text-slate-900">
             {realCurrency(semTeto ? comprometido : orcamento)}
          </div>
 
-         <div className="mb-1 flex justify-between text-sm text-slate-500">
+         <div className="mb-1 flex justify-between text-xs text-slate-500">
             <span>
                {semTeto
                   ? "Comprometido"

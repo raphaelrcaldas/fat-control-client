@@ -122,13 +122,13 @@ export function DeleteComissModal({
             </span>
          </ModalHeader>
 
-         <ModalBody className="space-y-4">
+         <ModalBody className="space-y-3 p-3.5 sm:p-5">
             {/* Quem e qual período: duas linhas, como as missões, para o
                 nome não disputar espaço com o período no celular. */}
             <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
                <div className="flex items-center justify-between gap-2">
                   <span
-                     className="truncate text-sm font-semibold text-slate-900 uppercase"
+                     className="truncate text-xs font-semibold text-slate-900 uppercase"
                      title={militar}
                   >
                      {militar}
@@ -144,7 +144,7 @@ export function DeleteComissModal({
                   >
                      {comiss.user.nome_completo}
                   </span>
-                  <span className="shrink-0 font-mono text-xs whitespace-nowrap text-slate-600">
+                  <span className="shrink-0 font-mono text-xs tracking-tighter whitespace-nowrap text-slate-600 sm:tracking-normal">
                      {formatNaiveDate(comiss.data_ab)} –{" "}
                      {formatNaiveDate(comiss.data_fc)}
                   </span>
@@ -153,7 +153,7 @@ export function DeleteComissModal({
 
             {/* Situação */}
             {!deletePreview && (
-               <p className="text-sm text-slate-600">
+               <p className="text-xs text-slate-600">
                   O comissionamento será excluído. Se houver missões vinculadas,
                   elas serão listadas para você conferir antes de confirmar.{" "}
                   <span className="font-medium text-red-600">
@@ -166,7 +166,7 @@ export function DeleteComissModal({
                (recusada ? (
                   <div
                      role="alert"
-                     className="flex gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+                     className="flex gap-2 rounded border border-red-200 bg-red-50 p-3 text-xs text-red-800"
                   >
                      <HiXCircle
                         aria-hidden="true"
@@ -212,7 +212,7 @@ export function DeleteComissModal({
                      </div>
                   </div>
                ) : (
-                  <div className="flex gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                  <div className="flex gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                      <HiExclamation
                         aria-hidden="true"
                         className="mt-0.5 h-5 w-5 shrink-0"
@@ -250,10 +250,10 @@ export function DeleteComissModal({
                               )}
                            >
                               <div className="flex items-center justify-between gap-2">
-                                 <span className="text-sm font-medium whitespace-nowrap text-slate-900 uppercase">
+                                 <span className="text-xs font-medium whitespace-nowrap text-slate-900 uppercase">
                                     {m.tipo_doc} {m.n_doc}
                                  </span>
-                                 <span className="font-mono text-xs whitespace-nowrap text-slate-500">
+                                 <span className="font-mono text-xs tracking-tighter whitespace-nowrap text-slate-500 sm:tracking-normal">
                                     {formatNaiveDate(m.afast)} –{" "}
                                     {formatNaiveDate(m.regres)}
                                  </span>
@@ -300,6 +300,8 @@ export function DeleteComissModal({
             <div className="flex w-full justify-end gap-2">
                <Button
                   ref={cancelarRef}
+                  size="sm"
+                  className="text-xs"
                   color="gray"
                   onClick={onCancel}
                   disabled={isDeleting}
@@ -309,11 +311,12 @@ export function DeleteComissModal({
                {recusada ? (
                   <Button
                      key="recheck"
+                     size="sm"
                      color="light"
                      onClick={onRecheck}
                      disabled={isDeleting}
                      aria-busy={isDeleting}
-                     className="whitespace-nowrap"
+                     className="text-xs whitespace-nowrap"
                   >
                      {isDeleting ? (
                         <>
@@ -331,11 +334,12 @@ export function DeleteComissModal({
                ) : (
                   <Button
                      key={`confirmar-${fase}`}
+                     size="sm"
                      color="red"
                      onClick={onConfirm}
                      disabled={isDeleting || guarda}
                      aria-busy={isDeleting}
-                     className="whitespace-nowrap"
+                     className="text-xs whitespace-nowrap"
                   >
                      {isDeleting ? (
                         <>

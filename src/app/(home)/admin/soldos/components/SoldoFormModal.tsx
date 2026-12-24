@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -88,9 +89,9 @@ export default function SoldoFormModal({
    };
 
    return (
-      <Modal show={show} onClose={handleClose} size="lg" dismissible>
+      <Modal show={show} onClose={handleClose} size="md" dismissible>
          <ModalHeader>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-base sm:text-lg">
                <HiCurrencyDollar className="h-6 w-6 text-slate-600" />
                {editingSoldo ? "Editar Soldo" : "Novo Soldo"}
             </div>
@@ -98,12 +99,16 @@ export default function SoldoFormModal({
          <ModalBody>
             <form
                onSubmit={handleSubmit(handleFormSubmit)}
-               className="space-y-4"
+               className="space-y-3.5"
             >
                {/* Posto/Graduação */}
                <div>
-                  <Label htmlFor="pg">Posto/Graduação *</Label>
+                  <Label className="text-xs" htmlFor="pg">
+                     Posto/Graduação *
+                  </Label>
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="pg"
                      {...register("pg")}
                      color={errors.pg ? "failure" : undefined}
@@ -116,7 +121,7 @@ export default function SoldoFormModal({
                      ))}
                   </Select>
                   {errors.pg && (
-                     <p className="mt-1 text-sm text-red-600">
+                     <p className="mt-1 text-xs text-red-600">
                         {errors.pg.message}
                      </p>
                   )}
@@ -124,8 +129,12 @@ export default function SoldoFormModal({
 
                {/* Valor */}
                <div>
-                  <Label htmlFor="valor">Valor (R$) *</Label>
+                  <Label className="text-xs" htmlFor="valor">
+                     Valor (R$) *
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="valor"
                      type="number"
                      step="0.01"
@@ -134,31 +143,39 @@ export default function SoldoFormModal({
                      color={errors.valor ? "failure" : undefined}
                   />
                   {errors.valor && (
-                     <p className="mt-1 text-sm text-red-600">
+                     <p className="mt-1 text-xs text-red-600">
                         {errors.valor.message}
                      </p>
                   )}
                </div>
 
                {/* Datas */}
-               <div className="grid grid-cols-2 gap-4">
+               <div className="grid grid-cols-2 gap-3.5">
                   <div>
-                     <Label htmlFor="data_inicio">Data de Início *</Label>
+                     <Label className="text-xs" htmlFor="data_inicio">
+                        Data de Início *
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="data_inicio"
                         type="date"
                         {...register("data_inicio")}
                         color={errors.data_inicio ? "failure" : undefined}
                      />
                      {errors.data_inicio && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="mt-1 text-xs text-red-600">
                            {errors.data_inicio.message}
                         </p>
                      )}
                   </div>
                   <div>
-                     <Label htmlFor="data_fim">Data de Fim (opcional)</Label>
+                     <Label className="text-xs" htmlFor="data_fim">
+                        Data de Fim (opcional)
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="data_fim"
                         type="date"
                         {...register("data_fim")}
@@ -169,6 +186,8 @@ export default function SoldoFormModal({
                {/* Botões */}
                <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
                   <Button
+                     className="text-xs"
+                     size="sm"
                      color="gray"
                      onClick={handleClose}
                      disabled={submitting}
@@ -176,6 +195,8 @@ export default function SoldoFormModal({
                      Cancelar
                   </Button>
                   <Button
+                     className="text-xs"
+                     size="sm"
                      color="dark"
                      type="submit"
                      disabled={

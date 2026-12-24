@@ -153,7 +153,7 @@ export function CustoMissao({
             theme={{ base: "rounded border-slate-200 shadow-sm" }}
             content={
                // A prévia rola só o miolo: pede coluna flex com teto.
-               <div className="flex max-h-[min(480px,calc(100dvh-160px))] w-[320px] flex-col">
+               <div className="flex max-h-[min(480px,calc(100dvh-160px))] w-[320px] max-w-[calc(100vw-(--spacing(4)))] flex-col">
                   {previa}
                </div>
             }

@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Button,
@@ -68,15 +69,21 @@ export function FuncaoFormModal({
       form.nome.trim() !== "" && form.nome_curto.trim() !== "" && codValido;
 
    return (
-      <Modal show={show} onClose={onClose} size="md">
+      <Modal show={show} onClose={onClose} size="sm">
          <ModalHeader>
-            {editando ? `Editar função ${funcao.cod}` : "Nova função"}
+            <span className="block text-base sm:text-lg">
+               {editando ? `Editar função ${funcao.cod}` : "Nova função"}
+            </span>
          </ModalHeader>
          <ModalBody>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3.5">
                <div className="flex flex-col gap-2">
-                  <Label htmlFor="func-cod">Código</Label>
+                  <Label className="text-xs" htmlFor="func-cod">
+                     Código
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="func-cod"
                      value={form.cod}
                      maxLength={3}
@@ -97,8 +104,12 @@ export function FuncaoFormModal({
                </div>
 
                <div className="flex flex-col gap-2">
-                  <Label htmlFor="func-ordem">Ordem</Label>
+                  <Label className="text-xs" htmlFor="func-ordem">
+                     Ordem
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="func-ordem"
                      type="number"
                      min={0}
@@ -114,8 +125,12 @@ export function FuncaoFormModal({
                </div>
 
                <div className="col-span-2 flex flex-col gap-2">
-                  <Label htmlFor="func-nome">Nome</Label>
+                  <Label className="text-xs" htmlFor="func-nome">
+                     Nome
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="func-nome"
                      value={form.nome}
                      placeholder="Piloto"
@@ -126,8 +141,12 @@ export function FuncaoFormModal({
                </div>
 
                <div className="flex flex-col gap-2">
-                  <Label htmlFor="func-curto">Nome curto</Label>
+                  <Label className="text-xs" htmlFor="func-curto">
+                     Nome curto
+                  </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="func-curto"
                      value={form.nome_curto}
                      placeholder="Obs-SAR"
@@ -138,9 +157,13 @@ export function FuncaoFormModal({
                </div>
 
                <div className="flex flex-col gap-2">
-                  <Label htmlFor="func-cor">Cor</Label>
+                  <Label className="text-xs" htmlFor="func-cor">
+                     Cor
+                  </Label>
                   <div className="flex items-center gap-2">
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="func-cor"
                         className="flex-1"
                         value={form.cor}
@@ -157,7 +180,7 @@ export function FuncaoFormModal({
                      <span
                         aria-hidden
                         className={clsx(
-                           "size-9 shrink-0 rounded-md",
+                           "size-8 shrink-0 rounded-md",
                            getFuncColors(form.cor).bar
                         )}
                      />
@@ -166,7 +189,7 @@ export function FuncaoFormModal({
 
                <Label
                   htmlFor="func-esporadica"
-                  className="col-span-2 flex cursor-pointer items-center gap-2"
+                  className="col-span-2 flex cursor-pointer items-center gap-2 text-xs"
                >
                   <Checkbox
                      id="func-esporadica"
@@ -176,14 +199,14 @@ export function FuncaoFormModal({
                         setForm((f) => ({ ...f, esporadica: !f.esporadica }))
                      }
                   />
-                  <span className="text-sm text-slate-700">
+                  <span className="text-xs text-slate-700">
                      Função esporádica (sem controle de posição a bordo)
                   </span>
                </Label>
 
                <Label
                   htmlFor="func-active"
-                  className="col-span-2 flex cursor-pointer items-center gap-2"
+                  className="col-span-2 flex cursor-pointer items-center gap-2 text-xs"
                >
                   <Checkbox
                      id="func-active"
@@ -193,7 +216,7 @@ export function FuncaoFormModal({
                         setForm((f) => ({ ...f, active: !f.active }))
                      }
                   />
-                  <span className="text-sm text-slate-700">
+                  <span className="text-xs text-slate-700">
                      Ativa (disponível para as unidades escolherem)
                   </span>
                </Label>
@@ -201,6 +224,8 @@ export function FuncaoFormModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               className="text-xs"
+               size="sm"
                color="primary"
                disabled={!podeSalvar || isSaving}
                aria-busy={isSaving}
@@ -217,7 +242,13 @@ export function FuncaoFormModal({
                   "Salvar"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               className="text-xs"
+               size="sm"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

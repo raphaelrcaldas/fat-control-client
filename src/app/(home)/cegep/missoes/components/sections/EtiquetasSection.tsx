@@ -41,8 +41,9 @@ export function EtiquetasSection({
                         {editMode && (
                            <button
                               onClick={() => toggleEtiqueta(etiqueta)}
-                              className="ml-0.5 rounded-full p-0.5 hover:bg-white/20"
+                              className="-my-1 -mr-1.5 grid size-[24px] shrink-0 place-items-center rounded-full hover:bg-white/20"
                               title="Remover etiqueta"
+                              aria-label={`Remover etiqueta ${etiqueta.nome}`}
                            >
                               <HiX className="h-3 w-3" />
                            </button>
@@ -69,7 +70,7 @@ export function EtiquetasSection({
                      </div>
                   </div>
                ) : erroEtiquetas && etiquetasDisponiveis.length === 0 ? (
-                  <div className="flex items-center gap-3 text-sm text-slate-500">
+                  <div className="flex items-center gap-3 text-xs text-slate-500">
                      <span>Não foi possível carregar as etiquetas.</span>
                      <button
                         type="button"
@@ -81,7 +82,7 @@ export function EtiquetasSection({
                      </button>
                   </div>
                ) : etiquetasDisponiveis.length === 0 ? (
-                  <p className="text-sm text-slate-500 italic">
+                  <p className="text-xs text-slate-500 italic">
                      Nenhuma etiqueta disponível. Crie etiquetas na aba
                      Configurações.
                   </p>
@@ -115,7 +116,7 @@ export function EtiquetasSection({
          )}
 
          {!editMode && etiquetasMissao.length === 0 && (
-            <p className="text-sm text-slate-500 italic">
+            <p className="text-xs text-slate-500 italic">
                Nenhuma etiqueta atribuída a esta missão.
             </p>
          )}

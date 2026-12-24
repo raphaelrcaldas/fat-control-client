@@ -61,14 +61,16 @@ function PeriodoCard({
    valor,
 }: PeriodoCardProps) {
    return (
-      <div className="rounded bg-slate-50 p-4">
+      <div className="rounded bg-slate-50 p-3">
          <h4
-            className={`mb-1 flex items-center gap-2 text-sm font-semibold ${titleClass}`}
+            className={`mb-1 flex items-center gap-2 text-xs font-semibold ${titleClass}`}
          >
             <div className={`h-2 w-2 rounded-full ${dotClass}`} />
             {titulo}
          </h4>
-         <div className="grid grid-cols-3 gap-4">
+         {/* No celular a coluna do valor segue o conteúdo: em um terço,
+             "R$ 113.413,20" passava da caixa. */}
+         <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-3 sm:gap-4">
             <Stat valor={data} label={dataLabel} />
             <Stat valor={Number(qtd).toFixed(1)} label="Ajuda de Custo" />
             <Stat valor={realCurrency(valor)} label="Valor" />
@@ -80,7 +82,7 @@ function PeriodoCard({
 function Stat({ valor, label }: { valor: string; label: string }) {
    return (
       <div className="text-center">
-         <span className="block text-base font-semibold text-gray-900 tabular-nums">
+         <span className="block text-sm font-semibold text-gray-900 tabular-nums">
             {valor}
          </span>
          <span className="text-xs text-gray-500">{label}</span>

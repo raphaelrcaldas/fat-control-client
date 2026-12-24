@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Table,
    TableHead,
@@ -34,10 +35,10 @@ interface ProjetosTableProps {
    onDelete: (projeto: ProjetoAdminOut) => void;
 }
 
-/** Respiro horizontal menor no celular: com o `px-6` do tema as quatro
+/** Respiro horizontal menor no celular: com o `px-5` do tema as quatro
  *  colunas passam de 360px e as ações ficam atrás do scroll lateral; o
- *  `px-2` devolve ao nome do modelo o espaço que ele perde truncando. */
-const CELL = "px-2 sm:px-6";
+ *  `px-1.5` devolve ao nome do modelo o espaço que ele perde truncando. */
+const CELL = "px-1.5 sm:px-5";
 
 /** Cabeçalho compartilhado pela tabela e pelo skeleton — as larguras precisam
  *  ser as mesmas nos dois para não haver salto quando os dados chegam. */
@@ -45,12 +46,12 @@ function ProjetosTableHead() {
    return (
       <TableHead>
          <TableRow>
-            <TableHeadCell className={clsx(CELL, "sm:w-20")}>
+            <TableHeadCell className={clsx(CELL, "sm:w-18")}>
                Projeto
             </TableHeadCell>
             {/* Largura fixa no desktop (a célula trunca): cabe "SIM KC-390" +
                 selo SIMULADOR com folga, e o skeleton fica igual à carga. */}
-            <TableHeadCell className={clsx(CELL, "sm:w-56")}>
+            <TableHeadCell className={clsx(CELL, "sm:w-49")}>
                Modelo
             </TableHeadCell>
             <TableHeadCell className={CELL}>
@@ -61,7 +62,7 @@ function ProjetosTableHead() {
                </span>
                <span className="sr-only sm:not-sr-only">Organizações</span>
             </TableHeadCell>
-            <TableHeadCell className={clsx(CELL, "sm:w-28")}>
+            <TableHeadCell className={clsx(CELL, "sm:w-25")}>
                <span className="sr-only">Ações</span>
             </TableHeadCell>
          </TableRow>
@@ -70,7 +71,7 @@ function ProjetosTableHead() {
 }
 
 const ACAO_CLASS =
-   "inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+   "inline-flex items-center justify-center rounded p-1.5 text-gray-400 transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ProjetosTable({
    projetos,
@@ -82,7 +83,7 @@ export function ProjetosTable({
 }: ProjetosTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <ProjetosTableHead />
             <TableBody className="divide-y">
                {projetos.map((projeto) => {
@@ -95,7 +96,7 @@ export function ProjetosTable({
                   return (
                      <TableRow key={projeto.id_projeto} className="bg-white">
                         <TableCell className={CELL}>
-                           <span className="inline-grid size-9 place-items-center rounded-md bg-slate-100 font-mono text-xs font-bold text-slate-700 uppercase">
+                           <span className="inline-grid size-8 place-items-center rounded-md bg-slate-100 font-mono text-xs font-bold text-slate-700 uppercase">
                               {projeto.id_projeto}
                            </span>
                         </TableCell>
@@ -122,7 +123,7 @@ export function ProjetosTable({
                                  // celular a forma curta, como no cabeçalho, e
                                  // fora do truncamento: é o que identifica o
                                  // simulador quando o nome é cortado.
-                                 <span className="ml-2 inline-flex shrink-0 items-center rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wide text-slate-700 uppercase ring-1 ring-slate-200 ring-inset">
+                                 <span className="ml-1.5 inline-flex shrink-0 items-center rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wide text-slate-700 uppercase ring-1 ring-slate-200 ring-inset">
                                     <span aria-hidden className="sm:hidden">
                                        Sim
                                     </span>
@@ -201,7 +202,7 @@ export function ProjetosTable({
                                     )}
                                     aria-label={`Organizações que operam o ${projeto.modelo}`}
                                  >
-                                    <FaSitemap className="h-4 w-4" />
+                                    <FaSitemap className="h-3.5 w-3.5" />
                                  </button>
                               </Tooltip>
                               <Tooltip content="Editar projeto">
@@ -215,7 +216,7 @@ export function ProjetosTable({
                                     )}
                                     aria-label={`Editar projeto ${projeto.modelo}`}
                                  >
-                                    <FaPenToSquare className="h-4 w-4" />
+                                    <FaPenToSquare className="h-3.5 w-3.5" />
                                  </button>
                               </Tooltip>
                               <Tooltip content="Excluir projeto">
@@ -229,7 +230,7 @@ export function ProjetosTable({
                                     )}
                                     aria-label={`Excluir projeto ${projeto.modelo}`}
                                  >
-                                    <FaTrashCan className="h-4 w-4" />
+                                    <FaTrashCan className="h-3.5 w-3.5" />
                                  </button>
                               </Tooltip>
                            </div>
@@ -253,7 +254,7 @@ export function ProjetosTableSkeleton({ rows = 4 }: { rows?: number }) {
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando projetos…</span>
-         <Table hoverable aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} hoverable aria-hidden>
             <ProjetosTableHead />
             <TableBody className="divide-y">
                {Array.from({ length: rows }).map((_, i) => {
@@ -261,12 +262,12 @@ export function ProjetosTableSkeleton({ rows = 4 }: { rows?: number }) {
                   return (
                      <TableRow key={i} className="bg-white">
                         <TableCell className={CELL}>
-                           <Skeleton className="size-9 rounded-md" />
+                           <Skeleton className="size-8 rounded-md" />
                         </TableCell>
                         <TableCell
                            className={clsx(CELL, "max-w-0 max-sm:w-full")}
                         >
-                           <Skeleton className="h-4 w-20 sm:w-28" />
+                           <Skeleton className="h-4 w-18 sm:w-25" />
                         </TableCell>
                         <TableCell className={CELL}>
                            <div className="flex flex-nowrap items-center gap-1">

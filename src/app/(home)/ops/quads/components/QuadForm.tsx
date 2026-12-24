@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useId, useMemo, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Button,
    Label,
@@ -192,7 +193,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
       <Modal
          show={show}
          onClose={cleanAndClose}
-         size="md"
+         size="sm"
          popup
          dismissible
          aria-labelledby={titleId}
@@ -211,19 +212,19 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
          }}
       >
          {/* Cabeçalho */}
-         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-700">
             <div className="flex items-center gap-3">
-               <div className="bg-primary-600 flex size-10 items-center justify-center rounded-md shadow">
+               <div className="bg-primary-600 flex size-9 items-center justify-center rounded-md shadow">
                   <HiOutlineClipboardList className="size-5 text-white" />
                </div>
                <div>
                   <h3
                      id={titleId}
-                     className="text-base leading-tight font-semibold text-gray-800 dark:text-white"
+                     className="text-sm leading-tight font-semibold text-gray-800 dark:text-white"
                   >
                      {quad ? "Atualizar Quadrinho" : "Adicionar Quadrinho"}
                   </h3>
-                  <p className="text-sm font-semibold text-gray-500 uppercase dark:text-slate-400">
+                  <p className="text-xs font-semibold text-gray-500 uppercase dark:text-slate-400">
                      {`${trip?.user?.p_g} ${trip?.user?.nome_guerra}` ||
                         "Tripulante"}
                   </p>
@@ -240,7 +241,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
          </div>
 
          <ModalBody className="p-0!">
-            <div className="space-y-5 px-5 py-5">
+            <div className="space-y-4 px-4 py-4">
                {!quad && (
                   <div className="space-y-2">
                      <Label
@@ -268,7 +269,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                                  aria-pressed={active}
                                  onClick={() => setInputType(id)}
                                  className={clsx(
-                                    "relative z-10 flex items-center justify-center gap-2 rounded px-3 py-2 text-sm font-medium transition-colors duration-150",
+                                    "relative z-10 flex items-center justify-center gap-2 rounded px-3 py-2 text-xs font-medium transition-colors duration-150",
                                     active
                                        ? "text-primary-600 dark:text-primary-400 bg-white shadow-sm dark:bg-slate-900"
                                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
@@ -283,7 +284,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                   </div>
                )}
 
-               <div className="min-h-36 space-y-3">
+               <div className="min-h-31 space-y-2.5">
                   {inputType === "data" ? (
                      <>
                         <div className="space-y-1.5">
@@ -301,7 +302,8 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                               type="date"
                               autoComplete="off"
                               autoFocus
-                              sizing="md"
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                            />
                         </div>
 
@@ -321,7 +323,8 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                                  type="date"
                                  autoComplete="off"
                                  min={startDate || undefined}
-                                 sizing="md"
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
                               />
                               {dateCount > 0 && (
                                  <div className="border-primary-100 bg-primary-50 dark:border-primary-900/40 dark:bg-primary-950/40 flex items-center gap-2 rounded border px-3 py-2">
@@ -356,7 +359,8 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                            autoFocus
                            min="0"
                            placeholder="Digite a quantidade"
-                           sizing="md"
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                         />
                      </div>
                   )}
@@ -372,7 +376,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                   </Label>
                   <Textarea
                      id="obs"
-                     className="resize-none placeholder:text-slate-400"
+                     className="resize-none text-xs placeholder:text-slate-400"
                      value={!obs ? "" : obs}
                      onChange={(e) => setObs(e.target.value)}
                      placeholder="Adicione uma observação (opcional)"
@@ -381,21 +385,23 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                </div>
             </div>
 
-            <div className="sticky bottom-0 flex gap-3 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-700 dark:bg-slate-900">
+            <div className="sticky bottom-0 flex gap-2.5 border-t border-slate-200 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900">
                <Button
+                  size="sm"
                   color="gray"
                   onClick={cleanAndClose}
                   disabled={loading}
-                  className="flex-1"
+                  className="flex-1 text-xs"
                >
                   Cancelar
                </Button>
                <Button
+                  size="sm"
                   color="primary"
                   onClick={handleSubmit}
                   disabled={loading || !isFormValid()}
                   aria-busy={loading}
-                  className="flex-1"
+                  className="flex-1 text-xs"
                >
                   {loading ? (
                      <div className="flex items-center gap-2">

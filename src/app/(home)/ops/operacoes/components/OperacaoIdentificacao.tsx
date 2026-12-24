@@ -32,7 +32,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
 
    return (
       <header className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 sm:px-5">
+         <div className="flex flex-wrap items-start justify-between gap-3 px-3.5 py-2.5 sm:px-5">
             <div className="min-w-0">
                <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>{TIPO_LABEL[op.tipo]}</span>
@@ -61,7 +61,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
                      {STATUS_LABEL[op.status]}
                   </span>
                </div>
-               <h1 className="text-2xl leading-tight font-semibold tracking-tight break-words text-slate-950 uppercase sm:text-[28px]">
+               <h1 className="text-xl leading-tight font-semibold tracking-tight break-words text-slate-950 uppercase sm:text-[28px]">
                   {op.nome}
                </h1>
             </div>
@@ -69,7 +69,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
             <div className="flex shrink-0 items-center gap-2">
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => router.push("/ops/operacoes")}
                   className="gap-1.5"
                >
@@ -78,7 +78,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
                <PermBased resource="ops.operacoes" requiredPerm="create">
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={onEdit}
                      className="gap-1.5"
                   >
@@ -88,7 +88,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
                <PermBased resource="ops.operacoes" requiredPerm="delete">
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={onDelete}
                      aria-label="Excluir operação"
                      title="Excluir operação"
@@ -103,7 +103,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
          <dl className="grid grid-cols-2 border-t border-slate-200 bg-slate-50/70 md:grid-cols-4">
             <Fato rotulo="Período">
                {isoDateToShort(op.data_inicio)} → {isoDateToShort(op.data_fim)}{" "}
-               <span className="font-normal text-slate-500">
+               <span className="font-normal whitespace-nowrap text-slate-500">
                   · {op.dias} {op.dias === 1 ? "dia" : "dias"}
                </span>
             </Fato>
@@ -133,7 +133,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
          </dl>
 
          {op.obs && (
-            <p className="max-w-[82ch] border-t border-slate-200 px-4 py-2.5 text-sm leading-relaxed break-words text-slate-600 sm:px-5">
+            <p className="max-w-[82ch] border-t border-slate-200 px-3.5 py-2.5 text-xs leading-relaxed break-words text-slate-600 sm:px-5">
                {op.obs}
             </p>
          )}
@@ -149,11 +149,11 @@ function Fato({
    children: React.ReactNode;
 }) {
    return (
-      <div className="min-w-0 border-slate-200 px-4 py-2 not-first:border-l max-md:nth-[n+3]:border-t max-md:nth-[odd]:border-l-0 sm:px-5">
+      <div className="min-w-0 border-slate-200 px-3.5 py-2 not-first:border-l max-md:nth-[n+3]:border-t max-md:nth-[odd]:border-l-0 sm:px-5">
          <dt className="font-mono text-[9px] font-bold tracking-[0.2em] text-slate-500 uppercase">
             {rotulo}
          </dt>
-         <dd className="truncate text-sm font-semibold text-slate-800">
+         <dd className="text-xs font-semibold break-words text-slate-800">
             {children}
          </dd>
       </div>

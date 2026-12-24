@@ -12,13 +12,13 @@ export function ImportNoChangesModal({
    onClose,
 }: ImportNoChangesModalProps) {
    return (
-      <Modal show={show} size="md" onClose={onClose} popup>
+      <Modal show={show} size="sm" onClose={onClose} popup>
          <ModalHeader />
          <ModalBody>
             <div className="text-center">
-               <div className="mx-auto my-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 ring-4 ring-emerald-100">
+               <div className="mx-auto my-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 ring-4 ring-emerald-100">
                   <svg
-                     className="h-7 w-7 text-emerald-600"
+                     className="h-6 w-6 text-emerald-600"
                      fill="none"
                      stroke="currentColor"
                      viewBox="0 0 24 24"
@@ -31,17 +31,17 @@ export function ImportNoChangesModal({
                      />
                   </svg>
                </div>
-               <h3 className="mb-1 text-lg font-bold text-gray-900">
+               <h3 className="mb-1 text-base font-bold text-gray-900">
                   Importação concluída
                </h3>
-               <p className="mb-4 text-sm text-gray-500">
+               <p className="mb-3.5 text-xs text-gray-500">
                   As horas alocadas para{" "}
                   <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 font-semibold text-gray-700">
                      {anoRef}
                   </span>{" "}
                   já estão atualizadas — nenhuma alteração necessária.
                </p>
-               <div className="mx-auto mb-5 flex items-start gap-2.5 rounded border border-blue-200 bg-blue-50 px-3 py-2.5 text-left">
+               <div className="mx-auto mb-4 flex items-start gap-2.5 rounded border border-blue-200 bg-blue-50 px-3 py-2.5 text-left">
                   <svg
                      className="mt-0.5 h-4 w-4 shrink-0 text-blue-500"
                      fill="currentColor"
@@ -57,7 +57,12 @@ export function ImportNoChangesModal({
                      Apenas os meses voados (SAGEM) foram atualizados.
                   </p>
                </div>
-               <Button color="gray" className="mx-auto" onClick={onClose}>
+               <Button
+                  size="sm"
+                  color="gray"
+                  className="mx-auto text-xs"
+                  onClick={onClose}
+               >
                   Entendido
                </Button>
             </div>

@@ -9,7 +9,7 @@ function TableRowsSkeleton({ rows }: { rows: number }) {
    return (
       <div className="hidden overflow-hidden rounded border border-slate-200 bg-white md:block">
          {/* Cabeçalho da tabela */}
-         <div className="flex items-center gap-4 border-b border-slate-200 bg-gray-50 px-3 py-2">
+         <div className="flex items-center gap-3.5 border-b border-slate-200 bg-gray-50 px-3 py-2">
             <Skeleton className="h-3 w-40" />
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-3 w-20" />
@@ -20,7 +20,7 @@ function TableRowsSkeleton({ rows }: { rows: number }) {
          {Array.from({ length: rows }).map((_, i) => (
             <div
                key={i}
-               className="flex items-center gap-4 border-b border-slate-100 px-3 py-3 last:border-b-0"
+               className="flex items-center gap-3.5 border-b border-slate-100 px-3 py-3 last:border-b-0"
             >
                <Skeleton className="h-4 w-40" />
                <Skeleton className="h-4 w-24" />
@@ -28,8 +28,8 @@ function TableRowsSkeleton({ rows }: { rows: number }) {
                <Skeleton className="h-4 w-20" />
                <Skeleton className="h-5 w-16" />
                <div className="ml-auto flex gap-1">
-                  <Skeleton className="h-8 w-8 rounded" />
-                  <Skeleton className="h-8 w-8 rounded" />
+                  <Skeleton className="h-9 w-9 rounded" />
+                  <Skeleton className="h-9 w-9 rounded" />
                </div>
             </div>
          ))}
@@ -45,7 +45,7 @@ export function DiariaSkeleton() {
             <div
                key={i}
                aria-hidden
-               className="rounded border border-slate-200 bg-slate-50 p-4"
+               className="rounded border border-slate-200 bg-slate-50 p-3.5"
             >
                <Skeleton className="mb-3 h-4 w-56" />
                <TableRowsSkeleton rows={rows} />

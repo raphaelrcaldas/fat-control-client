@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useEffect } from "react";
 import {
    Modal,
@@ -149,18 +150,24 @@ export function PermissionFormModal({
       <Modal
          show={show}
          onClose={handleClose}
-         size="md"
+         size="sm"
          dismissible={!isSaving}
       >
          <ModalHeader>
-            {editingPermission ? "Editar Permissão" : "Nova Permissão"}
+            <span className="block text-base sm:text-lg">
+               {editingPermission ? "Editar Permissão" : "Nova Permissão"}
+            </span>
          </ModalHeader>
          <form onSubmit={handleSubmit}>
             <ModalBody>
-               <div className="space-y-4">
+               <div className="space-y-3.5">
                   <div className="space-y-1">
-                     <Label htmlFor="permission-resource">Recurso</Label>
+                     <Label className="text-xs" htmlFor="permission-resource">
+                        Recurso
+                     </Label>
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="permission-resource"
                         name="resource_id"
                         value={formData.resource_id}
@@ -186,7 +193,7 @@ export function PermissionFormModal({
                      {formErrors.resource_id && (
                         <p
                            id="permission-resource-error"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                            role="alert"
                         >
                            {formErrors.resource_id}
@@ -195,7 +202,7 @@ export function PermissionFormModal({
                      {editingPermission && (
                         <p
                            id="permission-resource-hint"
-                           className="text-sm text-gray-500"
+                           className="text-xs text-gray-500"
                         >
                            O recurso não pode ser alterado
                         </p>
@@ -203,7 +210,7 @@ export function PermissionFormModal({
                   </div>
 
                   <div className="space-y-1.5">
-                     <Label>Ação</Label>
+                     <Label className="text-xs">Ação</Label>
                      {actionSuggestions.length > 0 ? (
                         <div
                            role="radiogroup"
@@ -222,7 +229,7 @@ export function PermissionFormModal({
                                     aria-checked={active}
                                     onClick={() => handleSelectAction(action)}
                                     className={clsx(
-                                       "rounded-md border px-2 py-1.5 text-center font-mono text-sm font-medium transition-colors",
+                                       "rounded-md border px-2 py-1.5 text-center font-mono text-xs font-medium transition-colors",
                                        active
                                           ? clsx(
                                                chip.bg,
@@ -238,14 +245,14 @@ export function PermissionFormModal({
                            })}
                         </div>
                      ) : (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                            Nenhuma ação disponível.
                         </p>
                      )}
                      {formErrors.name && (
                         <p
                            id="permission-name-error"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                            role="alert"
                         >
                            {formErrors.name}
@@ -254,8 +261,15 @@ export function PermissionFormModal({
                   </div>
 
                   <div className="space-y-1">
-                     <Label htmlFor="permission-description">Descrição</Label>
+                     <Label
+                        className="text-xs"
+                        htmlFor="permission-description"
+                     >
+                        Descrição
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="permission-description"
                         name="description"
                         type="text"
@@ -273,7 +287,7 @@ export function PermissionFormModal({
                      {formErrors.description && (
                         <p
                            id="permission-description-error"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                            role="alert"
                         >
                            {formErrors.description}
@@ -284,6 +298,8 @@ export function PermissionFormModal({
             </ModalBody>
             <ModalFooter>
                <Button
+                  className="text-xs"
+                  size="sm"
                   type="submit"
                   color="dark"
                   disabled={isSaving}
@@ -305,7 +321,13 @@ export function PermissionFormModal({
                      "Criar"
                   )}
                </Button>
-               <Button color="light" onClick={onClose} disabled={isSaving}>
+               <Button
+                  className="text-xs"
+                  size="sm"
+                  color="light"
+                  onClick={onClose}
+                  disabled={isSaving}
+               >
                   Cancelar
                </Button>
             </ModalFooter>

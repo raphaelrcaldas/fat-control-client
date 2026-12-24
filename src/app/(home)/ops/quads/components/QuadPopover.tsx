@@ -22,7 +22,7 @@ export function QuadPopover({ quad }: { quad: Quad }) {
       >
          <span
             className={clsx(
-               "hidden text-center text-sm font-bold text-white tabular-nums",
+               "hidden text-center text-xs font-bold text-white tabular-nums",
                {
                   "sm:block": visual === "comp",
                   "sm:hidden": visual === "reduz",

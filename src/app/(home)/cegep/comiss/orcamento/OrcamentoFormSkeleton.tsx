@@ -11,7 +11,7 @@ function FieldSkeleton() {
    return (
       <div className="space-y-2">
          <FaintBar className="h-3 w-32" />
-         <Bar className="h-10 w-full" />
+         <Bar className="h-9 w-full" />
       </div>
    );
 }
@@ -24,8 +24,8 @@ export function OrcamentoFormSkeleton() {
    return (
       <div role="status">
          <span className="sr-only">Carregando orçamento…</span>
-         <div aria-hidden className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+         <div aria-hidden className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                <FieldSkeleton />
                <FieldSkeleton />
             </div>
@@ -34,8 +34,8 @@ export function OrcamentoFormSkeleton() {
 
             <div>
                <FaintBar className="mb-3 h-4 w-40" />
-               <div className="rounded bg-slate-50 p-4">
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+               <div className="rounded bg-slate-50 p-3.5">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                      <FieldSkeleton />
                      <FieldSkeleton />
                   </div>

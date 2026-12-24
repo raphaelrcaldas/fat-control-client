@@ -35,13 +35,13 @@ export function TripListSkeleton({ rows = 10 }: TripListSkeletonProps) {
          {/* Mobile */}
          <ul aria-hidden className="divide-y divide-slate-100 md:hidden">
             {Array.from({ length: rows }).map((_, i) => (
-               <li key={i} className="flex items-center gap-3 px-4 py-2.5">
-                  <Bar className="w-9 shrink-0" />
+               <li key={i} className="flex items-center gap-2.5 px-3.5 py-2">
+                  <Bar className="w-8 shrink-0" />
                   <div className="min-w-0 flex-1 space-y-1.5">
                      <Bar className="w-24" />
                      <Bar className="w-32" tone="soft" />
                   </div>
-                  <Bar className="h-5 w-18 shrink-0" tone="soft" />
+                  <Bar className="h-5 w-16 shrink-0" tone="soft" />
                   <Bar className="w-4 shrink-0" tone="soft" />
                </li>
             ))}
@@ -76,17 +76,17 @@ export function TripListSkeleton({ rows = 10 }: TripListSkeletonProps) {
                            <Bar className="mx-auto w-10" />
                         </TableCell>
                         <TableCell>
-                           <Bar className="mx-auto h-5 w-18" tone="soft" />
+                           <Bar className="mx-auto h-5 w-16" tone="soft" />
                         </TableCell>
                         <TableCell className="hidden lg:table-cell">
                            <Bar className="mx-auto w-12" tone="soft" />
                         </TableCell>
                         <TableCell>
                            {/* Mesma caixa do link de detalhes (borda +
-                               `p-1.5` + icone `h-4`), e nao uma barra de
+                               `p-1` + icone `h-4`), e nao uma barra de
                                `h-7`: a barra deixava cada linha 1,45px mais
                                baixa, e a lista saltava ~36px na carga. */}
-                           <div className="ml-auto w-fit animate-pulse rounded border border-slate-100 bg-slate-100 p-1.5">
+                           <div className="ml-auto w-fit animate-pulse rounded border border-slate-100 bg-slate-100 p-1">
                               <div className="h-4 w-4" />
                            </div>
                         </TableCell>

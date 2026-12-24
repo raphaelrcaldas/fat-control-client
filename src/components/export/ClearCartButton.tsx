@@ -51,7 +51,7 @@ export function ClearCartButton({
       <>
          <Button
             color="light"
-            size="sm"
+            size="xs"
             onClick={() => alternar(true)}
             disabled={count === 0}
          >

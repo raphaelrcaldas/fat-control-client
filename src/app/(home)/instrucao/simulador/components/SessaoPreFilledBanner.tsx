@@ -35,7 +35,7 @@ export function SessaoPreFilledBanner({
       <div
          role="status"
          className={clsx(
-            "flex items-start gap-3 rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 shadow-sm",
+            "flex items-start gap-3 rounded border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-800 shadow-sm",
             "transition-all duration-200 ease-out motion-reduce:transition-none",
             mounted ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
          )}

@@ -103,6 +103,12 @@ const FILTROS =
    "&ini=2026-01-02&fim=2026-02-03&page=3&per_page=20";
 
 beforeEach(() => {
+   // O jsdom não implementa `matchMedia`, que `useAbaixoDe` lê: desktop.
+   window.matchMedia = (() => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   })) as unknown as typeof window.matchMedia;
    reiniciar();
    consultas.missoes.length = 0;
    consultas.pagamentos.length = 0;

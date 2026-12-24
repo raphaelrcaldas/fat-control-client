@@ -230,9 +230,9 @@ export function UserForm({ userId, onSuccess }: UserFormProps) {
       return (
          <div
             role="alert"
-            className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+            className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
          >
-            <p className="text-sm text-red-800">
+            <p className="text-xs text-red-800">
                Erro ao carregar o cadastro do usuário. Por favor, tente
                novamente.
             </p>
@@ -258,13 +258,12 @@ export function UserForm({ userId, onSuccess }: UserFormProps) {
             showActive={isEditMode}
          />
 
-         <div className="flex justify-end border-t border-gray-200 pt-5">
+         <div className="flex justify-end border-t border-gray-200 pt-4">
             <Button
                color="primary"
                type="submit"
                disabled={!hasChanges || isSubmitting}
                aria-busy={isSubmitting}
-               size="lg"
             >
                {isSubmitting ? (
                   <>

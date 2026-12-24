@@ -63,7 +63,7 @@ export function DuplaCard({
          <article className="mx-0.5 overflow-hidden rounded-md border border-slate-200 bg-white shadow">
             <div
                className={clsx(
-                  "relative flex items-center gap-2 bg-white py-2.5 pr-1.5 pl-3",
+                  "relative flex items-center gap-2 bg-white py-2 pr-1.5 pl-3",
                   // Com sessoes a divisoria e do painel (border-t), que entra
                   // junto da animacao; aqui so o estado vazio precisa dela.
                   !hasSessoes && "border-b border-slate-200"
@@ -106,7 +106,7 @@ export function DuplaCard({
 
                {dupla.obs && (
                   <span
-                     className="max-w-48 shrink truncate rounded-full border border-yellow-300 bg-yellow-100/80 px-4 py-0.5 text-xs font-semibold text-yellow-800 sm:max-w-80"
+                     className="max-w-48 shrink truncate rounded-full border border-yellow-300 bg-yellow-100/80 px-2.5 py-0.5 text-xs font-semibold text-yellow-800 sm:max-w-80"
                      title={dupla.obs}
                   >
                      {dupla.obs}
@@ -114,7 +114,7 @@ export function DuplaCard({
                )}
 
                <span
-                  className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 uppercase"
+                  className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800 uppercase"
                   title={pilotNames}
                >
                   {pilotNames}
@@ -122,7 +122,7 @@ export function DuplaCard({
 
                {hasSessoes && (
                   <span
-                     className="flex shrink-0 items-center gap-1 font-mono text-sm font-semibold text-slate-700 tabular-nums"
+                     className="flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-slate-700 tabular-nums"
                      title={`Total de ${dupla.etapas.length} ${
                         dupla.etapas.length === 1 ? "sessão" : "sessões"
                      }`}
@@ -187,6 +187,7 @@ export function DuplaCard({
                            hoverable
                            className="text-center"
                            theme={{
+                              root: { base: "text-xs" },
                               body: {
                                  cell: { base: "px-1 py-0.5 align-middle" },
                               },
@@ -208,11 +209,11 @@ export function DuplaCard({
             ) : (
                <div className="flex flex-col items-center justify-center gap-2 px-4 py-6 text-gray-500">
                   <MdFlightTakeoff className="h-8 w-8 text-gray-300" />
-                  <p className="text-sm">Nenhuma sessão registrada</p>
+                  <p className="text-xs">Nenhuma sessão registrada</p>
                   {podeAdicionar && (
                      <Button
                         color="light"
-                        size="sm"
+                        size="xs"
                         onClick={() =>
                            router.push(
                               `/instrucao/simulador/missao/${dupla.missaoId}`

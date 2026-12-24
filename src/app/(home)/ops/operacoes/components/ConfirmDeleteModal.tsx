@@ -30,10 +30,14 @@ export function ConfirmDeleteModal({
          <ModalHeader />
          <ModalBody>
             <div className="space-y-4 text-center">
-               <HiExclamation className="mx-auto h-14 w-14 text-gray-400" />
-               <h3 className="text-lg font-normal text-gray-500">{message}</h3>
-               <div className="flex justify-center gap-4">
+               <HiExclamation className="mx-auto h-12 w-12 text-gray-400" />
+               <h3 className="text-base font-normal text-gray-500">
+                  {message}
+               </h3>
+               <div className="flex justify-center gap-3">
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="red"
                      onClick={onConfirm}
                      disabled={isDeleting}
@@ -48,7 +52,13 @@ export function ConfirmDeleteModal({
                         confirmLabel
                      )}
                   </Button>
-                  <Button color="gray" onClick={onClose} disabled={isDeleting}>
+                  <Button
+                     size="sm"
+                     className="text-xs"
+                     color="gray"
+                     onClick={onClose}
+                     disabled={isDeleting}
+                  >
                      Cancelar
                   </Button>
                </div>

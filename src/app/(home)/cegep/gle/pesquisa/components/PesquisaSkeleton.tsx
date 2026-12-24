@@ -29,7 +29,7 @@ export function PesquisaSkeleton({ cards = 4 }: { cards?: number }) {
                         }).map((__, j) => (
                            <div
                               key={j}
-                              className="h-7 w-36 animate-pulse rounded bg-slate-100"
+                              className="h-6.5 w-32 animate-pulse rounded bg-slate-100"
                            />
                         ))}
                      </div>

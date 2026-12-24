@@ -250,7 +250,7 @@ export default function MissaoDetailPage() {
    if (isError && !missao) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                {error instanceof Error
                   ? error.message
                   : "Erro ao carregar a missão."}
@@ -259,13 +259,13 @@ export default function MissaoDetailPage() {
                <button
                   onClick={() => refetch()}
                   disabled={isFetching}
-                  className="text-sm font-medium text-red-600 hover:underline disabled:opacity-50"
+                  className="text-xs font-medium text-red-600 hover:underline disabled:opacity-50"
                >
                   Tentar novamente
                </button>
                <button
                   onClick={handleNavigateBack}
-                  className="text-sm font-medium text-gray-600 hover:underline"
+                  className="text-xs font-medium text-gray-600 hover:underline"
                >
                   Voltar
                </button>
@@ -277,10 +277,10 @@ export default function MissaoDetailPage() {
    if (!missao) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">Missão não encontrada.</p>
+            <p className="text-base text-gray-500">Missão não encontrada.</p>
             <button
                onClick={handleNavigateBack}
-               className="text-sm font-medium text-red-600 hover:underline"
+               className="text-xs font-medium text-red-600 hover:underline"
             >
                Voltar para lista de missões
             </button>
@@ -311,15 +311,15 @@ export default function MissaoDetailPage() {
          {logs.length > 0 && (
             <div className="flex w-full justify-center">
                <div className="w-full max-w-7xl rounded border border-slate-200 bg-white shadow-sm">
-                  <div className="border-b border-slate-200 bg-slate-50/50 px-5 py-3">
-                     <h3 className="font-semibold text-slate-800">
+                  <div className="border-b border-slate-200 bg-slate-50/50 px-4 py-2.5">
+                     <h3 className="text-sm font-semibold text-slate-800">
                         Histórico de Alterações
                      </h3>
                      <p className="text-xs text-slate-500">
                         Registro de criações e atualizações desta missão.
                      </p>
                   </div>
-                  <div className="p-5">
+                  <div className="p-4">
                      <Timeline theme={TIMELINE_DENSO}>
                         {logs.map((log) => (
                            <MissaoLogEntry key={log.id} log={log} />

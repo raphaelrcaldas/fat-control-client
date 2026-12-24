@@ -96,7 +96,12 @@ export default function HistoricoEsfAerPage() {
                   title={`Não foi possível carregar o histórico de ${anoRef}`}
                   description="Verifique a conexão e tente novamente."
                   action={
-                     <Button color="light" size="sm" onClick={() => refetch()}>
+                     <Button
+                        color="light"
+                        size="sm"
+                        className="text-xs"
+                        onClick={() => refetch()}
+                     >
                         Tentar novamente
                      </Button>
                   }
@@ -118,9 +123,9 @@ export default function HistoricoEsfAerPage() {
                      `pointer-events-none` justamente quando é preciso. */
                   <div
                      role="alert"
-                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2"
+                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2"
                   >
-                     <span className="flex items-center gap-2 text-sm text-red-800">
+                     <span className="flex items-center gap-2 text-xs text-red-800">
                         <TbAlertTriangle aria-hidden className="h-4 w-4" />
                         Falha ao atualizar: os dados abaixo não são de {anoRef}.
                      </span>

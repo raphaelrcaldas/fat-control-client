@@ -41,7 +41,7 @@ export default function SoldoStatusBadge({
       <span
          className={clsx(
             "inline-flex items-center gap-1.5",
-            size === "xs" ? "text-xs" : "text-sm",
+            size === "xs" ? "text-xs" : "text-xs",
             cfg.text
          )}
       >

@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useId, useRef, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -123,24 +124,30 @@ export function TipoMissaoFormModal({
       <Modal
          show={show}
          onClose={handleClose}
-         size="lg"
+         size="md"
          dismissible={!isSaving}
          initialFocus={codInputRef}
       >
          <ModalHeader>
-            {editando ? `Editar tipo ${tipo.cod}` : "Novo tipo de missão"}
+            <span className="block text-base sm:text-lg">
+               {editando ? `Editar tipo ${tipo.cod}` : "Novo tipo de missão"}
+            </span>
          </ModalHeader>
          <ModalBody>
             <form
                id={formId}
                noValidate
                onSubmit={handleSubmit(handleFormSubmit)}
-               className="space-y-4"
+               className="space-y-3.5"
             >
-               <div className="grid gap-4 sm:grid-cols-[--spacing(36)_minmax(0,1fr)]">
+               <div className="grid gap-3.5 sm:grid-cols-[--spacing(36)_minmax(0,1fr)]">
                   <div className="flex flex-col gap-2">
-                     <Label htmlFor="tipo-missao-cod">Código</Label>
+                     <Label className="text-xs" htmlFor="tipo-missao-cod">
+                        Código
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="tipo-missao-cod"
                         {...codField}
                         ref={(el) => {
@@ -169,8 +176,12 @@ export function TipoMissaoFormModal({
                   </div>
 
                   <div className="flex flex-col gap-2">
-                     <Label htmlFor="tipo-missao-desc">Descrição</Label>
+                     <Label className="text-xs" htmlFor="tipo-missao-desc">
+                        Descrição
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="tipo-missao-desc"
                         {...register("desc")}
                         placeholder="Ex.: Transporte aéreo logístico"
@@ -188,8 +199,12 @@ export function TipoMissaoFormModal({
                </div>
 
                {codMudou && (
-                  <Alert color="warning" icon={HiExclamation}>
-                     <span className="text-sm">
+                  <Alert
+                     color="warning"
+                     icon={HiExclamation}
+                     className="text-xs"
+                  >
+                     <span className="text-xs">
                         As etapas já lançadas como{" "}
                         <span className="font-mono font-semibold">
                            {tipo.cod}
@@ -206,6 +221,8 @@ export function TipoMissaoFormModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               className="text-xs"
+               size="sm"
                type="submit"
                form={formId}
                color="primary"
@@ -224,7 +241,13 @@ export function TipoMissaoFormModal({
                   "Cadastrar"
                )}
             </Button>
-            <Button color="light" onClick={handleClose} disabled={isSaving}>
+            <Button
+               className="text-xs"
+               size="sm"
+               color="light"
+               onClick={handleClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

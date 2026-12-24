@@ -1,4 +1,5 @@
 "use client";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import { Label, Radio, Select } from "flowbite-react";
 import clsx from "clsx";
@@ -50,11 +51,8 @@ interface QuadsToolbarProps {
  * outro elemento. O texto tem de ser escolhido em JS.
  *
  * A consulta usa a expressão IDÊNTICA à do Tailwind (`40rem`) de propósito,
- * para as duas nunca discordarem — e o número não é o que parece: dentro de
- * uma media query o `rem` se resolve contra o tamanho INICIAL de fonte
- * (16px), ignorando a raiz de 87,5% do client. Então `sm:` vira 640px, e não
- * os 560px que a conta ingênua daria. Verificado no navegador: a 639px a
- * barra ainda está no layout compacto.
+ * para as duas nunca discordarem (`sm:` = 640px). Verificado no navegador: a
+ * 639px a barra ainda está no layout compacto.
  *
  * O primeiro render é o de desktop, mas isso não pisca: as opções só existem
  * depois que o catálogo de funções chega, e a essa altura o efeito já rodou.
@@ -88,7 +86,7 @@ const ROTULO =
  * pelo comportamento nativo.
  *
  * A borda é o que devolve ao controle a presença que o botão tinha: o radio
- * sozinho tem 16px e some ao lado de um `<select>` de 37px de altura. O cartão
+ * sozinho tem 16px e some ao lado de um `<select>`. O cartão
  * inteiro é o alvo (é um `label` envolvendo o input), e o estado marcado se lê
  * de longe — borda e fundo na cor da org, não só o pontinho.
  *
@@ -114,11 +112,11 @@ function OpcaoRadio({
          className={clsx(
             /* `py-2` porque no celular ninguém estica este cartão: ali a
                fieldset quebra para uma linha só dela, o `grow` não tem contra
-               o que crescer e a altura vira a do conteúdo — 19,5px, com um
-               radio de 14px dentro e 2,75px de folga. No desktop o `grow`
-               continua mandando (37px, a altura dos selects ao lado) e este
+               o que crescer e a altura vira a do conteúdo (uma linha de
+               16px), com um radio de 16px dentro. No desktop o `grow`
+               continua mandando (a altura dos selects ao lado) e este
                padding não tem efeito. */
-            "flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm transition-colors select-none",
+            "flex cursor-pointer items-center gap-2 rounded border px-2.5 py-1.5 text-xs transition-colors select-none",
             /* O anel de foco fica no cartão, não no círculo de 16px: é o
                cartão que o usuário enxerga como o controle. O `ring-0` no
                input desliga o anel nativo para não desenhar dois. */
@@ -163,11 +161,11 @@ export function QuadsToolbar({
       // `items-stretch` (o padrão do flex) é o que dá altura aos `ButtonGroup`:
       // eles não têm altura própria — quem a define é o `grow` dentro de um
       // fieldset esticado até a altura da fileira. Trocar por `items-end`
-      // colapsa os dois grupos para 19px, contra os 37px dos selects. Fica
-      // explícito no código justamente porque é carga estrutural, não default
+      // colapsa os dois grupos para a altura do conteúdo, menor que a dos
+      // selects. Fica explícito no código justamente porque é carga estrutural, não default
       // por acaso.
       //
-      // `p-3` no lugar de `px-2 py-3`: a barra tinha 7px de folga lateral, e o
+      // `p-3` no lugar de `px-2 py-3`: a barra tinha 8px de folga lateral, e o
       // primeiro rótulo quase encostava na borda do cartão.
       <div className="flex flex-wrap items-start gap-x-2 gap-y-3 rounded border border-slate-200 bg-white p-3 shadow-sm sm:items-stretch sm:gap-x-4">
          {/* O QUE a grade mostra. Estes dois mudam a consulta.
@@ -184,7 +182,9 @@ export function QuadsToolbar({
             <Select
                id="quad-func"
                value={quadFunc}
-               className="w-full sm:w-36"
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
+               className="w-full sm:w-32"
                onChange={(e) => onQuadFuncChange(e.target.value)}
             >
                {principais.map((f) => (
@@ -205,8 +205,10 @@ export function QuadsToolbar({
             <Select
                id="quad-type"
                value={quadType}
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                onChange={(e) => onQuadTypeChange(parseInt(e.target.value))}
-               className="w-full sm:w-44"
+               className="w-full sm:w-40"
                disabled={loadingTypes || visibleGroups.length === 0}
             >
                {visibleGroups.length === 0 && (

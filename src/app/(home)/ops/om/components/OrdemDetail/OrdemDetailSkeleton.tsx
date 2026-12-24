@@ -57,10 +57,10 @@ export function OrdemDetailSkeleton() {
          {/* Header */}
          <header
             aria-hidden
-            className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-sm md:px-6 md:py-4"
+            className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-sm md:px-5"
          >
             <div className="flex flex-1 items-center gap-4">
-               <div className="h-10 w-10 rounded bg-slate-200" />
+               <div className="h-9 w-9 rounded bg-slate-200" />
                <div className="hidden space-y-2 md:block">
                   <div className="h-5 w-56 rounded bg-slate-200" />
                   <div className="h-3.5 w-36 rounded bg-slate-100" />
@@ -71,8 +71,8 @@ export function OrdemDetailSkeleton() {
                <div className="h-7 w-24 rounded-full bg-slate-100" />
             </div>
             <div className="flex flex-1 justify-end gap-2 md:gap-3">
-               <div className="h-10 w-24 rounded bg-slate-200" />
-               <div className="h-10 w-24 rounded bg-slate-100" />
+               <div className="h-8 w-24 rounded bg-slate-200" />
+               <div className="h-8 w-24 rounded bg-slate-100" />
             </div>
          </header>
 
@@ -80,12 +80,12 @@ export function OrdemDetailSkeleton() {
             <div className="mx-auto space-y-4 p-4">
                {/* Informações: linha de inputs */}
                <SectionSkeleton>
-                  <div className="grid grid-cols-4 gap-4 md:flex">
-                     <div className="col-span-1 h-11 rounded bg-slate-100 md:w-24" />
-                     <div className="col-span-3 h-11 rounded bg-slate-100 md:flex-1" />
-                     <div className="col-span-4 h-11 rounded bg-slate-100 md:flex-1" />
-                     <div className="col-span-2 h-11 rounded bg-slate-100 md:w-42" />
-                     <div className="col-span-2 h-11 rounded bg-slate-100 md:w-28" />
+                  <div className="grid grid-cols-4 gap-x-3 gap-y-3 xl:flex">
+                     <div className="col-span-1 h-10 rounded bg-slate-100 xl:w-24" />
+                     <div className="col-span-3 h-10 rounded bg-slate-100 xl:flex-2" />
+                     <div className="col-span-4 h-10 rounded bg-slate-100 xl:flex-3" />
+                     <div className="col-span-2 h-10 rounded bg-slate-100 xl:w-32" />
+                     <div className="col-span-2 h-10 rounded bg-slate-100 xl:w-24" />
                   </div>
                </SectionSkeleton>
 

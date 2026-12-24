@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useEffect, useId } from "react";
 import { TextInput } from "flowbite-react";
 import { HiChevronDown, HiChevronUp } from "react-icons/hi";
@@ -113,7 +114,7 @@ export function FiltrosOrdemComponent({
                aria-controls={painelId}
                className="-my-2 flex min-w-0 flex-1 flex-wrap items-center gap-2 py-2 text-left transition-colors"
             >
-               <span className="text-sm font-bold tracking-wider text-gray-500 uppercase">
+               <span className="text-xs font-bold tracking-wider text-gray-500 uppercase">
                   Filtros
                </span>
 
@@ -207,7 +208,7 @@ export function FiltrosOrdemComponent({
                   allowOverflow ? "overflow-visible" : "overflow-hidden"
                )}
             >
-               <div className="grid grid-cols-1 gap-4 px-5 pb-5 md:grid-cols-2 lg:grid-cols-5">
+               <div className="grid grid-cols-1 gap-3 px-4 pb-4 md:grid-cols-2 lg:grid-cols-5">
                   {/* Campo de Busca - ocupa 2 colunas em lg */}
                   <div className="min-w-0 md:col-span-2 lg:col-span-2">
                      <label
@@ -217,6 +218,8 @@ export function FiltrosOrdemComponent({
                         Busca
                      </label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="om-busca"
                         type="text"
                         placeholder="Número, ICAO, descrição ou nome de guerra..."
@@ -241,6 +244,7 @@ export function FiltrosOrdemComponent({
                         onChange={escolherStatus}
                         placeholder="Todos"
                         ariaLabel="Status"
+                        sizing="sm"
                      />
                   </div>
 
@@ -256,7 +260,7 @@ export function FiltrosOrdemComponent({
                         id="om-data-inicio"
                         value={filtros.dataInicio}
                         max={filtros.dataFim || undefined}
-                        sizing="md"
+                        sizing="sm"
                         invalid={intervaloInvalido}
                         onCommit={(valor) => commitData("dataInicio", valor)}
                      />
@@ -274,7 +278,7 @@ export function FiltrosOrdemComponent({
                         id="om-data-fim"
                         value={filtros.dataFim}
                         min={filtros.dataInicio || undefined}
-                        sizing="md"
+                        sizing="sm"
                         invalid={intervaloInvalido}
                         onCommit={(valor) => commitData("dataFim", valor)}
                      />

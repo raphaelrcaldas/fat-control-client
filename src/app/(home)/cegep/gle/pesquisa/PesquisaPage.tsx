@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { Button, Label, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
@@ -142,6 +143,7 @@ export function PesquisaPage() {
                      value={dataIni}
                      onChange={(e) => setDataIni(e.target.value)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                   />
                </div>
 
@@ -155,6 +157,7 @@ export function PesquisaPage() {
                      value={dataFim}
                      onChange={(e) => setDataFim(e.target.value)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                   />
                </div>
 
@@ -167,6 +170,7 @@ export function PesquisaPage() {
                      value={grupo}
                      onChange={(e) => setGrupo(e.target.value)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                   >
                      <option value="">Todos</option>
                      <option value={GRUPO_A}>A</option>
@@ -183,6 +187,7 @@ export function PesquisaPage() {
                      value={locEspId}
                      onChange={(e) => setLocEspId(e.target.value)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      disabled={carregandoLocalidades}
                   >
                      <option value="">Todas</option>
@@ -203,7 +208,7 @@ export function PesquisaPage() {
             </div>
 
             {temFiltro && (
-               <div className="mt-3 flex justify-end">
+               <div className="mt-2.5 flex justify-end">
                   <Button color="light" size="xs" onClick={limpar}>
                      <HiX className="mr-1.5 h-3.5 w-3.5" />
                      Restaurar padrão
@@ -214,7 +219,7 @@ export function PesquisaPage() {
 
          {/* Resultado */}
          {!podeConsultar ? (
-            <div className="rounded border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
                <EmptyState
                   icon={HiSearch}
                   title="Consulta indisponível"
@@ -228,13 +233,13 @@ export function PesquisaPage() {
                className="flex flex-col items-center gap-3 rounded border border-slate-200 bg-white p-8 text-center shadow-sm"
                role="alert"
             >
-               <p className="text-sm font-medium text-red-800">
+               <p className="text-xs font-medium text-red-800">
                   Não foi possível pesquisar
                   {error instanceof Error ? `: ${error.message}` : "."}
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >
@@ -242,7 +247,7 @@ export function PesquisaPage() {
                </Button>
             </div>
          ) : missoes.length === 0 ? (
-            <div className="rounded border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
                <EmptyState
                   icon={TbMapPin}
                   title="Nenhuma missão passou por localidade especial"
@@ -253,7 +258,12 @@ export function PesquisaPage() {
                   }
                   action={
                      temFiltro ? (
-                        <Button color="light" onClick={limpar}>
+                        <Button
+                           color="light"
+                           size="sm"
+                           className="text-xs"
+                           onClick={limpar}
+                        >
                            Limpar filtros
                         </Button>
                      ) : undefined
@@ -288,8 +298,8 @@ export function PesquisaPage() {
                      </button>
                   </p>
                )}
-               <p className="flex items-center gap-1.5 px-1 text-sm text-slate-600">
-                  <HiSearch className="h-4 w-4 shrink-0 text-slate-400" />
+               <p className="flex items-center gap-1.5 px-1 text-xs text-slate-600">
+                  <HiSearch className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                   <strong className="font-semibold text-slate-900">
                      {data?.total_missoes}
                   </strong>

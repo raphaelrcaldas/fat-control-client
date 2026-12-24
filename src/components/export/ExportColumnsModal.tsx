@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -185,11 +186,11 @@ export function ExportColumnsModal<T>({
             {/* Spans, nao divs: o ModalHeader do Flowbite renderiza isto
                 dentro de um <h3>, que so aceita conteudo de frase. */}
             <span className="flex items-center gap-3">
-               <span className="bg-primary-50 text-primary-600 ring-primary-100 grid size-9 shrink-0 place-items-center rounded-md ring-1 ring-inset">
+               <span className="bg-primary-50 text-primary-600 ring-primary-100 grid size-8 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                   <HiOutlineDocumentDownload aria-hidden className="h-5 w-5" />
                </span>
                <span className="flex flex-col">
-                  <span className="text-base leading-tight font-bold text-slate-900">
+                  <span className="text-sm leading-tight font-bold text-slate-900">
                      Exportar planilha
                   </span>
                   <span className="text-xs font-normal text-slate-500">
@@ -200,7 +201,7 @@ export function ExportColumnsModal<T>({
             </span>
          </ModalHeader>
          <ModalBody>
-            <div className="space-y-4">
+            <div className="space-y-2.5">
                {/* Escondida no dedo (`hidden sm:block`), e nao so encolhida:
                    reordenar por arrasto numa tira que ja rola na horizontal
                    disputa o gesto com a propria rolagem, e o long press de
@@ -317,6 +318,8 @@ export function ExportColumnsModal<T>({
                   titleFor="export-file-name"
                >
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="export-file-name"
                      value={fileName}
                      onChange={(e) => setFileName(e.target.value)}
@@ -325,7 +328,7 @@ export function ExportColumnsModal<T>({
                </ExportSection>
 
                <div
-                  className="animate-enter flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4"
+                  className="animate-enter flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3"
                   style={{ "--i": 4 } as React.CSSProperties}
                >
                   <p className="text-xs text-slate-500">
@@ -341,6 +344,8 @@ export function ExportColumnsModal<T>({
                   </p>
                   <div className="flex gap-3">
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="gray"
                         onClick={onClose}
                         disabled={isExporting}
@@ -348,6 +353,8 @@ export function ExportColumnsModal<T>({
                         Cancelar
                      </Button>
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="primary"
                         onClick={handleExport}
                         disabled={isExporting || rows.length === 0}

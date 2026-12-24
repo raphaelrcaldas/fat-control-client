@@ -182,7 +182,9 @@ export default function OrfaosCleanupModal<T, R>({
          initialFocus={vazio ? fecharRef : undefined}
          aria-describedby={descId}
       >
-         <ModalHeader>{title}</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">{title}</span>
+         </ModalHeader>
          {/* `scroll-pt-12`: o foco por teclado não fica sob o cabeçalho fixo
              (tabela e "Selecionar todos" do celular). */}
          <ModalBody className="scroll-pt-12 space-y-4">
@@ -191,7 +193,7 @@ export default function OrfaosCleanupModal<T, R>({
             {!vazio && (
                <div
                   id={descId}
-                  className="space-y-2 text-sm text-gray-600 dark:text-gray-400"
+                  className="space-y-2 text-xs text-gray-600 dark:text-gray-400"
                >
                   <div>{description}</div>
                   <p className="font-medium">
@@ -205,7 +207,7 @@ export default function OrfaosCleanupModal<T, R>({
                <p
                   id={descId}
                   role="status"
-                  className="rounded border border-slate-200 px-3 py-6 text-center text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400"
+                  className="rounded border border-slate-200 px-3 py-6 text-center text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
                >
                   Nenhum registro pendente.
                </p>
@@ -257,7 +259,7 @@ export default function OrfaosCleanupModal<T, R>({
                                     <span className="min-w-0 space-y-0.5">
                                        {/* Cartão: nome sem espaço quebra em qualquer ponto em vez de
                                            estourar (`overflow-clip`); a tabela trunca. */}
-                                       <span className="block text-sm font-medium [overflow-wrap:anywhere] text-gray-900 uppercase sm:[overflow-wrap:normal] dark:text-white">
+                                       <span className="block text-xs font-medium [overflow-wrap:anywhere] text-gray-900 uppercase sm:[overflow-wrap:normal] dark:text-white">
                                           {renderLabel
                                              ? renderLabel(item)
                                              : getLabel(item)}
@@ -387,7 +389,7 @@ export default function OrfaosCleanupModal<T, R>({
             >
                <span
                   aria-live="polite"
-                  className="text-sm text-gray-600 dark:text-gray-400"
+                  className="text-xs text-gray-600 dark:text-gray-400"
                >
                   {vazio ? null : summary && selectedCount > 0 ? (
                      <>
@@ -405,6 +407,8 @@ export default function OrfaosCleanupModal<T, R>({
                <div className="flex gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
                   {vazio ? (
                      <Button
+                        size="sm"
+                        className="text-xs"
                         ref={fecharRef}
                         color="gray"
                         onClick={handleClose}
@@ -415,6 +419,8 @@ export default function OrfaosCleanupModal<T, R>({
                   ) : (
                      <>
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="gray"
                            onClick={handleClose}
                            disabled={isDeleting}
@@ -422,6 +428,8 @@ export default function OrfaosCleanupModal<T, R>({
                            Cancelar
                         </Button>
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="red"
                            onClick={handleCleanup}
                            disabled={selectedCount === 0 || isDeleting}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Table,
    TableHead,
@@ -34,7 +35,7 @@ export function DiariaTable({
 }: DiariaTableProps) {
    return (
       <div className="hidden overflow-x-auto rounded border border-slate-200 bg-white shadow-sm md:block">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <TableHead>
                <TableRow>
                   <TableHeadCell>Grupo Cidade</TableHeadCell>
@@ -42,7 +43,7 @@ export function DiariaTable({
                   <TableHeadCell className="text-center">Início</TableHeadCell>
                   <TableHeadCell className="text-center">Fim</TableHeadCell>
                   <TableHeadCell className="text-center">Status</TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -84,7 +85,7 @@ export function DiariaTable({
                                        className="inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                                        aria-label="Editar valor de diária"
                                     >
-                                       <HiPencil className="h-4 w-4" />
+                                       <HiPencil className="h-3.5 w-3.5" />
                                     </button>
                                  </Tooltip>
                                  <Tooltip content="Excluir valor">
@@ -94,7 +95,7 @@ export function DiariaTable({
                                        className="inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
                                        aria-label="Excluir valor de diária"
                                     >
-                                       <HiTrash className="h-4 w-4" />
+                                       <HiTrash className="h-3.5 w-3.5" />
                                     </button>
                                  </Tooltip>
                               </SystemAdminOnly>

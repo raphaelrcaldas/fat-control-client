@@ -29,7 +29,7 @@ import {
 import { StatusBadge } from "./StatusBadge";
 
 // Traço de campo vazio: em cinza fraco, para não competir com o dado real.
-const Vazio = () => <span className="text-sm text-gray-400">—</span>;
+const Vazio = () => <span className="text-xs text-gray-400">—</span>;
 
 // ========================================
 // DateCell
@@ -55,8 +55,8 @@ const DateCell = memo(function DateCell({
 
    return (
       <div className="flex items-center justify-center gap-1.5">
-         <Icon className={clsx("h-4 w-4 shrink-0", config.color)} />
-         <span className={clsx("text-sm font-medium", config.color)}>
+         <Icon className={clsx("h-3.5 w-3.5 shrink-0", config.color)} />
+         <span className={clsx("text-xs font-medium", config.color)}>
             {formatDate(dateStr)}
          </span>
       </div>
@@ -90,10 +90,10 @@ const NumeroCell = memo(function NumeroCell({
 
    return (
       <div className="flex items-center justify-center gap-1.5">
-         <span className="text-sm font-semibold text-gray-700">{numero}</span>
+         <span className="text-xs font-semibold text-gray-700">{numero}</span>
          {url && (
             <HiPhotograph
-               className="h-4 w-4 shrink-0 text-emerald-600"
+               className="h-3.5 w-3.5 shrink-0 text-emerald-600"
                title="Imagem anexada"
                aria-label="Imagem anexada"
             />
@@ -150,7 +150,7 @@ const SortableHeader = memo(function SortableHeader({
    return (
       <TableHeadCell
          className={clsx(
-            "cursor-pointer px-4 py-2 font-semibold transition-colors select-none hover:text-gray-900",
+            "cursor-pointer px-3 py-2 font-semibold transition-colors select-none hover:text-gray-900",
             className
          )}
          onClick={() => onSort(field)}
@@ -242,7 +242,7 @@ const PassaporteRow = memo(function PassaporteRow({
                />
             </label>
          </TableCell>
-         <TableCell className="px-4 py-2 font-medium whitespace-nowrap text-gray-900 uppercase">
+         <TableCell className="px-3 py-2 font-medium whitespace-nowrap text-gray-900 uppercase">
             {/* `w-full`: com 72px ou mais o alvo conta como faixa e so deve
                 20px de altura — 24px engordava todas as linhas. */}
             <button
@@ -253,25 +253,25 @@ const PassaporteRow = memo(function PassaporteRow({
                {item.p_g} {item.nome_guerra}
             </button>
          </TableCell>
-         <TableCell className="px-4 py-2 whitespace-nowrap">
+         <TableCell className="px-3 py-2 whitespace-nowrap">
             <StatusCell status={item.passaporte?.status_passaporte} />
          </TableCell>
-         <TableCell className="border-l border-slate-100 px-4 py-2 text-center whitespace-nowrap">
+         <TableCell className="border-l border-slate-100 px-3 py-2 text-center whitespace-nowrap">
             <NumeroCell
                numero={item.passaporte?.passaporte}
                url={item.passaporte?.passaporte_url}
             />
          </TableCell>
-         <TableCell className="px-4 py-2 whitespace-nowrap">
+         <TableCell className="px-3 py-2 whitespace-nowrap">
             <DateCell dateStr={item.passaporte?.validade_passaporte} />
          </TableCell>
-         <TableCell className="border-l border-slate-100 px-4 py-2 text-center whitespace-nowrap">
+         <TableCell className="border-l border-slate-100 px-3 py-2 text-center whitespace-nowrap">
             <NumeroCell
                numero={item.passaporte?.visa}
                url={item.passaporte?.visa_url}
             />
          </TableCell>
-         <TableCell className="px-4 py-2 whitespace-nowrap">
+         <TableCell className="px-3 py-2 whitespace-nowrap">
             <DateCell dateStr={item.passaporte?.validade_visa} />
          </TableCell>
       </TableRow>
@@ -316,9 +316,9 @@ const PassaportesTable = memo(function PassaportesTable({
 }: PassaportesTableProps) {
    if (data.length === 0) {
       return (
-         <div className="flex h-64 flex-col items-center justify-center">
-            <FaPassport className="mb-4 h-16 w-16 text-gray-300" />
-            <p className="text-lg font-medium text-gray-500">
+         <div className="flex h-56 flex-col items-center justify-center">
+            <FaPassport className="mb-3.5 h-14 w-14 text-gray-300" />
+            <p className="text-base font-medium text-gray-500">
                Nenhum resultado encontrado
             </p>
             {hasActiveFilters && (
@@ -347,7 +347,7 @@ const PassaportesTable = memo(function PassaportesTable({
 
    return (
       <div className="overflow-x-auto">
-         <Table hoverable>
+         <Table hoverable theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0">
@@ -378,10 +378,10 @@ const PassaportesTable = memo(function PassaportesTable({
                   />
                   {/* Status vem colado ao militar: descreve o caderno
                       inteiro, não o passaporte em oposição ao visto. */}
-                  <TableHeadCell className="px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="px-3 py-2 text-center font-semibold">
                      Status
                   </TableHeadCell>
-                  <TableHeadCell className="border-l border-slate-200 px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="border-l border-slate-200 px-3 py-2 text-center font-semibold">
                      Nº Passaporte
                   </TableHeadCell>
                   <SortableHeader
@@ -392,7 +392,7 @@ const PassaportesTable = memo(function PassaportesTable({
                      onSort={onSort}
                      center
                   />
-                  <TableHeadCell className="border-l border-slate-200 px-4 py-2 text-center font-semibold">
+                  <TableHeadCell className="border-l border-slate-200 px-3 py-2 text-center font-semibold">
                      Nº VISA
                   </TableHeadCell>
                   <SortableHeader

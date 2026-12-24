@@ -18,10 +18,10 @@ export function IndicadoresQuebras({
    porTipoMissao,
 }: IndicadoresQuebrasProps) {
    return (
-      <div className="grid gap-2 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
          <SecaoCard titulo="Regime de Voo">
             {porRegime.length === 0 ? (
-               <p className="px-4 py-8 text-center text-sm text-slate-500">
+               <p className="px-4 py-8 text-center text-xs text-slate-500">
                   Sem horas registradas no período.
                </p>
             ) : (
@@ -31,7 +31,7 @@ export function IndicadoresQuebras({
 
          <SecaoCard titulo="Tipo de Missão">
             {porTipoMissao.length === 0 ? (
-               <p className="px-4 py-8 text-center text-sm text-slate-500">
+               <p className="px-4 py-8 text-center text-xs text-slate-500">
                   Sem missões registradas no período.
                </p>
             ) : (

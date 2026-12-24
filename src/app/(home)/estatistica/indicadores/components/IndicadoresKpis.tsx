@@ -64,14 +64,14 @@ export function IndicadoresKpis({
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                <KpiCard
                   isLoading={isLoading}
-                  icon={<TbClockHour4 className="h-5 w-5" />}
+                  icon={<TbClockHour4 className="h-4.5 w-4.5" />}
                   label="Horas Voadas"
                   value={minutesToTime(totais.tvoo)}
                   sub={loadingSub ?? "Tempo de voo total no ano"}
                />
                <KpiCard
                   isLoading={isLoading}
-                  icon={<TbRoute className="h-5 w-5" />}
+                  icon={<TbRoute className="h-4.5 w-4.5" />}
                   label="Etapas"
                   value={fmtInt(totais.etapas)}
                   sub={
@@ -80,7 +80,7 @@ export function IndicadoresKpis({
                />
                <KpiCard
                   isLoading={isLoading}
-                  icon={<TbPackage className="h-5 w-5" />}
+                  icon={<TbPackage className="h-4.5 w-4.5" />}
                   label="Carga Transportada"
                   value={kgToT(totais.carga)}
                   unit="t"
@@ -88,7 +88,7 @@ export function IndicadoresKpis({
                />
                <KpiCard
                   isLoading={isLoading}
-                  icon={<TbUsers className="h-5 w-5" />}
+                  icon={<TbUsers className="h-4.5 w-4.5" />}
                   label="Passageiros"
                   value={fmtInt(totais.pax)}
                   sub={loadingSub ?? "PAX transportados no ano"}
@@ -100,7 +100,7 @@ export function IndicadoresKpis({
                <KpiCard
                   isLoading={isLoading}
                   size="md"
-                  icon={<TbGasStation className="h-5 w-5" />}
+                  icon={<TbGasStation className="h-4.5 w-4.5" />}
                   label="Combustível"
                   value={fmtInt(totais.comb)}
                   unit="L"
@@ -109,7 +109,7 @@ export function IndicadoresKpis({
                <KpiCard
                   isLoading={isLoading}
                   size="md"
-                  icon={<TbDroplet className="h-5 w-5" />}
+                  icon={<TbDroplet className="h-4.5 w-4.5" />}
                   label="Lubrificante"
                   value={fmtDec(totais.lub)}
                   unit="L"
@@ -118,7 +118,7 @@ export function IndicadoresKpis({
                <KpiCard
                   isLoading={isLoading}
                   size="md"
-                  icon={<TbParachute className="h-5 w-5" />}
+                  icon={<TbParachute className="h-4.5 w-4.5" />}
                   label="PQD Lançados"
                   value={fmtInt(totais.pqd)}
                   sub={loadingSub ?? pqdSub}
@@ -126,7 +126,7 @@ export function IndicadoresKpis({
                <KpiCard
                   isLoading={isLoading}
                   size="md"
-                  icon={<TbArrowsExchange className="h-5 w-5" />}
+                  icon={<TbArrowsExchange className="h-4.5 w-4.5" />}
                   label="Comb. Transferido"
                   value={fmtInt(totais.comb_transf)}
                   unit="L"
@@ -135,7 +135,7 @@ export function IndicadoresKpis({
                <KpiCard
                   isLoading={isLoading}
                   size="md"
-                  icon={<TbPackageExport className="h-5 w-5" />}
+                  icon={<TbPackageExport className="h-4.5 w-4.5" />}
                   label="Cargas Lançadas"
                   value={fmtInt(totalLancado)}
                   sub={

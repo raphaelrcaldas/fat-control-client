@@ -78,8 +78,8 @@ export default function ListDadosBancariosSkeleton({
                         <Bar className="w-40" />
                      </TableCell>
                      <TableCell>
-                        <span className="inline-flex items-baseline gap-2">
-                           <Bar className="w-7" />
+                        <span className="inline-flex items-baseline gap-1">
+                           <Bar className="w-6" />
                            <Bar className="w-24" />
                         </span>
                      </TableCell>

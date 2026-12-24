@@ -73,7 +73,7 @@ describe("Sebo — validade e conteúdo externo", () => {
       expect(getDateBadgeClasses("2026-09-24")).toContain("bg-red");
    });
    it("dá ao inativo a mesma caixa do badge, sem cor nem cursor de tooltip", () => {
-      const caixa = ["inline-block", "rounded", "px-2", "py-1", "font-mono"];
+      const caixa = ["inline-block", "rounded", "px-1.5", "py-1", "font-mono"];
       const neutro = getDateBadgeClasses("2020-01-01", true).split(" ");
       expect(neutro).toEqual(expect.arrayContaining(caixa));
       expect(neutro).not.toContain("cursor-help");

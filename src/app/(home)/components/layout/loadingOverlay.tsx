@@ -65,7 +65,7 @@ export default function LoadingOverlay({
             <Spinner size="xl" color="primary" aria-hidden />
             {/* `aria-hidden` chega até o <span role="status"> do Spinner:
                 ele repassa `restProps` para o elemento com o role. */}
-            <p id={messageId} className="text-lg font-medium text-gray-700">
+            <p id={messageId} className="text-base font-medium text-gray-700">
                {message}
             </p>
          </div>

@@ -20,14 +20,14 @@ export function RelatorioResumoTripulante({
    mostrarUltimoVoo?: boolean;
 }) {
    return (
-      <div className="grid gap-3 rounded border border-slate-200 bg-white px-4 py-3 shadow-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="grid gap-2.5 rounded border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
          <section
             className="min-w-0 space-y-1"
             aria-label="Identificação do tripulante"
          >
             <div className="flex items-baseline gap-3">
                <p
-                  className="min-w-0 truncate text-base font-semibold text-slate-900 uppercase"
+                  className="min-w-0 truncate text-sm font-semibold text-slate-900 uppercase"
                   title={`${trip.p_g} ${trip.nome_guerra}`}
                >
                   {trip.p_g} {trip.nome_guerra}
@@ -48,13 +48,13 @@ export function RelatorioResumoTripulante({
          <section
             aria-label={`Resumo do ${periodo}`}
             className={clsx(
-               "border-t border-slate-200 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6",
-               mostrarUltimoVoo ? "lg:min-w-96" : "lg:min-w-64"
+               "border-t border-slate-200 pt-2.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5",
+               mostrarUltimoVoo ? "lg:min-w-84" : "lg:min-w-56"
             )}
          >
             <dl
                className={clsx(
-                  "grid gap-3",
+                  "grid gap-2.5",
                   mostrarUltimoVoo ? "grid-cols-3" : "grid-cols-2"
                )}
             >
@@ -85,7 +85,7 @@ export function RelatorioResumoTripulante({
                      <dt className="text-xs text-slate-600" title={dica}>
                         {titulo}
                      </dt>
-                     <dd className="text-xl font-semibold text-slate-900 tabular-nums">
+                     <dd className="text-lg font-semibold text-slate-900 tabular-nums">
                         {valor}
                      </dd>
                   </div>

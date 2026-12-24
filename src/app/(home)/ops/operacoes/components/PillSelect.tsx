@@ -34,7 +34,7 @@ export function PillSelect({
 }: Props) {
    return (
       <div>
-         <Label className="mb-1.5 block text-sm font-semibold">
+         <Label className="mb-1.5 block text-xs font-semibold">
             {label} {required && <span className="text-red-500">*</span>}
          </Label>
          <div
@@ -57,7 +57,7 @@ export function PillSelect({
                      aria-checked={active}
                      onClick={() => onChange(opt.value)}
                      className={clsx(
-                        "rounded-md px-2 py-1.5 text-sm font-semibold transition-colors",
+                        "rounded-md px-2 py-1.5 text-xs font-semibold transition-colors",
                         active
                            ? styles[opt.value].active
                            : "text-slate-600 hover:bg-white hover:text-slate-900"
@@ -68,7 +68,7 @@ export function PillSelect({
                );
             })}
          </div>
-         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+         {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
       </div>
    );
 }

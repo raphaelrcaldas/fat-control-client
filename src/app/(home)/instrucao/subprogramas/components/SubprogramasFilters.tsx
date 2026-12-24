@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { TextInput } from "flowbite-react";
@@ -58,6 +59,7 @@ export function SubprogramasFilters({
                value={value.q}
                onChange={(e) => patch({ q: e.target.value })}
                sizing="sm"
+               theme={CAMPO_COMPACTO}
             />
          </div>
 
@@ -170,7 +172,7 @@ function Chip({
          type="button"
          onClick={onClick}
          className={clsx(
-            "flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-semibold whitespace-nowrap transition-colors",
+            "flex shrink-0 items-center gap-1 rounded px-1.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors sm:px-2",
             active
                ? "bg-white text-slate-900 shadow-sm"
                : "text-slate-600 hover:text-slate-900"

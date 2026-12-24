@@ -104,7 +104,7 @@ export function EtapasSelectionBar({
    );
 
    const details = (
-      <div className="flex shrink-0 items-center gap-2 text-sm font-semibold text-slate-800">
+      <div className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-800">
          <span className="flex items-center gap-1">
             <HiClock className="h-4 w-4 text-blue-600" />
             {minutesToTime(totalTvoo)}
@@ -135,8 +135,8 @@ export function EtapasSelectionBar({
    );
 
    const bulkToggle = (label: string, field: "sagem" | "parte1") => (
-      <div className="hidden h-9 w-32 items-center justify-between gap-1 rounded border border-slate-200 bg-white px-1.5 shadow lg:flex">
-         <span className="text-sm font-medium whitespace-nowrap text-slate-500">
+      <div className="hidden h-8 w-28 items-center justify-between gap-1 rounded border border-slate-200 bg-white px-1.5 shadow lg:flex">
+         <span className="text-xs font-medium whitespace-nowrap text-slate-500">
             {label}
          </span>
          <Button
@@ -145,7 +145,7 @@ export function EtapasSelectionBar({
             onClick={() => requestBulkUpdate(field, true)}
             disabled={bulkUpdate.isPending}
             aria-label={`Marcar ${label} nas etapas selecionadas`}
-            className="h-7 w-7 min-w-0 border-emerald-200 bg-emerald-50 p-0 text-emerald-700 shadow hover:bg-emerald-100"
+            className="h-6 w-6 min-w-0 border-emerald-200 bg-emerald-50 p-0 text-emerald-700 shadow hover:bg-emerald-100"
          >
             <HiCheck className="h-4 w-4" />
          </Button>
@@ -155,7 +155,7 @@ export function EtapasSelectionBar({
             onClick={() => requestBulkUpdate(field, false)}
             disabled={bulkUpdate.isPending}
             aria-label={`Desmarcar ${label} nas etapas selecionadas`}
-            className="h-7 w-7 min-w-0 border-amber-200 bg-amber-50 p-0 text-amber-700 shadow hover:bg-amber-100"
+            className="h-6 w-6 min-w-0 border-amber-200 bg-amber-50 p-0 text-amber-700 shadow hover:bg-amber-100"
          >
             <HiX className="h-4 w-4" />
          </Button>

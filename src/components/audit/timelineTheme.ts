@@ -2,7 +2,7 @@
  * Tema compartilhado das trilhas de auditoria (indisponibilidade e OM).
  *
  * O padrão da Timeline do Flowbite foi desenhado para post de blog: `mb-10`
- * por item (35px aqui, com a raiz do `client` em 87,5%) e título em `text-lg`.
+ * por item (40px) e título em `text-lg`.
  * Numa trilha de auditoria isso rende dois ou três eventos por tela. A
  * densidade cai para o passo do resto do sistema, e o gap entre eventos passa
  * a vir de um lugar só — o `mb` do item — em vez de somar com o `mb-4` do
@@ -28,8 +28,8 @@ export const TIMELINE_DENSO = {
    item: {
       root: { vertical: "mb-4 ml-4" },
       content: {
-         title: { base: "text-sm font-semibold text-slate-800" },
-         body: { base: "mb-0 text-sm font-normal text-slate-600" },
+         title: { base: "text-xs font-semibold text-slate-800" },
+         body: { base: "mb-0 text-xs font-normal text-slate-600" },
          // `slate-500` (~4,8:1 sobre branco): `slate-400` reprovava AA em
          // texto pequeno (axe `color-contrast`).
          time: {

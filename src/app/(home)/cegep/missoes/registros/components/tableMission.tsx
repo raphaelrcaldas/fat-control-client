@@ -34,7 +34,11 @@ export const TableMission = memo(function TableMission({
          <Table
             hoverable
             theme={{
-               head: { cell: { base: "bg-white border-b border-slate-200" } },
+               root: { base: "text-xs" },
+               head: {
+                  cell: { base: "bg-white border-b border-slate-200 px-3" },
+               },
+               body: { cell: { base: "px-3" } },
             }}
          >
             <TableHead>

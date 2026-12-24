@@ -26,7 +26,7 @@ export function MilitaresSection({
                <button
                   type="button"
                   onClick={() => setFormMil(true)}
-                  className="group text-primary-600 hover:text-primary-700 flex items-center gap-1.5 text-sm font-semibold transition-all"
+                  className="group text-primary-600 hover:text-primary-700 flex items-center gap-1.5 text-xs font-semibold transition-all"
                >
                   <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                   Adicionar
@@ -36,7 +36,7 @@ export function MilitaresSection({
       >
          {mils.length === 0 && (
             <div className="flex items-center justify-center rounded border border-slate-200 bg-white px-4 py-8">
-               <p className="text-sm text-slate-400 italic">
+               <p className="text-xs text-slate-400 italic">
                   Nenhum militar adicionado
                </p>
             </div>

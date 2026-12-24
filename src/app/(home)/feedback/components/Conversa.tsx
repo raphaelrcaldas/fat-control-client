@@ -91,7 +91,7 @@ export function Balao({
       <li className={clsx("flex", meu ? "justify-end" : "justify-start")}>
          <div
             className={clsx(
-               "max-w-[85%] rounded border px-3 py-2 shadow-sm",
+               "max-w-[85%] rounded border px-2.5 py-2 shadow-sm",
                // Falha do envio troca o fundo de marca por um neutro: além
                // de marcar a anomalia, garante contraste do texto/botão de
                // "Tentar de novo" numa organização cujo tema também é
@@ -112,7 +112,7 @@ export function Balao({
                   {nomeDe(evento)}
                </p>
             )}
-            <p className="text-sm break-words whitespace-pre-line">
+            <p className="text-xs break-words whitespace-pre-line">
                {evento.texto}
             </p>
             {/* `role`/`aria-live` só no balão otimista (tem `estado`): uma

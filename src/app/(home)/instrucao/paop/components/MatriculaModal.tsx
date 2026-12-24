@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useMemo, useState } from "react";
 import {
    Button,
@@ -92,7 +93,9 @@ export function MatriculaModal({
    return (
       <Modal show={show} onClose={onClose} size="lg">
          <ModalHeader>
-            {item ? `Matrículas — ${item.subprograma.codigo}` : "Matrículas"}
+            <span className="block text-base sm:text-lg">
+               {item ? `Matrículas — ${item.subprograma.codigo}` : "Matrículas"}
+            </span>
          </ModalHeader>
          <ModalBody>
             <div className="space-y-3">
@@ -110,6 +113,7 @@ export function MatriculaModal({
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
 
                {foraDoCriterio.length > 0 && (
@@ -132,10 +136,10 @@ export function MatriculaModal({
                                     checked={marcados.includes(trip.trip_id)}
                                     onChange={() => alternar(trip.trip_id)}
                                  />
-                                 <span className="font-mono text-sm font-bold text-slate-800 uppercase">
+                                 <span className="font-mono text-xs font-bold text-slate-800 uppercase">
                                     {trip.trig}
                                  </span>
-                                 <span className="min-w-0 flex-1 truncate text-sm text-slate-700 uppercase">
+                                 <span className="min-w-0 flex-1 truncate text-xs text-slate-700 uppercase">
                                     {trip.p_g} {trip.nome_guerra}
                                  </span>
                               </Label>
@@ -152,7 +156,7 @@ export function MatriculaModal({
                      role="alert"
                      className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
                   >
-                     <p className="text-sm text-red-800">
+                     <p className="text-xs text-red-800">
                         Erro ao carregar os tripulantes. Por favor, tente
                         novamente.
                      </p>
@@ -166,7 +170,7 @@ export function MatriculaModal({
                      </Button>
                   </div>
                ) : candidatos.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
+                  <p className="py-8 text-center text-xs text-slate-500">
                      {busca.trim() === ""
                         ? "Nenhum tripulante dessa função na unidade."
                         : "Nenhum tripulante para essa busca."}
@@ -185,10 +189,10 @@ export function MatriculaModal({
                                  checked={marcados.includes(trip.id)}
                                  onChange={() => alternar(trip.id)}
                               />
-                              <span className="font-mono text-sm font-bold text-slate-800 uppercase">
+                              <span className="font-mono text-xs font-bold text-slate-800 uppercase">
                                  {trip.trig}
                               </span>
-                              <span className="min-w-0 flex-1 truncate text-sm text-slate-700 uppercase">
+                              <span className="min-w-0 flex-1 truncate text-xs text-slate-700 uppercase">
                                  {trip.user.p_g} {trip.user.nome_guerra}
                               </span>
                            </Label>
@@ -205,6 +209,8 @@ export function MatriculaModal({
          </ModalBody>
          <ModalFooter>
             <Button
+               size="sm"
+               className="text-xs"
                color="primary"
                disabled={isSaving || isLoading || isError}
                onClick={() => onSubmit(marcados)}
@@ -219,7 +225,13 @@ export function MatriculaModal({
                   "Salvar"
                )}
             </Button>
-            <Button color="light" onClick={onClose} disabled={isSaving}>
+            <Button
+               size="sm"
+               className="text-xs"
+               color="light"
+               onClick={onClose}
+               disabled={isSaving}
+            >
                Cancelar
             </Button>
          </ModalFooter>

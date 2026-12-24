@@ -60,7 +60,14 @@ export function LocEspTable({ localidades, onEdit }: LocEspTableProps) {
 
    return (
       <div className="overflow-x-auto">
-         <Table hoverable>
+         <Table
+            hoverable
+            theme={{
+               root: { base: "text-xs" },
+               head: { cell: { base: "px-5" } },
+               body: { cell: { base: "px-5" } },
+            }}
+         >
             <TableHead>
                <TableRow>
                   <SortableHeadCell
@@ -164,7 +171,7 @@ export function LocEspTable({ localidades, onEdit }: LocEspTableProps) {
                                     : "cursor-not-allowed text-slate-300"
                               )}
                            >
-                              <HiPencilAlt className="h-4 w-4" />
+                              <HiPencilAlt className="h-3.5 w-3.5" />
                            </button>
                         </Tooltip>
                      </TableCell>

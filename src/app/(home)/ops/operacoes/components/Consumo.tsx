@@ -40,7 +40,7 @@ export function ConsumoLinha({ etapa }: { etapa: EtapaConsumo }) {
    if (pax == null && carga == null && comb == null && lub == null) return null;
 
    return (
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
+      <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
          <span>
             <span className="text-slate-500">Pax </span>
             <Consumo valor={pax} />

@@ -61,7 +61,7 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
             as="h2"
             theme={{ title: "min-w-0", close: { base: "shrink-0" } }}
          >
-            <span className="flex items-center gap-2 text-lg font-bold text-slate-800 uppercase">
+            <span className="flex items-center gap-2 text-base font-bold text-slate-800 uppercase">
                <HiOutlineUser
                   aria-hidden
                   className="h-5 w-5 shrink-0 text-slate-400"
@@ -73,11 +73,11 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
                   {user.posto.mid} {user.nome_guerra}
                </span>
             </span>
-            <span className="block text-sm font-normal text-slate-500">
+            <span className="block text-xs font-normal text-slate-500">
                Indisponibilidades
             </span>
          </ModalHeader>
-         <ModalBody className="min-h-0 space-y-3 p-3 sm:min-h-80 sm:p-6">
+         <ModalBody className="min-h-0 space-y-3 p-3 sm:min-h-80 sm:p-5">
             <div className="grid grid-cols-2 gap-2">
                <CemalCard
                   cemal={trip.cemal}
@@ -109,15 +109,15 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
                      role="alert"
                      className="space-y-3 rounded border border-red-200 bg-red-50 p-8 text-center"
                   >
-                     <h3 className="text-base font-semibold text-red-700">
+                     <h3 className="text-sm font-semibold text-red-700">
                         Não foi possível carregar as indisponibilidades
                      </h3>
-                     <p className="text-sm text-slate-600">
+                     <p className="text-xs text-slate-600">
                         Verifique a conexão e tente novamente.
                      </p>
                      <Button
                         color="light"
-                        size="sm"
+                        size="xs"
                         disabled={isFetching}
                         onClick={() => void refetch()}
                      >
@@ -132,7 +132,7 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
                      {isError && (
                         <div
                            role="status"
-                           className="mb-2 flex flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                           className="mb-2 flex flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
                         >
                            A atualização falhou — mostrando os últimos dados.
                            <button
@@ -152,13 +152,13 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
                      role="status"
                      className="space-y-3 rounded border border-slate-200 bg-gray-50 p-8 text-center"
                   >
-                     <p className="text-base text-gray-500">
+                     <p className="text-sm text-gray-500">
                         {filters.hasCustomFilters
                            ? "Nenhuma indisponibilidade encontrada com os filtros aplicados"
                            : "Nenhuma indisponibilidade registrada"}
                      </p>
                      {filters.hasCustomFilters && (
-                        <Button color="light" size="sm" onClick={filters.reset}>
+                        <Button color="light" size="xs" onClick={filters.reset}>
                            Limpar filtros
                         </Button>
                      )}
@@ -166,18 +166,24 @@ export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
                )}
             </div>
          </ModalBody>
-         <ModalFooter className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:p-4">
+         <ModalFooter className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-3">
             <PermBased requiredPerm="create" resource="ops.indisp">
                <Button
                   color="primary"
-                  size="md"
+                  size="sm"
+                  className="text-xs"
                   onClick={() => openForm({ trip, indisp: null })}
                >
                   <HiPlus className="mr-2 h-4 w-4" aria-hidden />
                   Adicionar
                </Button>
             </PermBased>
-            <Button color="light" size="md" onClick={onClose}>
+            <Button
+               color="light"
+               size="sm"
+               className="text-xs"
+               onClick={onClose}
+            >
                Fechar
             </Button>
          </ModalFooter>

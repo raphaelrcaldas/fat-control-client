@@ -62,6 +62,7 @@ function LifecycleButton({
       <div className="flex items-center gap-3">
          <div className="hidden h-8 w-px bg-gray-300 md:block" />
          <Button
+            size="xs"
             className="whitespace-nowrap"
             color="primary"
             type="button"
@@ -122,11 +123,11 @@ export function OrdemFormHeader({
    const numeroCurto = ordemIdentificacao.split("/")[0];
 
    return (
-      <header className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-3 shadow-sm md:px-6 md:py-4">
-         <div className="flex min-w-0 flex-1 items-center gap-4">
+      <header className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-2 py-3 shadow-sm sm:px-4 md:px-5">
+         <div className="flex min-w-0 flex-1 items-center gap-2 lg:gap-4">
             <button
                onClick={onClose}
-               className="flex h-10 w-10 shrink-0 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+               className="flex h-9 w-8 shrink-0 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 sm:w-9"
                aria-label="Voltar"
             >
                <HiArrowLeft size={24} />
@@ -142,7 +143,7 @@ export function OrdemFormHeader({
                   title={ordemIdentificacao || undefined}
                >
                   {numeroCurto && (
-                     <span className="truncate font-mono text-sm text-gray-500 uppercase">
+                     <span className="truncate font-mono text-xs text-gray-500 uppercase">
                         OM {numeroCurto}
                      </span>
                   )}
@@ -162,16 +163,16 @@ export function OrdemFormHeader({
             )}
 
             <div className="sr-only min-w-0 md:not-sr-only md:block">
-               <h1 className="truncate text-xl font-semibold text-gray-900">
+               <h1 className="truncate text-base font-semibold text-gray-900">
                   {title} Ordem de Missão
                </h1>
                {!isNew && !isCloning && ordemIdentificacao && (
-                  <p className="truncate font-mono text-sm text-gray-500 uppercase">
+                  <p className="truncate font-mono text-xs text-gray-500 uppercase">
                      {ordemIdentificacao}
                   </p>
                )}
                {isCloning && ordemBasedIdentificacao && (
-                  <p className="truncate text-sm text-gray-500">
+                  <p className="truncate text-xs text-gray-500">
                      Baseado em:{" "}
                      <span className="font-mono uppercase">
                         {ordemBasedIdentificacao}
@@ -206,6 +207,7 @@ export function OrdemFormHeader({
                         requiredPerm={"update"}
                      >
                         <Button
+                           size="xs"
                            className="whitespace-nowrap"
                            color="light"
                            onClick={onToggleReadOnly}
@@ -249,6 +251,7 @@ export function OrdemFormHeader({
                      cabeçalho. */}
                   {(hasChanges || (!isNew && !isCloning)) && (
                      <Button
+                        size="xs"
                         className="whitespace-nowrap"
                         color="gray"
                         onClick={onCancelEdit}
@@ -264,6 +267,7 @@ export function OrdemFormHeader({
                      </Button>
                   )}
                   <Button
+                     size="xs"
                      className="whitespace-nowrap"
                      color="light"
                      type="submit"

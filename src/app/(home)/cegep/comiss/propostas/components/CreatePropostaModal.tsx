@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
    Button,
@@ -93,14 +94,18 @@ export function CreatePropostaModal({
             if (!isSaving) onClose();
          }}
       >
-         <ModalHeader>Nova Proposta</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">Nova Proposta</span>
+         </ModalHeader>
          <ModalBody>
             <form onSubmit={handleSubmit} className="space-y-4">
                <div>
-                  <Label htmlFor="proposta-nome" className="text-sm">
+                  <Label htmlFor="proposta-nome" className="text-xs">
                      Nome
                   </Label>
                   <TextInput
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="proposta-nome"
                      ref={nomeInputRef}
                      className="mt-1"
@@ -114,15 +119,17 @@ export function CreatePropostaModal({
                      }}
                   />
                   {erroNome && (
-                     <p className="mt-1 text-sm text-red-600">{erroNome}</p>
+                     <p className="mt-1 text-xs text-red-600">{erroNome}</p>
                   )}
                </div>
 
                <div>
-                  <Label htmlFor="proposta-ano" className="text-sm">
+                  <Label htmlFor="proposta-ano" className="text-xs">
                      Exercício de referência
                   </Label>
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="proposta-ano"
                      className="mt-1"
                      value={anoRef}
@@ -141,11 +148,19 @@ export function CreatePropostaModal({
                </div>
 
                <div className="flex justify-end gap-2">
-                  <Button color="light" onClick={onClose} disabled={isSaving}>
+                  <Button
+                     size="sm"
+                     className="text-xs"
+                     color="light"
+                     onClick={onClose}
+                     disabled={isSaving}
+                  >
                      Cancelar
                   </Button>
                   <Button
                      type="submit"
+                     size="sm"
+                     className="text-xs"
                      color="primary"
                      disabled={isSaving}
                      aria-busy={isSaving}

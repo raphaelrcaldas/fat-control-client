@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { TextInput, Spinner } from "flowbite-react";
 import { HiPlus, HiSearch } from "react-icons/hi";
 import { usePilotSearch } from "../hooks/usePilotSearch";
@@ -49,6 +50,7 @@ export default function PilotSearchInput({
             }}
             onFocus={() => setSearchOpen(true)}
             sizing="sm"
+            theme={CAMPO_COMPACTO}
             className="uppercase"
          />
 
@@ -59,7 +61,7 @@ export default function PilotSearchInput({
                      <Spinner size="sm" color="primary" />
                   </div>
                ) : searchResults.length === 0 ? (
-                  <p className="px-3 py-2 text-sm text-gray-400 uppercase">
+                  <p className="px-3 py-2 text-xs text-gray-400 uppercase">
                      Nenhum piloto encontrado.
                   </p>
                ) : (
@@ -68,7 +70,7 @@ export default function PilotSearchInput({
                         key={crew.id}
                         type="button"
                         onClick={() => handleSelect(crew)}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm uppercase hover:bg-gray-100"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs uppercase hover:bg-gray-100"
                      >
                         <HiPlus className="h-4 w-4 shrink-0 text-green-500" />
                         <span className="text-gray-500">{crew.p_g}</span>

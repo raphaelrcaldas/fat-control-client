@@ -103,8 +103,10 @@ export function CenarioResumoCard({
             className={clsx("absolute top-0 left-0 h-full w-1", cor.barSegment)}
          />
 
-         <div className="flex items-start justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-2">
+         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {/* No celular o nome ocupa a linha toda e os selos descem: ao lado
+                deles sobrava espaço para uma letra. */}
+            <span className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
                <span
                   aria-hidden
                   className={clsx(
@@ -114,7 +116,10 @@ export function CenarioResumoCard({
                >
                   {codigo}
                </span>
-               <span className="truncate font-semibold text-slate-900">
+               <span
+                  className="truncate text-sm font-semibold text-slate-900"
+                  title={nome}
+               >
                   {nome}
                </span>
             </span>
@@ -132,20 +137,20 @@ export function CenarioResumoCard({
          </div>
 
          <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-2xl font-bold text-slate-900 tabular-nums">
+            <span className="text-xl font-bold text-slate-900 tabular-nums">
                {realCurrency(impacto.total)}
             </span>
             {/* Delta contra o mais barato: é a pergunta do modal — "quanto
                 custa a mais escolher este?". No próprio mais barato não há o
                 que dizer. */}
             {!maisBarato && delta > 0 && (
-               <span className="text-sm font-semibold text-slate-500 tabular-nums">
+               <span className="text-xs font-semibold text-slate-500 tabular-nums">
                   +{realCurrency(delta)}
                </span>
             )}
          </div>
 
-         <p className="mt-0.5 mb-3 text-sm text-slate-500">
+         <p className="mt-0.5 mb-3 text-xs text-slate-500">
             em {ano} ·{" "}
             <span className="tabular-nums">
                {militares} {militares === 1 ? "militar" : "militares"}
@@ -183,7 +188,7 @@ export function CenarioResumoCard({
                }
             />
 
-            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-xs">
+            <dl className="mt-3 grid grid-cols-1 gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-xs sm:grid-cols-2">
                <Par
                   rotulo="Aberturas"
                   valor={realCurrency(impacto.aberturas)}
@@ -193,7 +198,7 @@ export function CenarioResumoCard({
                   valor={realCurrency(impacto.fechamentos)}
                />
                {transbordo > 0 && (
-                  <div className="col-span-2 flex items-baseline justify-between">
+                  <div className="flex items-baseline justify-between sm:col-span-2">
                      <dt className="text-slate-500">Transborda p/ {ano + 1}</dt>
                      <dd className="font-medium text-slate-700 tabular-nums">
                         {realCurrency(transbordo)}

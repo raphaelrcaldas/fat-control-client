@@ -27,7 +27,7 @@ export function DivergenciaPopoverContent({
    const tone = getDescricaoTone(descricao);
 
    return (
-      <div className="w-max min-w-56 p-3 text-left font-sans text-sm font-normal text-slate-700">
+      <div className="w-max min-w-52 p-2.5 text-left font-sans text-xs font-normal text-slate-700">
          <div className="flex min-w-0 items-center gap-2">
             <span
                aria-hidden
@@ -43,7 +43,7 @@ export function DivergenciaPopoverContent({
             </p>
          </div>
          <p className="mb-2 text-xs text-slate-500">{MONTH_LABELS[mes]}</p>
-         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+         <dl className="grid grid-cols-[1fr_auto] gap-x-3.5 gap-y-1">
             <dt>SAGEM</dt>
             <dd className="text-right font-mono">{minutesToTime(sagem)}</dd>
             <dt>FATCONTROL</dt>

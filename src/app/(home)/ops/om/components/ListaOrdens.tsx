@@ -71,7 +71,7 @@ const OrdemItem = memo(function OrdemItem({
    }, [onDeleteOrdem, ordem]);
 
    return (
-      <div className="focus-within:border-primary-400 hover:border-primary-300 relative overflow-hidden rounded border-y border-r border-gray-200 bg-white py-3 pr-4 pl-5 shadow transition-all focus-within:shadow-md hover:shadow-md">
+      <div className="focus-within:border-primary-400 hover:border-primary-300 relative overflow-hidden rounded border-y border-r border-gray-200 bg-white py-2.5 pr-3 pl-4 shadow transition-all focus-within:shadow-md hover:shadow-md">
          {/* Faixa lateral de status (cor = estado da OM) */}
          <span
             aria-hidden
@@ -90,16 +90,16 @@ const OrdemItem = memo(function OrdemItem({
          />
          <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-3">
-               <div className="flex flex-col gap-1.5 text-center">
+               <div className="flex flex-col gap-1 text-center">
                   <span className="pointer-events-none hidden text-start text-xs text-gray-500 md:block">
                      Número
                   </span>
-                  <div className="pointer-events-none font-mono text-lg font-semibold text-gray-900">
+                  <div className="pointer-events-none font-mono text-base font-semibold text-gray-900">
                      {ordem.numero}
                   </div>
                </div>
-               <div className="hidden h-10 w-px bg-gray-200 md:block" />
-               <div className="hidden w-24 flex-col gap-1.5 text-center md:flex">
+               <div className="hidden h-9 w-px bg-gray-200 md:block" />
+               <div className="hidden w-24 flex-col gap-1 text-center md:flex">
                   <span className="pointer-events-none block text-xs text-gray-500">
                      Status
                   </span>
@@ -112,8 +112,8 @@ const OrdemItem = memo(function OrdemItem({
                      {status?.label ?? ordem.status}
                   </span>
                </div>
-               <div className="hidden h-10 w-px bg-gray-200 md:block" />
-               <div className="hidden w-32 flex-col gap-1.5 text-center md:flex">
+               <div className="hidden h-9 w-px bg-gray-200 md:block" />
+               <div className="hidden w-32 flex-col gap-1 text-center md:flex">
                   <span className="pointer-events-none block text-xs text-gray-500">
                      Etiquetas
                   </span>
@@ -132,12 +132,12 @@ const OrdemItem = memo(function OrdemItem({
                      </span>
                   )}
                </div>
-               <div className="hidden h-10 w-px bg-gray-200 xl:block" />
-               <div className="hidden flex-col gap-1.5 xl:flex">
+               <div className="hidden h-9 w-px bg-gray-200 xl:block" />
+               <div className="hidden flex-col gap-1 xl:flex">
                   <span className="pointer-events-none block text-xs text-gray-500">
                      Documento Referência
                   </span>
-                  <p className="pointer-events-none w-48 truncate text-sm">
+                  <p className="pointer-events-none w-48 truncate text-xs">
                      <span
                         className={
                            ordem.doc_ref ? "text-gray-600" : "text-gray-400"
@@ -147,12 +147,12 @@ const OrdemItem = memo(function OrdemItem({
                      </span>
                   </p>
                </div>
-               <div className="hidden h-10 w-px bg-gray-200 lg:block" />
-               <div className="hidden flex-col gap-1.5 lg:flex">
+               <div className="hidden h-9 w-px bg-gray-200 lg:block" />
+               <div className="hidden flex-col gap-1 lg:flex">
                   <span className="pointer-events-none block text-xs text-gray-500">
                      Descrição
                   </span>
-                  <p className="pointer-events-none w-48 truncate text-sm">
+                  <p className="pointer-events-none w-48 truncate text-xs">
                      <span
                         className={
                            ordem.tipo ? "text-gray-600" : "text-gray-400"
@@ -162,13 +162,13 @@ const OrdemItem = memo(function OrdemItem({
                      </span>
                   </p>
                </div>
-               <div className="hidden h-10 w-px bg-gray-200 md:block" />
+               <div className="hidden h-9 w-px bg-gray-200 md:block" />
 
-               <div className="flex flex-col gap-1.5">
+               <div className="flex flex-col gap-1">
                   {Object.keys(resumoRota).length > 0 && (
                      <div className="flex flex-col gap-2">
                         {Object.entries(resumoRota).map(([data, etapas]) => (
-                           <div key={data} className="text-sm font-medium">
+                           <div key={data} className="text-xs font-medium">
                               <span className="mr-2 rounded border border-slate-400 bg-gray-200 px-1 py-0.5 font-mono text-gray-700">
                                  {data}
                               </span>
@@ -195,7 +195,7 @@ const OrdemItem = memo(function OrdemItem({
                   <button
                      type="button"
                      onClick={handleClone}
-                     className="rounded p-2 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-500"
+                     className="rounded p-1.5 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-500"
                      title="Clonar missão"
                      aria-label={`Clonar ordem ${ordem.numero}`}
                   >
@@ -210,7 +210,7 @@ const OrdemItem = memo(function OrdemItem({
                      <button
                         type="button"
                         onClick={handleDelete}
-                        className="rounded p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                        className="rounded p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
                         title="Excluir rascunho"
                         aria-label={`Excluir rascunho ${ordem.numero}`}
                      >
@@ -242,14 +242,14 @@ export const ListaOrdens = memo(function ListaOrdens({
             <p className="mb-4 text-4xl">✈</p>
             {hasActiveFilters ? (
                <>
-                  <p className="text-lg text-gray-600">
+                  <p className="text-base text-gray-600">
                      Nenhum resultado para os filtros aplicados
                   </p>
                   {onClearFiltros && (
                      <button
                         type="button"
                         onClick={onClearFiltros}
-                        className="text-primary-600 mt-3 py-1 text-sm font-medium hover:underline"
+                        className="text-primary-600 mt-3 py-1 text-xs font-medium hover:underline"
                      >
                         Limpar filtros
                      </button>
@@ -257,7 +257,7 @@ export const ListaOrdens = memo(function ListaOrdens({
                </>
             ) : (
                <>
-                  <p className="text-lg text-gray-600">{emptyTitle}</p>
+                  <p className="text-base text-gray-600">{emptyTitle}</p>
                   {onCreateOrdem && (
                      <PermBased
                         resource={"ops.ordem_missao"}
@@ -266,7 +266,7 @@ export const ListaOrdens = memo(function ListaOrdens({
                         <button
                            type="button"
                            onClick={onCreateOrdem}
-                           className="text-primary-600 mt-3 py-1 text-sm font-medium hover:underline"
+                           className="text-primary-600 mt-3 py-1 text-xs font-medium hover:underline"
                         >
                            + Criar nova Ordem de Missão
                         </button>

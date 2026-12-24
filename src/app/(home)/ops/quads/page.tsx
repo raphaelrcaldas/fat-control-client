@@ -62,7 +62,7 @@ export default function QuadPage() {
    return (
       <div className="space-y-2">
          {/* Masthead — referência canônica (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             {/* Espinha de marca — ecoa a espinha dos cards */}
             <span
                aria-hidden
@@ -70,7 +70,7 @@ export default function QuadPage() {
             />
 
             <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <HiOutlineClipboardList className="h-6 w-6" />
                   </div>
@@ -78,7 +78,7 @@ export default function QuadPage() {
                      <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Gestão Operacional
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                         Quadrinhos
                      </h1>
                   </div>
@@ -93,7 +93,8 @@ export default function QuadPage() {
                      as={Link}
                      href="/ops/quads/gerenciar"
                      color="light"
-                     className="hidden font-semibold whitespace-nowrap sm:flex"
+                     size="sm"
+                     className="hidden text-xs font-semibold whitespace-nowrap sm:flex"
                   >
                      <FaSliders className="mr-2 h-4 w-4" />
                      Gerenciar

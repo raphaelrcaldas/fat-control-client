@@ -27,7 +27,11 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
             hoverable
             className="text-center"
             theme={{
-               head: { cell: { base: "bg-white border-b border-slate-200" } },
+               root: { base: "text-xs" },
+               head: {
+                  cell: { base: "bg-white border-b border-slate-200 px-5" },
+               },
+               body: { cell: { base: "px-5" } },
             }}
          >
             <TableHead>
@@ -55,7 +59,7 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                      >
                         <TableCell
                            className={clsx(
-                              "w-px text-base font-bold whitespace-nowrap",
+                              "w-px text-sm font-bold whitespace-nowrap",
                               {
                                  "text-gray-900": aeronave.active,
                                  "text-gray-500": !aeronave.active,
@@ -94,7 +98,7 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                               >
                                  <span
                                     className={clsx(
-                                       "inline-block w-10 rounded p-2 font-bold",
+                                       "inline-block w-9 rounded p-2 font-bold",
                                        situacaoMeta(aeronave.sit).badge
                                     )}
                                  >
@@ -158,7 +162,7 @@ export function AeronaveTable({ aeronaves, onEdit }: AeronaveTableProps) {
                                  aria-label={`Editar aeronave ${aeronave.matricula}`}
                               >
                                  <HiPencil
-                                    className="h-4.5 w-4.5"
+                                    className="h-4 w-4"
                                     aria-hidden="true"
                                  />
                               </button>

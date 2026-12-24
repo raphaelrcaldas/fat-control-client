@@ -1,5 +1,11 @@
 @import "tailwindcss";
-@plugin "flowbite/plugin";
+/* Só o que o app usa: os estilos de `datatables`, `tooltips` e `wysiwyg` são
+   para o Flowbite em JS puro (o tooltip do flowbite-react não depende deles). */
+@plugin "flowbite/plugin" {
+   datatables: false;
+   tooltips: false;
+   wysiwyg: false;
+}
 
 @source "../**/*.{js,ts,jsx,tsx}";
 @source "../../node_modules/flowbite/**/*.{js,ts,jsx,tsx}";
@@ -360,14 +366,6 @@
    defeito que se está corrigindo. Espessura fica no `auto` do navegador. */
 @utility scroll-rail {
    scrollbar-color: #cbd5e1 #f1f5f9; /* thumb slate-300, trilho slate-100 */
-}
-
-html {
-   /* Densidade do sistema: 1rem = 14px na configuracao padrao do navegador
-      (16px x 87.5%). Em porcentagem, e nao em `px`, de proposito: `px` cravado
-      anula a preferencia de tamanho de fonte de quem enxerga mal e aumentou a
-      fonte no navegador — com `%`, a escala inteira acompanha essa preferencia. */
-   font-size: 87.5%;
 }
 
 body {

@@ -78,20 +78,20 @@ export function UserAccessModal({
                   onPickOrg={form.pickOrg}
                />
             ) : (
-               <p className="truncate text-sm text-slate-600">
+               <p className="truncate text-xs text-slate-600">
                   Organização: <strong>{orgLabel(orgId, tenants)}</strong>
                </p>
             )}
 
             {form.locked && (
-               <p className="text-sm text-slate-600">
+               <p className="text-xs text-slate-600">
                   Você não pode alterar o próprio perfil.
                </p>
             )}
 
             {form.baseError ? (
                <div role="alert" className="space-y-2">
-                  <p className="text-sm text-red-700">
+                  <p className="text-xs text-red-700">
                      Não foi possível carregar os perfis atuais.
                   </p>
                   <Button

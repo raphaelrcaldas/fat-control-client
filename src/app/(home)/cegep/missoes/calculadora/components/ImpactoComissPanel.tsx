@@ -43,7 +43,7 @@ export function ImpactoComissPanel({
    // `overflow-hidden` (o padrão do Masthead): aqui dentro mora um dropdown
    // `absolute` que o recorte cortaria pela metade.
    return (
-      <section className="relative rounded border border-l-4 border-slate-200 border-l-amber-400 bg-white p-4 shadow-sm">
+      <section className="relative rounded border border-l-4 border-slate-200 border-l-amber-400 bg-white p-3.5 shadow-sm">
          <div className="mb-3 flex items-center justify-between gap-2">
             <div>
                {/* `h2`: o único título acima na página é o `h1` do masthead —
@@ -101,7 +101,7 @@ export function ImpactoComissPanel({
          {acoplados.length === 0 ? (
             <div className="mt-4 flex flex-col items-center gap-2 rounded border border-dashed border-slate-200 px-4 py-6 text-center">
                <HiUserGroup className="size-6 text-slate-300" aria-hidden />
-               <p className="text-sm text-slate-600">
+               <p className="text-xs text-slate-600">
                   Busque um militar comissionado para ver quanto esta missão
                   adiantaria a contagem dele.
                </p>

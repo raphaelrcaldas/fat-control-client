@@ -7,7 +7,7 @@ import { getStatusPassaporteConfig } from "../utils/statusPassaporte";
 /**
  * Chip de situação do passaporte físico.
  *
- * Largura fixa (`w-32`) para os quatro rótulos ocuparem a mesma caixa: com
+ * Largura fixa (`w-28`) para os quatro rótulos ocuparem a mesma caixa: com
  * largura de conteúdo, "Disponível" e "Com o militar" deixam a coluna
  * oscilando de linha em linha e o olho perde a régua vertical.
  */
@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: StatusPassaporte }) {
    return (
       <span
          className={clsx(
-            "inline-flex w-32 items-center justify-center gap-1 rounded border px-2 py-0.5 text-xs font-medium",
+            "inline-flex w-28 items-center justify-center gap-1 rounded border px-2 py-0.5 text-xs font-medium",
             config.bg,
             config.border,
             config.color

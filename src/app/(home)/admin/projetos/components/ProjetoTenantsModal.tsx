@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import {
    Button,
@@ -119,13 +120,15 @@ export function ProjetoTenantsModal({
    }
 
    return (
-      <Modal show={show} onClose={fechar} size="lg" dismissible={!isBusy}>
+      <Modal show={show} onClose={fechar} size="md" dismissible={!isBusy}>
          <ModalHeader>
-            Organizações que operam o {projeto?.modelo ?? ""}
+            <span className="block text-base sm:text-lg">
+               Organizações que operam o {projeto?.modelo ?? ""}
+            </span>
          </ModalHeader>
          <ModalBody>
-            <div className="space-y-4">
-               <p className="text-sm text-slate-600">
+            <div className="space-y-3.5">
+               <p className="text-xs text-slate-600">
                   Só as organizações associadas enxergam as aeronaves deste
                   projeto e podem escolhê-lo no cadastro de{" "}
                   {projeto?.is_sim ? "aeronave" : "tripulante e de aeronave"}.
@@ -149,15 +152,19 @@ export function ProjetoTenantsModal({
                      ))}
                   </ul>
                ) : (
-                  <p className="rounded border border-dashed border-slate-300 px-3 py-4 text-center text-sm text-slate-500">
+                  <p className="rounded border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-500">
                      Nenhuma organização opera este projeto.
                   </p>
                )}
 
                <form onSubmit={handleAssociar} className="space-y-2">
-                  <Label htmlFor="projeto-tenant">Associar organização</Label>
+                  <Label className="text-xs" htmlFor="projeto-tenant">
+                     Associar organização
+                  </Label>
                   <div className="flex items-center gap-2">
                      <Select
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="projeto-tenant"
                         ref={selectRef}
                         className="min-w-0 flex-1"
@@ -188,9 +195,10 @@ export function ProjetoTenantsModal({
                         ))}
                      </Select>
                      <Button
+                        size="sm"
                         type="submit"
                         color="dark"
-                        className="shrink-0"
+                        className="shrink-0 text-xs"
                         // Em voo, `aria-disabled` (não `disabled`): o botão
                         // focado por teclado perderia o foco para o `body`.
                         disabled={valor === "" || removendo !== null}
@@ -212,7 +220,7 @@ export function ProjetoTenantsModal({
                      </Button>
                   </div>
                   {tenantsError && (
-                     <p role="alert" className="text-sm text-red-600">
+                     <p role="alert" className="text-xs text-red-600">
                         Não foi possível carregar as organizações.{" "}
                         <button
                            type="button"
@@ -227,7 +235,7 @@ export function ProjetoTenantsModal({
                   {!tenantsLoading &&
                      !tenantsError &&
                      disponiveis.length === 0 && (
-                        <p className="text-sm text-slate-500">
+                        <p className="text-xs text-slate-500">
                            {tenants.length === 0
                               ? "Nenhum tenant registrado."
                               : "Todas as organizações já operam este projeto."}
@@ -238,6 +246,8 @@ export function ProjetoTenantsModal({
          </ModalBody>
          <ModalFooter className="justify-end">
             <Button
+               className="text-xs"
+               size="sm"
                ref={fecharRef}
                color="light"
                onClick={fechar}

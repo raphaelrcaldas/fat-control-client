@@ -24,7 +24,7 @@ export default function CartoesSaudeTableSkeleton({
    return (
       <div role="status" className="overflow-x-auto">
          <span className="sr-only">Carregando cartões de saúde…</span>
-         <Table aria-hidden>
+         <Table aria-hidden theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0" />
@@ -32,7 +32,7 @@ export default function CartoesSaudeTableSkeleton({
                      <div className="h-[20px] w-[20px] animate-pulse rounded bg-slate-200" />
                   </TableHeadCell>
                   {BAR_WIDTHS.map((w, i) => (
-                     <TableHeadCell key={i} className="px-4 py-2">
+                     <TableHeadCell key={i} className="px-3 py-2">
                         <div
                            className={`h-3 ${w} animate-pulse rounded bg-slate-200 ${i > 0 ? "mx-auto" : ""}`}
                         />
@@ -48,9 +48,9 @@ export default function CartoesSaudeTableSkeleton({
                         <div className="h-[20px] w-[20px] animate-pulse rounded bg-slate-200" />
                      </TableCell>
                      {BAR_WIDTHS.map((w, c) => (
-                        <TableCell key={c} className="px-4 py-2">
+                        <TableCell key={c} className="px-3 py-2">
                            <div
-                              className={`h-[17.5px] ${w} animate-pulse rounded bg-slate-200 ${c > 0 ? "mx-auto" : ""}`}
+                              className={`h-4 ${w} animate-pulse rounded bg-slate-200 ${c > 0 ? "mx-auto" : ""}`}
                            />
                         </TableCell>
                      ))}

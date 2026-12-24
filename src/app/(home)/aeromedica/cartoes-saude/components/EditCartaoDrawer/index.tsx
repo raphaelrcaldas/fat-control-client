@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useEffect, useRef } from "react";
 import {
    Modal,
@@ -34,6 +35,14 @@ import HistoricoTab from "./HistoricoTab";
 // A ordem é a das abas: o Flowbite entrega o índice no onActiveTabChange.
 const TAB_KEYS = ["dados", "atas", "historico"] as const;
 type TabKey = (typeof TAB_KEYS)[number];
+
+const TABS_THEME = {
+   tablist: {
+      tabitem: {
+         base: "flex items-center justify-center rounded-t px-3.5 py-3 text-xs font-medium first:ml-0 focus:ring-0 focus:outline-none disabled:cursor-not-allowed disabled:text-gray-400",
+      },
+   },
+};
 
 interface EditCartaoDrawerProps {
    show: boolean;
@@ -192,23 +201,25 @@ export default function EditCartaoDrawer({
          <Modal
             show={show}
             onClose={onClose}
-            size="lg"
+            size="md"
             dismissible
             position="top-center"
-            className="py-8"
+            className="py-7"
          >
             <ModalHeader>
-               {!canSave
-                  ? "Cartão de Saúde"
-                  : isEdit
-                    ? "Editar Cartão de Saúde"
-                    : "Cadastrar Cartão de Saúde"}
+               <span className="block text-base sm:text-lg">
+                  {!canSave
+                     ? "Cartão de Saúde"
+                     : isEdit
+                       ? "Editar Cartão de Saúde"
+                       : "Cadastrar Cartão de Saúde"}
+               </span>
             </ModalHeader>
             <ModalBody>
-               {/* min-h (e não h-140 cravado): a altura fixa deixava 378px de
-                   vazio na aba Atas, cortava o último campo no mobile e fazia
-                   a janela pular 39px a cada troca de aba. */}
-               <div className="min-h-96 space-y-4">
+               {/* min-h (e não h-140 cravado): a altura fixa deixava um vazio
+                   grande na aba Atas, cortava o último campo no mobile e fazia
+                   a janela pular a cada troca de aba. */}
+               <div className="min-h-84 space-y-3.5">
                   {/* Informações do militar */}
                   <MilitarInfo item={item} />
 
@@ -216,6 +227,7 @@ export default function EditCartaoDrawer({
                   <Tabs
                      aria-label="Seções do cartão de saúde"
                      variant="underline"
+                     theme={TABS_THEME}
                      onActiveTabChange={(idx) =>
                         setActiveTab(TAB_KEYS[idx] ?? "dados")
                      }
@@ -257,13 +269,17 @@ export default function EditCartaoDrawer({
             {/* Sempre montado: gateado por aba, o rodapé sumia na aba Atas —
                 a saída mudava de lugar e a altura do modal oscilava. */}
             <ModalFooter>
+               {/* Três ações não cabem numa linha a 360px: quebra, e o
+                    destrutivo fica sozinho, afastado das outras duas. */}
                {activeTab === "dados" ? (
-                  <div className="flex w-full justify-between">
+                  <div className="flex w-full flex-wrap justify-between gap-2">
                      <div>
                         {/* Destrutivo não precisa ser o botão mais chamativo:
                             a confirmação em modal já segura o gatilho. */}
                         {isEdit && canDelete && (
                            <Button
+                              size="sm"
+                              className="text-xs"
                               color="light"
                               onClick={() => setShowDeleteConfirm(true)}
                               disabled={isLoading}
@@ -275,8 +291,10 @@ export default function EditCartaoDrawer({
                            </Button>
                         )}
                      </div>
-                     <div className="flex gap-2">
+                     <div className="ml-auto flex gap-2">
                         <Button
+                           size="sm"
+                           className="text-xs"
                            color="light"
                            onClick={onClose}
                            disabled={isLoading}
@@ -285,6 +303,8 @@ export default function EditCartaoDrawer({
                         </Button>
                         {canSave && (
                            <Button
+                              size="sm"
+                              className="text-xs"
                               color="primary"
                               onClick={handleSave}
                               disabled={isLoading}
@@ -310,7 +330,12 @@ export default function EditCartaoDrawer({
                   </div>
                ) : (
                   <div className="flex w-full justify-end">
-                     <Button color="light" onClick={onClose}>
+                     <Button
+                        color="light"
+                        size="sm"
+                        className="text-xs"
+                        onClick={onClose}
+                     >
                         Fechar
                      </Button>
                   </div>
@@ -324,23 +349,29 @@ export default function EditCartaoDrawer({
             <Modal
                show={showDeleteConfirm}
                onClose={() => setShowDeleteConfirm(false)}
-               size="md"
+               size="sm"
             >
-               <ModalHeader>Confirmar Exclusão</ModalHeader>
+               <ModalHeader>
+                  <span className="block text-base sm:text-lg">
+                     Confirmar Exclusão
+                  </span>
+               </ModalHeader>
                <ModalBody>
-                  <p className="text-gray-700 dark:text-gray-300">
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
                      Tem certeza que deseja deletar o cartão de saúde de{" "}
                      <strong className="uppercase">
                         {item.user.posto.short} {item.user.nome_guerra}
                      </strong>
                      ?
                   </p>
-                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                      Esta ação não pode ser desfeita.
                   </p>
                </ModalBody>
                <ModalFooter>
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="light"
                      onClick={() => setShowDeleteConfirm(false)}
                      disabled={isDeleting}
@@ -348,6 +379,8 @@ export default function EditCartaoDrawer({
                      Cancelar
                   </Button>
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="red"
                      onClick={handleDelete}
                      disabled={isDeleting}
@@ -375,14 +408,14 @@ export default function EditCartaoDrawer({
 
 function MilitarInfo({ item }: { item: UserCartaoSaude }) {
    return (
-      <div className="rounded border border-slate-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700">
-         <p className="text-sm font-semibold text-gray-900 uppercase dark:text-white">
+      <div className="rounded border border-slate-200 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700">
+         <p className="text-xs font-semibold text-gray-900 uppercase dark:text-white">
             {item.user.posto.mid} {item.user.nome_guerra}
          </p>
-         <p className="mt-2 text-sm text-gray-500 uppercase dark:text-gray-400">
+         <p className="mt-2 text-xs text-gray-500 uppercase dark:text-gray-400">
             {item.user.nome_completo}
          </p>
-         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+         <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
             {item.user.saram && (
                <span>SARAM: {formatSaram(item.user.saram)}</span>
             )}
@@ -415,10 +448,10 @@ function DadosTab({
    if (readOnly && !item.cartao) {
       return (
          <div className="flex flex-col items-center rounded border border-dashed border-slate-300 px-4 py-8 text-center dark:border-gray-600">
-            <p className="font-medium text-gray-600 dark:text-gray-300">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                Nenhum cartão de saúde cadastrado
             </p>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                Você não tem permissão para cadastrar cartões de saúde.
             </p>
          </div>
@@ -426,12 +459,16 @@ function DadosTab({
    }
 
    return (
-      <div className="space-y-6">
+      <div className="space-y-5">
          {/* Prontuário */}
          <div>
-            <Label htmlFor="prontuario">Nº do Prontuário</Label>
+            <Label className="text-xs" htmlFor="prontuario">
+               Nº do Prontuário
+            </Label>
             <div className="mt-1">
                <TextInput
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   id="prontuario"
                   name="prontuario"
                   type="text"
@@ -446,7 +483,7 @@ function DadosTab({
 
          {/* Datas de validade */}
          <div className="border-t border-gray-200 pt-4 dark:border-gray-700">
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+            <h4 className="text-xs font-semibold text-gray-900 dark:text-white">
                Datas de validade
             </h4>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
@@ -455,7 +492,7 @@ function DadosTab({
          </div>
 
          {/* Campos de data */}
-         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
                <DateField
                   label="Inspeção de Saúde (CEMAL)"

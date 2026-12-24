@@ -19,7 +19,7 @@ export function TripCard({ status, index }: TripCardProps) {
             // com o `bg-slate-50` do ramo (clsx concatena, não faz merge de
             // Tailwind), e a cascata dava o branco aos dois estados — medido
             // no navegador, os cards bloqueados renderizavam brancos.
-            "relative flex flex-col rounded border p-3 transition-shadow",
+            "relative flex flex-col rounded border p-2.5 transition-shadow",
             isAvailable
                ? "border-slate-400 bg-white shadow-sm pointer-fine:hover:shadow-md"
                : // Sem `opacity-80`: opacidade no card inteiro derrubava junto
@@ -42,7 +42,7 @@ export function TripCard({ status, index }: TripCardProps) {
                   {String(index).padStart(2, "0")}
                </span>
                <div className="min-w-0">
-                  <p className="truncate text-sm leading-tight font-extrabold tracking-wide text-slate-900 uppercase">
+                  <p className="truncate text-xs leading-tight font-extrabold tracking-wide text-slate-900 uppercase">
                      {trip.trig ?? "—"}
                   </p>
                </div>
@@ -50,7 +50,7 @@ export function TripCard({ status, index }: TripCardProps) {
             <div className="flex shrink-0 items-center gap-1">
                <span
                   className={clsx(
-                     "inline-flex w-10 items-center justify-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase tabular-nums",
+                     "inline-flex w-9 items-center justify-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase tabular-nums",
                      isAvailable
                         ? "border-slate-200 bg-slate-50 text-slate-700"
                         : "border-slate-200 bg-white text-slate-500"
@@ -69,7 +69,7 @@ export function TripCard({ status, index }: TripCardProps) {
                </span>
                <span
                   className={clsx(
-                     "inline-flex w-14 items-center justify-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider tabular-nums",
+                     "inline-flex w-12 items-center justify-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider tabular-nums",
                      isAvailable
                         ? "border-sky-200 bg-sky-50 text-sky-700"
                         : "border-slate-200 bg-white text-slate-500"

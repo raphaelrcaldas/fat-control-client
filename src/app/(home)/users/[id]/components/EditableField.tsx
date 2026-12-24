@@ -21,6 +21,7 @@ import { FieldFocusContext } from "./FieldFocusContext";
 import { FieldEditButton, FieldSaveCancel } from "./FieldActions";
 import { useReturnFocusOnClose } from "./useReturnFocusOnClose";
 import { CONTROL_TEXT, EDITOR_W } from "./fieldStyles";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 export type FieldType =
    "text" | "email" | "date" | "number" | "select" | "searchable" | "phone";
@@ -155,7 +156,7 @@ export function EditableField({
       return (
          <div
             id={`field-${fieldName}`}
-            className="flex items-center gap-3 px-5 py-3"
+            className="flex items-center gap-3 px-4 py-2.5"
          >
             <FieldIconChip icon={Icon} tone="blue" />
             <div className="min-w-0 flex-1">
@@ -186,6 +187,8 @@ export function EditableField({
                   >
                      {type === "phone" ? (
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            ref={phoneMaskRef}
                            aria-label={label}
                            type="tel"
@@ -199,6 +202,8 @@ export function EditableField({
                         />
                      ) : type === "select" && options ? (
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            aria-label={label}
                            value={localValue}
                            aria-disabled={saving}
@@ -219,6 +224,7 @@ export function EditableField({
                         </Select>
                      ) : type === "searchable" && options ? (
                         <SearchableSelect
+                           sizing="sm"
                            clearable
                            value={localValue}
                            onChange={(v) => {
@@ -228,6 +234,8 @@ export function EditableField({
                         />
                      ) : (
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            aria-label={label}
                            type={type}
                            value={localValue}
@@ -254,7 +262,7 @@ export function EditableField({
    return (
       <div
          id={`field-${fieldName}`}
-         className="flex items-center gap-3 px-5 py-3.5"
+         className="flex items-center gap-3 px-4 py-3"
       >
          <FieldIconChip icon={Icon} />
          <div className="min-w-0">
@@ -262,7 +270,7 @@ export function EditableField({
                {label}
             </p>
             <div className="flex items-center gap-1.5">
-               <p className="text-sm leading-tight font-semibold text-gray-900 select-all">
+               <p className="text-xs leading-tight font-semibold text-gray-900 select-all">
                   {value || "—"}
                </p>
                {podeEditar && (

@@ -22,11 +22,11 @@ export const idRemoverLinha = (projeto: string) =>
    `horas-ant-remover-${projeto}`;
 
 /** Colunas numéricas: largura do conteúdo, sem quebrar. */
-const COL_FIXA = "w-px px-1 text-right whitespace-nowrap sm:px-5";
+const COL_FIXA = "w-px px-0.5 text-right whitespace-nowrap sm:px-4";
 /** O selo só desce para baixo do nome quando não cabe ao lado. */
-const COL_PROJETO = "pr-0 pl-3 sm:px-5";
-const COL_ACOES = "w-px pr-2 pl-1 sm:px-5";
-/** Alvo de 24×24px em px cravado (a raiz é 87,5%). */
+const COL_PROJETO = "pr-0 pl-2.5 sm:px-4";
+const COL_ACOES = "w-px pr-2 pl-1 sm:px-4";
+/** Alvo de 24×24px. */
 const BOTAO_ACAO = "h-[24px] w-[24px] p-0";
 
 interface HorasAnterioresTabelaProps {
@@ -46,7 +46,10 @@ export function HorasAnterioresTabela({
    onRemover,
 }: HorasAnterioresTabelaProps) {
    return (
-      <Table aria-label="Horas anteriores por projeto">
+      <Table
+         aria-label="Horas anteriores por projeto"
+         theme={{ root: { base: "text-xs" } }}
+      >
          <TableHead>
             <TableRow>
                <TableHeadCell className={`${COL_PROJETO} normal-case`}>

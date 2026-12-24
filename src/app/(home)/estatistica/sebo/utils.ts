@@ -10,7 +10,7 @@ import type { SeboTripItem } from "services/routes/estatistica/sebo";
 import type { SeboStats } from "./types";
 
 const DATE_BADGE_BASE =
-   "inline-block rounded px-2 py-1 font-mono text-xs font-semibold";
+   "inline-block rounded px-1.5 py-1 font-mono text-xs font-semibold";
 
 /**
  * Classe do badge de validade. Só a exceção (alerta, vencido, sem data) ganha
@@ -45,7 +45,7 @@ export function getDateTooltip(iso: string | null, label: string): string {
 }
 
 const DSV_BADGE_BASE =
-   "inline-block min-w-[40px] rounded px-2 py-1 text-center text-xs font-semibold";
+   "inline-block min-w-[36px] rounded px-1.5 py-1 text-center text-xs font-semibold";
 
 /** Classe do badge de DSV (dias sem voar); como a validade, só a exceção tem fundo. */
 export function getDsvBadgeClasses(
@@ -68,7 +68,7 @@ export function getDsvTooltip(dataUltVoo: string | null): string {
 
 /** Classe do badge de operacionalidade (IN/OP/AL/BA). */
 export function getOperBadgeClasses(oper: string): string {
-   const base = "inline-block rounded px-3 py-1 text-xs font-bold";
+   const base = "inline-block rounded px-2.5 py-1 text-xs font-bold";
    switch (oper.toLowerCase()) {
       case "al":
          return clsx(base, "bg-green-100 text-green-700");

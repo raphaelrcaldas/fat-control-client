@@ -30,7 +30,7 @@ export function MissaoGleCard({ missao }: { missao: MissaoGleResumo }) {
                   {/* A descrição é o identificador: é a OS que originou a
                       apuração, e o que o usuário procura na lista. */}
                   <span
-                     className="truncate text-base font-bold tracking-tight text-slate-900"
+                     className="truncate text-sm font-bold tracking-tight text-slate-900"
                      title={missao.descricao}
                   >
                      {missao.descricao}
@@ -65,7 +65,7 @@ export function MissaoGleCard({ missao }: { missao: MissaoGleResumo }) {
                </div>
             </div>
 
-            <HiChevronRight className="h-5 w-5 shrink-0 text-slate-300" />
+            <HiChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
          </div>
       </Link>
    );

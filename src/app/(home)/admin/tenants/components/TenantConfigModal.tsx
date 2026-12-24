@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Modal,
@@ -80,12 +81,16 @@ export function TenantConfigModal({
    }
 
    return (
-      <Modal show={show} onClose={onClose} size="lg">
-         <ModalHeader>Aparência — {sigla.toUpperCase()}</ModalHeader>
+      <Modal show={show} onClose={onClose} size="md">
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Aparência — {sigla.toUpperCase()}
+            </span>
+         </ModalHeader>
          <ModalBody>
-            <div className="space-y-6">
+            <div className="space-y-5">
                <section className="space-y-2">
-                  <h3 className="text-sm font-semibold text-slate-700">
+                  <h3 className="text-xs font-semibold text-slate-700">
                      Tema de cor
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -105,7 +110,7 @@ export function TenantConfigModal({
                </section>
 
                <section className="space-y-2">
-                  <h3 className="text-sm font-semibold text-slate-700">
+                  <h3 className="text-xs font-semibold text-slate-700">
                      Saudação
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -114,10 +119,12 @@ export function TenantConfigModal({
                   </p>
                   <div className="flex items-start gap-2">
                      <div className="flex-1">
-                        <Label htmlFor="saudacao" className="sr-only">
+                        <Label htmlFor="saudacao" className="sr-only text-xs">
                            Saudação
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="saudacao"
                            value={saudacao}
                            maxLength={SAUDACAO_MAX}
@@ -127,6 +134,8 @@ export function TenantConfigModal({
                         />
                      </div>
                      <Button
+                        className="text-xs"
+                        size="sm"
                         color="dark"
                         disabled={busy || !saudacaoAlterada}
                         aria-busy={busy && saudacaoAlterada}
@@ -150,7 +159,13 @@ export function TenantConfigModal({
             </div>
          </ModalBody>
          <ModalFooter>
-            <Button color="gray" onClick={onClose} disabled={busy}>
+            <Button
+               className="text-xs"
+               size="sm"
+               color="gray"
+               onClick={onClose}
+               disabled={busy}
+            >
                Fechar
             </Button>
          </ModalFooter>

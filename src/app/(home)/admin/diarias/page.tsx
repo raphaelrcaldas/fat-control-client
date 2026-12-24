@@ -66,7 +66,7 @@ export default function DiariasPage() {
                role="alert"
                className="space-y-3 rounded border border-rose-200 bg-rose-50 px-3 py-2"
             >
-               <p className="text-sm text-rose-800">{blockingError.message}</p>
+               <p className="text-xs text-rose-800">{blockingError.message}</p>
                <Button
                   color="light"
                   size="xs"
@@ -120,16 +120,16 @@ export default function DiariasPage() {
                   return (
                      <div
                         key={grupoNum}
-                        className="rounded border border-slate-200 bg-slate-50 p-4"
+                        className="rounded border border-slate-200 bg-slate-50 p-3.5"
                      >
                         <div className="mb-3">
-                           <span className="font-medium text-gray-700">
+                           <span className="text-sm font-medium text-gray-700">
                               {GRUPO_PG_LABELS[grupoNum] || `Grupo ${grupoNum}`}
                            </span>
                         </div>
 
                         {valoresGrupo.length === 0 ? (
-                           <p className="text-sm text-gray-500">
+                           <p className="text-xs text-gray-500">
                               Nenhum valor cadastrado
                            </p>
                         ) : (

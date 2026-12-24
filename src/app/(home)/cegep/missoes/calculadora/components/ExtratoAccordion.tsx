@@ -28,7 +28,7 @@ const rootTheme = {
 };
 
 const contentTheme = {
-   base: "border-t border-slate-100 bg-slate-50 p-3",
+   base: "border-t border-slate-100 bg-slate-50 px-2.5 py-3 sm:px-3",
 };
 
 const titleTheme = {
@@ -36,7 +36,7 @@ const titleTheme = {
       base: "h-4 w-4 shrink-0 text-slate-400",
       open: { off: "", on: "rotate-180" },
    },
-   base: "flex w-full items-center justify-between gap-3 p-3 text-left font-medium text-slate-700",
+   base: "flex w-full items-center justify-between gap-2 px-2.5 py-2.5 text-left font-medium text-slate-700",
    flush: { off: "hover:bg-slate-50 focus:outline-none", on: "" },
    heading: "min-w-0 flex-1",
    open: { off: "", on: "bg-slate-50" },
@@ -140,7 +140,7 @@ function PernoiteHeader({
    // duas linhas no celular.
    return (
       <div className="min-w-0 font-mono text-xs">
-         <div className="flex items-baseline justify-between gap-2">
+         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
             <span
                className="min-w-0 truncate"
                title={`${localCidade} G${pernoite.grupo_cid}`}
@@ -148,7 +148,7 @@ function PernoiteHeader({
                {localCidade}{" "}
                <span className="text-slate-500">G{pernoite.grupo_cid}</span>
             </span>
-            <span className="shrink-0 font-semibold whitespace-nowrap text-slate-800 tabular-nums">
+            <span className="ml-auto shrink-0 font-semibold whitespace-nowrap text-slate-800 tabular-nums">
                {realCurrency(subtotalPorMilitar)}{" "}
                <span className="text-[10px] font-normal text-slate-500">
                   / militar

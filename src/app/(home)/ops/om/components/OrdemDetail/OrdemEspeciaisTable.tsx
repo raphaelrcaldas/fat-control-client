@@ -190,7 +190,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
          <div className="space-y-3">
             {/* Header com link adicionar */}
             <div className="flex items-center justify-between">
-               <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-700 uppercase">
+               <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
                   <div className="h-4 w-1 rounded-full bg-purple-500"></div>
                   Ordens Especiais
                   <span className="ml-2 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
@@ -201,7 +201,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
                   <button
                      type="button"
                      onClick={onAddCampo}
-                     className="group flex min-h-[24px] items-center gap-1.5 text-sm font-semibold text-purple-600 transition-colors hover:text-purple-700"
+                     className="group flex min-h-[24px] items-center gap-1.5 text-xs font-semibold text-purple-600 transition-colors hover:text-purple-700"
                   >
                      <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                      Adicionar
@@ -212,7 +212,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
             {/* Lista de campos em cards */}
             {campos.length === 0 ? (
                <div className="rounded border border-gray-200 bg-gray-50 py-8 text-center">
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs text-gray-500">
                      Nenhuma ordem especial cadastrada
                   </p>
                </div>
@@ -333,7 +333,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
                                        </div>
                                     )}
                                  </div>
-                                 <p className="text-sm whitespace-pre-wrap text-gray-700">
+                                 <p className="text-xs whitespace-pre-wrap text-gray-700">
                                     {campo.valor || (
                                        <span className="text-gray-400 italic">
                                           Sem valor
@@ -363,7 +363,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
                   {deleteConfirmIndex !== null &&
                      campos[deleteConfirmIndex] && (
                         <div className="mb-4 rounded bg-gray-50 p-3 text-left">
-                           <div className="text-sm">
+                           <div className="text-xs">
                               <span className="font-semibold text-purple-700 uppercase">
                                  {campos[deleteConfirmIndex].label}
                               </span>
@@ -373,7 +373,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
                            </div>
                         </div>
                      )}
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs text-gray-500">
                      Tem certeza que deseja excluir este campo?
                   </p>
                </>

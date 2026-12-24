@@ -34,7 +34,7 @@ export function ToggleChip({
          // `focus-visible:outline-solid` é obrigatório: o `focus:outline-none`
          // da base zera `--tw-outline-style` e o contorno sumia no teclado.
          className={clsx(
-            "focus-visible:outline-primary-600 inline-flex h-10 shrink-0 items-center justify-center px-2 py-1.5 text-xs font-semibold uppercase transition-colors focus:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid motion-reduce:transition-none",
+            "focus-visible:outline-primary-600 inline-flex h-9 shrink-0 items-center justify-center px-2 py-1.5 text-xs font-semibold uppercase transition-colors focus:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid motion-reduce:transition-none",
             active
                ? activeClass
                : "bg-slate-100 text-slate-600 hover:bg-slate-200",

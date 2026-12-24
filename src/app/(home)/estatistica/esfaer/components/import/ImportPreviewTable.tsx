@@ -22,10 +22,10 @@ export function ImportPreviewTable({ rows }: ImportPreviewTableProps) {
             root: {
                base: "text-xs text-center",
                wrapper:
-                  "relative max-h-96 overflow-auto rounded border border-slate-200",
+                  "relative max-h-84 overflow-auto rounded border border-slate-200",
             },
-            body: { cell: { base: "px-2 py-1" } },
-            head: { cell: { base: "px-2 py-1 bg-gray-200" } },
+            body: { cell: { base: "px-1.5 py-1" } },
+            head: { cell: { base: "px-1.5 py-1 bg-gray-200" } },
          }}
       >
          <TableHead>

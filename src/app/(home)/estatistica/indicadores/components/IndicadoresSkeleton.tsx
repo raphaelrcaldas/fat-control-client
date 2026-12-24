@@ -4,43 +4,16 @@ import { CHART_HEIGHT } from "./chartConstants";
 import { IndicadoresKpis } from "./IndicadoresKpis";
 
 /** Espelha o SecaoCard sem eyebrow e as alturas das linhas reais. */
-function SecaoSkeleton({
-   rows,
-   cols,
-   matriz = false,
-}: {
-   rows: number;
-   cols: number;
-   matriz?: boolean;
-}) {
+function SecaoSkeleton({ rows, cols }: { rows: number; cols: number }) {
    return (
-      <div
-         className={
-            matriz
-               ? "flex min-h-[425px] flex-col rounded border border-slate-200 bg-white shadow-sm lg:min-h-[421px]"
-               : "flex flex-col rounded border border-slate-200 bg-white shadow-sm"
-         }
-      >
-         <div className="flex h-[39.5px] items-center border-b border-slate-200 px-4">
+      <div className="flex flex-col rounded border border-slate-200 bg-white shadow-sm">
+         <div className="flex h-10.25 items-center border-b border-slate-200 px-4">
             <div className="h-3.5 w-40 animate-pulse rounded bg-slate-200" />
          </div>
-         <div
-            className={
-               matriz
-                  ? "h-[31.5px] border-b border-slate-200 bg-slate-50"
-                  : "h-[28px] border-b border-slate-200 bg-slate-50"
-            }
-         />
+         <div className="h-8 border-b border-slate-200 bg-slate-50" />
          <div className="divide-y divide-slate-100">
             {Array.from({ length: rows }).map((_, r) => (
-               <div
-                  key={r}
-                  className={
-                     matriz
-                        ? "flex h-[29px] items-center gap-4 px-4"
-                        : "flex h-[32.5px] items-center gap-4 px-4"
-                  }
-               >
+               <div key={r} className="flex h-7.25 items-center gap-4 px-4">
                   <div className="h-3.5 min-w-0 flex-1 animate-pulse rounded bg-slate-200" />
                   {Array.from({ length: cols }).map((_, c) => (
                      <div
@@ -59,7 +32,7 @@ function SecaoSkeleton({
 function ChartSkeleton({ variante }: { variante: "donut" | "barras" }) {
    return (
       <div className="flex flex-col rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex h-[39.5px] items-center border-b border-slate-200 px-4">
+         <div className="flex h-10.25 items-center border-b border-slate-200 px-4">
             <div className="h-3.5 w-40 animate-pulse rounded bg-slate-200" />
          </div>
          <div className="p-2" style={{ height: CHART_HEIGHT + 16 }}>
@@ -120,7 +93,7 @@ export function IndicadoresSkeleton() {
          </div>
 
          <div aria-hidden>
-            <SecaoSkeleton rows={12} cols={13} matriz />
+            <SecaoSkeleton rows={12} cols={13} />
          </div>
 
          <div aria-hidden className="grid gap-2 lg:grid-cols-2">

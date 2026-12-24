@@ -17,7 +17,7 @@ export function EmptyState({ search, onClear, onCreate }: EmptyStateProps) {
             <HiOfficeBuilding className="h-16 w-16 text-slate-400" />
          )}
          <div className="space-y-1 px-4">
-            <p className="text-sm font-semibold break-words text-slate-600">
+            <p className="text-xs font-semibold break-words text-slate-600">
                {search
                   ? `Nenhum resultado para “${search}”`
                   : "Nenhum dado bancário cadastrado"}
@@ -29,12 +29,12 @@ export function EmptyState({ search, onClear, onCreate }: EmptyStateProps) {
             )}
          </div>
          {search ? (
-            <Button color="light" size="sm" onClick={onClear}>
+            <Button color="light" size="xs" onClick={onClear}>
                Limpar busca
             </Button>
          ) : (
             <PermBased resource="cegep.dados_bancarios" requiredPerm="create">
-               <Button color="primary" size="sm" onClick={onCreate}>
+               <Button color="primary" size="xs" onClick={onCreate}>
                   <HiPlus className="mr-2 h-4 w-4" />
                   Cadastrar
                </Button>

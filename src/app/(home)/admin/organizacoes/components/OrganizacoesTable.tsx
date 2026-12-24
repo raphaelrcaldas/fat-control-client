@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Table,
    TableHead,
@@ -27,7 +28,7 @@ function OrganizacoesTableHead({ canManage }: { canManage: boolean }) {
    return (
       <TableHead>
          <TableRow>
-            <TableHeadCell className="w-16">
+            <TableHeadCell className="w-14">
                <span className="sr-only">Brasão</span>
             </TableHeadCell>
             <TableHeadCell>Sigla</TableHeadCell>
@@ -42,7 +43,7 @@ function OrganizacoesTableHead({ canManage }: { canManage: boolean }) {
                Codinome
             </TableHeadCell>
             {canManage && (
-               <TableHeadCell className="w-24">
+               <TableHeadCell className="w-21">
                   <span className="sr-only">Ações</span>
                </TableHeadCell>
             )}
@@ -59,7 +60,7 @@ export function OrganizacoesTable({
 }: OrganizacoesTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <OrganizacoesTableHead canManage={canManage} />
             <TableBody className="divide-y">
                {organizacoes.map((org) => {
@@ -69,7 +70,7 @@ export function OrganizacoesTable({
                   return (
                      <TableRow key={org.sigla} className="bg-white">
                         <TableCell>
-                           <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
+                           <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
                               {brasao ? (
                                  <img
                                     src={brasao}
@@ -78,7 +79,7 @@ export function OrganizacoesTable({
                                  />
                               ) : (
                                  <Tooltip content="Sem brasão cadastrado">
-                                    <FaImage className="h-4 w-4 text-slate-300" />
+                                    <FaImage className="h-3.5 w-3.5 text-slate-300" />
                                  </Tooltip>
                               )}
                            </div>
@@ -110,7 +111,7 @@ export function OrganizacoesTable({
                                        className="inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                                        aria-label={`Editar organização ${org.sigla}`}
                                     >
-                                       <FaPenToSquare className="h-4 w-4" />
+                                       <FaPenToSquare className="h-3.5 w-3.5" />
                                     </button>
                                  </Tooltip>
                                  <Tooltip content="Excluir organização">
@@ -120,7 +121,7 @@ export function OrganizacoesTable({
                                        className="inline-flex items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
                                        aria-label={`Excluir organização ${org.sigla}`}
                                     >
-                                       <FaTrashCan className="h-4 w-4" />
+                                       <FaTrashCan className="h-3.5 w-3.5" />
                                     </button>
                                  </Tooltip>
                               </div>
@@ -148,16 +149,16 @@ export function OrganizacoesTableSkeleton({
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando organizações…</span>
-         <Table hoverable aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} hoverable aria-hidden>
             <OrganizacoesTableHead canManage={canManage} />
             <TableBody className="divide-y">
                {Array.from({ length: rows }).map((_, i) => (
                   <TableRow key={i} className="bg-white">
                      <TableCell>
-                        <Skeleton className="h-9 w-9" />
+                        <Skeleton className="h-8 w-8" />
                      </TableCell>
                      <TableCell>
-                        <Skeleton className="h-4 w-16" />
+                        <Skeleton className="h-4 w-14" />
                      </TableCell>
                      <TableCell className="hidden sm:table-cell">
                         <Skeleton className="h-3 w-12" />
@@ -169,7 +170,7 @@ export function OrganizacoesTableSkeleton({
                         <Skeleton className="h-4 w-full max-w-xs" />
                      </TableCell>
                      <TableCell className="hidden md:table-cell">
-                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-4 w-21" />
                      </TableCell>
                      {canManage && (
                         <TableCell>

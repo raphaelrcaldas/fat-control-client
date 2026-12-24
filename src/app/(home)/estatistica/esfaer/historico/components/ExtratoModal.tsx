@@ -115,14 +115,19 @@ export function ExtratoModal({
    );
 
    return (
-      <Modal show={show} size="4xl" onClose={onClose} dismissible>
-         <ModalHeader>Extrato de alocações · {anoRef}</ModalHeader>
+      <Modal show={show} size="3xl" onClose={onClose} dismissible>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">
+               Extrato de alocações · {anoRef}
+            </span>
+         </ModalHeader>
          <ModalBody className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-               <p className="text-sm text-slate-500">{resumo}</p>
+            <div className="flex items-center justify-between gap-2">
+               <p className="text-xs text-slate-500">{resumo}</p>
                <Button
                   color="light"
                   size="xs"
+                  className="shrink-0 whitespace-nowrap"
                   onClick={handleDownload}
                   disabled={isCapturing || linhas.length === 0}
                   aria-busy={isCapturing}
@@ -149,10 +154,10 @@ export function ExtratoModal({
                {exportando && (
                   <div className="flex items-end justify-between gap-4">
                      <div>
-                        <p className="text-base font-bold text-slate-900">
+                        <p className="text-sm font-bold text-slate-900">
                            Extrato de alocações · {anoRef}
                         </p>
-                        <p className="text-sm text-slate-500">{resumo}</p>
+                        <p className="text-xs text-slate-500">{resumo}</p>
                      </div>
                      <p className="shrink-0 text-xs whitespace-nowrap text-slate-500">
                         Emitido em {emitidoEm}
@@ -171,7 +176,15 @@ export function ExtratoModal({
                      exportando ? "pb-[2px]" : "max-h-[60vh] overflow-auto"
                   )}
                >
-                  <Table>
+                  <Table
+                     theme={{
+                        root: {
+                           base: "w-full text-left text-xs text-gray-500",
+                        },
+                        head: { cell: { base: "bg-gray-50 px-5 py-1.75" } },
+                        body: { cell: { base: "px-5 py-1.75" } },
+                     }}
+                  >
                      <caption className="sr-only">
                         Extrato de alocações de {anoRef}, por data e programa,
                         com valores anterior, novo e variação.
@@ -205,7 +218,7 @@ export function ExtratoModal({
                               <th
                                  scope="rowgroup"
                                  colSpan={4}
-                                 className="px-6 py-1.5 text-left text-xs font-semibold text-slate-700"
+                                 className="px-5 py-1.5 text-left text-xs font-semibold text-slate-700"
                               >
                                  {formatDiaSemana(dia.data)}
                               </th>

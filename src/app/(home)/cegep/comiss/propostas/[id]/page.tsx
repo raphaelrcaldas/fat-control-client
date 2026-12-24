@@ -481,12 +481,12 @@ function AvisoTelaCheia({
 }) {
    return (
       <div className="flex h-96 flex-col items-center justify-center gap-3 text-center">
-         <p className="text-lg font-semibold text-slate-700">{titulo}</p>
-         <p className="max-w-md text-sm text-slate-500">{texto}</p>
+         <p className="text-base font-semibold text-slate-700">{titulo}</p>
+         <p className="max-w-md text-xs text-slate-500">{texto}</p>
          <div className="flex items-center gap-2">
             {onTentarNovamente && (
                <Button
-                  size="sm"
+                  size="xs"
                   color="light"
                   onClick={onTentarNovamente}
                   disabled={tentandoNovamente}
@@ -494,7 +494,7 @@ function AvisoTelaCheia({
                   Tentar novamente
                </Button>
             )}
-            <Button size="sm" color="light" onClick={onVoltar}>
+            <Button size="xs" color="light" onClick={onVoltar}>
                Voltar para as propostas
             </Button>
          </div>

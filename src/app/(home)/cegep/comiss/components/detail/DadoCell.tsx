@@ -10,14 +10,14 @@
  */
 export function DadoCell({ valor, label }: { valor: string; label: string }) {
    return (
-      <div className="rounded bg-slate-50 px-3 py-2 text-center">
+      <div className="rounded bg-slate-50 px-1 py-1.5 text-center sm:px-3">
          <span
-            className="block truncate text-base font-semibold text-gray-900 uppercase"
+            className="block truncate text-sm font-semibold text-gray-900 uppercase"
             title={valor}
          >
             {valor}
          </span>
-         <span className="text-xs tracking-wide text-gray-500 uppercase">
+         <span className="text-xs text-gray-500 uppercase sm:tracking-wide">
             {label}
          </span>
       </div>

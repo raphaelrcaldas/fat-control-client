@@ -351,7 +351,7 @@ export function HistoricoChart({
    const hasSeries = series.length > 0;
 
    return (
-      <div className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm lg:h-full">
+      <div className="flex flex-col gap-2.5 rounded border border-slate-200 bg-white p-3.5 shadow-sm lg:h-full">
          {toolbar}
 
          <ChartHeader
@@ -384,7 +384,7 @@ export function HistoricoChart({
             /* Beco sem saída se for só texto: o usuário precisa deduzir
                   onde clicar para recuperar o gráfico. O botão devolve o
                   default da tela em um clique. */
-            <div className="flex h-[423px] flex-col items-center justify-center gap-3 text-sm text-slate-500 lg:h-auto lg:min-h-0 lg:flex-1">
+            <div className="flex h-[423px] flex-col items-center justify-center gap-2.5 text-xs text-slate-500 lg:h-auto lg:min-h-0 lg:flex-1">
                Nenhuma série visível — ative o Total, um grupo ou um programa.
                <Button color="light" size="xs" onClick={onResetVisibility}>
                   Mostrar o Total

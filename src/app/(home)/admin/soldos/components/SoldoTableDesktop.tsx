@@ -1,3 +1,4 @@
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Badge,
    Table,
@@ -33,7 +34,7 @@ export default function SoldoTableDesktop({
 }: SoldoTableDesktopProps) {
    return (
       <div className="hidden overflow-x-auto md:block">
-         <Table hoverable className="text-sm">
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <TableHead>
                <TableRow>
                   <TableHeadCell>Posto/Graduação</TableHeadCell>
@@ -58,12 +59,12 @@ export default function SoldoTableDesktop({
                         <div className="flex items-center gap-3">
                            <Badge
                               color={getCirculoColor(resolveCirculo(soldo))}
-                              className="flex w-10 justify-center"
-                              size="sm"
+                              className="flex w-9 justify-center"
+                              size="xs"
                            >
                               {soldo.pg.toUpperCase()}
                            </Badge>
-                           <span className="text-gray-900">
+                           <span className="text-sm text-gray-900">
                               {resolveMid(soldo)}
                            </span>
                         </div>
@@ -71,8 +72,8 @@ export default function SoldoTableDesktop({
                      <TableCell>
                         <Badge
                            color={getCirculoColor(resolveCirculo(soldo))}
-                           className="mx-auto flex w-36 justify-center"
-                           size="sm"
+                           className="mx-auto flex w-32 justify-center"
+                           size="xs"
                         >
                            {resolveCirculoLabel(soldo)}
                         </Badge>

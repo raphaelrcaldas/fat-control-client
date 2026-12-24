@@ -89,17 +89,17 @@ export function StorageCard({
       : null;
 
    return (
-      // max-w-5xl: em 1920 o card esticado abria ~1400px entre o título e o
+      // max-w-4xl: em 1920 o card esticado abria ~1400px entre o título e o
       // seu próprio status, quebrando a leitura por proximidade.
-      <div className="max-w-5xl space-y-4 rounded border border-slate-200 bg-white p-6 shadow-sm">
-         <div className="flex items-end justify-between gap-4">
+      <div className="max-w-4xl space-y-3.5 rounded border border-slate-200 bg-white p-5 shadow-sm">
+         <div className="flex items-end justify-between gap-3.5">
             <div className="min-w-0 space-y-1">
-               <p className="text-sm font-medium text-gray-500">{title}</p>
-               <p className="text-3xl font-bold text-gray-900 tabular-nums">
+               <p className="text-xs font-medium text-gray-500">{title}</p>
+               <p className="text-2xl font-bold text-gray-900 tabular-nums">
                   {semLeitura
                      ? "—"
                      : `${piso ? "≥ " : ""}${formatSize(totalBytes)}`}
-                  <span className="ml-1 text-lg font-normal text-gray-500">
+                  <span className="ml-1 text-base font-normal text-gray-500">
                      / {formatSize(quotaBytes)}
                   </span>
                </p>
@@ -107,7 +107,7 @@ export function StorageCard({
             <div className="shrink-0 space-y-1 text-right">
                <span
                   className={clsx(
-                     "inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold",
+                     "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold",
                      usage.badge
                   )}
                >
@@ -117,10 +117,7 @@ export function StorageCard({
                   {usage.label}
                </span>
                <p
-                  className={clsx(
-                     "text-2xl font-bold tabular-nums",
-                     usage.text
-                  )}
+                  className={clsx("text-xl font-bold tabular-nums", usage.text)}
                >
                   {/* Com bucket ilegível o percentual também é piso */}
                   {semLeitura
@@ -138,7 +135,7 @@ export function StorageCard({
             // sinal — quem usa leitor de tela não teria como saber.
             <p
                role="status"
-               className="flex items-start gap-2 text-sm text-amber-800"
+               className="flex items-start gap-2 text-xs text-amber-800"
             >
                <HiExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
                {semLeitura
@@ -174,7 +171,7 @@ export function StorageCard({
              espaço, quanto sobra e quantos arquivos. A contagem de buckets
              já está no cabeçalho e no título da grade — um tile só para ela
              repetia o número pela terceira vez. */}
-         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-3">
             {/* col-span-2 no mobile: o nome do bucket pede a largura toda.
                 O tamanho vai numa linha própria — dividindo a linha com o
                 nome, o `truncate` comia justamente o número */}
@@ -238,15 +235,15 @@ function Tile({
    return (
       <div
          className={clsx(
-            "min-w-0 space-y-1 rounded bg-slate-50 p-4",
+            "min-w-0 space-y-1 rounded bg-slate-50 p-3.5",
             className
          )}
       >
-         <p className="text-sm text-gray-500">{label}</p>
+         <p className="text-xs text-gray-500">{label}</p>
          <p
             title={valorTitle ?? valor ?? undefined}
             className={clsx(
-               "truncate text-2xl font-bold tabular-nums",
+               "truncate text-xl font-bold tabular-nums",
                valor === null
                   ? "text-gray-500"
                   : (valorClassName ?? "text-gray-900")
@@ -256,7 +253,7 @@ function Tile({
          </p>
          {/* &nbsp; segura a linha quando não há detalhe: os três tiles
              ficam da mesma altura e o skeleton acerta a conta */}
-         <p className="truncate text-sm text-gray-500 tabular-nums">
+         <p className="truncate text-xs text-gray-500 tabular-nums">
             {detalhe ?? "\u00a0"}
          </p>
       </div>
@@ -265,41 +262,41 @@ function Tile({
 
 export function StorageCardSkeleton() {
    return (
-      // Alturas espelham a ENTRELINHA do texto real (text-sm = 18.4px,
-      // text-2xl = 28px), não o corpo do glifo — com h-4/h-6 o skeleton
-      // ficava ~14px mais baixo e a seção "Buckets" saltava ao carregar.
+      // Alturas espelham a ENTRELINHA do texto real (text-xs = 16px,
+      // text-xl = 28px), não o corpo do glifo — com h-4/h-6 o skeleton
+      // ficava mais baixo e a seção "Buckets" saltava ao carregar.
       <div
          role="status"
-         className="max-w-5xl space-y-4 rounded border border-slate-200 bg-white p-6 shadow-sm"
+         className="max-w-4xl space-y-3.5 rounded border border-slate-200 bg-white p-5 shadow-sm"
       >
          {/* Cobre também a grade de buckets abaixo: um anúncio só para a
              tela inteira, não um por card */}
          <span className="sr-only">Carregando armazenamento…</span>
          <div className="flex items-end justify-between">
             <div className="space-y-1">
-               <Skeleton className="h-5 w-40" />
-               <Skeleton className="h-9 w-48" />
+               <Skeleton className="h-4 w-40" />
+               <Skeleton className="h-8 w-48" />
             </div>
             <div className="flex flex-col items-end gap-1">
-               <Skeleton className="h-7 w-16 rounded-full" />
-               <Skeleton className="h-8 w-16" />
+               <Skeleton className="h-6 w-16 rounded-full" />
+               <Skeleton className="h-7 w-16" />
             </div>
          </div>
          <Skeleton className="h-4 w-full rounded-full" />
-         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {/* Mesma estrutura do Tile (p-4 + rótulo + valor + detalhe), para
+         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-3">
+            {/* Mesma estrutura do Tile (p-3.5 + rótulo + valor + detalhe), para
                 a altura sair da composição em vez de um h-* chutado */}
             {[0, 1, 2].map((i) => (
                <div
                   key={i}
                   className={clsx(
-                     "space-y-1 rounded bg-slate-50 p-4",
+                     "space-y-1 rounded bg-slate-50 p-3.5",
                      i === 0 && "col-span-2 lg:col-span-1"
                   )}
                >
-                  <Skeleton className="h-5 w-24" />
-                  <Skeleton className="h-7 w-20" />
-                  <Skeleton className="h-5 w-16" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-6 w-20" />
+                  <Skeleton className="h-4 w-16" />
                </div>
             ))}
          </div>

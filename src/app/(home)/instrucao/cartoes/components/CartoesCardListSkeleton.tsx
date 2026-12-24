@@ -18,12 +18,12 @@ export default function CartoesCardListSkeleton({
                className="flex overflow-hidden rounded border border-slate-200 bg-white shadow-sm"
             >
                <div className="w-1 shrink-0 animate-pulse bg-slate-200" />
-               <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
-                  {/* Alturas presas ao texto real (1rem = 14px): o nome é
-                      `text-sm` (17,5px); cada casa tem a sigla de 10px
+               <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
+                  {/* Alturas presas ao texto real (1rem = 16px): o nome é
+                      `text-xs` (16px); cada casa tem a sigla de 10px
                       (`leading-none`) e a data numa linha de 16px. */}
-                  <div className="flex h-[17.5px] items-center">
-                     <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
+                  <div className="flex h-4 items-center">
+                     <div className="h-3 w-36 animate-pulse rounded bg-slate-200" />
                   </div>
                   <div className="grid grid-cols-3 gap-x-2 gap-y-1.5">
                      {DOCS.map((d) => (

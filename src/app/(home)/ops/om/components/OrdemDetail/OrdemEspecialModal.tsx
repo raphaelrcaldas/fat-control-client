@@ -75,30 +75,30 @@ export function OrdemEspecialModal({
    };
 
    const inputBaseClass =
-      "w-full rounded border bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-transparent focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+      "w-full rounded border bg-white px-3 py-2 text-xs text-gray-900 focus:border-transparent focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
    return (
       <Modal
          show={isOpen}
          onClose={onClose}
          dismissible
-         size="lg"
+         size="md"
          initialFocus={labelInputRef}
       >
          <ModalHeader>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-base sm:text-lg">
                <HiDocumentText className="h-5 w-5 text-purple-500" />
                {modalTitle}
             </div>
          </ModalHeader>
 
          <ModalBody>
-            <div className="space-y-4">
+            <div className="space-y-3.5">
                {/* Campo: Label */}
                <div>
                   <Label
                      htmlFor="campo_label"
-                     className="mb-2 block text-sm font-medium text-gray-700"
+                     className="mb-1.5 block text-xs font-medium text-gray-700"
                   >
                      Nome do Campo
                   </Label>
@@ -125,7 +125,7 @@ export function OrdemEspecialModal({
                <div>
                   <Label
                      htmlFor="campo_valor"
-                     className="mb-2 block text-sm font-medium text-gray-700"
+                     className="mb-1.5 block text-xs font-medium text-gray-700"
                   >
                      Valor <span className="text-red-500">*</span>
                   </Label>
@@ -160,10 +160,17 @@ export function OrdemEspecialModal({
 
          <ModalFooter>
             <div className="flex w-full justify-end gap-3">
-               <Button color="gray" onClick={onClose}>
+               <Button
+                  size="sm"
+                  className="text-xs"
+                  color="gray"
+                  onClick={onClose}
+               >
                   Cancelar
                </Button>
                <Button
+                  size="sm"
+                  className="text-xs"
                   color="purple"
                   onClick={handleSave}
                   disabled={cannotSave}

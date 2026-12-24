@@ -25,6 +25,8 @@ export function EsfAerChartTable({
          striped
          className="text-xs"
          theme={{
+            head: { cell: { base: "px-3" } },
+            body: { cell: { base: "px-3 py-1.5" } },
             root: {
                wrapper:
                   "relative overflow-x-auto rounded border border-slate-200 bg-white shadow-sm",

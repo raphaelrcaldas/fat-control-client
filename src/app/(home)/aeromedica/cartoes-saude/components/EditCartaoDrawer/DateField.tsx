@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Label, TextInput } from "flowbite-react";
 import clsx from "clsx";
 import { getDateStatus, getStatusConfig } from "../../utils/dateStatus";
@@ -31,9 +32,13 @@ export default function DateField({
 
    return (
       <div>
-         <Label htmlFor={name}>{label}</Label>
+         <Label className="text-xs" htmlFor={name}>
+            {label}
+         </Label>
          <div className="mt-1">
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id={name}
                name={name}
                type="date"
@@ -43,7 +48,7 @@ export default function DateField({
             />
          </div>
          <div className="mt-1 flex items-center gap-1.5">
-            <Icon className={clsx("h-4 w-4", config.color)} />
+            <Icon className={clsx("h-3.5 w-3.5", config.color)} />
             <span className={clsx("text-xs font-medium", config.color)}>
                {statusLabels[status]}
             </span>

@@ -22,14 +22,14 @@ export default function EmptyState({
         : "Os militares aparecem aqui assim que houver tripulantes cadastrados na organização.";
 
    return (
-      <div className="flex h-64 flex-col items-center justify-center px-6 text-center">
-         <MdGroups className="mb-4 h-16 w-16 text-gray-300" />
-         <p className="text-lg font-medium text-gray-500">
+      <div className="flex h-56 flex-col items-center justify-center px-6 text-center">
+         <MdGroups className="mb-3.5 h-14 w-14 text-gray-300" />
+         <p className="text-base font-medium text-gray-500">
             {hasActiveFilters
                ? "Nenhum resultado encontrado"
                : "Nenhum CRM lançado nesta organização"}
          </p>
-         <p className="mt-1 text-sm text-gray-500">{description}</p>
+         <p className="mt-1 text-xs text-gray-500">{description}</p>
       </div>
    );
 }

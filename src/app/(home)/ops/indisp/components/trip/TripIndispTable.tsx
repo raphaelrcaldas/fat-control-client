@@ -27,6 +27,7 @@ export function TripIndispTable({ indisps, trip }: TripIndispTableProps) {
             hoverable
             className="text-center uppercase"
             theme={{
+               root: { base: "text-xs" },
                head: { cell: { base: "px-2 whitespace-nowrap" } },
                body: { cell: { base: "px-2 whitespace-nowrap" } },
             }}
@@ -72,7 +73,7 @@ function TripIndispRow({
             <span
                title={indispProps?.label}
                className={clsx(
-                  "inline-block rounded px-2 py-1",
+                  "inline-block rounded px-2 py-0.5",
                   indispProps?.bar
                )}
             >
@@ -99,7 +100,7 @@ function TripIndispRow({
             <div className="flex items-center justify-center">
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   aria-label={`Abrir ${indispProps?.label ?? indisp.mtv}, ${dateStart} a ${dateEnd}`}
                   onClick={() => openForm({ trip, indisp })}
                >

@@ -18,14 +18,16 @@ export default function HomeError({
    }, [error]);
 
    return (
-      <div className="flex h-96 flex-col items-center justify-center gap-4 rounded border border-slate-200 bg-white p-8 shadow-sm">
-         <HiExclamationCircle className="h-10 w-10 text-red-500" />
-         <p className="text-lg font-semibold text-gray-900">Algo deu errado</p>
-         <p className="max-w-md text-center text-sm text-gray-500">
+      <div className="flex h-96 flex-col items-center justify-center gap-4 rounded border border-slate-200 bg-white p-7 shadow-sm">
+         <HiExclamationCircle className="h-9 w-9 text-red-500" />
+         <p className="text-base font-semibold text-gray-900">
+            Algo deu errado
+         </p>
+         <p className="max-w-md text-center text-xs text-gray-500">
             Ocorreu um erro inesperado ao carregar esta página. Tente novamente;
             se o problema persistir, contate o administrador.
          </p>
-         <Button color="light" onClick={reset}>
+         <Button color="light" size="sm" className="text-xs" onClick={reset}>
             Tentar novamente
          </Button>
       </div>

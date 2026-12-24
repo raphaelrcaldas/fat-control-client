@@ -89,7 +89,7 @@ export function OperacoesTable({ items }: { items: OperacaoListItem[] }) {
                         </span>
                         {op.etapas > 0 ? (
                            <span className="flex shrink-0 items-baseline gap-1.5">
-                              <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+                              <span className="font-mono text-xs font-bold text-slate-900 tabular-nums">
                                  {minutesToTime(op.horas)}
                               </span>
                               <span className="font-mono text-[11px] text-slate-500 tabular-nums">
@@ -109,7 +109,7 @@ export function OperacoesTable({ items }: { items: OperacaoListItem[] }) {
 
          {/* ----------------------------- desktop ---------------------------- */}
          <div className="hidden overflow-x-auto md:block">
-            <Table hoverable>
+            <Table hoverable theme={{ root: { base: "text-xs" } }}>
                <TableHead>
                   <TableRow>
                      <TableHeadCell className="w-1 p-0">

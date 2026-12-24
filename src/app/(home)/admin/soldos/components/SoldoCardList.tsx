@@ -24,21 +24,21 @@ export default function SoldoCardList({
    onDelete,
 }: SoldoCardListProps) {
    return (
-      <div className="space-y-3 p-4 md:hidden">
+      <div className="space-y-3 p-3.5 md:hidden">
          {soldos.map((soldo) => (
             <div
                key={soldo.id}
-               className="rounded border border-slate-200 bg-white p-4 shadow-sm"
+               className="rounded border border-slate-200 bg-white p-3.5 shadow-sm"
             >
                <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                      <Badge
                         color={getCirculoColor(resolveCirculo(soldo))}
-                        size="sm"
+                        size="xs"
                      >
                         {soldo.pg.toUpperCase()}
                      </Badge>
-                     <span className="font-medium text-gray-900">
+                     <span className="text-sm font-medium text-gray-900">
                         {resolveMid(soldo)}
                      </span>
                   </div>
@@ -53,12 +53,12 @@ export default function SoldoCardList({
                </div>
 
                <div className="mb-3">
-                  <span className="font-mono text-lg font-bold text-green-600">
+                  <span className="font-mono text-base font-bold text-green-600">
                      {formatCurrency(soldo.valor)}
                   </span>
                </div>
 
-               <div className="mb-3 flex gap-4 text-sm text-gray-600">
+               <div className="mb-3 flex gap-3.5 text-xs text-gray-600">
                   <div>
                      <span className="text-gray-400">Início: </span>
                      <span className="font-mono">

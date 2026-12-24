@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useId } from "react";
 import clsx from "clsx";
 import { Label, TextInput } from "flowbite-react";
@@ -39,14 +40,14 @@ export function PqdBlock({
       // O remover fica fora do wrap: quando a largura nao comporta a linha,
       // os campos descem e o X continua no canto, em vez de ir sozinho para
       // a segunda linha.
-      <div className="flex items-start gap-3 rounded border border-green-200 bg-green-50/40 px-3 py-1.5 shadow-sm">
+      <div className="flex items-start gap-2.5 rounded border border-green-200 bg-green-50/40 px-3 py-1.5 shadow-sm">
          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
             {/* Cabeçalho */}
             <div className="inline-flex items-center gap-2">
-               <span className="flex h-7 w-7 items-center justify-center rounded bg-green-100 text-green-600">
+               <span className="flex h-6 w-6 items-center justify-center rounded bg-green-100 text-green-600">
                   <GiParachute className="h-4 w-4" />
                </span>
-               <span className="text-sm font-semibold text-gray-800">PQD</span>
+               <span className="text-xs font-semibold text-gray-800">PQD</span>
                <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
                   #{index + 1}
                </span>
@@ -69,7 +70,7 @@ export function PqdBlock({
                         aria-pressed={item.tipo === v}
                         onClick={() => onChange({ tipo: v })}
                         className={clsx(
-                           "w-14 px-2 py-1.75 text-xs font-bold focus:outline-none",
+                           "w-12 px-1.5 py-1.5 text-xs font-bold focus:outline-none",
                            item.tipo === v
                               ? "bg-green-700 text-white"
                               : "bg-white text-green-600 hover:bg-green-100",
@@ -107,7 +108,8 @@ export function PqdBlock({
                      onChange({ qtd: parseIntOrNull(e.target.value, 0, 32767) })
                   }
                   sizing="sm"
-                  className="w-20 text-center font-mono"
+                  theme={CAMPO_COMPACTO}
+                  className="w-18 text-center font-mono"
                   placeholder="0+"
                   title="Quantidade largada (0 = passagem em branco)"
                />
@@ -122,7 +124,7 @@ export function PqdBlock({
             aria-label={`Remover lançamento PQD ${index + 1}`}
             title="Remover lançamento"
          >
-            <HiX className="h-5 w-5" />
+            <HiX className="h-4.5 w-4.5" />
          </button>
       </div>
    );

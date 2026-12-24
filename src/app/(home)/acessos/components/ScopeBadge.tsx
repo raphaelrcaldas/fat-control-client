@@ -25,7 +25,7 @@ export function ScopeBadge({ sigla, tema }: ScopeBadgeProps) {
          />
          <span
             className={clsx(
-               "text-sm font-medium text-slate-700",
+               "text-xs font-medium text-slate-700",
                sigla && "uppercase"
             )}
          >

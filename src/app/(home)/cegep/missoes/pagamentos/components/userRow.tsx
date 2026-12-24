@@ -98,21 +98,21 @@ export const UserRow = memo(function UserRow({
                {statusConfig.label}
             </Badge>
          </TableCell>
-         <TableCell className="max-w-60 text-xs text-gray-700">
+         <TableCell className="w-full max-w-0 min-w-[120px] text-xs text-gray-700">
             <p className="truncate" title={record.missao.desc || undefined}>
                {record.missao.desc || (
                   <span className="text-gray-400 italic">Sem descrição</span>
                )}
             </p>
          </TableCell>
-         <TableCell className="text-center font-mono text-sm whitespace-nowrap text-gray-600 tabular-nums">
+         <TableCell className="text-center font-mono text-xs whitespace-nowrap text-gray-600 tabular-nums">
             {afast}
          </TableCell>
-         <TableCell className="text-center font-mono text-sm whitespace-nowrap text-gray-600 tabular-nums">
+         <TableCell className="text-center font-mono text-xs whitespace-nowrap text-gray-600 tabular-nums">
             {regres}
          </TableCell>
          <TableCell className="text-center">
-            <span className="text-sm font-semibold text-gray-900 tabular-nums">
+            <span className="text-xs font-semibold text-gray-900 tabular-nums">
                {record.missao.dias}
             </span>
          </TableCell>
@@ -121,11 +121,11 @@ export const UserRow = memo(function UserRow({
                "opacity-50": record.user_mis.sit === "g",
             })}
          >
-            <span className="text-sm font-semibold text-gray-900 tabular-nums">
+            <span className="text-xs font-semibold text-gray-900 tabular-nums">
                {Number(record.missao.diarias).toFixed(1)}
             </span>
          </TableCell>
-         <TableCell className="text-center font-mono text-sm font-bold whitespace-nowrap text-emerald-700 tabular-nums">
+         <TableCell className="text-center font-mono text-xs font-bold whitespace-nowrap text-emerald-700 tabular-nums">
             <div className="flex items-center justify-center gap-1">
                <SituacaoCustoAviso
                   situacao={record.missao.situacao_custo}
@@ -140,17 +140,17 @@ export const UserRow = memo(function UserRow({
          <TableCell className="text-center">
             <div className="flex items-center justify-center gap-1">
                <Button
-                  size="sm"
+                  size="xs"
                   disabled={record.user_mis.sit === "g"}
                   color="light"
                   onClick={() => onShowDetail(record)}
                   title="Ver detalhamento do pagamento"
                   aria-label="Ver detalhamento do pagamento"
                >
-                  <IoMdInformationCircleOutline size={18} />
+                  <IoMdInformationCircleOutline size={16} />
                </Button>
                <Button
-                  size="sm"
+                  size="xs"
                   color="light"
                   onClick={() =>
                      router.push(`/cegep/missoes/${record.missao.id}`)
@@ -159,7 +159,7 @@ export const UserRow = memo(function UserRow({
                   aria-label="Abrir missão"
                   className="transition-colors duration-200 hover:bg-blue-50"
                >
-                  <HiExternalLink size={18} />
+                  <HiExternalLink size={16} />
                </Button>
             </div>
          </TableCell>
@@ -201,7 +201,7 @@ export const UserCard = memo(function UserCard({
    const isGrat = record.user_mis.sit === "g";
 
    return (
-      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm sm:p-3.5">
          {/* Topo: seleção + Militar/OM + situação — checkbox e badge centrados
              na vertical contra o bloco Militar/OM. */}
          <div className="flex items-center gap-3">
@@ -216,7 +216,10 @@ export const UserCard = memo(function UserCard({
                />
             </label>
             <div className="min-w-0 flex-1">
-               <p className="truncate font-medium text-gray-900 uppercase">
+               <p
+                  className="truncate text-sm font-medium text-gray-900 uppercase"
+                  title={`${record.user_mis.p_g} ${record.user_mis.user.nome_guerra}`.toUpperCase()}
+               >
                   {record.user_mis.p_g} {record.user_mis.user.nome_guerra}
                </p>
                <p className="font-mono text-xs tracking-wider text-gray-500 tabular-nums">
@@ -234,12 +237,12 @@ export const UserCard = memo(function UserCard({
          </div>
 
          {/* Números em destaque: Valor / Diárias / Dias */}
-         <div className="mt-3 grid grid-cols-3 gap-2 rounded border border-slate-200 bg-slate-50 p-2">
+         <div className="mt-2.5 grid grid-cols-[auto_1fr_1fr] gap-2 rounded border border-slate-200 bg-slate-50 p-2">
             <div className="text-center">
                <span className="block text-[10px] font-medium tracking-wide text-slate-500 uppercase">
                   Valor
                </span>
-               <span className="flex items-center justify-center gap-1 font-mono text-sm font-bold text-emerald-700 tabular-nums">
+               <span className="flex items-center justify-center gap-1 font-mono text-xs font-bold text-emerald-700 tabular-nums">
                   <SituacaoCustoAviso
                      situacao={record.missao.situacao_custo}
                      variant="icone"
@@ -254,7 +257,7 @@ export const UserCard = memo(function UserCard({
                <span className="block text-[10px] font-medium tracking-wide text-slate-500 uppercase">
                   Diárias
                </span>
-               <span className="block text-sm font-semibold text-gray-900 tabular-nums">
+               <span className="block text-xs font-semibold text-gray-900 tabular-nums">
                   {Number(record.missao.diarias).toFixed(1)}
                </span>
             </div>
@@ -262,14 +265,14 @@ export const UserCard = memo(function UserCard({
                <span className="block text-[10px] font-medium tracking-wide text-slate-500 uppercase">
                   Dias
                </span>
-               <span className="block text-sm font-semibold text-gray-900 tabular-nums">
+               <span className="block text-xs font-semibold text-gray-900 tabular-nums">
                   {record.missao.dias}
                </span>
             </div>
          </div>
 
          {/* Descrição + período */}
-         <div className="mt-3 space-y-1 text-xs text-gray-600">
+         <div className="mt-2.5 space-y-1 text-xs text-gray-600">
             <p className="truncate" title={record.missao.desc || undefined}>
                {record.missao.desc || (
                   <span className="text-gray-400 italic">Sem descrição</span>
@@ -281,23 +284,23 @@ export const UserCard = memo(function UserCard({
          </div>
 
          {/* Rodapé: ações */}
-         <div className="mt-3 flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+         <div className="mt-2.5 flex items-center justify-end gap-2 border-t border-slate-200 pt-2.5">
             <Button
-               size="sm"
+               size="xs"
                disabled={isGrat}
                color="light"
                onClick={() => onShowDetail(record)}
                aria-label="Ver detalhamento do pagamento"
             >
-               <IoMdInformationCircleOutline size={18} />
+               <IoMdInformationCircleOutline size={16} />
             </Button>
             <Button
-               size="sm"
+               size="xs"
                color="light"
                onClick={() => router.push(`/cegep/missoes/${record.missao.id}`)}
                aria-label="Abrir missão"
             >
-               <HiExternalLink size={18} />
+               <HiExternalLink size={16} />
             </Button>
          </div>
       </div>

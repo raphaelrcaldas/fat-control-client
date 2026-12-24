@@ -30,8 +30,8 @@ export function DiariaMobileCard({
       <div className="rounded border border-slate-200 bg-white p-3 shadow-sm">
          <div className="flex items-start justify-between">
             <div className="flex-1">
-               <p className="font-medium text-gray-700">{cidadeNome}</p>
-               <p className="font-mono text-lg font-semibold text-green-600">
+               <p className="text-sm font-medium text-gray-700">{cidadeNome}</p>
+               <p className="font-mono text-base font-semibold text-green-600">
                   {formatCurrency(valor.valor)}
                </p>
             </div>
@@ -60,7 +60,7 @@ export function DiariaMobileCard({
                </SystemAdminOnly>
             </div>
          </div>
-         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
             <span className="font-mono">
                {formatDiariaDate(valor.data_inicio)} &rarr;{" "}
                {formatDiariaDate(valor.data_fim)}

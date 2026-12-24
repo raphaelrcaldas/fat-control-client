@@ -63,7 +63,7 @@ const CounterButton = memo(function CounterButton({
          }}
          title={inerte ? nome : `${nome} — clique para filtrar`}
          className={clsx(
-            "flex flex-col rounded border px-2 py-1 text-left transition-colors",
+            "flex flex-col rounded border px-1.5 py-1 text-left transition-colors",
             active
                ? clsx(cfg.bg, cfg.border, "shadow-sm")
                : inerte
@@ -83,9 +83,7 @@ const CounterButton = memo(function CounterButton({
             >
                {cfg.label}
             </span>
-            <span
-               className={clsx("text-base font-bold tabular-nums", cfg.color)}
-            >
+            <span className={clsx("text-sm font-bold tabular-nums", cfg.color)}>
                {count}
             </span>
          </span>
@@ -135,7 +133,7 @@ function DocSummary({
       // sigla) e a cobertura some: a largura vai para os contadores, que
       // truncavam o rótulo ("VEN…").
       <div className="flex flex-1 items-center gap-3 p-2.5 lg:flex-col lg:items-stretch lg:gap-2">
-         <div className="flex w-14 shrink-0 flex-col items-center gap-1 sm:w-44 sm:flex-row sm:gap-2 lg:w-auto">
+         <div className="flex w-12 shrink-0 flex-col items-center gap-1 sm:w-40 sm:flex-row sm:gap-2 lg:w-auto">
             <span
                className={clsx(
                   "grid h-8 w-8 shrink-0 place-items-center rounded-md",
@@ -146,7 +144,7 @@ function DocSummary({
             </span>
             <span className="max-w-full min-w-0 text-center sm:text-left">
                <span
-                  className="block truncate text-sm font-bold text-gray-800"
+                  className="block truncate text-xs font-bold text-gray-800"
                   title={nome}
                >
                   {sigla}

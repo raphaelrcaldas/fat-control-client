@@ -38,12 +38,12 @@ export default function StoragePage() {
          {isLoading ? (
             <>
                <StorageCardSkeleton />
-               {/* pt-2 + space-y-2 interno: o vão externo (14px) tem que ser
-                   MAIOR que o interno (7px), senão o h2 fica equidistante e
+               {/* pt-2 + space-y-2 interno: o vão externo (16px) tem que ser
+                   MAIOR que o interno (8px), senão o h2 fica equidistante e
                    não se lê como título da grade */}
-               <section className="max-w-5xl space-y-2 pt-2">
+               <section className="max-w-4xl space-y-2 pt-2">
                   <Skeleton className="h-6 w-32" />
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                      {SKELETON_BUCKETS.map((i) => (
                         <BucketCardSkeleton key={i} />
                      ))}
@@ -95,15 +95,15 @@ export default function StoragePage() {
                      maxMB={stats.quota_mb}
                   />
 
-                  {/* max-w-5xl: mesma borda direita do card de uso acima */}
-                  <section className="max-w-5xl space-y-2 pt-2">
+                  {/* max-w-4xl: mesma borda direita do card de uso acima */}
+                  <section className="max-w-4xl space-y-2 pt-2">
                      {/* leading-tight: com a entrelinha default de 1.56 a
                          meia-entrelinha come a hierarquia do space-y-2 */}
-                     <h2 className="text-lg leading-tight font-semibold text-slate-900">
+                     <h2 className="text-base leading-tight font-semibold text-slate-900">
                         Buckets
                      </h2>
                      {buckets.length > 0 ? (
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                            {buckets.map((bucket) => (
                               <BucketCard
                                  key={bucket.name}
@@ -114,7 +114,7 @@ export default function StoragePage() {
                            ))}
                         </div>
                      ) : (
-                        <p className="rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-gray-500">
+                        <p className="rounded border border-dashed border-slate-300 bg-white px-3.5 py-7 text-center text-xs text-gray-500">
                            Nenhum bucket no storage ainda. Cada módulo cria o
                            seu no primeiro arquivo enviado.
                         </p>

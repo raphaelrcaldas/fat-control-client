@@ -44,9 +44,9 @@ export function SimuladorSessaoForm({
                visible={preFilled && !bannerDismissed}
                onDismiss={() => setBannerDismissed(true)}
             />
-            <div className="space-y-3 rounded border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-semibold text-slate-800">
+                  <h2 className="text-xs font-semibold text-slate-800">
                      Tripulação da sessão
                   </h2>
                   <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-600">

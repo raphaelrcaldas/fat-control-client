@@ -294,11 +294,11 @@ export function SimuladorMissaoEditor({
                         }}
                      />
                   ) : (
-                     <div className="rounded border border-slate-200 bg-white px-4 py-10 text-center shadow-sm">
-                        <h2 className="text-base font-semibold text-slate-800">
+                     <div className="rounded border border-slate-200 bg-white px-4 py-8 text-center shadow-sm">
+                        <h2 className="text-sm font-semibold text-slate-800">
                            Nenhuma sessão cadastrada
                         </h2>
-                        <p className="pt-1 text-sm text-slate-500">
+                        <p className="pt-1 text-xs text-slate-500">
                            Você não tem permissão para criar uma nova sessão.
                         </p>
                      </div>

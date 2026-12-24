@@ -58,7 +58,7 @@ export function IndispBoardToolbar({
                   key={f.value}
                   ref={func === f.value ? selectedChip : undefined}
                   type="button"
-                  size="sm"
+                  size="xs"
                   color={func === f.value ? "primary" : "light"}
                   aria-pressed={func === f.value}
                   title={f.label}
@@ -76,7 +76,7 @@ export function IndispBoardToolbar({
          >
             <Button
                color="light"
-               size="sm"
+               size="xs"
                disabled={!canBack}
                onClick={() => onShiftDays(-PASSO)}
                aria-label={
@@ -92,12 +92,12 @@ export function IndispBoardToolbar({
             >
                <HiChevronLeft className="h-4 w-4" aria-hidden />
             </Button>
-            <Button color="primary" size="sm" onClick={onToday}>
+            <Button color="primary" size="xs" onClick={onToday}>
                Hoje
             </Button>
             <Button
                color="light"
-               size="sm"
+               size="xs"
                disabled={!canForward}
                onClick={() => onShiftDays(PASSO)}
                aria-label={

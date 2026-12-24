@@ -30,12 +30,12 @@ const DocItem = memo(function DocItem({
    const Icon = cfg.icon;
 
    return (
-      <span className="flex items-center gap-1 font-mono text-xs whitespace-nowrap">
+      <span className="flex items-center gap-0.5 font-mono text-xs tracking-tighter whitespace-nowrap">
          {/* slate-500, não 400: o 400 reprova contraste AA sobre branco. */}
-         <span className="font-bold tracking-wide text-slate-500">{tag}</span>
+         <span className="font-bold text-slate-500">{tag}</span>
          <span
             className={clsx(
-               "flex items-center gap-1 font-medium tabular-nums",
+               "flex items-center gap-0.5 font-medium tabular-nums",
                cfg.color
             )}
          >
@@ -75,9 +75,12 @@ const CartaoCard = memo(function CartaoCard({
          <span className={clsx("w-1 shrink-0", config.dot)}>
             <span className="sr-only">{`Situação: ${config.label}`}</span>
          </span>
-         <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
+         <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
             <div className="flex items-center justify-between gap-2">
-               <span className="truncate text-sm font-semibold text-gray-900 uppercase">
+               <span
+                  className="truncate text-xs font-semibold text-gray-900 uppercase"
+                  title={`${item.user.posto.short} ${item.user.nome_guerra}`.toUpperCase()}
+               >
                   {item.user.posto.short} {item.user.nome_guerra}
                </span>
                <span className="shrink-0 font-mono text-xs text-gray-500 tabular-nums">
@@ -89,7 +92,7 @@ const CartaoCard = memo(function CartaoCard({
                 continua valendo no celular. Cabe a partir de ~340px (medido
                 em 360 e 412); o `flex-wrap` só age abaixo disso, onde o
                 `overflow-hidden` do card cortaria a data do TOVN. */}
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-1.5">
                <DocItem tag="CEMAL" dateStr={item.cartao?.cemal} />
                <DocItem tag="IMAE" dateStr={item.cartao?.imae} />
                <DocItem tag="TOVN" dateStr={item.cartao?.tovn} />

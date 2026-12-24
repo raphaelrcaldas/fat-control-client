@@ -33,7 +33,7 @@ CARDS = {
     "foundations/type.html": (
         "Fundações",
         "Tipografia e densidade",
-        "Raiz 87.5% (1rem = 14px), eyebrow mono, caixa alta militar",
+        "Escala padrão do Tailwind (1rem = 16px), eyebrow mono, caixa alta militar",
         "type.body.html",
     ),
     "foundations/shape.html": (

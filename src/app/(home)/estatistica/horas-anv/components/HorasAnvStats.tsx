@@ -21,7 +21,7 @@ interface StatCardProps {
 
 function StatCard({ icon, label, value, sub }: StatCardProps) {
    return (
-      <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm sm:p-3.5">
          <div className="flex items-center gap-3">
             <div className="bg-primary-50 text-primary-600 ring-primary-100 hidden h-10 w-10 shrink-0 place-items-center rounded-md ring-1 ring-inset sm:grid">
                {icon}
@@ -30,12 +30,14 @@ function StatCard({ icon, label, value, sub }: StatCardProps) {
                <span className="block font-mono text-[10px] font-bold tracking-[0.15em] text-slate-400 uppercase">
                   {label}
                </span>
-               <span className="block truncate text-2xl leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums">
+               <span className="block truncate text-xl leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums">
                   {value}
                </span>
             </div>
          </div>
-         <p className="mt-2 truncate text-xs text-slate-400">{sub}</p>
+         <p className="mt-2 truncate text-xs text-slate-400" title={sub}>
+            {sub}
+         </p>
       </div>
    );
 }
@@ -57,7 +59,7 @@ export function HorasAnvStats({ data, ano }: HorasAnvStatsProps) {
             icon={<TbClockHour4 className="h-5 w-5" />}
             label="Horas Voadas"
             value={minutesToTime(data.total_tvoo)}
-            sub={`Tempo de voo total em ${ano}`}
+            sub={`Total de voo em ${ano}`}
          />
          <StatCard
             icon={<TbPlaneArrival className="h-5 w-5" />}
@@ -71,7 +73,7 @@ export function HorasAnvStats({ data, ano }: HorasAnvStatsProps) {
             value={
                <>
                   {aeronavesAtivas}
-                  <span className="text-base font-bold text-slate-400">
+                  <span className="text-sm font-bold text-slate-400">
                      /{totalFrota}
                   </span>
                </>

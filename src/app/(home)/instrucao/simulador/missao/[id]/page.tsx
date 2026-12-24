@@ -47,10 +47,12 @@ export default function EditarMissaoSimuladorPage() {
    if (!enabled) {
       return (
          <div className="space-y-2">
-            <Alert color="failure">ID de missão inválido.</Alert>
+            <Alert className="p-3.5 text-xs" color="failure">
+               ID de missão inválido.
+            </Alert>
             <Button
                color="light"
-               size="sm"
+               size="xs"
                onClick={() => router.push("/instrucao/simulador")}
             >
                <HiArrowLeft className="mr-2 h-4 w-4" />
@@ -67,7 +69,7 @@ export default function EditarMissaoSimuladorPage() {
    if (isError && !data) {
       return (
          <div className="space-y-2">
-            <Alert color="failure">
+            <Alert className="p-3.5 text-xs" color="failure">
                {error instanceof Error
                   ? error.message
                   : "Erro ao carregar a missão de simulador"}
@@ -75,13 +77,13 @@ export default function EditarMissaoSimuladorPage() {
             <div className="flex flex-wrap gap-2">
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => router.push("/instrucao/simulador")}
                >
                   <HiArrowLeft className="mr-2 h-4 w-4" />
                   Voltar ao simulador
                </Button>
-               <Button color="light" size="sm" onClick={() => refetch()}>
+               <Button color="light" size="xs" onClick={() => refetch()}>
                   <HiRefresh className="mr-2 h-4 w-4" />
                   Tentar novamente
                </Button>
@@ -99,13 +101,13 @@ export default function EditarMissaoSimuladorPage() {
    if (!data.is_simulador) {
       return (
          <div className="space-y-2">
-            <Alert color="failure">
+            <Alert className="p-3.5 text-xs" color="failure">
                Esta missão pertence à estatística de etapas e não pode ser
                editada no simulador.
             </Alert>
             <Button
                color="light"
-               size="sm"
+               size="xs"
                onClick={() => router.push("/instrucao/simulador")}
             >
                <HiArrowLeft className="mr-2 h-4 w-4" />
@@ -119,12 +121,12 @@ export default function EditarMissaoSimuladorPage() {
       <div className="space-y-2">
          {isError ? (
             <div className="space-y-2">
-               <Alert color="failure">
+               <Alert className="p-3.5 text-xs" color="failure">
                   {error instanceof Error
                      ? error.message
                      : "Erro ao recarregar a missão de simulador"}
                </Alert>
-               <Button color="light" size="sm" onClick={() => refetch()}>
+               <Button color="light" size="xs" onClick={() => refetch()}>
                   <HiRefresh className="mr-2 h-4 w-4" />
                   Tentar novamente
                </Button>

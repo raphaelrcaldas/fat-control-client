@@ -41,7 +41,7 @@ export function BudgetLegendItem({
             />
             {label}
          </span>
-         <span className="text-sm leading-4 font-semibold tabular-nums">
+         <span className="text-xs leading-4 font-semibold tabular-nums">
             {valor}
          </span>
       </div>

@@ -39,13 +39,13 @@ export function MissaoCard({ missao }: MissaoCardProps) {
                <div className="flex items-baseline gap-2">
                   {missao.titulo ? (
                      <span
-                        className="font-mono text-base font-bold tracking-tight text-slate-900"
+                        className="font-mono text-sm font-bold tracking-tight text-slate-900"
                         title={`Ordem de Missão ${missao.titulo}`}
                      >
                         OM {missao.titulo}
                      </span>
                   ) : (
-                     <span className="text-sm text-slate-400 italic">
+                     <span className="text-xs text-slate-400 italic">
                         sem OM cadastrada
                      </span>
                   )}
@@ -62,7 +62,7 @@ export function MissaoCard({ missao }: MissaoCardProps) {
                         className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 py-1 pr-2 pl-1"
                      >
                         <GrupoBadge grupo={loc.grupo} />
-                        <span className="text-sm font-medium text-slate-800">
+                        <span className="text-xs font-medium text-slate-800">
                            {loc.cidade}
                         </span>
                         <span className="font-mono text-xs text-slate-500">
@@ -83,7 +83,7 @@ export function MissaoCard({ missao }: MissaoCardProps) {
                {missao.total_etapas === 1 ? "etapa" : "etapas"}
                <HiChevronDown
                   className={clsx(
-                     "h-4 w-4 transition-transform",
+                     "h-3.5 w-3.5 transition-transform",
                      aberto && "rotate-180"
                   )}
                />

@@ -42,16 +42,16 @@ export function IndispDerivada({ trip, restricao, onClose }: Props) {
    return (
       <Modal show size="md" onClose={onClose} dismissible>
          <ModalHeader as="h2" theme={{ title: "min-w-0" }}>
-            <span className="truncate text-base font-bold text-slate-800">
+            <span className="truncate text-sm font-bold text-slate-800">
                {restricao.rotulo ?? meta.label}
             </span>
          </ModalHeader>
 
          <ModalBody className="space-y-3">
-            <p className="text-sm leading-relaxed text-slate-700">
+            <p className="text-xs leading-relaxed text-slate-700">
                {descreverRestricao(restricao, nome)}
             </p>
-            <p className="text-sm leading-relaxed text-slate-500">
+            <p className="text-xs leading-relaxed text-slate-500">
                {origem.comoResolver}
             </p>
          </ModalBody>
@@ -61,7 +61,7 @@ export function IndispDerivada({ trip, restricao, onClose }: Props) {
                <PermBased resource={origem.resource} requiredPerm={origem.perm}>
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      as={Link}
                      href={origem.href}
                      className="gap-1.5"
@@ -71,7 +71,7 @@ export function IndispDerivada({ trip, restricao, onClose }: Props) {
                   </Button>
                </PermBased>
             )}
-            <Button color="light" size="sm" onClick={onClose}>
+            <Button color="light" size="xs" onClick={onClose}>
                Fechar
             </Button>
          </ModalFooter>

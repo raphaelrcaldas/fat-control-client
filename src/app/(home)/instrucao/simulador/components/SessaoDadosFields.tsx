@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { TextInput, Label, ToggleSwitch } from "flowbite-react";
 import { minutesToTime } from "@/../utils/dateHandler";
 import Field from "./Field";
@@ -81,7 +82,7 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
              : "border-amber-200 bg-amber-50 text-amber-700";
 
    return (
-      <div className="space-y-3 rounded border border-slate-200 bg-gray-50 p-4 shadow-sm">
+      <div className="space-y-3 rounded border border-slate-200 bg-gray-50 p-3.5 shadow-sm">
          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Field id="ses-data" label="Data">
                {/* min/max prendem o seletor ao ano de referencia: sem eles o
@@ -99,6 +100,7 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                   min={anoRef === null ? DATA_MIN : `${anoRef}-01-01`}
                   max={fimDoAno < hoje ? fimDoAno : hoje}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   color={dateOutOfYear || dataFutura ? "failure" : undefined}
                   aria-invalid={erroData ? true : undefined}
                   aria-describedby={erroData ? "ses-data-erro" : undefined}
@@ -122,6 +124,7 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                      setOrigem(e.target.value.slice(0, 4).toUpperCase())
                   }
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   maxLength={4}
                   className="uppercase"
                   required
@@ -136,6 +139,7 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                      setDestino(e.target.value.slice(0, 4).toUpperCase())
                   }
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   maxLength={4}
                   className="uppercase"
                   required
@@ -154,6 +158,7 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                      setPousos(Math.max(0, parseInt(e.target.value) || 0))
                   }
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   min={0}
                   max={20}
                />
@@ -168,6 +173,7 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                   value={dep}
                   onChange={(e) => setDep(e.target.value)}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   required
                />
             </Field>
@@ -178,13 +184,14 @@ export default function SessaoDadosFields({ form }: { form: SessaoDadosForm }) {
                   value={arr}
                   onChange={(e) => setArr(e.target.value)}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   required
                />
             </Field>
             <div className="flex flex-col gap-1">
-               <Label>T.Voo</Label>
+               <Label className="text-xs">T.Voo</Label>
                <div
-                  className={`flex items-center justify-center rounded border px-3 py-1.5 font-mono text-sm font-bold ${tvooColor}`}
+                  className={`flex items-center justify-center rounded border px-3 py-1.5 font-mono text-xs font-bold ${tvooColor}`}
                >
                   {depArrEqual
                      ? "DEP = ARR"

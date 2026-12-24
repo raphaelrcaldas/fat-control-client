@@ -51,7 +51,7 @@ export function LabelPicker({
       return (
          <div className={className}>
             {selectedLabels.length === 0 ? (
-               <p className="text-sm text-gray-400 italic">
+               <p className="text-xs text-gray-400 italic">
                   Nenhuma etiqueta atribuída a esta missão.
                </p>
             ) : (
@@ -83,7 +83,7 @@ export function LabelPicker({
 
    if (isError && opcoes.length === 0) {
       return (
-         <p role="alert" className={`text-sm text-red-700 ${className}`}>
+         <p role="alert" className={`text-xs text-red-700 ${className}`}>
             Não foi possível carregar as etiquetas.{" "}
             {onRetry && (
                <button
@@ -100,7 +100,7 @@ export function LabelPicker({
 
    if (opcoes.length === 0) {
       return (
-         <p className={`text-sm text-gray-400 italic ${className}`}>
+         <p className={`text-xs text-gray-400 italic ${className}`}>
             Nenhuma etiqueta cadastrada.
          </p>
       );

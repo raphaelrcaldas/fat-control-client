@@ -20,7 +20,7 @@ export function ConfirmImportModal({
    return (
       <Modal
          show={show}
-         size="md"
+         size="sm"
          onClose={() => {
             if (!isPending) onCancel();
          }}
@@ -30,10 +30,10 @@ export function ConfirmImportModal({
          <ModalHeader />
          <ModalBody>
             <div className="text-center">
-               <h3 className="mb-2 text-lg font-semibold text-gray-800">
+               <h3 className="mb-2 text-base font-semibold text-gray-800">
                   Confirmar importação
                </h3>
-               <p className="mb-1 text-sm text-gray-600">
+               <p className="mb-1 text-xs text-gray-600">
                   Deseja importar <span className="font-bold">{count}</span>{" "}
                   registro(s) para o ano{" "}
                   <span className="rounded bg-blue-100 px-1.5 py-0.5 font-bold text-blue-800">
@@ -41,11 +41,13 @@ export function ConfirmImportModal({
                   </span>
                   ?
                </p>
-               <p className="mb-5 text-xs text-gray-400">
+               <p className="mb-4 text-xs text-gray-400">
                   Esta ação pode sobrescrever dados existentes.
                </p>
                <div className="flex justify-center gap-3">
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="green"
                      onClick={onConfirm}
                      disabled={isPending}
@@ -60,7 +62,13 @@ export function ConfirmImportModal({
                         "Confirmar"
                      )}
                   </Button>
-                  <Button color="gray" onClick={onCancel} disabled={isPending}>
+                  <Button
+                     size="sm"
+                     className="text-xs"
+                     color="gray"
+                     onClick={onCancel}
+                     disabled={isPending}
+                  >
                      Cancelar
                   </Button>
                </div>

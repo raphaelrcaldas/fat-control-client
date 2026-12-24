@@ -21,6 +21,7 @@ import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
 import { tripsExportColumns } from "./exportColumns";
 import type { Trip } from "./types/trip.types";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 // Fora do componente: identidade estavel para o carrinho. A listagem sempre
 // traz `id`; o opcional do tipo e da linha nova da grade de cadastro.
@@ -101,14 +102,14 @@ export default function TripPage() {
          )}
       >
          {/* Masthead — padrão canônico do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
 
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <HiUserGroup className="h-6 w-6" />
                   </div>
@@ -117,14 +118,14 @@ export default function TripPage() {
                         Gestão Operacional
                      </span>
                      <div className="flex items-baseline gap-2">
-                        <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                        <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                            Tripulantes
                         </h1>
                         {/* O contador substitui a antiga coluna "Status": o
                             recorte ativo/inativo e binario, entao a lista e
                             sempre homogenea e a coluna repetia o filtro. */}
                         {!loading && !isError && (
-                           <span className="text-sm font-medium text-slate-500">
+                           <span className="text-xs font-medium text-slate-500">
                               {totalTrips} {listaAtivos ? "ativos" : "inativos"}
                            </span>
                         )}
@@ -162,7 +163,7 @@ export default function TripPage() {
                 skeleton. */}
             <div role="status" className="hidden md:block">
                {!loading && selectedOffPage > 0 && (
-                  <p className="px-4 py-2 text-xs text-slate-500">
+                  <p className="px-3.5 py-2 text-xs text-slate-500">
                      {selectedOffPage}{" "}
                      {selectedOffPage === 1
                         ? "selecionado fora desta página"
@@ -176,16 +177,16 @@ export default function TripPage() {
             ) : isError && trips.length === 0 ? (
                <div className="flex min-h-96 flex-col items-center justify-center px-4 text-center">
                   <HiExclamationCircle className="mb-2 h-8 w-8 text-red-500" />
-                  <h2 className="mb-1 text-lg font-semibold text-slate-700">
+                  <h2 className="mb-1 text-base font-semibold text-slate-700">
                      Não foi possível carregar os tripulantes
                   </h2>
-                  <p className="mb-4 max-w-md text-sm text-slate-500">
+                  <p className="mb-4 max-w-md text-xs text-slate-500">
                      A lista não chegou do servidor. Nada foi perdido — tente
                      novamente.
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >
@@ -201,18 +202,18 @@ export default function TripPage() {
                <TripListSkeleton rows={perPage} />
             ) : trips.length === 0 ? (
                <div className="flex min-h-96 flex-col items-center justify-center px-4 text-center">
-                  <h2 className="mb-1 text-lg font-semibold text-slate-700">
+                  <h2 className="mb-1 text-base font-semibold text-slate-700">
                      {listaFiltrada
                         ? "Nenhum tripulante encontrado"
                         : "Nenhum tripulante cadastrado"}
                   </h2>
-                  <p className="mb-4 max-w-md text-sm text-slate-500">
+                  <p className="mb-4 max-w-md text-xs text-slate-500">
                      {listaFiltrada
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
                         : "Comece adicionando o primeiro tripulante ao sistema."}
                   </p>
                   {listaFiltrada ? (
-                     <Button color="light" size="sm" onClick={clearFilters}>
+                     <Button color="light" size="xs" onClick={clearFilters}>
                         Limpar filtros
                      </Button>
                   ) : (
@@ -234,7 +235,7 @@ export default function TripPage() {
                   {isError && (
                      <div
                         role="status"
-                        className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+                        className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900"
                      >
                         <HiExclamationCircle className="h-4 w-4 shrink-0" />A
                         atualização falhou — mostrando os últimos dados.
@@ -287,14 +288,14 @@ export default function TripPage() {
 
                   {/* Rodapé com paginação */}
                   <nav
-                     className={`flex flex-col items-start justify-between space-y-3 border-t border-slate-100 p-3 sm:p-4 md:flex-row md:items-center md:space-y-0 ${isFetching ? "pointer-events-none opacity-50" : "opacity-100"} transition-opacity duration-200`}
+                     className={`flex flex-col items-start justify-between space-y-3 border-t border-slate-100 p-3 md:flex-row md:items-center md:space-y-0 ${isFetching ? "pointer-events-none opacity-50" : "opacity-100"} transition-opacity duration-200`}
                      aria-label="Navegação da tabela"
                   >
                      {/* Contagem e tamanho da pagina so com o rodape em
                          linha — empilhados, os dois custam o dobro da altura
                          do paginador para dizer o que ele ja diz. */}
                      <div className="hidden items-center gap-4 md:flex">
-                        <span className="text-sm font-normal text-slate-500">
+                        <span className="text-xs font-normal text-slate-500">
                            Mostrando{" "}
                            <span className="font-semibold text-slate-900">
                               {(displayedPage - 1) * displayedPerPage + 1}-
@@ -311,7 +312,7 @@ export default function TripPage() {
                         <div className="flex items-center gap-2">
                            <label
                               htmlFor="perPage"
-                              className="text-sm text-slate-500"
+                              className="text-xs text-slate-500"
                            >
                               Por página:
                            </label>
@@ -321,11 +322,12 @@ export default function TripPage() {
                            <Select
                               id="perPage"
                               sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               value={perPageExibido}
                               onChange={(e) =>
                                  handlePerPageChange(Number(e.target.value))
                               }
-                              className="w-20"
+                              className="w-18"
                            >
                               {PER_PAGE_OPTIONS.map((option) => (
                                  <option key={option} value={option}>

@@ -21,13 +21,13 @@ export function TripCard({ trip }: TripCardProps) {
 
    const content = (
       <>
-         <span className="w-9 shrink-0 text-sm font-bold text-slate-600 uppercase">
+         <span className="w-8 shrink-0 text-xs font-bold text-slate-600 uppercase">
             {user.posto.short}
          </span>
 
          <span className="min-w-0 flex-1">
             <span
-               className="block truncate font-semibold text-slate-800 capitalize"
+               className="block truncate text-sm font-semibold text-slate-800 capitalize"
                title={user.nome_guerra.toUpperCase()}
             >
                {user.nome_guerra}
@@ -50,14 +50,14 @@ export function TripCard({ trip }: TripCardProps) {
 
    if (!href) {
       return (
-         <div className="flex items-center gap-3 px-4 py-2.5">{content}</div>
+         <div className="flex items-center gap-2.5 px-3.5 py-2">{content}</div>
       );
    }
 
    return (
       <Link
          href={href}
-         className="focus-visible:outline-primary-600 flex items-center gap-3 px-4 py-2.5 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50"
+         className="focus-visible:outline-primary-600 flex items-center gap-2.5 px-3.5 py-2 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50"
       >
          {content}
       </Link>

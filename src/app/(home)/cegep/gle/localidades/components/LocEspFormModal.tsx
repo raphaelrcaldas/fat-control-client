@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import {
    Button,
@@ -79,16 +80,18 @@ export function LocEspFormModal({
 
    return (
       <>
-         <Modal show={show} onClose={onClose} size="lg">
+         <Modal show={show} onClose={onClose} size="md">
             <ModalHeader>
-               {isEdicao ? "Editar localidade" : "Nova localidade especial"}
+               <span className="block text-base sm:text-lg">
+                  {isEdicao ? "Editar localidade" : "Nova localidade especial"}
+               </span>
             </ModalHeader>
 
             <ModalBody>
-               <div className="space-y-4">
+               <div className="space-y-3.5">
                   {/* Município */}
                   <div>
-                     <Label htmlFor="cidade" className="mb-1 block">
+                     <Label htmlFor="cidade" className="mb-1 block text-xs">
                         Município
                      </Label>
                      {/* Botão, não input readOnly: o campo não recebe
@@ -101,7 +104,7 @@ export function LocEspFormModal({
                            type="button"
                            onClick={() => setShowBuscaCidade(true)}
                            className={clsx(
-                              "flex min-h-[42px] flex-1 items-center gap-2 rounded border bg-white p-2.5 text-left text-sm transition-colors",
+                              "flex min-h-[34px] min-w-0 flex-1 items-center gap-2 rounded border bg-white p-2 text-left text-xs transition-colors",
                               "focus:border-primary-500 focus:ring-primary-500 focus:ring-1 focus:outline-none",
                               errors.cidade_id
                                  ? "border-red-500 text-red-900"
@@ -109,7 +112,7 @@ export function LocEspFormModal({
                            )}
                            aria-invalid={errors.cidade_id ? true : undefined}
                         >
-                           <HiOutlineLocationMarker className="h-4 w-4 shrink-0 text-slate-400" />
+                           <HiOutlineLocationMarker className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                            <span
                               className={clsx(
                                  "truncate",
@@ -123,6 +126,8 @@ export function LocEspFormModal({
                            </span>
                         </button>
                         <Button
+                           size="sm"
+                           className="text-xs"
                            type="button"
                            color="light"
                            onClick={() => setShowBuscaCidade(true)}
@@ -133,19 +138,21 @@ export function LocEspFormModal({
                         </Button>
                      </div>
                      {errors.cidade_id && (
-                        <p className="mt-1 text-sm text-red-600" role="alert">
+                        <p className="mt-1 text-xs text-red-600" role="alert">
                            {errors.cidade_id}
                         </p>
                      )}
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
                      {/* Grupo */}
                      <div>
-                        <Label htmlFor="grupo" className="mb-1 block">
+                        <Label htmlFor="grupo" className="mb-1 block text-xs">
                            Grupo
                         </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="grupo"
                            value={form.grupo}
                            onChange={(e) =>
@@ -158,7 +165,7 @@ export function LocEspFormModal({
                         </Select>
                         {errors.grupo && (
                            <p
-                              className="mt-1 text-sm text-red-600"
+                              className="mt-1 text-xs text-red-600"
                               role="alert"
                            >
                               {errors.grupo}
@@ -168,10 +175,12 @@ export function LocEspFormModal({
 
                      {/* Fuso */}
                      <div>
-                        <Label htmlFor="fuso" className="mb-1 block">
+                        <Label htmlFor="fuso" className="mb-1 block text-xs">
                            Fuso horário
                         </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="fuso"
                            value={form.fuso}
                            onChange={(e) =>
@@ -187,7 +196,7 @@ export function LocEspFormModal({
                         </Select>
                         {errors.fuso && (
                            <p
-                              className="mt-1 text-sm text-red-600"
+                              className="mt-1 text-xs text-red-600"
                               role="alert"
                            >
                               {errors.fuso}
@@ -198,7 +207,7 @@ export function LocEspFormModal({
 
                   {/* ICAOs */}
                   <div>
-                     <Label htmlFor="icao" className="mb-1 block">
+                     <Label htmlFor="icao" className="mb-1 block text-xs">
                         Aeródromos (ICAO)
                      </Label>
                      <IcaoInput
@@ -230,10 +239,11 @@ export function LocEspFormModal({
                {isEdicao ? (
                   <PermBased resource="cegep.gle" requiredPerm="delete">
                      <Button
+                        size="sm"
                         color="light"
                         onClick={() => setShowConfirmDelete(true)}
                         disabled={isSaving || isDeleting}
-                        className="text-red-600"
+                        className="text-xs text-red-600"
                      >
                         <HiTrash className="h-4 w-4 sm:mr-2" />
                         <span className="hidden sm:inline">Excluir</span>
@@ -244,7 +254,13 @@ export function LocEspFormModal({
                )}
 
                <div className="flex gap-2">
-                  <Button color="light" onClick={onClose} disabled={isSaving}>
+                  <Button
+                     color="light"
+                     size="sm"
+                     className="text-xs"
+                     onClick={onClose}
+                     disabled={isSaving}
+                  >
                      {podeSalvar ? "Cancelar" : "Fechar"}
                   </Button>
                   {/* Gate pelo modo: quem tem `create` e não `update` (ou o
@@ -257,6 +273,8 @@ export function LocEspFormModal({
                      requiredPerm={isEdicao ? "update" : "create"}
                   >
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="primary"
                         onClick={handleSubmit}
                         disabled={isSaving}

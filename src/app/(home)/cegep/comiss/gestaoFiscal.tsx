@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useComissSummary } from "@/hooks/queries";
 import type { ComissList } from "services/routes/cegep/comiss";
 import {
@@ -130,13 +131,15 @@ export function GestaoFiscalPage() {
                   <div className="flex items-center gap-2">
                      <Label
                         htmlFor="exercicio"
-                        className="text-sm text-slate-600"
+                        className="text-xs text-slate-600"
                      >
                         Exercício
                      </Label>
                      <Select
                         id="exercicio"
                         sizing="sm"
+                        // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+                        theme={CAMPO_COMPACTO}
                         value={ano}
                         onChange={(e) => setAno(Number(e.target.value))}
                         className="min-w-28"
@@ -153,7 +156,7 @@ export function GestaoFiscalPage() {
                      requiredPerm={data?.orcamento_id ? "update" : "create"}
                   >
                      <Button
-                        size="sm"
+                        size="xs"
                         color="primary"
                         onClick={() =>
                            router.push(`/cegep/comiss/orcamento?ano=${ano}`)
@@ -167,10 +170,10 @@ export function GestaoFiscalPage() {
                </>
             }
          >
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-900">
                Gestão Fiscal
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500">
                Acompanhamento e controle orçamentário anual.
             </p>
          </ComissSubheader>
@@ -182,9 +185,9 @@ export function GestaoFiscalPage() {
                role="alert"
                className="flex flex-col items-center gap-3 py-20 text-slate-500"
             >
-               <p>Erro ao carregar dados orçamentários.</p>
+               <p className="text-sm">Erro ao carregar dados orçamentários.</p>
                <Button
-                  size="sm"
+                  size="xs"
                   color="light"
                   onClick={() => refetch()}
                   disabled={isFetching}
@@ -225,7 +228,7 @@ export function GestaoFiscalPage() {
                {!data.orcamento_id && (
                   <div className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 py-10 text-center">
                      <FaRegMoneyBillAlt className="h-8 w-8 text-slate-300" />
-                     <p className="text-sm font-medium text-slate-600">
+                     <p className="text-xs font-medium text-slate-600">
                         Nenhum orçamento cadastrado para {ano}.
                      </p>
                      <PermBased
@@ -233,7 +236,7 @@ export function GestaoFiscalPage() {
                         requiredPerm="create"
                      >
                         <Button
-                           size="sm"
+                           size="xs"
                            color="primary"
                            onClick={() =>
                               router.push(`/cegep/comiss/orcamento?ano=${ano}`)
@@ -271,7 +274,7 @@ export function GestaoFiscalPage() {
                {/* TABELA DE REGISTROS DO ANO */}
                <div className="overflow-hidden rounded bg-white shadow-sm ring-1 ring-slate-200">
                   <div className="border-b border-slate-100 bg-slate-50/50 px-5 py-3">
-                     <h3 className="font-semibold text-slate-800">
+                     <h3 className="text-sm font-semibold text-slate-800">
                         Comissionamentos que compõem o período (
                         {data.comissionamentos.length})
                      </h3>
@@ -289,7 +292,7 @@ export function GestaoFiscalPage() {
                         </li>
                      ))}
                      {sortedComissionamentos.length === 0 && (
-                        <li className="py-8 text-center text-sm text-slate-500">
+                        <li className="py-8 text-center text-xs text-slate-500">
                            Nenhum dado orçamentário registrado neste ano de
                            exercício.
                         </li>
@@ -297,7 +300,12 @@ export function GestaoFiscalPage() {
                   </ul>
 
                   <div className="hidden overflow-x-auto md:block">
-                     <Table hoverable striped theme={COMISS_TABLE_THEME}>
+                     <Table
+                        hoverable
+                        striped
+                        className="text-xs"
+                        theme={COMISS_TABLE_THEME}
+                     >
                         <TableHead>
                            <TableRow>
                               {renderHeader("Militar", "militar", "left")}
@@ -367,7 +375,7 @@ export function GestaoFiscalPage() {
                                     <TableCell className="w-px text-center whitespace-nowrap">
                                        <span
                                           className={clsx(
-                                             "font-mono text-sm",
+                                             "font-mono text-xs",
                                              anoAb === ano
                                                 ? "text-slate-600"
                                                 : "text-slate-500"
@@ -379,7 +387,7 @@ export function GestaoFiscalPage() {
                                     <TableCell className="w-px text-center whitespace-nowrap">
                                        <span
                                           className={clsx(
-                                             "font-mono text-sm",
+                                             "font-mono text-xs",
                                              anoFc === ano
                                                 ? "text-slate-600"
                                                 : "text-slate-500"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalHeader,
@@ -94,17 +95,23 @@ export function ShortLongFormModal({
       <Modal
          show={show}
          onClose={handleClose}
-         size="md"
+         size="sm"
          dismissible={!isSaving}
          initialFocus={shortRef}
       >
-         <ModalHeader>{title}</ModalHeader>
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">{title}</span>
+         </ModalHeader>
          <form onSubmit={handleSubmit}>
             <ModalBody>
                <div className="space-y-4">
                   <div>
-                     <Label htmlFor="quad-short">{shortLabel}</Label>
+                     <Label htmlFor="quad-short" className="text-xs">
+                        {shortLabel}
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         ref={shortRef}
                         id="quad-short"
                         name="short"
@@ -119,14 +126,18 @@ export function ShortLongFormModal({
                         aria-invalid={!!errors.short}
                      />
                      {errors.short && (
-                        <p className="mt-1 text-sm text-red-600" role="alert">
+                        <p className="mt-1 text-xs text-red-600" role="alert">
                            {errors.short}
                         </p>
                      )}
                   </div>
                   <div>
-                     <Label htmlFor="quad-long">{longLabel}</Label>
+                     <Label htmlFor="quad-long" className="text-xs">
+                        {longLabel}
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="quad-long"
                         name="long"
                         type="text"
@@ -138,7 +149,7 @@ export function ShortLongFormModal({
                         aria-invalid={!!errors.long}
                      />
                      {errors.long && (
-                        <p className="mt-1 text-sm text-red-600" role="alert">
+                        <p className="mt-1 text-xs text-red-600" role="alert">
                            {errors.long}
                         </p>
                      )}
@@ -147,6 +158,8 @@ export function ShortLongFormModal({
             </ModalBody>
             <ModalFooter>
                <Button
+                  size="sm"
+                  className="text-xs"
                   type="submit"
                   color="primary"
                   disabled={isSaving}
@@ -163,7 +176,13 @@ export function ShortLongFormModal({
                      "Criar"
                   )}
                </Button>
-               <Button color="gray" onClick={onClose} disabled={isSaving}>
+               <Button
+                  size="sm"
+                  className="text-xs"
+                  color="gray"
+                  onClick={onClose}
+                  disabled={isSaving}
+               >
                   Cancelar
                </Button>
             </ModalFooter>

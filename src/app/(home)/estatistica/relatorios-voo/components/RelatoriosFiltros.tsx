@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Label, TextInput } from "flowbite-react";
@@ -37,7 +38,7 @@ export function RelatoriosFiltros(props: Props) {
    const hoje = todayIso();
    const chip = (ativo: boolean) =>
       clsx(
-         "inline-flex min-h-[28px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold",
+         "inline-flex min-h-[28px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold",
          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
          ativo
             ? "bg-primary-600 border-primary-600 text-white"
@@ -143,7 +144,7 @@ export function RelatoriosFiltros(props: Props) {
       // chips (`w-full` nos dois grupos). `gap-y-2` é o gap vertical entre
       // essas linhas no mobile — menor que o `gap-x-3` horizontal, para
       // aproximar a lista do topo.
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm">
          {/* Grupo "Período": abaixo de `sm`, rótulo (ícone + texto) em cima
              das duas datas, ocupando a largura toda; a partir de `sm`, o
              rótulo já fica inline com as datas (senão a barra fica com
@@ -165,7 +166,7 @@ export function RelatoriosFiltros(props: Props) {
                Período
             </span>
             <div className="flex w-full items-center gap-2 sm:w-auto">
-               <div className="w-1/2 sm:w-36">
+               <div className="w-1/2 sm:w-32">
                   <Label htmlFor="relatorios-data-ini" className="sr-only">
                      Data inicial
                   </Label>
@@ -173,6 +174,7 @@ export function RelatoriosFiltros(props: Props) {
                      id="relatorios-data-ini"
                      type="date"
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      className="[&_input]:h-[30px]"
                      value={localIni}
                      max={props.dataFim || hoje}
@@ -194,7 +196,7 @@ export function RelatoriosFiltros(props: Props) {
                <span className="hidden text-slate-400 lg:inline" aria-hidden>
                   –
                </span>
-               <div className="w-1/2 sm:w-36">
+               <div className="w-1/2 sm:w-32">
                   <Label htmlFor="relatorios-data-fim" className="sr-only">
                      Data final
                   </Label>
@@ -202,6 +204,7 @@ export function RelatoriosFiltros(props: Props) {
                      id="relatorios-data-fim"
                      type="date"
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      className="[&_input]:h-[30px]"
                      value={localFim}
                      min={props.dataIni}
@@ -298,7 +301,7 @@ export function RelatoriosFiltros(props: Props) {
                         disabled
                         title="Sem relatório no período"
                         aria-label={`${anv}, sem relatório no período`}
-                        className="inline-flex min-h-[28px] shrink-0 items-center gap-1.5 rounded-full border border-dashed border-slate-300 bg-white px-3 text-xs font-normal text-slate-400"
+                        className="inline-flex min-h-[28px] shrink-0 items-center gap-1.5 rounded-full border border-dashed border-slate-300 bg-white px-2.5 text-xs font-normal text-slate-400"
                      >
                         <span className="font-mono">{anv}</span>
                      </button>

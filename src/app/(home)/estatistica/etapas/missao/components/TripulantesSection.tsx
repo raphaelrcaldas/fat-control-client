@@ -29,7 +29,7 @@ function DraggablePoolChip({ trip }: { trip: DraftPoolTrip }) {
          className={clsx(
             // touch-none: sem isso o navegador reivindica o gesto para rolagem e
             // cancela o arrasto no dedo (pointercancel) antes de ele comecar
-            "grid cursor-grab touch-none items-center rounded border px-2.5 py-1 text-center font-mono text-sm font-semibold uppercase",
+            "grid cursor-grab touch-none items-center rounded border px-2 py-1 text-center font-mono text-xs font-semibold uppercase",
             isDragging ? "opacity-30" : "",
             colors
                ? colors.badge
@@ -192,7 +192,7 @@ export function TripulantesSection({
                               key={funcKey}
                               className="flex items-center gap-1.5 py-1"
                            >
-                              <span className="w-8 shrink-0 text-center text-sm font-semibold text-gray-500 uppercase">
+                              <span className="w-7 shrink-0 text-center text-xs font-semibold text-gray-500 uppercase">
                                  {funcKey === "__sem_funcao__" ? "—" : funcKey}
                               </span>
                               <div className="flex flex-wrap gap-1">
@@ -212,7 +212,7 @@ export function TripulantesSection({
 
             {/* 1 coluna abaixo de 640px: em 2 colunas o card fica com 145px e
                 trunca o nome do tripulante em 3-4 letras */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-4">
                {codigos.map((func) => (
                   <FuncGroupDropZone
                      key={func}
@@ -246,7 +246,7 @@ export function TripulantesSection({
                      {activeTrip ? (
                         <div
                            className={clsx(
-                              "w-fit cursor-grabbing items-center rounded px-3 py-1 text-center font-mono text-sm font-semibold uppercase shadow-lg",
+                              "w-fit cursor-grabbing items-center rounded px-2.5 py-1 text-center font-mono text-xs font-semibold uppercase shadow-lg",
                               activeTrip.lastFunc
                                  ? funcColors(activeTrip.lastFunc).badge
                                  : "bg-gray-100 text-gray-600"

@@ -56,7 +56,7 @@ export function ExportSection({
       >
          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-               <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-900">
+               <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-900">
                   <Icon
                      aria-hidden
                      className="h-4 w-4 shrink-0 text-slate-400"

@@ -167,7 +167,7 @@ export function IndispForm({
    return (
       <Modal
          show={open}
-         size="lg"
+         size="md"
          onClose={() => {
             if (isMutating) return;
             reset();
@@ -181,12 +181,12 @@ export function IndispForm({
             theme={{ title: "min-w-0", close: { base: "shrink-0" } }}
          >
             <span
-               className="block truncate text-lg font-bold text-slate-800 uppercase"
+               className="block truncate text-base font-bold text-slate-800 uppercase"
                title={`${trip.user.posto.short} ${trip.user.nome_guerra}`}
             >
                {trip.user.posto.short} {trip.user.nome_guerra}
             </span>
-            <span className="block text-sm font-normal text-slate-500">
+            <span className="block text-xs font-normal text-slate-500">
                {somenteLeitura
                   ? "Consultar indisponibilidade"
                   : indisp
@@ -194,9 +194,9 @@ export function IndispForm({
                     : "Nova indisponibilidade"}
             </span>
          </ModalHeader>
-         <ModalBody className="min-h-0 space-y-4 p-3 sm:p-6">
+         <ModalBody className="min-h-0 space-y-4 p-3 sm:p-5">
             {somenteLeitura && (
-               <p className="rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+               <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
                   Registro disponível apenas para consulta.
                </p>
             )}
@@ -232,7 +232,7 @@ export function IndispForm({
                />
             )}
          </ModalBody>
-         <ModalFooter className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:p-4">
+         <ModalFooter className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:p-3.5">
             {podeGravar && !somenteLeitura && !confirmingDelete && (
                <Button
                   color="primary"
@@ -240,7 +240,8 @@ export function IndispForm({
                   form="indisp-form"
                   disabled={isMutating || (indisp ? !isChanged : false)}
                   aria-busy={isMutating && !deleteMutation.isPending}
-                  size="md"
+                  size="sm"
+                  className="text-xs"
                >
                   {isMutating && !deleteMutation.isPending ? (
                      <>
@@ -265,7 +266,8 @@ export function IndispForm({
                   onClick={() => setConfirmingDelete(true)}
                   color="red"
                   outline
-                  size="md"
+                  size="sm"
+                  className="text-xs"
                   disabled={isMutating}
                >
                   Excluir
@@ -285,7 +287,8 @@ export function IndispForm({
                      reset();
                      closeModal();
                   }}
-                  size="md"
+                  size="sm"
+                  className="text-xs"
                   disabled={isMutating}
                >
                   {somenteLeitura ? "Fechar" : "Cancelar"}

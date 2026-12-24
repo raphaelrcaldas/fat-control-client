@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -82,17 +83,17 @@ export function OrganizacaoFormModal({
    };
 
    return (
-      <Modal show={show} onClose={handleClose} size="lg" dismissible>
+      <Modal show={show} onClose={handleClose} size="md" dismissible>
          <ModalHeader className="border-b border-slate-200">
-            <div className="flex items-center gap-3">
-               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 ring-1 ring-slate-200 ring-inset">
+            <div className="flex items-center gap-3 text-base sm:text-lg">
+               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 ring-1 ring-slate-200 ring-inset">
                   <FaBuilding className="size-5" />
                </div>
                <div>
-                  <span className="block text-lg font-bold text-slate-900">
+                  <span className="block text-base font-bold text-slate-900">
                      {editingOrg ? "Editar Organização" : "Nova Organização"}
                   </span>
-                  <span className="block text-sm font-normal text-gray-500">
+                  <span className="block text-xs font-normal text-gray-500">
                      {editingOrg
                         ? "Atualize os dados da organização no diretório."
                         : "Cadastre uma organização no diretório."}
@@ -102,18 +103,22 @@ export function OrganizacaoFormModal({
          </ModalHeader>
          <form onSubmit={handleSubmit(handleFormSubmit)}>
             <ModalBody>
-               <div className="space-y-6">
+               <div className="space-y-5">
                   <section className="space-y-3">
                      <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
                         <FaHashtag className="size-3.5 text-gray-400" />
-                        <h4 className="text-sm font-semibold text-gray-700">
+                        <h4 className="text-xs font-semibold text-gray-700">
                            Siglas
                         </h4>
                      </div>
-                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                         <div className="space-y-1">
-                           <Label htmlFor="org-sigla">Sigla (código)</Label>
+                           <Label className="text-xs" htmlFor="org-sigla">
+                              Sigla (código)
+                           </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="org-sigla"
                               type="text"
                               placeholder="Ex: 11gt"
@@ -124,7 +129,7 @@ export function OrganizacaoFormModal({
                               aria-invalid={!!errors.sigla}
                            />
                            {errors.sigla ? (
-                              <p className="text-sm text-red-600" role="alert">
+                              <p className="text-xs text-red-600" role="alert">
                                  {errors.sigla.message}
                               </p>
                            ) : (
@@ -137,10 +142,12 @@ export function OrganizacaoFormModal({
                         </div>
 
                         <div className="space-y-1">
-                           <Label htmlFor="org-sigla-2">
+                           <Label className="text-xs" htmlFor="org-sigla-2">
                               Sigla 2 (opcional)
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="org-sigla-2"
                               type="text"
                               placeholder="Ex: 1gt1"
@@ -149,17 +156,19 @@ export function OrganizacaoFormModal({
                               aria-invalid={!!errors.sigla_2}
                            />
                            {errors.sigla_2 && (
-                              <p className="text-sm text-red-600" role="alert">
+                              <p className="text-xs text-red-600" role="alert">
                                  {errors.sigla_2.message}
                               </p>
                            )}
                         </div>
 
                         <div className="space-y-1">
-                           <Label htmlFor="org-sigla-3">
+                           <Label className="text-xs" htmlFor="org-sigla-3">
                               Sigla 3 (opcional)
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="org-sigla-3"
                               type="text"
                               placeholder="Ex: 1º/1º GT"
@@ -168,7 +177,7 @@ export function OrganizacaoFormModal({
                               aria-invalid={!!errors.sigla_3}
                            />
                            {errors.sigla_3 && (
-                              <p className="text-sm text-red-600" role="alert">
+                              <p className="text-xs text-red-600" role="alert">
                                  {errors.sigla_3.message}
                               </p>
                            )}
@@ -179,14 +188,18 @@ export function OrganizacaoFormModal({
                   <section className="space-y-3">
                      <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
                         <FaIdCard className="size-3.5 text-gray-400" />
-                        <h4 className="text-sm font-semibold text-gray-700">
+                        <h4 className="text-xs font-semibold text-gray-700">
                            Identificação
                         </h4>
                      </div>
 
                      <div className="space-y-1">
-                        <Label htmlFor="org-nome">Nome</Label>
+                        <Label className="text-xs" htmlFor="org-nome">
+                           Nome
+                        </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="org-nome"
                            type="text"
                            placeholder="Nome completo da organização"
@@ -195,15 +208,19 @@ export function OrganizacaoFormModal({
                            aria-invalid={!!errors.nome}
                         />
                         {errors.nome && (
-                           <p className="text-sm text-red-600" role="alert">
+                           <p className="text-xs text-red-600" role="alert">
                               {errors.nome.message}
                            </p>
                         )}
                      </div>
 
                      <div className="space-y-1">
-                        <Label htmlFor="org-alias">Codinome (opcional)</Label>
+                        <Label className="text-xs" htmlFor="org-alias">
+                           Codinome (opcional)
+                        </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="org-alias"
                            type="text"
                            placeholder="Ex: Esquadrão Pelicano"
@@ -212,7 +229,7 @@ export function OrganizacaoFormModal({
                            aria-invalid={!!errors.alias}
                         />
                         {errors.alias && (
-                           <p className="text-sm text-red-600" role="alert">
+                           <p className="text-xs text-red-600" role="alert">
                               {errors.alias.message}
                            </p>
                         )}
@@ -222,6 +239,8 @@ export function OrganizacaoFormModal({
             </ModalBody>
             <ModalFooter className="border-t border-slate-200">
                <Button
+                  className="text-xs"
+                  size="sm"
                   type="submit"
                   color="dark"
                   disabled={isSaving}
@@ -239,7 +258,13 @@ export function OrganizacaoFormModal({
                      </>
                   )}
                </Button>
-               <Button color="gray" onClick={handleClose} disabled={isSaving}>
+               <Button
+                  className="text-xs"
+                  size="sm"
+                  color="gray"
+                  onClick={handleClose}
+                  disabled={isSaving}
+               >
                   Cancelar
                </Button>
             </ModalFooter>

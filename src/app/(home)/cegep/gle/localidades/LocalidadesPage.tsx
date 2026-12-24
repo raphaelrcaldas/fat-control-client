@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { Button, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
@@ -144,28 +145,28 @@ export function LocalidadesPage() {
                className="grid grid-cols-2 gap-2 lg:grid-cols-4"
             >
                <KpiCard
-                  icon={<TbMapPin className="h-5 w-5" />}
+                  icon={<TbMapPin className="h-4 w-4" />}
                   label="Localidades"
                   value={valorResumo(resumo.total)}
                   size="md"
                   isLoading={carregandoTodas}
                />
                <KpiCard
-                  icon={<span className="text-sm font-bold">A</span>}
+                  icon={<span className="text-xs font-bold">A</span>}
                   label="Grupo A"
                   value={valorResumo(resumo.grupoA)}
                   size="md"
                   isLoading={carregandoTodas}
                />
                <KpiCard
-                  icon={<span className="text-sm font-bold">B</span>}
+                  icon={<span className="text-xs font-bold">B</span>}
                   label="Grupo B"
                   value={valorResumo(resumo.grupoB)}
                   size="md"
                   isLoading={carregandoTodas}
                />
                <KpiCard
-                  icon={<TbPlaneInflight className="h-5 w-5" />}
+                  icon={<TbPlaneInflight className="h-4 w-4" />}
                   label="Aeródromos"
                   value={valorResumo(resumo.icaos)}
                   size="md"
@@ -178,6 +179,8 @@ export function LocalidadesPage() {
          <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-2">
                <TextInput
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder="Município ou ICAO…"
@@ -189,6 +192,8 @@ export function LocalidadesPage() {
                {/* Largura mínima explícita: sem ela o rótulo mais longo passa
                    por baixo da seta do select e sai cortado. */}
                <Select
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   value={grupo}
                   onChange={(e) => setGrupo(e.target.value)}
                   aria-label="Filtrar por grupo"
@@ -200,6 +205,8 @@ export function LocalidadesPage() {
                </Select>
 
                <Select
+                  sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   value={uf}
                   onChange={(e) => setUf(e.target.value)}
                   aria-label="Filtrar por UF"
@@ -217,6 +224,8 @@ export function LocalidadesPage() {
                {temFiltro && (
                   <Button
                      color="light"
+                     size="sm"
+                     className="text-xs"
                      onClick={limparFiltros}
                      aria-label="Limpar filtros"
                   >
@@ -228,8 +237,9 @@ export function LocalidadesPage() {
                <PermBased resource="cegep.gle" requiredPerm="create">
                   <Button
                      color="primary"
+                     size="sm"
                      onClick={abrirCriacao}
-                     className="font-semibold whitespace-nowrap"
+                     className="text-xs font-semibold whitespace-nowrap"
                   >
                      <HiPlus className="mr-2 h-4 w-4" />
                      {/* Rótulo curto no celular em vez de ícone mudo: "+"
@@ -247,13 +257,13 @@ export function LocalidadesPage() {
                   role="alert"
                   className="flex flex-col items-center gap-3 p-8 text-center"
                >
-                  <p className="text-sm font-medium text-red-800">
+                  <p className="text-xs font-medium text-red-800">
                      Não foi possível carregar as localidades
                      {error instanceof Error ? `: ${error.message}` : "."}
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >
@@ -261,7 +271,7 @@ export function LocalidadesPage() {
                   </Button>
                </div>
             ) : localidades.length === 0 ? (
-               <div className="p-6">
+               <div className="p-5">
                   <EmptyState
                      icon={TbMapPin}
                      title={
@@ -276,7 +286,12 @@ export function LocalidadesPage() {
                      }
                      action={
                         temFiltro ? (
-                           <Button color="light" onClick={limparFiltros}>
+                           <Button
+                              color="light"
+                              size="sm"
+                              className="text-xs"
+                              onClick={limparFiltros}
+                           >
                               Limpar filtros
                            </Button>
                         ) : undefined

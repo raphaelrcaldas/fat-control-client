@@ -60,7 +60,7 @@ export default function SidebarWithFooter({
                "top-16 bottom-0 left-0 z-40 shrink-0",
                "flex flex-col overflow-hidden bg-white shadow-xl",
                "transition-all duration-200 ease-in-out",
-               isOpen ? "w-64" : useOverlay ? "w-64" : "w-0",
+               isOpen ? "w-56" : useOverlay ? "w-56" : "w-0",
                useOverlay && (isOpen ? "translate-x-0" : "-translate-x-full")
             )}
          >
@@ -99,7 +99,7 @@ export default function SidebarWithFooter({
             </nav>
 
             {/* Footer com info do usuário */}
-            <div className="shrink-0 border-t border-gray-200 bg-gray-50 px-2 py-4">
+            <div className="shrink-0 border-t border-gray-200 bg-gray-50 px-2 py-3">
                <div className="flex items-center gap-2">
                   <PostoInsignia
                      posto={userPg}
@@ -107,7 +107,7 @@ export default function SidebarWithFooter({
                      superficie="var(--color-gray-50)"
                   />
                   <div className="min-w-0 flex-1">
-                     <div className="truncate text-sm font-medium text-gray-800 uppercase">
+                     <div className="truncate text-xs font-medium text-gray-800 uppercase">
                         {user}
                      </div>
                      <div

@@ -36,7 +36,7 @@ export function CemalCard({
          <p className="text-xs font-medium text-gray-500 uppercase">CEMAL</p>
          <p
             className={clsx(
-               "text-sm font-bold",
+               "text-xs font-bold",
                isValid
                   ? "text-emerald-700"
                   : cemalDate
@@ -123,7 +123,7 @@ export function UltVooCard({
          <p className="text-xs font-medium text-gray-500 uppercase">
             Último Voo
          </p>
-         <p className={clsx("text-sm font-bold", textClass)}>
+         <p className={clsx("text-xs font-bold", textClass)}>
             {ultVooDate ? formatDateFull(dataUltVoo) : "Sem registro"}
          </p>
          <p className={clsx("text-xs", subTextClass)}>{statusText}</p>

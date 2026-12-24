@@ -76,6 +76,12 @@ import { FiltersPanel as PainelPagamentos } from "@/app/(home)/cegep/missoes/pag
 const consulta = (url: string) => new URLSearchParams(url.split("?")[1] ?? "");
 
 beforeEach(() => {
+   // O jsdom não implementa `matchMedia`, que `useAbaixoDe` lê: desktop.
+   window.matchMedia = (() => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   })) as unknown as typeof window.matchMedia;
    // Só os timers do debounce: o `act` assíncrono precisa do resto (microtarefas
    // e agendador do React) vivo.
    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -161,20 +167,33 @@ describe("cegep/missoes pagamentos — registros por página", () => {
       render(<FilterPage />);
       const select = () =>
          screen.getByLabelText("Registros por página") as HTMLSelectElement;
-      expect(select().value).toBe("10");
+      expect(select().value).toBe("50");
+      expect([...select().options].map((o) => o.value)).toEqual([
+         "50",
+         "100",
+         "200",
+         "500",
+         "1000",
+      ]);
 
       await act(async () => {
-         fireEvent.change(select(), { target: { value: "50" } });
+         fireEvent.change(select(), { target: { value: "1000" } });
       });
-      // Navegação ainda pendente: o select não volta a 10.
-      expect(select().value).toBe("50");
-      expect(consulta(escritas.at(-1)!).get("per_page")).toBe("50");
+      // Navegação ainda pendente: o select não volta a 50.
+      expect(select().value).toBe("1000");
+      expect(consulta(escritas.at(-1)!).get("per_page")).toBe("1000");
 
       await comitarEAguardar();
-      expect(select().value).toBe("50");
+      expect(select().value).toBe("1000");
 
-      await act(async () => irPara("per_page=20"));
-      expect(select().value).toBe("20");
+      await act(async () => irPara("per_page=200"));
+      expect(select().value).toBe("200");
+
+      // Fora da lista (link antigo, acima do teto da API): vale o padrão.
+      await act(async () => irPara("per_page=10"));
+      expect(select().value).toBe("50");
+      await act(async () => irPara("per_page=5000"));
+      expect(select().value).toBe("50");
    });
 });
 

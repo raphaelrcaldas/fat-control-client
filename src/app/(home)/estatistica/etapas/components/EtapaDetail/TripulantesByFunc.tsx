@@ -36,7 +36,7 @@ export function TripulantesByFunc({
       return (
          <div className="rounded border border-dashed border-gray-200 py-8 text-center">
             <FaUsers className="mx-auto mb-2 h-6 w-6 text-gray-300" />
-            <p className="text-sm text-gray-400">
+            <p className="text-xs text-gray-400">
                Nenhum tripulante registrado
             </p>
          </div>
@@ -55,7 +55,7 @@ export function TripulantesByFunc({
                   className={clsx("overflow-hidden border", colors.border)}
                >
                   <div className={clsx("h-1", colors.bar)} />
-                  <div className={clsx("p-3", colors.bg)}>
+                  <div className={clsx("p-2.5", colors.bg)}>
                      <div className="mb-2.5 flex items-center justify-between">
                         <span
                            className={clsx(
@@ -78,7 +78,7 @@ export function TripulantesByFunc({
                         {members.map((m) => (
                            <div
                               key={`${m.trig}-${m.func_bordo}`}
-                              className="flex items-center gap-2 rounded bg-white/80 px-2.5 py-2 shadow-sm"
+                              className="flex items-center gap-2 rounded bg-white/80 px-2.5 py-1.5 shadow-sm"
                            >
                               <div
                                  className={clsx(

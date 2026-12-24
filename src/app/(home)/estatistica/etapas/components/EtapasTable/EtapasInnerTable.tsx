@@ -25,6 +25,7 @@ export function EtapasInnerTable({
             hoverable
             className="text-center"
             theme={{
+               root: { base: "w-full text-left text-xs text-gray-500" },
                body: { cell: { base: "px-1 py-0.5 align-middle" } },
             }}
          >

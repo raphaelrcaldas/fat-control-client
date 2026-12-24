@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalHeader,
@@ -162,15 +163,17 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
 
    return (
       <>
-         <Modal show={show} size="lg" onClose={onClose} dismissible>
+         <Modal show={show} size="md" onClose={onClose} dismissible>
             <ModalHeader>
-               {isEdit ? "Editar militar" : "Associar militar"}
+               <span className="block text-base sm:text-lg">
+                  {isEdit ? "Editar militar" : "Associar militar"}
+               </span>
             </ModalHeader>
             <ModalBody>
-               <form onSubmit={handleSubmit} className="space-y-5">
+               <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Militar — cartão de seleção */}
                   <div>
-                     <Label className="mb-1.5 block text-sm font-semibold">
+                     <Label className="mb-1.5 block text-xs font-semibold">
                         Militar <span className="text-red-500">*</span>
                      </Label>
                      <button
@@ -188,10 +191,10 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                               <PostoAvatar
                                  posto={militar.pg}
                                  decorativo
-                                 className="size-10"
+                                 className="size-9"
                               />
                               <span className="flex min-w-0 flex-1 flex-col">
-                                 <span className="truncate text-sm font-bold text-slate-800 uppercase">
+                                 <span className="truncate text-xs font-bold text-slate-800 uppercase">
                                     {militar.pg} {militar.nome}
                                  </span>
                                  <span className="truncate text-xs text-slate-500 uppercase">
@@ -209,17 +212,17 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                            </>
                         ) : (
                            <>
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-400">
                                  <MdSearch className="h-5 w-5" />
                               </span>
-                              <span className="flex-1 text-sm text-gray-400">
+                              <span className="flex-1 text-xs text-gray-400">
                                  Buscar e selecionar militar…
                               </span>
                            </>
                         )}
                      </button>
                      {errors.user_id && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="mt-1 text-xs text-red-600">
                            {errors.user_id}
                         </p>
                      )}
@@ -269,6 +272,8 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                               Ingresso <span className="text-red-500">*</span>
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="data_ingresso"
                               type="date"
                               value={form.data_ingresso}
@@ -278,7 +283,7 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                               color={errors.data_ingresso ? "failure" : "gray"}
                            />
                            {errors.data_ingresso && (
-                              <p className="mt-1 text-sm text-red-600">
+                              <p className="mt-1 text-xs text-red-600">
                                  {errors.data_ingresso}
                               </p>
                            )}
@@ -291,6 +296,8 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                               Regresso <span className="text-red-500">*</span>
                            </Label>
                            <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                               id="data_regresso"
                               type="date"
                               value={form.data_regresso}
@@ -300,7 +307,7 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                               color={errors.data_regresso ? "failure" : "gray"}
                            />
                            {errors.data_regresso && (
-                              <p className="mt-1 text-sm text-red-600">
+                              <p className="mt-1 text-xs text-red-600">
                                  {errors.data_regresso}
                               </p>
                            )}
@@ -308,8 +315,10 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                      </div>
                   </div>
 
-                  <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">
+                  <div className="flex justify-end gap-2.5 border-t border-gray-200 pt-4">
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="gray"
                         onClick={onClose}
                         disabled={isSubmitting}
@@ -317,6 +326,8 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
                         Cancelar
                      </Button>
                      <Button
+                        size="sm"
+                        className="text-xs"
                         type="submit"
                         color="primary"
                         disabled={isSubmitting}

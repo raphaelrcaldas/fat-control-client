@@ -1,3 +1,4 @@
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import clsx from "clsx";
 import { Select, Textarea, TextInput, ToggleSwitch } from "flowbite-react";
 import { minutesToTime } from "@/../utils/dateHandler";
@@ -32,8 +33,7 @@ const complementares = [
    { key: "lub", label: "Lub (L)", step: 0.1 },
 ] as const;
 
-// Area de clique dos toggles na regua de 24px (WCAG 2.5.8). Em px, nao
-// `min-h-6`: com a raiz a 87.5% aquilo da 21px
+// Area de clique dos toggles na regua de 24px (WCAG 2.5.8).
 const toggleClass = "min-h-[24px] items-center";
 
 export function DadosVooSection({
@@ -66,9 +66,9 @@ export function DadosVooSection({
          : { color: "gray" };
 
    return (
-      <section className="space-y-6">
+      <section className="space-y-5">
          {/* Identificação do voo */}
-         <div className="grid grid-cols-2 gap-4 text-left lg:grid-cols-4">
+         <div className="grid grid-cols-2 gap-3.5 text-left lg:grid-cols-4">
             <FormField label="Data" htmlFor="data" error={err.data}>
                {/* min/max espelham o guard do backend (2020 até hoje): sem
                    eles o campo aceita qualquer ano de 4 digitos, e uma
@@ -82,6 +82,7 @@ export function DadosVooSection({
                   onChange={(e) => setField("data", e.target.value)}
                   {...estado("data")}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
             </FormField>
             <FormField label="Aeronave" htmlFor="anv" error={err.anv}>
@@ -91,6 +92,7 @@ export function DadosVooSection({
                   onChange={(e) => setField("anv", e.target.value)}
                   {...estado("anv")}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   // carregando: o proprio Select pulsa, mesma altura, zero shift
                   disabled={loadingAeronaves}
                   aria-busy={loadingAeronaves || undefined}
@@ -134,6 +136,7 @@ export function DadosVooSection({
                      maxLength={4}
                      {...estado(key)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      className="font-mono uppercase"
                   />
                </FormField>
@@ -141,7 +144,7 @@ export function DadosVooSection({
          </div>
 
          {/* Cronologia e parâmetros da etapa */}
-         <div className="grid grid-cols-2 items-start gap-4 text-left sm:grid-cols-3 lg:grid-cols-6">
+         <div className="grid grid-cols-2 items-start gap-3.5 text-left sm:grid-cols-3 lg:grid-cols-6">
             <FormField label="Decolagem" htmlFor="dep" error={err.dep}>
                <TextInput
                   id="dep"
@@ -150,6 +153,7 @@ export function DadosVooSection({
                   onChange={(e) => setField("dep", e.target.value)}
                   {...estado("dep")}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   className="font-mono"
                />
             </FormField>
@@ -161,6 +165,7 @@ export function DadosVooSection({
                   onChange={(e) => setField("arr", e.target.value)}
                   {...estado("arr")}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   className="font-mono"
                />
             </FormField>
@@ -177,6 +182,7 @@ export function DadosVooSection({
                   {...estado("tvoo")}
                   color={err.tvoo ? "failure" : tvoo > 0 ? "success" : "gray"}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   className="font-mono font-bold [&_input]:text-center"
                />
             </FormField>
@@ -208,6 +214,7 @@ export function DadosVooSection({
                   }
                   {...estado("pousos")}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                />
             </FormField>
             <FormField
@@ -220,7 +227,7 @@ export function DadosVooSection({
                   checked={formData.sagem}
                   onChange={(v) => setField("sagem", v)}
                   aria-label="Registrado no SAGEM"
-                  sizing="md"
+                  sizing="sm"
                   className={toggleClass}
                />
             </FormField>
@@ -232,14 +239,14 @@ export function DadosVooSection({
                   checked={formData.parte1}
                   onChange={(v) => setField("parte1", v)}
                   aria-label="Relatório Parte 1 recolhido"
-                  sizing="md"
+                  sizing="sm"
                   className={toggleClass}
                />
             </FormField>
          </div>
 
          {/* Dados complementares */}
-         <div className="grid grid-cols-2 gap-4 text-left sm:grid-cols-3 lg:grid-cols-6">
+         <div className="grid grid-cols-2 gap-3.5 text-left sm:grid-cols-3 lg:grid-cols-6">
             {complementares.map(({ key, label, step }) => (
                <FormField
                   key={key}
@@ -273,6 +280,7 @@ export function DadosVooSection({
                      placeholder="—"
                      {...estado(key)}
                      sizing="sm"
+                     theme={CAMPO_COMPACTO}
                   />
                </FormField>
             ))}
@@ -293,6 +301,7 @@ export function DadosVooSection({
                         setField("nivel", formData.nivel.padStart(3, "0"));
                   }}
                   sizing="sm"
+                  theme={CAMPO_COMPACTO}
                   className="font-mono tracking-widest [&_input]:text-center"
                />
             </FormField>
@@ -305,7 +314,7 @@ export function DadosVooSection({
                value={formData.obs}
                onChange={(e) => setField("obs", e.target.value)}
                placeholder="Adicione notas breves ou discrepâncias sobre o trecho operado..."
-               className="w-full resize-y"
+               className="w-full resize-y text-xs"
             />
          </FormField>
       </section>

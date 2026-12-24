@@ -190,14 +190,14 @@ export default function GerenciarQuadsPage() {
    return (
       <div className="space-y-2">
          {/* Masthead — referência canônica (ops/operacoes) */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
 
-            <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <FaSliders className="h-6 w-6" />
                   </div>
@@ -205,7 +205,10 @@ export default function GerenciarQuadsPage() {
                      <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Quadrinhos
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1
+                        title="Gerenciar"
+                        className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
+                     >
                         Gerenciar
                      </h1>
                   </div>
@@ -214,13 +217,20 @@ export default function GerenciarQuadsPage() {
                {/* No celular só o ícone: o rótulo vira `sr-only` e segue como
                    nome acessível, sem empurrar as ações para outra linha. */}
                <div className="flex shrink-0 items-center gap-2">
-                  <Button as={Link} href="/ops/quads" color="light">
+                  <Button
+                     as={Link}
+                     href="/ops/quads"
+                     color="light"
+                     size="sm"
+                     className="text-xs"
+                  >
                      <FaArrowLeft className="h-3 w-3 sm:mr-2" />
                      <span className="sr-only sm:not-sr-only">Voltar</span>
                   </Button>
                   <Button
                      color="primary"
-                     className="font-semibold whitespace-nowrap"
+                     size="sm"
+                     className="text-xs font-semibold whitespace-nowrap"
                      onClick={() =>
                         setGroupModal({ open: true, editing: null })
                      }
@@ -235,13 +245,13 @@ export default function GerenciarQuadsPage() {
          {isLoading ? (
             <QuadsGerenciarSkeleton />
          ) : error && groups.length === 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-red-300 bg-red-50 p-4">
-               <p className="text-sm text-red-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-red-300 bg-red-50 p-3.5">
+               <p className="text-xs text-red-800">
                   Erro ao carregar quadrinhos. Por favor, tente novamente.
                </p>
                <Button
                   color="light"
-                  size="sm"
+                  size="xs"
                   onClick={() => refetch()}
                   disabled={isFetching}
                >

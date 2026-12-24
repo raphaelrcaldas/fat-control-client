@@ -42,20 +42,25 @@ export function MissionHeader({
    // linha. Com os rótulos, ou o grupo caía para baixo ou espremia o "OM 104"
    // até sumir do cabeçalho.
    return (
-      <div className="flex items-center gap-3 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:gap-4">
+      <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm sm:gap-4 sm:px-3.5">
          <button
             onClick={onBack}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200"
             title="Voltar"
          >
-            <HiArrowLeft className="h-5 w-5" />
+            <HiArrowLeft className="h-4.5 w-4.5" />
          </button>
 
          {/* Só o identificador: a descrição tem campo próprio logo abaixo, e
              repeti-la aqui gastava uma linha do cabeçalho dizendo o que a
              tela já diz. */}
          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-bold text-slate-800 uppercase">
+            <h1
+               title={
+                  isNew ? "Nova Missão" : `${tipoDoc} ${nDoc}`.toUpperCase()
+               }
+               className="truncate text-lg font-bold text-slate-800 uppercase"
+            >
                {isNew ? "Nova Missão" : `${tipoDoc} ${nDoc}`}
             </h1>
          </div>

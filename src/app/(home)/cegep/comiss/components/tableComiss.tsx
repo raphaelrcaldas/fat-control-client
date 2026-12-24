@@ -66,7 +66,12 @@ export const TableComiss = memo(function TableComiss({
          </ul>
 
          <div className="hidden overflow-x-auto md:block">
-            <Table hoverable striped theme={COMISS_TABLE_THEME}>
+            <Table
+               hoverable
+               striped
+               className="text-xs"
+               theme={COMISS_TABLE_THEME}
+            >
                <TableHead>
                   <TableRow>
                      {/* Unica coluna elastica: fica com toda a folga que as
@@ -166,13 +171,13 @@ const TableComissRow = memo(function TableComissRow({
          </TableCell>
 
          <TableCell className="w-px text-center whitespace-nowrap">
-            <span className="font-mono text-sm text-slate-600">
+            <span className="font-mono text-xs text-slate-600">
                {dataAbertura}
             </span>
          </TableCell>
 
          <TableCell className="w-px text-center whitespace-nowrap">
-            <span className="font-mono text-sm text-slate-600">
+            <span className="font-mono text-xs text-slate-600">
                {dataFechamento}
             </span>
          </TableCell>

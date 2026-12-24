@@ -34,7 +34,14 @@ export function LocEspTableSkeleton({ rows = 8 }: { rows?: number }) {
    return (
       <div role="status" className="overflow-x-auto">
          <span className="sr-only">Carregando localidades…</span>
-         <Table aria-hidden>
+         <Table
+            aria-hidden
+            theme={{
+               root: { base: "text-xs" },
+               head: { cell: { base: "px-5" } },
+               body: { cell: { base: "px-5" } },
+            }}
+         >
             <TableHead>
                <TableRow>
                   <TableHeadCell className="bg-slate-50 text-left!">
@@ -62,16 +69,16 @@ export function LocEspTableSkeleton({ rows = 8 }: { rows?: number }) {
                         <Bar className="mx-auto w-6" />
                      </TableCell>
                      <TableCell>
-                        <div className="mx-auto h-5 w-6 animate-pulse rounded bg-slate-200" />
+                        <div className="mx-auto h-4 w-6 animate-pulse rounded bg-slate-200" />
                      </TableCell>
                      <TableCell>
                         <Bar className="mx-auto w-12" />
                      </TableCell>
                      <TableCell>
                         <div className="flex gap-1">
-                           <div className="h-5 w-12 animate-pulse rounded bg-slate-100" />
+                           <div className="h-4 w-12 animate-pulse rounded bg-slate-100" />
                            {i % 3 === 0 && (
-                              <div className="h-5 w-12 animate-pulse rounded bg-slate-100" />
+                              <div className="h-4 w-12 animate-pulse rounded bg-slate-100" />
                            )}
                         </div>
                      </TableCell>

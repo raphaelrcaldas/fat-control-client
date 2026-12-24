@@ -7,7 +7,7 @@ import { getGroupColor, TOTAL_COLOR } from "../constants";
 
 /** Base comum dos chips-legenda (Total e Σ grupos): mesmo shape e ritmo. */
 const CHIP_BASE =
-   "inline-flex items-center gap-2 rounded border px-3 py-1.5 text-sm font-medium transition-colors";
+   "inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors";
 /**
  * Chip desligado: neutro e esmaecido (sem strikethrough). `slate-500` (~4.6:1
  * sobre branco) e não `slate-400` (~2.8:1, reprova AA) — "desligado" ainda lê
@@ -64,7 +64,7 @@ export function HistoricoToolbar({
    onOpenExtrato,
 }: HistoricoToolbarProps) {
    return (
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2.5">
          {/* Total — linha sólida (peso neutro-escuro quando ON). */}
          <button
             type="button"

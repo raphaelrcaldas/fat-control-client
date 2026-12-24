@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import { TextInput } from "flowbite-react";
 
@@ -81,6 +82,7 @@ export function OiTempoInput({
             if (minutos !== null) setTexto(fmt(minutos));
          }}
          sizing="sm"
+         theme={CAMPO_COMPACTO}
          className="font-mono [&_input]:text-center"
       />
    );

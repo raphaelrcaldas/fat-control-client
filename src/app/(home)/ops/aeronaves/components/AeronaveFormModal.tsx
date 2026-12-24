@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalHeader,
@@ -290,23 +291,25 @@ export function AeronaveFormModal({
    return (
       <Modal
          show={show}
-         size="lg"
+         size="md"
          onClose={handleClose}
          dismissible={!isSubmitting}
          initialFocus={initialFocusRef}
       >
          <ModalHeader as="h2">
-            {isEditMode
-               ? `Editar Aeronave ${editingAeronave?.matricula}`
-               : "Cadastrar Nova Aeronave"}
+            <span className="block text-base sm:text-lg">
+               {isEditMode
+                  ? `Editar Aeronave ${editingAeronave?.matricula}`
+                  : "Cadastrar Nova Aeronave"}
+            </span>
          </ModalHeader>
          <ModalBody>
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
                {/* Matrícula */}
                <div>
                   <Label
                      htmlFor="matricula"
-                     className="mb-2 block text-sm font-semibold"
+                     className="mb-1.5 block text-xs font-semibold"
                   >
                      Matrícula <span className="text-red-600">*</span>
                   </Label>
@@ -314,6 +317,7 @@ export function AeronaveFormModal({
                      id="matricula"
                      type="text"
                      inputMode="numeric"
+                     sizing="sm"
                      placeholder="0000"
                      maxLength={4}
                      value={formData.matricula}
@@ -331,7 +335,7 @@ export function AeronaveFormModal({
                         field: {
                            input: {
                               base: "font-mono tracking-widest",
-                              sizes: { md: "text-lg/5" },
+                              sizes: { sm: "p-2 text-base/5 sm:text-base/5" },
                            },
                         },
                      }}
@@ -341,7 +345,7 @@ export function AeronaveFormModal({
                         key="matricula-error"
                         id="matricula-error"
                         role="alert"
-                        className="mt-1 text-sm text-red-600"
+                        className="mt-1 text-xs text-red-600"
                      >
                         {errors.matricula}
                      </p>
@@ -361,12 +365,14 @@ export function AeronaveFormModal({
                <div>
                   <Label
                      htmlFor="projeto"
-                     className="mb-2 block text-sm font-semibold"
+                     className="mb-1.5 block text-xs font-semibold"
                   >
                      Projeto <span className="text-red-600">*</span>
                   </Label>
                   <Select
                      id="projeto"
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      value={formData.projeto}
                      onChange={(e) => updateField("projeto", e.target.value)}
                      color={errors.projeto ? "failure" : "gray"}
@@ -405,7 +411,7 @@ export function AeronaveFormModal({
                      <p
                         id="projeto-error"
                         role="alert"
-                        className="mt-1 text-sm text-red-600"
+                        className="mt-1 text-xs text-red-600"
                      >
                         {errors.projeto}
                      </p>
@@ -422,7 +428,7 @@ export function AeronaveFormModal({
                <div>
                   <Label
                      id="sit-label"
-                     className="mb-2 block text-sm font-semibold"
+                     className="mb-1.5 block text-xs font-semibold"
                   >
                      Situação <span className="text-red-600">*</span>
                   </Label>
@@ -455,18 +461,20 @@ export function AeronaveFormModal({
                               onClick={() => handleSitChange(s.value)}
                               onKeyDown={(e) => handleSitKeyDown(e, index)}
                               className={clsx(
-                                 "flex items-center gap-2.5 rounded border-2 p-3 text-left transition-all",
+                                 "flex items-center gap-2 rounded border-2 p-2 text-left transition-all sm:p-2.5",
                                  isSelected
                                     ? `${s.selected} shadow-sm`
                                     : "border-slate-200 bg-white hover:border-slate-300 hover:bg-gray-50"
                               )}
                            >
-                              <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-white shadow">
-                                 <Icon className={`h-5 w-5 ${s.iconColor}`} />
+                              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white shadow">
+                                 <Icon
+                                    className={`h-4.5 w-4.5 ${s.iconColor}`}
+                                 />
                               </div>
                               <div>
                                  <p
-                                    className={`text-sm font-medium ${isSelected ? "text-gray-900" : "text-gray-700"}`}
+                                    className={`text-xs font-medium ${isSelected ? "text-gray-900" : "text-gray-700"}`}
                                  >
                                     {s.label}
                                  </p>
@@ -479,23 +487,23 @@ export function AeronaveFormModal({
                      <p
                         id="sit-error"
                         role="alert"
-                        className="mt-1 text-sm text-red-600"
+                        className="mt-1 text-xs text-red-600"
                      >
                         {errors.sit}
                      </p>
                   )}
 
                   {/* Observação vale em qualquer situação, inclusive DI. */}
-                  <div className="mt-4">
+                  <div className="mt-3.5">
                      <Label
                         htmlFor="obs"
-                        className="mb-2 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold"
                      >
                         Observação / Restrição
                      </Label>
                      <Textarea
                         id="obs"
-                        className="placeholder:text-slate-400"
+                        className="text-xs placeholder:text-slate-400"
                         placeholder="Descreva a restrição ou observação..."
                         rows={3}
                         value={formData.obs || ""}
@@ -511,21 +519,25 @@ export function AeronaveFormModal({
                   <p className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
                      Configurações
                   </p>
-                  {/* O pill do Flowbite tem 21px de altura — abaixo do piso
-                      WCAG 2.5.8 de 24px. O padding cresce a área clicável (o
-                      botão é o alvo medido) sem mexer no desenho do pill. */}
+                  {/* O pill do Flowbite tem 24px, no limite do WCAG 2.5.8. O
+                      padding dá folga à área clicável (o botão é o alvo
+                      medido) sem mexer no desenho do pill. */}
                   <ToggleSwitch
                      label="Aeronave Ativa"
                      checked={formData.active}
                      color="green"
+                     sizing="md"
+                     theme={{ root: { label: "text-xs" } }}
                      className="py-1.5"
                      onChange={(val) => updateField("active", val)}
                   />
                </div>
 
                {/* Botões */}
-               <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
+               <div className="flex justify-end gap-2.5 border-t border-slate-200 pt-4">
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="gray"
                      onClick={onClose}
                      disabled={isSubmitting}
@@ -533,6 +545,8 @@ export function AeronaveFormModal({
                      Cancelar
                   </Button>
                   <Button
+                     size="sm"
+                     className="text-xs"
                      type="submit"
                      color="primary"
                      disabled={!hasChanges || isSubmitting}

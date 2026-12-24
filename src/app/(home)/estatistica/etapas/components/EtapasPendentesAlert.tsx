@@ -87,14 +87,14 @@ export function EtapasPendentesAlert({
    return (
       <section
          aria-label="Pendências de verificação"
-         className="relative shrink-0 overflow-hidden rounded border border-amber-300 bg-amber-50 px-4 py-3 shadow-sm"
+         className="relative shrink-0 overflow-hidden rounded border border-amber-300 bg-amber-50 px-3 py-2.5 shadow-sm sm:px-3.5"
       >
          <span
             aria-hidden
             className="absolute top-0 left-0 h-full w-1 bg-amber-500"
          />
 
-         <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2">
+         <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-2 sm:gap-x-3">
             {/* O ping é o que chama atenção. `motion-safe:` porque é
                 decorativo — quem pediu menos movimento fica com o ponto
                 estático, sem perder o sinal. */}
@@ -109,12 +109,12 @@ export function EtapasPendentesAlert({
                </span>
             </span>
 
-            <div className="min-w-0 flex-1 space-y-2">
+            <div className="min-w-0 flex-1 space-y-1.5">
                {/* A live region é só a frase-resumo: envolver a lista de
                    links faria o leitor de tela reler tudo a cada expandir */}
                <p
                   role="status"
-                  className="text-sm font-semibold text-amber-900"
+                  className="text-xs font-semibold text-amber-900"
                >
                   {total === 1
                      ? `1 ${itemLabel.singular} pendente de verificação`
@@ -123,7 +123,7 @@ export function EtapasPendentesAlert({
 
                <ul
                   className={clsx(
-                     "flex flex-wrap items-center gap-1.5",
+                     "flex flex-wrap items-center gap-1 sm:gap-1.5",
                      expandido && "max-h-40 overflow-y-auto"
                   )}
                >
@@ -151,7 +151,7 @@ export function EtapasPendentesAlert({
                               prefetch={false}
                               title={`Abrir ${nomeCompleto} — ${missao.total} ${itemLabel.singular}(s) pendente(s)${fora ? ", fora do período filtrado" : ""}`}
                               className={clsx(
-                                 "group focus-visible:ring-primary-500 inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium shadow-sm transition-colors focus:outline-none focus-visible:ring-2",
+                                 "group focus-visible:ring-primary-500 inline-flex min-h-[24px] items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-medium shadow-sm transition-colors focus:outline-none focus-visible:ring-2 sm:gap-1.5 sm:px-2",
                                  fora
                                     ? "border-amber-500 bg-amber-100 text-amber-900 hover:bg-amber-200"
                                     : "border-amber-300 bg-white text-amber-900 hover:border-amber-400 hover:bg-amber-100"
@@ -170,7 +170,7 @@ export function EtapasPendentesAlert({
                               <span className="max-w-48 truncate">{nome}</span>
                               <span
                                  className={clsx(
-                                    "rounded-full px-1.5 font-mono text-[10px] text-amber-900 transition-colors",
+                                    "rounded-full px-1 font-mono text-[10px] text-amber-900 transition-colors sm:px-1.5",
                                     fora
                                        ? "bg-amber-300/70"
                                        : "bg-amber-100 group-hover:bg-amber-200"

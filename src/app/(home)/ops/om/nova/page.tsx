@@ -51,16 +51,21 @@ export default function NovaOrdemPage() {
    if (funcoes.isError && funcoes.funcoes.length === 0) {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-4">
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                Erro ao carregar as funções da unidade.
             </p>
             <div className="flex items-center gap-3">
-               <Button color="light" onClick={() => funcoes.refetch()}>
+               <Button
+                  size="sm"
+                  className="text-xs"
+                  color="light"
+                  onClick={() => funcoes.refetch()}
+               >
                   Tentar novamente
                </Button>
                <button
                   onClick={handleNavigateBack}
-                  className="text-primary-600 py-1 text-sm font-medium hover:underline"
+                  className="text-primary-600 py-1 text-xs font-medium hover:underline"
                >
                   Voltar
                </button>

@@ -28,8 +28,8 @@ export function StorageErro({
          : "";
 
    return (
-      // max-w-5xl: mesma borda direita do card de uso logo abaixo
-      <Alert color="failure" icon={HiExclamation} className="max-w-5xl">
+      // max-w-4xl: mesma borda direita do card de uso logo abaixo
+      <Alert color="failure" icon={HiExclamation} className="max-w-4xl text-xs">
          <div className="flex flex-wrap items-center justify-between gap-3">
             <span>
                <span className="font-semibold">
@@ -48,7 +48,7 @@ export function StorageErro({
             </span>
             <Button
                color="light"
-               size="sm"
+               size="xs"
                onClick={onRetry}
                disabled={isFetching}
             >

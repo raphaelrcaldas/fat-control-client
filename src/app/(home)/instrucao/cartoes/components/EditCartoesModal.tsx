@@ -102,15 +102,17 @@ export default function EditCartoesModal({
             className="py-8"
          >
             <ModalHeader>
-               {!canSave
-                  ? "Cartão de instrução"
-                  : isEdit
-                    ? "Editar cartão"
-                    : "Cadastrar cartão"}
+               <span className="block text-base sm:text-lg">
+                  {!canSave
+                     ? "Cartão de instrução"
+                     : isEdit
+                       ? "Editar cartão"
+                       : "Cadastrar cartão"}
+               </span>
             </ModalHeader>
 
             <ModalBody>
-               <div className="space-y-4">
+               <div className="space-y-3.5">
                   <MilitarInfo item={item} />
 
                   {semCartaoParaVer ? (
@@ -118,7 +120,7 @@ export default function EditCartoesModal({
                         <p className="font-medium text-gray-600 dark:text-gray-300">
                            Nenhum cartão de instrução cadastrado
                         </p>
-                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                            Você não tem permissão para cadastrar cartões de
                            instrução.
                         </p>
@@ -131,13 +133,13 @@ export default function EditCartoesModal({
                         id={formId}
                         onSubmit={handleSubmit}
                         noValidate
-                        className="space-y-4"
+                        className="space-y-3.5"
                      >
                         <FormSection
                            title="Provas e validações"
                            subtitle="Data de vencimento de cada prova"
                         >
-                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                               {PROVA_FIELDS.map((f) => {
                                  const name =
                                     `${f.key}_validade` as keyof CartaoFormState;
@@ -191,13 +193,14 @@ export default function EditCartoesModal({
                   <div>
                      {/* Destrutivo não precisa ser o botão mais chamativo: a
                          confirmação em modal já segura o gatilho. Abaixo de
-                         `sm` fica só o ícone (px-3, 37×35px): com o rótulo,
+                         `sm` fica só o ícone (px-3, 42×40px): com o rótulo,
                          Remover + Cancelar + Salvar passavam da borda a 360px.
                          O texto segue no nome acessível ("Remover cartão"). */}
                      {canDelete && (
                         <Button
                            color="light"
-                           className="px-3 sm:px-5"
+                           size="sm"
+                           className="px-3 text-xs"
                            onClick={() => setShowDeleteConfirm(true)}
                            disabled={busy}
                         >
@@ -216,6 +219,8 @@ export default function EditCartoesModal({
                   <div className="flex gap-2">
                      <Button
                         color="light"
+                        size="sm"
+                        className="text-xs"
                         onClick={handleClose}
                         disabled={busy}
                      >
@@ -229,6 +234,8 @@ export default function EditCartoesModal({
                            type="submit"
                            form={formId}
                            color="primary"
+                           size="sm"
+                           className="text-xs"
                            disabled={!isDirty}
                            aria-disabled={busy || undefined}
                            aria-busy={isSaving}

@@ -48,7 +48,7 @@ export function CustoGatilho({
    return (
       <Button
          color="alternative"
-         size="sm"
+         size="xs"
          aria-label={ariaLabel}
          title={title}
          className={clsx(

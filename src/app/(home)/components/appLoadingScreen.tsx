@@ -23,11 +23,11 @@ export function AppLoadingScreen() {
             </span>
             {/* Identidade da org ativa (nome + lema), com animação de pulse suave */}
             <div aria-hidden className="animate-pulse-subtle mb-6 text-center">
-               <h3 className="mb-2 text-xl font-bold tracking-tight text-gray-800 md:text-2xl">
+               <h3 className="mb-2 text-lg font-bold tracking-tight text-gray-800 md:text-xl">
                   {nome}
                </h3>
                {saudacao && (
-                  <h5 className="text-base font-semibold text-gray-600 md:text-lg">
+                  <h5 className="text-sm font-semibold text-gray-600 md:text-base">
                      {saudacao}
                   </h5>
                )}

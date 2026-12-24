@@ -77,7 +77,7 @@ export function CenarioChip({
          aria-pressed={active}
          aria-label={rotulo}
          className={clsx(
-            "focus-visible:ring-primary-500 relative flex w-52 shrink-0 flex-col gap-1.5 overflow-hidden rounded py-2 pr-3 pl-4 text-left transition-shadow ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1",
+            "focus-visible:ring-primary-500 relative flex w-48 shrink-0 flex-col gap-1 overflow-hidden rounded py-1.5 pr-3 pl-3.5 text-left transition-shadow ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1",
             "pb-3.5",
             active
                ? clsx(cor.soft, "shadow-sm ring-2", cor.ring)
@@ -104,7 +104,7 @@ export function CenarioChip({
             >
                {codigo}
             </span>
-            <span className="truncate text-sm font-semibold text-slate-900">
+            <span className="truncate text-xs font-semibold text-slate-900">
                {nome}
             </span>
             {dirty && (
@@ -117,7 +117,7 @@ export function CenarioChip({
          </span>
 
          <span className="flex items-center justify-between gap-2">
-            <span className="text-sm font-bold text-slate-900 tabular-nums">
+            <span className="text-xs font-bold text-slate-900 tabular-nums">
                {stats.rascunho > 0 ? "+" : ""}
                {realCurrency(stats.rascunho)}
             </span>

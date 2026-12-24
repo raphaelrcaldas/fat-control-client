@@ -56,7 +56,7 @@ export function PropostasListSkeleton({
          >
             <span className="sr-only">Carregando propostas…</span>
             <div aria-hidden className="overflow-x-auto">
-               <Table striped>
+               <Table striped theme={{ root: { base: "text-xs" } }}>
                   <TableHead>
                      <TableRow>
                         {COLUMNS.map((label, i) => (

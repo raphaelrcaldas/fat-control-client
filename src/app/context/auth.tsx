@@ -156,17 +156,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                      />
                   </svg>
                </div>
-               <h2 className="mb-2 text-xl font-bold text-gray-800">
+               <h2 className="mb-2 text-lg font-bold text-gray-800">
                   Erro ao carregar dados
                </h2>
-               <p className="mb-6 text-sm text-gray-600">
+               <p className="mb-6 text-xs text-gray-600">
                   Não foi possível carregar seus dados. Tente novamente ou faça
                   login novamente.
                </p>
                <div className="flex flex-col gap-3">
                   <button
                      onClick={() => setRetryNonce((n) => n + 1)}
-                     className="rounded-lg bg-red-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+                     className="rounded-lg bg-red-600 px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-red-700"
                   >
                      Tentar novamente
                   </button>
@@ -175,7 +175,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                         clearSessionCookies();
                         window.location.href = "/";
                      }}
-                     className="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                     className="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50"
                   >
                      Sair
                   </button>

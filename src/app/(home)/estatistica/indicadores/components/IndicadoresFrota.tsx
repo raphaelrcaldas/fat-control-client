@@ -15,7 +15,7 @@ export function IndicadoresFrota({ porAeronave }: IndicadoresFrotaProps) {
    return (
       <SecaoCard titulo="Produção por Aeronave">
          {porAeronave.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-slate-500">
+            <p className="px-4 py-8 text-center text-xs text-slate-500">
                Nenhuma aeronave com registro no período.
             </p>
          ) : (
@@ -25,7 +25,7 @@ export function IndicadoresFrota({ porAeronave }: IndicadoresFrotaProps) {
                role="region"
                aria-label="Produção por aeronave"
             >
-               <table className="w-full text-sm whitespace-nowrap">
+               <table className="w-full text-xs whitespace-nowrap">
                   <thead>
                      <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[10px] tracking-wider text-slate-600 uppercase">
                         <th className="px-4 py-2 text-left font-bold">ANV</th>
@@ -51,28 +51,28 @@ export function IndicadoresFrota({ porAeronave }: IndicadoresFrotaProps) {
                   <tbody className="divide-y divide-slate-100">
                      {porAeronave.map((a) => (
                         <tr key={a.anv} className="hover:bg-slate-50">
-                           <td className="px-4 py-2 font-bold text-slate-800 tabular-nums">
+                           <td className="px-4 py-1.5 font-bold text-slate-800 tabular-nums">
                               {a.anv}
                            </td>
-                           <td className="px-4 py-2 font-mono text-xs text-slate-500">
+                           <td className="px-4 py-1.5 font-mono text-xs text-slate-500">
                               {a.projeto}
                            </td>
-                           <td className="px-4 py-2 text-right text-slate-700 tabular-nums">
+                           <td className="px-4 py-1.5 text-right text-slate-700 tabular-nums">
                               {fmtInt(a.etapas)}
                            </td>
-                           <td className="px-4 py-2 text-right text-slate-700 tabular-nums">
+                           <td className="px-4 py-1.5 text-right text-slate-700 tabular-nums">
                               {minutesToTime(a.tvoo)}
                            </td>
-                           <td className="px-4 py-2 text-right text-slate-700 tabular-nums">
+                           <td className="px-4 py-1.5 text-right text-slate-700 tabular-nums">
                               {fmtInt(a.pousos)}
                            </td>
-                           <td className="px-4 py-2 text-right text-slate-700 tabular-nums">
+                           <td className="px-4 py-1.5 text-right text-slate-700 tabular-nums">
                               {fmtInt(a.carga)}
                            </td>
-                           <td className="px-4 py-2 text-right text-slate-700 tabular-nums">
+                           <td className="px-4 py-1.5 text-right text-slate-700 tabular-nums">
                               {fmtInt(a.pax)}
                            </td>
-                           <td className="px-4 py-2 text-right text-slate-500 tabular-nums">
+                           <td className="px-4 py-1.5 text-right text-slate-500 tabular-nums">
                               {pct(a.tvoo, totalTvoo).toFixed(1)}%
                            </td>
                         </tr>

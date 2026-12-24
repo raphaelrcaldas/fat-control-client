@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Label, Select } from "flowbite-react";
@@ -84,13 +85,15 @@ export function PropostasTab() {
                   <div className="flex items-center gap-2">
                      <Label
                         htmlFor="propostas-exercicio"
-                        className="text-sm text-slate-600"
+                        className="text-xs text-slate-600"
                      >
                         Exercício
                      </Label>
                      <Select
                         id="propostas-exercicio"
                         sizing="sm"
+                        // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+                        theme={CAMPO_COMPACTO}
                         value={ano}
                         onChange={(e) => setAno(Number(e.target.value))}
                         className="min-w-28"
@@ -107,7 +110,7 @@ export function PropostasTab() {
                      requiredPerm="create"
                   >
                      <Button
-                        size="sm"
+                        size="xs"
                         color={vazio ? "light" : "primary"}
                         onClick={() => setShowCreate(true)}
                      >
@@ -118,10 +121,8 @@ export function PropostasTab() {
                </>
             }
          >
-            <h2 className="text-base font-semibold text-slate-900">
-               Propostas
-            </h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="text-sm font-semibold text-slate-900">Propostas</h2>
+            <p className="text-xs text-slate-500">
                Simulações de comissionamentos por exercício, sem efeito nos
                registros.
             </p>
@@ -138,11 +139,11 @@ export function PropostasTab() {
                   aria-hidden
                   className="h-8 w-8 text-red-400"
                />
-               <p className="text-sm font-medium text-red-800">
+               <p className="text-xs font-medium text-red-800">
                   Não foi possível carregar as propostas de {ano}.
                </p>
                <Button
-                  size="sm"
+                  size="xs"
                   color="light"
                   onClick={() => refetch()}
                   disabled={isFetching}
@@ -156,7 +157,7 @@ export function PropostasTab() {
                   aria-hidden
                   className="h-8 w-8 text-slate-400"
                />
-               <p className="text-sm font-medium text-slate-600">
+               <p className="text-xs font-medium text-slate-600">
                   Nenhuma proposta para {ano}.
                </p>
                <PermBased
@@ -164,7 +165,7 @@ export function PropostasTab() {
                   requiredPerm="create"
                >
                   <Button
-                     size="sm"
+                     size="xs"
                      color="primary"
                      onClick={() => setShowCreate(true)}
                   >

@@ -24,7 +24,7 @@ export function ChartHeader({
    onClearIsolated,
 }: ChartHeaderProps) {
    return (
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
          {/* Heading de verdade fica no `sr-only`: um h2 cujo texto acessível
              fosse a lista de números seria inútil para navegação. As leituras
              mudam a cada toggle, então vão num live region educado. */}
@@ -32,7 +32,7 @@ export function ChartHeader({
          <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center gap-x-4 gap-y-1"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1"
          >
             {readouts.length > 0 ? (
                readouts.map((r) => (

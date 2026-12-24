@@ -33,11 +33,11 @@ export function TripulanteSearchResults({
 }) {
    const statusRef = useRef<HTMLDivElement>(null);
    return (
-      <div className="flex h-80 flex-col overflow-hidden rounded border border-slate-200 bg-white sm:h-96">
+      <div className="flex h-70 flex-col overflow-hidden rounded border border-slate-200 bg-white sm:h-84">
          <div
             ref={statusRef}
             tabIndex={-1}
-            className="flex h-9 shrink-0 items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 text-xs font-medium text-slate-600 outline-none"
+            className="flex h-8 shrink-0 items-center gap-2 border-b border-slate-200 bg-slate-50 px-3.5 text-xs font-medium text-slate-600 outline-none"
             role="status"
          >
             <HiOutlineUserGroup aria-hidden className="size-4 shrink-0" />
@@ -104,7 +104,7 @@ export function TripulanteSearchResults({
                      if (!group.length) return null;
                      return (
                         <section key={String(active)}>
-                           <h3 className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600">
+                           <h3 className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
                               {active ? "Ativos" : "Inativos"}
                            </h3>
                            <ul className="divide-y divide-slate-100">
@@ -137,7 +137,7 @@ export function TripulanteSearchResults({
                                           }
                                           onClick={() => onSelect(trip)}
                                           className={clsx(
-                                             "group hover:bg-primary-50 focus-visible:bg-primary-50 flex h-auto w-full justify-start gap-3 border-0 px-4 py-3 text-left shadow-none focus-visible:ring-inset",
+                                             "group hover:bg-primary-50 focus-visible:bg-primary-50 flex h-auto w-full justify-start gap-2 border-0 px-3 py-2.5 text-left shadow-none focus-visible:ring-inset sm:gap-2.5 sm:px-3.5",
                                              selected
                                                 ? "bg-primary-50"
                                                 : "bg-white"
@@ -154,7 +154,7 @@ export function TripulanteSearchResults({
                                           />
                                           <span className="min-w-0 flex-1 space-y-1">
                                              <span
-                                                className="group-hover:text-primary-900 block truncate text-sm font-semibold text-slate-800 uppercase"
+                                                className="group-hover:text-primary-900 block truncate text-xs font-semibold text-slate-800 uppercase"
                                                 title={identity}
                                              >
                                                 {identity}
@@ -209,10 +209,10 @@ function SearchMessage({
    children?: ReactNode;
 }) {
    return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
-         <Icon aria-hidden className="size-8 text-slate-400" />
+      <div className="flex h-full flex-col items-center justify-center gap-2.5 px-3.5 text-center">
+         <Icon aria-hidden className="size-7 text-slate-400" />
          <div className="space-y-1">
-            <p className="text-sm font-medium text-slate-700">{title}</p>
+            <p className="text-xs font-medium text-slate-700">{title}</p>
             <p className="text-xs text-slate-600">{description}</p>
          </div>
          {children}
@@ -223,16 +223,19 @@ function SearchMessage({
 function SearchSkeleton() {
    return (
       <div aria-hidden>
-         <div className="border-b border-slate-200 bg-slate-50 px-4 py-2">
+         <div className="border-b border-slate-200 bg-slate-50 px-3.5 py-1.5">
             <div className="h-4 w-16 animate-pulse rounded bg-slate-200" />
          </div>
          <div className="divide-y divide-slate-100">
             {[0, 1, 2, 3, 4].map((i) => (
-               <div key={i} className="flex items-center gap-3 px-4 py-3">
+               <div
+                  key={i}
+                  className="flex items-center gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-3.5"
+               >
                   <div className="size-4 shrink-0 animate-pulse rounded bg-slate-200" />
                   <div className="min-w-0 flex-1 space-y-1">
-                     <div className="h-5 w-36 max-w-full animate-pulse rounded bg-slate-200" />
-                     <div className="h-4 w-44 max-w-full animate-pulse rounded bg-slate-200" />
+                     <div className="h-4 w-32 max-w-full animate-pulse rounded bg-slate-200" />
+                     <div className="h-4 w-40 max-w-full animate-pulse rounded bg-slate-200" />
                   </div>
                   <div className="h-4 w-8 shrink-0 animate-pulse rounded bg-slate-200" />
                   <div className="size-4 shrink-0 animate-pulse rounded bg-slate-200" />

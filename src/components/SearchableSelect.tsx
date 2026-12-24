@@ -1,6 +1,15 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo, useId } from "react";
+import {
+   useCallback,
+   useState,
+   useRef,
+   useEffect,
+   useLayoutEffect,
+   useMemo,
+   useId,
+   type CSSProperties,
+} from "react";
 import { createPortal } from "react-dom";
 import { HiChevronDown, HiX } from "react-icons/hi";
 import clsx from "clsx";
@@ -8,7 +17,7 @@ import clsx from "clsx";
 type FlowbiteSizing = "sm" | "md" | "lg";
 
 const SIZING_CLASSES: Record<FlowbiteSizing, string> = {
-   sm: "p-2 sm:text-xs",
+   sm: "p-2 text-xs",
    md: "p-2.5 text-sm",
    lg: "p-4 sm:text-base",
 };
@@ -52,11 +61,7 @@ export function SearchableSelect({
 }: SearchableSelectProps) {
    const [isOpen, setIsOpen] = useState(false);
    const [search, setSearch] = useState("");
-   const [dropdownPosition, setDropdownPosition] = useState({
-      top: 0,
-      left: 0,
-      width: 0,
-   });
+   const [dropdownPosition, setDropdownPosition] = useState<CSSProperties>({});
    const containerRef = useRef<HTMLDivElement>(null);
    const buttonRef = useRef<HTMLButtonElement>(null);
    const dropdownRef = useRef<HTMLDivElement>(null);
@@ -104,7 +109,7 @@ export function SearchableSelect({
       ) {
          lista.scrollTop = el.offsetTop + el.offsetHeight - lista.clientHeight;
       }
-   }, [isOpen, activeId]);
+   }, [isOpen, activeId, dropdownPosition.maxHeight]);
 
    useEffect(() => {
       if (isOpen) {
@@ -117,6 +122,7 @@ export function SearchableSelect({
    function openDropdown() {
       if (!buttonRef.current) return;
       const rect = buttonRef.current.getBoundingClientRect();
+      // Provisória: embaixo e na altura natural, que o efeito abaixo mede.
       setDropdownPosition({
          top: rect.bottom + 4,
          left: rect.left,
@@ -124,6 +130,58 @@ export function SearchableSelect({
       });
       setIsOpen(true);
    }
+
+   // Antes de pintar: escolhe o lado e limita a altura ao espaço dele (4px até
+   // o campo, 4px até a borda da janela). Sobe só se não couber embaixo E
+   // houver mais espaço em cima. Para cima, ancora pela base: filtrar encolhe
+   // a lista sem descolar do campo.
+   const posicionar = useCallback(() => {
+      const gatilho = buttonRef.current;
+      const lista = dropdownRef.current;
+      const opcoes = listRef.current;
+      if (!gatilho || !lista || !opcoes) return;
+      // Altura natural (até o `max-h` das opções), mesmo com a lista já
+      // limitada pela medida anterior.
+      const teto = parseFloat(getComputedStyle(opcoes).maxHeight) || Infinity;
+      const altura =
+         lista.offsetHeight +
+         Math.max(0, Math.min(opcoes.scrollHeight, teto) - opcoes.clientHeight);
+      const rect = gatilho.getBoundingClientRect();
+      const abaixo = window.innerHeight - rect.bottom - 8;
+      const acima = rect.top - 8;
+      const paraCima = altura > abaixo && acima > abaixo;
+      // Campo fora da janela (ela encolheu com a lista aberta): a lista fica
+      // na borda, inteira à vista.
+      const borda = paraCima
+         ? Math.max(window.innerHeight - rect.top + 4, 4)
+         : Math.max(rect.bottom + 4, 4);
+      setDropdownPosition({
+         ...(paraCima ? { bottom: borda } : { top: borda }),
+         left: rect.left,
+         width: rect.width,
+         maxHeight: Math.min(paraCima ? acima : abaixo, window.innerHeight - 8),
+      });
+   }, []);
+
+   // `resize` com a lista aberta (teclado virtual, giro da tela) refaz a conta.
+   useLayoutEffect(() => {
+      if (!isOpen) return;
+      posicionar();
+      // Dois quadros depois do `resize`: no evento, o que está ao redor (modal
+      // em `dvh`) ainda não se rearrumou e o campo seria medido no lugar antigo.
+      let quadro = 0;
+      const refazer = () => {
+         cancelAnimationFrame(quadro);
+         quadro = requestAnimationFrame(() => {
+            quadro = requestAnimationFrame(posicionar);
+         });
+      };
+      window.addEventListener("resize", refazer);
+      return () => {
+         cancelAnimationFrame(quadro);
+         window.removeEventListener("resize", refazer);
+      };
+   }, [isOpen, posicionar]);
 
    function toggleDropdown() {
       if (isOpen) {
@@ -234,14 +292,10 @@ export function SearchableSelect({
    const dropdownContent = isOpen && (
       <div
          ref={dropdownRef}
-         className="fixed z-9999 overflow-hidden rounded border border-gray-300 bg-white shadow-xl"
-         style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-            width: dropdownPosition.width,
-         }}
+         className="fixed z-9999 flex flex-col overflow-hidden rounded border border-gray-300 bg-white shadow-xl"
+         style={dropdownPosition}
       >
-         <div className="border-b border-gray-200 p-2">
+         <div className="shrink-0 border-b border-gray-200 p-2">
             <input
                ref={inputRef}
                type="text"
@@ -255,7 +309,7 @@ export function SearchableSelect({
                aria-activedescendant={activeId}
                aria-label="Buscar opção"
                placeholder="Buscar..."
-               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:ring-1"
+               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border border-gray-300 px-2.5 py-1.5 text-xs outline-none focus:ring-1"
             />
          </div>
          {/* Filhos do listbox são SEMPRE `option` — a mensagem de vazio
@@ -265,14 +319,14 @@ export function SearchableSelect({
             id={listboxId}
             role="listbox"
             aria-label={placeholder}
-            className="relative max-h-60 overflow-y-auto py-1"
+            className="relative max-h-60 min-h-0 overflow-y-auto py-1"
          >
             {filtered.length === 0 ? (
                <div
                   role="option"
                   aria-disabled="true"
                   aria-selected={false}
-                  className="px-3 py-2 text-center text-sm text-gray-500"
+                  className="px-3 py-2 text-center text-xs text-gray-500"
                >
                   Nenhum resultado
                </div>
@@ -291,7 +345,7 @@ export function SearchableSelect({
                         onClick={() => handleSelect(option, true)}
                         onMouseMove={() => setActiveIndex(i)}
                         className={clsx(
-                           "cursor-pointer px-3 py-2.5 text-sm",
+                           "cursor-pointer px-3 py-2 text-xs",
                            // Fundo exclusivo (sem tailwind-merge, duas
                            // classes `bg-*` brigariam pela ordem do CSS).
                            isSelected

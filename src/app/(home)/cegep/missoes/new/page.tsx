@@ -65,7 +65,7 @@ export default function NovaMissaoPage() {
             role="alert"
             className="flex h-96 flex-col items-center justify-center gap-4"
          >
-            <p className="text-lg text-gray-500">
+            <p className="text-base text-gray-500">
                {error instanceof Error
                   ? error.message
                   : "Erro ao carregar a missão de origem."}
@@ -74,13 +74,13 @@ export default function NovaMissaoPage() {
                <button
                   onClick={() => refetch()}
                   disabled={isFetching}
-                  className="text-sm font-medium text-red-600 hover:underline disabled:opacity-50"
+                  className="text-xs font-medium text-red-600 hover:underline disabled:opacity-50"
                >
                   Tentar novamente
                </button>
                <button
                   onClick={handleNavigateBack}
-                  className="text-sm font-medium text-gray-600 hover:underline"
+                  className="text-xs font-medium text-gray-600 hover:underline"
                >
                   Voltar
                </button>

@@ -34,7 +34,7 @@ import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 const tabsTheme = {
    tablist: {
       tabitem: {
-         base: "flex items-center justify-center rounded-t p-4 text-sm font-medium first:ml-0 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-400",
+         base: "flex items-center justify-center rounded-t px-4 py-3 text-xs font-medium first:ml-0 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-400",
          variant: {
             underline: {
                base: "rounded-t",
@@ -381,15 +381,15 @@ export default function OrdensMissao() {
       <div className="text-gray-900">
          <div className="mx-auto space-y-2">
             {/* Masthead — referência canônica (ver ops/operacoes) */}
-            <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+            <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
                {/* Espinha na cor da marca — ecoa a espinha dos cards */}
                <span
                   aria-hidden
                   className="bg-primary-600 absolute top-0 left-0 h-full w-1"
                />
 
-               <div className="relative flex items-center justify-between gap-4">
-                  <div className="flex min-w-0 items-center gap-4">
+               <div className="relative flex items-center justify-between gap-2 sm:gap-4">
+                  <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                      <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                         <HiOutlineClipboardList className="h-6 w-6" />
                      </div>
@@ -397,7 +397,10 @@ export default function OrdensMissao() {
                         <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                            Gestão Operacional
                         </span>
-                        <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                        <h1
+                           title="Ordens de Missão"
+                           className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
+                        >
                            Ordens de Missão
                         </h1>
                      </div>
@@ -412,7 +415,8 @@ export default function OrdensMissao() {
                         as={Link}
                         href="/ops/om/nova"
                         color="primary"
-                        className="font-semibold whitespace-nowrap"
+                        size="sm"
+                        className="px-3 text-xs font-semibold whitespace-nowrap sm:px-4"
                         title="Nova Ordem de Missão"
                      >
                         {/* No celular só o ícone: com rótulo o botão caía
@@ -433,7 +437,7 @@ export default function OrdensMissao() {
                   role="alert"
                   className="flex items-center justify-between gap-4 rounded border border-red-200 bg-red-50 p-4 text-red-700"
                >
-                  <span className="min-w-0 text-sm">
+                  <span className="min-w-0 text-xs">
                      {ordensAprovadasQuery.error?.message ||
                         ordensRascunhoQuery.error?.message ||
                         "Erro ao carregar ordens"}
@@ -441,7 +445,7 @@ export default function OrdensMissao() {
                   <Button
                      color="light"
                      size="sm"
-                     className="shrink-0"
+                     className="shrink-0 text-xs"
                      disabled={
                         ordensAprovadasQuery.isFetching ||
                         ordensRascunhoQuery.isFetching
@@ -488,7 +492,7 @@ export default function OrdensMissao() {
                         defaultDates={defaultDates}
                      />
                      {!aprovadasSemDado && (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                            {ordensAprovadasQuery.isLoading
                               ? "Carregando missões..."
                               : `${paginationAprovadas.total} ${
@@ -550,7 +554,7 @@ export default function OrdensMissao() {
                >
                   <div className="space-y-2">
                      {!rascunhoSemDado && (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                            {ordensRascunhoQuery.isLoading
                               ? "Carregando rascunhos..."
                               : `${paginationRascunho.total} ${

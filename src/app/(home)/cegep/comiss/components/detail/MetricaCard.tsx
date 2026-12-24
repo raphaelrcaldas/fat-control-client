@@ -29,7 +29,7 @@ export function MetricaCard({
       ? (config.valor ?? 0) < 0
       : (config.dias ?? 0) < 0;
    const valorClass = clsx(
-      "tabular-nums",
+      "text-sm tabular-nums",
       negativo ? "font-bold text-red-600" : PESO_METRICA[peso]
    );
 
@@ -51,13 +51,13 @@ export function MetricaCard({
             <div className={valorClass}>
                <span>
                   {config.dias}
-                  <span className="ml-1 text-sm font-normal text-gray-500">
+                  <span className="ml-1 text-xs font-normal text-gray-500">
                      dias
                   </span>
                </span>
             </div>
          )}
-         <div className="mt-1 text-xs tracking-wide text-gray-500 uppercase">
+         <div className="mt-1 text-xs text-gray-500 uppercase sm:tracking-wide">
             {label}
          </div>
       </div>
@@ -67,10 +67,10 @@ export function MetricaCard({
 function PopoverContent({ label, valor }: { label: string; valor: number }) {
    return (
       <div className="max-w-xs p-3">
-         <p className="mb-2 text-sm font-semibold text-gray-900">
+         <p className="mb-2 text-xs font-semibold text-gray-900">
             Valor {label}
          </p>
-         <div className="space-y-1 text-sm text-gray-700">
+         <div className="space-y-1 text-xs text-gray-700">
             <p>
                <span className="font-medium">Valor:</span> {realCurrency(valor)}
             </p>

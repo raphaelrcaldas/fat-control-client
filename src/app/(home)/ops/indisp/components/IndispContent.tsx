@@ -26,10 +26,10 @@ interface IndispContentProps {
  * Painel lateral — largura fixa para a grade ficar com o resto da tela.
  *
  * Só existe a partir de `xl`. As cinco colunas, os gaps e o padding cabem
- * em 320px, inclusive com scrollbar. Crescer no monitor largo só afastava
+ * em `w-80`, inclusive com scrollbar. Crescer no monitor largo só afastava
  * os dados e tirava espaço da grade. O cartão acompanha a altura do conteúdo.
  */
-const PAINEL = "hidden min-h-0 shrink-0 items-start xl:flex xl:w-[320px]";
+const PAINEL = "hidden min-h-0 shrink-0 items-start xl:flex xl:w-80";
 
 /**
  * Máquina de estados da tela: carga, erro, vazio e conteúdo. A toolbar é a
@@ -75,7 +75,7 @@ export function IndispContent({
                role="alert"
                className="m-auto max-w-md space-y-2 px-4 py-8 text-center"
             >
-               <h2 className="text-sm font-semibold text-red-700">
+               <h2 className="text-xs font-semibold text-red-700">
                   Erro ao carregar as indisponibilidades
                </h2>
                <p className="text-xs text-slate-600">
@@ -106,7 +106,7 @@ export function IndispContent({
             >
                <h2
                   id="indisp-empty-title"
-                  className="text-sm font-semibold text-slate-700"
+                  className="text-xs font-semibold text-slate-700"
                >
                   Nenhum tripulante ativo nesta função
                </h2>
@@ -124,7 +124,7 @@ export function IndispContent({
          {isError && (
             <div
                role="status"
-               className="flex shrink-0 flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+               className="flex shrink-0 flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
             >
                A atualização falhou — mostrando os últimos dados.
                <button

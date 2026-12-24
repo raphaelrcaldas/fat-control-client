@@ -37,7 +37,7 @@ export default function OrfaosBanner({
 }: OrfaosBannerProps) {
    if (isError) {
       return (
-         <Alert color="failure" icon={HiExclamation}>
+         <Alert color="failure" icon={HiExclamation} className="p-3.5 text-xs">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                <span>{errorMessage}</span>
                {onRetry && (
@@ -59,7 +59,12 @@ export default function OrfaosBanner({
    if (count <= 0) return null;
 
    return (
-      <Alert color="warning" icon={HiExclamation} withBorderAccent>
+      <Alert
+         color="warning"
+         icon={HiExclamation}
+         withBorderAccent
+         className="p-3.5 text-xs"
+      >
          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <span>{message}</span>
             {/* `light`, nunca `yellow`: o yellow do Flowbite é texto branco

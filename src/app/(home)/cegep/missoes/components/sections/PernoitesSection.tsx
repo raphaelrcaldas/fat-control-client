@@ -61,7 +61,7 @@ export function PernoitesSection({
                <button
                   type="button"
                   onClick={() => setFormPnt(true)}
-                  className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-sm font-semibold transition-all"
+                  className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"
                >
                   <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                   Adicionar
@@ -84,7 +84,7 @@ export function PernoitesSection({
 
             {pnts.length === 0 && (
                <div className="flex items-center justify-center rounded border border-slate-200 bg-white px-4 py-8">
-                  <p className="text-sm text-slate-500 italic">
+                  <p className="text-xs text-slate-500 italic">
                      Nenhum pernoite adicionado
                   </p>
                </div>
@@ -115,7 +115,7 @@ export function PernoitesSection({
                   color="failure"
                   icon={HiExclamation}
                   id="missao-meia-diaria-erro"
-                  className="p-3 text-sm"
+                  className="p-3 text-xs"
                >
                   {erroMeia}
                </Alert>

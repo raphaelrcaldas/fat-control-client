@@ -88,39 +88,39 @@ function ToastItem({
 
    return (
       <div
-         className={`pointer-events-auto w-full max-w-sm overflow-hidden rounded-lg border ${config.border} ${config.bg} shadow-lg transition-all duration-300 ease-out ${
+         className={`pointer-events-auto w-full max-w-xs overflow-hidden rounded-lg border ${config.border} ${config.bg} shadow-lg transition-all duration-300 ease-out ${
             isExiting
                ? "translate-y-2 scale-95 opacity-0"
                : "translate-y-0 scale-100 opacity-100"
          } `}
          role="alert"
       >
-         <div className="relative p-4">
+         <div className="relative p-3.5">
             <div className="flex items-start gap-3">
                <div className={`shrink-0 ${config.color}`}>
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-5 w-5" />
                </div>
 
                <div className="min-w-0 flex-1">
                   {toast.title && (
-                     <h3 className="mb-1 text-sm font-semibold text-gray-900 dark:text-white">
+                     <h3 className="mb-1 text-xs font-semibold text-gray-900 dark:text-white">
                         {toast.title}
                      </h3>
                   )}
                   {/* Altura limitada: a lista de missões sem valor vigente pode
                       passar da tela. O conteúdo rola e o X (irmão deste bloco)
                       fica sempre visível. */}
-                  <p className="max-h-[60vh] overflow-y-auto text-sm break-words whitespace-pre-line text-gray-800 dark:text-gray-100">
+                  <p className="max-h-[60vh] overflow-y-auto text-xs break-words whitespace-pre-line text-gray-800 dark:text-gray-100">
                      {toast.message}
                   </p>
                </div>
 
                <button
                   onClick={handleRemove}
-                  className="inline-flex shrink-0 rounded-md text-gray-600 transition-colors hover:text-gray-900 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none dark:text-gray-300 dark:hover:text-white"
+                  className="inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center self-start rounded-md text-gray-600 transition-colors hover:text-gray-900 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none dark:text-gray-300 dark:hover:text-white"
                   aria-label="Fechar"
                >
-                  <MdClose className="h-5 w-5" />
+                  <MdClose className="h-4 w-4" />
                </button>
             </div>
 
@@ -176,7 +176,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
              cabecalho e o botao de salvar da pagina. */}
          <div
             aria-live="assertive"
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-sm flex-col items-center gap-4 px-4 py-6 sm:top-0 sm:bottom-auto"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto"
          >
             {toasts.map((toast) => (
                <ToastItem key={toast.id} toast={toast} onRemove={remove} />

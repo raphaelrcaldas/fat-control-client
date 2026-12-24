@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../tableTheme";
 import {
    Table,
    TableHead,
@@ -31,13 +32,13 @@ function FuncoesTableHead() {
    return (
       <TableHead>
          <TableRow>
-            <TableHeadCell className="w-20">Código</TableHeadCell>
-            <TableHeadCell className="w-48">Nome</TableHeadCell>
-            <TableHeadCell className="w-28">Curto</TableHeadCell>
-            <TableHeadCell className="w-20">Ordem</TableHeadCell>
+            <TableHeadCell className="w-18">Código</TableHeadCell>
+            <TableHeadCell className="w-42">Nome</TableHeadCell>
+            <TableHeadCell className="w-25">Curto</TableHeadCell>
+            <TableHeadCell className="w-18">Ordem</TableHeadCell>
             <TableHeadCell>Posições a bordo</TableHeadCell>
-            <TableHeadCell className="w-32">Situação</TableHeadCell>
-            <TableHeadCell className="w-40">
+            <TableHeadCell className="w-28">Situação</TableHeadCell>
+            <TableHeadCell className="w-35">
                <span className="sr-only">Ações</span>
             </TableHeadCell>
          </TableRow>
@@ -54,7 +55,7 @@ export function FuncoesTable({
 }: FuncoesTableProps) {
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table hoverable>
+         <Table theme={ADMIN_TABLE_THEME} hoverable>
             <FuncoesTableHead />
             <TableBody className="divide-y">
                {funcoes.map((funcao) => {
@@ -64,7 +65,7 @@ export function FuncoesTable({
                         <TableCell>
                            <span
                               className={clsx(
-                                 "inline-grid size-9 place-items-center rounded-md font-mono text-xs font-bold uppercase",
+                                 "inline-grid size-8 place-items-center rounded-md font-mono text-xs font-bold uppercase",
                                  colors.badge
                               )}
                            >
@@ -151,19 +152,19 @@ export function FuncoesTableSkeleton({ rows = 8 }: { rows?: number }) {
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando funções…</span>
-         <Table hoverable aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} hoverable aria-hidden>
             <FuncoesTableHead />
             <TableBody className="divide-y">
                {Array.from({ length: rows }).map((_, i) => (
                   <TableRow key={i} className="bg-white">
                      <TableCell>
-                        <Skeleton className="size-9" />
+                        <Skeleton className="size-8" />
                      </TableCell>
                      <TableCell>
-                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-4 w-28" />
                      </TableCell>
                      <TableCell>
-                        <Skeleton className="h-4 w-16" />
+                        <Skeleton className="h-4 w-14" />
                      </TableCell>
                      <TableCell>
                         <Skeleton className="h-4 w-6" />

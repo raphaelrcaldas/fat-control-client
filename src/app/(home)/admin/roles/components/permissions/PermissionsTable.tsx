@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_TABLE_THEME } from "../../../tableTheme";
 import { Fragment } from "react";
 import {
    Table,
@@ -43,14 +44,14 @@ export function PermissionsTable({
 
    return (
       <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table>
+         <Table theme={ADMIN_TABLE_THEME}>
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-44">Ação</TableHeadCell>
+                  <TableHeadCell className="w-39">Ação</TableHeadCell>
                   <TableHeadCell className="hidden sm:table-cell">
                      Descrição
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -113,14 +114,14 @@ export function PermissionsTable({
                                        className="inline-flex items-center justify-center rounded p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
                                        aria-label={`Editar permissão ${permission.resource}.${permission.action}`}
                                     >
-                                       <FaPenToSquare className="h-4 w-4" />
+                                       <FaPenToSquare className="h-3.5 w-3.5" />
                                     </button>
                                     <button
                                        onClick={() => onDelete(permission)}
                                        className="inline-flex items-center justify-center rounded p-2 text-gray-500 transition-colors hover:bg-red-100 hover:text-red-600"
                                        aria-label={`Excluir permissão ${permission.resource}.${permission.action}`}
                                     >
-                                       <FaTrashCan className="h-4 w-4" />
+                                       <FaTrashCan className="h-3.5 w-3.5" />
                                     </button>
                                  </div>
                               </TableCell>
@@ -142,14 +143,14 @@ export function PermissionsTableSkeleton({ rows = 8 }: { rows?: number }) {
          className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
       >
          <span className="sr-only">Carregando permissões…</span>
-         <Table aria-hidden>
+         <Table theme={ADMIN_TABLE_THEME} aria-hidden>
             <TableHead>
                <TableRow>
-                  <TableHeadCell className="w-44">Ação</TableHeadCell>
+                  <TableHeadCell className="w-39">Ação</TableHeadCell>
                   <TableHeadCell className="hidden sm:table-cell">
                      Descrição
                   </TableHeadCell>
-                  <TableHeadCell className="w-24">
+                  <TableHeadCell className="w-21">
                      <span className="sr-only">Ações</span>
                   </TableHeadCell>
                </TableRow>
@@ -159,13 +160,13 @@ export function PermissionsTableSkeleton({ rows = 8 }: { rows?: number }) {
                   i % 4 === 0 ? (
                      <TableRow key={i} className="bg-gray-50">
                         <TableCell colSpan={3} className="py-2">
-                           <Skeleton className="h-3 w-28" />
+                           <Skeleton className="h-3 w-25" />
                         </TableCell>
                      </TableRow>
                   ) : (
                      <TableRow key={i} className="bg-white">
                         <TableCell>
-                           <Skeleton className="h-5 w-20 rounded-md" />
+                           <Skeleton className="h-5 w-18 rounded-md" />
                         </TableCell>
                         <TableCell className="hidden sm:table-cell">
                            <Skeleton className="h-4 w-full max-w-sm" />

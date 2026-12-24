@@ -15,7 +15,7 @@ export function LastIndispsFrame({
          aria-label="Últimas atualizações"
          className="flex max-h-full min-h-0 w-full flex-col space-y-2 rounded border border-slate-200 bg-white p-3 shadow-sm"
       >
-         <h2 className="shrink-0 border-b border-slate-200 pb-2 text-center text-lg font-bold text-slate-800">
+         <h2 className="shrink-0 border-b border-slate-200 pb-2 text-center text-sm font-bold text-slate-800">
             Últimas Atualizações
          </h2>
          {isLoading && (

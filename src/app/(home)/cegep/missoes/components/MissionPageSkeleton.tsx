@@ -32,15 +32,15 @@ export function MissionPageSkeleton({
          <div aria-hidden className="flex w-full max-w-7xl flex-col gap-2">
             {/* Header: voltar, identificador e ações (ícone no celular,
                 rótulo a partir de sm — mesmo do MissionActionBar) */}
-            <div className="flex items-center gap-3 rounded border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:gap-4">
-               <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-slate-200" />
+            <div className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm sm:gap-4 sm:px-3.5">
+               <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-slate-200" />
                <div className="min-w-0 flex-1">
                   <div className="h-7 w-40 animate-pulse rounded bg-slate-200" />
                </div>
                {/* Gatilho do custo: selo + ícone no celular, selo + valor
                    compacto a partir de sm (medido em "R$ 13,4 mil"). */}
                {comCusto && (
-                  <div className="h-9 w-[54px] shrink-0 animate-pulse rounded-md bg-slate-100 sm:w-[103px]" />
+                  <div className="h-8 w-15 shrink-0 animate-pulse rounded-md bg-slate-100 sm:w-27.5" />
                )}
                <div className="ml-auto flex shrink-0 items-center gap-2">
                   <div className="h-8 w-9 animate-pulse rounded bg-slate-200 sm:w-24" />
@@ -53,10 +53,10 @@ export function MissionPageSkeleton({
                {SECTION_HEIGHTS.map((h, i) => (
                   <div
                      key={i}
-                     className="rounded border border-slate-200 bg-white p-4 shadow-sm"
+                     className="rounded border border-slate-200 bg-white p-3.5 shadow-sm"
                   >
-                     <div className="mb-4 flex items-center gap-2">
-                        <div className="h-4 w-1 rounded-full bg-slate-200" />
+                     <div className="mb-3 flex items-center gap-2">
+                        <div className="h-3.5 w-1 rounded-full bg-slate-200" />
                         <div className="h-4 w-32 animate-pulse rounded bg-slate-200" />
                      </div>
                      {h === "pernoites" ? (
@@ -98,7 +98,7 @@ function PernoitesSkeleton() {
          {Array.from({ length: 2 }, (_, i) => (
             <div
                key={i}
-               className="h-[37px] animate-pulse rounded border border-slate-200 bg-slate-50"
+               className="h-10.5 animate-pulse rounded border border-slate-200 bg-slate-50"
             />
          ))}
       </div>

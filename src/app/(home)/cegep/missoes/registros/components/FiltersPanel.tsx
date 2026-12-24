@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Label, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
 import {
@@ -71,7 +72,7 @@ export function FiltersPanel({ filters, show }: Props) {
                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
                   {/* Tipo da Ordem */}
                   <div>
-                     <Label className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
                         <HiDocumentText className="text-gray-500" />
                         Tipo da Ordem
                      </Label>
@@ -91,7 +92,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="reg-n-ordem"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiHashtag className="text-gray-500" />
                         Nº da Ordem
@@ -117,12 +118,13 @@ export function FiltersPanel({ filters, show }: Props) {
                         }}
                         placeholder="Número"
                         sizing="sm"
+                        theme={CAMPO_COMPACTO}
                      />
                   </div>
 
                   {/* Tipo de Missão */}
                   <div>
-                     <Label className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
                         <HiClipboardList className="text-gray-500" />
                         Tipo de Missão
                      </Label>
@@ -143,7 +145,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="reg-militar"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiUser className="text-gray-500" />
                         Militar
@@ -154,6 +156,7 @@ export function FiltersPanel({ filters, show }: Props) {
                         value={localUserSearch}
                         onChange={(e) => handleUserSearchChange(e.target.value)}
                         placeholder="Nome de guerra"
+                        theme={CAMPO_COMPACTO}
                         sizing="sm"
                      />
                   </div>
@@ -162,7 +165,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="reg-cidade"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiLocationMarker className="text-gray-500" />
                         Cidade
@@ -173,6 +176,7 @@ export function FiltersPanel({ filters, show }: Props) {
                         value={localCitySearch}
                         onChange={(e) => handleCitySearchChange(e.target.value)}
                         placeholder="Município"
+                        theme={CAMPO_COMPACTO}
                         sizing="sm"
                      />
                   </div>
@@ -181,7 +185,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="reg-afastamento"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiCalendar className="text-gray-500" />
                         Afastamento
@@ -197,7 +201,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="reg-regresso"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <HiCalendar className="text-gray-500" />
                         Regresso
@@ -213,13 +217,14 @@ export function FiltersPanel({ filters, show }: Props) {
                   <div>
                      <Label
                         htmlFor="reg-internacional"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs text-gray-600"
+                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
                      >
                         <span aria-hidden>🌎</span>
                         Internacional
                      </Label>
                      <Select
                         id="reg-internacional"
+                        theme={CAMPO_COMPACTO}
                         value={internacionalExibido}
                         onChange={(e) =>
                            setInternacional(
@@ -254,7 +259,7 @@ export function FiltersPanel({ filters, show }: Props) {
                   </p>
                )}
                {etiquetasDisponiveis.length > 0 && (
-                  <div className="mt-4 border-t border-slate-200 pt-4">
+                  <div className="mt-3 border-t border-slate-200 pt-3">
                      <Label className="mb-2 flex items-center gap-1.5 text-xs text-gray-600">
                         <HiTag className="text-gray-500" />
                         Filtrar por Etiquetas

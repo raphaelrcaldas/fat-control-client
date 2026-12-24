@@ -29,7 +29,7 @@ export function QuadsBoardSkeleton({ rows = 8 }: QuadsBoardSkeletonProps) {
                >
                   {/* Trigrama (sticky à esquerda, igual ao CrewRow) */}
                   <div className="sticky left-0 z-10 shrink-0 bg-white px-1">
-                     <div className="h-9 w-18 animate-pulse rounded bg-slate-200" />
+                     <div className="h-8 w-16 animate-pulse rounded bg-slate-200" />
                   </div>
 
                   {/* Cards de quadrinho */}

@@ -68,7 +68,7 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
             message: (
                <>
                   <p>Há mudanças não salvas nesta missão.</p>
-                  <p className="mt-1 text-sm font-medium text-red-600">
+                  <p className="mt-1 text-xs font-medium text-red-600">
                      Se sair agora, todas as alterações serão perdidas.
                   </p>
                </>
@@ -85,7 +85,7 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
                      Todas as alterações feitas desde a última carga serão
                      descartadas.
                   </p>
-                  <p className="mt-1 text-sm font-medium text-red-600">
+                  <p className="mt-1 text-xs font-medium text-red-600">
                      Esta ação não pode ser desfeita.
                   </p>
                </>
@@ -99,7 +99,7 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
             message: (
                <>
                   <p>Esta etapa será removida da missão.</p>
-                  <p className="mt-1 text-sm font-medium text-red-600">
+                  <p className="mt-1 text-xs font-medium text-red-600">
                      Esta ação não pode ser desfeita.
                   </p>
                </>
@@ -112,7 +112,7 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
          message: (
             <>
                <p>A missão e TODAS as suas etapas serão excluídas.</p>
-               <p className="mt-1 text-sm font-medium text-red-600">
+               <p className="mt-1 text-xs font-medium text-red-600">
                   Esta ação não pode ser desfeita.
                </p>
             </>

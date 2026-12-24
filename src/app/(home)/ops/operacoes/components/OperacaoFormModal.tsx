@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Modal,
    ModalHeader,
@@ -131,23 +132,27 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
 
    return (
       <>
-         <Modal show={show} size="2xl" onClose={onClose} dismissible>
+         <Modal show={show} size="xl" onClose={onClose} dismissible>
             <ModalHeader>
-               {isEdit
-                  ? `Editar Operação Nº ${String(editing!.numero).padStart(3, "0")}`
-                  : "Nova Operação"}
+               <span className="block text-base sm:text-lg">
+                  {isEdit
+                     ? `Editar Operação Nº ${String(editing!.numero).padStart(3, "0")}`
+                     : "Nova Operação"}
+               </span>
             </ModalHeader>
             <ModalBody>
-               <form onSubmit={handleSubmit} className="space-y-4">
+               <form onSubmit={handleSubmit} className="space-y-3">
                   {/* Nome */}
                   <div>
                      <Label
                         htmlFor="nome"
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold"
                      >
                         Nome <span className="text-red-500">*</span>
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="nome"
                         placeholder="Ex.: EXERCÍCIO TÁPIO 2026"
                         value={form.nome}
@@ -155,22 +160,24 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                         color={errors.nome ? "failure" : "gray"}
                      />
                      {errors.nome && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="mt-1 text-xs text-red-600">
                            {errors.nome}
                         </p>
                      )}
                   </div>
 
                   {/* Tipo + Status */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                      <div>
                         <Label
                            htmlFor="tipo"
-                           className="mb-1.5 block text-sm font-semibold"
+                           className="mb-1.5 block text-xs font-semibold"
                         >
                            Tipo <span className="text-red-500">*</span>
                         </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="tipo"
                            value={form.tipo}
                            onChange={(e) =>
@@ -190,11 +197,13 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                      <div>
                         <Label
                            htmlFor="status"
-                           className="mb-1.5 block text-sm font-semibold"
+                           className="mb-1.5 block text-xs font-semibold"
                         >
                            Status <span className="text-red-500">*</span>
                         </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="status"
                            value={form.status}
                            onChange={(e) =>
@@ -215,13 +224,13 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
 
                   {/* Cidade-sede */}
                   <div>
-                     <Label className="mb-1.5 block text-sm font-semibold">
+                     <Label className="mb-1.5 block text-xs font-semibold">
                         Cidade-sede <span className="text-red-500">*</span>
                      </Label>
                      <button
                         type="button"
                         onClick={() => setShowCidade(true)}
-                        className="flex w-full items-center justify-between rounded border border-gray-300 bg-white px-3 py-2.5 text-left text-sm hover:border-gray-400"
+                        className="flex w-full items-center justify-between rounded border border-gray-300 bg-white px-3 py-2 text-left text-xs hover:border-gray-400"
                      >
                         {cidadeLabel ? (
                            <span className="flex items-center gap-1.5 font-medium text-gray-800">
@@ -236,22 +245,24 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                         <MdSearch className="h-5 w-5 text-gray-400" />
                      </button>
                      {errors.cidade_id && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <p className="mt-1 text-xs text-red-600">
                            {errors.cidade_id}
                         </p>
                      )}
                   </div>
 
                   {/* Datas */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                      <div>
                         <Label
                            htmlFor="data_inicio"
-                           className="mb-1.5 block text-sm font-semibold"
+                           className="mb-1.5 block text-xs font-semibold"
                         >
                            Início <span className="text-red-500">*</span>
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="data_inicio"
                            type="date"
                            value={form.data_inicio}
@@ -261,7 +272,7 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                            color={errors.data_inicio ? "failure" : "gray"}
                         />
                         {errors.data_inicio && (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.data_inicio}
                            </p>
                         )}
@@ -269,11 +280,13 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                      <div>
                         <Label
                            htmlFor="data_fim"
-                           className="mb-1.5 block text-sm font-semibold"
+                           className="mb-1.5 block text-xs font-semibold"
                         >
                            Término <span className="text-red-500">*</span>
                         </Label>
                         <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="data_fim"
                            type="date"
                            value={form.data_fim}
@@ -283,7 +296,7 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                            color={errors.data_fim ? "failure" : "gray"}
                         />
                         {errors.data_fim && (
-                           <p className="mt-1 text-sm text-red-600">
+                           <p className="mt-1 text-xs text-red-600">
                               {errors.data_fim}
                            </p>
                         )}
@@ -294,11 +307,13 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                   <div>
                      <Label
                         htmlFor="documento_referencia"
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold"
                      >
                         Documento de referência
                      </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="documento_referencia"
                         placeholder="Ex.: ICA 55-87"
                         value={form.documento_referencia ?? ""}
@@ -315,11 +330,12 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                   <div>
                      <Label
                         htmlFor="obs"
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold"
                      >
                         Observações
                      </Label>
                      <Textarea
+                        className="text-xs"
                         id="obs"
                         rows={2}
                         placeholder="Descrição/objetivo da operação…"
@@ -330,8 +346,10 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                      />
                   </div>
 
-                  <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">
+                  <div className="flex justify-end gap-2.5 border-t border-gray-200 pt-4">
                      <Button
+                        size="sm"
+                        className="text-xs"
                         color="gray"
                         onClick={onClose}
                         disabled={isSubmitting}
@@ -339,6 +357,8 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
                         Cancelar
                      </Button>
                      <Button
+                        size="sm"
+                        className="text-xs"
                         type="submit"
                         color="primary"
                         disabled={isSubmitting}

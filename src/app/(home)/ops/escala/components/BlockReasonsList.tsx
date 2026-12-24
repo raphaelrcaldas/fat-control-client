@@ -26,7 +26,7 @@ export function BlockReasonsList({ reasons }: BlockReasonsListProps) {
                >
                   <Icon
                      className={clsx(
-                        "shrink-0 text-base",
+                        "shrink-0 text-sm",
                         isCemal ? "text-rose-700" : "text-slate-500"
                      )}
                      aria-hidden="true"

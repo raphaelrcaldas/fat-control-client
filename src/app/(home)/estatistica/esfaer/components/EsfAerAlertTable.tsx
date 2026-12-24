@@ -67,20 +67,20 @@ export function EsfAerAlertTable({
    if (diffItems.length === 0) return null;
 
    return (
-      <div className="hidden w-1/2 overflow-x-auto rounded border border-amber-300 bg-amber-50 shadow-sm md:block">
+      <div className="hidden w-fit max-w-full overflow-x-auto rounded border border-amber-300 bg-amber-50 shadow-sm md:block">
          <div className="flex items-center justify-center gap-2 border-b border-amber-300 px-4 py-2">
             <HiOutlineExclamation
                aria-hidden
-               className="h-5 w-5 text-amber-500"
+               className="h-4 w-4 text-amber-500"
             />
-            <span className="text-sm font-semibold text-amber-700">
+            <span className="text-xs font-semibold text-amber-700">
                Divergência
             </span>
          </div>
          <Table
             theme={{
-               root: { base: "text-sm text-center" },
-               body: { cell: { base: "px-3 py-2" } },
+               root: { base: "text-xs text-center" },
+               body: { cell: { base: "px-3 py-1.5" } },
 
                head: { cell: { base: "px-3 py-2 bg-amber-100 min-w-20" } },
             }}

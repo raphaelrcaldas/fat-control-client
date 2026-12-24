@@ -48,7 +48,7 @@ export function GestaoFiscalRowCard({
       >
          <div className="flex items-center gap-2">
             <span
-               className="min-w-0 flex-1 truncate font-semibold text-slate-800 uppercase"
+               className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 uppercase"
                title={nome.toUpperCase()}
             >
                {nome}
@@ -59,7 +59,7 @@ export function GestaoFiscalRowCard({
 
          <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-xs text-slate-500">Impacto {ano}</span>
-            <span className="text-sm font-bold text-slate-900 tabular-nums">
+            <span className="text-xs font-bold text-slate-900 tabular-nums">
                {realCurrency(impacto)}
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    useState,
    useEffect,
@@ -290,6 +291,11 @@ export function ListaPage() {
       setParams({ search: undefined, page: undefined });
    };
 
+   const resumo =
+      !loading && !isPlaceholderData && total > 0
+         ? `${total} ${total === 1 ? "comissionamento" : "comissionamentos"}`
+         : (STATUS_LABELS[statusComis] ?? STATUS_LABELS.aberto);
+
    return (
       <div className="flex flex-col">
          {/* Subheader da aba */}
@@ -303,7 +309,7 @@ export function ListaPage() {
                <>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      aria-expanded={filtersExpanded}
                      aria-label={`Filtros: ${situacaoLabel}${
                         outrosFiltros ? `, mais ${outrosFiltros}` : ""
@@ -341,7 +347,7 @@ export function ListaPage() {
                   <PermBased resource="cegep.comiss" requiredPerm="create">
                      <Button
                         color="primary"
-                        size="sm"
+                        size="xs"
                         aria-label="Novo comissionamento"
                         title="Novo comissionamento"
                         onClick={() => router.push("/cegep/comiss/new")}
@@ -353,15 +359,9 @@ export function ListaPage() {
                </>
             }
          >
-            <h2 className="text-base font-semibold text-slate-900">
-               Registros
-            </h2>
-            <p className="truncate text-sm text-slate-500">
-               {!loading && !isPlaceholderData && total > 0
-                  ? `${total} ${
-                       total === 1 ? "comissionamento" : "comissionamentos"
-                    }`
-                  : (STATUS_LABELS[statusComis] ?? STATUS_LABELS.aberto)}
+            <h2 className="text-sm font-semibold text-slate-900">Registros</h2>
+            <p className="truncate text-xs text-slate-500" title={resumo}>
+               {resumo}
             </p>
          </ComissSubheader>
 
@@ -443,13 +443,13 @@ export function ListaPage() {
          >
             <div className="overflow-hidden" inert={!filtersExpanded}>
                <div className="pt-3">
-                  <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-                     <div className="mb-4 flex items-center justify-between">
+                  <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+                     <div className="mb-3 flex items-center justify-between">
                         {/* `h3` e não `h6`: o nível segue a hierarquia (h1 da
                          página → h2 da lista → este), não o tamanho da fonte,
                          que vem da classe. Saltar níveis reprova
                          `heading-order` e quebra a navegação por títulos. */}
-                        <h3 className="text-sm font-medium text-slate-700">
+                        <h3 className="text-xs font-medium text-slate-700">
                            Filtros
                         </h3>
                         {hasActiveFilters && (
@@ -481,7 +481,8 @@ export function ListaPage() {
                               value={searchUser}
                               onChange={(e) => setSearchUser(e.target.value)}
                               placeholder="Nome completo ou de guerra"
-                              sizing="md"
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                            />
                         </div>
 
@@ -495,6 +496,7 @@ export function ListaPage() {
                               className="disabled:opacity-50"
                            >
                               <SegmentedControl
+                                 sizing="sm"
                                  ariaLabel="Situação do comissionamento"
                                  options={[
                                     { label: "Abertos", value: "aberto" },
@@ -521,7 +523,7 @@ export function ListaPage() {
                               selected={pgExibido}
                               onChange={escolherPG}
                               placeholder="Todos"
-                              sizing="md"
+                              sizing="sm"
                            />
                         </div>
 
@@ -537,7 +539,8 @@ export function ListaPage() {
                               id="filtro-tipo"
                               value={tipoExibido}
                               onChange={(e) => escolherTipo(e.target.value)}
-                              sizing="md"
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                            >
                               <option value="">Todos</option>
                               <option value="periodo">Período</option>
@@ -557,7 +560,8 @@ export function ListaPage() {
                               id="filtro-modulo"
                               value={moduloExibido}
                               onChange={(e) => escolherModulo(e.target.value)}
-                              sizing="md"
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
                            >
                               <option value="">Todos</option>
                               <option value="sim">Sim</option>
@@ -581,12 +585,12 @@ export function ListaPage() {
                   role="alert"
                   className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center"
                >
-                  <p className="text-sm font-medium text-red-800">
+                  <p className="text-xs font-medium text-red-800">
                      Não foi possível carregar os comissionamentos
                   </p>
                   <Button
                      color="light"
-                     size="sm"
+                     size="xs"
                      onClick={() => refetch()}
                      disabled={isFetching}
                   >
@@ -598,10 +602,10 @@ export function ListaPage() {
                   <div className="mb-4 rounded-full bg-slate-50 p-6">
                      <HiOutlineClipboardList className="h-16 w-16 text-slate-400" />
                   </div>
-                  <h3 className="mb-1 text-lg font-semibold text-slate-900">
+                  <h3 className="mb-1 text-base font-semibold text-slate-900">
                      Nenhum comissionamento encontrado
                   </h3>
-                  <p className="truncate text-sm text-slate-500">
+                  <p className="truncate text-xs text-slate-500">
                      {listaFiltrada
                         ? "Tente ajustar ou limpar os filtros ativos"
                         : "Ainda não há comissionamentos cadastrados"}
@@ -648,7 +652,7 @@ export function ListaPage() {
          </div>
          {statusComis === "fechado" && pagination && total > 0 && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-               <p className="text-sm text-slate-500" role="status">
+               <p className="text-xs text-slate-500" role="status">
                   Mostrando {(displayedPage - 1) * pagination.per_page + 1}–
                   {Math.min(displayedPage * pagination.per_page, total)} de{" "}
                   {total}

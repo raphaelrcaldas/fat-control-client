@@ -63,8 +63,8 @@ export default function EtapasPage() {
                 de filtros abre dentro do MESMO card, abaixo dela — por isso a
                 moldura (borda/sombra/espinha) sobe para o card externo e só o
                 padding fica na linha. */}
-            <header className="relative flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5">
-               <div className="flex min-w-0 items-center gap-4">
+            <header className="relative flex items-center justify-between gap-3 px-5 py-4 sm:gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <CiPaperplane className="h-6 w-6" />
                   </div>
@@ -72,7 +72,7 @@ export default function EtapasPage() {
                      <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Estatística
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1 className="text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
                         Etapas
                      </h1>
                   </div>
@@ -93,6 +93,7 @@ export default function EtapasPage() {
                         href="/estatistica/etapas/missao/nova"
                         color="primary"
                         size="sm"
+                        className="text-xs"
                      >
                         <HiPlus className="h-4 w-4 sm:mr-2" />
                         <span className="sr-only sm:not-sr-only">Missão</span>
@@ -104,6 +105,7 @@ export default function EtapasPage() {
                      onClick={() => setShowFilters((v) => !v)}
                      aria-expanded={showFilters}
                      aria-controls="filtros-panel"
+                     className="text-xs"
                   >
                      <HiFilter className="h-4 w-4 sm:mr-2" />
                      <span className="sr-only sm:not-sr-only">Filtros</span>
@@ -202,13 +204,13 @@ export default function EtapasPage() {
                // Sem role="status" aqui: o anúncio já é feito pela região viva
                // persistente acima — duplicar o role anunciaria duas vezes.
                <div className="flex h-64 flex-col items-center justify-center rounded border border-gray-200 bg-white">
-                  <p className="mb-2 text-sm font-semibold text-gray-900">
+                  <p className="mb-2 text-xs font-semibold text-gray-900">
                      A data inicial é posterior à data final.
                   </p>
                   <button
                      type="button"
                      onClick={filters.clearFilters}
-                     className="text-primary-600 hover:text-primary-700 text-sm"
+                     className="text-primary-600 hover:text-primary-700 min-h-[24px] text-xs"
                   >
                      Limpar filtros
                   </button>
@@ -224,7 +226,7 @@ export default function EtapasPage() {
                   role="alert"
                   className="flex h-64 flex-col items-center justify-center gap-1 rounded border border-gray-200 bg-white px-6 text-center"
                >
-                  <p className="text-sm font-semibold text-red-800">
+                  <p className="text-xs font-semibold text-red-800">
                      Não foi possível carregar as etapas
                   </p>
                   <p className="max-w-md text-xs text-slate-500">
@@ -233,7 +235,7 @@ export default function EtapasPage() {
                   <Button
                      color="light"
                      size="sm"
-                     className="mt-3"
+                     className="mt-3 text-xs"
                      onClick={() => filters.refetch()}
                   >
                      Tentar novamente
@@ -241,15 +243,15 @@ export default function EtapasPage() {
                </div>
             ) : filters.missoes.length === 0 ? (
                <div className="flex h-64 flex-col items-center justify-center rounded border border-gray-200 bg-white">
-                  <div className="mb-4 rounded-full bg-gray-100 p-4">
-                     <MdBarChart className="h-12 w-12 text-gray-400" />
+                  <div className="mb-4 rounded-full bg-gray-100 p-3.5">
+                     <MdBarChart className="h-10 w-10 text-gray-400" />
                   </div>
-                  <p className="mb-2 text-lg font-semibold text-gray-900">
+                  <p className="mb-2 text-base font-semibold text-gray-900">
                      {filters.listaFiltrada
                         ? "Nenhuma etapa encontrada"
                         : "Nenhuma etapa disponível"}
                   </p>
-                  <p className="max-w-md text-center text-sm text-gray-500">
+                  <p className="max-w-md text-center text-xs text-gray-500">
                      {filters.listaFiltrada
                         ? "Não foram encontrados resultados com os filtros aplicados."
                         : "Utilize os filtros para visualizar as etapas."}
@@ -258,7 +260,7 @@ export default function EtapasPage() {
                      <button
                         type="button"
                         onClick={filters.clearFilters}
-                        className="text-primary-600 hover:text-primary-700 mt-3 text-sm"
+                        className="text-primary-600 hover:text-primary-700 mt-3 min-h-[24px] text-xs"
                      >
                         Limpar filtros
                      </button>
@@ -271,12 +273,12 @@ export default function EtapasPage() {
                      // (keepPreviousData): mantém a lista e só avisa.
                      <div
                         role="alert"
-                        className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800"
                      >
                         <span>Não foi possível atualizar as etapas.</span>
                         <Button
                            color="light"
-                           size="sm"
+                           size="xs"
                            disabled={filters.isRefetching}
                            onClick={() => filters.refetch()}
                         >
@@ -303,7 +305,7 @@ export default function EtapasPage() {
 
                   <div
                      className={clsx(
-                        "rounded border border-gray-200 bg-white px-4 py-3",
+                        "rounded border border-gray-200 bg-white px-3.5 py-2.5",
                         "transition-opacity duration-200",
                         filters.isRefetching && "pointer-events-none opacity-50"
                      )}

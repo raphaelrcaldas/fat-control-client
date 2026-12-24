@@ -118,13 +118,13 @@ export function LinhasTable({
 
    return (
       <div className="overflow-hidden rounded bg-white shadow-sm ring-1 ring-slate-200">
-         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 bg-slate-50/50 px-5 py-3">
+         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 bg-slate-50/50 px-4 py-2.5">
             {/* Sem o nome do cenário: a barra de chips logo acima já diz qual
                 está ativo, e repeti-lo aqui só alongava o título. */}
-            <h2 className="font-semibold text-slate-800">
+            <h2 className="text-sm font-semibold text-slate-800">
                Militares ({linhas.length})
             </h2>
-            <span className="text-sm text-slate-500">
+            <span className="text-xs text-slate-500">
                Custo do cenário em {anoSelecionado}:{" "}
                <strong className="font-semibold text-slate-700 tabular-nums">
                   {realCurrency(totalCenario)}
@@ -140,7 +140,14 @@ export function LinhasTable({
                className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-linear-to-l from-white to-transparent md:hidden"
             />
             <div className="overflow-x-auto">
-               <Table hoverable striped>
+               <Table
+                  hoverable
+                  striped
+                  theme={{
+                     root: { base: "text-xs" },
+                     body: { cell: { base: "py-1.5" } },
+                  }}
+               >
                   <TableHead>
                      <TableRow>
                         {renderHeader(
@@ -178,12 +185,12 @@ export function LinhasTable({
                         <TableRow className="bg-white">
                            <TableCell
                               colSpan={COLSPAN}
-                              className="px-5 py-10 text-center"
+                              className="px-5 py-8 text-center"
                            >
-                              <p className="text-sm font-medium text-slate-600">
+                              <p className="text-xs font-medium text-slate-600">
                                  Nenhum militar em {cenarioNome}.
                               </p>
-                              <p className="mt-1 text-sm text-slate-500">
+                              <p className="mt-1 text-xs text-slate-500">
                                  Adicione militares para ver o impacto do
                                  cenário sobre o teto do exercício.
                               </p>
@@ -199,7 +206,7 @@ export function LinhasTable({
                               <button
                                  type="button"
                                  onClick={onAdd}
-                                 className="focus-visible:ring-primary-500 hover:border-primary-400 hover:text-primary-700 hover:bg-primary-50/40 flex w-full items-center justify-center gap-2 rounded border border-dashed border-slate-300 px-4 py-3 text-sm font-semibold text-slate-500 transition-colors focus:outline-none focus-visible:ring-2"
+                                 className="focus-visible:ring-primary-500 hover:border-primary-400 hover:text-primary-700 hover:bg-primary-50/40 flex w-full items-center justify-center gap-2 rounded border border-dashed border-slate-300 px-4 py-3 text-xs font-semibold text-slate-500 transition-colors focus:outline-none focus-visible:ring-2"
                               >
                                  <HiOutlineUserAdd
                                     aria-hidden

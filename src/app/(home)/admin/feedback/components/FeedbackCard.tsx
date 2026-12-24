@@ -70,13 +70,13 @@ export function FeedbackCard({
    return (
       <article
          className={clsx(
-            "group relative rounded border bg-white p-4 shadow-sm transition-colors",
+            "group relative rounded border bg-white p-3.5 shadow-sm transition-colors",
             "hover:border-slate-300 hover:shadow-md",
             aguardando ? "border-slate-300" : "border-slate-200"
          )}
       >
          <div className="flex min-w-0 items-start gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600">
+            <div className="grid size-8 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600">
                <Icone className="size-5" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
@@ -87,7 +87,7 @@ export function FeedbackCard({
                         onClick={() => onAbrir(feedback)}
                         title={feedback.titulo}
                         className={clsx(
-                           "block w-full truncate text-left font-semibold text-slate-900 outline-none",
+                           "block w-full truncate text-left text-sm font-semibold text-slate-900 outline-none",
                            "after:absolute after:inset-0 after:rounded after:content-['']",
                            "focus-visible:after:ring-2 focus-visible:after:ring-slate-500"
                         )}
@@ -126,13 +126,13 @@ export function FeedbackCard({
             </div>
          </div>
 
-         <p className="mt-2 line-clamp-2 text-sm break-words whitespace-pre-line text-slate-700">
+         <p className="mt-2 line-clamp-2 text-xs break-words whitespace-pre-line text-slate-700">
             {feedback.descricao}
          </p>
 
          {ultima && (
             <p
-               className="mt-1 truncate text-sm text-slate-600"
+               className="mt-1 truncate text-xs text-slate-600"
                title={`${quemFalou}: ${ultima.texto ?? ""}`}
             >
                <span className="font-semibold text-slate-800">

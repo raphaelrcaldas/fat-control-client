@@ -48,7 +48,7 @@ interface EtapaModalProps {
 
 // Inputs de código ICAO: protagonistas visuais do cartão de rota
 const icaoInputClass =
-   "w-full min-w-0 rounded border bg-white px-2 py-2 text-center font-mono text-xl font-semibold tracking-[0.18em] text-slate-900 uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-300 focus:border-transparent focus:ring-2";
+   "w-full min-w-0 rounded border bg-white px-2 py-1.5 text-center font-mono text-lg font-semibold tracking-[0.18em] text-slate-900 uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-300 focus:border-transparent focus:ring-2";
 
 const sectionTitleClass =
    "text-xs font-semibold tracking-widest text-slate-500 uppercase";
@@ -240,13 +240,13 @@ export function EtapaModal({
    const showSuggestionStrip = isLoadingRoute || rotaCompleta;
 
    return (
-      <Modal show={isOpen} onClose={onClose} dismissible size="4xl">
+      <Modal show={isOpen} onClose={onClose} dismissible size="3xl">
          <ModalHeader>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 text-base sm:text-lg">
                <HiPaperAirplane className="h-5 w-5 text-amber-500" />
                <span>{modalTitle}</span>
                {rotaCompleta && (
-                  <span className="hidden rounded-md bg-slate-100 px-2 py-0.5 font-mono text-sm font-medium tracking-wider text-slate-500 sm:inline">
+                  <span className="hidden rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium tracking-wider text-slate-500 sm:inline">
                      {origem} → {dest}
                   </span>
                )}
@@ -259,7 +259,7 @@ export function EtapaModal({
                <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
                   <div className="grid md:grid-cols-[1fr_auto_1fr]">
                      {/* Decolagem */}
-                     <div className="p-4 md:p-5">
+                     <div className="p-3.5 md:p-4">
                         <div className="mb-3 flex items-center gap-2">
                            <span className="h-2 w-2 rounded-full bg-sky-500" />
                            <h4 className={sectionTitleClass}>Decolagem</h4>
@@ -321,7 +321,7 @@ export function EtapaModal({
                               <HiPaperAirplane className="h-4 w-4 rotate-90 text-amber-500 md:rotate-0" />
                               <span className="hidden w-6 border-t border-dashed border-slate-300 md:block" />
                            </div>
-                           <span className="font-mono text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                           <span className="font-mono text-xl font-bold tracking-tight text-slate-900 tabular-nums">
                               {tempoVoo}
                            </span>
                            <span className="text-[10px] font-medium tracking-widest text-slate-400 uppercase">
@@ -331,7 +331,7 @@ export function EtapaModal({
                      </div>
 
                      {/* Pouso */}
-                     <div className="p-4 md:p-5">
+                     <div className="p-3.5 md:p-4">
                         <div className="mb-3 flex items-center gap-2">
                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
                            <h4 className={sectionTitleClass}>Pouso</h4>
@@ -401,10 +401,10 @@ export function EtapaModal({
                {(erroDataHora || erroTempoVooEtapa) && (
                   <div className="space-y-1 rounded border border-red-200 bg-red-50 px-3 py-2">
                      {erroDataHora && (
-                        <p className="text-sm text-red-600">{erroDataHora}</p>
+                        <p className="text-xs text-red-600">{erroDataHora}</p>
                      )}
                      {erroTempoVooEtapa && (
-                        <p className="text-sm text-red-600">
+                        <p className="text-xs text-red-600">
                            {erroTempoVooEtapa}
                         </p>
                      )}
@@ -419,13 +419,13 @@ export function EtapaModal({
                       porque o divide-* não entende grade de 2 colunas */}
                   <div className="grid grid-cols-[minmax(0,1fr)_88px] md:grid-cols-5">
                      {/* Alternativa */}
-                     <div className="p-3 sm:p-4 md:col-span-2">
+                     <div className="p-3 sm:p-3.5 md:col-span-2">
                         <div className="mb-3 flex items-center gap-2">
                            <span className="h-2 w-2 rounded-full bg-slate-300" />
                            <h4 className={sectionTitleClass}>Alternativa</h4>
                         </div>
-                        {/* O relógio do T. voo pede mais largura que o ICAO */}
-                        <div className="grid grid-cols-[5fr_6fr] gap-2 md:grid-cols-2 md:gap-3">
+                        {/* No celular, um campo por linha: lado a lado o ICAO não cabia */}
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[5fr_6fr] md:grid-cols-2 md:gap-3">
                            <div>
                               <Label
                                  htmlFor="alternativa"
@@ -505,7 +505,7 @@ export function EtapaModal({
                      </div>
 
                      {/* Combustível */}
-                     <div className="border-l border-slate-100 p-3 sm:p-4 md:col-span-1">
+                     <div className="border-l border-slate-100 p-3 sm:p-3.5 md:col-span-1">
                         <div className="mb-3 flex items-center gap-2">
                            <span className="h-2 w-2 rounded-full bg-slate-300" />
                            {/* "COMBUSTÍVEL" não cabe na coluna estreita do
@@ -559,7 +559,7 @@ export function EtapaModal({
                      </div>
 
                      {/* Esforço Aéreo */}
-                     <div className="col-span-2 border-t border-slate-100 p-3 sm:p-4 md:col-span-2 md:border-t-0 md:border-l">
+                     <div className="col-span-2 border-t border-slate-100 p-3 sm:p-3.5 md:col-span-2 md:border-t-0 md:border-l">
                         <div className="mb-3 flex items-center gap-2">
                            <span className="h-2 w-2 rounded-full bg-slate-300" />
                            <h4 className={sectionTitleClass}>Esforço Aéreo</h4>
@@ -608,9 +608,13 @@ export function EtapaModal({
          </ModalBody>
 
          <ModalFooter>
-            <div className="flex w-full items-center justify-between gap-3">
+            <div className="flex w-full flex-wrap items-center justify-between gap-3">
                {hasRequiredFieldErrors ? (
-                  <p className="min-w-0 flex-1 truncate text-xs text-slate-400">
+                  // abaixo de sm ocupa a linha: ao lado dos botões sobrava "8 …"
+                  <p
+                     title={camposObrigatorios.join(", ")}
+                     className="w-full truncate text-xs text-slate-400 sm:w-auto sm:min-w-0 sm:flex-1"
+                  >
                      <span className="font-medium text-amber-600">
                         {camposObrigatorios.length}{" "}
                         {camposObrigatorios.length === 1
@@ -621,7 +625,7 @@ export function EtapaModal({
                      {camposObrigatorios.join(", ")}
                   </p>
                ) : hasValidationErrors ? (
-                  <p className="min-w-0 flex-1 truncate text-xs text-red-500">
+                  <p className="w-full truncate text-xs text-red-500 sm:w-auto sm:min-w-0 sm:flex-1">
                      Corrija os erros de data/hora para salvar
                   </p>
                ) : (
@@ -633,11 +637,18 @@ export function EtapaModal({
                )}
                {/* ml-auto: com a confirmação oculta no celular, os botões
                    continuam à direita */}
-               <div className="ml-auto flex shrink-0 gap-3">
-                  <Button color="gray" onClick={onClose}>
+               <div className="ml-auto flex flex-wrap justify-end gap-3">
+                  <Button
+                     size="sm"
+                     className="text-xs"
+                     color="gray"
+                     onClick={onClose}
+                  >
                      Cancelar
                   </Button>
                   <Button
+                     size="sm"
+                     className="text-xs"
                      color="primary"
                      onClick={handleSave}
                      disabled={cannotSave}

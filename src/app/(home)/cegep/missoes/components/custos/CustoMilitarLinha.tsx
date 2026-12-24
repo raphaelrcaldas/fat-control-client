@@ -41,7 +41,7 @@ export function CustoMilitarLinha({
    );
 
    const base =
-      "flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm";
+      "flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs";
 
    if (!onSelect) {
       return <div className={clsx(base, className)}>{conteudo}</div>;

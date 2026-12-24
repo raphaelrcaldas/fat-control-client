@@ -50,8 +50,8 @@ export function Segmented<T extends string | null>({
                   className={clsx(
                      "flex shrink-0 items-center gap-1 rounded font-semibold whitespace-nowrap transition-all",
                      size === "xs"
-                        ? "px-2 py-1 text-[11px]"
-                        : "px-2.5 py-1.5 text-xs",
+                        ? "px-1.5 py-1 text-[11px]"
+                        : "px-2 py-1.5 text-xs",
                      active
                         ? "bg-white text-slate-900 shadow-sm"
                         : "text-slate-600 hover:text-slate-900"

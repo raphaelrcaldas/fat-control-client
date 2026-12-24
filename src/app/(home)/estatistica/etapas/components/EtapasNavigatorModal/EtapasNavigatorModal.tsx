@@ -71,9 +71,9 @@ export function EtapasNavigatorModal({
                onClick={() => onEditEtapa(selectedId)}
                title="Editar etapa"
                aria-label="Editar etapa"
-               className="grid size-7 shrink-0 place-items-center rounded transition-colors hover:bg-slate-200"
+               className="grid size-6 shrink-0 place-items-center rounded transition-colors hover:bg-slate-200"
             >
-               <HiPencilAlt className="h-5 w-5 text-slate-600" />
+               <HiPencilAlt className="h-4.5 w-4.5 text-slate-600" />
             </button>
          </PermBased>
          <button
@@ -81,9 +81,9 @@ export function EtapasNavigatorModal({
             onClick={onClose}
             title="Fechar"
             aria-label="Fechar detalhes da etapa"
-            className="grid size-7 shrink-0 place-items-center rounded transition-colors hover:bg-slate-200"
+            className="grid size-6 shrink-0 place-items-center rounded transition-colors hover:bg-slate-200"
          >
-            <HiX className="h-5 w-5 text-slate-600" />
+            <HiX className="h-4.5 w-4.5 text-slate-600" />
          </button>
       </>
    );
@@ -96,12 +96,12 @@ export function EtapasNavigatorModal({
          size="7xl"
          popup
          aria-label={`Detalhes das etapas — ${titulo}`}
-         // Tela cheia no mobile: o `p-4` do content default descontava 28px de
+         // Tela cheia no mobile: o `p-4` do content default descontava 32px de
          // largura num painel que ja estava espremido, e o `max-h-[90dvh]`
          // deixava 80px de altura sem uso.
          theme={{
             content: {
-               base: "relative h-full w-full p-0 sm:p-4 md:h-auto",
+               base: "relative h-full w-full p-0 sm:p-3.5 md:h-auto",
                inner: "max-h-[100dvh] rounded-none sm:max-h-[90dvh] sm:rounded",
             },
          }}
@@ -114,11 +114,11 @@ export function EtapasNavigatorModal({
                 224px dos 332px disponiveis e sobrava um tubo de 108px para o
                 detalhe, que ficava recortado (o destino do voo caia 158px fora
                 da area visivel, sem scroll que o alcancasse). */}
-            <div className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex xl:w-72">
+            <div className="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex xl:w-64">
                {/* Sidebar header */}
-               <div className="shrink-0 border-b border-slate-200 px-4 py-3">
+               <div className="shrink-0 border-b border-slate-200 px-3.5 py-2.5">
                   <h2
-                     className="truncate text-sm font-semibold text-slate-800"
+                     className="truncate text-xs font-semibold text-slate-800"
                      title={missaoTitulo ?? undefined}
                   >
                      {titulo}
@@ -160,7 +160,7 @@ export function EtapasNavigatorModal({
                            </div>
 
                            {/* Row 2: route */}
-                           <p className="mt-0.5 truncate text-sm text-slate-800">
+                           <p className="mt-0.5 truncate text-xs text-slate-800">
                               {etapa.origem} → {etapa.destino}
                            </p>
 
@@ -185,7 +185,7 @@ export function EtapasNavigatorModal({
                <div className="flex shrink-0 flex-col border-b border-slate-200 bg-white lg:hidden">
                   <div className="flex items-center gap-2 px-3 py-1.5">
                      <h2
-                        className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800"
+                        className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800"
                         title={missaoTitulo ?? undefined}
                      >
                         {titulo}
@@ -203,13 +203,13 @@ export function EtapasNavigatorModal({
                            }
                            disabled={!anterior}
                            aria-label="Etapa anterior"
-                           className="grid size-7 shrink-0 place-items-center rounded text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-30"
+                           className="grid size-6 shrink-0 place-items-center rounded text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-30"
                         >
-                           <HiChevronLeft className="h-5 w-5" />
+                           <HiChevronLeft className="h-4.5 w-4.5" />
                         </button>
 
                         {/* So a posicao: a rota do voo ja vem logo abaixo, em
-                            21px, no cabecalho do proprio detalhe */}
+                            destaque, no cabecalho do proprio detalhe */}
                         <p className="min-w-0 flex-1 truncate text-center text-xs font-semibold text-slate-700">
                            Etapa {currentIndex + 1} de {etapas.length}
                         </p>
@@ -219,9 +219,9 @@ export function EtapasNavigatorModal({
                            onClick={() => proxima && setSelectedId(proxima.id)}
                            disabled={!proxima}
                            aria-label="Próxima etapa"
-                           className="grid size-7 shrink-0 place-items-center rounded text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-30"
+                           className="grid size-6 shrink-0 place-items-center rounded text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-30"
                         >
-                           <HiChevronRight className="h-5 w-5" />
+                           <HiChevronRight className="h-4.5 w-4.5" />
                         </button>
                      </div>
                   )}

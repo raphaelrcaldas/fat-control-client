@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import {
    Checkbox,
    HelperText,
@@ -101,7 +102,7 @@ export function PernoitesCard({
    // entre navegadores (~111px no Chromium Linux, ~139px no Windows). Abaixo
    // do limiar a tabela transbordava com scroll horizontal.
    return (
-      <div className="@container rounded border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="@container rounded border border-slate-200 bg-white p-3.5 shadow-sm">
          <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                Pernoites
@@ -109,7 +110,7 @@ export function PernoitesCard({
             <button
                type="button"
                onClick={addRow}
-               className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-sm font-semibold transition-all"
+               className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"
             >
                <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                adicionar
@@ -362,6 +363,7 @@ function DataIniInput({
    return (
       <TextInput
          sizing="sm"
+         theme={CAMPO_COMPACTO}
          type="date"
          value={value}
          disabled={idx > 0}
@@ -391,6 +393,7 @@ function DataFimInput({
    return (
       <TextInput
          sizing="sm"
+         theme={CAMPO_COMPACTO}
          type="date"
          value={value}
          min={minDate || undefined}
@@ -449,7 +452,7 @@ function ToggleRow({
 }) {
    return (
       <label className="flex cursor-pointer items-center justify-between gap-2">
-         <span className="text-sm text-slate-700">{label}</span>
+         <span className="text-xs text-slate-700">{label}</span>
          <Checkbox
             color={color}
             checked={checked}

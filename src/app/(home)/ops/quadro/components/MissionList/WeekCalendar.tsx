@@ -81,7 +81,7 @@ function NavButton({
          disabled={disabled}
          title={title}
          className={clsx(
-            "flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-600 shadow-sm transition-colors",
+            "flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 shadow-sm transition-colors",
             disabled
                ? "cursor-not-allowed opacity-40"
                : "hover:bg-slate-50 hover:text-slate-800"
@@ -104,12 +104,12 @@ function AeronaveCell({
    shouldIgnoreClick: () => boolean;
 }) {
    return (
-      <div className="flex min-h-38 flex-col justify-start gap-1 p-1">
+      <div className="flex min-h-34 flex-col justify-start gap-1 p-1">
          {etapas.map((etapa, idx) => {
             const statusCfg =
                STATUS_CONFIG[etapa.omStatus as StatusType] ??
                STATUS_CONFIG.aprovada;
-            const chipClass = `flex w-full items-center justify-center gap-1 rounded border px-1.5 py-1 text-center font-mono text-sm font-semibold whitespace-nowrap shadow-sm sm:min-h-[32px] ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`;
+            const chipClass = `flex w-full flex-wrap items-center justify-center gap-x-0.5 rounded border px-0.5 py-1 text-center font-mono text-xs font-semibold whitespace-nowrap shadow-sm sm:min-h-[32px] ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`;
             const titulo = `OM ${etapa.omNumero} — ${etapa.omTipo} — ${etapa.origem} para ${etapa.dest}${
                etapa.horaZ ? ` às ${etapa.horaZ}` : ""
             }`;
@@ -119,10 +119,9 @@ function AeronaveCell({
                      <span className="text-xs">{etapa.horaZ}</span>
                   )}
                   {/* `whitespace-nowrap` no chip: a rota é o dado que o
-                      quadro existe para mostrar e não pode quebrar em duas
-                      linhas nem ser cortada. A coluna comporta o par
-                      hora+rota porque a grade rola em vez de espremer os
-                      dias na largura da viewport. */}
+                      quadro existe para mostrar e não pode quebrar nem ser
+                      cortada. Quando hora e rota não cabem lado a lado na
+                      coluna, o `flex-wrap` leva a rota inteira para baixo. */}
                   <span>
                      {etapa.origem} - {etapa.dest}
                   </span>
@@ -233,7 +232,7 @@ export default function WeekCalendar({
              voltar para hoje: o espaço que só rotulava passou a agir, e
              desabilitado ele responde "onde eu estou" sem gastar mais
              cromo — mesmo padrão do `DateNav` do FatBird. */}
-         <div className="m-4 flex items-center justify-center gap-1">
+         <div className="m-3.5 flex items-center justify-center gap-1">
             <NavButton
                onClick={() => onShiftDays(-7)}
                disabled={!canBack}
@@ -256,7 +255,7 @@ export default function WeekCalendar({
                   // Sem `disabled:opacity-*` de propósito: o período
                   // continua sendo informação mesmo quando a ação de
                   // voltar para hoje não cabe.
-                  "flex min-h-[32px] items-center justify-center rounded border border-slate-200 bg-white px-3 text-center text-xs font-bold whitespace-nowrap text-slate-700 tabular-nums shadow-sm transition-colors sm:min-w-35 sm:text-sm",
+                  "flex min-h-[32px] items-center justify-center rounded border border-slate-200 bg-white px-3 text-center text-xs font-bold whitespace-nowrap text-slate-700 tabular-nums shadow-sm transition-colors sm:min-w-31",
                   refIsToday
                      ? "cursor-default"
                      : "hover:bg-slate-50 hover:text-slate-900"
@@ -288,7 +287,7 @@ export default function WeekCalendar({
                role="alert"
                className="mx-4 mb-2 space-y-2 rounded border border-slate-200 bg-white px-4 py-3 text-center shadow-sm"
             >
-               <h2 className="text-sm font-semibold text-red-700">
+               <h2 className="text-xs font-semibold text-red-700">
                   Erro ao carregar o quadro de operações
                </h2>
                <p className="text-xs text-slate-600">
@@ -349,7 +348,7 @@ export default function WeekCalendar({
             <table className="w-full table-fixed border-separate border-spacing-0">
                <thead>
                   <tr className="bg-white">
-                     <th className="sticky left-0 z-10 w-16 border-r border-b border-slate-200/60 bg-white sm:w-24"></th>
+                     <th className="sticky left-0 z-10 w-14 border-r border-b border-slate-200/60 bg-white sm:w-21"></th>
                      {dates.map((day, idx) => {
                         const isToday = dateToIso(day) === today;
                         const isWeekend =
@@ -360,7 +359,7 @@ export default function WeekCalendar({
                               key={idx}
                               ref={idx === 0 ? dayCellRef : undefined}
                               className={clsx(
-                                 "border-r border-b border-slate-200/60 p-2 text-center",
+                                 "border-r border-b border-slate-200/60 p-1.5 text-center",
                                  isToday
                                     ? "bg-sky-50"
                                     : isWeekend
@@ -380,7 +379,7 @@ export default function WeekCalendar({
                               </div>
                               <div
                                  className={clsx(
-                                    "text-lg font-bold",
+                                    "text-base font-bold",
                                     isToday
                                        ? "text-sky-800"
                                        : isWeekend
@@ -419,7 +418,7 @@ export default function WeekCalendar({
                                        : undefined
                                  }
                               >
-                                 <span className="text-sm font-bold tracking-tight text-slate-700">
+                                 <span className="text-xs font-bold tracking-tight text-slate-700">
                                     {anv.matricula}
                                  </span>
                                  <span

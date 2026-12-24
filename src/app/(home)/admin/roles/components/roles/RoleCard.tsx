@@ -41,10 +41,10 @@ export function RoleCard({
    // O `admin` passa por todo gate e a API recusa alterá-lo: sem painel
    if (isAdminRole(role)) {
       return (
-         <div className="flex items-center gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm sm:gap-4">
+         <div className="flex items-center gap-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm sm:gap-3.5">
             <div
                className={clsx(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-md",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-md",
                   theme.bg
                )}
             >
@@ -54,7 +54,7 @@ export function RoleCard({
                <h2>
                   <span
                      className={clsx(
-                        "inline-flex items-center rounded-md px-2.5 py-0.5 text-sm font-semibold",
+                        "inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold",
                         theme.bg,
                         theme.text
                      )}
@@ -62,7 +62,10 @@ export function RoleCard({
                      {label}
                   </span>
                </h2>
-               <p className="ml-1 truncate text-sm text-gray-600">
+               <p
+                  className="ml-1 truncate text-xs text-gray-600"
+                  title={role.description}
+               >
                   {role.description}
                </p>
             </div>
@@ -96,13 +99,13 @@ export function RoleCard({
                   // Largura fixa no texto (não `max-content`) para os números
                   // ficarem na mesma coluna em todos os cards — eles são comparados
                   // entre si, e é para isso que existe o `tabular-nums`
-                  "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 text-left transition-colors sm:grid-cols-[auto_minmax(0,--spacing(88))_auto_1fr_auto] sm:gap-4",
+                  "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3.5 text-left transition-colors sm:grid-cols-[auto_minmax(0,--spacing(88))_auto_1fr_auto] sm:gap-3.5",
                   theme.hover
                )}
             >
                <div
                   className={clsx(
-                     "flex h-10 w-10 shrink-0 items-center justify-center rounded-md",
+                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-md",
                      theme.bg
                   )}
                >
@@ -113,7 +116,7 @@ export function RoleCard({
                   <div className="flex items-center gap-2">
                      <span
                         className={clsx(
-                           "inline-flex items-center rounded-md px-2.5 py-0.5 text-sm font-semibold",
+                           "inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold",
                            theme.bg,
                            theme.text
                         )}
@@ -129,12 +132,15 @@ export function RoleCard({
                         </span>
                      </span>
                   </div>
-                  <p className="ml-1 truncate text-sm text-gray-600">
+                  <p
+                     className="ml-1 truncate text-xs text-gray-600"
+                     title={role.description}
+                  >
                      {role.description}
                   </p>
                </div>
 
-               <div className="hidden w-40 shrink-0 space-y-1.5 sm:block">
+               <div className="hidden w-35 shrink-0 space-y-1.5 sm:block">
                   <div className="flex items-baseline justify-between text-xs">
                      <span className="font-semibold text-gray-700 tabular-nums">
                         {grantedCount}
@@ -178,7 +184,7 @@ export function RoleCard({
             )}
          >
             <div className="overflow-hidden">
-               <div className="space-y-3 border-t border-slate-200 bg-gray-50 p-4">
+               <div className="space-y-3 border-t border-slate-200 bg-gray-50 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                      <h3 className="text-xs font-semibold tracking-wide text-gray-600 uppercase">
                         Permissões concedidas
@@ -196,7 +202,7 @@ export function RoleCard({
                   </div>
 
                   {role.permissions.length === 0 ? (
-                     <p className="text-sm text-gray-500">
+                     <p className="text-xs text-gray-500">
                         Nenhuma permissão atribuída a este perfil
                      </p>
                   ) : (

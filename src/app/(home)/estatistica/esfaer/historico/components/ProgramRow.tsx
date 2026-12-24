@@ -67,7 +67,7 @@ export function ProgramRow({
                : undefined
          }
       >
-         {/* O checkbox tem 14px; o alvo de 24px é o `label` que o abraça
+         {/* O checkbox tem 20px; o alvo de 24px é o `label` que o abraça
              (cresce o elemento da linha, não um halo — ver regra de alvos). */}
          <label className="flex h-[24px] w-[24px] shrink-0 cursor-pointer items-center justify-center">
             <Checkbox
@@ -92,7 +92,7 @@ export function ProgramRow({
             aria-pressed={isolated}
             aria-label={`Isolar ${nome} no gráfico`}
             className={clsx(
-               "min-h-[24px] min-w-0 flex-1 truncate text-left text-sm font-semibold",
+               "min-h-[24px] min-w-0 flex-1 truncate text-left text-xs font-semibold",
                zerado ? "text-slate-500" : "text-slate-900"
             )}
          >
@@ -101,7 +101,7 @@ export function ProgramRow({
 
          <span
             className={clsx(
-               "shrink-0 font-mono text-sm font-semibold tabular-nums",
+               "shrink-0 font-mono text-xs font-semibold tabular-nums",
                zerado ? "text-slate-500" : "text-slate-900"
             )}
          >

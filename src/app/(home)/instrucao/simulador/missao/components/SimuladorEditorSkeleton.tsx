@@ -55,13 +55,13 @@ export function SimuladorEditorSkeleton({
                         {canCreate && (
                            <div
                               data-testid="skeleton-sidebar-action"
-                              className="h-9 flex-1 rounded bg-slate-100"
+                              className="h-8 flex-1 rounded bg-slate-100"
                            />
                         )}
                         {canDelete && (
                            <div
                               data-testid="skeleton-sidebar-action"
-                              className="h-9 flex-1 rounded bg-slate-100"
+                              className="h-8 flex-1 rounded bg-slate-100"
                            />
                         )}
                      </div>
@@ -71,7 +71,7 @@ export function SimuladorEditorSkeleton({
                <div className="flex min-w-0 flex-1 flex-col">
                   <div
                      className={clsx(
-                        "flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-5",
+                        "flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-4",
                         EDITOR_TOP_H
                      )}
                   >
@@ -82,12 +82,12 @@ export function SimuladorEditorSkeleton({
                            <div className="h-3 w-48 rounded bg-slate-100" />
                         </div>
                      </div>
-                     <div className="h-8 w-28 rounded bg-slate-200" />
+                     <div className="h-8 w-16 rounded bg-slate-200 sm:w-32" />
                   </div>
-                  <div className="flex-1 overflow-hidden p-3 sm:p-5">
+                  <div className="flex-1 overflow-hidden p-3 sm:p-4">
                      <div className="mx-auto max-w-4xl space-y-3">
                         <div className="h-24 rounded border border-slate-200 bg-white shadow-sm" />
-                        <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
+                        <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                               {FIELD_SKELETONS.map((item) => (
                                  <div key={item} className="space-y-2">
@@ -96,8 +96,8 @@ export function SimuladorEditorSkeleton({
                                  </div>
                               ))}
                            </div>
-                           <div className="grid grid-cols-3 gap-3 pt-4">
-                              {[0, 1, 2].map((item) => (
+                           <div className="grid grid-cols-3 gap-3 pt-4 sm:grid-cols-5">
+                              {[0, 1, 2, 3, 4].map((item) => (
                                  <div
                                     key={item}
                                     className="h-8 rounded bg-slate-100"

@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, type KeyboardEvent } from "react";
 import { Button, TextInput } from "flowbite-react";
 import { HiPlus, HiX } from "react-icons/hi";
@@ -62,6 +63,8 @@ export function IcaoInput({
       <div>
          <div className="flex gap-2">
             <TextInput
+               sizing="sm"
+               theme={CAMPO_COMPACTO}
                id="icao"
                value={rascunho}
                onChange={(e) => {
@@ -78,6 +81,8 @@ export function IcaoInput({
                aria-invalid={mensagem ? true : undefined}
             />
             <Button
+               size="sm"
+               className="text-xs"
                type="button"
                color="light"
                onClick={adicionar}
@@ -90,7 +95,7 @@ export function IcaoInput({
          </div>
 
          {mensagem && (
-            <p className="mt-1 text-sm text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-600" role="alert">
                {mensagem}
             </p>
          )}
@@ -99,7 +104,7 @@ export function IcaoInput({
             <ul className="mt-2 flex flex-wrap gap-2">
                {value.map((icao) => (
                   <li key={icao}>
-                     <span className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 py-1 pr-1 pl-2.5 font-mono text-sm font-semibold text-slate-700">
+                     <span className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 py-1 pr-1 pl-2.5 font-mono text-xs font-semibold text-slate-700">
                         {icao}
                         <button
                            type="button"

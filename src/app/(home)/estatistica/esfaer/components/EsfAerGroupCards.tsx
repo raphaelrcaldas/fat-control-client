@@ -34,14 +34,14 @@ export function EsfAerGroupCards({ groups }: EsfAerGroupCardsProps) {
                <div
                   key={group.label}
                   className={clsx(
-                     "rounded border-t-4 bg-white p-4 shadow-sm",
+                     "rounded border-t-4 bg-white p-3.5 shadow-sm",
                      styles.border
                   )}
                >
-                  <h3 className={clsx("mb-3 text-sm font-bold", styles.title)}>
+                  <h3 className={clsx("mb-2 text-xs font-bold", styles.title)}>
                      {group.label}
                   </h3>
-                  <div className="space-y-1 text-sm">
+                  <div className="space-y-1 text-xs">
                      <div className="flex justify-between">
                         <span className="text-gray-500">Alocado</span>
                         <span className="font-semibold text-slate-700">

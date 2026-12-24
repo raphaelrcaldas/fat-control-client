@@ -95,12 +95,18 @@ export function SeboResumo({
             </PainelVazio>
          ) : (
             // Altura cravada na moldura, não na tabela: cada linha cai numa
-            // posição fracionária e arredonda para 32,5 ou 33px conforme onde
-            // cai, então somar cinco linhas dava 293 a 294px conforme o filtro.
+            // posição fracionária e arredonda para 34 ou 34,5px conforme onde
+            // cai, então somar cinco linhas não dá um valor
+            // estável.
             // O teto aqui absorve a fração — e a tabela continua tabela, com as
             // colunas alinhadas ao cabeçalho.
             <div className="h-[198px] overflow-hidden">
-               <Table>
+               <Table
+                  theme={{
+                     root: { base: "text-xs" },
+                     head: { cell: { base: "py-1.5" } },
+                  }}
+               >
                   <TableHead>
                      <TableRow>
                         <TableHeadCell className="px-3 normal-case">
@@ -148,7 +154,7 @@ export function SeboResumo({
                            className="bg-white"
                         >
                            <TableCell className="px-3 py-2" colSpan={4}>
-                              <span className="block h-5" />
+                              <span className="block h-4.5" />
                            </TableCell>
                         </TableRow>
                      ))}

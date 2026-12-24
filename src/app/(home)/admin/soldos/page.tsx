@@ -108,9 +108,9 @@ export default function SoldosPage() {
          {semDado ? (
             <div
                role="alert"
-               className="space-y-3 rounded border border-red-300 bg-red-50 p-4"
+               className="space-y-3 rounded border border-red-300 bg-red-50 p-3.5"
             >
-               <p className="text-sm text-red-800">
+               <p className="text-xs text-red-800">
                   {errorMessage ??
                      "Erro ao carregar os soldos. Por favor, tente novamente."}
                </p>
@@ -128,8 +128,8 @@ export default function SoldosPage() {
                {isLoading ? (
                   <SoldoTableSkeleton />
                ) : sortedSoldos.length === 0 ? (
-                  <div className="px-4 py-16 text-center">
-                     <p className="text-sm font-semibold text-slate-600">
+                  <div className="px-4 py-14 text-center">
+                     <p className="text-xs font-semibold text-slate-600">
                         Nenhum soldo encontrado
                      </p>
                      <p className="mt-1 text-xs text-slate-400">

@@ -47,7 +47,7 @@ export function DeletePropostaModal({
                   </span>{" "}
                   serão removidos.
                </p>
-               <p className="mt-2 text-sm text-red-600">
+               <p className="mt-2 text-xs text-red-600">
                   Esta ação não pode ser desfeita.
                </p>
             </>

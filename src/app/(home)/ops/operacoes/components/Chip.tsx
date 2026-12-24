@@ -14,11 +14,10 @@ import type { FuncPessoal, SitPessoal } from "services/routes/ops/operacoes";
  * vertical que deixa varrer as funções de cima a baixo.
  *
  * É `w-`, não `min-w-`: com um mínimo, a palavra mais longa ainda o estoura e
- * volta a destoar — aqui 1rem são 14px (`html { font-size: 87.5% }`), então
- * 5.5rem dava 77px e "Manutenção" pedia 84px.
+ * volta a destoar.
  */
 const BASE =
-   "inline-flex items-center justify-center rounded px-2 py-0.5 text-[10px] leading-4 font-bold tracking-wide uppercase whitespace-nowrap ring-1 ring-inset";
+   "inline-flex items-center justify-center rounded px-2 py-0.5 text-[10px] leading-3 font-bold tracking-wide uppercase whitespace-nowrap ring-1 ring-inset";
 
 export function ChipFuncao({
    func,

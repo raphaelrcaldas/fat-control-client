@@ -49,12 +49,15 @@ export function EsforcoModal({ show, onClose, opNome, esforco }: Props) {
       >
          {esforco.rows.length === 0 ? (
             <div className="flex min-h-70 flex-col items-center justify-center gap-2 px-4 text-center">
-               <p className="text-sm font-semibold text-slate-600">
+               <p className="text-xs font-semibold text-slate-600">
                   Nenhum esforço aéreo registrado nas etapas associadas.
                </p>
             </div>
          ) : (
-            <Table aria-label="Esforço aéreo completo por categoria">
+            <Table
+               aria-label="Esforço aéreo completo por categoria"
+               theme={{ root: { base: "text-xs" } }}
+            >
                <TableHead className="sticky top-0 z-10">
                   <TableRow>
                      <TableHeadCell className="px-4 normal-case">

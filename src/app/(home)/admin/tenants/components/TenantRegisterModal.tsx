@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState, useEffect } from "react";
 import {
    Modal,
@@ -63,13 +64,19 @@ export function TenantRegisterModal({
    };
 
    return (
-      <Modal show={show} onClose={handleClose} size="md">
-         <ModalHeader>Registrar Tenant</ModalHeader>
+      <Modal show={show} onClose={handleClose} size="sm">
+         <ModalHeader>
+            <span className="block text-base sm:text-lg">Registrar Tenant</span>
+         </ModalHeader>
          <form onSubmit={handleSubmit}>
             <ModalBody>
                <div className="space-y-2">
-                  <Label htmlFor="tenant-org">Organização do diretório</Label>
+                  <Label className="text-xs" htmlFor="tenant-org">
+                     Organização do diretório
+                  </Label>
                   <Select
+                     sizing="sm"
+                     theme={CAMPO_COMPACTO}
                      id="tenant-org"
                      value={selectedOrg}
                      onChange={(e) => {
@@ -91,12 +98,12 @@ export function TenantRegisterModal({
                      ))}
                   </Select>
                   {error && (
-                     <p className="text-sm text-red-600" role="alert">
+                     <p className="text-xs text-red-600" role="alert">
                         {error}
                      </p>
                   )}
                   {orgsError && (
-                     <p role="alert" className="text-sm text-red-600">
+                     <p role="alert" className="text-xs text-red-600">
                         Não foi possível carregar as organizações do diretório.{" "}
                         {onRetryOrgs && (
                            <button
@@ -111,7 +118,7 @@ export function TenantRegisterModal({
                      </p>
                   )}
                   {!orgsLoading && !orgsError && availableOrgs.length === 0 && (
-                     <p className="text-sm text-gray-500">
+                     <p className="text-xs text-gray-500">
                         Todas as organizações já são tenants. Cadastre uma nova
                         organização no diretório para registrá-la.
                      </p>
@@ -120,6 +127,8 @@ export function TenantRegisterModal({
             </ModalBody>
             <ModalFooter>
                <Button
+                  className="text-xs"
+                  size="sm"
                   type="submit"
                   color="dark"
                   disabled={
@@ -139,7 +148,13 @@ export function TenantRegisterModal({
                      "Registrar"
                   )}
                </Button>
-               <Button color="gray" onClick={onClose} disabled={isSaving}>
+               <Button
+                  className="text-xs"
+                  size="sm"
+                  color="gray"
+                  onClick={onClose}
+                  disabled={isSaving}
+               >
                   Cancelar
                </Button>
             </ModalFooter>

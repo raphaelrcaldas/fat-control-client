@@ -12,11 +12,11 @@ export default function CrmCardListSkeleton({ cards = 8 }: { cards?: number }) {
                className="flex overflow-hidden rounded border border-slate-200 bg-white shadow-sm"
             >
                <div className="w-1 shrink-0 animate-pulse bg-slate-200" />
-               <div className="min-w-0 flex-1 space-y-1.5 px-3 py-2">
-                  {/* Alturas presas ao texto real (1rem = 14px): nome em
-                      `text-sm` (17,5px), a linha de datas em `text-xs`. */}
-                  <div className="flex h-5 items-center justify-between gap-2">
-                     <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
+               <div className="min-w-0 flex-1 space-y-1.5 px-2.5 py-1.5">
+                  {/* Alturas presas ao texto real (1rem = 16px): nome em
+                      `text-xs` (16px), a linha de datas em `text-xs`. */}
+                  <div className="flex h-4 items-center justify-between gap-2">
+                     <div className="h-3 w-36 animate-pulse rounded bg-slate-200" />
                      <div className="h-3 w-16 animate-pulse rounded bg-slate-100" />
                   </div>
                   <div className="flex h-4 items-center gap-3">

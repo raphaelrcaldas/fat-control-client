@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import {
    Alert,
@@ -122,14 +123,16 @@ export function RoleFormModal({
    return (
       <Modal
          show
-         size="lg"
+         size="md"
          dismissible={!isSaving}
          onClose={() => {
             if (!isSaving) onClose();
          }}
       >
          <ModalHeader className="border-b border-slate-200">
-            {role ? "Editar perfil" : "Novo perfil"}
+            <span className="block text-base sm:text-lg">
+               {role ? "Editar perfil" : "Novo perfil"}
+            </span>
          </ModalHeader>
          {/* `min-h-0` e flex: o corpo rola e o rodapé fica à vista */}
          <form
@@ -140,14 +143,18 @@ export function RoleFormModal({
             <ModalBody>
                <div className="space-y-3">
                   {role && (
-                     <p className="text-sm text-slate-600">
+                     <p className="text-xs text-slate-600">
                         A mudança vale para todos que têm este perfil.
                      </p>
                   )}
 
                   <div className="space-y-1">
-                     <Label htmlFor="perfil-nome">Nome</Label>
+                     <Label className="text-xs" htmlFor="perfil-nome">
+                        Nome
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="perfil-nome"
                         autoComplete="off"
                         disabled={isSaving}
@@ -162,7 +169,7 @@ export function RoleFormModal({
                         <p
                            id="perfil-nome-erro"
                            role="alert"
-                           className="text-sm text-red-600"
+                           className="text-xs text-red-600"
                         >
                            {errors.name.message}
                         </p>
@@ -170,8 +177,12 @@ export function RoleFormModal({
                   </div>
 
                   <div className="space-y-1">
-                     <Label htmlFor="perfil-descricao">Descrição</Label>
+                     <Label className="text-xs" htmlFor="perfil-descricao">
+                        Descrição
+                     </Label>
                      <TextInput
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         id="perfil-descricao"
                         autoComplete="off"
                         disabled={isSaving}
@@ -181,10 +192,12 @@ export function RoleFormModal({
 
                   {!role && (
                      <div className="space-y-1">
-                        <Label htmlFor="perfil-copiar">
+                        <Label className="text-xs" htmlFor="perfil-copiar">
                            Copiar permissões de
                         </Label>
                         <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
                            id="perfil-copiar"
                            defaultValue=""
                            disabled={isSaving}
@@ -213,20 +226,30 @@ export function RoleFormModal({
 
             {apiError && (
                <div className="px-6 py-2">
-                  <Alert color="failure">{apiError}</Alert>
+                  <Alert color="failure" className="text-xs">
+                     {apiError}
+                  </Alert>
                </div>
             )}
 
             <ModalFooter className="flex-wrap justify-between gap-2 border-t border-slate-200">
-               <p role="status" className="text-sm text-slate-600">
+               <p role="status" className="text-xs text-slate-600">
                   {count}{" "}
                   {count === 1 ? "permissão marcada" : "permissões marcadas"}
                </p>
                <div className="ml-auto flex gap-2">
-                  <Button color="light" onClick={onClose} disabled={isSaving}>
+                  <Button
+                     className="text-xs"
+                     size="sm"
+                     color="light"
+                     onClick={onClose}
+                     disabled={isSaving}
+                  >
                      Cancelar
                   </Button>
                   <Button
+                     className="text-xs"
+                     size="sm"
                      type="submit"
                      color="dark"
                      disabled={isSaving || !changed}

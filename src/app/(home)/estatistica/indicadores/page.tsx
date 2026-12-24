@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
 import { Select, Label } from "flowbite-react";
 import { MdInsights } from "react-icons/md";
@@ -31,14 +32,14 @@ export default function IndicadoresPage() {
    return (
       <div className="flex flex-col space-y-2">
          {/* Masthead — mesma linguagem tática das demais telas do sistema */}
-         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+         <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <span
                aria-hidden
                className="bg-primary-600 absolute top-0 left-0 h-full w-1"
             />
 
             <div className="relative flex items-center justify-between gap-4">
-               <div className="flex min-w-0 items-center gap-4">
+               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                      <MdInsights className="h-6 w-6" />
                   </div>
@@ -46,7 +47,10 @@ export default function IndicadoresPage() {
                      <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                         Estatística
                      </span>
-                     <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                     <h1
+                        title="Indicadores"
+                        className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
+                     >
                         Indicadores
                      </h1>
                   </div>
@@ -66,6 +70,8 @@ export default function IndicadoresPage() {
                         id="projeto"
                         value={projeto}
                         onChange={(e) => setProjeto(e.target.value)}
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
                         className="w-36"
                      >
                         <option value="">Todos</option>
@@ -88,7 +94,9 @@ export default function IndicadoresPage() {
                         id="anoRef"
                         value={anoRef}
                         onChange={(e) => setAnoRef(Number(e.target.value))}
-                        className="w-24"
+                        sizing="sm"
+                        theme={CAMPO_COMPACTO}
+                        className="w-20 sm:w-24"
                      >
                         {getYearOptions().map((year) => (
                            <option key={year} value={year}>
@@ -103,7 +111,7 @@ export default function IndicadoresPage() {
 
          {/* Falha de carga nunca pode ser exibida como painel vazio. */}
          {error && (
-            <div className="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div className="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
                <p className="font-semibold">
                   Não foi possível carregar os indicadores.
                </p>
@@ -122,7 +130,7 @@ export default function IndicadoresPage() {
             <IndicadoresSkeleton />
          ) : !data ? null : semDados ? (
             <div className="rounded border border-dashed border-slate-300 bg-slate-50 px-4 py-16 text-center">
-               <p className="text-sm font-semibold text-slate-600">
+               <p className="text-xs font-semibold text-slate-600">
                   Nenhum voo registrado em {anoRef}
                </p>
                <p className="mt-1 text-xs text-slate-500">

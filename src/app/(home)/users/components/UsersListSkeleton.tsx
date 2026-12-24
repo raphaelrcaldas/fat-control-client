@@ -14,9 +14,11 @@ import {
 } from "flowbite-react";
 
 const Bar = ({ className = "" }: { className?: string }) => (
-   <div className={`h-7 rounded bg-slate-200 ${className}`} />
+   <div className={`h-6.5 rounded bg-slate-200 ${className}`} />
 );
 
+// Larguras das barras medidas no texto real (12px): barra mais larga que o
+// conteúdo alarga a coluna e faz o esqueleto rolar por dentro em 1024px.
 function DesktopRow() {
    return (
       <TableRow>
@@ -24,10 +26,10 @@ function DesktopRow() {
             <Bar className="size-5" />
          </TableCell>
          <TableCell>
-            <Bar className="w-10" />
+            <Bar className="w-5" />
          </TableCell>
          <TableCell>
-            <Bar className="w-10" />
+            <Bar className="w-9" />
          </TableCell>
          <TableCell>
             <Bar className="w-12" />
@@ -35,23 +37,24 @@ function DesktopRow() {
          <TableCell>
             <Bar className="w-24" />
          </TableCell>
-         <TableCell>
-            <Bar className="w-40" />
+         {/* Elástica como a da tabela: fica com a sobra, sem alargar. */}
+         <TableCell className="w-full max-w-0">
+            <Bar className="w-40 max-w-full" />
          </TableCell>
          <TableCell>
-            <Bar className="mx-auto w-20" />
+            <Bar className="mx-auto w-14.5" />
          </TableCell>
          <TableCell>
-            <Bar className="mx-auto w-14" />
+            <Bar className="mx-auto w-10.5" />
          </TableCell>
          <TableCell>
-            <Bar className="mx-auto w-16" />
+            <Bar className="mx-auto w-12" />
          </TableCell>
          <TableCell>
-            <Bar className="mx-auto w-16 bg-slate-100" />
+            <Bar className="mx-auto w-10.5 bg-slate-100" />
          </TableCell>
          <TableCell>
-            <Bar className="ml-auto w-7 bg-slate-100" />
+            <Bar className="ml-auto w-6.5 bg-slate-100" />
          </TableCell>
       </TableRow>
    );
@@ -59,24 +62,24 @@ function DesktopRow() {
 
 function MobileCard() {
    return (
-      // As alturas em px vem da MEDIDA do card real (nome 17.5 + completo 14;
-      // rotulo 15 + valor 14): o contorno das barras pode ser mais magro que a
+      // As alturas em px vem da MEDIDA do card real (nome 20 + completo 16;
+      // rotulo 15 + valor 16): o contorno das barras pode ser mais magro que a
       // linha de texto, mas a CAIXA tem de ter a altura exata, senao a lista
       // salta quando os dados chegam.
-      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm">
-         <div className="flex items-center gap-3">
-            <div className="size-10 shrink-0 rounded-full bg-slate-200" />
-            <div className="flex h-[31.5px] min-w-0 flex-1 flex-col justify-center gap-1">
+      <div className="rounded border border-slate-200 bg-white p-2.5 shadow-sm">
+         <div className="flex items-center gap-2.5">
+            <div className="size-9 shrink-0 rounded-full bg-slate-200" />
+            <div className="flex h-9 min-w-0 flex-1 flex-col justify-center gap-1">
                <div className="h-3.5 w-24 rounded bg-slate-200" />
                <div className="h-2.5 w-40 rounded bg-slate-100" />
             </div>
-            <div className="size-5 shrink-0 rounded bg-slate-100" />
+            <div className="size-4 shrink-0 rounded bg-slate-100" />
          </div>
-         <div className="mt-2.5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-2">
+         <div className="mt-2 grid grid-cols-3 gap-3 border-t border-slate-100 pt-2">
             {Array.from({ length: 3 }).map((_, i) => (
                <div
                   key={i}
-                  className="flex h-[29px] flex-col justify-center gap-1"
+                  className="flex h-[31px] flex-col justify-center gap-1"
                >
                   <div className="h-2.5 w-10 rounded bg-slate-100" />
                   <div className="h-3 w-14 rounded bg-slate-200" />
@@ -94,11 +97,12 @@ export function UsersListSkeleton({ rows = 8 }: { rows?: number }) {
          {/* Desktop — mesma moldura e colunas do UserTable */}
          <div aria-hidden className="hidden min-h-100 overflow-x-auto lg:block">
             <Table
+               className="text-xs"
                theme={{
-                  body: { cell: { base: "px-2.5 py-1 xl:px-4" } },
+                  body: { cell: { base: "px-1.5 py-1 xl:px-2.5 2xl:px-4" } },
                   head: {
                      cell: {
-                        base: "bg-gray-50 px-2.5 xl:px-4",
+                        base: "bg-gray-50 px-1.5 xl:px-2.5 2xl:px-4",
                      },
                   },
                }}

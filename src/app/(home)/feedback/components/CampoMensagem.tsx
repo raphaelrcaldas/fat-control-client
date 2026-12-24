@@ -52,7 +52,7 @@ export function CampoMensagem({
                rows={1}
                placeholder="Escreva uma mensagem…"
                aria-label="Mensagem para a administração"
-               className="field-sizing-content max-h-32 min-h-10 resize-none"
+               className="field-sizing-content max-h-32 min-h-9 resize-none text-xs"
             />
             <Button
                type="button"
@@ -61,7 +61,7 @@ export function CampoMensagem({
                disabled={!podeEnviar}
                aria-busy={enviando}
                aria-label="Enviar mensagem"
-               className="h-10 shrink-0 px-3"
+               className="h-9 shrink-0 px-3"
             >
                {enviando ? (
                   <Spinner size="sm" color="white" />

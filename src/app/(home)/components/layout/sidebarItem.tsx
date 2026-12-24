@@ -40,8 +40,8 @@ export default function SidebarItem({
          /* Sem altura mínima no item: ele atravessa a largura da gaveta, e
             uma FAIXA não é alvo compacto — na horizontal Fitts já está
             satisfeito com folga (ver `docs/ai/rules/frontend.md`). O piso de
-            32px fica explícito no filho, que sem ele para em 31,5px. */
-         className={`focus-visible:ring-primary-600 flex w-full items-center gap-3 rounded transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none ${isChild ? "min-h-[32px] px-4 py-2 text-sm" : "px-4 py-3"} ${
+            32px fica explícito no filho. */
+         className={`focus-visible:ring-primary-600 flex w-full items-center gap-2.5 rounded transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none ${isChild ? "min-h-[32px] px-3.5 py-1.5" : "px-3.5 py-2.5"} ${
             isActive
                ? "bg-primary-100 text-primary-700 font-semibold"
                : isChild
@@ -49,8 +49,8 @@ export default function SidebarItem({
                  : "text-gray-700 hover:bg-gray-100"
          } `}
       >
-         <Icon className={`h-5 w-5 shrink-0`} />
-         <span className={isChild ? "text-sm" : "text-base"}>{item.label}</span>
+         <Icon className="h-4 w-4 shrink-0" />
+         <span className={isChild ? "text-xs" : "text-sm"}>{item.label}</span>
       </button>
    );
 }

@@ -65,7 +65,7 @@ export function MilitaresPicker({
 
                   return (
                      <li key={militar.id} className="min-w-0">
-                        <div className="group relative flex min-w-0 items-center gap-3 rounded border border-slate-200 bg-white px-2 py-1 shadow-sm select-none">
+                        <div className="group relative flex min-w-0 items-center gap-1.5 rounded border border-slate-200 bg-white px-2 py-1 shadow-sm select-none">
                            <div
                               className="min-w-0 flex-1 truncate text-xs font-medium whitespace-nowrap text-slate-700 uppercase"
                               title={nomeCompleto}
@@ -104,8 +104,8 @@ export function MilitaresPicker({
          )}
 
          {selecionados.length === 0 && (
-            <div className="flex items-center justify-center rounded border border-slate-200 bg-white px-4 py-8 shadow-sm">
-               <p className="text-sm text-slate-400 italic">
+            <div className="flex items-center justify-center rounded border border-slate-200 bg-white px-3.5 py-7 shadow-sm">
+               <p className="text-xs text-slate-400 italic">
                   Nenhum militar adicionado
                </p>
             </div>

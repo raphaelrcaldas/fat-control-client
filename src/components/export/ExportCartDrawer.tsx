@@ -148,7 +148,7 @@ export function ExportCartDrawer<T>({
             onClick={onClose}
             aria-hidden
          />
-         {/* top-16 = 56px do navbar (raiz do client e 87.5%, 1rem = 14px). */}
+         {/* top-16 = 64px, a altura do navbar (h-16). */}
          <aside
             ref={panelRef as React.RefObject<HTMLElement>}
             role="dialog"
@@ -168,18 +168,18 @@ export function ExportCartDrawer<T>({
                fechando ? "animate-drawer-out" : "animate-drawer-in"
             )}
          >
-            <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+            <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-3.5 py-2.5">
                <div className="flex min-w-0 items-center gap-2.5">
                   <span
                      aria-hidden
-                     className="bg-primary-50 text-primary-600 ring-primary-100 grid size-9 shrink-0 place-items-center rounded-md ring-1 ring-inset"
+                     className="bg-primary-50 text-primary-600 ring-primary-100 grid size-8 shrink-0 place-items-center rounded-md ring-1 ring-inset"
                   >
                      <HiOutlineClipboardList className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
                      <h2
                         id="export-cart-drawer-title"
-                        className="truncate text-base leading-tight font-bold text-slate-900"
+                        className="truncate text-sm leading-tight font-bold text-slate-900"
                      >
                         {title}
                      </h2>
@@ -206,7 +206,7 @@ export function ExportCartDrawer<T>({
                {cart.isEmpty ? (
                   <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
                      <HiOutlineInbox className="h-10 w-10 text-slate-300" />
-                     <p className="text-sm font-medium text-slate-600">
+                     <p className="text-xs font-medium text-slate-600">
                         Carrinho vazio
                      </p>
                      <p className="text-xs text-slate-500">
@@ -236,14 +236,14 @@ export function ExportCartDrawer<T>({
                                  }
                               }}
                               className={clsx(
-                                 "group flex items-center gap-2 px-4 py-2 transition-colors duration-150",
+                                 "group flex items-center gap-2 px-3.5 py-1.5 transition-colors duration-150",
                                  removendo
                                     ? "animate-row-out"
                                     : "animate-enter pointer-fine:hover:bg-slate-50"
                               )}
                            >
                               <div className="min-w-0 flex-1">
-                                 <p className="truncate text-sm font-medium text-slate-800 uppercase">
+                                 <p className="truncate text-xs font-medium text-slate-800 uppercase">
                                     {primary}
                                  </p>
                                  {secondary && (
@@ -272,7 +272,7 @@ export function ExportCartDrawer<T>({
                )}
             </div>
 
-            <footer className="flex items-center justify-between gap-2 border-t border-slate-200 px-4 py-3">
+            <footer className="flex items-center justify-between gap-2 border-t border-slate-200 px-3.5 py-2.5">
                <ClearCartButton
                   count={cart.count}
                   onConfirm={cart.clear}
@@ -282,7 +282,7 @@ export function ExportCartDrawer<T>({
                />
                <Button
                   color="primary"
-                  size="sm"
+                  size="xs"
                   onClick={onExport}
                   disabled={cart.isEmpty}
                >

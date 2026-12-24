@@ -211,7 +211,7 @@ export default function CartoesTable({
       // Rolagem livre na página, sem cabeçalho fixo. `rounded-b`: o card pai
       // não recorta (cortaria menus abertos), então a base arredonda aqui.
       <div className="overflow-x-auto rounded-b">
-         <Table hoverable>
+         <Table hoverable theme={{ root: { base: "text-xs" } }}>
             <TableHead className="border-b border-slate-200 bg-gray-50 text-xs text-gray-700 uppercase">
                <TableRow>
                   <TableHeadCell className="w-1 p-0">

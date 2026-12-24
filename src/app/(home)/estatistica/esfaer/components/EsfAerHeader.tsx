@@ -1,5 +1,6 @@
 "use client";
 
+import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { Button, Checkbox, Label } from "flowbite-react";
 import Link from "next/link";
 import { HiOutlineUpload } from "react-icons/hi";
@@ -33,14 +34,14 @@ export function EsfAerHeader({
    );
 
    return (
-      <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
+      <header className="relative overflow-hidden rounded border border-slate-200 bg-white px-5 py-4 shadow-sm">
          <span
             aria-hidden
             className="bg-primary-600 absolute top-0 left-0 h-full w-1"
          />
 
-         <div className="relative flex items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-4">
+         <div className="relative flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                <div className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
                   <TbChartAreaLine className="h-6 w-6" />
                </div>
@@ -48,7 +49,10 @@ export function EsfAerHeader({
                   <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
                      Estatística
                   </span>
-                  <h1 className="text-2xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                  <h1
+                     title="Esforço Aéreo"
+                     className="truncate text-xl leading-none font-extrabold tracking-tight text-slate-900 sm:text-[28px]"
+                  >
                      Esforço Aéreo
                   </h1>
                </div>
@@ -61,7 +65,7 @@ export function EsfAerHeader({
                   as={Link}
                   href={`/estatistica/esfaer/historico?ano=${anoRef}`}
                   color="light"
-                  size="sm"
+                  size="xs"
                   className="hidden font-semibold whitespace-nowrap sm:flex"
                >
                   <TbHistory className="mr-2 h-4 w-4" />
@@ -77,7 +81,7 @@ export function EsfAerHeader({
                   />
                   <Label
                      htmlFor="showSimulador"
-                     className="cursor-pointer text-sm text-gray-600"
+                     className="cursor-pointer text-xs text-gray-600"
                   >
                      Exibir simulador
                   </Label>
@@ -86,7 +90,7 @@ export function EsfAerHeader({
                <PermBased resource="estatistica.esf_aer" requiredPerm="update">
                   <Button
                      color="primary"
-                     size="sm"
+                     size="xs"
                      onClick={onImport}
                      className="hidden font-semibold whitespace-nowrap sm:flex"
                   >
@@ -98,15 +102,18 @@ export function EsfAerHeader({
                <div className="flex items-center gap-2">
                   <Label
                      htmlFor="anoRef"
-                     className="sr-only font-medium text-gray-700 sm:not-sr-only"
+                     className="sr-only text-xs font-medium text-gray-700 sm:not-sr-only"
                   >
                      Ano Referência
                   </Label>
                   <SelectDaUrl
                      id="anoRef"
                      value={anoRef}
+                     sizing="sm"
+                     // O `sm` do Flowbite só reduz a fonte a partir de 640px.
+                     theme={CAMPO_COMPACTO}
                      onChange={(value) => onAnoRefChange(Number(value))}
-                     className="w-24"
+                     className="w-20 sm:w-24"
                   >
                      {yearOptions.map((year) => (
                         <option key={year} value={year}>
