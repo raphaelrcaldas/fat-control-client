@@ -258,7 +258,7 @@ export function NotificacoesBell() {
                         "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white tabular-nums ring-2 ring-white",
                         // Contador falhou: cinza neutro — "?" é incerteza, não
                         // é o mesmo sinal de "há N novidades".
-                        contadorError ? "bg-slate-400" : "bg-primary-600"
+                        contadorError ? "bg-slate-400" : "bg-primary"
                      )}
                   >
                      {contadorError ? "?" : naoLidas > 9 ? "9+" : naoLidas}

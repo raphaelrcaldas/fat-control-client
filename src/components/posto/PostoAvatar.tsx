@@ -24,7 +24,7 @@ const tom = (percentual: number) =>
 export function PostoAvatar({
    posto,
    className,
-   fallbackClassName = "bg-primary-600 text-sm text-white",
+   fallbackClassName = "bg-primary text-sm text-white",
    neutro = false,
    decorativo = false,
 }: PostoAvatarProps) {

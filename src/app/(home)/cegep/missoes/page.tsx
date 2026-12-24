@@ -62,7 +62,7 @@ const tabsTheme = {
             default: {
                base: "rounded px-3 py-2.5 md:px-5",
                active: {
-                  on: "bg-primary-600 text-white shadow-sm",
+                  on: "bg-primary text-white shadow-sm",
                   off: "text-slate-600 hover:bg-primary-600/10",
                },
             },

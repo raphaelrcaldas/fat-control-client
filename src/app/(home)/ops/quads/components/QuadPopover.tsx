@@ -16,7 +16,7 @@ export function QuadPopover({ quad }: { quad: Quad }) {
             CELULA_QUADRINHO,
             LARGURA_POR_VISUAL[visual],
             quad.value
-               ? "bg-primary-600 hover:bg-primary-700"
+               ? "bg-primary hover:bg-primary-800"
                : "bg-slate-500 hover:bg-slate-700"
          )}
       >

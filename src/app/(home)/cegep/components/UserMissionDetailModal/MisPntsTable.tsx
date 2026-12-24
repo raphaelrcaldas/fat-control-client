@@ -181,7 +181,7 @@ export function MisPntsTable({
                </div>
             </div>
 
-            <div className="bg-primary-600 rounded px-3 py-2.5 shadow-md">
+            <div className="bg-primary rounded px-3 py-2.5 shadow-md">
                <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-white uppercase">
                      Valor Total

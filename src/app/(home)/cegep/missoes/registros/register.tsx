@@ -142,7 +142,7 @@ export function RegisPage() {
                                  className={clsx(
                                     "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors",
                                     viewMode === "cards"
-                                       ? "bg-primary-600 text-white"
+                                       ? "bg-primary text-white"
                                        : "bg-white text-gray-600 hover:bg-gray-50"
                                  )}
                               >
@@ -156,7 +156,7 @@ export function RegisPage() {
                                  className={clsx(
                                     "flex items-center gap-1.5 border-l border-slate-200 px-3 py-1.5 text-xs font-medium transition-colors",
                                     viewMode === "table"
-                                       ? "bg-primary-600 text-white"
+                                       ? "bg-primary text-white"
                                        : "bg-white text-gray-600 hover:bg-gray-50"
                                  )}
                               >

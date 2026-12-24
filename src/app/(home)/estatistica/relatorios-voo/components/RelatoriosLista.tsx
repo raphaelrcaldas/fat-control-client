@@ -47,7 +47,7 @@ export function RelatoriosLista({ grupos, selecionado, onSelecionar }: Props) {
                            className={clsx(
                               "justify-self-start rounded px-1.5 py-0.5 font-mono text-xs font-bold",
                               ativo
-                                 ? "bg-primary-600 text-white"
+                                 ? "bg-primary text-white"
                                  : "bg-slate-100 text-slate-700"
                            )}
                         >

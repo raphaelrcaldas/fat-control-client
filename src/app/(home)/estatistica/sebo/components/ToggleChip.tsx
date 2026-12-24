@@ -18,7 +18,7 @@ export function ToggleChip({
    active,
    onToggle,
    children,
-   activeClass = "bg-primary-600 text-white",
+   activeClass = "bg-primary text-white",
    className,
 }: ToggleChipProps) {
    return (

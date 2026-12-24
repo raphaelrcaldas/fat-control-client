@@ -41,10 +41,10 @@ export function RelatoriosFiltros(props: Props) {
          "inline-flex min-h-[28px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold",
          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
          ativo
-            ? "bg-primary-600 border-primary-600 text-white"
+            ? "bg-primary border-primary text-white"
             : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
       );
-   // No chip ativo (branco sobre `primary-600`) o contador fica com
+   // No chip ativo (branco sobre `primary`) o contador fica com
    // opacidade total — `opacity-75` reprovava contraste AA. No inativo com
    // contagem 0, `text-slate-500` (não `slate-400`: ~2,6:1 no branco,
    // reprova contraste AA) em vez de `opacity-75`.

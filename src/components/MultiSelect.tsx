@@ -283,7 +283,7 @@ export function MultiSelect({
                         aria-hidden
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
                            isSelected
-                              ? "border-primary-600 bg-primary-600"
+                              ? "border-primary bg-primary"
                               : "border-gray-300 bg-white"
                         }`}
                      >
@@ -351,7 +351,7 @@ export function MultiSelect({
             >
                <span className="truncate">{displayText}</span>
                {selected.length > 1 && (
-                  <span className="bg-primary-600 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white">
+                  <span className="bg-primary inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white">
                      {selected.length}
                   </span>
                )}

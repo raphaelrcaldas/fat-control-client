@@ -214,7 +214,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
          {/* Cabeçalho */}
          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-700">
             <div className="flex items-center gap-3">
-               <div className="bg-primary-600 flex size-9 items-center justify-center rounded-md shadow">
+               <div className="bg-primary flex size-9 items-center justify-center rounded-md shadow">
                   <HiOutlineClipboardList className="size-5 text-white" />
                </div>
                <div>
@@ -328,7 +328,7 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
                               />
                               {dateCount > 0 && (
                                  <div className="border-primary-100 bg-primary-50 dark:border-primary-900/40 dark:bg-primary-950/40 flex items-center gap-2 rounded border px-3 py-2">
-                                    <span className="bg-primary-600 inline-flex size-5 items-center justify-center rounded text-[11px] font-bold text-white">
+                                    <span className="bg-primary inline-flex size-5 items-center justify-center rounded text-[11px] font-bold text-white">
                                        {dateCount}
                                     </span>
                                     <span className="text-primary-700 dark:text-primary-300 text-xs font-medium">

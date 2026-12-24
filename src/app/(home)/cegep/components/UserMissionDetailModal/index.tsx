@@ -42,10 +42,10 @@ export function UserMissionDetailModal({
              ModalContent (tema define `rounded`), senão sobra branco nos cantos */}
          <div className="relative flex max-h-[90vh] flex-col overflow-hidden rounded">
             {/* Header */}
-            <div className="from-primary-500 to-primary-700 shrink-0 bg-linear-to-r p-3.5 text-white">
+            <div className="from-primary to-primary-800 shrink-0 bg-linear-to-r p-3.5 text-white">
                <button
                   onClick={onClose}
-                  className="absolute top-3 right-3 z-10 rounded p-1.5 transition-colors hover:bg-white/20"
+                  className="absolute top-3 right-3 z-10 rounded p-1.5 transition-colors hover:bg-black/15"
                   aria-label="Fechar"
                >
                   <HiX className="h-5 w-5" />
@@ -54,7 +54,7 @@ export function UserMissionDetailModal({
                <div className="flex flex-wrap items-start justify-between gap-3 sm:mr-10 sm:gap-4">
                   {/* Documento e Militar */}
                   <div className="mr-7 flex min-w-0 flex-1 items-center gap-3 sm:mr-0">
-                     <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md border-2 border-white/30 bg-white/20 backdrop-blur-sm">
+                     <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md border-2 border-white/30 bg-black/15">
                         <span className="text-[10px] font-medium uppercase">
                            {missao.tipo_doc}
                         </span>
@@ -88,21 +88,17 @@ export function UserMissionDetailModal({
 
                   {/* Datas */}
                   <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:gap-3">
-                     <div className="flex items-center gap-2 rounded bg-white/20 px-2 py-1.5 text-xs sm:px-3">
+                     <div className="flex items-center gap-2 rounded bg-black/15 px-2 py-1.5 text-xs sm:px-3">
                         <HiCalendar className="h-4 w-4 shrink-0" />
                         <div className="flex flex-col">
-                           <span className="text-primary-100 text-[10px]">
-                              Afastamento
-                           </span>
+                           <span className="text-[10px]">Afastamento</span>
                            <span className="font-mono">{afast}</span>
                         </div>
                      </div>
-                     <div className="flex items-center gap-2 rounded bg-white/20 px-2 py-1.5 text-xs sm:px-3">
+                     <div className="flex items-center gap-2 rounded bg-black/15 px-2 py-1.5 text-xs sm:px-3">
                         <HiCalendar className="h-4 w-4 shrink-0" />
                         <div className="flex flex-col">
-                           <span className="text-primary-100 text-[10px]">
-                              Regresso
-                           </span>
+                           <span className="text-[10px]">Regresso</span>
                            <span className="font-mono">{regres}</span>
                         </div>
                      </div>

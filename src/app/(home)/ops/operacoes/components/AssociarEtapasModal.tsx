@@ -121,7 +121,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                <h3 className="text-base leading-tight font-bold text-slate-800">
                   {op.nome}
                </h3>
-               <span className="bg-primary-600 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-bold text-white tabular-nums">
+               <span className="bg-primary inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-bold text-white tabular-nums">
                   <MdCalendarToday className="h-4 w-4" />
                   {isoDateToString(op.data_inicio)} –{" "}
                   {isoDateToString(op.data_fim)}
@@ -151,7 +151,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                         className={clsx(
                            "rounded-md px-2 py-1.5 text-[11px] font-bold transition-colors",
                            anvFilter === null
-                              ? "bg-primary-600 text-white"
+                              ? "bg-primary text-white"
                               : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                         )}
                      >
@@ -167,7 +167,7 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
                            className={clsx(
                               "rounded-md px-2 py-1.5 font-mono text-[11px] font-bold transition-colors",
                               anvFilter === a
-                                 ? "bg-primary-600 text-white"
+                                 ? "bg-primary text-white"
                                  : "bg-primary-50 text-primary-700 hover:bg-primary-100"
                            )}
                         >

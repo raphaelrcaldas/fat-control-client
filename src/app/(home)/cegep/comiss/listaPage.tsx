@@ -331,7 +331,7 @@ export function ListaPage() {
                      {outrosFiltros > 0 && (
                         <span
                            aria-hidden
-                           className="bg-primary-600 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white md:hidden"
+                           className="bg-primary flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white md:hidden"
                         >
                            {outrosFiltros}
                         </span>
@@ -339,7 +339,7 @@ export function ListaPage() {
                      {hasActiveFilters && (
                         <span
                            aria-hidden
-                           className="bg-primary-600 hidden h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white md:flex"
+                           className="bg-primary hidden h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white md:flex"
                         >
                            {activeFilterCount}
                         </span>
