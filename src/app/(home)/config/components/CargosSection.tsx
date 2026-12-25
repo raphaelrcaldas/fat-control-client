@@ -12,6 +12,7 @@ import {
    type Cargo,
    type CargoTitular,
 } from "services/routes/config";
+import { ApiError } from "services/Api";
 import type { UserPublic } from "services/routes/users";
 import { SearchUser } from "../../users/components/searchUser";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -47,42 +48,37 @@ export function CargosSection() {
    // A busca de usuários já vem escopada pela org ativa (o backend filtra por
    // User.unidade), então não há como escolher militar de outra unidade aqui.
    async function handleSelectUser(user: UserPublic) {
-      if (!editando) return;
+      if (!editando || setMutation.isPending) return;
       try {
-         const result = await setMutation.mutateAsync({
-            cargo: editando,
-            userId: user.id,
-         });
-         push(
-            result.ok
-               ? { type: "success", message: "Titular definido!" }
-               : {
-                    type: "error",
-                    message: result.message || "Erro ao definir o titular",
-                 }
-         );
+         await setMutation.mutateAsync({ cargo: editando, userId: user.id });
+         push({ type: "success", message: "Titular definido!" });
+         // Recusado, a janela fica aberta para escolher de novo
+         setEditando(null);
       } catch (err) {
          console.error("setCargo failed", err);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      } finally {
-         setEditando(null);
+         push({
+            type: "error",
+            message:
+               err instanceof ApiError
+                  ? err.message
+                  : "Ocorreu um erro inesperado",
+         });
       }
    }
 
    async function handleRemove(cargo: Cargo) {
       try {
-         const result = await deleteMutation.mutateAsync(cargo);
-         push(
-            result.ok
-               ? { type: "success", message: "Titular removido!" }
-               : {
-                    type: "error",
-                    message: result.message || "Erro ao remover o titular",
-                 }
-         );
+         await deleteMutation.mutateAsync(cargo);
+         push({ type: "success", message: "Titular removido!" });
       } catch (err) {
          console.error("deleteCargo failed", err);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
+         push({
+            type: "error",
+            message:
+               err instanceof ApiError
+                  ? err.message
+                  : "Ocorreu um erro inesperado",
+         });
       }
    }
 
@@ -203,6 +199,8 @@ export function CargosSection() {
                if (!show) setEditando(null);
             }}
             setUser={handleSelectUser}
+            manterAberto
+            salvando={setMutation.isPending}
          />
       </section>
    );

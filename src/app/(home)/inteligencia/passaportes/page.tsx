@@ -36,14 +36,11 @@ const NOUN = { one: "militar", many: "militares" };
 export default function PassaportesPage() {
    const filters = usePassaportesFilters();
 
-   const {
-      data: passaportesData = [],
-      isLoading,
-      isFetching,
-      isError,
-      error,
-      refetch,
-   } = usePassaportes(filters.queryParams);
+   const { data, isLoading, isFetching, isError, error, refetch } =
+      usePassaportes(filters.queryParams);
+   const passaportesData = data ?? [];
+   // Lista vazia carregada também é dado; sem dado não há o que contar
+   const semDados = isError && !data;
 
    const { sortedData, passaporteStats, visaStats } = usePassaportesView(
       passaportesData,
@@ -163,6 +160,7 @@ export default function PassaportesPage() {
                onStatusFilterChange={filters.setStatusFilter}
                totalCount={passaportesData.length}
                filteredCount={sortedData.length}
+               semDados={semDados}
                isLoading={booting}
                hasActiveFilters={filters.hasActiveFilters}
                onClearFilters={filters.clearFilters}
@@ -177,7 +175,7 @@ export default function PassaportesPage() {
                      <PassaportesTableSkeleton />
                   </div>
                </>
-            ) : isError && passaportesData.length === 0 ? (
+            ) : semDados ? (
                <ErrorState
                   embedded
                   title="Não foi possível carregar os passaportes"

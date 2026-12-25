@@ -28,6 +28,7 @@ import {
 } from "utils/dateHandler";
 import { ExcluirRelatorioModal } from "./ExcluirRelatorioModal";
 import { formatSize } from "@/../utils/formatSize";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface Props {
    relatorio: RelatorioVoo;
@@ -216,6 +217,16 @@ export function RelatorioPainel({
             </div>
          </div>
 
+         {/* Atualização que falhou com o PDF em tela: mantém e avisa */}
+         {arquivo.isError && arquivo.data && (
+            <StaleNotice
+               className="m-2"
+               message="Não foi possível atualizar o PDF"
+               onRetry={arquivo.refetch}
+               retrying={arquivo.isFetching}
+            />
+         )}
+
          <div
             className={clsx(
                "bg-slate-100",
@@ -237,7 +248,7 @@ export function RelatorioPainel({
                >
                   <span className="sr-only">Carregando PDF…</span>
                </div>
-            ) : arquivo.isError || !arquivo.data ? (
+            ) : !arquivo.data ? (
                <p className="p-5 text-center text-xs text-red-700">
                   Não foi possível abrir o PDF.
                </p>

@@ -39,12 +39,13 @@ export default function TenantsPage() {
    // Query secundária (só alimenta o select de "Registrar"): a falha dela é
    // dita dentro do modal, não vira "todas as organizações já são tenants"
    const {
-      data: organizacoes = [],
+      data: organizacoesData,
       isLoading: orgsLoading,
       isFetching: orgsFetching,
       isError: orgsError,
       refetch: refetchOrgs,
    } = useOrganizacoes();
+   const organizacoes = organizacoesData ?? [];
    const tenants = useMemo(() => tenantsData ?? [], [tenantsData]);
    const createMutation = useCreateTenant();
    const updateMutation = useUpdateTenant();
@@ -198,7 +199,7 @@ export default function TenantsPage() {
             show={showRegisterModal}
             availableOrgs={availableOrgs}
             orgsLoading={orgsLoading}
-            orgsError={orgsError}
+            orgsError={orgsError && !organizacoesData}
             orgsFetching={orgsFetching}
             onRetryOrgs={() => refetchOrgs()}
             isSaving={createMutation.isPending}

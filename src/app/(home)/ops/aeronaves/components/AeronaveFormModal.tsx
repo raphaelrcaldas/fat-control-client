@@ -77,10 +77,12 @@ export function AeronaveFormModal({
    const createMutation = useCreateAeronave();
    const updateMutation = useUpdateAeronave();
    const {
-      data: projetos = [],
+      data: projetosData,
       isLoading: projetosCarregando,
-      isError: projetosErro,
+      isError: projetosFalhou,
    } = useOrgProjetos();
+   const projetos = projetosData ?? [];
+   const projetosErro = projetosFalhou && !projetosData;
 
    const [formData, setFormData] = useState<AeronaveFormData>(
       defaultAeronaveValues

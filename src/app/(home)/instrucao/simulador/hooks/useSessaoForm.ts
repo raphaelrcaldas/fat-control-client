@@ -156,13 +156,16 @@ export function useSessaoForm({
 
    const isPending = createMissaoWithEtapas.isPending;
    const isLoadingData = loadingEsfAer || loadingTipos;
+   // Com catálogo em cache, a falha de atualização não bloqueia o lançamento.
    const isCatalogConfigurationError =
       !isLoadingData &&
-      !isEsfAerError &&
-      !isTiposMissaoError &&
-      (!smlEsfAer || !tiposMissaoData?.length);
+      !!esfAerData &&
+      !!tiposMissaoData &&
+      (!smlEsfAer || !tiposMissaoData.length);
    const isDataError =
-      isEsfAerError || isTiposMissaoError || isCatalogConfigurationError;
+      (isEsfAerError && !esfAerData) ||
+      (isTiposMissaoError && !tiposMissaoData) ||
+      isCatalogConfigurationError;
    const dataError = esfAerError ?? tiposMissaoError;
    const dataErrorMessage = isCatalogConfigurationError
       ? !smlEsfAer

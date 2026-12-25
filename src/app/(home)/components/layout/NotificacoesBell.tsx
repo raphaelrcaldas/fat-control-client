@@ -54,6 +54,8 @@ export function NotificacoesBell() {
    const queryClient = useQueryClient();
    const pathname = usePathname();
    const { data: contador, isError: contadorError } = useContadorNotificacoes();
+   // Só é "indisponível" sem número nenhum: com o último conhecido, fica ele
+   const semContagem = contadorError && !contador;
    // Só busca a lista com o popover aberto; o cache mantém os itens na
    // reabertura enquanto o refetch corre por trás.
    const {
@@ -124,7 +126,7 @@ export function NotificacoesBell() {
    );
    const mostrarMarcarTodas = naoLidas > 0 || temDiretaNaoLidaNaLista;
 
-   const ariaLabel = contadorError
+   const ariaLabel = semContagem
       ? "Notificações (contagem indisponível)"
       : naoLidas > 0
         ? `Notificações, ${naoLidas} não lida${naoLidas > 1 ? "s" : ""}`
@@ -249,7 +251,7 @@ export function NotificacoesBell() {
                   className="text-primary-600 h-5 w-5"
                   aria-hidden
                />
-               {(naoLidas > 0 || contadorError) && (
+               {(naoLidas > 0 || semContagem) && (
                   <span
                      aria-hidden
                      className={clsx(
@@ -259,10 +261,10 @@ export function NotificacoesBell() {
                         "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white tabular-nums ring-2 ring-white",
                         // Contador falhou: cinza neutro — "?" é incerteza, não
                         // é o mesmo sinal de "há N novidades".
-                        contadorError ? "bg-slate-400" : "bg-primary"
+                        semContagem ? "bg-slate-400" : "bg-primary"
                      )}
                   >
-                     {contadorError ? "?" : naoLidas > 9 ? "9+" : naoLidas}
+                     {semContagem ? "?" : naoLidas > 9 ? "9+" : naoLidas}
                   </span>
                )}
             </button>

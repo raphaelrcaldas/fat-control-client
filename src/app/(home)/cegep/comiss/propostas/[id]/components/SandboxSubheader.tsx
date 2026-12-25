@@ -19,6 +19,8 @@ interface SandboxSubheaderProps {
    onAnoChange: (ano: number) => void;
    isDirty: boolean;
    isSaving: boolean;
+   /** Há linha a caminho: salvar agora a perderia no eco do servidor. */
+   buscandoRemun: boolean;
    onSave: () => void;
    /**
     * Navegação para fora do sandbox. Sempre pela página, que é quem sabe se há
@@ -43,6 +45,7 @@ export function SandboxSubheader({
    onAnoChange,
    isDirty,
    isSaving,
+   buscandoRemun,
    onSave,
    onNavigate,
    podeEditar,
@@ -81,12 +84,14 @@ export function SandboxSubheader({
                      size="xs"
                      color="primary"
                      onClick={onSave}
-                     disabled={!isDirty || isSaving}
+                     disabled={!isDirty || isSaving || buscandoRemun}
                      aria-busy={isSaving}
                      title={
-                        isDirty
-                           ? "Salvar as alterações da proposta"
-                           : "Nenhuma alteração pendente"
+                        buscandoRemun
+                           ? "Buscando remuneração"
+                           : isDirty
+                             ? "Salvar as alterações da proposta"
+                             : "Nenhuma alteração pendente"
                      }
                   >
                      {isSaving ? (

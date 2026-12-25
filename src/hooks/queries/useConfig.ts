@@ -5,6 +5,7 @@ import {
    deleteCargo,
    type Cargo,
 } from "services/routes/config";
+import { ApiError } from "services/Api";
 
 // ========================================
 // Query Keys
@@ -38,8 +39,22 @@ export function useCargos(activeOrg: string | null) {
 export function useSetCargo(activeOrg: string | null) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: ({ cargo, userId }: { cargo: Cargo; userId: number }) =>
-         setCargo(cargo, userId),
+      mutationFn: async ({
+         cargo,
+         userId,
+      }: {
+         cargo: Cargo;
+         userId: number;
+      }) => {
+         const result = await setCargo(cargo, userId);
+         if (!result.ok) {
+            throw new ApiError(
+               result.message || "Erro ao definir o titular",
+               result.errors
+            );
+         }
+         return result;
+      },
       onSuccess: () => {
          queryClient.invalidateQueries({
             queryKey: configKeys.cargos(activeOrg),
@@ -51,7 +66,16 @@ export function useSetCargo(activeOrg: string | null) {
 export function useDeleteCargo(activeOrg: string | null) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (cargo: Cargo) => deleteCargo(cargo),
+      mutationFn: async (cargo: Cargo) => {
+         const result = await deleteCargo(cargo);
+         if (!result.ok) {
+            throw new ApiError(
+               result.message || "Erro ao remover o titular",
+               result.errors
+            );
+         }
+         return result;
+      },
       onSuccess: () => {
          queryClient.invalidateQueries({
             queryKey: configKeys.cargos(activeOrg),

@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, {
+   createContext,
+   useContext,
+   useState,
+   useCallback,
+   useEffect,
+} from "react";
+import { createPortal } from "react-dom";
 import {
    MdCheckCircle,
    MdError,
@@ -94,6 +101,9 @@ function ToastItem({
                : "translate-y-0 scale-100 opacity-100"
          } `}
          role="alert"
+         // Tocar no aviso não tira o foco de quem o tinha: caindo no `body`, o
+         // Esc seguinte fechava as duas janelas empilhadas de uma vez.
+         onMouseDown={(e) => e.preventDefault()}
       >
          <div className="relative p-3.5">
             <div className="flex items-start gap-3">
@@ -142,6 +152,9 @@ function ToastItem({
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
    const [toasts, setToasts] = useState<Toast[]>([]);
+   // O portal só existe no cliente: no servidor não há `document`.
+   const [montado, setMontado] = useState(false);
+   useEffect(() => setMontado(true), []);
 
    const push = useCallback((t: Omit<Toast, "id">) => {
       const id = String(Date.now()) + Math.random().toString(36).slice(2, 8);
@@ -173,15 +186,28 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
          {/* Largura explicita: ancorado so em `left-1/2`, o container encolhia
              para a metade direita da tela e o toast ficava com ~185px no mobile
              (22 caracteres por linha). No mobile fica embaixo para nao cobrir o
-             cabecalho e o botao de salvar da pagina. */}
-         <div
-            aria-live="assertive"
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto"
-         >
-            {toasts.map((toast) => (
-               <ToastItem key={toast.id} toast={toast} onRemove={remove} />
-            ))}
-         </div>
+             cabecalho e o botao de salvar da pagina; com um Modal aberto vai
+             para o topo, para nao cobrir os botoes do rodape da janela. O
+             seletor mira o Modal, e nao `[role=dialog]`: Drawer fechado segue
+             montado com esse role. */}
+         {/* Portal no `body`: dentro da raiz do app, tocar no aviso contava
+             como clique fora e fechava o Modal `dismissible`. */}
+         {montado &&
+            createPortal(
+               <div
+                  aria-live="assertive"
+                  className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto [body:has([data-testid=modal-overlay]_[role=dialog])_&]:top-0 [body:has([data-testid=modal-overlay]_[role=dialog])_&]:bottom-auto"
+               >
+                  {toasts.map((toast) => (
+                     <ToastItem
+                        key={toast.id}
+                        toast={toast}
+                        onRemove={remove}
+                     />
+                  ))}
+               </div>,
+               document.body
+            )}
 
          {/* CSS Animation */}
          <style jsx global>{`

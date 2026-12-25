@@ -102,8 +102,11 @@ export default function PropostaSandboxPage() {
    const [showAdd, setShowAdd] = useState(false);
    const [showComparar, setShowComparar] = useState(false);
    const [linhaEditandoId, setLinhaEditandoId] = useState<string | null>(null);
-   // Militar cuja remuneração está sendo buscada — o item do modal espera.
-   const [buscandoRemunId, setBuscandoRemunId] = useState<number | null>(null);
+   // Militares com a remuneração em busca: cada item do modal espera e o
+   // Salvar fica travado, senão o eco do servidor descartaria a linha.
+   const [buscandoRemunIds, setBuscandoRemunIds] = useState<
+      ReadonlySet<number>
+   >(() => new Set());
    // Destino de uma navegação para fora barrada pelo rascunho pendente.
    const [saidaPendente, setSaidaPendente] = useState<string | null>(null);
 
@@ -206,7 +209,8 @@ export default function PropostaSandboxPage() {
 
    const handleToggleMilitar = useCallback(
       async (user: UserPublic, selecionado: boolean) => {
-         if (!cenarioAtivoId || !draft) return;
+         // O modal fica em portal, fora do `fieldset` travado no envio.
+         if (!cenarioAtivoId || !draft || isSaving) return;
          if (!selecionado) {
             const alvo = draft.cenarios
                .find((c) => c.localId === cenarioAtivoId)
@@ -219,7 +223,7 @@ export default function PropostaSandboxPage() {
          // lista de busca inteira: é PII, e quem só apareceu num resultado de
          // busca não tem por que ter o salário carregado.
          const cenarioAlvo = cenarioAtivoId;
-         setBuscandoRemunId(user.id);
+         setBuscandoRemunIds((ids) => new Set(ids).add(user.id));
          let base = 0;
          try {
             const { remuneracao } = await queryClient.fetchQuery(
@@ -250,7 +254,11 @@ export default function PropostaSandboxPage() {
                type: semPermissao ? "warning" : "error",
             });
          } finally {
-            setBuscandoRemunId(null);
+            setBuscandoRemunIds((ids) => {
+               const restantes = new Set(ids);
+               restantes.delete(user.id);
+               return restantes;
+            });
          }
 
          // O rascunho pode ter mudado durante o `await`: o modal é dismissível,
@@ -285,7 +293,7 @@ export default function PropostaSandboxPage() {
             });
          }
       },
-      [actions, ano, cenarioAtivoId, draft, push, queryClient]
+      [actions, ano, cenarioAtivoId, draft, isSaving, push, queryClient]
    );
 
    const handleRemoveLinha = useCallback(
@@ -304,15 +312,18 @@ export default function PropostaSandboxPage() {
       [actions, cenarioAtivoId]
    );
 
+   // Linha a caminho também se perde na saída, mesmo sem rascunho alterado.
+   const temPendencia = isDirty || buscandoRemunIds.size > 0;
+
    // Saída pelos controles DESTA tela: com rascunho pendente, abre a janela de
    // confirmação antes de navegar. Menu lateral (links), voltar do navegador,
    // F5 e fechar aba ficam com o `useUnsavedChangesGuard`.
    const navegar = useCallback(
       (href: string) => {
-         if (isDirty) setSaidaPendente(href);
+         if (temPendencia) setSaidaPendente(href);
          else router.push(href);
       },
-      [isDirty, router]
+      [temPendencia, router]
    );
 
    const handleSave = useCallback(async () => {
@@ -333,7 +344,7 @@ export default function PropostaSandboxPage() {
       }
    }, [push, save]);
 
-   useUnsavedChangesGuard({ enabled: isDirty });
+   useUnsavedChangesGuard({ enabled: temPendencia });
 
    if (!hasPerm("cegep.comiss.propostas", "view")) {
       return (
@@ -372,6 +383,7 @@ export default function PropostaSandboxPage() {
             onAnoChange={setAnoEscolhido}
             isDirty={isDirty}
             isSaving={isSaving}
+            buscandoRemun={buscandoRemunIds.size > 0}
             onSave={handleSave}
             onNavigate={navegar}
             podeEditar={podeEditar}
@@ -428,7 +440,7 @@ export default function PropostaSandboxPage() {
                   onClose={() => setShowAdd(false)}
                   selecionadosIds={militaresNoCenario}
                   onToggle={handleToggleMilitar}
-                  buscandoRemunId={buscandoRemunId}
+                  buscandoRemunIds={buscandoRemunIds}
                   conflitosIds={conflitosIds}
                   conflitosIndisponiveis={comissAbertosError}
                   cenarioNome={cenarioAtivo.nome}

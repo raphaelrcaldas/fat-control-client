@@ -106,12 +106,16 @@ export function useSimuladorMissaoDraft(
    const seenMissao = useRef(missao);
    const savingRef = useRef(false);
    const isLoadingData = esfAer.isLoading || tipos.isLoading;
+   // Com catálogo em cache, a falha de atualização não bloqueia a sessão.
    const isConfigurationError =
       !isLoadingData &&
-      !esfAer.isError &&
-      !tipos.isError &&
-      (!smlEsfAer || !tipos.data?.length);
-   const isDataError = esfAer.isError || tipos.isError || isConfigurationError;
+      !!esfAer.data &&
+      !!tipos.data &&
+      (!smlEsfAer || !tipos.data.length);
+   const isDataError =
+      (esfAer.isError && !esfAer.data) ||
+      (tipos.isError && !tipos.data) ||
+      isConfigurationError;
    const error = esfAer.error ?? tipos.error;
    const dataErrorMessage = isConfigurationError
       ? !smlEsfAer

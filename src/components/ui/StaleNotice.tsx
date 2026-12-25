@@ -29,9 +29,7 @@ export function StaleNotice({
          )}
       >
          <HiExclamationCircle aria-hidden className="size-3.5 shrink-0" />
-         <span title={message} className="min-w-0 flex-1 truncate">
-            {message}
-         </span>
+         <span className="min-w-0 flex-1">{message}</span>
          <button
             type="button"
             // `aria-disabled`, e não `disabled`, que tiraria o foco do teclado

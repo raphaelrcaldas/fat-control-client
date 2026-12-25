@@ -25,6 +25,8 @@ interface FiltersProps {
    totalCount: number;
    filteredCount: number;
    isLoading: boolean;
+   /** Falha sem dado: "Exibindo 0 de 0" diria que a lista é vazia. */
+   semDados: boolean;
    hasActiveFilters: boolean;
    onClearFilters: () => void;
 }
@@ -49,6 +51,7 @@ const Filters = memo(function Filters({
    totalCount,
    filteredCount,
    isLoading,
+   semDados,
    hasActiveFilters,
    onClearFilters,
 }: FiltersProps) {
@@ -123,44 +126,50 @@ const Filters = memo(function Filters({
             </div>
          </div>
 
-         <div className="flex min-h-10 items-center justify-between border-t border-slate-200 bg-gray-50 px-3.5 py-2 text-xs">
-            {isLoading ? (
-               <div aria-hidden>
-                  <div
-                     aria-hidden
-                     className="h-4 w-40 animate-pulse rounded bg-slate-200"
-                  />
-               </div>
-            ) : (
-               <>
-                  <div className="flex items-center gap-3.5">
-                     <span className="text-gray-600">
-                        Exibindo{" "}
-                        <strong className="text-gray-900">
-                           {filteredCount}
-                        </strong>{" "}
-                        de{" "}
-                        <strong className="text-gray-900">{totalCount}</strong>{" "}
-                        militares
-                     </span>
+         {(!semDados || hasActiveFilters) && (
+            <div className="flex min-h-10 items-center justify-between border-t border-slate-200 bg-gray-50 px-3.5 py-2 text-xs">
+               {isLoading ? (
+                  <div aria-hidden>
+                     <div
+                        aria-hidden
+                        className="h-4 w-40 animate-pulse rounded bg-slate-200"
+                     />
                   </div>
-                  {/* Sempre aqui enquanto houver filtro, inclusive sem
-                      resultado: o botão não muda de lugar quando a lista
-                      zera, que é quando mais se procura por ele. */}
-                  {hasActiveFilters && (
-                     <Button
-                        type="button"
-                        size="xs"
-                        color="light"
-                        onClick={onClearFilters}
-                     >
-                        <HiX className="mr-1.5 h-4 w-4" />
-                        Limpar filtros
-                     </Button>
-                  )}
-               </>
-            )}
-         </div>
+               ) : (
+                  <>
+                     {!semDados && (
+                        <div className="flex items-center gap-3.5">
+                           <span className="text-gray-600">
+                              Exibindo{" "}
+                              <strong className="text-gray-900">
+                                 {filteredCount}
+                              </strong>{" "}
+                              de{" "}
+                              <strong className="text-gray-900">
+                                 {totalCount}
+                              </strong>{" "}
+                              militares
+                           </span>
+                        </div>
+                     )}
+                     {/* Sempre aqui enquanto houver filtro, inclusive sem
+                         resultado: o botão não muda de lugar quando a lista
+                         zera, que é quando mais se procura por ele. */}
+                     {hasActiveFilters && (
+                        <Button
+                           type="button"
+                           size="xs"
+                           color="light"
+                           onClick={onClearFilters}
+                        >
+                           <HiX className="mr-1.5 h-4 w-4" />
+                           Limpar filtros
+                        </Button>
+                     )}
+                  </>
+               )}
+            </div>
+         )}
       </>
    );
 });

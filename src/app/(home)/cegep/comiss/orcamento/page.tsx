@@ -95,7 +95,8 @@ export default function OrcamentoAnualPage() {
 
    // Com alteração o digitado fica quando o orçamento recarrega; o dado
    // provisório do ano anterior não entra. Com alteração o exercício também não
-   // troca, então o digitado não vai parar em outro ano.
+   // troca, então o digitado não vai parar em outro ano. `ano` é dependência
+   // porque dois exercícios sem teto em cache têm o mesmo dado (`null`).
    useEffect(() => {
       if (isPlaceholderData) return;
       const nova = {
@@ -108,7 +109,7 @@ export default function OrcamentoAnualPage() {
       setTotalCents(nova.total);
       setAberturaCents(nova.abertura);
       setFechamentoCents(nova.fechamento);
-   }, [orcamento, isPlaceholderData]);
+   }, [ano, orcamento, isPlaceholderData]);
 
    const totalNum = totalCents / 100;
    const aberturaNum = aberturaCents / 100;

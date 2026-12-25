@@ -24,14 +24,12 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 export default function CrmPage() {
    const filters = useCrmFilters();
 
-   const {
-      data: crmData = [],
-      isLoading,
-      isFetching,
-      isError,
-      error,
-      refetch,
-   } = useCrm(filters.queryParams);
+   const { data, isLoading, isFetching, isError, error, refetch } = useCrm(
+      filters.queryParams
+   );
+   const crmData = data ?? [];
+   // Lista vazia carregada também é dado; sem dado não há o que contar
+   const semDados = isError && !data;
 
    const { sortedData, stats } = useCrmView(crmData, filters);
 
@@ -93,6 +91,7 @@ export default function CrmPage() {
                onFilterFuncChange={filters.setFilterFunc}
                totalCount={crmData.length}
                filteredCount={sortedData.length}
+               semDados={semDados}
                isLoading={isLoading}
                hasActiveFilters={filters.hasActiveFilters}
                onClearFilters={filters.clearFilters}
@@ -107,7 +106,7 @@ export default function CrmPage() {
                      <CrmTableSkeleton />
                   </div>
                </>
-            ) : isError && crmData.length === 0 ? (
+            ) : semDados ? (
                <ErrorState
                   embedded
                   title="Não foi possível carregar o CRM"

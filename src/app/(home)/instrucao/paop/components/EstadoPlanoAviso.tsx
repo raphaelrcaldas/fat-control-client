@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface EstadoPlano {
    /** Só com o plano relido dá para salvar: a gravação substitui o conjunto. */
@@ -19,6 +19,7 @@ const ATRASO_MS = 400;
 export function EstadoPlanoAviso({ plano }: { plano: EstadoPlano }) {
    const esperando = !plano.atualizado && !plano.falhou;
    const [demorou, setDemorou] = useState(false);
+   const caixaRef = useRef<HTMLDivElement>(null);
 
    useEffect(() => {
       if (!esperando) return;
@@ -32,6 +33,10 @@ export function EstadoPlanoAviso({ plano }: { plano: EstadoPlano }) {
    return (
       // Sempre montado: o leitor de tela só anuncia o que muda dentro dele.
       <div
+         ref={caixaRef}
+         // O botão some quando a releitura dá certo: o foco fica na caixa, que
+         // permanece, em vez de cair no `body`
+         tabIndex={-1}
          role="status"
          className="ml-auto min-w-0 text-right text-xs leading-4 text-slate-500"
       >
@@ -39,7 +44,11 @@ export function EstadoPlanoAviso({ plano }: { plano: EstadoPlano }) {
             <button
                type="button"
                // `aria-disabled`, e não `disabled`, que tiraria o foco
-               onClick={() => !plano.buscando && plano.tentar()}
+               onClick={() => {
+                  if (plano.buscando) return;
+                  caixaRef.current?.focus();
+                  plano.tentar();
+               }}
                aria-disabled={plano.buscando}
                className="min-h-[24px] text-right aria-disabled:opacity-50"
             >

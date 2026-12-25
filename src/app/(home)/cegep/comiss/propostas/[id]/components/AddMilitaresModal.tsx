@@ -1,6 +1,7 @@
 "use client";
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useRef, useState } from "react";
 import {
    Modal,
@@ -28,11 +29,11 @@ interface AddMilitaresModalProps {
    /** Alterna o militar no cenário; o modal permanece aberto. */
    onToggle: (user: UserPublic, selecionado: boolean) => void;
    /**
-    * Militar cuja remuneração está sendo buscada. Entrar no cenário é
-    * assíncrono (a linha nasce com o valor real do militar), então o item
+    * Militares cuja remuneração está sendo buscada. Entrar no cenário é
+    * assíncrono (a linha nasce com o valor real do militar), então cada item
     * precisa mostrar que a ação está em curso.
     */
-   buscandoRemunId: number | null;
+   buscandoRemunIds: ReadonlySet<number>;
    /** Militares com comissionamento aberto — avisa, não bloqueia. */
    conflitosIds: Set<number>;
    /**
@@ -52,7 +53,7 @@ export function AddMilitaresModal({
    onClose,
    selecionadosIds,
    onToggle,
-   buscandoRemunId,
+   buscandoRemunIds,
    conflitosIds,
    conflitosIndisponiveis = false,
    cenarioNome,
@@ -66,7 +67,9 @@ export function AddMilitaresModal({
    // A busca lê GET /users/, que exige `users.view`
    const { hasPerm } = usePermBased();
    const podeBuscar = hasPerm("users", "view");
-   const { data, isFetching, isError } = useUserSearch(podeBuscar ? term : "");
+   const { data, isFetching, isError, refetch } = useUserSearch(
+      podeBuscar ? term : ""
+   );
    const users = data?.items ?? [];
    const loading = isFetching && hasQuery;
 
@@ -108,6 +111,15 @@ export function AddMilitaresModal({
                   )}
                </div>
 
+               {/* Atualização que falhou com o resultado do termo em mãos */}
+               {hasQuery && isError && data && (
+                  <StaleNotice
+                     message="Não foi possível atualizar a busca"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
+               )}
+
                <div className="h-80 overflow-y-auto rounded border border-slate-200 bg-slate-50">
                   {!podeBuscar ? (
                      <EmptyState
@@ -121,7 +133,7 @@ export function AddMilitaresModal({
                         icon={<FaSearch className="size-10 opacity-25" />}
                         text={`Digite ao menos ${MIN_CHARS} letras para buscar`}
                      />
-                  ) : isError ? (
+                  ) : isError && !data ? (
                      <EmptyState
                         icon={
                            <HiExclamationCircle className="size-10 text-red-400" />
@@ -155,7 +167,7 @@ export function AddMilitaresModal({
                         <ul className="divide-y divide-slate-100">
                            {users.map((user) => {
                               const selecionado = selecionadosIds.has(user.id);
-                              const buscando = buscandoRemunId === user.id;
+                              const buscando = buscandoRemunIds.has(user.id);
                               return (
                                  <li key={user.id}>
                                     <button
