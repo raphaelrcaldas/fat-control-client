@@ -31,6 +31,8 @@ export async function refreshToken(token: string) {
       headers: {
          Authorization: `Bearer ${token}`,
       },
+      // Sem prazo, uma rede pendurada prendia a troca de senha em "Salvando…".
+      signal: AbortSignal.timeout(15_000),
    });
 
    return response;

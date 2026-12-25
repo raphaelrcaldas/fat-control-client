@@ -212,9 +212,14 @@ export async function exportUsers(ids: number[]): Promise<UserExport[]> {
 export async function changePassword(pwdBody: {
    new_pwd: string;
 }): Promise<ApiResult<null>> {
-   return parseApiResponse<null>(
-      await request("POST", usersRoute + "change-pwd", pwdBody)
+   // Com teto, como o `switchOrg`: pendurada, a tela ficava em "Salvando…".
+   const signal = AbortSignal.timeout(15_000);
+   const result = await parseApiResponse<null>(
+      await request("POST", usersRoute + "change-pwd", pwdBody, null, signal)
    );
+   // Estouro já na leitura do corpo: o parse o engole e viraria "erro".
+   if (!result.ok) signal.throwIfAborted();
+   return result;
 }
 
 export async function resetPassword(userId: number): Promise<ApiResult<null>> {

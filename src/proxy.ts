@@ -157,5 +157,5 @@ async function redirectToLogin(request: NextRequest) {
 }
 
 export const config = {
-   matcher: ["/((?!api|static|favicon.ico|_next).*)"],
+   matcher: ["/((?!api|static|favicon.ico|_next|brasoes/|assets/).*)"],
 };

@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 
 const getToken = vi.hoisted(() => {
    process.env.LOGIN_REDIRECT = "http://login.teste/";
@@ -9,7 +10,7 @@ const getToken = vi.hoisted(() => {
 });
 vi.mock("services/routes/auth", () => ({ getToken }));
 
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 /** JWT só com o payload que o gate lê. */
 const tokenFalso = (first_login: boolean) =>
@@ -147,4 +148,22 @@ describe("proxy: DEV_TOKEN", () => {
       expect(res.cookies.get("token")?.value).toBe(TOKEN);
       vi.unstubAllEnvs();
    });
+});
+
+describe("proxy: matcher", () => {
+   const pega = (url: string) => unstable_doesMiddlewareMatch({ config, url });
+
+   // Desviados pelo gate de primeiro login, brasão e ícones quebravam.
+   it.each(["/brasoes/11gt.png", "/assets/favicon.ico"])(
+      "estático público %s fica de fora",
+      (url) => expect(pega(url)).toBe(false)
+   );
+
+   it.each([
+      "/",
+      "/change-password",
+      "/brasoes-x",
+      "/templates/om.docx",
+      "/users",
+   ])("%s continua passando pelo proxy", (url) => expect(pega(url)).toBe(true));
 });

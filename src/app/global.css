@@ -431,7 +431,7 @@
 
 body {
    /* `height`, e não `min-height`: `AppLoadingScreen` (`min-h-full`) e
-      `change-password` (`h-full`) são filhos diretos do body e dependem de
+      `change-password` (`min-h-full`) são filhos diretos do body e dependem de
       uma altura definida. */
    height: 100dvh;
 }

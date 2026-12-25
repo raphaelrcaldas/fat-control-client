@@ -1,248 +1,418 @@
 import { changePassword } from "services/routes/users";
 import { refreshToken } from "services/routes/auth";
+import { ApiError } from "services/Api";
 import { Label, TextInput, Button, Spinner } from "flowbite-react";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useToast } from "@/app/context/toast";
 import { useRouter } from "next/navigation";
 import { getCookie, setCookie } from "cookies-next";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { HiCheck, HiCheckCircle, HiEye, HiEyeOff } from "react-icons/hi";
+import { MdRadioButtonUnchecked } from "react-icons/md";
+import { brasaoUrl } from "@/lib/orgBrasao";
 import { clearSessionCookies } from "@/lib/sessionCookies";
+import { formatSaveError } from "utils/apiErrors";
 
 /** Tempo para ler o aviso antes de ir ao login. */
 const ESPERA_LOGIN_MS = 5000;
 
+// Fonte única da lista na tela, da descrição do campo e da validação. Espelha o
+// `PwdSchema` da API.
+const REGRAS = [
+   // Code points, como a API: um emoji conta um.
+   { rotulo: "8 caracteres", cumpre: (s: string) => [...s].length >= 8 },
+   { rotulo: "Letra maiúscula", cumpre: (s: string) => /[A-Z]/.test(s) },
+   { rotulo: "Letra minúscula", cumpre: (s: string) => /[a-z]/.test(s) },
+   { rotulo: "Número", cumpre: (s: string) => /\d/.test(s) },
+   {
+      rotulo: "Caractere especial",
+      cumpre: (s: string) => /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/`~]/.test(s),
+   },
+];
+
+const EXIGENCIAS = REGRAS.map((regra) => regra.rotulo.toLowerCase()).join(", ");
+
+/** `TextInput` md com espaço para o botão do olho. */
+const CAMPO_COM_OLHO = {
+   field: { input: { sizes: { md: "p-2.5 pr-11 text-sm" } } },
+};
+
 interface ChangePwdSchema {
-   oldPassword: string;
    newPassword: string;
    confirmPassword: string;
 }
 
 interface ChangePasswordProps {
+   /** Sigla (id) da organização, para o brasão da marca. */
+   orgSigla?: string | null;
    /**
-    * Ação secundária (ex.: voltar ao login no primeiro acesso, ou fechar
-    * quando usado dentro da aplicação). Se omitida, o botão não é renderizado.
+    * Ação secundária (voltar ao login). Se omitida, o botão não é renderizado.
     */
    onCancel?: () => void;
    /** Texto do botão secundário. */
    cancelLabel?: string;
-   /** O que fazer após a troca bem-sucedida. Default: navegar para "/". */
-   onSuccess?: () => void;
 }
 
 export function ChangePassword({
+   orgSigla,
    onCancel,
    cancelLabel = "Cancelar",
-   onSuccess,
 }: ChangePasswordProps = {}) {
    const {
       register,
       handleSubmit,
-      watch,
+      control,
+      getValues,
+      trigger,
+      clearErrors,
       formState: { errors },
-   } = useForm<ChangePwdSchema>();
-   const [isLoading, setIsLoading] = useState(false);
+   } = useForm<ChangePwdSchema>({
+      defaultValues: { newPassword: "", confirmPassword: "" },
+      // Nada revalida durante a digitação: o erro sai ao digitar e só volta ao
+      // enviar ou ao sair da confirmação.
+      reValidateMode: "onSubmit",
+   });
+   const [senha, confirmacao] = useWatch({
+      control,
+      name: ["newPassword", "confirmPassword"],
+   });
+   const conferem = !!confirmacao && confirmacao === senha;
+
+   const [visivel, setVisivel] = useState(false);
+   const [salvando, setSalvando] = useState(false);
    const [saindo, setSaindo] = useState(false);
-   const ocupado = isLoading || saindo;
+   const travado = useRef(false);
 
    const route = useRouter();
    const { push } = useToast();
+   const brasao = brasaoUrl(orgSigla);
 
-   const newPassword = watch("newPassword");
+   const liberar = () => {
+      travado.current = false;
+      setSalvando(false);
+   };
 
    const handlePasswordChange = async (data: ChangePwdSchema) => {
-      setIsLoading(true);
+      if (travado.current) return;
+      travado.current = true;
+      setSalvando(true);
 
       try {
          const result = await changePassword({ new_pwd: data.newPassword });
 
-         if (result.ok) {
+         if (!result.ok) {
+            liberar();
             push({
-               message: result.message || "Senha alterada com sucesso!",
-               type: "success",
-            });
-
-            const currentToken = getCookie("token");
-            if (typeof currentToken === "string" && currentToken) {
-               let newToken: string | undefined;
-               try {
-                  const refreshRes = await refreshToken(currentToken);
-                  newToken = refreshRes.ok
-                     ? (await refreshRes.json())?.data?.access_token
-                     : undefined;
-               } catch {
-                  // sem token novo: tratado abaixo
-               }
-               const atual = getCookie("token");
-               // A sessão acabou durante o await (Sair em outra aba): não a
-               // recria, e o documento novo leva ao login.
-               if (!atual) {
-                  window.location.assign("/");
-                  return;
-               }
-               // Token trocado em outra aba: não grava por cima e segue.
-               if (atual === currentToken) {
-                  if (!newToken) {
-                     // O token antigo ainda diz `first_login` e prenderia a
-                     // pessoa nesta tela. A navegação recarrega o documento e
-                     // apaga o aviso: espera a leitura, com os botões travados.
-                     setSaindo(true);
-                     clearSessionCookies();
-                     push({
-                        message:
-                           "Senha alterada, mas não foi possível renovar a sessão. Faça login novamente.",
-                        type: "error",
-                        duration: ESPERA_LOGIN_MS,
-                     });
-                     setTimeout(
-                        () => window.location.assign("/"),
-                        ESPERA_LOGIN_MS
-                     );
-                     return;
-                  }
-                  setCookie("token", newToken, {
-                     maxAge: 24 * 60 * 60,
-                     path: "/",
-                  });
-               }
-            }
-
-            if (onSuccess) {
-               onSuccess();
-            } else {
-               route.push("/");
-            }
-         } else {
-            push({
-               message: result.message || "Erro ao alterar senha",
+               message: formatSaveError(
+                  new ApiError(
+                     result.message || "Erro ao alterar senha",
+                     result.errors
+                  ),
+                  "Erro ao alterar senha",
+                  { fields: { new_pwd: "Nova senha" } }
+               ),
                type: "error",
             });
+            return;
          }
-      } catch (err: any) {
+
          push({
-            message: err?.message || "Erro ao alterar senha. Tente novamente.",
+            message: result.message || "Senha alterada com sucesso!",
+            type: "success",
+         });
+
+         // Só a sessão renovada sai desta tela com certeza; nos demais casos o
+         // proxy pode devolver a ela, e o botão não pode ficar preso.
+         let renovada = false;
+         const currentToken = getCookie("token");
+         if (typeof currentToken === "string" && currentToken) {
+            let newToken: string | undefined;
+            try {
+               const refreshRes = await refreshToken(currentToken);
+               newToken = refreshRes.ok
+                  ? (await refreshRes.json())?.data?.access_token
+                  : undefined;
+            } catch {
+               // sem token novo: tratado abaixo
+            }
+            const atual = getCookie("token");
+            // A sessão acabou durante o await (Sair em outra aba): não a
+            // recria, e o documento novo leva ao login.
+            if (!atual) {
+               window.location.assign("/");
+               return;
+            }
+            // Token trocado em outra aba: não grava por cima e segue.
+            if (atual === currentToken) {
+               if (!newToken) {
+                  // O token antigo ainda diz `first_login` e prenderia a
+                  // pessoa nesta tela. A navegação recarrega o documento e
+                  // apaga o aviso: espera a leitura, com os botões travados.
+                  setSaindo(true);
+                  clearSessionCookies();
+                  push({
+                     message:
+                        "Senha alterada, mas não foi possível renovar a sessão. Faça login novamente.",
+                     type: "error",
+                     duration: ESPERA_LOGIN_MS,
+                  });
+                  setTimeout(
+                     () => window.location.assign("/"),
+                     ESPERA_LOGIN_MS
+                  );
+                  return;
+               }
+               setCookie("token", newToken, {
+                  maxAge: 24 * 60 * 60,
+                  path: "/",
+               });
+               renovada = true;
+            }
+         }
+
+         if (!renovada) liberar();
+
+         route.push("/");
+      } catch (err: any) {
+         liberar();
+         push({
+            message:
+               // Estouro do prazo: o pedido pode ter chegado ao servidor.
+               err?.name === "TimeoutError"
+                  ? "O servidor demorou a responder e a senha pode já ter sido alterada. Salve novamente para confirmar."
+                  : err?.message || "Erro ao alterar senha. Tente novamente.",
             type: "error",
          });
-      } finally {
-         setIsLoading(false);
       }
    };
 
    return (
-      <div className="flex h-full items-center justify-center">
-         <div className="w-full max-w-sm rounded-lg bg-white p-5 shadow-md">
-            <h2 className="mb-5 text-center text-xl font-semibold">
-               Alterar Senha
-            </h2>
-            <form onSubmit={handleSubmit(handlePasswordChange)}>
-               {/* <div className='mb-4'>
-                  <div className='mb-2'>
-                     <Label htmlFor='oldPassword'>Senha Atual</Label>
-                  </div>
-                  <TextInput
-                     id='oldPassword'
-                     {...register("oldPassword", {
-                        required: "Senha atual é obrigatória",
-                     })}
-                     type='password'
-                     color={errors.oldPassword ? "failure" : undefined}
-                  />
-                  {errors.oldPassword && (
-                     <p className='text-red-600 text-sm mt-1'>
-                        {errors.oldPassword.message}
-                     </p>
-                  )}
-               </div> */}
+      // Rota de página inteira, fora do (home): o `main` e o `h1` saem daqui.
+      <main className="flex min-h-full flex-col items-center justify-center gap-4 p-4">
+         {/* Mesma marca da barra superior do app. */}
+         <div className="flex h-10 items-center gap-2">
+            {brasao && (
+               <img
+                  src={brasao}
+                  alt={`Brasão ${orgSigla.toUpperCase()}`}
+                  className="h-10 w-10 shrink-0 object-contain drop-shadow-sm"
+               />
+            )}
+            <span className="text-xl font-bold text-gray-800">
+               FAT<span className="text-primary-600">CONTROL</span>
+            </span>
+         </div>
 
-               <div className="mb-4">
-                  <div className="mb-2">
-                     <Label htmlFor="newPassword" className="text-xs">
-                        Nova Senha
-                     </Label>
+         <div className="border-t-primary-600 w-full max-w-sm space-y-5 rounded border border-t-3 border-slate-200 bg-white p-5 pb-3 shadow-sm sm:p-8 sm:pb-5">
+            <div className="space-y-2">
+               <h1 className="text-xl font-semibold text-gray-900">
+                  Crie sua nova senha
+               </h1>
+               <p className="text-sm text-slate-600">
+                  Ela substitui a senha provisória e será usada nos próximos
+                  acessos.
+               </p>
+            </div>
+
+            <form noValidate onSubmit={handleSubmit(handlePasswordChange)}>
+               <div className="space-y-2">
+                  <Label htmlFor="newPassword" className="block">
+                     Nova senha
+                  </Label>
+                  <div className="relative">
+                     <TextInput
+                        id="newPassword"
+                        {...register("newPassword", {
+                           required: "Nova senha é obrigatória",
+                           validate: (s) => {
+                              if (!REGRAS[0].cumpre(s))
+                                 return "A senha deve ter no mínimo 8 caracteres";
+                              if ([...s].length > 128)
+                                 return "A senha deve ter no máximo 128 caracteres";
+                              return (
+                                 REGRAS.every((regra) => regra.cumpre(s)) ||
+                                 "A senha deve conter maiúsculas, minúsculas, números e caractere especial"
+                              );
+                           },
+                           onChange: () => clearErrors(),
+                        })}
+                        type={visivel ? "text" : "password"}
+                        theme={CAMPO_COM_OLHO}
+                        autoComplete="new-password"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        aria-required
+                        aria-invalid={!!errors.newPassword}
+                        aria-describedby={
+                           errors.newPassword
+                              ? "newPassword-erro newPassword-exigencias"
+                              : "newPassword-exigencias"
+                        }
+                        color={errors.newPassword ? "failure" : undefined}
+                     />
+                     <button
+                        type="button"
+                        aria-label="Mostrar senhas"
+                        aria-pressed={visivel}
+                        aria-controls="newPassword confirmPassword"
+                        // Sem isto o toque tira o foco (e o teclado) do campo.
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setVisivel((v) => !v)}
+                        className="focus-visible:ring-primary-600 absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded text-slate-500 hover:text-slate-800 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                     >
+                        {visivel ? (
+                           <HiEye aria-hidden className="size-5" />
+                        ) : (
+                           <HiEyeOff aria-hidden className="size-5" />
+                        )}
+                     </button>
                   </div>
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
-                     id="newPassword"
-                     {...register("newPassword", {
-                        required: "Nova senha é obrigatória",
-                        minLength: {
-                           value: 8,
-                           message: "A senha deve ter no mínimo 8 caracteres",
-                        },
-                        pattern: {
-                           value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/`~])/,
-                           message:
-                              "A senha deve conter maiúsculas, minúsculas, números e caractere especial",
-                        },
+                  {/* Texto fixo: a lista muda a cada tecla. */}
+                  <p id="newPassword-exigencias" hidden>
+                     Exigências: {EXIGENCIAS}.
+                  </p>
+                  <ul
+                     aria-label="Exigências da senha"
+                     className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs"
+                  >
+                     {REGRAS.map((regra) => {
+                        const feito = regra.cumpre(senha);
+                        const Icone = feito
+                           ? HiCheckCircle
+                           : MdRadioButtonUnchecked;
+                        return (
+                           <li
+                              key={regra.rotulo}
+                              className={
+                                 feito
+                                    ? "flex items-center gap-1.5 text-gray-900"
+                                    : "flex items-center gap-1.5 text-slate-600"
+                              }
+                           >
+                              <Icone
+                                 aria-hidden
+                                 className={
+                                    feito
+                                       ? "size-3.5 shrink-0 text-emerald-700"
+                                       : "size-3.5 shrink-0"
+                                 }
+                              />
+                              {regra.rotulo}
+                              <span className="sr-only">
+                                 {feito ? ": cumprido" : ": pendente"}
+                              </span>
+                           </li>
+                        );
                      })}
-                     type="password"
-                     color={errors.newPassword ? "failure" : undefined}
-                  />
+                  </ul>
+               </div>
+               {/* Altura reservada: a mensagem curta não empurra o resto. */}
+               <div className="min-h-7 py-1.5">
                   {errors.newPassword && (
-                     <p className="mt-1 text-xs text-red-600">
+                     <p
+                        id="newPassword-erro"
+                        role="alert"
+                        className="text-xs text-red-600"
+                     >
                         {errors.newPassword.message}
                      </p>
                   )}
                </div>
 
-               <div className="mb-5">
-                  <div className="mb-2">
-                     <Label htmlFor="confirmPassword" className="text-xs">
-                        Confirmar Nova Senha
-                     </Label>
-                  </div>
+               <div className="space-y-2">
+                  <Label htmlFor="confirmPassword" className="block">
+                     Confirmar nova senha
+                  </Label>
                   <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
                      id="confirmPassword"
                      {...register("confirmPassword", {
                         required: "Confirmação de senha é obrigatória",
-                        validate: (value) =>
-                           value === newPassword || "As senhas não conferem",
+                        validate: (value, form) =>
+                           value === form.newPassword ||
+                           "As senhas não conferem",
+                        onChange: () => clearErrors("confirmPassword"),
+                        onBlur: () => {
+                           if (getValues("confirmPassword"))
+                              trigger("confirmPassword");
+                        },
                      })}
-                     type="password"
+                     type={visivel ? "text" : "password"}
+                     autoComplete="new-password"
+                     autoCapitalize="none"
+                     autoCorrect="off"
+                     spellCheck={false}
+                     aria-required
+                     aria-invalid={!!errors.confirmPassword}
+                     aria-describedby={
+                        errors.confirmPassword
+                           ? "confirmPassword-erro"
+                           : "confirmPassword-confere"
+                     }
                      color={errors.confirmPassword ? "failure" : undefined}
                   />
+               </div>
+               <div className="min-h-7 py-1.5">
                   {errors.confirmPassword && (
-                     <p className="mt-1 text-xs text-red-600">
+                     <p
+                        id="confirmPassword-erro"
+                        role="alert"
+                        className="text-xs text-red-600"
+                     >
                         {errors.confirmPassword.message}
                      </p>
                   )}
+                  {/* Sempre montado, para o leitor de tela anunciar. */}
+                  <p
+                     id="confirmPassword-confere"
+                     role="status"
+                     className="text-xs text-emerald-700"
+                  >
+                     {conferem && !errors.confirmPassword && (
+                        <span className="flex items-center gap-1.5">
+                           <HiCheck aria-hidden className="size-4 shrink-0" />
+                           As senhas conferem
+                        </span>
+                     )}
+                  </p>
                </div>
 
-               <div className="flex justify-center gap-3">
-                  {onCancel && (
-                     <Button
-                        type="button"
-                        color="light"
-                        size="sm"
-                        className="text-xs"
-                        disabled={ocupado}
-                        onClick={onCancel}
-                     >
-                        {cancelLabel}
-                     </Button>
-                  )}
+               <div className="space-y-2 pt-2">
+                  {/* `aria-disabled` + trava: `disabled` jogaria o foco no
+                      `body`. `preventDefault` no `mousedown`: sair do campo
+                      mostraria o erro, que empurra o botão antes do clique. */}
                   <Button
                      type="submit"
-                     size="sm"
-                     className="text-xs"
-                     disabled={ocupado}
-                     color="blue"
+                     color="primary"
+                     className="w-full"
+                     onMouseDown={(e) => e.preventDefault()}
+                     aria-disabled={salvando}
+                     aria-busy={salvando}
+                     disabled={saindo}
                   >
-                     {ocupado ? (
-                        <>
-                           <Spinner size="sm" color="white" />
-                           {saindo ? "Saindo..." : "Salvando..."}
-                        </>
+                     {salvando ? (
+                        <span className="flex items-center gap-2">
+                           <Spinner size="sm" color="white" aria-hidden />
+                           {saindo ? "Saindo…" : "Salvando…"}
+                        </span>
                      ) : (
-                        "Salvar"
+                        "Salvar e entrar"
                      )}
                   </Button>
+                  {onCancel && (
+                     <button
+                        type="button"
+                        disabled={salvando}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={onCancel}
+                        className="focus-visible:ring-primary-600 block min-h-[36px] w-full rounded text-sm text-slate-600 hover:text-gray-900 hover:underline focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                     >
+                        {cancelLabel}
+                     </button>
+                  )}
                </div>
             </form>
          </div>
-      </div>
+      </main>
    );
 }
