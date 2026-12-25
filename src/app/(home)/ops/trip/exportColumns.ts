@@ -1,6 +1,5 @@
 import type { CrewMember } from "services/routes/trips";
 import { getOperLabel } from "@/constants/tripulantes";
-import { isoDateToString } from "@/../utils/dateHandler";
 import {
    militarColumns,
    MILITAR_HYDRATED_COLUMNS,
@@ -13,7 +12,7 @@ const GRUPO_TRIP = "Tripulante";
  * Catalogo de exportacao de /ops/trip.
  *
  * Identidade militar (vinda do `user` aninhado) mais o dominio proprio do
- * tripulante: trigrama, funcao, operacionalidade, projeto e data de OP.
+ * tripulante: trigrama, funcao, operacionalidade e projeto.
  *
  * Sem hidratacao: a planilha sai so do que a listagem ja traz. A PII
  * (`MILITAR_HYDRATED_COLUMNS`) fica de fora — inclusive o telefone, que viaja
@@ -68,15 +67,6 @@ export function tripsExportColumns(
          align: "center",
          width: 14,
          get: (trip) => trip.proj,
-      },
-      {
-         key: "data_op",
-         samples: ["10/05/22", "22/08/23", "03/02/24"],
-         group: GRUPO_TRIP,
-         label: "Data de OP",
-         align: "center",
-         width: 14,
-         get: (trip) => (trip.data_op ? isoDateToString(trip.data_op) : null),
       },
    ];
 }

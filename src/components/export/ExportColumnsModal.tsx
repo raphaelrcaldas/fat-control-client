@@ -1,32 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import {
-   HiDownload,
-   HiOutlineDocumentText,
-   HiOutlineSwitchHorizontal,
-   HiOutlineTable,
-   HiOutlineViewBoards,
-} from "react-icons/hi";
-import {
-   DndContext,
-   DragOverlay,
-   KeyboardSensor,
-   PointerSensor,
-   TouchSensor,
-   closestCenter,
-   useSensor,
-   useSensors,
-   type DragEndEvent,
-   type DragStartEvent,
-} from "@dnd-kit/core";
-import {
-   SortableContext,
-   arrayMove,
-   horizontalListSortingStrategy,
-   sortableKeyboardCoordinates,
-} from "@dnd-kit/sortable";
+import { useEffect, useState } from "react";
+import { HiDownload } from "react-icons/hi";
 import { useToast } from "@/app/context/toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,16 +14,14 @@ import {
    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { todayDateStamp } from "@/../utils/dateHandler";
 import type { ExportColumn } from "./exportTypes";
 import { exportToXlsx } from "./exportToXlsx";
 import { useColumnPrefs } from "./useColumnPrefs";
-import { ColumnsPreviewTable } from "./ColumnsPreviewTable";
+import { ColumnsTable } from "./ColumnsTable";
 import { ColumnPicker } from "./ColumnPicker";
-import { ExportSection } from "./ExportSection";
-import { usePortalTarget } from "./usePortalTarget";
-import { ColumnChipOverlay, SortableColumnChip } from "./SortableColumnChip";
 
 interface ExportColumnsModalProps<T> {
    show: boolean;
@@ -81,63 +54,17 @@ export function ExportColumnsModal<T>({
    hydrate,
 }: ExportColumnsModalProps<T>) {
    const { push } = useToast();
-   const portalTarget = usePortalTarget();
 
-   const {
-      optionalColumns,
-      activeColumns,
-      checked,
-      toggle,
-      setMany,
-      setOrder,
-   } = useColumnPrefs(columns, show);
+   const { optionalColumns, activeColumns, checked, setMany, setOrder } =
+      useColumnPrefs(columns, show);
 
    const [fileName, setFileName] = useState("");
    const [isExporting, setIsExporting] = useState(false);
-   /** Coluna erguida no momento; alimenta a copia do `DragOverlay`. */
-   const [draggingKey, setDraggingKey] = useState<string | null>(null);
+   const [arrastando, setArrastando] = useState(false);
 
    useEffect(() => {
       if (show) setFileName(`${fileBaseName}_${todayDateStamp()}`);
    }, [show, fileBaseName]);
-
-   // Mesma configuracao de sensores do editor de missao: no dedo o
-   // TouchSensor precisa de `delay` (long press) e nao de distancia, senao a
-   // rolagem vence a disputa pelo gesto e dispara `pointercancel`.
-   const sensors = useSensors(
-      useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-      useSensor(TouchSensor, {
-         activationConstraint: { delay: 200, tolerance: 8 },
-      }),
-      // `sortableKeyboardCoordinates` e o que faz a seta pular para o item
-      // vizinho; sem ele o KeyboardSensor anda em pixels e o `over` volta
-      // sendo o proprio item arrastado.
-      useSensor(KeyboardSensor, {
-         coordinateGetter: sortableKeyboardCoordinates,
-      })
-   );
-
-   const handleDragStart = useCallback((event: DragStartEvent) => {
-      setDraggingKey(String(event.active.id));
-   }, []);
-
-   const handleDragEnd = useCallback(
-      (event: DragEndEvent) => {
-         const { active, over } = event;
-         setDraggingKey(null);
-         if (!over || active.id === over.id) return;
-         const ids = activeColumns.map((c) => c.key);
-         const from = ids.indexOf(String(active.id));
-         const to = ids.indexOf(String(over.id));
-         if (from < 0 || to < 0) return;
-         setOrder(arrayMove(ids, from, to));
-      },
-      [activeColumns]
-   );
-
-   const draggingColumn = draggingKey
-      ? activeColumns.find((c) => c.key === draggingKey)
-      : undefined;
 
    async function handleExport() {
       setIsExporting(true);
@@ -175,18 +102,11 @@ export function ExportColumnsModal<T>({
       }
    }
 
-   const totalOpcionais = optionalColumns.length;
-   const opcionaisMarcadas = optionalColumns.filter((c) =>
-      checked.has(c.key)
-   ).length;
-   const todasMarcadas =
-      totalOpcionais > 0 && opcionaisMarcadas === totalOpcionais;
-
    return (
       <Dialog
          open={show}
          onOpenChange={(_, detalhes) => {
-            if (!draggingKey) return onClose();
+            if (!arrastando) return onClose();
             // Esc no meio do arrasto cancela o arrasto, e nao a janela: a
             // tecla precisa seguir ate o dnd-kit, que a escuta no documento.
             detalhes.cancel();
@@ -202,122 +122,41 @@ export function ExportColumnsModal<T>({
                   no carrinho
                </DialogDescription>
             </DialogHeader>
-            <DialogBody className="space-y-2.5">
-               {/* Escondida no dedo (`hidden sm:block`), e nao so encolhida:
-                   reordenar por arrasto numa tira que ja rola na horizontal
-                   disputa o gesto com a propria rolagem, e o long press de
-                   200ms do TouchSensor e um caminho que ninguem descobre. No
-                   mobile a planilha sai na ordem do catalogo. */}
-               <ExportSection
-                  index={0}
-                  className="hidden sm:block"
-                  icon={HiOutlineSwitchHorizontal}
-                  title="Ordem das colunas"
-                  hint="Arraste para remanejar — é nesta ordem que elas saem na planilha. As de cadeado entram sempre, mas a posição delas também pode mudar."
-               >
-                  <DndContext
-                     sensors={sensors}
-                     collisionDetection={closestCenter}
-                     onDragStart={handleDragStart}
-                     onDragEnd={handleDragEnd}
-                     onDragCancel={() => setDraggingKey(null)}
-                  >
-                     {/* `horizontalList`, nao `rect`: a estrategia de grade
-                         encaixa cada chip na VAGA do vizinho, e como os chips
-                         tem larguras bem diferentes ela so consegue isso
-                         deformando-os (scaleX). A de lista desloca todo mundo
-                         pela largura do chip arrastado — encaixa exato, sem
-                         escala e sem sobreposicao. Em troca ela exige uma
-                         linha so: dai `flex-nowrap` + rolagem lateral. */}
-                     <SortableContext
-                        items={activeColumns.map((c) => c.key)}
-                        strategy={horizontalListSortingStrategy}
-                     >
-                        {/* O `pb-3` e a folga que a barra de rolagem ocupa.
-                            Onde ela e SOBREPOSTA (Firefox, macOS) ela e
-                            pintada por cima do conteudo, e sem essa folga ela
-                            cobria a base dos chips. `scroll-rail` so lhe da a
-                            cor. */}
-                        <ul className="scroll-rail flex flex-nowrap gap-1.5 overflow-x-auto pb-3">
-                           {activeColumns.map((column) => (
-                              <SortableColumnChip
-                                 key={column.key}
-                                 id={column.key}
-                                 label={column.label}
-                                 locked={column.required}
-                              />
-                           ))}
-                        </ul>
-                     </SortableContext>
-                     {/* Portalizado para o <body>, e nao renderizado aqui:
-                         o `DragOverlay` e `position: fixed`, e a secao que o
-                         envolve tem `animate-enter` — uma animacao de
-                         `transform` com fill `both` segue ATIVA depois de
-                         terminar, e um ancestral com transform vira bloco
-                         conteiner do fixed. Sem o portal a copia arrastada
-                         aparecia deslocada, longe do ponteiro. Mesma armadilha
-                         do `translate` residual do PageTransition, ver
-                         `usePortalTarget`. */}
-                     {portalTarget &&
-                        createPortal(
-                           <DragOverlay>
-                              {draggingColumn && (
-                                 <ColumnChipOverlay
-                                    label={draggingColumn.label}
-                                    locked={draggingColumn.required}
-                                 />
-                              )}
-                           </DragOverlay>,
-                           portalTarget
-                        )}
-                  </DndContext>
-               </ExportSection>
-
-               <ExportSection
-                  index={1}
-                  icon={HiOutlineViewBoards}
-                  title="Colunas adicionais"
-                  badge={`${opcionaisMarcadas} de ${totalOpcionais}`}
-                  action={
-                     <button
-                        type="button"
-                        onClick={() =>
-                           setMany(
-                              optionalColumns.map((c) => c.key),
-                              !todasMarcadas
-                           )
-                        }
-                        className="text-primary-600 hover:text-primary-700 shrink-0 rounded px-1 text-xs font-semibold hover:underline"
-                     >
-                        {todasMarcadas ? "Desmarcar todas" : "Marcar todas"}
-                     </button>
-                  }
-               >
+            <DialogBody className="space-y-4 p-4 md:px-6">
+               <section className="space-y-2">
+                  <h3 className="text-xs font-semibold">Colunas adicionais</h3>
                   <ColumnPicker
                      columns={optionalColumns}
                      checked={checked}
-                     onToggle={toggle}
                      onSetMany={setMany}
                   />
-               </ExportSection>
+               </section>
 
-               <ExportSection
-                  index={2}
-                  icon={HiOutlineTable}
-                  title="Prévia"
-                  badge={`${activeColumns.length} ${
-                     activeColumns.length === 1 ? "coluna" : "colunas"
-                  }`}
-               >
-                  <ColumnsPreviewTable columns={activeColumns} />
-               </ExportSection>
+               <section className="space-y-2">
+                  <div className="text-xs text-slate-500">
+                     <h3 className="text-foreground mr-2 inline font-semibold">
+                        Como a planilha vai sair
+                     </h3>
+                     {activeColumns.length}{" "}
+                     {activeColumns.length === 1 ? "coluna" : "colunas"}, com
+                     dados de exemplo
+                     <p>
+                        Arraste o título de uma coluna para mudar a ordem (no
+                        toque, segure antes). O × tira a coluna.
+                     </p>
+                  </div>
+                  <ColumnsTable
+                     columns={activeColumns}
+                     onReorder={setOrder}
+                     onRemove={(key) => setMany([key], false)}
+                     onDraggingChange={setArrastando}
+                  />
+               </section>
 
-               <ExportSection
-                  index={3}
-                  icon={HiOutlineDocumentText}
-                  title="Nome do arquivo"
-                  titleFor="export-file-name"
-               >
+               <div className="space-y-2">
+                  <Label htmlFor="export-file-name" className="font-semibold">
+                     Nome do arquivo
+                  </Label>
                   <div className="flex">
                      <Input
                         id="export-file-name"
@@ -329,7 +168,7 @@ export function ExportColumnsModal<T>({
                         .xlsx
                      </span>
                   </div>
-               </ExportSection>
+               </div>
             </DialogBody>
             <DialogFooter>
                <Button

@@ -74,12 +74,11 @@ describe("tripsExportColumns", () => {
          "func",
          "oper",
          "proj",
-         "data_op",
       ]);
    });
 
    it("agrupa as colunas próprias do tripulante em Tripulante", () => {
-      for (const key of ["trig", "func", "oper", "proj", "data_op"]) {
+      for (const key of ["trig", "func", "oper", "proj"]) {
          expect(col(key).group).toBe("Tripulante");
       }
    });
@@ -101,12 +100,5 @@ describe("tripsExportColumns", () => {
 
    it("a prévia mostra as siglas de função da unidade", () => {
       expect(col("func").samples).toEqual(["PIL", "MC", "LM"]);
-   });
-
-   it("data de OP em DD/MM/AA; sem data, célula vazia", () => {
-      expect(col("data_op").get(base)).toBeNull();
-      expect(col("data_op").get({ ...base, data_op: "2023-08-22" })).toBe(
-         "22/08/23"
-      );
    });
 });

@@ -32,7 +32,7 @@ export function useColumnPrefs<T>(columns: ExportColumn<T>[], open: boolean) {
       setOrder([]);
    }, [open]);
 
-   /** Marca ou desmarca um conjunto de uma vez ("todas" da secao ou geral). */
+   /** Marca ou desmarca uma ou mais colunas. */
    const setMany = useCallback((keys: string[], value: boolean) => {
       setChecked((prev) => {
          const next = new Set(prev);
@@ -40,15 +40,6 @@ export function useColumnPrefs<T>(columns: ExportColumn<T>[], open: boolean) {
             if (value) next.add(key);
             else next.delete(key);
          }
-         return next;
-      });
-   }, []);
-
-   const toggle = useCallback((key: string) => {
-      setChecked((prev) => {
-         const next = new Set(prev);
-         if (next.has(key)) next.delete(key);
-         else next.add(key);
          return next;
       });
    }, []);
@@ -82,7 +73,6 @@ export function useColumnPrefs<T>(columns: ExportColumn<T>[], open: boolean) {
       optionalColumns,
       activeColumns,
       checked,
-      toggle,
       setMany,
       setOrder,
    };

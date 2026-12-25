@@ -11,21 +11,18 @@ const AIR_EFFORT = "Esforço Aéreo";
 const SPECIFICS = "Específicos";
 const CREW = "Tripulação";
 
-// Subgrupos dos especificos: grupo, nome e cor declarados uma vez e
+// Subgrupos dos especificos: grupo e cor declarados uma vez e
 // espalhados nas colunas. A cor e a do bloco no detalhe da etapa.
 const PQD = {
    group: SPECIFICS,
-   subgroup: "PQD",
    subgroupTone: "green",
 } as const;
 const REVO = {
    group: SPECIFICS,
-   subgroup: "REVO",
    subgroupTone: "amber",
 } as const;
 const HEAVY_CDS = {
    group: SPECIFICS,
-   subgroup: "Heavy/CDS",
    subgroupTone: "red",
 } as const;
 

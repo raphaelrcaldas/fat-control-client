@@ -83,41 +83,94 @@ describe("ordem da seleção", () => {
 });
 
 describe("janela de colunas", () => {
-   it("Esc durante o arrasto solta a coluna; o seguinte fecha a janela", async () => {
+   const titulos = () =>
+      screen.getAllByRole("columnheader").map((th) => th.textContent);
+   const mover = (label: string) =>
+      screen.getByRole("button", {
+         name: new RegExp(`^Mover ${label} com as setas`),
+      });
+   const abrir = () => {
       const onClose = vi.fn();
       render(
          <ExportColumnsModal
             show
             onClose={onClose}
             rows={ITENS}
-            columns={["A", "B"].map((label) => ({
+            columns={["A", "B", "C", "D"].map((label, i) => ({
                key: label,
                label,
-               required: true,
-               get: (i: Item) => i.nome,
+               required: i < 2,
+               group: "Grupo",
+               get: (item: Item) => item.nome,
             }))}
             fileBaseName="itens"
             sheetName="Itens"
          />
       );
-      const chip = document.querySelector<HTMLElement>("ul li")!;
-      chip.focus();
-      const erguido = () => chip.className.includes("border-dashed");
-      // O dnd-kit so passa a escutar o teclado no ciclo seguinte.
+      return onClose;
+   };
+
+   it("a caixa do grupo marca e desmarca todas, com estado parcial", () => {
+      abrir();
+      const grupo = screen.getByRole("checkbox", { name: /Grupo/ });
+      fireEvent.click(screen.getByRole("checkbox", { name: "C" }));
+      expect(grupo.getAttribute("aria-checked")).toBe("mixed");
+      fireEvent.click(grupo);
+      expect(titulos()).toEqual(["A", "B", "C", "D"]);
+      fireEvent.click(grupo);
+      expect(titulos()).toEqual(["A", "B"]);
+   });
+
+   it("as setas mudam a ordem e mantêm o foco no título", () => {
+      HTMLElement.prototype.scrollIntoView = vi.fn();
+      abrir();
+      mover("B").focus();
+      fireEvent.keyDown(mover("B"), { key: "ArrowLeft", altKey: true });
+      expect(titulos()).toEqual(["A", "B"]);
+      fireEvent.keyDown(mover("B"), { key: "ArrowLeft" });
+      expect(titulos()).toEqual(["B", "A"]);
+      expect(mover("B").getAttribute("aria-label")).toMatch(/1 de 2$/);
+      expect(document.activeElement).toBe(mover("B"));
+      fireEvent.keyDown(mover("B"), { key: "ArrowLeft" });
+      expect(titulos()).toEqual(["B", "A"]);
+   });
+
+   it("o × tira só coluna opcional e leva o foco à vizinha", () => {
+      abrir();
+      fireEvent.click(screen.getByRole("checkbox", { name: /Grupo/ }));
+      const tirar = (label: string) =>
+         screen.queryByRole("button", { name: `Tirar ${label}` });
+      expect(tirar("A")).toBeNull();
+
+      fireEvent.click(tirar("C")!);
+      expect(titulos()).toEqual(["A", "B", "D"]);
+      expect(document.activeElement).toBe(tirar("D"));
+      fireEvent.click(tirar("D")!);
+      expect(document.activeElement).toBe(
+         screen.getByRole("region", { name: "Como a planilha vai sair" })
+      );
+   });
+
+   it("Esc durante o arrasto solta a coluna; o seguinte fecha a janela", async () => {
+      const onClose = abrir();
+      const th = mover("A").closest("th")!;
+      const erguida = () => th.className.includes("z-10");
       await act(async () => {
-         fireEvent.keyDown(chip, { code: "Space", key: " " });
-         await new Promise((ok) => setTimeout(ok, 0));
+         fireEvent.mouseDown(mover("A"), { button: 0, clientX: 0 });
+         fireEvent.mouseMove(document, { clientX: 30 });
       });
-      expect(erguido()).toBe(true);
+      expect(erguida()).toBe(true);
 
       await act(async () => {
-         fireEvent.keyDown(chip, { code: "Escape", key: "Escape" });
+         fireEvent.keyDown(mover("A"), { code: "Escape", key: "Escape" });
       });
-      expect(erguido()).toBe(false);
+      expect(erguida()).toBe(false);
       expect(onClose).not.toHaveBeenCalled();
 
-      fireEvent.keyDown(chip, { code: "Escape", key: "Escape" });
+      fireEvent.keyDown(mover("A"), { code: "Escape", key: "Escape" });
       expect(onClose).toHaveBeenCalledTimes(1);
+      // O dnd-kit engole cliques por 50ms depois de um arrasto.
+      await new Promise((ok) => setTimeout(ok, 60));
    });
 
    it("gerando não fecha; na falha avisa e continua aberta", async () => {
