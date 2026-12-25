@@ -78,10 +78,9 @@ export default function Sidebar({
 
          <Dialog open={gavetaAberta} onOpenChange={onFecharGaveta}>
             <DialogContent side="left" className="max-w-72">
-               <DialogHeader className="items-center border-slate-200 py-2.5 pr-2 pl-3">
-                  <DialogTitle>
-                     <Marca />
-                  </DialogTitle>
+               <DialogHeader className="h-13 items-center border-slate-200 py-0 pr-2 pl-3">
+                  <DialogTitle className="sr-only">Menu</DialogTitle>
+                  <Marca />
                </DialogHeader>
                <Navegacao onNavigate={onFecharGaveta} />
                <Usuario onSair={sair} saindo={saindo} />
@@ -135,12 +134,11 @@ function Navegacao({
          aria-label="Navegação principal"
          className="flex min-h-0 flex-1 [scrollbar-width:thin] flex-col overflow-x-hidden overflow-y-auto overscroll-contain p-2"
       >
-         <ul className="space-y-px">
+         <ul className="space-y-px pb-1.5">
             {itens.filter((i) => !i.gestao).map(linha)}
          </ul>
          {gestao.length > 0 && (
-            <ul className="mt-auto space-y-px pt-1.5">
-               <li aria-hidden className="mb-1.5 border-t border-slate-200" />
+            <ul className="mt-auto space-y-px border-t border-slate-200 pt-1.5">
                {gestao.map(linha)}
             </ul>
          )}

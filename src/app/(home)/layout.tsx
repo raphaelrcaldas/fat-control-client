@@ -38,15 +38,14 @@ export default function RootLayout({ children }: RootLayoutProps) {
    return (
       <AuthProvider>
          <QuadsProvider>
-            <div className="flex h-screen flex-col overflow-hidden bg-gray-50">
+            <div className="flex h-dvh flex-col overflow-hidden bg-gray-50">
                <Navbar
                   menuExpandido={menuExpandido}
                   onAlternarMenu={() => setMenuExpandido(!menuExpandido)}
                   onAbrirMenu={() => setMenuAberto(true)}
                />
 
-               {/* `pt-16`: a altura do Navbar, que é fixo. */}
-               <div className="flex flex-1 overflow-hidden pt-16">
+               <div className="flex min-h-0 flex-1 overflow-hidden">
                   <Sidebar
                      expandido={menuExpandido}
                      gavetaAberta={menuAberto}

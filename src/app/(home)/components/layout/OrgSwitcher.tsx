@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { FaBuilding, FaCheck, FaChevronDown } from "react-icons/fa6";
+import { buttonVariants } from "@/components/ui/button";
 import {
    Popover,
    PopoverContent,
@@ -56,9 +57,7 @@ export function OrgSwitcher() {
    }
 
    return (
-      // shrink-0 + ml-2: o switcher nunca é comprimido pela marca — quem cede
-      // espaço na navbar estreita é o wordmark (min-w-0/truncate no navbar).
-      <div className="ml-1 shrink-0 sm:ml-2">
+      <>
          {/* Fica até a página ir embora: no sucesso `trocarOrg` recarrega e
              nunca devolve o controle, então não há `setSwitchingTo(null)`. */}
          {switchingTo && (
@@ -70,13 +69,18 @@ export function OrgSwitcher() {
             <PopoverTrigger
                ref={botaoRef}
                disabled={!!switchingTo}
-               className="focus-visible:ring-primary-600 flex items-center gap-1.5 rounded bg-white/60 px-2 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:px-3"
+               className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className:
+                     "data-popup-open:bg-muted font-semibold max-lg:gap-1.5 max-lg:px-2",
+               })}
             >
                <FaBuilding className="text-primary-600" aria-hidden />
                {orgLabel(current)}
-               <FaChevronDown className="h-3 w-3 text-gray-400" aria-hidden />
+               <FaChevronDown className="size-3 text-slate-500" aria-hidden />
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80">
+            <PopoverContent align="end" sideOffset={12} className="w-80">
                <PopoverTitle className="flex h-10 items-center border-b border-slate-200 px-3 text-slate-900">
                   Organização ativa
                </PopoverTitle>
@@ -119,6 +123,6 @@ export function OrgSwitcher() {
                </ul>
             </PopoverContent>
          </Popover>
-      </div>
+      </>
    );
 }

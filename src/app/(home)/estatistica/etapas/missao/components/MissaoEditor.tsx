@@ -359,10 +359,10 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                   onClose={() => setSidebarOpen(false)}
                   position="left"
                   aria-label="Etapas da missão"
-                  // Abaixo do navbar (fixed, z-50, 4rem): ancorado em top-0 o
+                  // Abaixo do navbar (z-50, 52px): ancorado em top-0 o
                   // cabeçalho do drawer ficava por baixo dele e o X não recebia
                   // nem clique nem toque
-                  className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-72 max-w-[calc(100vw-(--spacing(4)))] flex-col overflow-hidden p-0 lg:hidden"
+                  className="top-13 flex h-[calc(100dvh-(--spacing(13)))] w-72 max-w-[calc(100vw-(--spacing(4)))] flex-col overflow-hidden p-0 lg:hidden"
                >
                   {/* Header próprio em vez do DrawerHeader do Flowbite: o dele
                       é um <h5> fixo, que quebra a ordem de headings (h2 → h5) */}

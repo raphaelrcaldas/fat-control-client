@@ -56,6 +56,7 @@ export default function SidebarCollapse({
          <Popover open={balao} onOpenChange={setBalao}>
             <Tooltip content={item.label} side="right" disabled={balao}>
                <PopoverTrigger
+                  aria-current={atual || undefined}
                   className={cn(
                      LINHA,
                      "data-popup-open:bg-slate-200",
@@ -85,6 +86,7 @@ export default function SidebarCollapse({
    return (
       <Collapsible.Root open={aberto} onOpenChange={setAberto}>
          <Collapsible.Trigger
+            aria-current={(atual && !aberto) || undefined}
             className={cn(
                LINHA,
                atual && "text-primary-700 [&>svg]:text-primary-600 font-bold",

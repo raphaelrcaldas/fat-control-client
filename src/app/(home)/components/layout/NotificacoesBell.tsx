@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
+import { buttonVariants } from "@/components/ui/button";
 import {
    Popover,
    PopoverContent,
@@ -172,12 +173,13 @@ export function NotificacoesBell() {
                ref={sinoRef}
                aria-label={ariaLabel}
                title="Notificações"
-               className="hover:bg-primary-100 focus-visible:ring-primary-600 relative flex items-center justify-center rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:p-1.5"
+               className={buttonVariants({
+                  variant: "ghost",
+                  size: "icon",
+                  className: "data-popup-open:bg-accent relative",
+               })}
             >
-               <HiOutlineBell
-                  className="text-primary-600 h-5 w-5"
-                  aria-hidden
-               />
+               <HiOutlineBell className="size-5" aria-hidden />
                {(naoLidas > 0 || semContagem) && (
                   <span
                      aria-hidden
@@ -185,7 +187,7 @@ export function NotificacoesBell() {
                         // `ring-2 ring-white` separa o selo do ícone atrás
                         // dele — sem o anel, o "9" do contador se funde com o
                         // traço do sino em telas de alta densidade.
-                        "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white tabular-nums ring-2 ring-white",
+                        "absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white tabular-nums ring-2 ring-white",
                         // Contador falhou: cinza neutro — "?" é incerteza, não
                         // é o mesmo sinal de "há N novidades".
                         semContagem ? "bg-slate-400" : "bg-primary"
@@ -195,7 +197,7 @@ export function NotificacoesBell() {
                   </span>
                )}
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80">
+            <PopoverContent align="end" sideOffset={12} className="w-80">
                <div className="flex h-10 items-center justify-between gap-2 border-b border-slate-200 px-3">
                   <PopoverTitle className="text-slate-900">
                      Notificações
@@ -314,7 +316,7 @@ function NotificacaoItem({
                   {n.descricao}
                </span>
             )}
-            <span className="mt-0.5 block text-[11px] text-slate-400">
+            <span className="mt-0.5 block text-xs text-slate-500">
                <span className="uppercase">{n.uae}</span>
                {relativo ? ` · ${relativo}` : ""}
                {troca === "trocar" && " · abre no contexto Sistema"}

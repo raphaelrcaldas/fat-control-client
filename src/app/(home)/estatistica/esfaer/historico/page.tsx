@@ -31,7 +31,7 @@ const EMPTY_PROGRAMAS: HistPrograma[] = [];
 // `HistoricoChart`). Abaixo de `lg` volta ao fluxo natural, com alturas fixas.
 // O `min-h` segura um piso em janela baixa: abaixo dele a página rola.
 const ALTURA_PAGINA =
-   "flex min-h-0 flex-col space-y-2 lg:h-[calc(100dvh-(--spacing(20)))] lg:min-h-[600px] lg:overflow-hidden";
+   "flex min-h-0 flex-col space-y-2 lg:h-[calc(100dvh-(--spacing(17)))] lg:min-h-[600px] lg:overflow-hidden";
 
 export default function HistoricoEsfAerPage() {
    // Filtros espelhados na URL (compartilhável): ano de referência + busca.

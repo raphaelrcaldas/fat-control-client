@@ -40,28 +40,27 @@ export default function Navbar({
    return (
       <nav
          aria-label="Barra superior"
-         className="to-primary-100 fixed top-0 right-0 left-0 z-50 flex h-16 items-center justify-between gap-2 bg-linear-to-r from-white px-3 shadow-lg sm:px-4"
+         className="border-primary-200 relative z-50 flex h-13 shrink-0 items-center justify-between gap-2 border-b bg-white px-2 lg:px-2.5"
       >
-         {/* min-w-0: deixa o bloco da marca ceder espaço ao OrgSwitcher em vez
-             de empurrá-lo — em 360px os dois somavam a viewport inteira. */}
-         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <button
-               type="button"
+         <div className="flex min-w-0 items-center gap-1 lg:gap-2">
+            <Button
+               variant="ghost"
+               size="icon"
                onClick={onAbrirMenu}
                aria-label="Abrir menu"
                aria-haspopup="dialog"
-               className="hover:bg-primary-100 focus-visible:ring-primary-600 flex shrink-0 items-center justify-center rounded transition-colors focus-visible:ring-2 focus-visible:outline-none lg:hidden"
+               className="lg:hidden"
             >
-               <HiMenuAlt1 className="text-primary-600 h-7 w-7" />
-            </button>
-            {/* `-ml-1.5`: ícone no eixo dos do trilho, logo abaixo. */}
+               <HiMenuAlt1 aria-hidden className="size-6" />
+            </Button>
+            {/* Ícone no eixo dos do trilho, logo abaixo. */}
             <Button
                variant="ghost"
                size="icon"
                onClick={onAlternarMenu}
                aria-label={rotulo}
                title={rotulo}
-               className="-ml-1.5 max-lg:hidden"
+               className="max-lg:hidden"
             >
                {menuExpandido ? (
                   <HiOutlineChevronDoubleLeft aria-hidden className="size-5" />
@@ -73,24 +72,28 @@ export default function Navbar({
             <Marca />
          </div>
 
-         <div className="flex shrink-0 items-center gap-1">
+         <div className="flex shrink-0 items-center lg:gap-1">
             {/* Some no contexto Sistema: o backend congela o `uae` a partir
                 da org ativa, então sem unidade não há a quem endereçar. */}
             {!isSistema && (
-               <button
-                  type="button"
+               <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setFeedbackAberto(true)}
                   aria-label="Enviar feedback"
                   title="Enviar feedback"
-                  className="hover:bg-primary-100 focus-visible:ring-primary-600 flex items-center justify-center rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:p-1.5"
                >
-                  <MdOutlineRateReview className="text-primary-600 h-5 w-5" />
-               </button>
+                  <MdOutlineRateReview aria-hidden className="size-5" />
+               </Button>
             )}
             {/* Diretas ignoram a org ativa (dado da pessoa): o sino aparece
                 mesmo no contexto Sistema, ao contrário do botão de feedback
                 acima (que precisa de uma `uae` para gravar). */}
             <NotificacoesBell />
+            <span
+               aria-hidden
+               className="mx-1 h-5 w-px bg-slate-200 max-lg:hidden"
+            />
             <OrgSwitcher />
          </div>
 

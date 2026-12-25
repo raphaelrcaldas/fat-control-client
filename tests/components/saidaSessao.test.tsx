@@ -169,6 +169,9 @@ describe.each(Object.entries(CAMINHOS))("%s", (_, sair) => {
       await sair();
       expect(assign).not.toHaveBeenCalled();
       expect(fecharAbaBloqueado()).toBe(true);
+      expect(document.activeElement?.getAttribute("aria-haspopup")).toBe(
+         "dialog"
+      );
    });
 
    it("sem edição aberta não pergunta", async () => {

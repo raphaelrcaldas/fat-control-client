@@ -2,7 +2,7 @@
 // roles do item e permissões dos filhos) — um erro aqui esconde módulos
 // inteiros para quem deveria vê-los. Extraída do `sidebar.tsx` para ser
 // testável com `hasRole`/`hasPerm` falsos, sem renderizar o sidebar (que
-// arrastaria next/navigation, Flowbite e react-icons para o teste).
+// arrastaria next/navigation e react-icons para o teste).
 
 import type { IconType } from "react-icons";
 // Só o tipo: o valor traria react-icons junto e quebraria o teste unitário.

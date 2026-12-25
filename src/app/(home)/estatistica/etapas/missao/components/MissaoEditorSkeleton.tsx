@@ -12,7 +12,7 @@ export function MissaoEditorSkeleton() {
    return (
       <div
          role="status"
-         className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 animate-pulse flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(20)))]"
+         className="flex h-[calc(100dvh-(--spacing(15)))] min-h-0 animate-pulse flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(17)))]"
       >
          <span className="sr-only">Carregando missão…</span>
          <div className="flex min-h-0 flex-1">

@@ -24,9 +24,9 @@ export function MissaoEditorLayout({
    return (
       // dvh (nao vh): no mobile a barra de enderenco encolhe a viewport e o
       // `vh` continua medindo a altura maxima, jogando o rodape do editor pra
-      // fora da tela. O desconto e o do shell do (home): navbar 4rem + padding
+      // fora da tela. O desconto e o do shell do (home): navbar de 52px + padding
       // do <main> (p-1 => 0.5rem; md:p-2 => 1rem).
-      <div className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(20)))]">
+      <div className="flex h-[calc(100dvh-(--spacing(15)))] min-h-0 flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(17)))]">
          <div className="flex min-h-0">
             {/* shrink-0: sem ele o flex espremia a coluna de 320px */}
             <div className="hidden h-full min-h-0 w-80 shrink-0 lg:block">

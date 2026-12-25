@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { Spinner } from "flowbite-react";
+import { Spinner } from "@/components/ui/spinner";
 
 interface LoadingOverlayProps {
    message?: string;
@@ -11,8 +11,7 @@ interface LoadingOverlayProps {
 // context do pai (dispensa `createPortal`/`z-[60]`, o componente pode
 // renderizar onde está) e torna o resto do documento inerte, travando
 // teclado e ponteiro sem focus trap manual. O nome acessível vem do próprio
-// dialog via `aria-labelledby`; por isso o `Spinner` (que carrega seu
-// próprio `role="status"`) sai da árvore de acessibilidade.
+// dialog via `aria-labelledby`.
 export default function LoadingOverlay({
    message = "Saindo...",
 }: LoadingOverlayProps) {
@@ -62,9 +61,7 @@ export default function LoadingOverlay({
          className="m-auto min-w-56 rounded border-0 bg-white p-8 shadow-2xl outline-none backdrop:bg-black/50"
       >
          <div className="flex flex-col items-center gap-4">
-            <Spinner size="xl" color="primary" aria-hidden />
-            {/* `aria-hidden` chega até o <span role="status"> do Spinner:
-                ele repassa `restProps` para o elemento com o role. */}
+            <Spinner className="text-primary size-10 border-4" />
             <p id={messageId} className="text-base font-medium text-gray-700">
                {message}
             </p>

@@ -50,7 +50,7 @@ export default function IndispPage() {
 
    return (
       <IndispModalProvider>
-         <div className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 flex-col space-y-2 overflow-hidden md:h-[calc(100dvh-(--spacing(20)))]">
+         <div className="flex h-[calc(100dvh-(--spacing(15)))] min-h-0 flex-col space-y-2 overflow-hidden md:h-[calc(100dvh-(--spacing(17)))]">
             <PageHeader
                icon={HiUserGroup}
                section="Operações"

@@ -52,6 +52,7 @@ function Dialog({
 
 const TAMANHOS = {
    md: "max-w-md",
+   "2xl": "max-w-2xl",
    "7xl": "max-w-7xl",
 };
 

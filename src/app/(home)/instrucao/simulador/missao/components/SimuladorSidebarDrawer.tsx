@@ -51,7 +51,7 @@ export function SimuladorSidebarDrawer({
          // tira o conteúdo do tab order e da árvore de acessibilidade.
          inert={!open}
          aria-hidden={!open}
-         className="top-16 flex h-[calc(100dvh-(--spacing(16)))] w-88 max-w-[calc(100vw-(--spacing(4)))] flex-col overflow-hidden p-0 lg:hidden"
+         className="top-13 flex h-[calc(100dvh-(--spacing(13)))] w-88 max-w-[calc(100vw-(--spacing(4)))] flex-col overflow-hidden p-0 lg:hidden"
       >
          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-4 py-2">
             <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-700">

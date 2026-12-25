@@ -22,7 +22,7 @@ export function SimuladorEditorSkeleton({
          <div
             role="status"
             aria-label="Carregando missão de simulador"
-            className="flex h-[calc(100dvh-(--spacing(18)))] min-h-0 animate-pulse flex-col overflow-hidden rounded border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(20)))]"
+            className="flex h-[calc(100dvh-(--spacing(15)))] min-h-0 animate-pulse flex-col overflow-hidden rounded border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-(--spacing(17)))]"
          >
             <div className="flex min-h-0 flex-1">
                <div className="hidden h-full w-88 shrink-0 flex-col border-r border-gray-200 bg-gray-50 lg:flex">

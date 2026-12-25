@@ -24,7 +24,7 @@ function PopoverContent({
             align={align}
             sideOffset={sideOffset}
             collisionPadding={8}
-            className="z-50"
+            className="z-50 data-anchor-hidden:hidden"
          >
             <PopoverPrimitive.Popup
                data-slot="popover-content"

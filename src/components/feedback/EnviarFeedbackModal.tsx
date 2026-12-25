@@ -1,18 +1,21 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
-   Button,
-   Label,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Spinner,
-   Textarea,
-   TextInput,
-} from "flowbite-react";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { MdSend } from "react-icons/md";
 import clsx from "clsx";
 import { useToast } from "@/app/context/toast";
@@ -102,23 +105,23 @@ export function EnviarFeedbackModal({
    };
 
    return (
-      <Modal
-         show={show}
-         onClose={handleClose}
-         size="2xl"
+      <Dialog
+         open={show}
+         onOpenChange={handleClose}
          dismissible={!isSending}
+         closeOnOutsideClick={!tituloLimpo && !descricaoLimpa}
       >
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">Enviar feedback</span>
-         </ModalHeader>
-         <ModalBody>
-            <div className="space-y-4">
+         <DialogContent size="2xl">
+            <DialogHeader>
+               <DialogTitle>Enviar feedback</DialogTitle>
+            </DialogHeader>
+            <DialogBody className="space-y-4">
                <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs text-slate-500">
+                  <DialogDescription>
                      {rota
                         ? `Sobre a tela ${rota} — a administração recebe junto com o endereço.`
                         : "Sobre o sistema em geral."}
-                  </p>
+                  </DialogDescription>
                   {/* Discreto de propósito: a caixa lateral não ganha item
                       de menu (RBAC filtra a sidebar), então este é o único
                       caminho até a conversa. Bloqueado durante o envio —
@@ -184,15 +187,8 @@ export function EnviarFeedbackModal({
                </fieldset>
 
                <div>
-                  <Label htmlFor="feedback-titulo" className="text-xs">
-                     Assunto
-                  </Label>
-                  {/* Sem `color="failure"`: o tema custom substitui as
-                      `colors` do input, então o erro se comunica pelo texto
-                      e pelo `aria-invalid`, não pela borda. */}
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+                  <Label htmlFor="feedback-titulo">Assunto</Label>
+                  <Input
                      id="feedback-titulo"
                      className="mt-1"
                      maxLength={TITULO_MAX}
@@ -218,12 +214,10 @@ export function EnviarFeedbackModal({
                </div>
 
                <div>
-                  <Label htmlFor="feedback-descricao" className="text-xs">
-                     Detalhes
-                  </Label>
+                  <Label htmlFor="feedback-descricao">Detalhes</Label>
                   <Textarea
                      id="feedback-descricao"
-                     className="mt-1 text-xs"
+                     className="mt-1"
                      rows={6}
                      maxLength={DESCRICAO_MAX}
                      value={descricao}
@@ -253,40 +247,27 @@ export function EnviarFeedbackModal({
                      </span>
                   </div>
                </div>
-
-               <div className="flex justify-end gap-2">
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="light"
-                     onClick={handleClose}
-                     disabled={isSending}
-                  >
-                     Cancelar
-                  </Button>
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="primary"
-                     onClick={handleSend}
-                     disabled={isSending}
-                     aria-busy={isSending}
-                  >
-                     {isSending ? (
-                        <>
-                           <Spinner size="sm" color="white" className="mr-2" />
-                           Enviando…
-                        </>
-                     ) : (
-                        <>
-                           <MdSend className="mr-2 h-4 w-4" aria-hidden />
-                           Enviar
-                        </>
-                     )}
-                  </Button>
-               </div>
-            </div>
-         </ModalBody>
-      </Modal>
+            </DialogBody>
+            <DialogFooter>
+               <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClose}
+                  disabled={isSending}
+               >
+                  Cancelar
+               </Button>
+               <Button
+                  size="sm"
+                  onClick={handleSend}
+                  disabled={isSending}
+                  aria-busy={isSending}
+               >
+                  {isSending ? <Spinner /> : <MdSend aria-hidden />}
+                  {isSending ? "Enviando…" : "Enviar"}
+               </Button>
+            </DialogFooter>
+         </DialogContent>
+      </Dialog>
    );
 }
