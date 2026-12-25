@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { TableHeadCell } from "flowbite-react";
 import clsx from "clsx";
 import { HiChevronUp, HiChevronDown, HiSelector } from "react-icons/hi";
@@ -49,7 +49,7 @@ export function compareValues(
 }
 
 interface SortableHeadCellProps<K extends string> {
-   label: string;
+   label: ReactNode;
    sortKey: K;
    sortConfig: SortConfig<K>;
    onSort: (key: K) => void;

@@ -220,7 +220,7 @@ export default function TripPage() {
                         ))}
                      </ul>
 
-                     <div className="hidden min-h-96 overflow-x-auto md:block">
+                     <div className="@container hidden min-h-96 overflow-x-auto md:block">
                         <Table hoverable theme={TRIP_TABLE_THEME}>
                            <TripTableHead
                               selection={{

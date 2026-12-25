@@ -26,6 +26,8 @@ type MultiSelectProps = {
     * lado precisa ser repetido aqui.
     */
    ariaLabel?: string;
+   /** Várias escolhas: rótulo e contagem, para campo estreito. */
+   resumido?: boolean;
 };
 
 export function MultiSelect({
@@ -37,6 +39,7 @@ export function MultiSelect({
    sizing = "md",
    ariaLabel,
    disabled = false,
+   resumido = false,
 }: MultiSelectProps) {
    const [isOpen, setIsOpen] = useState(false);
    const [dropdownPosition, setDropdownPosition] = useState({
@@ -218,7 +221,9 @@ export function MultiSelect({
              // valor no lugar do rotulo — em branco o controle parecia vazio
              (options.find((opt) => opt.value === selected[0])?.label ??
              selected[0])
-           : `${selected.length} selecionados`;
+           : resumido
+             ? placeholder
+             : `${selected.length} selecionados`;
 
    const dropdownContent = aberto && (
       // Filhos do listbox são SEMPRE `option` — a mensagem de vazio também,

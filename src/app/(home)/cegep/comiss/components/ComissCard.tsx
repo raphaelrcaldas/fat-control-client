@@ -22,7 +22,7 @@ interface ComissCardProps {
  * viewport do aparelho de referência: sobravam militar e data de abertura, e
  * progresso e dias restantes — o motivo de abrir a tela — ficavam atrás de
  * rolagem horizontal. Aqui o alvo de toque é a linha inteira e nenhum dado da
- * tabela sai de cena: tipo e módulo viram badges, as datas viram um intervalo
+ * tabela sai de cena: tipo e módulo vão ao lado do nome, as datas viram um intervalo
  * e as três colunas de dias viram uma trinca rotulada.
  */
 export function ComissCard({ comiss }: ComissCardProps) {
@@ -48,7 +48,16 @@ export function ComissCard({ comiss }: ComissCardProps) {
             >
                {user?.p_g} {user?.nome_guerra}
             </span>
-            <TipoComissChip periodo={!!comiss.dias_cumprir} />
+            <TipoComissChip
+               icone
+               periodo={!!comiss.dias_cumprir}
+               className="shrink-0"
+            />
+            <ModuloComissChip
+               sigla
+               modulo={comiss.modulo}
+               className="shrink-0"
+            />
             <HiChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
          </div>
 
@@ -73,8 +82,6 @@ export function ComissCard({ comiss }: ComissCardProps) {
             </span>
          </div>
 
-         {/* `flex-wrap`: quando não cabe, o Módulo desce inteiro para a linha
-             de baixo, sem cortar o selo. */}
          <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
             {/* Mesma hierarquia da tabela: referência, cumprido, e o restante
                 em destaque — é ele que diz se ainda há o que fazer. */}
@@ -86,10 +93,6 @@ export function ComissCard({ comiss }: ComissCardProps) {
                peso="acao"
                negativo={restanteNegativo}
             />
-            <span className="ml-auto flex shrink-0 items-center gap-1">
-               <span>Módulo</span>
-               <ModuloComissChip modulo={comiss.modulo} />
-            </span>
          </div>
       </Link>
    );

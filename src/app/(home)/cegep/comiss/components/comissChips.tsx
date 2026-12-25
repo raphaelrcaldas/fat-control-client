@@ -1,4 +1,6 @@
 import clsx from "clsx";
+import { HiCalendar } from "react-icons/hi";
+import { MdAttachMoney } from "react-icons/md";
 
 /**
  * Chip do tipo de comissionamento (Período / Comparativo).
@@ -11,25 +13,41 @@ import clsx from "clsx";
  * O acabamento é de borda e sombra, não de fundo saturado: numa tabela densa o
  * preenchimento forte compete com o progresso e com o restante, que são os
  * números que se procura.
+ *
+ * `icone`: só o calendário ou o cifrão, para caber na tabela das telas médias e
+ * no cartão do celular.
  */
 export function TipoComissChip({
    periodo,
+   icone = false,
    className,
 }: {
    periodo: boolean;
+   icone?: boolean;
    className?: string;
 }) {
+   const rotulo = periodo ? "Período" : "Comparativo";
+   const Icone = periodo ? HiCalendar : MdAttachMoney;
    return (
       <span
+         title={icone ? rotulo : undefined}
          className={clsx(
-            "inline-flex w-22 items-center justify-center rounded border px-2 py-0.5 text-xs font-medium shadow-sm",
+            "inline-flex items-center justify-center rounded border py-0.5 text-xs font-medium shadow-sm",
+            icone ? "w-7" : "w-22 px-2",
             periodo
                ? "border-sky-200 bg-sky-50 text-sky-800"
-               : "border-violet-200 bg-violet-50 text-violet-800",
+               : "border-emerald-200 bg-emerald-50 text-emerald-700",
             className
          )}
       >
-         {periodo ? "Período" : "Comparativo"}
+         {icone ? (
+            <>
+               <Icone aria-hidden className="size-4" />
+               <span className="sr-only">{rotulo}</span>
+            </>
+         ) : (
+            rotulo
+         )}
       </span>
    );
 }
@@ -48,9 +66,15 @@ export function TipoComissChip({
  */
 export function ModuloComissChip({
    modulo,
+   curto = false,
+   sigla = false,
    className,
 }: {
    modulo: boolean;
+   /** "S"/"N" abaixo de `xl`, para a tabela. */
+   curto?: boolean;
+   /** "MOD" no lugar de Sim/Não, para o cartão: a cor diz se tem. */
+   sigla?: boolean;
    className?: string;
 }) {
    return (
@@ -60,14 +84,24 @@ export function ModuloComissChip({
          aria-label={modulo ? "Com módulo" : "Sem módulo"}
          title={modulo ? "Com módulo" : "Sem módulo"}
          className={clsx(
-            "inline-flex w-12 items-center justify-center rounded border px-2 py-0.5 text-xs font-medium shadow-sm",
+            "inline-flex items-center justify-center rounded border py-0.5 text-xs font-medium shadow-sm",
+            sigla ? "w-10" : curto ? "w-7 xl:w-12" : "w-12",
             modulo
                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                : "border-red-200 bg-red-50 text-red-700",
             className
          )}
       >
-         {modulo ? "Sim" : "Não"}
+         {sigla ? (
+            "MOD"
+         ) : (
+            <>
+               {modulo ? "S" : "N"}
+               <span className={curto ? "hidden xl:inline" : undefined}>
+                  {modulo ? "im" : "ão"}
+               </span>
+            </>
+         )}
       </span>
    );
 }

@@ -43,6 +43,8 @@ export function TripFilters({
 }: TripFiltersProps) {
    const { funcoes, labelShort } = useFuncoes();
    const compacto = useAbaixoDe("md");
+   // Siglas até `xl`: é o que deixa a busca legível na mesma linha.
+   const siglas = useAbaixoDe("xl");
 
    // Busca (rascunho) e posto/função/operacionalidade/recorte: os valores de
    // `filters` já são os exibidos — a escolha, do seletor ou do chip, aparece
@@ -101,7 +103,7 @@ export function TripFilters({
    return (
       <div className="space-y-3 border-b border-slate-200 p-3">
          <div className="flex flex-col md:flex-row md:items-center md:gap-3">
-            <div className="flex gap-3 md:flex-1">
+            <div className="flex gap-3 md:min-w-0 md:flex-1">
                <div className="flex-1">
                   <TextInput
                      sizing="sm"
@@ -157,17 +159,24 @@ export function TripFilters({
                          e radios de dentro. */}
                      <fieldset
                         disabled={disabled}
-                        className="w-full min-w-0 disabled:opacity-50 md:w-40"
+                        className="w-full min-w-0 disabled:opacity-50 md:w-26 xl:w-40"
                      >
                         <MultiSelect
                            sizing="sm"
                            options={postoGradRecords.map((posto) => ({
                               value: posto.short,
-                              label: posto.mid,
+                              // No celular o campo tem a linha toda.
+                              label:
+                                 siglas && !compacto
+                                    ? posto.short.toUpperCase()
+                                    : posto.mid,
                            }))}
                            selected={pgSel}
                            onChange={(v) => updateFilter("p_g", v)}
-                           placeholder="Posto/Graduação"
+                           resumido={siglas}
+                           placeholder={
+                              siglas && !compacto ? "P/G" : "Posto/Graduação"
+                           }
                         />
                      </fieldset>
 
@@ -177,38 +186,40 @@ export function TripFilters({
                      <div className="flex gap-3 md:contents">
                         <fieldset
                            disabled={disabled}
-                           className="min-w-0 flex-1 disabled:opacity-50 md:w-36 md:flex-none"
+                           className="min-w-0 flex-1 disabled:opacity-50 md:w-28 md:flex-none xl:w-36"
                         >
                            <MultiSelect
                               sizing="sm"
                               options={funcoes.map((f) => ({
                                  value: f.cod,
-                                 label: compacto
+                                 label: siglas
                                     ? f.cod.toUpperCase()
                                     : f.nome_curto,
                               }))}
                               selected={funcSel}
                               onChange={(v) => updateFilter("func", v)}
+                              resumido={siglas}
                               placeholder="Função"
                            />
                         </fieldset>
 
                         <fieldset
                            disabled={disabled}
-                           className="min-w-0 flex-1 disabled:opacity-50 md:w-44 md:flex-none"
+                           className="min-w-0 flex-1 disabled:opacity-50 md:w-25 md:flex-none xl:w-44"
                         >
                            <MultiSelect
                               sizing="sm"
                               options={Object.entries(OPER_LABELS).map(
                                  ([key, value]) => ({
                                     value: key,
-                                    label: compacto ? key.toUpperCase() : value,
+                                    label: siglas ? key.toUpperCase() : value,
                                  })
                               )}
                               selected={operSel}
                               onChange={(v) => updateFilter("oper", v)}
+                              resumido={siglas}
                               placeholder={
-                                 compacto ? "Oper." : "Operacionalidade"
+                                 siglas ? "Oper." : "Operacionalidade"
                               }
                            />
                         </fieldset>

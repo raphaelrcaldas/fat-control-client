@@ -40,11 +40,11 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
             {user.posto.short}
          </TableCell>
 
-         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase lg:table-cell">
+         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase @[960px]:table-cell">
             {user.quadro}
          </TableCell>
 
-         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase lg:table-cell">
+         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase @[960px]:table-cell">
             {user.esp}
          </TableCell>
 
@@ -52,7 +52,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
             {/* Truncar com `title` em vez de deixar quebrar: nome longo em duas
                 linhas desalinhava a altura de uma linha em cada cinco. */}
             <span
-               className="block max-w-40 truncate"
+               className="block max-w-32 truncate @[1080px]:max-w-40"
                title={user.nome_guerra.toUpperCase()}
             >
                {user.nome_guerra}
@@ -61,7 +61,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
 
          <TableCell className="text-slate-600 capitalize">
             <span
-               className="block max-w-72 truncate"
+               className="block max-w-56 truncate @[1080px]:max-w-72"
                title={user.nome_completo ?? undefined}
             >
                {user.nome_completo}

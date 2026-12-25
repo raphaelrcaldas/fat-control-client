@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import {
    Table,
    TableHead,
@@ -7,22 +8,35 @@ import {
    TableCell,
 } from "flowbite-react";
 import { COMISS_TABLE_THEME } from "../comissTableTheme";
+import { FOLGA_SETA, FOLGA_SETA_ESQUERDA, TituloCurto } from "./tableComiss";
 
 const Bar = ({ className = "" }: { className?: string }) => (
    <div className={`animate-pulse rounded bg-slate-200 ${className}`} />
 );
 
 const COLUMNS = [
-   "Militar",
-   "Abertura",
-   "Fechamento",
-   "Tipo",
-   "Progresso",
-   "Módulo",
-   "Previsto",
-   "Computado",
-   "Restante",
-] as const;
+   { titulo: "Militar" },
+   { titulo: "Abertura", classe: FOLGA_SETA },
+   { titulo: "Fechamento", classe: FOLGA_SETA },
+   { titulo: "Tipo" },
+   { titulo: "Progresso" },
+   {
+      titulo: <TituloCurto curto="Mód." inteiro="Módulo" />,
+      classe: FOLGA_SETA,
+   },
+   {
+      titulo: <TituloCurto curto="Prev." inteiro="Previsto" />,
+      classe: FOLGA_SETA,
+   },
+   {
+      titulo: <TituloCurto curto="Comp." inteiro="Computado" />,
+      classe: FOLGA_SETA,
+   },
+   {
+      titulo: <TituloCurto curto="Rest." inteiro="Restante" />,
+      classe: FOLGA_SETA_ESQUERDA,
+   },
+];
 
 interface TableComissSkeletonProps {
    rows?: number;
@@ -50,7 +64,8 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                >
                   <div className="flex items-center gap-2">
                      <Bar className="h-4 flex-1" />
-                     <Bar className="h-5 w-20 shrink-0" />
+                     <Bar className="h-5.5 w-7 shrink-0" />
+                     <Bar className="h-5.5 w-10 shrink-0" />
                      <Bar className="h-4 w-4 shrink-0" />
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -62,7 +77,6 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                      <Bar className="h-4 w-16" />
                      <Bar className="h-4 w-20" />
                      <Bar className="h-4 w-16" />
-                     <Bar className="ml-auto h-5 w-20 shrink-0" />
                   </div>
                </li>
             ))}
@@ -72,16 +86,19 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
             <Table striped className="text-xs" theme={COMISS_TABLE_THEME}>
                <TableHead>
                   <TableRow>
-                     {COLUMNS.map((label, i) => (
+                     {COLUMNS.map(({ titulo, classe }, i) => (
                         <TableHeadCell
-                           key={label}
+                           key={i}
                            className={
                               i === 0
                                  ? "bg-slate-50"
-                                 : "bg-slate-50 text-center whitespace-nowrap"
+                                 : clsx(
+                                      "bg-slate-50 text-center whitespace-nowrap",
+                                      classe
+                                   )
                            }
                         >
-                           {label}
+                           {titulo}
                         </TableHeadCell>
                      ))}
                   </TableRow>
@@ -91,7 +108,7 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                      <TableRow key={i} className="bg-white">
                         {/* Militar — única coluna elástica, com a espinha */}
                         <TableCell className="border-l-4 border-l-slate-200">
-                           <Bar className="h-4 w-40" />
+                           <Bar className="h-4 w-33 lg:w-40" />
                         </TableCell>
                         {/* Abertura */}
                         <TableCell className="w-px">
@@ -103,30 +120,30 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                         </TableCell>
                         {/* Tipo */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-5 w-20" />
+                           <Bar className="mx-auto h-5.75 w-7" />
                         </TableCell>
                         {/* Progresso — barra e percentual lado a lado */}
                         <TableCell className="w-px">
                            <div className="flex items-center justify-center gap-2">
-                              <Bar className="h-1.5 w-20 xl:w-24" />
-                              <Bar className="h-3 w-10 shrink-0" />
+                              <Bar className="h-1.5 w-15 xl:w-24" />
+                              <Bar className="h-3 w-9 shrink-0" />
                            </div>
                         </TableCell>
                         {/* Módulo */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-5 w-12" />
+                           <Bar className="mx-auto h-5 w-7 xl:w-12" />
                         </TableCell>
                         {/* Previsto */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-4 w-10" />
+                           <Bar className="mx-auto h-4 w-6" />
                         </TableCell>
                         {/* Computado */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-4 w-10" />
+                           <Bar className="mx-auto h-4 w-6" />
                         </TableCell>
                         {/* Restante */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-4 w-10" />
+                           <Bar className="mx-auto h-4 w-6" />
                         </TableCell>
                      </TableRow>
                   ))}

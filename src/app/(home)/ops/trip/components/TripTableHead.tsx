@@ -54,10 +54,12 @@ export function TripTableHead({ selection }: TripTableHeadProps) {
             <TableHeadCell className="w-20 whitespace-nowrap">
                P/G
             </TableHeadCell>
-            <TableHeadCell className="hidden w-24 whitespace-nowrap lg:table-cell">
+            {/* Largura da própria tabela, e não da janela: com o menu lateral
+                aberto a 1024 faltava espaço, e a seta de detalhes saía da tela. */}
+            <TableHeadCell className="hidden w-24 whitespace-nowrap @[960px]:table-cell">
                Quadro
             </TableHeadCell>
-            <TableHeadCell className="hidden w-28 whitespace-nowrap lg:table-cell">
+            <TableHeadCell className="hidden w-28 whitespace-nowrap @[960px]:table-cell">
                Especialidade
             </TableHeadCell>
             <TableHeadCell className="w-44 whitespace-nowrap">

@@ -48,7 +48,10 @@ export function TripListSkeleton({ rows = 10 }: TripListSkeletonProps) {
          </ul>
 
          {/* Desktop */}
-         <div aria-hidden className="hidden min-h-96 overflow-x-auto md:block">
+         <div
+            aria-hidden
+            className="@container hidden min-h-96 overflow-x-auto md:block"
+         >
             <Table theme={TRIP_TABLE_THEME}>
                <TripTableHead />
                <TableBody className="divide-y divide-slate-100">
@@ -60,10 +63,10 @@ export function TripListSkeleton({ rows = 10 }: TripListSkeletonProps) {
                         <TableCell>
                            <Bar className="w-8" />
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell">
+                        <TableCell className="hidden @[960px]:table-cell">
                            <Bar className="w-12" tone="soft" />
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell">
+                        <TableCell className="hidden @[960px]:table-cell">
                            <Bar className="w-10" tone="soft" />
                         </TableCell>
                         <TableCell>

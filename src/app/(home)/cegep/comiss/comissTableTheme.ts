@@ -10,6 +10,6 @@
  * do tema global — ele é a escala de densidade do sistema.
  */
 export const COMISS_TABLE_THEME = {
-   head: { cell: { base: "px-2 lg:px-3 2xl:px-6" } },
-   body: { cell: { base: "px-2 lg:px-3 2xl:px-6" } },
+   head: { cell: { base: "px-2 xl:px-3 2xl:px-6" } },
+   body: { cell: { base: "px-2 xl:px-3 2xl:px-6" } },
 };

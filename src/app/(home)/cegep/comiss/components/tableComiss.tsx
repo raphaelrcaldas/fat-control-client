@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import {
    Table,
    TableHead,
@@ -29,13 +29,35 @@ interface TableComissProps {
    onSort: (key: ComissOrderBy) => void;
 }
 
+/** Folga para a seta de ordenação não encostar no título vizinho. */
+export const FOLGA_SETA = "px-3";
+export const FOLGA_SETA_ESQUERDA = "pr-3 pl-5";
+
+/** Título curto abaixo de `xl`, para as nove colunas caberem. */
+export function TituloCurto({
+   curto,
+   inteiro,
+}: {
+   curto: string;
+   inteiro: string;
+}) {
+   return (
+      <>
+         <abbr aria-hidden title={inteiro} className="no-underline xl:hidden">
+            {curto}
+         </abbr>
+         <span className="sr-only xl:not-sr-only">{inteiro}</span>
+      </>
+   );
+}
+
 export const TableComiss = memo(function TableComiss({
    cmtos,
    sortConfig,
    onSort,
 }: TableComissProps) {
    const renderHeader = (
-      label: string,
+      label: ReactNode,
       sortKey: ComissOrderBy,
       align: "left" | "center" | "right" = "center",
       widthClass?: string
@@ -77,21 +99,46 @@ export const TableComiss = memo(function TableComiss({
                      {/* Unica coluna elastica: fica com toda a folga que as
                          demais (`w-px`, largura do conteudo) nao usam. */}
                      {renderHeader("Militar", "militar", "left")}
-                     {renderHeader("Abertura", "data_ab")}
-                     {renderHeader("Fechamento", "data_fc")}
+                     {renderHeader("Abertura", "data_ab", "center", FOLGA_SETA)}
+                     {renderHeader(
+                        "Fechamento",
+                        "data_fc",
+                        "center",
+                        FOLGA_SETA
+                     )}
                      {renderHeader("Tipo", "tipo")}
                      {renderHeader("Progresso", "completude")}
-                     {renderHeader("Módulo", "modulo")}
+                     {renderHeader(
+                        <TituloCurto curto="Mód." inteiro="Módulo" />,
+                        "modulo",
+                        "center",
+                        FOLGA_SETA
+                     )}
                      {/* Sem o sufixo "dias" nas celulas: repetido em tres
                          colunas de cada linha, o rotulo era ruido que disputava
                          largura com o proprio numero. */}
-                     {renderHeader("Previsto", "previsto")}
-                     {renderHeader("Computado", "computado")}
+                     {renderHeader(
+                        <TituloCurto curto="Prev." inteiro="Previsto" />,
+                        "previsto",
+                        "center",
+                        FOLGA_SETA
+                     )}
+                     {renderHeader(
+                        <TituloCurto curto="Comp." inteiro="Computado" />,
+                        "computado",
+                        "center",
+                        FOLGA_SETA
+                     )}
                      {/* O indicador de ordenacao fica em `-right-5` e, na ultima
                          coluna, escapa do padding da celula: 6px de estouro na
                          tabela inteira. Com `align="right"` ele vai para a
                          esquerda do rotulo e volta para dentro. */}
-                     {renderHeader("Restante", "restante", "right")}
+                     {renderHeader(
+                        <TituloCurto curto="Rest." inteiro="Restante" />,
+                        "restante",
+                        "right",
+                        FOLGA_SETA_ESQUERDA
+                     )}
                   </TableRow>
                </TableHead>
                <TableBody className="divide-y divide-gray-200">
@@ -163,7 +210,7 @@ const TableComissRow = memo(function TableComissRow({
             )}
          >
             <span
-               className="block max-w-40 truncate uppercase xl:max-w-72"
+               className="block max-w-33 truncate uppercase lg:max-w-40 xl:max-w-60 2xl:max-w-72"
                title={nomeMilitar.toUpperCase()}
             >
                {nomeMilitar}
@@ -183,7 +230,7 @@ const TableComissRow = memo(function TableComissRow({
          </TableCell>
 
          <TableCell className="w-px text-center whitespace-nowrap">
-            <TipoComissChip periodo={!!comiss.dias_cumprir} />
+            <TipoComissChip icone periodo={!!comiss.dias_cumprir} />
          </TableCell>
 
          <TableCell className="w-px">
@@ -198,7 +245,7 @@ const TableComissRow = memo(function TableComissRow({
                      sem contexto nenhum. `labelText` fica falso, entao o texto
                      vai so para o nome acessivel. */
                   textLabel={`Completude ${comiss.completude}%`}
-                  className="w-20 xl:w-24"
+                  className="w-15 xl:w-24"
                />
                <span className="w-9 shrink-0 text-right text-xs font-medium text-gray-600 tabular-nums">
                   {comiss.completude}%
@@ -207,7 +254,7 @@ const TableComissRow = memo(function TableComissRow({
          </TableCell>
 
          <TableCell className="w-px text-center whitespace-nowrap">
-            <ModuloComissChip modulo={comiss.modulo} />
+            <ModuloComissChip curto modulo={comiss.modulo} />
          </TableCell>
 
          {/* Peso e cor dao a hierarquia das tres colunas de dias: o previsto e
