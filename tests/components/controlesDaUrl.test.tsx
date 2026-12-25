@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MultiSelect } from "@/components/MultiSelect";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { SelectDaUrl } from "@/components/SelectDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";

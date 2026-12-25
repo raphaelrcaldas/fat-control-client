@@ -2,14 +2,13 @@
 
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useMemo, useState } from "react";
-import { Badge, Button, Label, TextInput } from "flowbite-react";
+import { Badge, Button, TextInput } from "flowbite-react";
 import { HiFilter, HiSearch, HiUserAdd, HiUsers } from "react-icons/hi";
 import clsx from "clsx";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { MultiSelect } from "@/components/MultiSelect";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { SearchableSelect } from "@/components/SearchableSelect";
-import { SelectDaUrl } from "@/components/SelectDaUrl";
 import { postoGradRecords } from "services/routes/postos";
 import { quadroOptions } from "@/constants/militar/quadros";
 import { especialidadeOptions } from "@/constants/militar/especialidades";
@@ -60,6 +59,7 @@ export default function UsersPage() {
       setEsp,
       setActive,
       setPage,
+      perPageExibido,
       setPerPage,
       clearFilters,
    } = useUsersFilters();
@@ -109,14 +109,6 @@ export default function UsersPage() {
 
    const usuarios = data?.items ?? [];
    const totalPages = data?.pages ?? 1;
-   const totalUsers = data?.total ?? 0;
-   // Pagina e tamanho das LINHAS em tela (os da resposta): so o "Mostrando"
-   // os usa, para o intervalo bater com as linhas apagadas que seguem na tela
-   // ate a navegacao comitar e a resposta nova chegar. O paginador segue a
-   // URL (`currentPage`): com a pagina dos dados a pastilha voltava a pagina
-   // antiga ate os dados chegarem.
-   const paginaExibida = data?.page ?? currentPage;
-   const porPaginaExibido = data?.per_page ?? perPage;
 
    // Quanto da seleção está fora da página visível — é o que o usuário não
    // consegue ver e por isso precisa ser dito.
@@ -294,107 +286,64 @@ export default function UsersPage() {
                   )}
                </div>
             ) : (
-               <div
-                  className={clsx(
-                     "transition-opacity duration-200",
-                     softLoading ? "opacity-50" : "opacity-100"
-                  )}
-               >
-                  {/* Refetch (ex.: troca de página) que falhou com dado em
-                      tela: mantém a lista e avisa */}
-                  {isError && (
-                     <StaleNotice
-                        className="mx-2 mt-2"
-                        onRetry={refetch}
-                        retrying={isFetching}
-                     />
-                  )}
-
-                  {/* Parte da seleção pode estar fora da página visível — e o
-                      que o usuário não vê precisa ser dito, senão o contador
-                      da barra parece errado. */}
-                  {selectedOffPage > 0 && (
-                     <p
-                        role="status"
-                        className="hidden px-4 py-2 text-xs text-slate-500 lg:block"
-                     >
-                        {selectedOffPage}{" "}
-                        {selectedOffPage === 1
-                           ? "selecionado em outra página"
-                           : "selecionados em outras páginas"}
-                     </p>
-                  )}
-
-                  {/* Tabela Desktop */}
-                  <UserTable usuarios={usuarios} cart={cart} />
-
-                  {/* Cards até lg: no tablet a tabela estourava 237px e
-                      escondia a coluna de ação atrás de scroll sem indício. */}
-                  <div className="space-y-2 p-2 lg:hidden">
-                     {usuarios.map((user) => (
-                        <UserCard key={user.id} user={user} />
-                     ))}
-                  </div>
-
-                  {/* Footer com Paginação */}
-                  <nav
+               <>
+                  <div
                      className={clsx(
-                        "flex flex-col items-start justify-between space-y-3 p-4 lg:flex-row lg:items-center lg:space-y-0",
-                        softLoading && "pointer-events-none"
+                        "transition-opacity duration-200",
+                        softLoading ? "opacity-50" : "opacity-100"
                      )}
-                     aria-label="Navegação da tabela"
                   >
-                     {/* Faixa de contagem + tamanho da pagina: so no
-                         desktop. No celular ela era o dobro da altura do
-                         paginador para dizer o que o proprio paginador ja diz
-                         ("Pagina 2 de 3"), e empurrava a navegacao para fora
-                         da tela. */}
-                     <div className="hidden items-center gap-4 lg:flex">
-                        <span className="text-xs font-normal text-gray-500">
-                           Mostrando{" "}
-                           <span className="font-semibold text-gray-900">
-                              {(paginaExibida - 1) * porPaginaExibido + 1}-
-                              {Math.min(
-                                 paginaExibida * porPaginaExibido,
-                                 totalUsers
-                              )}
-                           </span>{" "}
-                           de{" "}
-                           <span className="font-semibold text-gray-900">
-                              {totalUsers}
-                           </span>
-                        </span>
-                        <div className="flex items-center gap-2">
-                           <Label
-                              htmlFor="perPage"
-                              className="text-xs text-gray-500"
-                           >
-                              Por página:
-                           </Label>
-                           <SelectDaUrl
-                              id="perPage"
-                              sizing="sm"
-                              value={perPage}
-                              onChange={(value) => setPerPage(Number(value))}
-                              className="w-20"
-                           >
-                              {PER_PAGE_OPTIONS.map((option) => (
-                                 <option key={option} value={option}>
-                                    {option}
-                                 </option>
-                              ))}
-                           </SelectDaUrl>
-                        </div>
-                     </div>
-                     {totalPages > 1 && (
-                        <Pagination
-                           currentPage={currentPage}
-                           totalPages={totalPages}
-                           onPageChange={setPage}
+                     {/* Refetch (ex.: troca de página) que falhou com dado em
+                      tela: mantém a lista e avisa */}
+                     {isError && (
+                        <StaleNotice
+                           className="mx-2 mt-2"
+                           onRetry={refetch}
+                           retrying={isFetching}
                         />
                      )}
-                  </nav>
-               </div>
+
+                     {/* Parte da seleção pode estar fora da página visível — e o
+                      que o usuário não vê precisa ser dito, senão o contador
+                      da barra parece errado. */}
+                     {selectedOffPage > 0 && (
+                        <p
+                           role="status"
+                           className="hidden px-4 py-2 text-xs text-slate-500 lg:block"
+                        >
+                           {selectedOffPage}{" "}
+                           {selectedOffPage === 1
+                              ? "selecionado em outra página"
+                              : "selecionados em outras páginas"}
+                        </p>
+                     )}
+
+                     {/* Tabela Desktop */}
+                     <UserTable usuarios={usuarios} cart={cart} />
+
+                     {/* Cards até lg: no tablet a tabela estourava 237px e
+                      escondia a coluna de ação atrás de scroll sem indício. */}
+                     <div className="space-y-2 p-2 lg:hidden">
+                        {usuarios.map((user) => (
+                           <UserCard key={user.id} user={user} />
+                        ))}
+                     </div>
+                  </div>
+                  {/* Footer com Paginação */}
+                  <Pagination
+                     className="border-t border-slate-100 p-3"
+                     currentPage={currentPage}
+                     totalPages={totalPages}
+                     onPageChange={setPage}
+                     contagem={data}
+                     porPagina={{
+                        value: perPageExibido,
+                        options: PER_PAGE_OPTIONS,
+                        onChange: setPerPage,
+                     }}
+                     atualizando={softLoading}
+                  />
+               </>
             )}
          </div>
 

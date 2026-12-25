@@ -249,11 +249,10 @@ export function useTripList() {
       updateFilter,
       clearFilters,
       // Página da URL: a que o paginador mostra e de onde ele parte. A dos
-      // dados só vale para o texto "Mostrando" (`displayedPage`): com ela a
+      // dados só vale para o texto "Mostrando" (`contagem`): com ela a
       // pastilha voltava à página antiga entre o commit e a chegada dos dados.
       currentPage,
-      displayedPage: data?.page ?? currentPage,
-      displayedPerPage: data?.per_page ?? perPage,
+      contagem: data,
       perPage,
       perPageExibido,
       totalPages: data?.pages ?? 1,

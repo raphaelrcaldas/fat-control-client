@@ -13,7 +13,7 @@ import { UserActionLog } from "services/routes/logs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { type OrgTheme } from "@/lib/orgTheme";
 import { LogRow } from "./LogRow";
 import { LogsTableSkeleton } from "./LogsTableSkeleton";
@@ -47,8 +47,8 @@ interface LogsTableProps {
    onDeleteClick: (log: UserActionLog) => void;
    page: number;
    totalPages: number;
-   total: number;
-   perPage: number;
+   /** Página, tamanho e total da RESPOSTA em tela. */
+   contagem?: { page: number; per_page: number; total: number };
    onPageChange: (page: number) => void;
 }
 
@@ -65,8 +65,7 @@ export function LogsTable({
    onDeleteClick,
    page,
    totalPages,
-   total,
-   perPage,
+   contagem,
    onPageChange,
 }: LogsTableProps) {
    // Falha de carga vem antes do vazio: sem isso a tela afirmaria que não há
@@ -176,36 +175,15 @@ export function LogsTable({
             </Table>
          </div>
 
-         {!loading && total > 0 && (
-            <nav
-               className={clsx(
-                  "flex flex-col items-center justify-between gap-3 border-t border-slate-200 p-3 sm:flex-row sm:p-3.5",
-                  "transition-opacity",
-                  isFetching && "pointer-events-none opacity-50"
-               )}
-               aria-label="Navegação da tabela"
-            >
-               {/* Faixa de contagem so com o rodape em linha: empilhada, ela
-                   custa o dobro da altura do paginador para dizer o que ele ja
-                   diz ("Pagina 2 de 5"), e empurra a navegacao para fora da
-                   tela no celular. */}
-               <span className="hidden text-xs font-normal text-gray-500 sm:inline">
-                  Mostrando{" "}
-                  <span className="font-semibold text-gray-900">
-                     {(page - 1) * perPage + 1}-
-                     {Math.min(page * perPage, total)}
-                  </span>{" "}
-                  de{" "}
-                  <span className="font-semibold text-gray-900">{total}</span>
-               </span>
-               {totalPages > 1 && (
-                  <Pagination
-                     currentPage={page}
-                     totalPages={totalPages}
-                     onPageChange={onPageChange}
-                  />
-               )}
-            </nav>
+         {contagem && contagem.total > 0 && (
+            <Pagination
+               className="border-t border-slate-200 p-3 sm:p-3.5"
+               currentPage={page}
+               totalPages={totalPages}
+               onPageChange={onPageChange}
+               contagem={contagem}
+               atualizando={isFetching}
+            />
          )}
       </div>
    );

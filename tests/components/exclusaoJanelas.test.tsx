@@ -8,18 +8,21 @@ import {
    render,
    screen,
    waitFor,
+   within,
 } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientDoApp } from "../helpers/queryClientDoApp";
 
 const api = vi.hoisted(() => ({
    deletePassaporte: vi.fn(),
+   deleteImagem: vi.fn(),
    deleteCrm: vi.fn(),
    deleteCartao: vi.fn(),
 }));
 vi.mock("services/routes/inteligencia/passaportes", async (original) => ({
    ...(await original<object>()),
    deletePassaporte: api.deletePassaporte,
+   deletePassaporteImagem: api.deleteImagem,
 }));
 vi.mock("services/routes/seg-voo/crm", async (original) => ({
    ...(await original<object>()),
@@ -148,6 +151,12 @@ it("remover imagem do passaporte: Esc fecha só a confirmação", async () => {
    await waitFor(() => expect(screen.queryByText("Remover imagem")).toBeNull());
    expect(onClose).not.toHaveBeenCalled();
 
+   // Excluída a imagem, a janela volta a ouvir o Esc.
+   api.deleteImagem.mockResolvedValue({ passaporte_url: null, visa_url: null });
+   fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+   const janela = await screen.findByRole("dialog", { name: "Remover imagem" });
+   fireEvent.click(within(janela).getByRole("button", { name: "Remover" }));
+   await waitFor(() => expect(screen.queryByText("Remover imagem")).toBeNull());
    esc();
    await waitFor(() => expect(onClose).toHaveBeenCalled());
 });

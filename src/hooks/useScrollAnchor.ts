@@ -2,18 +2,17 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-/** Sobe a árvore até o container que de fato rola. */
+/** Sobe a árvore até o container que de fato rola. Sem nenhum rolando (última
+ *  página curta), vale o mais externo: é ele que rola quando a lista crescer. */
 function scrollerDe(el: HTMLElement): HTMLElement | null {
+   let externo: HTMLElement | null = null;
    for (let pai = el.parentElement; pai; pai = pai.parentElement) {
       const { overflowY } = getComputedStyle(pai);
-      if (
-         /auto|scroll|overlay/.test(overflowY) &&
-         pai.scrollHeight > pai.clientHeight
-      ) {
-         return pai;
-      }
+      if (!/auto|scroll|overlay/.test(overflowY)) continue;
+      if (pai.scrollHeight > pai.clientHeight) return pai;
+      externo = pai;
    }
-   return null;
+   return externo;
 }
 
 /**

@@ -1,12 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import clsx from "clsx";
 import { HiUserGroup } from "react-icons/hi";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { TripRegister } from "./components/tripRegister";
 import { TripCard } from "./components/TripCard";
 import { TripFilters } from "./components/TripFilters";
@@ -49,8 +48,7 @@ export default function TripPage() {
       updateFilter,
       clearFilters,
       currentPage,
-      displayedPage,
-      displayedPerPage,
+      contagem,
       perPage,
       perPageExibido,
       totalPages,
@@ -240,63 +238,19 @@ export default function TripPage() {
                   </div>
 
                   {/* Rodapé com paginação */}
-                  <nav
-                     className={`flex flex-col items-start justify-between space-y-3 border-t border-slate-100 p-3 md:flex-row md:items-center md:space-y-0 ${isFetching ? "pointer-events-none opacity-50" : "opacity-100"} transition-opacity duration-200`}
-                     aria-label="Navegação da tabela"
-                  >
-                     {/* Contagem e tamanho da pagina so com o rodape em
-                         linha — empilhados, os dois custam o dobro da altura
-                         do paginador para dizer o que ele ja diz. */}
-                     <div className="hidden items-center gap-4 md:flex">
-                        <span className="text-xs font-normal text-slate-500">
-                           Mostrando{" "}
-                           <span className="font-semibold text-slate-900">
-                              {(displayedPage - 1) * displayedPerPage + 1}-
-                              {Math.min(
-                                 displayedPage * displayedPerPage,
-                                 totalTrips
-                              )}
-                           </span>{" "}
-                           de{" "}
-                           <span className="font-semibold text-slate-900">
-                              {totalTrips}
-                           </span>
-                        </span>
-                        <div className="flex items-center gap-2">
-                           <label
-                              htmlFor="perPage"
-                              className="text-xs text-slate-500"
-                           >
-                              Por página:
-                           </label>
-                           {/* `NativeSelect`, não `SelectDaUrl`: o
-                               valor é o EXIBIDO do hook, que o "Limpar" zera
-                               junto dos demais controles. */}
-                           <div className="w-18">
-                              <NativeSelect
-                                 id="perPage"
-                                 value={perPageExibido}
-                                 onChange={(e) =>
-                                    handlePerPageChange(Number(e.target.value))
-                                 }
-                              >
-                                 {PER_PAGE_OPTIONS.map((option) => (
-                                    <option key={option} value={option}>
-                                       {option}
-                                    </option>
-                                 ))}
-                              </NativeSelect>
-                           </div>
-                        </div>
-                     </div>
-                     {totalPages > 1 && (
-                        <Pagination
-                           currentPage={currentPage}
-                           totalPages={totalPages}
-                           onPageChange={handlePageChange}
-                        />
-                     )}
-                  </nav>
+                  <Pagination
+                     className="border-t border-slate-100 p-3"
+                     currentPage={currentPage}
+                     totalPages={totalPages}
+                     onPageChange={handlePageChange}
+                     contagem={contagem}
+                     porPagina={{
+                        value: perPageExibido,
+                        options: PER_PAGE_OPTIONS,
+                        onChange: handlePerPageChange,
+                     }}
+                     atualizando={isFetching}
+                  />
                </div>
             )}
          </div>

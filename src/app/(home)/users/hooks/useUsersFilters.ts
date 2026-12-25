@@ -41,6 +41,7 @@ export interface UsersFilters {
    filterActive: boolean;
    currentPage: number;
    perPage: number;
+   perPageExibido: number;
    hasFilters: boolean;
    queryParams: GetUsersParams;
    setSearch: (value: string) => void;
@@ -147,13 +148,12 @@ export function useUsersFilters(): UsersFilters {
       [updateParams]
    );
 
-   const setPerPage = useCallback(
-      (value: number) => {
+   const [perPageExibido, setPerPage] = useEscolhaDaUrl<number>(
+      perPage,
+      (value) =>
          updateParams({
             per_page: value !== DEFAULT_PER_PAGE ? String(value) : undefined,
-         });
-      },
-      [updateParams]
+         })
    );
 
    // Uma transição só: zera os controles otimistas (que de outro modo
@@ -205,6 +205,7 @@ export function useUsersFilters(): UsersFilters {
       filterActive,
       currentPage,
       perPage,
+      perPageExibido,
       hasFilters,
       queryParams,
       setSearch,

@@ -2,19 +2,22 @@
 
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
 
-const observers: { observe: ReturnType<typeof vi.fn> }[] = [];
+/** Altura do conteúdo no container de 100px. */
+let conteudo = 1000;
+const observers: { avisar: () => void }[] = [];
 
 beforeEach(() => {
    observers.length = 0;
+   conteudo = 1000;
    vi.stubGlobal(
       "ResizeObserver",
       class {
          observe = vi.fn();
          disconnect = vi.fn();
-         constructor() {
+         constructor(public avisar: () => void) {
             observers.push(this);
          }
       }
@@ -46,7 +49,7 @@ function Tela({
          ref={(el) => {
             if (!el) return;
             Object.defineProperty(el, "scrollHeight", {
-               value: 1000,
+               get: () => conteudo,
                configurable: true,
             });
             Object.defineProperty(el, "clientHeight", {
@@ -105,5 +108,21 @@ describe("useScrollAnchor", () => {
       mudarChave(2);
       mudarChave(3);
       expect(observers).toHaveLength(1);
+   });
+
+   it("na volta de uma página curta, que não rolava, corrige quando ela cresce", () => {
+      conteudo = 50;
+      const { ancorar, mudarChave } = montar();
+      const topo = vi
+         .spyOn(screen.getByText("alvo"), "getBoundingClientRect")
+         .mockReturnValue({ top: 60 } as DOMRect);
+      ancorar();
+      mudarChave(2);
+      expect(observers).toHaveLength(1);
+
+      conteudo = 1000;
+      topo.mockReturnValue({ top: 360 } as DOMRect);
+      observers[0].avisar();
+      expect(screen.getByTestId("scroller").scrollTop).toBe(300);
    });
 });

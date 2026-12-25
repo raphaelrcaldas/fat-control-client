@@ -421,7 +421,7 @@ describe("users — 'Mostrando' segue as linhas em tela", () => {
       });
       render(<UsersPage />);
       const mostrando = () => screen.getByText(/Mostrando/).textContent;
-      expect(mostrando()).toContain("1-50");
+      expect(mostrando()).toContain("1–50");
 
       await agir(() =>
          fireEvent.click(screen.getAllByRole("button", { name: /próxima/i })[0])
@@ -432,7 +432,7 @@ describe("users — 'Mostrando' segue as linhas em tela", () => {
       expect(
          (screen.getByLabelText("Ir para a página") as HTMLSelectElement).value
       ).toBe("2");
-      expect(mostrando()).toContain("1-50");
+      expect(mostrando()).toContain("1–50");
    });
 });
 

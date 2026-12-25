@@ -213,6 +213,31 @@ describe("rascunhos da missão de simulador", () => {
       expect(mocks.push).toHaveBeenCalledWith("/instrucao/simulador");
    });
 
+   it("com a confirmação por cima, Esc não fecha a gaveta de sessões", async () => {
+      setup();
+      const esc = () => fireEvent.keyDown(document.body, { key: "Escape" });
+      const fechada = () =>
+         document
+            .getElementById("simulador-sidebar-drawer")!
+            .hasAttribute("inert");
+      fireEvent.click(
+         screen.getByRole("button", { name: "Abrir painel de sessões" })
+      );
+      expect(fechada()).toBe(false);
+      const gaveta = document.getElementById("simulador-sidebar-drawer")!;
+      fireEvent.click(
+         within(gaveta).getByRole("button", { name: "Excluir missão" })
+      );
+      await screen.findByText("Excluir missão?");
+      esc();
+      await waitFor(() =>
+         expect(screen.queryByText("Excluir missão?")).toBeNull()
+      );
+      expect(fechada()).toBe(false);
+      esc();
+      expect(fechada()).toBe(true);
+   });
+
    it("preserva rascunhos e seleção se a exclusão da missão falhar", async () => {
       setup();
       changeDate("2026-09-20");

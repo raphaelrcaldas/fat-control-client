@@ -143,6 +143,20 @@ describe("controles da lista de tripulantes com a navegação pendente", () => {
       expect(perPage().value).toBe("50");
    });
 
+   it("Por página e depois 'Limpar filtros' antes do commit: volta a 25 na hora", async () => {
+      reiniciar("pg=2s");
+      render(<TripPage />);
+      await agir(() =>
+         fireEvent.change(perPage(), { target: { value: "100" } })
+      );
+      expect(perPage().value).toBe("100");
+
+      await agir(() =>
+         fireEvent.click(screen.getAllByText("Limpar filtros")[0])
+      );
+      expect(perPage().value).toBe("25");
+   });
+
    it("Inativos e depois 'Limpar filtros' com a escrita pendente: o recorte volta a Ativos", async () => {
       reiniciar("pg=2s");
       render(<TripPage />);
@@ -273,7 +287,7 @@ describe("ops/trip — paginação, busca e Limpar com a navegação pendente", 
       // A URL comitou a página 2; a resposta (e as linhas) ainda é a da 1.
       expect(ultimaUrl()).toContain("page=2");
       expect(pagina()).toBe("2");
-      expect(mostrando()).toContain("1-25");
+      expect(mostrando()).toContain("1–25");
 
       // Enter/próxima nessa janela parte da página 2, não da 1.
       await agir(() => fireEvent.click(proxima()));

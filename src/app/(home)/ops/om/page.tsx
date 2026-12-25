@@ -26,7 +26,7 @@ import { useToast } from "@/app/context/toast";
 import { dateToIso } from "utils/dateHandler";
 import { saveOmListUrl } from "./utils/omListUrl";
 import { PermBased } from "../../hooks/usePermBased";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { HeaderAction } from "@/components/header/HeaderAction";
@@ -371,7 +371,7 @@ export default function OrdensMissao() {
       });
    };
 
-   // Paginador compartilhado (`@/components/Pagination`, o das demais
+   // Paginador compartilhado (`@/components/ui/pagination`, o das demais
    // listagens): compacto no celular — o do Flowbite estourava 13px a 360px e
    // punha rolagem lateral no <main> — e ancora a própria posição na troca de
    // página, então não rolamos para o topo aqui (brigaria com a âncora).
@@ -492,15 +492,11 @@ export default function OrdensMissao() {
                               onClearFiltros={clearFiltros}
                               onCreateOrdem={() => router.push("/ops/om/nova")}
                            />
-                           {paginationAprovadas.pages > 1 && (
-                              <div>
-                                 <Pagination
-                                    currentPage={pageAprovadas}
-                                    totalPages={paginationAprovadas.pages}
-                                    onPageChange={handlePageChange}
-                                 />
-                              </div>
-                           )}
+                           <Pagination
+                              currentPage={pageAprovadas}
+                              totalPages={paginationAprovadas.pages}
+                              onPageChange={handlePageChange}
+                           />
                         </div>
                      )}
                   </div>
@@ -547,15 +543,11 @@ export default function OrdensMissao() {
                               emptyTitle="Nenhum rascunho encontrado"
                               onCreateOrdem={() => router.push("/ops/om/nova")}
                            />
-                           {paginationRascunho.pages > 1 && (
-                              <div>
-                                 <Pagination
-                                    currentPage={pageRascunho}
-                                    totalPages={paginationRascunho.pages}
-                                    onPageChange={handlePageChange}
-                                 />
-                              </div>
-                           )}
+                           <Pagination
+                              currentPage={pageRascunho}
+                              totalPages={paginationRascunho.pages}
+                              onPageChange={handlePageChange}
+                           />
                         </div>
                      )}
                   </div>

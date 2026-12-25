@@ -9,7 +9,7 @@ import {
    TableBody,
    TableRow,
 } from "flowbite-react";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { SelectDaUrl } from "@/components/SelectDaUrl";
 import { UserRow, UserCard } from "./components/userRow";
 import { PagamentosSkeleton } from "./components/PagamentosSkeleton";
@@ -306,15 +306,13 @@ export function FilterPage() {
                            </Table>
                         </div>
                      </div>
-                     {totalPages > 1 && (
-                        <div className="flex justify-center border-t border-slate-200 bg-gray-50 px-3 py-4 sm:px-6">
-                           <Pagination
-                              currentPage={currentPage}
-                              totalPages={totalPages}
-                              onPageChange={setCurrentPage}
-                           />
-                        </div>
-                     )}
+                     <Pagination
+                        className="border-t border-slate-200 bg-gray-50 p-3"
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={setCurrentPage}
+                        atualizando={isPlaceholderData}
+                     />
                   </div>
                ) : isLoading ||
                  alemDoFim ||

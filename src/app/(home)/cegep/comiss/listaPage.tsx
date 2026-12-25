@@ -26,7 +26,7 @@ import {
    HiOutlineClipboardList,
 } from "react-icons/hi";
 import { useComissRecords } from "@/hooks/queries/useComiss";
-import { Pagination } from "@/components/Pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
@@ -173,13 +173,6 @@ export function ListaPage() {
    const cmtos = cmtosRaw || [];
    const pagination = response && "total" in response ? response : undefined;
    const total = pagination?.total ?? cmtos.length;
-   // Página das LINHAS em tela (a da resposta, que durante a troca ainda é a do
-   // placeholder): só o texto "Mostrando…" a usa, para o intervalo bater com
-   // as linhas apagadas que seguem na tela — o mesmo que `displayedPage` de
-   // `ops/trip/hooks/useTripList.ts` e a página dos dados em `users`. A pastilha
-   // do paginador segue `page` (a URL) e o que o operador escolheu: com a
-   // página dos dados ela voltava à antiga até os dados chegarem.
-   const displayedPage = pagination?.page ?? page;
 
    // Exclusão concorrente pode esvaziar a última página. Corrige o endereço
    // somente com uma resposta atual, nunca usando metadados de placeholder.
@@ -626,32 +619,16 @@ export function ListaPage() {
             )}
          </div>
          {statusComis === "fechado" && pagination && total > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-               <p className="text-xs text-slate-500" role="status">
-                  Mostrando {(displayedPage - 1) * pagination.per_page + 1}–
-                  {Math.min(displayedPage * pagination.per_page, total)} de{" "}
-                  {total}
-               </p>
-               {pagination.pages > 1 && (
-                  <fieldset
-                     disabled={isPlaceholderData}
-                     className="w-full disabled:opacity-50 sm:w-auto"
-                  >
-                     <legend className="sr-only">
-                        Paginação dos comissionamentos fechados
-                     </legend>
-                     <Pagination
-                        currentPage={page}
-                        totalPages={pagination.pages}
-                        onPageChange={(value) =>
-                           setParams({
-                              page: value > 1 ? String(value) : undefined,
-                           })
-                        }
-                     />
-                  </fieldset>
-               )}
-            </div>
+            <Pagination
+               className="mt-3"
+               currentPage={page}
+               totalPages={pagination.pages}
+               onPageChange={(value) =>
+                  setParams({ page: value > 1 ? String(value) : undefined })
+               }
+               contagem={pagination}
+               atualizando={isPlaceholderData}
+            />
          )}
       </div>
    );

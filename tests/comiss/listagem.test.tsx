@@ -176,7 +176,9 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       );
       renderPage();
       await screen.findAllByText(/MODERNO/);
-      fireEvent.click(screen.getByRole("button", { name: "Próximo" }));
+      fireEvent.click(
+         screen.getAllByRole("button", { name: "Próxima página" })[0]
+      );
       await waitFor(() =>
          expect(requests.at(-1)?.searchParams.get("page")).toBe("2")
       );
@@ -318,15 +320,17 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
                resolve = done;
             })
       );
-      fireEvent.click(screen.getByRole("button", { name: "Próximo" }));
+      fireEvent.click(
+         screen.getAllByRole("button", { name: "Próxima página" })[0]
+      );
       await waitFor(() => expect(navigation.current.get("page")).toBe("2"));
       expect(document.querySelector("tbody tr")?.textContent).toContain(
          "MODERNO"
       );
-      const paging = screen.getByRole("group", {
-         name: "Paginação dos comissionamentos fechados",
+      const paging = screen.getByRole("navigation", {
+         name: "Navegação da tabela",
       });
-      expect(paging.hasAttribute("disabled")).toBe(true);
+      expect(paging.getAttribute("aria-busy")).toBe("true");
       // A pastilha segue a página escolhida (a da URL), não a dos dados em
       // placeholder; o "Mostrando" segue as linhas ainda em tela.
       expect(

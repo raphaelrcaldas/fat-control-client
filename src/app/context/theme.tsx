@@ -99,14 +99,6 @@ const customTheme = createTheme({
          close: { base: "rounded" },
       },
    },
-   pagination: {
-      pages: {
-         selector: {
-            active:
-               "bg-primary-50 text-primary-600 hover:bg-primary-100 hover:text-primary-700",
-         },
-      },
-   },
    table: {
       root: { shadow: "hidden" },
       // py-2 no cabecalho e no corpo: altura de linha e a mesma dos dois lados,

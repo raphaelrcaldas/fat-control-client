@@ -118,8 +118,7 @@ export default function LogDashboard() {
             onDeleteClick={setLogToDelete}
             page={page}
             totalPages={totalPages}
-            total={total}
-            perPage={PER_PAGE}
+            contagem={logsQuery.data}
             onPageChange={setPage}
          />
 

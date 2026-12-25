@@ -74,7 +74,7 @@ export const CardMission = memo(function CardMission({
             </div>
          </div>
 
-         <div className="flex h-full flex-col gap-3">
+         <div className="flex flex-col gap-3">
             {/* Observações */}
             {missao.obs && (
                <div
