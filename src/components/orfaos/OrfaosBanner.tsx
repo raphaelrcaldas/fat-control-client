@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Alert, Button } from "flowbite-react";
 import { HiExclamation } from "react-icons/hi";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface OrfaosBannerProps {
    /** Total de órfãos; `<= 0` não renderiza nada (salvo `isError`). */
@@ -16,7 +17,7 @@ interface OrfaosBannerProps {
    /** Erro da query SEM dado em cache: vira banner de falha com retry. */
    isError?: boolean;
    errorMessage?: string;
-   onRetry?: () => void;
+   onRetry: () => void;
    /** `isFetching` da query: desabilita "Tentar novamente" durante o refetch. */
    isRetrying?: boolean;
 }
@@ -31,28 +32,18 @@ export default function OrfaosBanner({
    message,
    onReview,
    isError = false,
-   errorMessage = "Não foi possível verificar os registros de militares inativos.",
+   errorMessage = "Não foi possível verificar os registros de militares inativos",
    onRetry,
    isRetrying = false,
 }: OrfaosBannerProps) {
    if (isError) {
       return (
-         <Alert color="failure" icon={HiExclamation} className="p-3.5 text-xs">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-               <span>{errorMessage}</span>
-               {onRetry && (
-                  <Button
-                     color="light"
-                     size="xs"
-                     className="self-start sm:self-auto"
-                     onClick={onRetry}
-                     disabled={isRetrying}
-                  >
-                     Tentar novamente
-                  </Button>
-               )}
-            </div>
-         </Alert>
+         <StaleNotice
+            role="alert"
+            message={errorMessage}
+            onRetry={onRetry}
+            retrying={isRetrying}
+         />
       );
    }
 

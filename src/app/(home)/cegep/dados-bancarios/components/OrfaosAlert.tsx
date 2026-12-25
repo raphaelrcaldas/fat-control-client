@@ -47,7 +47,7 @@ export function OrfaosAlert({
             }
             onReview={() => setShowModal(true)}
             isError={isError && !orfaos}
-            errorMessage="Não foi possível verificar os dados bancários de militares inativos."
+            errorMessage="Não foi possível verificar os dados bancários de militares inativos"
             onRetry={onRetry}
             isRetrying={isFetching}
          />

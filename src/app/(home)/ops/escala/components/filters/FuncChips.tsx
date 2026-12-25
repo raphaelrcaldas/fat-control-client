@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { Label } from "flowbite-react";
 import { useFuncoes } from "@/hooks/queries";
 import type { EscalaFiltersState } from "../../types";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface FuncChipsProps {
    value: EscalaFiltersState;
@@ -40,16 +41,12 @@ export function FuncChips({
                ))}
             </div>
          ) : isError ? (
-            <p role="alert" className="mt-1 text-xs text-red-700">
-               Não foi possível carregar as funções.{" "}
-               <button
-                  type="button"
-                  onClick={() => refetch()}
-                  className="font-semibold underline underline-offset-2"
-               >
-                  Tentar novamente
-               </button>
-            </p>
+            <StaleNotice
+               role="alert"
+               className="mt-1"
+               message="Não foi possível carregar as funções"
+               onRetry={() => refetch()}
+            />
          ) : (
             <div className="mt-1 flex flex-wrap gap-1.5">
                {principais.map(({ cod, nome_curto }) => {

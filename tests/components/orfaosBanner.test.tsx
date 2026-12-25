@@ -10,7 +10,12 @@ afterEach(cleanup);
 describe("OrfaosBanner", () => {
    it("count 0 não renderiza nada", () => {
       const { container } = render(
-         <OrfaosBanner count={0} message="2 cartões." onReview={vi.fn()} />
+         <OrfaosBanner
+            count={0}
+            message="2 cartões."
+            onReview={vi.fn()}
+            onRetry={vi.fn()}
+         />
       );
       expect(container.innerHTML).toBe("");
    });
@@ -18,7 +23,12 @@ describe("OrfaosBanner", () => {
    it("count > 0 mostra o texto e Revisar e limpar chama onReview", () => {
       const onReview = vi.fn();
       render(
-         <OrfaosBanner count={2} message="2 cartões." onReview={onReview} />
+         <OrfaosBanner
+            count={2}
+            message="2 cartões."
+            onReview={onReview}
+            onRetry={vi.fn()}
+         />
       );
       expect(screen.getByText("2 cartões.")).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: "Revisar e limpar" }));
@@ -35,6 +45,7 @@ describe("OrfaosBanner", () => {
                </>
             }
             onReview={vi.fn()}
+            onRetry={vi.fn()}
          />
       );
       const frase = screen.getByText(/tripulantes inativos/);
@@ -54,27 +65,29 @@ describe("OrfaosBanner", () => {
             onRetry={onRetry}
          />
       );
-      expect(screen.getByText("Falha ao verificar")).toBeTruthy();
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Falha ao verificar"
+      );
       expect(screen.queryByText("Revisar e limpar")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
       expect(onRetry).toHaveBeenCalledTimes(1);
    });
 
-   it("Tentar novamente fica desabilitado durante o refetch", () => {
+   it("durante o refetch, Tentar novamente ignora o clique", () => {
+      const onRetry = vi.fn();
       render(
          <OrfaosBanner
             count={0}
             message="2 cartões."
             onReview={vi.fn()}
             isError
-            onRetry={vi.fn()}
+            onRetry={onRetry}
             isRetrying
          />
       );
-      expect(
-         screen
-            .getByRole("button", { name: "Tentar novamente" })
-            .hasAttribute("disabled")
-      ).toBe(true);
+      const botao = screen.getByRole("button", { name: "Tentar novamente" });
+      fireEvent.click(botao);
+      expect(onRetry).not.toHaveBeenCalled();
+      expect(botao.getAttribute("aria-disabled")).toBe("true");
    });
 });

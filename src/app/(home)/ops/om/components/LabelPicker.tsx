@@ -2,13 +2,14 @@
 
 import type { Etiqueta } from "services/routes/om/ordens";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 type LabelPickerProps = {
    allLabels: Etiqueta[];
    /** Estado da consulta do catálogo: sem ele, "nenhuma cadastrada" é mentira. */
    isLoading?: boolean;
    isError?: boolean;
-   onRetry?: () => void;
+   onRetry: () => void;
    selectedLabels: Etiqueta[];
    onChange: (labels: Etiqueta[]) => void;
    isEditable?: boolean;
@@ -83,18 +84,12 @@ export function LabelPicker({
 
    if (isError && opcoes.length === 0) {
       return (
-         <p role="alert" className={`text-xs text-red-700 ${className}`}>
-            Não foi possível carregar as etiquetas.{" "}
-            {onRetry && (
-               <button
-                  type="button"
-                  onClick={onRetry}
-                  className="font-semibold underline underline-offset-2"
-               >
-                  Tentar novamente
-               </button>
-            )}
-         </p>
+         <StaleNotice
+            role="alert"
+            className={className}
+            message="Não foi possível carregar as etiquetas"
+            onRetry={onRetry}
+         />
       );
    }
 

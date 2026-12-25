@@ -69,6 +69,8 @@ export function PesquisaPage() {
       data: localidades,
       isLoading: carregandoLocalidades,
       isError: erroLocalidades,
+      isFetching: buscandoLocalidades,
+      refetch: recarregarLocalidades,
    } = useLocalidades(undefined);
 
    // "Tem filtro" = difere do padrão. O período padrão não conta como filtro
@@ -197,9 +199,13 @@ export function PesquisaPage() {
                   {/* Sem a lista, o seletor só tem "Todas": diz por quê em
                       vez de parecer que não há localidade cadastrada. */}
                   {erroLocalidades && !localidades && (
-                     <p role="status" className="mt-1 text-xs text-red-700">
-                        Não foi possível carregar as localidades.
-                     </p>
+                     <StaleNotice
+                        role="alert"
+                        className="mt-1"
+                        message="Não foi possível carregar as localidades"
+                        onRetry={() => recarregarLocalidades()}
+                        retrying={buscandoLocalidades}
+                     />
                   )}
                </div>
             </div>

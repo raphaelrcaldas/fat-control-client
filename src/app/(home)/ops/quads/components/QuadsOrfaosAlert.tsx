@@ -29,7 +29,7 @@ export function QuadsOrfaosAlert() {
             }
             onReview={() => setShowModal(true)}
             isError={isError && !orfaos}
-            errorMessage="Não foi possível verificar os quadrinhos de tripulantes inativos."
+            errorMessage="Não foi possível verificar os quadrinhos de tripulantes inativos"
             onRetry={() => refetch()}
             isRetrying={isFetching}
          />

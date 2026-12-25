@@ -28,6 +28,7 @@ import {
 } from "utils/dateHandler";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { formatSize } from "@/../utils/formatSize";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface Props {
@@ -229,7 +230,7 @@ export function RelatorioPainel({
 
          <div
             className={clsx(
-               "bg-slate-100",
+               arquivo.data && "bg-slate-100",
                compacto
                   ? "flex min-h-[200px] items-center justify-center"
                   : "min-h-[240px] flex-1"
@@ -249,9 +250,13 @@ export function RelatorioPainel({
                   <span className="sr-only">Carregando PDF…</span>
                </div>
             ) : !arquivo.data ? (
-               <p className="p-5 text-center text-xs text-red-700">
-                  Não foi possível abrir o PDF.
-               </p>
+               <ErrorState
+                  embedded
+                  compact
+                  title="Não foi possível abrir o PDF"
+                  onRetry={arquivo.refetch}
+                  retrying={arquivo.isFetching}
+               />
             ) : compacto ? (
                <div className="flex w-full flex-col items-center gap-2.5 p-5 text-center">
                   <span className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">

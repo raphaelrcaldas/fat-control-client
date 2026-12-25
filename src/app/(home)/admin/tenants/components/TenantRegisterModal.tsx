@@ -13,6 +13,7 @@ import {
    Spinner,
 } from "flowbite-react";
 import type { Organizacao } from "services/routes/organizacoes";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface TenantRegisterModalProps {
    show: boolean;
@@ -23,7 +24,7 @@ interface TenantRegisterModalProps {
    /** Diretório falhou: sem ele "Todas já são tenants" seria mentira */
    orgsError?: boolean;
    orgsFetching?: boolean;
-   onRetryOrgs?: () => void;
+   onRetryOrgs: () => void;
    isSaving: boolean;
    onClose: () => void;
    onSubmit: (organizacaoId: string) => void;
@@ -108,19 +109,12 @@ export function TenantRegisterModal({
                      </p>
                   )}
                   {orgsError && (
-                     <p role="alert" className="text-xs text-red-600">
-                        Não foi possível carregar as organizações do diretório.{" "}
-                        {onRetryOrgs && (
-                           <button
-                              type="button"
-                              onClick={onRetryOrgs}
-                              disabled={orgsFetching}
-                              className="min-h-[24px] font-semibold underline underline-offset-2 disabled:opacity-50"
-                           >
-                              Tentar novamente
-                           </button>
-                        )}
-                     </p>
+                     <StaleNotice
+                        role="alert"
+                        message="Não foi possível carregar as organizações do diretório"
+                        onRetry={onRetryOrgs}
+                        retrying={orgsFetching}
+                     />
                   )}
                   {!orgsLoading && !orgsError && availableOrgs.length === 0 && (
                      <p className="text-xs text-gray-500">

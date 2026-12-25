@@ -29,7 +29,7 @@ export default function OrfaosAlert() {
             }
             onReview={() => setShowModal(true)}
             isError={isError && !orfaos}
-            errorMessage="Não foi possível verificar os cartões de militares inativos."
+            errorMessage="Não foi possível verificar os cartões de militares inativos"
             onRetry={() => refetch()}
             isRetrying={isFetching}
          />

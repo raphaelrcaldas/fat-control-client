@@ -2,6 +2,7 @@ import { Etiqueta } from "services/routes/cegep/missoes";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { SectionWrapper } from "../../../components/SectionWrapper";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 // Padrão fixo (nada de aleatório: causaria flicker e divergência de hidratação).
 const CHIPS_LARGURA = ["w-20", "w-24", "w-16", "w-28", "w-20"];
@@ -59,17 +60,12 @@ export function EtiquetasSection({
                      </div>
                   </div>
                ) : erroEtiquetas && etiquetasDisponiveis.length === 0 ? (
-                  <div className="flex items-center gap-3 text-xs text-slate-500">
-                     <span>Não foi possível carregar as etiquetas.</span>
-                     <button
-                        type="button"
-                        onClick={() => recarregarEtiquetas()}
-                        disabled={buscandoEtiquetas}
-                        className="font-medium text-red-600 hover:underline disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </div>
+                  <StaleNotice
+                     role="alert"
+                     message="Não foi possível carregar as etiquetas"
+                     onRetry={() => recarregarEtiquetas()}
+                     retrying={buscandoEtiquetas}
+                  />
                ) : etiquetasDisponiveis.length === 0 ? (
                   <p className="text-xs text-slate-500 italic">
                      Nenhuma etiqueta disponível. Crie etiquetas na aba

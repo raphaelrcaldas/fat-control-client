@@ -34,6 +34,7 @@ import {
    useUnsavedChangesGuard,
 } from "@/hooks/useUnsavedChangesGuard";
 import { useVoltar } from "@/hooks/useVoltar";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 function novoTrecho(): TrechoForm {
    return {
@@ -372,20 +373,13 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                {/* Sem a lista de localidades o seletor do trecho fica vazio:
                 diz por quê, em vez de parecer que nada está cadastrado. */}
                {erroLocalidades && !localidades && (
-                  <p
-                     role="status"
-                     className="mt-2 flex items-center gap-2 text-xs text-red-700"
-                  >
-                     Não foi possível carregar as localidades.
-                     <button
-                        type="button"
-                        onClick={() => recarregarLocalidades()}
-                        disabled={buscandoLocalidades}
-                        className="min-h-[24px] font-semibold underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     role="alert"
+                     className="mt-2"
+                     message="Não foi possível carregar as localidades"
+                     onRetry={() => recarregarLocalidades()}
+                     retrying={buscandoLocalidades}
+                  />
                )}
             </SectionWrapper>
 

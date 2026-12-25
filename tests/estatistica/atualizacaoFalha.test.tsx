@@ -111,6 +111,6 @@ describe("prévia do relatório", () => {
 
       await screen.findByText("Não foi possível atualizar o PDF");
       screen.getByTitle("Relatório 2853 2026-03-05");
-      expect(screen.queryByText("Não foi possível abrir o PDF.")).toBeNull();
+      expect(screen.queryByText("Não foi possível abrir o PDF")).toBeNull();
    });
 });

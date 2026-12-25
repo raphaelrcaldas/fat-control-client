@@ -12,6 +12,7 @@ import {
    Spinner,
 } from "flowbite-react";
 import { useFuncoes } from "@/hooks/queries";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface TypeFuncsModalProps {
    show: boolean;
@@ -101,16 +102,11 @@ export function TypeFuncsModal({
                </p>
             )}
             {isError ? (
-               <p className="text-xs text-red-700" role="alert">
-                  Não foi possível carregar as funções da unidade.{" "}
-                  <button
-                     type="button"
-                     onClick={() => refetch()}
-                     className="font-semibold underline underline-offset-2"
-                  >
-                     Tentar novamente
-                  </button>
-               </p>
+               <StaleNotice
+                  role="alert"
+                  message="Não foi possível carregar as funções da unidade"
+                  onRetry={() => refetch()}
+               />
             ) : isLoading ? (
                <div role="status">
                   <span className="sr-only">Carregando funções…</span>

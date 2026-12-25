@@ -16,6 +16,7 @@ import type { ProjetoAdminOut } from "services/routes/projetos";
 import type { Tenant } from "services/routes/tenants";
 import { TenantAssociadoItem } from "./TenantAssociadoItem";
 import { tenantSigla } from "./TenantChip";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface ProjetoTenantsModalProps {
    /** Projeto derivado da lista: reflete o estado novo após cada invalidação. */
@@ -220,17 +221,12 @@ export function ProjetoTenantsModal({
                      </Button>
                   </div>
                   {tenantsError && (
-                     <p role="alert" className="text-xs text-red-600">
-                        Não foi possível carregar as organizações.{" "}
-                        <button
-                           type="button"
-                           onClick={onRetryTenants}
-                           disabled={tenantsFetching}
-                           className="min-h-[24px] font-semibold underline underline-offset-2 disabled:opacity-50"
-                        >
-                           Tentar novamente
-                        </button>
-                     </p>
+                     <StaleNotice
+                        role="alert"
+                        message="Não foi possível carregar as organizações"
+                        onRetry={onRetryTenants}
+                        retrying={tenantsFetching}
+                     />
                   )}
                   {!tenantsLoading &&
                      !tenantsError &&

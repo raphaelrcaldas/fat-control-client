@@ -259,7 +259,7 @@ it("estatística: singular e mensagem de falha padrão falam em etapa", async ()
    mocks.request.mockRejectedValue(new Error("Sem conexão"));
    renderAlert({});
    expect(
-      await screen.findByText("Não foi possível verificar as etapas pendentes.")
+      await screen.findByText("Não foi possível verificar as etapas pendentes")
    ).not.toBeNull();
 });
 

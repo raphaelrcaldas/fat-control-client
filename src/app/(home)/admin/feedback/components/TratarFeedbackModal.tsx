@@ -36,6 +36,7 @@ import {
    STATUS_ORDEM,
    TIPO_META,
 } from "@/components/feedback/feedbackMeta";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 const MENSAGEM_MAX = 2000;
 
@@ -334,15 +335,12 @@ function ConversaTimeline({
          />
          {isLoading && <ConversaSkeleton />}
          {isError && (
-            <li className="text-center text-xs text-red-700">
-               Não foi possível carregar a conversa.{" "}
-               <button
-                  type="button"
-                  className="inline-flex min-h-[24px] items-center font-semibold underline"
-                  onClick={onRetry}
-               >
-                  Tentar novamente
-               </button>
+            <li>
+               <StaleNotice
+                  role="alert"
+                  message="Não foi possível carregar a conversa"
+                  onRetry={onRetry}
+               />
             </li>
          )}
          {atual?.eventos.map((evento) =>

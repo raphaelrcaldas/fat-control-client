@@ -94,6 +94,11 @@ describe("StaleNotice", () => {
       expect(botao.getAttribute("aria-disabled")).toBe("true");
    });
 
+   it("quando falta o dado, é anunciado como alerta", () => {
+      render(<StaleNotice role="alert" message="Falhou" onRetry={vi.fn()} />);
+      expect(screen.getByRole("alert").textContent).toContain("Falhou");
+   });
+
    it("é aviso discreto, não alerta, e tenta de novo", () => {
       const onRetry = vi.fn();
       render(<StaleNotice onRetry={onRetry} />);

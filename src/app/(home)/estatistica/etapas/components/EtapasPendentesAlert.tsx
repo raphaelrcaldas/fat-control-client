@@ -6,7 +6,6 @@ import {
    HiExclamation,
    HiArrowNarrowRight,
    HiOutlineClock,
-   HiRefresh,
 } from "react-icons/hi";
 import clsx from "clsx";
 import { useEtapasPendentes } from "@/hooks/queries";
@@ -49,25 +48,13 @@ export function EtapasPendentesAlert({
    // existe justamente para impedir que pendência passe batido.
    if (isError && !data) {
       return (
-         <section
+         <StaleNotice
             role="alert"
-            className="flex shrink-0 flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-4 py-2 text-xs text-slate-600 shadow-sm"
-         >
-            <HiExclamation aria-hidden className="h-4 w-4 text-slate-400" />
-            Não foi possível verificar as {itemLabel.plural} pendentes.
-            <button
-               type="button"
-               onClick={() => refetch()}
-               disabled={isFetching}
-               className="focus-visible:ring-primary-500 inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 disabled:opacity-50"
-            >
-               <HiRefresh
-                  aria-hidden
-                  className={clsx("h-3 w-3", isFetching && "animate-spin")}
-               />
-               Tentar novamente
-            </button>
-         </section>
+            className="shrink-0"
+            message={`Não foi possível verificar as ${itemLabel.plural} pendentes`}
+            onRetry={() => refetch()}
+            retrying={isFetching}
+         />
       );
    }
 

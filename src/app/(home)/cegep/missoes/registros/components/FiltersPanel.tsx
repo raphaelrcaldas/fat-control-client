@@ -20,6 +20,7 @@ import {
    FiltroInternacional,
    RegistrosFilters,
 } from "../hooks/useRegistrosFilters";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /** `id` do painel: o botão que o abre e fecha aponta para ele (`aria-controls`). */
 export const PAINEL_FILTROS_ID = "registros-filtros-painel";
@@ -243,20 +244,13 @@ export function FiltersPanel({ filters, show }: Props) {
                {/* Multi-select Etiquetas. Sem a lista por falha de carga, diz
                    por quê em vez de sumir como se não houvesse etiquetas. */}
                {erroEtiquetas && etiquetasDisponiveis.length === 0 && (
-                  <p
-                     role="status"
-                     className="mt-4 flex items-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500"
-                  >
-                     Não foi possível carregar as etiquetas.
-                     <button
-                        type="button"
-                        onClick={() => recarregarEtiquetas()}
-                        disabled={buscandoEtiquetas}
-                        className="min-h-[24px] font-semibold text-slate-900 underline underline-offset-2 disabled:opacity-50"
-                     >
-                        Tentar novamente
-                     </button>
-                  </p>
+                  <StaleNotice
+                     role="alert"
+                     className="mt-4"
+                     message="Não foi possível carregar as etiquetas"
+                     onRetry={() => recarregarEtiquetas()}
+                     retrying={buscandoEtiquetas}
+                  />
                )}
                {etiquetasDisponiveis.length > 0 && (
                   <div className="mt-3 border-t border-slate-200 pt-3">

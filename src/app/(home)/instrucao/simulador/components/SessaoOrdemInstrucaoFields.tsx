@@ -1,7 +1,8 @@
 import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { Alert, Button, Select } from "flowbite-react";
+import { Select } from "flowbite-react";
 import Field from "./Field";
 import type { SessaoForm } from "../hooks/useSessaoForm";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export type SessaoOrdemForm = Pick<
    SessaoForm,
@@ -38,20 +39,12 @@ export default function SessaoOrdemInstrucaoFields({
    return (
       <div className="space-y-3 rounded border border-slate-200 bg-gray-50 p-3.5 shadow-sm">
          {isDataError && (
-            <Alert className="p-3.5 text-xs" color="failure">
-               <div className="flex flex-wrap items-center gap-3">
-                  <p>{dataErrorMessage}</p>
-                  <Button
-                     type="button"
-                     color="light"
-                     size="xs"
-                     onClick={() => void retryLoadingData()}
-                     disabled={isRefetchingData}
-                  >
-                     {isRefetchingData ? "Carregando..." : "Tentar novamente"}
-                  </Button>
-               </div>
-            </Alert>
+            <StaleNotice
+               role="alert"
+               message={dataErrorMessage}
+               onRetry={() => void retryLoadingData()}
+               retrying={isRefetchingData}
+            />
          )}
          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field id="ses-tipo-missao" label="Tipo de Missão">
