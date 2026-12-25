@@ -10,7 +10,6 @@
 
 import { useRef, useState } from "react";
 import clsx from "clsx";
-import { TextInput, Select } from "flowbite-react";
 import type { UpdateTripData } from "services/routes/trips";
 import { usePatchTrip } from "@/hooks/queries/useTrips";
 import { useToast } from "@/app/context/toast";
@@ -27,7 +26,8 @@ import {
    EDITOR_W,
 } from "@/app/(home)/users/[id]/components/fieldStyles";
 import { TRIP_FIELD_LABELS } from "./tripFieldLabels";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const ERROR_LABELS = { fields: TRIP_FIELD_LABELS };
 
@@ -179,9 +179,7 @@ export function EditableTripField({
                   {/* Trilho único de largura para todo tipo de editor. */}
                   <div className={clsx(EDITOR_W, CONTROL_TEXT)}>
                      {type === "select" && options ? (
-                        <Select
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
+                        <NativeSelect
                            aria-label={label}
                            value={localValue}
                            aria-disabled={saving}
@@ -199,11 +197,9 @@ export function EditableTripField({
                                  {opt.label}
                               </option>
                            ))}
-                        </Select>
+                        </NativeSelect>
                      ) : (
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
+                        <Input
                            aria-label={label}
                            type={type}
                            value={localValue}

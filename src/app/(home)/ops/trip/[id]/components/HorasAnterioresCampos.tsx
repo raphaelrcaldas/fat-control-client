@@ -13,7 +13,6 @@ import {
    type ReactNode,
 } from "react";
 import clsx from "clsx";
-import { Textarea, TextInput } from "flowbite-react";
 import { HiAnnotation, HiCalendar } from "react-icons/hi";
 import { formatDateFull } from "utils/dateHandler";
 import {
@@ -38,7 +37,8 @@ import {
    Recusa,
    validarDataCadastro,
 } from "./horasAnterioresForm";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const AJUDA_DATA =
    "Data do extrato do sistema oficial. Voos a partir desta data contam pelas etapas lançadas aqui.";
@@ -220,9 +220,7 @@ export function CampoDataCadastro({
             <>
                <div className="flex items-center gap-1.5">
                   <div className={clsx(EDITOR_W, CONTROL_TEXT)}>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
+                     <Input
                         ref={inputRef}
                         aria-label="Data de cadastro"
                         aria-invalid={!!erro}
@@ -230,7 +228,6 @@ export function CampoDataCadastro({
                            "horas-ant-data-ajuda",
                            erro && "horas-ant-data-erro"
                         )}
-                        color={erro ? "failure" : "gray"}
                         type="date"
                         min={DATA_MIN}
                         max={hoje}
@@ -331,9 +328,7 @@ export function CampoObservacao({ valor, onSalvar, ...props }: CampoObsProps) {
                            "horas-ant-obs-contador",
                            erro && "horas-ant-obs-erro"
                         )}
-                        color={erro ? "failure" : "gray"}
                         rows={3}
-                        className="text-xs"
                         value={obs}
                         readOnly={salvando}
                         onChange={(e) => {

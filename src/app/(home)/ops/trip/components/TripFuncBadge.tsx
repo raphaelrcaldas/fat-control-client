@@ -22,7 +22,7 @@ export function TripFuncBadge({ func, oper }: TripFuncBadgeProps) {
    return (
       <span
          className={clsx(
-            "inline-flex min-w-16 items-center justify-center gap-1 rounded border px-2 py-0.5 text-xs leading-5 font-semibold uppercase",
+            "inline-flex min-w-16 items-center justify-center gap-1 rounded border px-2 py-0.5 text-[11px] leading-4 font-semibold uppercase",
             colors(func).badge
          )}
          title={`${labelShort(func)}: ${getOperLabel(oper)}`}

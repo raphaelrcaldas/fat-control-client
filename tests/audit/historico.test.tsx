@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+   cleanup,
+   fireEvent,
+   render,
+   screen,
+   within,
+} from "@testing-library/react";
 import { Historico } from "@/components/audit/Historico";
 import type { UserActionLog } from "services/routes/logs";
 
@@ -48,6 +54,21 @@ describe("Historico", () => {
       expect(screen.getByText(/Criado · TC AUDITOR/)).not.toBeNull();
       expect(screen.getByText("pil")).not.toBeNull();
       expect(screen.getByText("op")).not.toBeNull();
+   });
+
+   it("a trilha é uma lista, com título e data em cada evento", () => {
+      renderHistorico([log({ id: 1 }), log({ id: 2, action: "delete" })]);
+
+      const trilha = screen.getByRole("list");
+      expect(within(trilha).getAllByRole("listitem")).toHaveLength(2);
+      expect(
+         within(trilha)
+            .getAllByRole("heading", { level: 3 })
+            .map((h) => h.textContent)
+      ).toEqual(["Criado · TC AUDITOR", "Removido · TC AUDITOR"]);
+      expect(trilha.querySelector("time")?.dateTime).toBe(
+         "2026-08-31T17:40:13"
+      );
    });
 
    it("create sem after não lista nada e mostra o rótulo de criado", () => {

@@ -9,8 +9,9 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button } from "flowbite-react";
-import { HiClock, HiExclamation, HiPlus, HiTrash } from "react-icons/hi";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { HiClock, HiPlus, HiTrash } from "react-icons/hi";
 import type {
    HorasAntLinha,
    ProjetoRef,
@@ -282,12 +283,7 @@ export function TripHorasAnteriores({
             />
          )}
          {semLinha.length > 0 && (
-            <Alert
-               className="p-3.5 text-xs"
-               color="warning"
-               icon={HiExclamation}
-               onDismiss={() => setAvisos([])}
-            >
+            <Alert tone="warning" onDismiss={() => setAvisos([])}>
                Há voos anteriores à data de cadastro em{" "}
                <strong>
                   {semLinha.map((p) => p.modelo.toUpperCase()).join(", ")}
@@ -348,7 +344,7 @@ export function TripHorasAnteriores({
                            <div className="flex min-w-0 flex-wrap items-center gap-2">
                               <Button
                                  id={ID_ADICIONAR}
-                                 color="light"
+                                 variant="outline"
                                  size="xs"
                                  disabled={ocupado || semMaisProjetos}
                                  aria-describedby={
@@ -356,7 +352,7 @@ export function TripHorasAnteriores({
                                  }
                                  onClick={() => setModal({ original: null })}
                               >
-                                 <HiPlus className="mr-1.5 h-4 w-4 text-gray-600" />
+                                 <HiPlus className="text-gray-600" />
                                  Adicionar projeto
                               </Button>
                               {semMaisProjetos && (
@@ -371,14 +367,14 @@ export function TripHorasAnteriores({
                               )}
                            </div>
                            <Button
-                              color="light"
+                              variant="outline"
                               size="xs"
                               className="shrink-0"
                               id={ID_EXCLUIR}
                               disabled={ocupado}
                               onClick={() => setExcluindo(true)}
                            >
-                              <HiTrash className="mr-1.5 h-4 w-4 text-red-600" />
+                              <HiTrash className="text-red-600" />
                               Excluir
                            </Button>
                         </div>
@@ -396,9 +392,7 @@ export function TripHorasAnteriores({
                   podeEditar && (
                      <Button
                         id={ID_CADASTRAR}
-                        color="primary"
                         size="xs"
-                        className="mx-auto"
                         onClick={() => {
                            criandoRef.current = true;
                            abrirCampo("data", true);
@@ -436,7 +430,7 @@ export function TripHorasAnteriores({
                setModal(null);
             }}
             onFechar={() => {
-               // No clique fora o Flowbite não devolve o foco sozinho.
+               // A janela não devolve o foco sozinha (`finalFocus`).
                setFoco(
                   modal?.original
                      ? idEditarLinha(modal.original.projeto)

@@ -40,7 +40,7 @@ export function TripCard({ trip }: TripCardProps) {
             </span>
          </span>
 
-         <span className="shrink-0">
+         <span className="flex shrink-0">
             <TripFuncBadge func={trip.func} oper={trip.oper} />
          </span>
 

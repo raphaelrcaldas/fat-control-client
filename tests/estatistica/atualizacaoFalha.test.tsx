@@ -3,7 +3,7 @@
 // Atualização que falha com o dado em cache mantém o conteúdo e avisa.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const api = vi.hoisted(() => ({
@@ -112,5 +112,35 @@ describe("prévia do relatório", () => {
       await screen.findByText("Não foi possível atualizar o PDF");
       screen.getByTitle("Relatório 2853 2026-03-05");
       expect(screen.queryByText("Não foi possível abrir o PDF")).toBeNull();
+   });
+
+   it("sem PDF, mostra o erro e tenta de novo", async () => {
+      api.urlDoArquivo.mockReset();
+      api.urlDoArquivo.mockRejectedValue(new Error("fora"));
+      montar(
+         <RelatorioPainel
+            relatorio={
+               {
+                  id: 1,
+                  anv: "2853",
+                  data: "2026-03-05",
+                  seq: 1,
+                  obs: null,
+                  file_size: 10,
+                  file_path: "2026/a.pdf",
+                  num_paginas: 1,
+                  uploaded_by_p_g: "cb",
+                  uploaded_by_nome_guerra: "fulano",
+                  created_at: "2026-03-05T10:00:00",
+               } as never
+            }
+            onExcluido={() => {}}
+         />
+      );
+      await screen.findByText("Não foi possível abrir o PDF");
+
+      api.urlDoArquivo.mockResolvedValue("https://exemplo.invalid/a.pdf");
+      fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+      await screen.findByTitle("Relatório 2853 2026-03-05");
    });
 });

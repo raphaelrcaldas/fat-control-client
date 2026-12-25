@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { Timeline } from "flowbite-react";
 import { formatDateTime } from "utils/dateHandler";
 import { UserActionLog, LogUser } from "services/routes/logs";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { HistoricoItem, HistoricoItemType } from "./HistoricoItem";
 import { AuditTimelineSkeleton } from "./AuditTimelineSkeleton";
-import { TIMELINE_DENSO } from "./timelineTheme";
+import { AuditTimeline } from "@/components/audit/AuditTimelineItem";
 
 /**
  * `before`/`after` chegam como texto cru do backend. A maioria é objeto JSON
@@ -140,7 +139,7 @@ export function Historico({
                   retrying={isRetrying}
                />
             ) : (
-               <Timeline theme={TIMELINE_DENSO}>
+               <AuditTimeline>
                   {/* Item de criação (sempre o mais antigo) */}
                   {hasCreatedAt && (
                      <HistoricoItem
@@ -195,7 +194,7 @@ export function Historico({
                         />
                      );
                   })}
-               </Timeline>
+               </AuditTimeline>
             )}
          </div>
       </section>

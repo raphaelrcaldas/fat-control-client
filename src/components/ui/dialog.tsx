@@ -16,6 +16,8 @@ type DialogProps = {
    onOpenChange: (open: boolean) => void;
    /** `false` (envio em andamento): Esc e clique fora não fecham, e o X some. */
    dismissible?: boolean;
+   /** `false` (há algo digitado): só o clique fora deixa de fechar. */
+   closeOnOutsideClick?: boolean;
    children: React.ReactNode;
 };
 
@@ -23,13 +25,14 @@ function Dialog({
    open,
    onOpenChange,
    dismissible = true,
+   closeOnOutsideClick = true,
    children,
 }: DialogProps) {
    return (
       <DismissibleContext value={dismissible}>
          <DialogPrimitive.Root
             open={open}
-            disablePointerDismissal={!dismissible}
+            disablePointerDismissal={!dismissible || !closeOnOutsideClick}
             onOpenChange={(aberto, detalhes) => {
                if (!aberto && !dismissible) {
                   detalhes.cancel();

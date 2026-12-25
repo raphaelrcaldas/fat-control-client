@@ -60,9 +60,8 @@ export function TripDetailSkeleton({ abas, aba }: TripDetailSkeletonProps) {
                embedded
                backHref="/ops/trip"
                backLabel="Tripulantes"
-               eyebrow="Tripulante"
                subtitle={null}
-               media={<Skeleton className="h-7 w-10 shrink-0 sm:w-11" />}
+               media={<Skeleton className="h-7 w-11" />}
             >
                <Skeleton className="h-8 w-20" />
             </DetailHeader>

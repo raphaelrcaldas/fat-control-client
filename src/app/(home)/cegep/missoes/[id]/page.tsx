@@ -8,10 +8,11 @@ import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 import { MissionPage } from "../components/MissionPage";
 import { MissionPageSkeleton } from "../components/MissionPageSkeleton";
 import { formatNaiveDate, formatNaiveDateTime } from "@/../utils/dateHandler";
-import { Timeline } from "flowbite-react";
-import { AuditTimelineItem } from "@/components/audit/AuditTimelineItem";
+import {
+   AuditTimeline,
+   AuditTimelineItem,
+} from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
-import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
 import { SITUACAO_CONFIG, SituacaoType } from "@/constants/cegep/situacoes";
 import type {
    MissaoLog,
@@ -296,11 +297,11 @@ export default function MissaoDetailPage() {
                      </p>
                   </div>
                   <div className="p-4">
-                     <Timeline theme={TIMELINE_DENSO}>
+                     <AuditTimeline>
                         {logs.map((log) => (
                            <MissaoLogEntry key={log.id} log={log} />
                         ))}
-                     </Timeline>
+                     </AuditTimeline>
                   </div>
                </div>
             </div>

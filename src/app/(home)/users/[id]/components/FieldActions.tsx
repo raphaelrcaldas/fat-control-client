@@ -1,13 +1,13 @@
 /**
  * Botões-ícone da edição inline, compartilhados por `EditableField`
- * (usuário) e `EditableTripField` (tripulante). Botão nativo de propósito:
- * o `Button` do Flowbite tem padding e altura que estouram o alvo de 24px.
+ * (usuário) e `EditableTripField` (tripulante). Alvo de 24px, menor
+ * que o menor `Button`.
  */
 
 import type { Ref } from "react";
 import clsx from "clsx";
-import { Spinner } from "flowbite-react";
 import { HiPencil, HiCheck, HiX } from "react-icons/hi";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Base dos botões-ícone (lápis, salvar, cancelar): alvo de 24×24px, igual
@@ -87,11 +87,7 @@ export function FieldSaveCancel({
                "text-green-700 aria-disabled:cursor-not-allowed pointer-fine:hover:not-aria-disabled:bg-green-50"
             )}
          >
-            {saving ? (
-               <Spinner size="sm" color="primary" className="block" />
-            ) : (
-               <HiCheck className="size-[16px]" />
-            )}
+            {saving ? <Spinner /> : <HiCheck className="size-[16px]" />}
          </button>
          <button
             type="button"

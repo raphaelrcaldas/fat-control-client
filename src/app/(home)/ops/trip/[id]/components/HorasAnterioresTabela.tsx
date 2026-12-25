@@ -1,14 +1,14 @@
 /** Saldo por projeto; com permissão de editar, ações por linha. */
 
+import { Button } from "@/components/ui/button";
 import {
-   Button,
    Table,
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-} from "flowbite-react";
+} from "@/components/ui/table";
 import { HiPencil, HiTrash } from "react-icons/hi";
 import type { HorasAntLinha } from "services/routes/ops/horasAnteriores";
 import {
@@ -27,7 +27,7 @@ const COL_FIXA = "w-px px-0.5 text-right whitespace-nowrap sm:px-4";
 const COL_PROJETO = "pr-0 pl-2.5 sm:px-4";
 const COL_ACOES = "w-px pr-2 pl-1 sm:px-4";
 /** Alvo de 24×24px. */
-const BOTAO_ACAO = "h-[24px] w-[24px] p-0";
+const BOTAO_ACAO = "size-6 p-0";
 
 interface HorasAnterioresTabelaProps {
    linhas: HorasAntLinha[];
@@ -46,34 +46,27 @@ export function HorasAnterioresTabela({
    onRemover,
 }: HorasAnterioresTabelaProps) {
    return (
-      <Table
-         aria-label="Horas anteriores por projeto"
-         theme={{ root: { base: "text-xs" } }}
-      >
-         <TableHead>
+      <Table aria-label="Horas anteriores por projeto">
+         <TableHeader className="normal-case">
             <TableRow>
-               <TableHeadCell className={`${COL_PROJETO} normal-case`}>
-                  Projeto
-               </TableHeadCell>
-               <TableHeadCell className={`${COL_FIXA} normal-case`}>
+               <TableHead className={COL_PROJETO}>Projeto</TableHead>
+               <TableHead className={COL_FIXA}>
                   <span className="sm:hidden">Totais</span>
                   <span className="hidden sm:inline">Horas totais</span>
-               </TableHeadCell>
-               <TableHeadCell className={`${COL_FIXA} normal-case`}>
+               </TableHead>
+               <TableHead className={COL_FIXA}>
                   <span className="sm:hidden">No ano</span>
                   <span className="hidden sm:inline">Horas no ano</span>
-               </TableHeadCell>
-               <TableHeadCell className={`${COL_FIXA} normal-case`}>
-                  Último voo
-               </TableHeadCell>
+               </TableHead>
+               <TableHead className={COL_FIXA}>Último voo</TableHead>
                {podeEditar && (
-                  <TableHeadCell className={COL_ACOES}>
+                  <TableHead className={COL_ACOES}>
                      <span className="sr-only">Ações</span>
-                  </TableHeadCell>
+                  </TableHead>
                )}
             </TableRow>
-         </TableHead>
-         <TableBody className="divide-y divide-slate-100">
+         </TableHeader>
+         <TableBody>
             {linhas.map((linha) => {
                const modelo = linha.modelo.toUpperCase();
                return (
@@ -127,8 +120,7 @@ export function HorasAnterioresTabela({
                            <span className="flex gap-1">
                               <Button
                                  id={idEditarLinha(linha.projeto)}
-                                 color="light"
-                                 size="xs"
+                                 variant="outline"
                                  className={BOTAO_ACAO}
                                  aria-label={`Editar ${modelo}`}
                                  title={`Editar ${modelo}`}
@@ -138,8 +130,7 @@ export function HorasAnterioresTabela({
                                  <HiPencil className="h-4 w-4 text-gray-600" />
                               </Button>
                               <Button
-                                 color="light"
-                                 size="xs"
+                                 variant="outline"
                                  className={BOTAO_ACAO}
                                  id={idRemoverLinha(linha.projeto)}
                                  aria-label={`Remover ${modelo}`}

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { Button, Spinner } from "flowbite-react";
 import clsx from "clsx";
 import {
    HiUser,
@@ -20,6 +19,8 @@ import { TripReadView } from "./components/TripReadView";
 import { TripHorasAnteriores } from "./components/TripHorasAnteriores";
 import { TripAudit } from "./components/TripAudit";
 import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { PostoInsignia } from "@/components/posto/PostoInsignia";
 import { isNotFoundError } from "utils/apiErrors";
@@ -118,7 +119,6 @@ export default function TripDetailsPage() {
                embedded
                backHref="/ops/trip"
                backLabel="Tripulantes"
-               eyebrow={`Tripulante · ${trip.trig.toUpperCase()}`}
                title={`${trip.user.posto?.short ?? ""} ${trip.user.nome_guerra}`
                   .trim()
                   .toUpperCase()}
@@ -131,13 +131,13 @@ export default function TripDetailsPage() {
                   <PostoInsignia
                      posto={trip.user.posto?.short}
                      decorativo
-                     className="w-10 sm:w-11"
+                     className="w-11"
                   />
                }
             >
                <PermBased resource="ops.tripulantes" requiredPerm="update">
                   <Button
-                     color="light"
+                     variant="outline"
                      size="xs"
                      onClick={toggleActive}
                      disabled={patchTrip.isPending}
@@ -149,11 +149,11 @@ export default function TripDetailsPage() {
                      }
                   >
                      {patchTrip.isPending ? (
-                        <Spinner size="sm" color="primary" className="mr-1.5" />
+                        <Spinner />
                      ) : trip.active ? (
-                        <HiCheckCircle className="mr-1.5 h-4 w-4 text-green-600" />
+                        <HiCheckCircle className="text-green-600" />
                      ) : (
-                        <HiXCircle className="mr-1.5 h-4 w-4 text-gray-500" />
+                        <HiXCircle className="text-gray-500" />
                      )}
                      {patchTrip.isPending
                         ? "Salvando…"

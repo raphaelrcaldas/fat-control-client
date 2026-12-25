@@ -192,7 +192,6 @@ export default function UserDetailsPage() {
                embedded
                backHref="/users"
                backLabel="Usuários"
-               eyebrow={`Usuário · ${userId}`}
                title={user && `${user.p_g} ${user.nome_guerra}`.toUpperCase()}
                subtitle={
                   user ? (
@@ -206,10 +205,10 @@ export default function UserDetailsPage() {
                      <PostoInsignia
                         posto={user.p_g}
                         decorativo
-                        className="w-10 sm:w-11"
+                        className="w-11"
                      />
                   ) : (
-                     <Skeleton className="h-7 w-10 shrink-0 sm:w-11" />
+                     <Skeleton className="h-7 w-11" />
                   )
                }
             >

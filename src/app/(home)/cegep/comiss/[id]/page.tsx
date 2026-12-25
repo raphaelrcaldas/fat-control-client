@@ -11,10 +11,11 @@ import { ComissPage } from "../components/ComissPage";
 import { ComissPageSkeleton } from "../components/ComissPageSkeleton";
 import { ComissForm } from "../components/ComissForm";
 import { isoDateToString } from "@/../utils/dateHandler";
-import { Timeline } from "flowbite-react";
-import { AuditTimelineItem } from "@/components/audit/AuditTimelineItem";
+import {
+   AuditTimeline,
+   AuditTimelineItem,
+} from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
-import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
 import { realCurrency } from "utils/financeiro";
 import type {
    ComissLog,
@@ -143,11 +144,11 @@ export default function ComissDetailPage() {
                      </p>
                   </div>
                   <div className="p-4">
-                     <Timeline theme={TIMELINE_DENSO}>
+                     <AuditTimeline>
                         {comiss.logs.map((log) => (
                            <ComissLogEntry key={log.id} log={log} />
                         ))}
-                     </Timeline>
+                     </AuditTimeline>
                   </div>
                </div>
             </div>

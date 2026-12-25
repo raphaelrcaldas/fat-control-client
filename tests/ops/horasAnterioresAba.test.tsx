@@ -351,6 +351,29 @@ describe("gravação", () => {
       screen.getByRole("button", { name: "Editar C-105" });
    });
 
+   it("clique fora fecha a janela só enquanto nada foi digitado", async () => {
+      const fora = async () => {
+         const fundo = screen.getByRole("dialog").parentElement!;
+         fireEvent.pointerDown(fundo);
+         fireEvent.mouseDown(fundo);
+         fireEvent.click(fundo);
+         await assentar();
+      };
+      await abrir(COM_LINHAS);
+      await clicar("Editar KC-390");
+      fireEvent.change(noModal().getByLabelText("Horas totais"), {
+         target: { value: "20:00" },
+      });
+      await fora();
+      expect(screen.queryByRole("dialog")).toBeTruthy();
+
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      await clicar("Cancelar", noModal());
+      await clicar("Editar KC-390");
+      await fora();
+      expect(screen.queryByRole("dialog")).toBeNull();
+   });
+
    it("excluir o cadastro volta ao estado vazio", async () => {
       await abrir(COM_LINHAS);
       await clicar("Excluir");

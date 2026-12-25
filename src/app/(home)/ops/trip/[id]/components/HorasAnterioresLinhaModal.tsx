@@ -10,18 +10,20 @@ import {
    type FormEvent,
    type ReactNode,
 } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
-   Alert,
-   Button,
-   Label,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Select,
-   Spinner,
-   TextInput,
-} from "flowbite-react";
-import { HiExclamation } from "react-icons/hi";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
 import type {
    HorasAnteriores,
    HorasAntLinha,
@@ -44,7 +46,6 @@ import {
    type ErrosLinha,
 } from "./horasAnterioresForm";
 import type { ResultadoGravacao } from "./HorasAnterioresCampos";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 interface HorasAnterioresLinhaModalProps {
    show: boolean;
@@ -67,7 +68,7 @@ export function HorasAnterioresLinhaModal({
    return show ? <Formulario {...props} /> : null;
 }
 
-/** Dono do rascunho: fica acima do `Modal`, que desmonta o conteúdo. */
+/** Dono do rascunho: fica acima do `Dialog`, que desmonta o conteúdo. */
 function Formulario({
    visivel,
    cadastro,
@@ -121,13 +122,8 @@ function Formulario({
 
    function fechar() {
       if (salvando) return;
-      if (sujo) {
-         // Clique fora não descarta o que foi digitado. O `onClose` do
-         // Flowbite não diz a origem, e o X só existe com `dismissible`.
-         if (window.event?.type === "mousedown") return;
-         if (!window.confirm("Há mudanças não salvas. Sair mesmo assim?"))
-            return;
-      }
+      if (sujo && !window.confirm("Há mudanças não salvas. Sair mesmo assim?"))
+         return;
       onFechar();
    }
 
@@ -190,11 +186,10 @@ function Formulario({
       }
    }
 
-   /** Props comuns: valor, cor de erro e ligação com a mensagem. */
+   /** Props comuns: valor, erro e ligação com a mensagem. */
    const controle = (campo: CampoLinha) => ({
       id: `horas-ant-linha-${campo}`,
       value: rascunho[campo],
-      color: erros[campo] ? "failure" : "gray",
       "aria-invalid": !!erros[campo],
       "aria-describedby": erros[campo]
          ? `horas-ant-linha-${campo}-erro`
@@ -215,142 +210,130 @@ function Formulario({
       );
 
    return (
-      <Modal
-         show={visivel}
-         size="md"
-         onClose={fechar}
+      <Dialog
+         open={visivel}
+         onOpenChange={fechar}
          dismissible={!salvando}
-         initialFocus={projetoRef}
+         closeOnOutsideClick={!sujo}
       >
-         <ModalHeader as="h2">
-            <span className="block text-base sm:text-lg">
-               {original ? "Editar projeto" : "Adicionar projeto"}
-            </span>
-         </ModalHeader>
-         <ModalBody>
+         {/* O foco na volta é da aba: o botão de origem pode ter sumido. */}
+         <DialogContent initialFocus={projetoRef} finalFocus={false}>
+            <DialogHeader>
+               <DialogTitle>
+                  {original ? "Editar projeto" : "Adicionar projeto"}
+               </DialogTitle>
+            </DialogHeader>
             <form
                ref={formRef}
                noValidate
                onSubmit={enviar}
-               className="space-y-4"
+               className="flex min-h-0 flex-1 flex-col"
             >
-               {/* A ordem no DOM é a visual: Tab e primeiro erro a seguem. */}
-               <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4">
-                  <Campo campo="projeto" label="Projeto" erro={erros.projeto}>
-                     {/* `select` não tem `readOnly`. */}
-                     <Select
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        {...controle("projeto")}
-                        ref={projetoRef}
-                        disabled={salvando}
+               <DialogBody className="space-y-4">
+                  {/* A ordem no DOM é a visual: Tab e primeiro erro a seguem. */}
+                  <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4">
+                     <Campo
+                        campo="projeto"
+                        label="Projeto"
+                        erro={erros.projeto}
                      >
-                        <option value="" disabled>
-                           Selecione…
-                        </option>
-                        {grupo(
-                           "Aeronaves",
-                           opcoes.filter((p) => !p.is_sim)
-                        )}
-                        {grupo(
-                           "Simuladores",
-                           opcoes.filter((p) => p.is_sim)
-                        )}
-                     </Select>
-                  </Campo>
-                  <Campo
-                     campo="ultimoVoo"
-                     label="Último voo"
-                     erro={erros.ultimoVoo}
-                  >
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        {...controle("ultimoVoo")}
-                        ref={vooRef}
-                        readOnly={salvando}
-                        type="date"
-                        max={
-                           data
-                              ? dateToIso(addDays(isoStrToDate(data), -1))
-                              : undefined
-                        }
-                     />
-                  </Campo>
+                        {/* `select` não tem `readOnly`. */}
+                        <NativeSelect
+                           {...controle("projeto")}
+                           ref={projetoRef}
+                           disabled={salvando}
+                        >
+                           <option value="" disabled>
+                              Selecione…
+                           </option>
+                           {grupo(
+                              "Aeronaves",
+                              opcoes.filter((p) => !p.is_sim)
+                           )}
+                           {grupo(
+                              "Simuladores",
+                              opcoes.filter((p) => p.is_sim)
+                           )}
+                        </NativeSelect>
+                     </Campo>
+                     <Campo
+                        campo="ultimoVoo"
+                        label="Último voo"
+                        erro={erros.ultimoVoo}
+                     >
+                        <Input
+                           {...controle("ultimoVoo")}
+                           ref={vooRef}
+                           readOnly={salvando}
+                           type="date"
+                           max={
+                              data
+                                 ? dateToIso(addDays(isoStrToDate(data), -1))
+                                 : undefined
+                           }
+                        />
+                     </Campo>
 
-                  <Campo campo="total" label="Horas totais" erro={erros.total}>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        {...controle("total")}
-                        readOnly={salvando}
-                        placeholder="HHHH:MM"
-                        autoComplete="off"
-                        className="tabular-nums"
-                     />
-                  </Campo>
-                  <Campo campo="ano" label="Horas no ano" erro={erros.ano}>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        {...controle("ano")}
-                        readOnly={salvando}
-                        placeholder="HHHH:MM"
-                        autoComplete="off"
-                        className="tabular-nums"
-                     />
-                  </Campo>
-               </div>
-
-               {/* O alerta abaixo já traz o erro geral da API. */}
-               {erros.geral && !falha && (
-                  <p role="alert" className="text-xs text-red-600">
-                     {erros.geral}
-                  </p>
-               )}
-               {falha && (
-                  <div ref={falhaRef}>
-                     <Alert color="failure" icon={HiExclamation}>
-                        <span className="text-xs whitespace-pre-line">
-                           {falha}
-                        </span>
-                     </Alert>
+                     <Campo
+                        campo="total"
+                        label="Horas totais"
+                        erro={erros.total}
+                     >
+                        <Input
+                           {...controle("total")}
+                           readOnly={salvando}
+                           placeholder="HHHH:MM"
+                           autoComplete="off"
+                           className="tabular-nums"
+                        />
+                     </Campo>
+                     <Campo campo="ano" label="Horas no ano" erro={erros.ano}>
+                        <Input
+                           {...controle("ano")}
+                           readOnly={salvando}
+                           placeholder="HHHH:MM"
+                           autoComplete="off"
+                           className="tabular-nums"
+                        />
+                     </Campo>
                   </div>
-               )}
 
-               <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
+                  {/* O alerta abaixo já traz o erro geral da API. */}
+                  {erros.geral && !falha && (
+                     <p role="alert" className="text-xs text-red-600">
+                        {erros.geral}
+                     </p>
+                  )}
+                  {falha && (
+                     <div ref={falhaRef}>
+                        <Alert tone="danger" className="whitespace-pre-line">
+                           {falha}
+                        </Alert>
+                     </div>
+                  )}
+               </DialogBody>
+               <DialogFooter>
                   <Button
-                     color="gray"
+                     variant="outline"
                      size="sm"
-                     className="text-xs"
                      onClick={fechar}
                      disabled={salvando}
                   >
                      Cancelar
                   </Button>
-                  {/* `aria-disabled`: `disabled` tiraria o foco de quem enviou pelo
-                      teclado; a trava é `salvandoRef`. */}
                   <Button
                      type="submit"
-                     color="primary"
                      size="sm"
-                     className="text-xs"
-                     aria-disabled={salvando}
+                     disabled={salvando}
                      aria-busy={salvando}
                   >
-                     {salvando ? (
-                        <>
-                           <Spinner size="sm" color="white" className="mr-2" />
-                           Salvando…
-                        </>
-                     ) : (
-                        "Salvar"
-                     )}
+                     {salvando && <Spinner />}
+                     {salvando ? "Salvando…" : "Salvar"}
                   </Button>
-               </div>
+               </DialogFooter>
             </form>
-         </ModalBody>
-      </Modal>
+         </DialogContent>
+      </Dialog>
    );
 }
 
@@ -364,10 +347,7 @@ interface CampoProps {
 function Campo({ campo, label, erro, children }: CampoProps) {
    return (
       <div className="min-w-0">
-         <Label
-            htmlFor={`horas-ant-linha-${campo}`}
-            className="mb-1 block text-xs"
-         >
+         <Label htmlFor={`horas-ant-linha-${campo}`} className="mb-1 block">
             {label}
          </Label>
          {children}

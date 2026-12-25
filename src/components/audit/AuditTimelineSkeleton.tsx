@@ -4,9 +4,9 @@
  * Esqueleto das trilhas de auditoria: linha vertical, bolinha por evento e, à
  * direita, carimbo, título e linhas de mudança.
  *
- * As medidas repetem as do tema compartilhado (`timelineTheme.ts`): `border-l`
+ * As medidas repetem as de `AuditTimeline` e `AuditTimelineItem`: `border-l`
  * na lista, `mb-4 ml-4` por item e a bolinha `h-3 w-3` em `-left-1.5`. **Ao
- * mexer no tema, mexa aqui junto** — senão o esqueleto passa a mentir sobre a
+ * mexer lá, mexa aqui junto** — senão o esqueleto passa a mentir sobre a
  * altura e volta o salto que ele existe para evitar.
  *
  * Alturas: o carimbo real é um `<time>` em linha dentro de um
@@ -36,7 +36,7 @@ export function AuditTimelineSkeleton({
    return (
       <div role="status" aria-live="polite" className="animate-pulse">
          <span className="sr-only">{label}…</span>
-         <ol aria-hidden className="relative border-l border-slate-300">
+         <ol aria-hidden className="relative ml-1.5 border-l border-slate-300">
             {linhasPorEvento.map((linhas, index) => (
                <li key={index} className="mb-4 ml-4">
                   <div className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-white bg-slate-200" />

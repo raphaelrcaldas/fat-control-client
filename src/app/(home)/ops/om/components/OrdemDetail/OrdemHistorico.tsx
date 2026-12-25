@@ -1,10 +1,9 @@
 "use client";
 
-import { Timeline } from "flowbite-react";
 import { HiClock } from "react-icons/hi";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { StaleNotice } from "@/components/ui/StaleNotice";
-import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
+import { AuditTimeline } from "@/components/audit/AuditTimelineItem";
 import { FormSection } from "./FormSection";
 import { OrdemHistoricoItem } from "./OrdemHistoricoItem";
 import { OrdemHistoricoSkeleton } from "./OrdemHistoricoSkeleton";
@@ -78,7 +77,7 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
                   natural resolve, e sem região rolável não há mais parada de Tab
                   a gerenciar. */
                   <div role="region" aria-label="Histórico de alterações">
-                     <Timeline theme={TIMELINE_DENSO}>
+                     <AuditTimeline>
                         {events.map((event, index) => {
                            const anterior =
                               index > 0 ? events[index - 1] : null;
@@ -97,7 +96,7 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
                               />
                            );
                         })}
-                     </Timeline>
+                     </AuditTimeline>
                   </div>
                )}
             </>

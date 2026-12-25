@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { Timeline } from "flowbite-react";
-import { AuditTimelineItem } from "@/components/audit/AuditTimelineItem";
+import {
+   AuditTimeline,
+   AuditTimelineItem,
+} from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
-import { TIMELINE_DENSO } from "@/components/audit/timelineTheme";
 import type { IconType } from "react-icons";
 import {
    HiClock,
@@ -227,11 +228,11 @@ export default function HistoricoTab({ userId }: { userId: number }) {
       // lista ficaria inalcançável por teclado depois do 4º evento.
       <div>
          {aviso}
-         <Timeline theme={TIMELINE_DENSO}>
+         <AuditTimeline>
             {logs.map((log) => (
                <EventoCard key={log.id} log={log} />
             ))}
-         </Timeline>
+         </AuditTimeline>
 
          {/* A lista corta no teto do backend: sem dizer isso, os eventos
              mais antigos simplesmente sumiriam. Fica FORA da Timeline: um

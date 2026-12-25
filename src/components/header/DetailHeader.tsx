@@ -11,16 +11,17 @@ export interface DetailHeaderProps {
    /** Nome do botão quando `onBack` leva a outro lugar que não a origem. */
    backTitle?: string;
    /** Linha pequena acima do título: a lista de origem ou o identificador. */
-   eyebrow: string;
+   eyebrow?: string;
    /** Versão da linha pequena para o celular. */
    eyebrowShort?: string;
    /** Sem título, mostra o lugar dele: serve de skeleton enquanto carrega. */
    title?: string;
    /** Linha de apoio. `null` reserva o lugar enquanto carrega. */
    subtitle?: ReactNode;
-   /** Situação do registro, ao lado da linha pequena. */
+   /** Situação do registro, ao lado da linha pequena (exige `eyebrow`). */
    badge?: ReactNode;
-   /** Imagem antes do título (ex.: insígnia do posto). */
+   /** Imagem antes do título (ex.: insígnia do posto). Some no celular, onde o
+    *  espaço é do título. */
    media?: ReactNode;
    /** Dentro de um card que já tem moldura: só a linha divisória embaixo. */
    embedded?: boolean;
@@ -68,19 +69,23 @@ export function DetailHeader({
             onBack={onBack}
             backTitle={backTitle}
          />
-         {media}
+         {media && (
+            <div className="hidden shrink-0 sm:not-empty:block">{media}</div>
+         )}
          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-               <span className="text-primary-600 truncate font-mono text-[10px] font-bold tracking-[0.2em] uppercase sm:tracking-[0.3em]">
-                  {eyebrowShort && (
-                     <span className="sm:hidden">{eyebrowShort}</span>
-                  )}
-                  <span className={clsx(eyebrowShort && "hidden sm:inline")}>
-                     {eyebrow}
+            {eyebrow && (
+               <div className="flex items-center gap-2">
+                  <span className="text-primary-600 truncate font-mono text-[10px] font-bold tracking-[0.2em] uppercase sm:tracking-[0.3em]">
+                     {eyebrowShort && (
+                        <span className="sm:hidden">{eyebrowShort}</span>
+                     )}
+                     <span className={clsx(eyebrowShort && "hidden sm:inline")}>
+                        {eyebrow}
+                     </span>
                   </span>
-               </span>
-               {badge && <span className="flex shrink-0">{badge}</span>}
-            </div>
+                  {badge && <span className="flex shrink-0">{badge}</span>}
+               </div>
+            )}
             {title !== undefined ? (
                <h1
                   title={title}
