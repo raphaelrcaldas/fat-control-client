@@ -21,6 +21,7 @@ vi.mock("@/hooks/queries", () => ({
    useTrips,
    useFuncoes: () => ({
       funcoes: [],
+      codigos: [],
       labelShort: (v: string) => v,
       label: (v: string) => v,
    }),

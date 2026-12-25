@@ -43,6 +43,8 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 // Fora do componente: identidade estavel, para o `toggle` do carrinho nao
 // mudar a cada render e derrubar o `memo` das linhas.
 const getUserId = (item: UserCartaoSaude) => item.user.id;
+const porAntiguidade = (a: UserCartaoSaude, b: UserCartaoSaude) =>
+   compareByAntiguidade(a.user, b.user);
 const getCartLabel = (item: UserCartaoSaude) =>
    `${item.user.posto.short} ${item.user.nome_guerra}`;
 const NOUN = { one: "militar", many: "militares" };
@@ -295,7 +297,7 @@ export default function CartoesSaudePage() {
    // Carrinho de exportacao. A planilha sai so do que a listagem ja traz —
    // sem hidratacao por `POST /users/export`, porque nenhuma coluna de PII e
    // oferecida aqui.
-   const cart = useExportCart<UserCartaoSaude>(getUserId);
+   const cart = useExportCart<UserCartaoSaude>(getUserId, porAntiguidade);
    const [showCartDrawer, setShowCartDrawer] = useState(false);
    const [showExportModal, setShowExportModal] = useState(false);
 

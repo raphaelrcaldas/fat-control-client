@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "flowbite-react";
 import clsx from "clsx";
 import { HiDownload, HiOutlineViewList } from "react-icons/hi";
+import { Button } from "@/components/ui/button";
 import type { ExportCart } from "./useExportCart";
 import { ClearCartButton } from "./ClearCartButton";
 import { usePortalTarget } from "./usePortalTarget";
@@ -150,13 +150,13 @@ export function ExportCartBar<T>({
                   withIcon
                />
                {onReview && (
-                  <Button color="light" size="xs" onClick={onReview}>
-                     <HiOutlineViewList className="mr-1.5 h-4 w-4" />
+                  <Button variant="outline" size="xs" onClick={onReview}>
+                     <HiOutlineViewList aria-hidden />
                      Revisar
                   </Button>
                )}
-               <Button color="primary" size="xs" onClick={onExport}>
-                  <HiDownload className="mr-1.5 h-4 w-4" />
+               <Button size="xs" onClick={onExport}>
+                  <HiDownload aria-hidden />
                   Exportar
                </Button>
             </div>

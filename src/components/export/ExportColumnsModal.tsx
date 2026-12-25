@@ -1,19 +1,9 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Spinner,
-   TextInput,
-} from "flowbite-react";
-import {
    HiDownload,
-   HiOutlineDocumentDownload,
    HiOutlineDocumentText,
    HiOutlineSwitchHorizontal,
    HiOutlineTable,
@@ -38,6 +28,18 @@ import {
    sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { useToast } from "@/app/context/toast";
+import { Button } from "@/components/ui/button";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { todayDateStamp } from "@/../utils/dateHandler";
 import type { ExportColumn } from "./exportTypes";
 import { exportToXlsx } from "./exportToXlsx";
@@ -181,27 +183,26 @@ export function ExportColumnsModal<T>({
       totalOpcionais > 0 && opcionaisMarcadas === totalOpcionais;
 
    return (
-      <Modal show={show} size="7xl" onClose={onClose} dismissible>
-         <ModalHeader>
-            {/* Spans, nao divs: o ModalHeader do Flowbite renderiza isto
-                dentro de um <h3>, que so aceita conteudo de frase. */}
-            <span className="flex items-center gap-3">
-               <span className="bg-primary-50 text-primary-600 ring-primary-100 grid size-8 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                  <HiOutlineDocumentDownload aria-hidden className="h-5 w-5" />
-               </span>
-               <span className="flex flex-col">
-                  <span className="text-sm leading-tight font-bold text-slate-900">
-                     Exportar planilha
-                  </span>
-                  <span className="text-xs font-normal text-slate-500">
-                     {rows.length}{" "}
-                     {rows.length === 1 ? "registro" : "registros"} no carrinho
-                  </span>
-               </span>
-            </span>
-         </ModalHeader>
-         <ModalBody>
-            <div className="space-y-2.5">
+      <Dialog
+         open={show}
+         onOpenChange={(_, detalhes) => {
+            if (!draggingKey) return onClose();
+            // Esc no meio do arrasto cancela o arrasto, e nao a janela: a
+            // tecla precisa seguir ate o dnd-kit, que a escuta no documento.
+            detalhes.cancel();
+            detalhes.allowPropagation();
+         }}
+         dismissible={!isExporting}
+      >
+         <DialogContent size="7xl">
+            <DialogHeader>
+               <DialogTitle>Exportar planilha</DialogTitle>
+               <DialogDescription>
+                  {rows.length} {rows.length === 1 ? "registro" : "registros"}{" "}
+                  no carrinho
+               </DialogDescription>
+            </DialogHeader>
+            <DialogBody className="space-y-2.5">
                {/* Escondida no dedo (`hidden sm:block`), e nao so encolhida:
                    reordenar por arrasto numa tira que ja rola na horizontal
                    disputa o gesto com a propria rolagem, e o long press de
@@ -317,65 +318,39 @@ export function ExportColumnsModal<T>({
                   title="Nome do arquivo"
                   titleFor="export-file-name"
                >
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
-                     id="export-file-name"
-                     value={fileName}
-                     onChange={(e) => setFileName(e.target.value)}
-                     addon=".xlsx"
-                  />
-               </ExportSection>
-
-               <div
-                  className="animate-enter flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3"
-                  style={{ "--i": 4 } as React.CSSProperties}
-               >
-                  <p className="text-xs text-slate-500">
-                     <span className="font-semibold text-slate-700 tabular-nums">
-                        {rows.length}
-                     </span>{" "}
-                     {rows.length === 1 ? "registro" : "registros"}
-                     {" × "}
-                     <span className="font-semibold text-slate-700 tabular-nums">
-                        {activeColumns.length}
-                     </span>{" "}
-                     {activeColumns.length === 1 ? "coluna" : "colunas"}
-                  </p>
-                  <div className="flex gap-3">
-                     <Button
-                        size="sm"
-                        className="text-xs"
-                        color="gray"
-                        onClick={onClose}
-                        disabled={isExporting}
-                     >
-                        Cancelar
-                     </Button>
-                     <Button
-                        size="sm"
-                        className="text-xs"
-                        color="primary"
-                        onClick={handleExport}
-                        disabled={isExporting || rows.length === 0}
-                        aria-busy={isExporting}
-                     >
-                        {isExporting ? (
-                           <span className="flex items-center gap-2">
-                              <Spinner size="sm" color="white" />
-                              Gerando…
-                           </span>
-                        ) : (
-                           <span className="flex items-center gap-2">
-                              <HiDownload className="h-4 w-4" />
-                              Exportar planilha
-                           </span>
-                        )}
-                     </Button>
+                  <div className="flex">
+                     <Input
+                        id="export-file-name"
+                        className="rounded-r-none"
+                        value={fileName}
+                        onChange={(e) => setFileName(e.target.value)}
+                     />
+                     <span className="border-input bg-muted flex items-center rounded-r border border-l-0 px-3 text-xs">
+                        .xlsx
+                     </span>
                   </div>
-               </div>
-            </div>
-         </ModalBody>
-      </Modal>
+               </ExportSection>
+            </DialogBody>
+            <DialogFooter>
+               <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onClose}
+                  disabled={isExporting}
+               >
+                  Cancelar
+               </Button>
+               <Button
+                  size="sm"
+                  onClick={handleExport}
+                  disabled={isExporting || rows.length === 0}
+                  aria-busy={isExporting}
+               >
+                  {isExporting ? <Spinner /> : <HiDownload aria-hidden />}
+                  {isExporting ? "Gerando…" : "Exportar planilha"}
+               </Button>
+            </DialogFooter>
+         </DialogContent>
+      </Dialog>
    );
 }

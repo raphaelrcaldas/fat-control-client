@@ -13,7 +13,10 @@ export const useDentroDeDialog = () => useContext(DismissibleContext) !== null;
 
 type DialogProps = {
    open: boolean;
-   onOpenChange: (open: boolean) => void;
+   onOpenChange: (
+      open: boolean,
+      detalhes: DialogPrimitive.Root.ChangeEventDetails
+   ) => void;
    /** `false` (envio em andamento): Esc e clique fora não fecham, e o X some. */
    dismissible?: boolean;
    /** `false` (há algo digitado): só o clique fora deixa de fechar. */
@@ -38,7 +41,7 @@ function Dialog({
                   detalhes.cancel();
                   return;
                }
-               onOpenChange(aberto);
+               onOpenChange(aberto, detalhes);
             }}
          >
             {children}
@@ -49,20 +52,35 @@ function Dialog({
 
 const TAMANHOS = {
    md: "max-w-md",
+   "7xl": "max-w-7xl",
+};
+
+const LADOS = {
+   center: {
+      viewport: "items-end justify-center pt-4 md:items-center md:p-4",
+      popup: "max-h-[90dvh] rounded data-starting-style:opacity-0 max-md:max-w-none max-md:rounded-b-none max-md:data-starting-style:translate-y-full md:data-starting-style:scale-95",
+   },
+   right: {
+      viewport: "justify-end",
+      popup: "h-full data-ending-style:translate-x-full data-starting-style:translate-x-full",
+   },
 };
 
 /** Janela no meio da tela; abaixo de `md`, painel preso embaixo, na largura toda.
  *
- *  Sem animação de saída: telas que zeram o dado ao fechar piscariam vazias.
+ *  `side="right"`: gaveta de altura inteira, que anima também a saída. A do
+ *  centro não anima: telas que zeram o dado ao fechar piscariam vazias.
  *  Centraliza por flex, nunca por `translate`: `transform` deslocaria as listas
  *  em `position: fixed`. */
 function DialogContent({
    size = "md",
+   side = "center",
    className,
    children,
    ...props
 }: Omit<DialogPrimitive.Popup.Props, "className"> & {
    size?: keyof typeof TAMANHOS;
+   side?: keyof typeof LADOS;
    className?: string;
 }) {
    return (
@@ -70,13 +88,19 @@ function DialogContent({
          {/* `forceRender`: sem ele, o fundo de janela sobre janela não aparece. */}
          <DialogPrimitive.Backdrop
             forceRender
-            className="fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs transition-opacity duration-200 data-starting-style:opacity-0 motion-reduce:transition-none"
+            className={cn(
+               "fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs transition-opacity duration-200 data-starting-style:opacity-0 motion-reduce:transition-none",
+               side === "right" && "data-ending-style:opacity-0"
+            )}
          />
-         <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex items-end justify-center pt-4 md:items-center md:p-4">
+         <DialogPrimitive.Viewport
+            className={cn("fixed inset-0 z-50 flex", LADOS[side].viewport)}
+         >
             <DialogPrimitive.Popup
                data-slot="dialog-content"
                className={cn(
-                  "bg-popover text-popover-foreground flex max-h-[90dvh] w-full flex-col rounded pb-[env(safe-area-inset-bottom)] shadow outline-hidden transition-[opacity,translate,scale] duration-200 ease-out data-starting-style:opacity-0 motion-reduce:transition-none max-md:max-w-none max-md:rounded-b-none max-md:data-starting-style:translate-y-full md:data-starting-style:scale-95",
+                  "bg-popover text-popover-foreground flex w-full flex-col pb-[env(safe-area-inset-bottom)] shadow outline-hidden transition-[opacity,translate,scale] duration-200 ease-out motion-reduce:transition-none",
+                  LADOS[side].popup,
                   TAMANHOS[size],
                   className
                )}

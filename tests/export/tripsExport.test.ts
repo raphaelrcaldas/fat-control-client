@@ -3,7 +3,7 @@ import { tripsExportColumns } from "@/app/(home)/ops/trip/exportColumns";
 import type { CrewMember } from "services/routes/trips";
 import type { UserPublic } from "services/routes/users";
 
-const COLUMNS = tripsExportColumns((cod) => `nome de ${cod}`);
+const COLUMNS = tripsExportColumns(["pil", "mc", "lm"]);
 
 const col = (key: string) => {
    const c = COLUMNS.find((c) => c.key === key);
@@ -72,7 +72,6 @@ describe("tripsExportColumns", () => {
          "ult_promo",
          "trig",
          "func",
-         "func_nome",
          "oper",
          "proj",
          "data_op",
@@ -80,14 +79,7 @@ describe("tripsExportColumns", () => {
    });
 
    it("agrupa as colunas próprias do tripulante em Tripulante", () => {
-      for (const key of [
-         "trig",
-         "func",
-         "func_nome",
-         "oper",
-         "proj",
-         "data_op",
-      ]) {
+      for (const key of ["trig", "func", "oper", "proj", "data_op"]) {
          expect(col(key).group).toBe("Tripulante");
       }
    });
@@ -102,10 +94,13 @@ describe("tripsExportColumns", () => {
       expect(col("ult_promo").get(base)).toBe("31/12/24");
    });
 
-   it("traduz função e operacionalidade para o rótulo da tela", () => {
+   it("a função sai pela sigla e a operacionalidade pelo rótulo da tela", () => {
       expect(col("func").get(base)).toBe("mc");
-      expect(col("func_nome").get(base)).toBe("nome de mc");
       expect(col("oper").get(base)).toBe("Operacional");
+   });
+
+   it("a prévia mostra as siglas de função da unidade", () => {
+      expect(col("func").samples).toEqual(["PIL", "MC", "LM"]);
    });
 
    it("data de OP em DD/MM/AA; sem data, célula vazia", () => {

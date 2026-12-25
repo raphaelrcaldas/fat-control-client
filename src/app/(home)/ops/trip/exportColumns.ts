@@ -20,12 +20,11 @@ const GRUPO_TRIP = "Tripulante";
  * no `UserPublic` mas e dado pessoal. ID FAB, unidade e ultima promocao vem no
  * proprio `UserPublic` e entram como opcionais.
  *
- * E factory, e nao constante, porque o nome da funcao e dado por unidade
- * (`useFuncoes`) — nao ha lista fechada no codigo. O nome (`label`) chega de
- * fora para o catalogo nao precisar de hook.
+ * E factory, e nao constante, porque as siglas de funcao mostradas na previa
+ * sao dado da unidade (`useFuncoes`), e nao lista fechada no codigo.
  */
 export function tripsExportColumns(
-   funcLabel: (cod: string) => string
+   siglasFuncao: string[]
 ): ExportColumn<CrewMember>[] {
    return [
       ...militarColumns<CrewMember>((trip) => trip.user, {
@@ -43,21 +42,13 @@ export function tripsExportColumns(
       },
       {
          key: "func",
-         samples: ["PIL", "MEC", "OPE"],
+         samples: siglasFuncao.map((sigla) => sigla.toUpperCase()),
          group: GRUPO_TRIP,
          label: "Função",
          uppercase: true,
          align: "center",
          width: 12,
          get: (trip) => trip.func,
-      },
-      {
-         key: "func_nome",
-         samples: ["Piloto", "Mecânico", "Comissário"],
-         group: GRUPO_TRIP,
-         label: "Descrição da Função",
-         width: 24,
-         get: (trip) => funcLabel(trip.func),
       },
       {
          key: "oper",
@@ -70,7 +61,7 @@ export function tripsExportColumns(
       },
       {
          key: "proj",
-         samples: ["C-95", "C-98", "H-60"],
+         samples: ["KC-390", "KC-390", "KC-390"],
          group: GRUPO_TRIP,
          label: "Projeto",
          uppercase: true,

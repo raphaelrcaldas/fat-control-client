@@ -2,7 +2,8 @@
 
 import { useId, useMemo } from "react";
 import clsx from "clsx";
-import { Checkbox, Label } from "flowbite-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import type { ExportColumn, SubgroupTone } from "./exportTypes";
 
 const SEM_GRUPO = "Outras colunas";
@@ -129,14 +130,12 @@ export function ColumnPicker<T>({
          <Label
             key={column.key}
             htmlFor={inputId}
-            className="flex min-h-[24px] cursor-pointer items-center gap-2 text-xs text-slate-700 transition-colors hover:text-slate-900"
+            className="flex min-h-[24px] cursor-pointer items-center gap-2 text-slate-700 transition-colors hover:text-slate-900"
          >
             <Checkbox
                id={inputId}
-               className="shrink-0"
-               color="primary"
                checked={checked.has(column.key)}
-               onChange={() => onToggle(column.key)}
+               onCheckedChange={() => onToggle(column.key)}
             />
             {column.label}
          </Label>

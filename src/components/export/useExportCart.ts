@@ -11,7 +11,7 @@ import { useCallback, useMemo, useState } from "react";
  * cinco paginas.
  */
 export interface ExportCart<T> {
-   /** Selecionados, na ordem em que foram adicionados. */
+   /** Selecionados, na ordem de `compare` ou, sem ele, na da marcacao. */
    items: T[];
    count: number;
    isEmpty: boolean;
@@ -30,7 +30,11 @@ export interface ExportCart<T> {
    clear: () => void;
 }
 
-export function useExportCart<T>(getId: (item: T) => number): ExportCart<T> {
+export function useExportCart<T>(
+   getId: (item: T) => number,
+   /** Ordem da gaveta e da planilha. Funcao estavel, fora do componente. */
+   compare?: (a: T, b: T) => number
+): ExportCart<T> {
    const [selected, setSelected] = useState<Map<number, T>>(() => new Map());
 
    const has = useCallback((id: number) => selected.has(id), [selected]);
@@ -82,7 +86,12 @@ export function useExportCart<T>(getId: (item: T) => number): ExportCart<T> {
 
    const clear = useCallback(() => setSelected(new Map()), []);
 
-   const items = useMemo(() => [...selected.values()], [selected]);
+   const items = useMemo(() => {
+      const lista = [...selected.values()];
+      if (!compare) return lista;
+      // Empate pelo id, como a API ordena as listas.
+      return lista.sort((a, b) => compare(a, b) || getId(a) - getId(b));
+   }, [selected, compare, getId]);
 
    return {
       items,

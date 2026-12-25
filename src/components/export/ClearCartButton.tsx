@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "flowbite-react";
 import { HiOutlineTrash } from "react-icons/hi";
+import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 interface ClearCartButtonProps {
@@ -12,13 +12,6 @@ interface ClearCartButtonProps {
    /** Substantivo do dominio, para a confirmacao nao dizer "itens". */
    noun: { one: string; many: string };
    withIcon?: boolean;
-   /**
-    * Avisa quando a confirmacao abre e fecha. Quem hospeda este botao dentro
-    * do proprio dialogo precisa saber: o `Modal` do flowbite-react 0.12.17
-    * renderiza via portal no `<body>`, entao ele fica FORA de qualquer cerca
-    * de foco do hospedeiro (ver `useDialogFocus`).
-    */
-   onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -38,24 +31,21 @@ export function ClearCartButton({
    label,
    noun,
    withIcon = false,
-   onOpenChange,
 }: ClearCartButtonProps) {
    const [confirming, setConfirming] = useState(false);
-
-   const alternar = (aberto: boolean) => {
-      setConfirming(aberto);
-      onOpenChange?.(aberto);
-   };
 
    return (
       <>
          <Button
-            color="light"
+            variant="outline"
             size="xs"
-            onClick={() => alternar(true)}
+            onClick={() => setConfirming(true)}
             disabled={count === 0}
+            // Vazio o carrinho, o foco volta para ca, e nao para o <body>.
+            focusableWhenDisabled
+            className="aria-disabled:opacity-50"
          >
-            {withIcon && <HiOutlineTrash className="mr-1.5 h-4 w-4" />}
+            {withIcon && <HiOutlineTrash aria-hidden />}
             {label}
          </Button>
 
@@ -71,10 +61,10 @@ export function ClearCartButton({
                </>
             }
             confirmButtonText="Limpar tudo"
-            onClose={() => alternar(false)}
+            onClose={() => setConfirming(false)}
             onConfirm={() => {
                onConfirm();
-               alternar(false);
+               setConfirming(false);
             }}
          />
       </>

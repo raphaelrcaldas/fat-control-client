@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Button, Spinner } from "flowbite-react";
 import { HiCheck, HiClock, HiMoon, HiSun, HiX } from "react-icons/hi";
 import { GiOwl } from "react-icons/gi";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
@@ -11,6 +10,8 @@ import { minutesToTime } from "@/../utils/dateHandler";
 import type { EtapaExportItem } from "services/routes/estatistica/etapas";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 interface EtapasSelectionBarProps {
@@ -141,23 +142,23 @@ export function EtapasSelectionBar({
          </span>
          <Button
             size="xs"
-            color="light"
+            variant="outline"
             onClick={() => requestBulkUpdate(field, true)}
             disabled={bulkUpdate.isPending}
             aria-label={`Marcar ${label} nas etapas selecionadas`}
-            className="h-6 w-6 min-w-0 border-emerald-200 bg-emerald-50 p-0 text-emerald-700 shadow hover:bg-emerald-100"
+            className="size-6 border-emerald-200 bg-emerald-50 p-0 text-emerald-700 shadow hover:bg-emerald-100"
          >
-            <HiCheck className="h-4 w-4" />
+            <HiCheck aria-hidden />
          </Button>
          <Button
             size="xs"
-            color="light"
+            variant="outline"
             onClick={() => requestBulkUpdate(field, false)}
             disabled={bulkUpdate.isPending}
             aria-label={`Desmarcar ${label} nas etapas selecionadas`}
-            className="h-6 w-6 min-w-0 border-amber-200 bg-amber-50 p-0 text-amber-700 shadow hover:bg-amber-100"
+            className="size-6 border-amber-200 bg-amber-50 p-0 text-amber-700 shadow hover:bg-amber-100"
          >
-            <HiX className="h-4 w-4" />
+            <HiX aria-hidden />
          </Button>
       </div>
    );
@@ -168,7 +169,7 @@ export function EtapasSelectionBar({
             {bulkToggle("SAGEM", "sagem")}
             {bulkToggle("Parte 1", "parte1")}
          </PermBased>
-         {bulkUpdate.isPending && <Spinner size="xs" color="primary" />}
+         {bulkUpdate.isPending && <Spinner className="text-primary" />}
       </>
    );
 

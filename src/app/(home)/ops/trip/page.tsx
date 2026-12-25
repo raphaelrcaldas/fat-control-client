@@ -20,6 +20,7 @@ import { useExportCart } from "@/components/export/useExportCart";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
+import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { tripsExportColumns } from "./exportColumns";
 import type { Trip } from "./types/trip.types";
 import { PageHeader } from "@/components/header/PageHeader";
@@ -29,6 +30,8 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 // Fora do componente: identidade estavel para o carrinho. A listagem sempre
 // traz `id`; o opcional do tipo e da linha nova da grade de cadastro.
 const getTripId = (trip: Trip) => trip.id ?? 0;
+const porAntiguidade = (a: Trip, b: Trip) =>
+   compareByAntiguidade(a.user, b.user);
 const getCartLabel = (trip: Trip) =>
    `${trip.user.posto.short} ${trip.user.nome_guerra}`.toUpperCase();
 const NOUN = { one: "tripulante", many: "tripulantes" };
@@ -61,16 +64,13 @@ export default function TripPage() {
    // Carrinho de exportacao: guarda o objeto inteiro, entao a selecao
    // sobrevive a paginacao e a troca de filtro. Sem hidratacao por
    // `POST /users/export` — nenhuma coluna de PII e oferecida aqui.
-   const cart = useExportCart<Trip>(getTripId);
+   const cart = useExportCart<Trip>(getTripId, porAntiguidade);
    const [showCartDrawer, setShowCartDrawer] = useState(false);
    const [showExportModal, setShowExportModal] = useState(false);
    const [cadastroAberto, setCadastroAberto] = useState(false);
 
-   const { label: funcLabel } = useFuncoes();
-   const exportColumns = useMemo(
-      () => tripsExportColumns(funcLabel),
-      [funcLabel]
-   );
+   const { codigos } = useFuncoes();
+   const exportColumns = useMemo(() => tripsExportColumns(codigos), [codigos]);
 
    // O carrinho guarda o retrato do clique; um tripulante editado depois
    // sairia com o dado antigo. Na hora de exportar, quem esta na pagina

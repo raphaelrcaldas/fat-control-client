@@ -19,6 +19,7 @@ import { useExportCart } from "@/components/export/useExportCart";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
+import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { usersExportColumns } from "./exportColumns";
 import { UserCreateModal } from "./components/UserCreateModal";
 import { UserTable } from "./components/UserTable";
@@ -41,6 +42,8 @@ const STATUS_OPTIONS = [
    { label: "Ativos", value: "true" },
    { label: "Inativos", value: "false" },
 ];
+
+const getUserId = (user: UserPublic) => user.id;
 
 export default function UsersPage() {
    const {
@@ -84,7 +87,7 @@ export default function UsersPage() {
    // Carrinho de exportacao: guarda o objeto inteiro, entao a selecao
    // sobrevive a paginacao e a troca de filtro sem nenhuma busca extra na
    // hora de gerar a planilha.
-   const cart = useExportCart<UserPublic>((user) => user.id);
+   const cart = useExportCart<UserPublic>(getUserId, compareByAntiguidade);
 
    // `users.export` e ortogonal a `users.view`: e o privilegio de tirar PII
    // do sistema, nao o de enxergar a listagem.
@@ -351,7 +354,7 @@ export default function UsersPage() {
 
          <ExportCartBar
             cart={cart}
-            getId={(user) => user.id}
+            getId={getUserId}
             getLabel={(user) => `${user.p_g} ${user.nome_guerra}`}
             onReview={() => setShowCartDrawer(true)}
             onExport={() => setShowExportModal(true)}
@@ -363,7 +366,7 @@ export default function UsersPage() {
             show={showCartDrawer}
             onClose={() => setShowCartDrawer(false)}
             cart={cart}
-            getId={(user) => user.id}
+            getId={getUserId}
             getLabel={(user) => ({
                primary: `${user.p_g} ${user.nome_guerra}`,
                secondary: user.nome_completo ?? undefined,

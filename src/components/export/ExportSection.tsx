@@ -36,7 +36,7 @@ interface ExportSectionProps {
  * outra. O icone da a cada uma uma marca que se acha de relance, e o `badge`
  * responde de cara "quantas" sem obrigar a contar checkbox.
  *
- * `h4` porque o `ModalHeader` do Flowbite ja gasta o `h3`.
+ * `h3` porque o titulo da janela e o `h2`.
  */
 export function ExportSection({
    icon: Icon,
@@ -56,7 +56,7 @@ export function ExportSection({
       >
          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-               <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-900">
+               <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-900">
                   <Icon
                      aria-hidden
                      className="h-4 w-4 shrink-0 text-slate-400"
@@ -73,7 +73,7 @@ export function ExportSection({
                         {badge}
                      </span>
                   )}
-               </h4>
+               </h3>
                {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
             </div>
             {action}
