@@ -6,6 +6,7 @@ import { FaBuilding, FaCheck, FaChevronDown } from "react-icons/fa6";
 import { Dropdown, DropdownHeader, DropdownItem } from "flowbite-react";
 import { useAuth } from "@/app/context/auth";
 import { trocarOrg } from "@/lib/trocarOrg";
+import { confirmarSaida } from "@/hooks/useUnsavedChangesGuard";
 import { useToast } from "@/app/context/toast";
 import type { OrgScope } from "services/routes/users";
 import LoadingOverlay from "./loadingOverlay";
@@ -39,6 +40,7 @@ export function OrgSwitcher() {
 
    async function handleSwitch(org: OrgScope) {
       if (org.organizacao_id === activeOrg) return;
+      if (!confirmarSaida()) return;
 
       setSwitchingTo(org);
       const erro = await trocarOrg(org);

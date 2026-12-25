@@ -95,7 +95,8 @@ export function useFuncoes(): FuncoesCatalogo {
             byCod[cod]?.posicoes.find((p) => p.cod === posicao)?.nome,
          ordem: (cod) => byCod[cod]?.ordem ?? 99,
          isLoading,
-         isError,
+         // Releitura que falha não esconde o catálogo já carregado.
+         isError: isError && !data,
          refetch,
       };
    }, [data, isLoading, isError, refetch]);

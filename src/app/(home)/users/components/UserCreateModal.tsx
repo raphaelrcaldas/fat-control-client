@@ -4,6 +4,7 @@
  * Modal simplificado para criação de novo usuário
  */
 
+import { useState } from "react";
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { UserForm } from "./UserForm";
 
@@ -21,6 +22,7 @@ interface UserCreateModalProps {
 // ========================================
 
 export function UserCreateModal({ show, setShow }: UserCreateModalProps) {
+   const [enviando, setEnviando] = useState(false);
    const handleClose = () => {
       setShow(false);
    };
@@ -30,8 +32,8 @@ export function UserCreateModal({ show, setShow }: UserCreateModalProps) {
          theme={{ body: { base: "p-3 md:p-4" } }}
          show={show}
          size="2xl"
-         onClose={handleClose}
-         dismissible
+         onClose={enviando ? undefined : handleClose}
+         dismissible={!enviando}
       >
          <ModalHeader>
             <span className="block text-base sm:text-lg">
@@ -39,7 +41,15 @@ export function UserCreateModal({ show, setShow }: UserCreateModalProps) {
             </span>
          </ModalHeader>
          <ModalBody>
-            <UserForm userId={null} onSuccess={handleClose} />
+            <UserForm
+               userId={null}
+               // O sucesso fecha antes de o envio constar como encerrado.
+               onSuccess={() => {
+                  setEnviando(false);
+                  handleClose();
+               }}
+               onEnviando={setEnviando}
+            />
          </ModalBody>
       </Modal>
    );

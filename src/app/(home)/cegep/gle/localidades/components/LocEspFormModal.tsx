@@ -255,6 +255,7 @@ export function LocEspFormModal({
                         onClick={() => setShowConfirmDelete(true)}
                         disabled={isSaving || isDeleting}
                         className="text-xs text-red-600"
+                        aria-label="Excluir localidade"
                      >
                         <HiTrash className="h-4 w-4 sm:mr-2" />
                         <span className="hidden sm:inline">Excluir</span>

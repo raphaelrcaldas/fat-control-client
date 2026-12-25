@@ -7,6 +7,26 @@ interface Options {
    message?: string;
 }
 
+// Há edição aberta enquanto houver guarda ligado: quem sai do app por fora do
+// React (troca de organização, Sair) pergunta por aqui ANTES de mexer na sessão.
+const ativos = new Set<{ message: string }>();
+let saidaConfirmada = false;
+
+/** `false` = há edição aberta e a pessoa preferiu ficar. */
+export function confirmarSaida(): boolean {
+   const [guarda] = ativos;
+   return !guarda || window.confirm(guarda.message);
+}
+
+/**
+ * Chamar imediatamente antes de recarregar, depois de `confirmarSaida`: o
+ * `beforeunload` não pergunta de novo. Só aqui, e não no aceite, para uma
+ * troca que falhe no meio seguir protegida.
+ */
+export function liberarSaida() {
+   saidaConfirmada = true;
+}
+
 export function useUnsavedChangesGuard({
    enabled,
    message = "Há mudanças não salvas. Sair mesmo assim?",
@@ -14,7 +34,12 @@ export function useUnsavedChangesGuard({
    useEffect(() => {
       if (!enabled) return;
 
+      const guarda = { message };
+      ativos.add(guarda);
+      saidaConfirmada = false;
+
       const onBeforeUnload = (e: BeforeUnloadEvent) => {
+         if (saidaConfirmada) return;
          e.preventDefault();
          e.returnValue = "";
          return "";
@@ -51,9 +76,38 @@ export function useUnsavedChangesGuard({
          }
       };
 
+      // Voltar e avançar do navegador dentro do app não disparam nenhum dos
+      // dois acima. O `history.go` do `useVoltar` não é `userInitiated`, e o
+      // botão já perguntou. Entre documentos, quem pergunta é o
+      // `beforeunload`. Mesmo critério de destino do clique em link: busca
+      // diferente (`?tab=`) também pode desmontar a edição.
+      const onTraverse = (event: NavigateEvent) => {
+         if (
+            event.navigationType !== "traverse" ||
+            !event.userInitiated ||
+            !event.cancelable ||
+            !event.destination.sameDocument ||
+            event.defaultPrevented
+         )
+            return;
+
+         const url = new URL(event.destination.url);
+         if (
+            url.pathname === window.location.pathname &&
+            url.search === window.location.search
+         )
+            return;
+
+         if (!window.confirm(message)) event.preventDefault();
+      };
+
       window.addEventListener("beforeunload", onBeforeUnload);
       document.addEventListener("click", onLinkClick, true);
+      // Navegador sem a Navigation API segue sem a pergunta no voltar.
+      window.navigation?.addEventListener("navigate", onTraverse);
       return () => {
+         ativos.delete(guarda);
+         window.navigation?.removeEventListener("navigate", onTraverse);
          window.removeEventListener("beforeunload", onBeforeUnload);
          document.removeEventListener("click", onLinkClick, true);
       };

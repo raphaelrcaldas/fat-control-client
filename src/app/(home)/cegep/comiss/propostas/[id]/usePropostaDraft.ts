@@ -96,7 +96,10 @@ export function usePropostaDraft(
       [state.dirtyCenarios]
    );
 
-   const isDirty = state.dirtyMeta || dirtyCenarioIds.size > 0;
+   const renomeada =
+      state.draft !== null && state.draft.nome !== state.nomeSalvo;
+   const isDirty =
+      renomeada || state.cenarioRemovido || dirtyCenarioIds.size > 0;
 
    const isCenarioDirty = useCallback(
       (cenarioLocalId: string) => dirtyCenarioIds.has(cenarioLocalId),

@@ -11,6 +11,7 @@ import { formatRelativeTime } from "utils/dateHandler";
 import { useAuth } from "@/app/context/auth";
 import { useToast } from "@/app/context/toast";
 import { trocarOrg } from "@/lib/trocarOrg";
+import { confirmarSaida } from "@/hooks/useUnsavedChangesGuard";
 import {
    notificacaoKeys,
    useApagarNotificacao,
@@ -140,7 +141,7 @@ export function NotificacoesBell() {
    // conversa aberta no destino marca o aviso como lido
    // (`useMarcarConversaLida`).
    async function abrirNoSistema(href: string) {
-      if (!orgSistema) return;
+      if (!orgSistema || !confirmarSaida()) return;
       setTrocando(true);
       const erro = await trocarOrg(orgSistema, href);
       if (erro) {
@@ -199,7 +200,7 @@ export function NotificacoesBell() {
                   <div className="max-h-80 overflow-y-auto">
                      {isLoading ? (
                         <NotificacoesSkeleton />
-                     ) : isError ? (
+                     ) : isError && !pagina ? (
                         // Erro NUNCA vira lista vazia (regra do projeto):
                         // anunciar a falha em vez de fingir que não há
                         // notificação.

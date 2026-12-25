@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 import { isNotFoundError } from "@/../utils/apiErrors";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import type { TripulanteMatriculado } from "services/routes/instrucao/paops";
 import { MatriculaModal } from "../../components/MatriculaModal";
 import { ItemHeader } from "./components/ItemHeader";
@@ -34,6 +35,7 @@ export default function PaopItemPage() {
       data: paop,
       isLoading,
       error,
+      isError,
       isFetching,
       refetch,
    } = usePaop(paopId);
@@ -46,9 +48,22 @@ export default function PaopItemPage() {
 
    const item = paop?.subprogramas.find((i) => i.id === itemId) ?? null;
 
-   async function salvar(tripIds: number[], mensagem: string) {
+   // Matricular e desmatricular partem do plano em cache: só com ele atual.
+   const planoAtualizado = !isError && !isFetching;
+   const isBusy = matriculaMutation.isPending || !planoAtualizado;
+
+   async function salvar(
+      tripIds: number[],
+      tripIdsAtuais: number[],
+      mensagem: string
+   ) {
       try {
-         await matriculaMutation.mutateAsync({ paopId, itemId, tripIds });
+         await matriculaMutation.mutateAsync({
+            paopId,
+            itemId,
+            tripIds,
+            tripIdsAtuais,
+         });
          push({ type: "success", message: mensagem });
          return true;
       } catch (err) {
@@ -63,18 +78,17 @@ export default function PaopItemPage() {
       }
    }
 
-   async function handleMatricular(tripIds: number[]) {
-      if (await salvar(tripIds, "Matrículas atualizadas")) {
+   async function handleMatricular(tripIds: number[], atuais: number[]) {
+      if (await salvar(tripIds, atuais, "Matrículas atualizadas")) {
          setShowMatricula(false);
       }
    }
 
    async function handleRemover() {
       if (!item || !removendo) return;
-      const restantes = item.tripulantes
-         .filter((t) => t.trip_id !== removendo.trip_id)
-         .map((t) => t.trip_id);
-      if (await salvar(restantes, "Tripulante desmatriculado")) {
+      const atuais = item.tripulantes.map((t) => t.trip_id);
+      const restantes = atuais.filter((id) => id !== removendo.trip_id);
+      if (await salvar(restantes, atuais, "Tripulante desmatriculado")) {
          setRemovendo(null);
       }
    }
@@ -111,10 +125,18 @@ export default function PaopItemPage() {
 
    return (
       <div className="space-y-2">
+         {isError && (
+            <StaleNotice
+               message="Não foi possível atualizar o plano."
+               onRetry={refetch}
+               retrying={isFetching}
+            />
+         )}
+
          <ItemHeader
             paop={paop}
             item={item}
-            isBusy={matriculaMutation.isPending}
+            isBusy={isBusy}
             onMatricular={() => setShowMatricula(true)}
          />
 
@@ -127,7 +149,7 @@ export default function PaopItemPage() {
          ) : (
             <MatriculadosTable
                tripulantes={item.tripulantes}
-               isBusy={matriculaMutation.isPending}
+               isBusy={isBusy}
                onRemover={setRemovendo}
             />
          )}
@@ -136,6 +158,12 @@ export default function PaopItemPage() {
             show={showMatricula}
             item={item}
             isSaving={matriculaMutation.isPending}
+            plano={{
+               atualizado: planoAtualizado,
+               falhou: isError,
+               buscando: isFetching,
+               tentar: refetch,
+            }}
             onClose={() => setShowMatricula(false)}
             onSubmit={handleMatricular}
          />
@@ -145,6 +173,7 @@ export default function PaopItemPage() {
             title={`Desmatricular ${removendo?.nome_guerra?.toUpperCase() ?? ""}?`}
             description="O tripulante sai deste subprograma do plano."
             isLoading={matriculaMutation.isPending}
+            confirmDisabled={!planoAtualizado}
             onClose={() => setRemovendo(null)}
             onConfirm={handleRemover}
             confirmButtonText="Desmatricular"

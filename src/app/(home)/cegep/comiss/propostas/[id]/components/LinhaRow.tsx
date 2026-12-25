@@ -39,7 +39,12 @@ export const LinhaRow = memo(function LinhaRow({
    const subtotal = calcImpactoLinhaFY(linha, anoSelecionado);
    const militar = linha.user;
 
-   const abrir = () => podeEditar && onEdit(linha.localId);
+   // O `fieldset` travado no envio não alcança a `<tr>`.
+   const abrir = (e: React.MouseEvent) => {
+      if (podeEditar && !e.currentTarget.closest("fieldset:disabled")) {
+         onEdit(linha.localId);
+      }
+   };
 
    return (
       <TableRow
@@ -55,7 +60,7 @@ export const LinhaRow = memo(function LinhaRow({
                   aria-label={`Editar linha de ${militar?.nome_guerra ?? "militar"}`}
                   onClick={(e) => {
                      e.stopPropagation();
-                     abrir();
+                     abrir(e);
                   }}
                   className="focus-visible:ring-primary-500 block max-w-full rounded text-left focus:outline-none focus-visible:ring-2"
                >

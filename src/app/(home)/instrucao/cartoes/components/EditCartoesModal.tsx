@@ -95,9 +95,9 @@ export default function EditCartoesModal({
              move. Ver `frontend-armadilhas.md`. */}
          <Modal
             show={show}
-            onClose={handleClose}
+            onClose={busy ? undefined : handleClose}
             size="lg"
-            dismissible
+            dismissible={!busy}
             position="top-center"
             className="py-8"
          >

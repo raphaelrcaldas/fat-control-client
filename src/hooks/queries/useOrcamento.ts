@@ -12,6 +12,7 @@ import {
    OrcamentoAnualPayload,
 } from "services/routes/cegep/orcamento";
 import { comissKeys } from "./useComiss";
+import { ApiError } from "services/Api";
 
 export const orcamentoKeys = {
    all: ["orcamento"] as const,
@@ -42,7 +43,16 @@ export function useOrcamentoLogs(id: number | null | undefined) {
 export function useCreateOrcamento() {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (payload: OrcamentoAnualPayload) => createOrcamento(payload),
+      mutationFn: async (payload: OrcamentoAnualPayload) => {
+         const result = await createOrcamento(payload);
+         if (!result.ok) {
+            throw new ApiError(
+               result.message ?? "Erro ao salvar orçamento",
+               result.errors
+            );
+         }
+         return result;
+      },
       onSuccess: (_result, payload) => {
          queryClient.invalidateQueries({
             queryKey: orcamentoKeys.byAno(payload.ano_ref),
@@ -57,14 +67,23 @@ export function useCreateOrcamento() {
 export function useUpdateOrcamento() {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: ({
+      mutationFn: async ({
          id,
          payload,
       }: {
          id: number;
          payload: OrcamentoAnualPayload;
          previousAnoRef?: number;
-      }) => updateOrcamento(id, payload),
+      }) => {
+         const result = await updateOrcamento(id, payload);
+         if (!result.ok) {
+            throw new ApiError(
+               result.message ?? "Erro ao salvar orçamento",
+               result.errors
+            );
+         }
+         return result;
+      },
       onSuccess: (_result, vars) => {
          queryClient.invalidateQueries({
             queryKey: orcamentoKeys.byAno(vars.payload.ano_ref),

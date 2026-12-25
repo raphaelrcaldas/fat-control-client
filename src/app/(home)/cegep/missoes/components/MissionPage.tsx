@@ -5,7 +5,10 @@ import { MdDeleteOutline } from "react-icons/md";
 import { Missao } from "services/routes/cegep/missoes";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { useMissionForm } from "../hooks/useMissionForm";
-import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
+import {
+   confirmarSaida,
+   useUnsavedChangesGuard,
+} from "@/hooks/useUnsavedChangesGuard";
 import { MissionHeader } from "./MissionHeader";
 import { MissionActionBar } from "./MissionActionBar";
 import { ValidationModal } from "./ValidationModal";
@@ -48,8 +51,7 @@ export function MissionPage({
    useUnsavedChangesGuard({ enabled: sujo });
 
    function handleBack() {
-      if (sujo && !window.confirm("Há mudanças não salvas. Sair mesmo assim?"))
-         return;
+      if (!confirmarSaida()) return;
       onClose();
    }
 
@@ -121,7 +123,12 @@ export function MissionPage({
                   }
                />
 
-               <div className="space-y-2">
+               {/* Travado no envio: o sucesso fecha a edição e descartaria o
+                   que fosse digitado depois do clique. */}
+               <fieldset
+                  disabled={form.isLoading}
+                  className="min-w-0 space-y-2"
+               >
                   <SituacaoCustoAviso situacao={missao?.situacao_custo} />
 
                   <EtiquetasSection
@@ -186,7 +193,7 @@ export function MissionPage({
                      setMils={form.setMils}
                      editMode={form.editMode}
                   />
-               </div>
+               </fieldset>
 
                {/* Exclusão fora da barra de comandos, no fim da página e só
                   na visualização de uma missão existente — mesmo padrão do

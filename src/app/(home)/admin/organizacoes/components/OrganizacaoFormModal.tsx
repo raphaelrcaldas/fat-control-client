@@ -83,7 +83,12 @@ export function OrganizacaoFormModal({
    };
 
    return (
-      <Modal show={show} onClose={handleClose} size="md" dismissible>
+      <Modal
+         show={show}
+         onClose={isSaving ? undefined : handleClose}
+         size="md"
+         dismissible={!isSaving}
+      >
          <ModalHeader className="border-b border-slate-200">
             <div className="flex items-center gap-3 text-base sm:text-lg">
                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 ring-1 ring-slate-200 ring-inset">

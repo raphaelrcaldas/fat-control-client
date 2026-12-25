@@ -24,6 +24,9 @@ export const ORG_ACCESS_REVOKED = "ORG_ACCESS_REVOKED";
 export const ORG_ACCESS_REVOKED_MESSAGE =
    "Seu acesso a esta organização foi alterado. Recarregue a página.";
 
+const SEM_CONEXAO_MESSAGE =
+   "Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.";
+
 /**
  * Ponto único que traduz códigos de contrato do backend em texto humano antes
  * de a mensagem chegar a toast/erro de consulta. `parseApiResponse` e
@@ -126,7 +129,10 @@ export async function reemitirTokenDaOrg(): Promise<boolean> {
  * Só lê o body quando há regra que depende de código para aquele status.
  * 403 `ORG_ACCESS_REVOKED` reemite o token e recarrega em "/".
  */
-async function handleAuthRedirect(response: Response): Promise<boolean> {
+async function handleAuthRedirect(
+   response: Response,
+   antesDeSair?: () => void
+): Promise<boolean> {
    if (typeof window === "undefined") return false;
 
    const candidates = REDIRECT_RULES.filter(
@@ -145,6 +151,7 @@ async function handleAuthRedirect(response: Response): Promise<boolean> {
 
    if (response.status === 403 && message === ORG_ACCESS_REVOKED) {
       if (!(await reemitirTokenDaOrg())) return false;
+      antesDeSair?.();
       window.location.assign("/");
       return true;
    }
@@ -153,6 +160,7 @@ async function handleAuthRedirect(response: Response): Promise<boolean> {
    if (!rule) return false;
 
    rule.before?.();
+   antesDeSair?.();
    window.location.href = rule.redirect;
    return true;
 }
@@ -173,7 +181,9 @@ export default async function request<T = any>(
       string,
       string | number | string[] | number[] | undefined
    > | null = null,
-   signal?: AbortSignal
+   signal?: AbortSignal,
+   /** Chamado se a resposta for tirar a pessoa da página. */
+   antesDeSair?: () => void
 ): Promise<Response> {
    let fullUrl = `${baseUrl}${endpoint}`;
 
@@ -214,10 +224,19 @@ export default async function request<T = any>(
       options.body = isForm ? (body as FormData) : JSON.stringify(body);
    }
 
-   const response = await fetch(fullUrl, options);
+   let response: Response;
+   try {
+      response = await fetch(fullUrl, options);
+   } catch (e) {
+      // `TypeError` = o pedido não saiu ou a resposta não voltou. A mensagem do
+      // navegador ("Failed to fetch") chega a toast; a classe se mantém para
+      // quem distingue falha de rede.
+      if (e instanceof TypeError) throw new TypeError(SEM_CONEXAO_MESSAGE);
+      throw e;
+   }
 
    // Interceptor único de redirects deliberativos (401/403 + códigos).
-   await handleAuthRedirect(response);
+   await handleAuthRedirect(response, antesDeSair);
 
    return response;
 }

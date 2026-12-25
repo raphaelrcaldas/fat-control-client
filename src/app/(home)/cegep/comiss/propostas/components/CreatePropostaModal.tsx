@@ -88,11 +88,9 @@ export function CreatePropostaModal({
       <Modal
          show={show}
          size="md"
-         dismissible
+         dismissible={!isSaving}
          initialFocus={nomeInputRef}
-         onClose={() => {
-            if (!isSaving) onClose();
-         }}
+         onClose={isSaving ? undefined : onClose}
       >
          <ModalHeader>
             <span className="block text-base sm:text-lg">Nova Proposta</span>

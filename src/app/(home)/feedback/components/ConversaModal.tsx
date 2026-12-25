@@ -195,13 +195,14 @@ export function ConversaModal({
 
    return (
       // `dismissible`: Esc, clique fora e o X (regra de todo modal do
-      // projeto). Ancorado no topo (`items-start`): a conversa cresce ao
-      // carregar e ao enviar, e centralizado o modal inteiro pularia.
+      // projeto), menos com mensagem em envio, que se perderia na falha.
+      // Ancorado no topo (`items-start`): a conversa cresce ao carregar e ao
+      // enviar, e centralizado o modal inteiro pularia.
       <Modal
          show={feedbackId !== null}
-         onClose={onClose}
+         onClose={envio.isPending ? undefined : onClose}
          size="2xl"
-         dismissible
+         dismissible={!envio.isPending}
          className="items-start md:py-8"
       >
          {/* `min-w-0` no título: sem ele o `<h3>` do Flowbite não encolhe,

@@ -103,7 +103,7 @@ export default function QuadPage() {
             isLoading={loadingQuads}
             isFetching={isFetching}
             isError={isError}
-            typesError={typesError}
+            typesError={typesError && quadsType.length === 0}
             onRetry={() => {
                if (typesError) refetchTypes();
                if (isError) refetch();

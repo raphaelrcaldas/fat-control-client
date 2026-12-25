@@ -10,6 +10,7 @@ import PageTransition from "./components/layout/page-transition";
 import { QuadsProvider } from "./context/quads";
 import { AuthProvider } from "../context/auth";
 import { getQueryClient } from "@/lib/queryClient";
+import { liberarSaida } from "@/hooks/useUnsavedChangesGuard";
 
 interface RootLayoutProps {
    children: React.ReactNode;
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
    }, [isMobile, isSidebarOpen]);
 
    const handleLogout = async () => {
+      // O menu já perguntou pela edição aberta.
+      liberarSaida();
       getQueryClient().clear();
       clearSessionCookies();
       router.refresh();

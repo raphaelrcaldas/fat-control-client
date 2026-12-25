@@ -32,6 +32,11 @@ import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { getDefaultFiscalYear, getFiscalYears } from "../fiscalYears";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
+import {
+   confirmarSaida,
+   useUnsavedChangesGuard,
+} from "@/hooks/useUnsavedChangesGuard";
+import { useVoltar } from "@/hooks/useVoltar";
 
 const ACTION_LABEL: Record<string, string> = {
    create: "Criação",
@@ -58,7 +63,14 @@ export default function OrcamentoAnualPage() {
    const [totalCents, setTotalCents] = useState(0);
    const [aberturaCents, setAberturaCents] = useState(0);
    const [fechamentoCents, setFechamentoCents] = useState(0);
-   const [isDirty, setIsDirty] = useState(false);
+   // Os três valores carregados (ou salvos) por último, em centavos.
+   const [base, setBase] = useState({ total: 0, abertura: 0, fechamento: 0 });
+   const isDirty =
+      totalCents !== base.total ||
+      aberturaCents !== base.abertura ||
+      fechamentoCents !== base.fechamento;
+   useUnsavedChangesGuard({ enabled: isDirty });
+   const { voltar } = useVoltar("/cegep/comiss?tab=gestao_fiscal");
 
    const {
       data: orcamento,
@@ -81,18 +93,22 @@ export default function OrcamentoAnualPage() {
    const createMutation = useCreateOrcamento();
    const updateMutation = useUpdateOrcamento();
 
+   // Com alteração o digitado fica quando o orçamento recarrega; o dado
+   // provisório do ano anterior não entra. Com alteração o exercício também não
+   // troca, então o digitado não vai parar em outro ano.
    useEffect(() => {
-      if (orcamento) {
-         setTotalCents(Math.round(orcamento.total * 100));
-         setAberturaCents(Math.round(orcamento.abertura * 100));
-         setFechamentoCents(Math.round(orcamento.fechamento * 100));
-      } else {
-         setTotalCents(0);
-         setAberturaCents(0);
-         setFechamentoCents(0);
-      }
-      setIsDirty(false);
-   }, [orcamento]);
+      if (isPlaceholderData) return;
+      const nova = {
+         total: Math.round((orcamento?.total ?? 0) * 100),
+         abertura: Math.round((orcamento?.abertura ?? 0) * 100),
+         fechamento: Math.round((orcamento?.fechamento ?? 0) * 100),
+      };
+      setBase(nova);
+      if (isDirty) return;
+      setTotalCents(nova.total);
+      setAberturaCents(nova.abertura);
+      setFechamentoCents(nova.fechamento);
+   }, [orcamento, isPlaceholderData]);
 
    const totalNum = totalCents / 100;
    const aberturaNum = aberturaCents / 100;
@@ -149,7 +165,12 @@ export default function OrcamentoAnualPage() {
          } else {
             await createMutation.mutateAsync(payload);
          }
-         setIsDirty(false);
+         // O digitado durante o envio difere do enviado: segue pendente.
+         setBase({
+            total: totalCents,
+            abertura: aberturaCents,
+            fechamento: fechamentoCents,
+         });
          push({
             title: "Sucesso!",
             message: "Orçamento salvo com sucesso.",
@@ -177,13 +198,18 @@ export default function OrcamentoAnualPage() {
 
    function handleMoneyChange(setter: (n: number) => void, raw: string) {
       setter(parseDigitsToCents(raw));
-      setIsDirty(true);
+   }
+
+   function handleBack() {
+      if (!confirmarSaida()) return;
+      voltar();
    }
 
    const cabecalho = (
       <DetailHeader
          backHref="/cegep/comiss?tab=gestao_fiscal"
          backLabel="Comissionamentos"
+         onBack={handleBack}
          eyebrow="Gestão Fiscal"
          title="Teto Orçamentário"
       />

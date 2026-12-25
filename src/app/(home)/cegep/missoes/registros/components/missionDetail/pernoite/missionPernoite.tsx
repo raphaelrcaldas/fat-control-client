@@ -41,8 +41,9 @@ export const MissionPernoite = memo(function MissionPernoite({
    const dataIni = formatDayMonthShort(pnt.data_ini);
    const dataFim = formatDayMonthShort(pnt.data_fim);
 
-   function editPntShow(): void {
-      if (edit) {
+   // O `fieldset` travado no envio não alcança uma `div`.
+   function editPntShow(e: React.SyntheticEvent): void {
+      if (edit && !e.currentTarget.closest("fieldset:disabled")) {
          setShowFormPnt(true);
       }
    }
@@ -69,7 +70,7 @@ export const MissionPernoite = memo(function MissionPernoite({
                onKeyDown: (e: React.KeyboardEvent) => {
                   if (e.key === "Enter" || e.key === " ") {
                      e.preventDefault();
-                     editPntShow();
+                     editPntShow(e);
                   }
                },
                onFocus: onDestacar && (() => onDestacar([pnt])),

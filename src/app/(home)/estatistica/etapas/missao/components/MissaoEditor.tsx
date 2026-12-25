@@ -77,9 +77,9 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
 
    const dirty = isDirty(draft);
 
-   useUnsavedChangesGuard({
-      enabled: dirty && !saveMutation.isPending && !updateMutation.isPending,
-   });
+   // Segue ligado durante o envio, que ainda pode falhar. No sucesso a
+   // navegação é pelo router, que o guarda não intercepta.
+   useUnsavedChangesGuard({ enabled: dirty });
 
    // Em edição sem mudanças, salvar seria um PUT redundante
    const saveDisabled = mode === "edit" && !dirty;

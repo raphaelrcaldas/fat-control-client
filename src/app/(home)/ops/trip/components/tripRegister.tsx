@@ -127,7 +127,12 @@ export function TripRegister({
             </Button>
          )}
 
-         <Modal show={show} size="md" onClose={closeModal} dismissible>
+         <Modal
+            show={show}
+            size="md"
+            onClose={createTripMutation.isPending ? undefined : closeModal}
+            dismissible={!createTripMutation.isPending}
+         >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
                   Cadastrar Tripulante

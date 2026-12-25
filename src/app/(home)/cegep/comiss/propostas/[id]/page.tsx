@@ -35,6 +35,7 @@ import { EditLinhaModal } from "./components/EditLinhaModal";
 import { CompararCenariosModal } from "./components/CompararCenariosModal";
 import { SandboxSkeleton } from "./components/SandboxSkeleton";
 import { isNotFoundError } from "utils/apiErrors";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 
 const IMPACTO_ZERO: ImpactoFY = { aberturas: 0, fechamentos: 0, total: 0 };
@@ -303,12 +304,9 @@ export default function PropostaSandboxPage() {
       [actions, cenarioAtivoId]
    );
 
-   // Saída pelos controles DESTA tela: com rascunho pendente, confirma antes
-   // de navegar (o `beforeunload` abaixo só cobre F5/fechar aba).
-   //
-   // Limitação conhecida: o menu lateral do app navega pelos `Link` do shell,
-   // que não passam por aqui — sair por ele descarta o rascunho sem aviso.
-   // Cobrir isso exige um guard de rota no layout compartilhado.
+   // Saída pelos controles DESTA tela: com rascunho pendente, abre a janela de
+   // confirmação antes de navegar. Menu lateral (links), voltar do navegador,
+   // F5 e fechar aba ficam com o `useUnsavedChangesGuard`.
    const navegar = useCallback(
       (href: string) => {
          if (isDirty) setSaidaPendente(href);
@@ -335,13 +333,7 @@ export default function PropostaSandboxPage() {
       }
    }, [push, save]);
 
-   // Rede de proteção do rascunho: F5/fechar aba com alteração pendente.
-   useEffect(() => {
-      if (!isDirty) return;
-      const handler = (e: BeforeUnloadEvent) => e.preventDefault();
-      window.addEventListener("beforeunload", handler);
-      return () => window.removeEventListener("beforeunload", handler);
-   }, [isDirty]);
+   useUnsavedChangesGuard({ enabled: isDirty });
 
    if (!hasPerm("cegep.comiss.propostas", "view")) {
       return (
@@ -388,7 +380,8 @@ export default function PropostaSandboxPage() {
          {status !== "ready" || !draft || !cenarioAtivo ? (
             <SandboxSkeleton />
          ) : (
-            <>
+            // Mesma trava do nome, em `SandboxSubheader`.
+            <fieldset disabled={isSaving} className="min-w-0 space-y-2">
                <CenarioChipsBar
                   cenarios={draft.cenarios}
                   activeId={cenarioAtivo.localId}
@@ -459,7 +452,7 @@ export default function PropostaSandboxPage() {
                   anoSeguinteImpactos={impactosAnoSeguinte}
                   cenarioAtivoId={cenarioAtivoId}
                />
-            </>
+            </fieldset>
          )}
 
          <SairSemSalvarModal

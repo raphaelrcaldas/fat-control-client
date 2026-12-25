@@ -132,7 +132,12 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
 
    return (
       <>
-         <Modal show={show} size="xl" onClose={onClose} dismissible>
+         <Modal
+            show={show}
+            size="xl"
+            onClose={isSubmitting ? undefined : onClose}
+            dismissible={!isSubmitting}
+         >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
                   {isEdit

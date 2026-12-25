@@ -4,6 +4,7 @@ import type { OrgScope } from "services/routes/users";
 import { getQueryClient } from "@/lib/queryClient";
 import { ORG_BRAND_COOKIE, orgBrandFrom, serializeOrgBrand } from "./orgBrand";
 import { normalizeOrgTheme, ORG_THEME_COOKIE } from "./orgTheme";
+import { liberarSaida } from "@/hooks/useUnsavedChangesGuard";
 
 /**
  * Troca a organização ativa e recarrega a página em `destino`.
@@ -17,6 +18,9 @@ import { normalizeOrgTheme, ORG_THEME_COOKIE } from "./orgTheme";
  * token, o tema e a identidade da org mudam juntos, e o cache do TanStack
  * Query inteiro pertence ao contexto anterior.
  *
+ * Quem chama pergunta antes (`confirmarSaida`), para não mexer em nada se a
+ * pessoa quiser ficar.
+ *
  * Devolve a mensagem de erro quando a troca falha; no sucesso a página vai
  * embora e a promessa não importa mais.
  */
@@ -25,7 +29,9 @@ export async function trocarOrg(
    destino = "/"
 ): Promise<string | null> {
    try {
-      const result = await switchOrg(org.organizacao_id);
+      // Sessão expirada no meio da troca leva ao login: a pessoa já aceitou
+      // sair, e o navegador não pergunta de novo.
+      const result = await switchOrg(org.organizacao_id, liberarSaida);
       if (!result.ok || !result.data?.access_token) {
          return result.message || "Erro ao trocar de organização";
       }
@@ -33,6 +39,7 @@ export async function trocarOrg(
       // sessão, e o documento novo leva ao login. Token apenas diferente não
       // impede: a troca foi pedida aqui e token, tema e marca vão juntos.
       if (!getCookie("token")) {
+         liberarSaida();
          window.location.assign("/");
          return null;
       }
@@ -47,6 +54,7 @@ export async function trocarOrg(
          cookieOptions
       );
       getQueryClient().clear();
+      liberarSaida();
       window.location.assign(destino);
       return null;
    } catch (error) {

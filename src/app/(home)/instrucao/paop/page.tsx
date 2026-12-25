@@ -107,6 +107,8 @@ export default function PaopPage() {
    }, [paops]);
 
    const selecionado = paops.find((p) => p.id === selecionadoId) ?? null;
+   // Releitura em andamento ou falha: o plano em tela pode estar velho.
+   const planoAtualizado = !!paop && !erroPlano && !buscandoPlano;
 
    const isBusy =
       createMutation.isPending ||
@@ -150,12 +152,16 @@ export default function PaopPage() {
       }
    }
 
-   async function handleSubprogramas(subprogramaIds: number[]) {
+   async function handleSubprogramas(
+      subprogramaIds: number[],
+      subprogramaIdsAtuais: number[]
+   ) {
       if (!selecionado) return;
       try {
          await subprogramasMutation.mutateAsync({
             id: selecionado.id,
             subprogramaIds,
+            subprogramaIdsAtuais,
          });
          push({ type: "success", message: "Subprogramas do PAOP atualizados" });
          setSubprogramasDe(null);
@@ -234,7 +240,7 @@ export default function PaopPage() {
                   paops={paops}
                   selecionado={selecionado}
                   isBusy={isBusy}
-                  planoAtualizado={!!paop && !erroPlano && !buscandoPlano}
+                  planoAtualizado={planoAtualizado}
                   onSelect={setSelecionadoId}
                   onEdit={() => {
                      setEditando(selecionado);
@@ -310,6 +316,12 @@ export default function PaopPage() {
                .filter((i) => i.tripulantes.length > 0)
                .map((i) => i.subprograma.id)}
             isSaving={subprogramasMutation.isPending}
+            plano={{
+               atualizado: planoAtualizado,
+               falhou: erroPlano,
+               buscando: buscandoPlano,
+               tentar: refetchPlano,
+            }}
             onClose={() => setSubprogramasDe(null)}
             onSubmit={handleSubprogramas}
          />

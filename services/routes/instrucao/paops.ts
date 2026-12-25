@@ -113,27 +113,43 @@ export async function deletePaop(id: number): Promise<ApiResult<null>> {
    return parseApiResponse<null>(await request("DELETE", `${paopsRoute}${id}`));
 }
 
-export async function setPaopSubprogramas(
-   id: number,
-   subprograma_ids: number[]
-): Promise<ApiResult<null>> {
-   return parseApiResponse<null>(
-      await request("PUT", `${paopsRoute}${id}/subprogramas`, {
-         subprograma_ids,
-      })
-   );
+/**
+ * Os `_atuais` são o que a tela leu: a API responde 409 se o conjunto mudou,
+ * em vez de substituir o que outra pessoa gravou.
+ */
+type EscritaConjunto = ApiResult<null> & { status: number };
+
+async function putConjunto(
+   path: string,
+   body: Record<string, number[]>
+): Promise<EscritaConjunto> {
+   const response = await request("PUT", path, body);
+
+   return {
+      ...(await parseApiResponse<null>(response)),
+      status: response.status,
+   };
 }
 
-export async function setItemTripulantes(
+export function setPaopSubprogramas(
+   id: number,
+   subprograma_ids: number[],
+   subprograma_ids_atuais: number[]
+): Promise<EscritaConjunto> {
+   return putConjunto(`${paopsRoute}${id}/subprogramas`, {
+      subprograma_ids,
+      subprograma_ids_atuais,
+   });
+}
+
+export function setItemTripulantes(
    paopId: number,
    itemId: number,
-   trip_ids: number[]
-): Promise<ApiResult<null>> {
-   return parseApiResponse<null>(
-      await request(
-         "PUT",
-         `${paopsRoute}${paopId}/subprogramas/${itemId}/tripulantes`,
-         { trip_ids }
-      )
+   trip_ids: number[],
+   trip_ids_atuais: number[]
+): Promise<EscritaConjunto> {
+   return putConjunto(
+      `${paopsRoute}${paopId}/subprogramas/${itemId}/tripulantes`,
+      { trip_ids, trip_ids_atuais }
    );
 }

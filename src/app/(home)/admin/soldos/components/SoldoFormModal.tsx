@@ -89,7 +89,12 @@ export default function SoldoFormModal({
    };
 
    return (
-      <Modal show={show} onClose={handleClose} size="md" dismissible>
+      <Modal
+         show={show}
+         onClose={submitting ? undefined : handleClose}
+         size="md"
+         dismissible={!submitting}
+      >
          <ModalHeader>
             <div className="flex items-center gap-2 text-base sm:text-lg">
                <HiCurrencyDollar className="h-6 w-6 text-slate-600" />

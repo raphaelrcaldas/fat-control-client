@@ -192,10 +192,10 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
    return (
       <Modal
          show={show}
-         onClose={cleanAndClose}
+         onClose={loading ? undefined : cleanAndClose}
          size="sm"
          popup
-         dismissible
+         dismissible={!loading}
          aria-labelledby={titleId}
          theme={{
             root: {
@@ -233,8 +233,9 @@ export function QuadForm({ trip, quad, show, setShow }: QuadFormProps) {
             <button
                type="button"
                onClick={cleanAndClose}
+               disabled={loading}
                aria-label="Fechar"
-               className="flex size-8 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:ring-2 focus:ring-gray-300 focus:outline-none dark:hover:bg-slate-800"
+               className="flex size-8 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:ring-2 focus:ring-gray-300 focus:outline-none disabled:pointer-events-none disabled:opacity-50 dark:hover:bg-slate-800"
             >
                <HiX className="size-4" />
             </button>

@@ -53,7 +53,21 @@ vi.mock("@/app/(home)/cegep/missoes/components/MissionActionBar", () => ({
 }));
 vi.mock(
    "@/app/(home)/cegep/missoes/components/sections/EtiquetasSection",
-   () => ({ EtiquetasSection: () => null })
+   () => ({
+      EtiquetasSection: (p: {
+         etiquetasMissao: { id: number }[];
+         toggleEtiqueta: (e: { id: number }) => void;
+      }) => (
+         <>
+            {p.etiquetasMissao.map((e) => (
+               <button key={e.id} onClick={() => p.toggleEtiqueta(e)}>
+                  Alternar {e.id}
+               </button>
+            ))}
+            <button onClick={() => p.toggleEtiqueta({ id: 1 })}>Repor 1</button>
+         </>
+      ),
+   })
 );
 vi.mock(
    "@/app/(home)/cegep/missoes/components/sections/DocumentoSection",
@@ -199,5 +213,77 @@ describe("saída da edição de missão", () => {
       fireEvent.click(screen.getByRole("button", { name: "Cancelar edição" }));
       voltar();
       expect(confirmar).not.toHaveBeenCalled();
+   });
+});
+
+describe("recarga da missão com a tela aberta", () => {
+   const nova = { ...missao, desc: "Do servidor" } as Missao;
+   const campo = () => screen.getByLabelText<HTMLInputElement>("Descrição");
+   function montar(initialEdit = true) {
+      const tela = (dados: Missao) => (
+         <MissionPage
+            missao={dados}
+            initialEdit={initialEdit}
+            onClose={onClose}
+         />
+      );
+      const { rerender } = render(tela(missao));
+      return (dados: Missao) => rerender(tela(dados));
+   }
+
+   it("com alteração, o digitado fica; cancelar volta aos dados novos", () => {
+      const recarregar = montar();
+      alterar();
+      recarregar(nova);
+      expect(campo().value).toBe("Alterada");
+      expect(fecharAbaBloqueado()).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: "Cancelar edição" }));
+      expect(campo().value).toBe("Do servidor");
+   });
+
+   it("sem alteração, os dados novos entram e não há pergunta", () => {
+      const recarregar = montar();
+      recarregar(nova);
+      expect(campo().value).toBe("Do servidor");
+      expect(fecharAbaBloqueado()).toBe(false);
+   });
+
+   it("outra missão não herda o que foi digitado", () => {
+      const recarregar = montar();
+      alterar();
+      recarregar({ ...nova, id: 2 });
+      expect(campo().value).toBe("Do servidor");
+   });
+
+   it("depois de salvar, mostra o que o servidor devolveu", () => {
+      const recarregar = montar();
+      alterar();
+      fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      recarregar(nova);
+      expect(campo().value).toBe("Do servidor");
+   });
+
+   it("tirar e recolocar uma etiqueta não conta como alteração", () => {
+      render(
+         <MissionPage
+            missao={{ ...missao, etiquetas: [{ id: 1 }, { id: 2 }] } as Missao}
+            initialEdit
+            onClose={onClose}
+         />
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Alternar 1" }));
+      expect(fecharAbaBloqueado()).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: "Repor 1" }));
+      expect(fecharAbaBloqueado()).toBe(false);
+   });
+});
+
+describe("envio da missão", () => {
+   it.each([false, true])("campos travados (%s)", (estado) => {
+      enviando = estado;
+      abrir();
+      expect(screen.getByLabelText("Descrição").matches(":disabled")).toBe(
+         estado
+      );
    });
 });

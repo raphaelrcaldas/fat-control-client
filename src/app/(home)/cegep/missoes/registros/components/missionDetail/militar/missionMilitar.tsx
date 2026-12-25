@@ -20,8 +20,9 @@ export const MissionMilitar = memo(function MissionMilitar({
    const [showUserForm, setShowUserForm] = useState(false);
    const config = getSituacaoConfig(userMis.sit);
 
-   function handleClick() {
-      if (edit) {
+   // O `fieldset` travado no envio não alcança uma `div`.
+   function handleClick(e: React.MouseEvent) {
+      if (edit && !e.currentTarget.closest("fieldset:disabled")) {
          setShowUserForm(true);
       }
    }

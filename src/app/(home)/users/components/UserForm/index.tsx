@@ -30,6 +30,8 @@ import { ErrorState } from "@/components/ui/ErrorState";
 interface UserFormProps {
    userId: string | number | null;
    onSuccess?: () => void;
+   /** Para a janela que hospeda o form não fechar durante o envio. */
+   onEnviando?: (enviando: boolean) => void;
 }
 
 // ========================================
@@ -96,7 +98,7 @@ function toPayload(data: CreateUserFormData) {
 // Componente Principal
 // ========================================
 
-export function UserForm({ userId, onSuccess }: UserFormProps) {
+export function UserForm({ userId, onSuccess, onEnviando }: UserFormProps) {
    const [initialValues, setInitialValues] =
       useState<CreateUserFormData | null>(null);
    const { push } = useToast();
@@ -153,6 +155,10 @@ export function UserForm({ userId, onSuccess }: UserFormProps) {
    const hasChanges = Object.keys(diffPreview).length > 0;
 
    const isSubmitting = updateMutation.isPending || createMutation.isPending;
+
+   useEffect(() => {
+      onEnviando?.(isSubmitting);
+   }, [isSubmitting, onEnviando]);
 
    // ========================================
    // Submit

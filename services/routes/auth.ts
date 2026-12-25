@@ -45,7 +45,8 @@ export async function devLogin(
 }
 
 export async function switchOrg(
-   organizacaoId: string | null
+   organizacaoId: string | null,
+   antesDeSair?: () => void
 ): Promise<ApiResult<{ access_token: string }>> {
    return parseApiResponse<{ access_token: string }>(
       // Com teto: enquanto a troca corre, o overlay modal deixa o app inerte
@@ -56,7 +57,8 @@ export async function switchOrg(
          "auth/switch-org",
          { organizacao_id: organizacaoId },
          null,
-         AbortSignal.timeout(15_000)
+         AbortSignal.timeout(15_000),
+         antesDeSair
       )
    );
 }

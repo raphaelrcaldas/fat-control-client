@@ -6,7 +6,14 @@
 // quando o rascunho cabe nas permissões do usuário.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+   act,
+   cleanup,
+   createEvent,
+   fireEvent,
+   render,
+   screen,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mocks = vi.hoisted(() => ({
@@ -15,6 +22,8 @@ const mocks = vi.hoisted(() => ({
    toast: vi.fn(),
    update: vi.fn(),
    save: vi.fn(),
+   enviando: false,
+   excluir: vi.fn(),
    auth: { roles: ["user"], perms: [] as { resource: string; name: string }[] },
 }));
 vi.mock("next/navigation", () => ({
@@ -23,6 +32,10 @@ vi.mock("next/navigation", () => ({
       replace: mocks.replace,
       back: vi.fn(),
    }),
+}));
+vi.mock("services/routes/estatistica/etapas", async (original) => ({
+   ...(await original<object>()),
+   deleteMissaoComEtapas: mocks.excluir,
 }));
 vi.mock("@/app/context/toast", () => ({
    useToast: () => ({ push: mocks.toast }),
@@ -33,13 +46,19 @@ vi.mock("@/app/context/auth", () => ({
 vi.mock(
    "@/app/(home)/estatistica/etapas/missao/hooks/useUpdateMissaoDraft",
    () => ({
-      useUpdateMissaoDraft: () => ({ mutate: mocks.update, isPending: false }),
+      useUpdateMissaoDraft: () => ({
+         mutate: mocks.update,
+         isPending: mocks.enviando,
+      }),
    })
 );
 vi.mock(
    "@/app/(home)/estatistica/etapas/missao/hooks/useSaveMissaoDraft",
    () => ({
-      useSaveMissaoDraft: () => ({ mutate: mocks.save, isPending: false }),
+      useSaveMissaoDraft: () => ({
+         mutate: mocks.save,
+         isPending: mocks.enviando,
+      }),
    })
 );
 // O formulário da etapa puxa dezenas de queries e não entra neste contrato
@@ -135,6 +154,7 @@ beforeEach(() => {
    Element.prototype.scrollTo = vi.fn();
    mocks.auth.roles = ["user"];
    mocks.auth.perms = [];
+   mocks.enviando = false;
 });
 afterEach(() => {
    cleanup();
@@ -287,5 +307,52 @@ describe("MissaoEditor — admin", () => {
       expect(deleteButton()).not.toBeNull();
       fireEvent.click(save());
       expect(mocks.update).toHaveBeenCalledTimes(1);
+   });
+});
+
+describe("MissaoEditor — saída durante o envio", () => {
+   function fecharAbaBloqueado() {
+      const evento = createEvent("beforeunload", window, { cancelable: true });
+      fireEvent(window, evento);
+      return evento.defaultPrevented;
+   }
+
+   it("continua perguntando com o envio em andamento", () => {
+      perms("update");
+      mocks.enviando = true;
+      renderEditor(draft(persistidas(), "a"));
+      expect(fecharAbaBloqueado()).toBe(true);
+   });
+
+   it.each(["edit", "new"] as const)("%s: salvo, não pergunta", (mode) => {
+      perms("update", "create");
+      renderEditor(draft(persistidas(), "a"), mode);
+      expect(fecharAbaBloqueado()).toBe(true);
+      fireEvent.click(save());
+      const mutate = mode === "edit" ? mocks.update : mocks.save;
+      // O PUT sem corpo de volta (`null`) só recalcula o instantâneo.
+      const resposta = mode === "edit" ? null : { id: 10 };
+      act(() => mutate.mock.calls[0][1].onSuccess(resposta));
+      expect(fecharAbaBloqueado()).toBe(false);
+   });
+});
+
+describe("MissaoEditor — exclusão recusada", () => {
+   it("mostra o erro e fica na tela", async () => {
+      perms("update", "delete");
+      mocks.excluir.mockResolvedValue({ ok: false, message: "Recusado" });
+      renderEditor(draft(persistidas(), "a"));
+      fireEvent.click(deleteMissaoButton()!);
+      await act(async () =>
+         fireEvent.click(
+            screen.getByRole("button", { name: "Excluir", hidden: true })
+         )
+      );
+      await vi.waitFor(() =>
+         expect(mocks.toast).toHaveBeenCalledWith(
+            expect.objectContaining({ type: "error", message: "Recusado" })
+         )
+      );
+      expect(mocks.push).not.toHaveBeenCalled();
    });
 });

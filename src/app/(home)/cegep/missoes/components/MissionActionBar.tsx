@@ -63,6 +63,7 @@ export function MissionActionBar({
                icon={HiX}
                label="Cancelar"
                onClick={onCancelEdit}
+               disabled={isLoading}
             />
          )}
          <PermBased resource="cegep.missoes" requiredPerm="create">

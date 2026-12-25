@@ -10,6 +10,8 @@ import {
    type PaopCreate,
    type PaopUpdate,
 } from "services/routes/instrucao/paops";
+import { ApiError } from "services/Api";
+import { isConflictError } from "@/../utils/apiErrors";
 import { useAuth } from "@/app/context/auth";
 import type { ApiResult } from "@/types/api";
 
@@ -49,7 +51,7 @@ export function usePaop(id: number | null) {
 }
 
 function usePaopMutation<TVars, TData>(
-   mutationFn: (vars: TVars) => Promise<ApiResult<TData>>,
+   mutationFn: (vars: TVars) => Promise<ApiResult<TData> & { status?: number }>,
    erroPadrao: string
 ) {
    const queryClient = useQueryClient();
@@ -58,7 +60,11 @@ function usePaopMutation<TVars, TData>(
       mutationFn: async (vars: TVars) => {
          const result = await mutationFn(vars);
          if (!result.ok) {
-            throw new Error(result.message || erroPadrao);
+            throw new ApiError(
+               result.message || erroPadrao,
+               result.errors,
+               result.status
+            );
          }
          return result;
       },
@@ -66,6 +72,12 @@ function usePaopMutation<TVars, TData>(
       // família inteira do cache.
       onSuccess: () => {
          queryClient.invalidateQueries({ queryKey: paopKeys.all });
+      },
+      // 409: o que está na tela já não é o que está gravado.
+      onError: (err) => {
+         if (isConflictError(err)) {
+            queryClient.invalidateQueries({ queryKey: paopKeys.all });
+         }
       },
    });
 }
@@ -93,8 +105,15 @@ export function useDeletePaop() {
 
 export function useSetPaopSubprogramas() {
    return usePaopMutation(
-      ({ id, subprogramaIds }: { id: number; subprogramaIds: number[] }) =>
-         setPaopSubprogramas(id, subprogramaIds),
+      ({
+         id,
+         subprogramaIds,
+         subprogramaIdsAtuais,
+      }: {
+         id: number;
+         subprogramaIds: number[];
+         subprogramaIdsAtuais: number[];
+      }) => setPaopSubprogramas(id, subprogramaIds, subprogramaIdsAtuais),
       "Erro ao salvar os subprogramas do PAOP"
    );
 }
@@ -105,11 +124,13 @@ export function useSetItemTripulantes() {
          paopId,
          itemId,
          tripIds,
+         tripIdsAtuais,
       }: {
          paopId: number;
          itemId: number;
          tripIds: number[];
-      }) => setItemTripulantes(paopId, itemId, tripIds),
+         tripIdsAtuais: number[];
+      }) => setItemTripulantes(paopId, itemId, tripIds, tripIdsAtuais),
       "Erro ao salvar as matrículas"
    );
 }

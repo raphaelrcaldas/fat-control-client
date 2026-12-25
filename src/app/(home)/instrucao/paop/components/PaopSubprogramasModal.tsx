@@ -21,6 +21,8 @@ import {
    FuncBadge,
    TipoBadge,
 } from "../../subprogramas/components/SubprogramaBadges";
+import { useMarcacoes } from "../hooks/useMarcacoes";
+import { EstadoPlanoAviso, type EstadoPlano } from "./EstadoPlanoAviso";
 import { PaopSubprogramasListSkeleton } from "./PaopSubprogramasListSkeleton";
 
 interface PaopSubprogramasModalProps {
@@ -31,8 +33,10 @@ interface PaopSubprogramasModalProps {
    /** Com matrícula: o backend recusa a remoção, então nem oferece. */
    bloqueados: number[];
    isSaving: boolean;
+   plano: EstadoPlano;
    onClose: () => void;
-   onSubmit: (subprogramaIds: number[]) => void;
+   /** `atuais` é o conjunto do plano sobre o qual a lista foi calculada. */
+   onSubmit: (subprogramaIds: number[], atuais: number[]) => void;
 }
 
 export function PaopSubprogramasModal({
@@ -41,6 +45,7 @@ export function PaopSubprogramasModal({
    selecionadosIniciais,
    bloqueados,
    isSaving,
+   plano,
    onClose,
    onSubmit,
 }: PaopSubprogramasModalProps) {
@@ -48,16 +53,17 @@ export function PaopSubprogramasModal({
    const subprogramas = useMemo(() => data ?? [], [data]);
    // Com a lista em cache, uma atualização que falha não a tira da tela.
    const semDados = isError && !data;
-   // Guarda só o que a pessoa mudou, e não a relação inteira: se o plano
-   // recarregar com a janela aberta, o que entrou nele não é removido ao salvar.
-   const [escolhas, setEscolhas] = useState<Record<number, boolean>>({});
    const [busca, setBusca] = useState("");
+   const { marcados, alterado, alternar, limpar } = useMarcacoes(
+      selecionadosIniciais,
+      bloqueados
+   );
 
    useEffect(() => {
       if (!show) return;
-      setEscolhas({});
+      limpar();
       setBusca("");
-   }, [show]);
+   }, [show, limpar]);
 
    const filtrados = useMemo(() => {
       const termo = busca.trim().toLowerCase();
@@ -68,21 +74,6 @@ export function PaopSubprogramasModal({
             s.descricao.toLowerCase().includes(termo)
       );
    }, [subprogramas, busca]);
-
-   const marcados = [
-      ...new Set([
-         ...selecionadosIniciais,
-         ...Object.keys(escolhas).map(Number),
-      ]),
-   ].filter((id) => escolhas[id] ?? selecionadosIniciais.includes(id));
-
-   const alterado =
-      marcados.length !== selecionadosIniciais.length ||
-      selecionadosIniciais.some((id) => !marcados.includes(id));
-
-   function alternar(id: number) {
-      setEscolhas((atual) => ({ ...atual, [id]: !marcados.includes(id) }));
-   }
 
    // X, Esc e clique fora perguntam antes de descartar; o Cancelar, não.
    function fechar() {
@@ -193,8 +184,8 @@ export function PaopSubprogramasModal({
                size="sm"
                className="text-xs"
                color="primary"
-               disabled={isSaving || isLoading || semDados}
-               onClick={() => onSubmit(marcados)}
+               disabled={isSaving || isLoading || semDados || !plano.atualizado}
+               onClick={() => onSubmit(marcados, selecionadosIniciais)}
                aria-busy={isSaving}
             >
                {isSaving ? (
@@ -215,6 +206,7 @@ export function PaopSubprogramasModal({
             >
                Cancelar
             </Button>
+            <EstadoPlanoAviso plano={plano} />
          </ModalFooter>
       </Modal>
    );

@@ -116,21 +116,25 @@ export function SandboxSubheader({
                {/* Título da tela: o editor inline mora dentro do h1 — em modo
                    leitura vira texto, para não convidar a uma edição que não
                    pode ser gravada. */}
-               <h1 className="max-w-full min-w-0">
-                  {podeEditar ? (
-                     <InlineNameInput
-                        value={nome}
-                        onCommit={onRename}
-                        ariaLabel="Nome da proposta"
-                        /* Mesmo teto do schema (`nome: str max_length=120`). */
-                        maxLength={120}
-                     />
-                  ) : (
-                     <span className="block truncate text-base font-semibold text-slate-900">
-                        {nome}
-                     </span>
-                  )}
-               </h1>
+               {/* Travado no envio: a resposta do salvamento substitui o
+                   rascunho e descartaria o que mudasse depois do clique. */}
+               <fieldset disabled={isSaving} className="max-w-full min-w-0">
+                  <h1 className="max-w-full min-w-0">
+                     {podeEditar ? (
+                        <InlineNameInput
+                           value={nome}
+                           onCommit={onRename}
+                           ariaLabel="Nome da proposta"
+                           /* Mesmo teto do schema (`nome: str max_length=120`). */
+                           maxLength={120}
+                        />
+                     ) : (
+                        <span className="block truncate text-base font-semibold text-slate-900">
+                           {nome}
+                        </span>
+                     )}
+                  </h1>
+               </fieldset>
 
                {!podeEditar && (
                   <p className="text-xs text-slate-500">

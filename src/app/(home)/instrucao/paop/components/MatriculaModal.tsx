@@ -20,19 +20,24 @@ import { useAllTrips } from "@/hooks/queries/useTrips";
 import { useFuncoes } from "@/hooks/queries/useFuncoes";
 import type { PaopSubprogramaItem } from "services/routes/instrucao/paops";
 import { MatriculaListSkeleton } from "./MatriculaListSkeleton";
+import { useMarcacoes } from "../hooks/useMarcacoes";
+import { EstadoPlanoAviso, type EstadoPlano } from "./EstadoPlanoAviso";
 
 interface MatriculaModalProps {
    show: boolean;
    item: PaopSubprogramaItem | null;
    isSaving: boolean;
+   plano: EstadoPlano;
    onClose: () => void;
-   onSubmit: (tripIds: number[]) => void;
+   /** `atuais` é o conjunto do item sobre o qual a lista foi calculada. */
+   onSubmit: (tripIds: number[], atuais: number[]) => void;
 }
 
 export function MatriculaModal({
    show,
    item,
    isSaving,
+   plano,
    onClose,
    onSubmit,
 }: MatriculaModalProps) {
@@ -50,14 +55,15 @@ export function MatriculaModal({
    // Com a lista em cache, uma atualização que falha não a tira da tela.
    const semDados = isError && !data;
 
-   const [marcados, setMarcados] = useState<number[]>([]);
+   const matriculados = item?.tripulantes.map((t) => t.trip_id) ?? [];
+   const { marcados, alterado, alternar, limpar } = useMarcacoes(matriculados);
    const [busca, setBusca] = useState("");
 
    useEffect(() => {
-      if (!show || !item) return;
-      setMarcados(item.tripulantes.map((t) => t.trip_id));
+      if (!show) return;
+      limpar();
       setBusca("");
-   }, [show, item]);
+   }, [show, limpar]);
 
    const elegiveis = useMemo(
       () =>
@@ -88,17 +94,6 @@ export function MatriculaModal({
       const ids = new Set(elegiveis.map((t) => t.id));
       return item.tripulantes.filter((t) => !ids.has(t.trip_id));
    }, [item, elegiveis, isLoading, semDados]);
-
-   function alternar(id: number) {
-      setMarcados((atual) =>
-         atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
-      );
-   }
-
-   const alterado =
-      !!item &&
-      (marcados.length !== item.tripulantes.length ||
-         item.tripulantes.some((t) => !marcados.includes(t.trip_id)));
 
    // X, Esc e clique fora perguntam antes de descartar; o Cancelar, não.
    function fechar() {
@@ -235,8 +230,8 @@ export function MatriculaModal({
                size="sm"
                className="text-xs"
                color="primary"
-               disabled={isSaving || isLoading || semDados}
-               onClick={() => onSubmit(marcados)}
+               disabled={isSaving || isLoading || semDados || !plano.atualizado}
+               onClick={() => onSubmit(marcados, matriculados)}
                aria-busy={isSaving}
             >
                {isSaving ? (
@@ -257,6 +252,7 @@ export function MatriculaModal({
             >
                Cancelar
             </Button>
+            <EstadoPlanoAviso plano={plano} />
          </ModalFooter>
       </Modal>
    );

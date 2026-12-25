@@ -19,6 +19,10 @@ import { sanitizeLinha } from "utils/sanitize";
 import { formatComissSaveError } from "../comissErrors";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { HeaderAction } from "@/components/header/HeaderAction";
+import {
+   confirmarSaida,
+   useUnsavedChangesGuard,
+} from "@/hooks/useUnsavedChangesGuard";
 
 interface ComissFormProps {
    comiss?: ComissList | ComissWithMiss;
@@ -72,6 +76,31 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
    const [status, setStatus] = useState(defaultValues.status);
    const [dep, setDep] = useState(defaultValues.dep);
    const [diasCumprir, setDiasCumprir] = useState(defaultValues.diasCumprir);
+
+   const atual = JSON.stringify([
+      user?.id,
+      sanitizeLinha(docProp),
+      sanitizeLinha(docAut),
+      sanitizeLinha(docEnc),
+      dataAb,
+      qtdAjAb,
+      valAjAb,
+      dataFc,
+      qtdAjFc,
+      valAjFc,
+      status,
+      dep,
+      diasCumprir,
+   ]);
+   // O que veio carregado (ou foi salvo por último).
+   const [salvo, setSalvo] = useState(atual);
+   const sujo = atual !== salvo;
+   useUnsavedChangesGuard({ enabled: sujo });
+
+   function handleBack() {
+      if (!confirmarSaida()) return;
+      onCancel();
+   }
 
    function verificarCampos(errors: string[]) {
       if (!user) errors.push("- Militar");
@@ -174,6 +203,7 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
 
       mutation.mutate(comisObj, {
          onSuccess: (result) => {
+            setSalvo(atual);
             push({
                message: result.message || "Salvo com sucesso",
                type: "success",
@@ -196,7 +226,7 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
             <DetailHeader
                backHref="/cegep/comiss"
                backLabel="Comissionamentos"
-               onBack={onCancel}
+               onBack={handleBack}
                backTitle={comiss ? "Cancelar edição" : undefined}
                eyebrow="Comissionamentos"
                title={`${comiss ? "Editar" : "Adicionar"} Comissionamento`}
@@ -212,314 +242,320 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                />
             </DetailHeader>
 
-            {/* Selecao de Militar */}
-            <div className="flex items-center justify-center gap-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-               {user ? (
-                  <div className="space-y-1 text-center">
-                     <span className="block text-sm font-semibold text-gray-900 uppercase">
-                        {user.posto.mid} {user.esp} {user.nome_guerra}
-                     </span>
-                     <span className="text-xs text-gray-600 capitalize">
-                        {user.nome_completo}
-                     </span>
-                  </div>
-               ) : (
-                  <span className="text-xs font-medium text-red-600">
-                     Selecione um militar
-                  </span>
-               )}
-
-               {!comiss && (
-                  <Button
-                     pill
-                     size="sm"
-                     aria-label="Buscar militar"
-                     onClick={() => setShowUserSearch(true)}
-                     color="light"
-                     className="transition-colors duration-200 hover:bg-white"
-                  >
-                     <IoMdSearch className="size-4" />
-                  </Button>
-               )}
-            </div>
-
-            <SearchUser
-               show={showUserSearch}
-               setShow={setShowUserSearch}
-               setUser={setUser}
-            />
-
-            {/* Documentos */}
-            <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-               <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
-                  Documentos
-               </h4>
-               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <div>
-                     <Label
-                        htmlFor="doc-prop"
-                        className="mb-1.5 block text-xs font-medium text-gray-700"
-                     >
-                        Proposta
-                     </Label>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        id="doc-prop"
-                        required
-                        value={docProp}
-                        onChange={(e) => setDocProp(e.target.value)}
-                        placeholder="Ex: OF-123/2024"
-                     />
-                  </div>
-                  <div>
-                     <Label
-                        htmlFor="doc-aut"
-                        className="mb-1.5 block text-xs font-medium text-gray-700"
-                     >
-                        Autorização
-                     </Label>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        id="doc-aut"
-                        required
-                        value={docAut}
-                        onChange={(e) => setDocAut(e.target.value)}
-                        placeholder="Ex: PORT-456/2024"
-                     />
-                  </div>
-                  <div>
-                     <Label
-                        htmlFor="doc-enc"
-                        className="mb-1.5 block text-xs font-medium text-gray-700"
-                     >
-                        Encerramento
-                     </Label>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        id="doc-enc"
-                        value={docEnc}
-                        onChange={(e) => setDocEnc(e.target.value)}
-                        placeholder="Ex: OF-789/2024"
-                     />
-                  </div>
-               </div>
-            </div>
-
-            {/* Datas e Valores */}
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-               {/* Abertura */}
-               <div className="rounded border border-emerald-200 bg-white p-3.5 shadow-sm">
-                  <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-800">
-                     <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                     Abertura
-                  </h4>
-                  <div className="space-y-3">
-                     <div>
-                        <Label
-                           htmlFor="ab-data"
-                           className="mb-1.5 block text-xs font-medium text-gray-600"
-                        >
-                           Data
-                        </Label>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="ab-data"
-                           type="date"
-                           value={dataAb}
-                           onChange={(e) => setDataAb(e.target.value)}
-                        />
-                     </div>
-                     <div className="grid grid-cols-2 gap-3">
-                        <div>
-                           <Label
-                              htmlFor="ab-qtd"
-                              className="mb-1.5 block text-xs font-medium text-gray-600"
-                           >
-                              Qtd. Ajuda
-                           </Label>
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="ab-qtd"
-                              value={qtdAjAb}
-                              type="number"
-                              min={0}
-                              max={2}
-                              step={0.5}
-                              className="[&_input]:tabular-nums"
-                              onChange={(e) =>
-                                 setQtdAjAb(Number(e.target.value))
-                              }
-                           />
-                        </div>
-                        <div>
-                           <Label
-                              htmlFor="ab-valor"
-                              className="mb-1.5 block text-xs font-medium text-gray-600"
-                           >
-                              Valor (R$)
-                           </Label>
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="ab-valor"
-                              value={valAjAb}
-                              min={0}
-                              type="number"
-                              step={0.01}
-                              className="[&_input]:tabular-nums"
-                              onChange={(e) =>
-                                 setValAjAb(Number(e.target.value))
-                              }
-                           />
-                        </div>
-                     </div>
-                  </div>
-               </div>
-
-               {/* Fechamento */}
-               <div className="rounded border border-orange-200 bg-white p-3.5 shadow-sm">
-                  <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-orange-800">
-                     <div className="h-2 w-2 rounded-full bg-orange-500" />
-                     Fechamento
-                  </h4>
-                  <div className="space-y-3">
-                     <div>
-                        <Label
-                           htmlFor="fc-data"
-                           className="mb-1.5 block text-xs font-medium text-gray-600"
-                        >
-                           Data
-                        </Label>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="fc-data"
-                           type="date"
-                           min={dataAb}
-                           value={dataFc}
-                           onChange={(e) => setDataFc(e.target.value)}
-                        />
-                     </div>
-                     <div className="grid grid-cols-2 gap-3">
-                        <div>
-                           <Label
-                              htmlFor="fc-qtd"
-                              className="mb-1.5 block text-xs font-medium text-gray-600"
-                           >
-                              Qtd. Ajuda
-                           </Label>
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="fc-qtd"
-                              value={qtdAjFc}
-                              type="number"
-                              min={0}
-                              max={2}
-                              step={0.5}
-                              className="[&_input]:tabular-nums"
-                              onChange={(e) =>
-                                 setQtdAjFc(Number(e.target.value))
-                              }
-                           />
-                        </div>
-                        <div>
-                           <Label
-                              htmlFor="fc-valor"
-                              className="mb-1.5 block text-xs font-medium text-gray-600"
-                           >
-                              Valor (R$)
-                           </Label>
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="fc-valor"
-                              value={valAjFc}
-                              min={0}
-                              type="number"
-                              step={0.01}
-                              className="[&_input]:tabular-nums"
-                              onChange={(e) =>
-                                 setValAjFc(Number(e.target.value))
-                              }
-                           />
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-
-            {/* Configuracoes Adicionais */}
-            <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-               <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
-                  Configurações
-               </h4>
-               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <div>
-                     <Label
-                        htmlFor="status"
-                        className="mb-1.5 block text-xs font-medium text-gray-700"
-                     >
-                        Status
-                     </Label>
-                     <Select
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        id="status"
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                     >
-                        <option value="" disabled>
-                           Selecione
-                        </option>
-                        <option value="aberto">Aberto</option>
-                        <option value="fechado">Fechado</option>
-                     </Select>
-                  </div>
-                  <div>
-                     <Label
-                        htmlFor="dias-cumprir"
-                        className="mb-1.5 block text-xs font-medium text-gray-700"
-                     >
-                        Dias a Cumprir
-                     </Label>
-                     <TextInput
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        id="dias-cumprir"
-                        type="number"
-                        min={0}
-                        value={diasCumprir}
-                        onChange={(e) => setDiasCumprir(Number(e.target.value))}
-                        placeholder="0 = Comparativo"
-                     />
-                  </div>
-                  <div className="flex flex-col justify-center">
-                     <Label
-                        htmlFor="dep"
-                        className="mb-1.5 block text-xs font-medium text-gray-700"
-                     >
-                        Possui Dependente
-                     </Label>
-                     <div className="flex items-center gap-2">
-                        <Checkbox
-                           id="dep"
-                           color="primary"
-                           checked={dep}
-                           onChange={(e) => setDep(e.target.checked)}
-                        />
-                        <span className="text-xs text-gray-600">
-                           {dep ? "Sim" : "Não"}
+            {/* Travado no envio: o sucesso fecha o formulário e descartaria o
+                que fosse digitado depois do clique. */}
+            <fieldset disabled={isLoading} className="min-w-0 space-y-2">
+               {/* Selecao de Militar */}
+               <div className="flex items-center justify-center gap-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+                  {user ? (
+                     <div className="space-y-1 text-center">
+                        <span className="block text-sm font-semibold text-gray-900 uppercase">
+                           {user.posto.mid} {user.esp} {user.nome_guerra}
+                        </span>
+                        <span className="text-xs text-gray-600 capitalize">
+                           {user.nome_completo}
                         </span>
                      </div>
+                  ) : (
+                     <span className="text-xs font-medium text-red-600">
+                        Selecione um militar
+                     </span>
+                  )}
+
+                  {!comiss && (
+                     <Button
+                        pill
+                        size="sm"
+                        aria-label="Buscar militar"
+                        onClick={() => setShowUserSearch(true)}
+                        color="light"
+                        className="transition-colors duration-200 hover:bg-white"
+                     >
+                        <IoMdSearch className="size-4" />
+                     </Button>
+                  )}
+               </div>
+
+               <SearchUser
+                  show={showUserSearch}
+                  setShow={setShowUserSearch}
+                  setUser={setUser}
+               />
+
+               {/* Documentos */}
+               <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+                  <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
+                     Documentos
+                  </h4>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                     <div>
+                        <Label
+                           htmlFor="doc-prop"
+                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                        >
+                           Proposta
+                        </Label>
+                        <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id="doc-prop"
+                           required
+                           value={docProp}
+                           onChange={(e) => setDocProp(e.target.value)}
+                           placeholder="Ex: OF-123/2024"
+                        />
+                     </div>
+                     <div>
+                        <Label
+                           htmlFor="doc-aut"
+                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                        >
+                           Autorização
+                        </Label>
+                        <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id="doc-aut"
+                           required
+                           value={docAut}
+                           onChange={(e) => setDocAut(e.target.value)}
+                           placeholder="Ex: PORT-456/2024"
+                        />
+                     </div>
+                     <div>
+                        <Label
+                           htmlFor="doc-enc"
+                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                        >
+                           Encerramento
+                        </Label>
+                        <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id="doc-enc"
+                           value={docEnc}
+                           onChange={(e) => setDocEnc(e.target.value)}
+                           placeholder="Ex: OF-789/2024"
+                        />
+                     </div>
                   </div>
                </div>
-            </div>
+
+               {/* Datas e Valores */}
+               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {/* Abertura */}
+                  <div className="rounded border border-emerald-200 bg-white p-3.5 shadow-sm">
+                     <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-800">
+                        <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                        Abertura
+                     </h4>
+                     <div className="space-y-3">
+                        <div>
+                           <Label
+                              htmlFor="ab-data"
+                              className="mb-1.5 block text-xs font-medium text-gray-600"
+                           >
+                              Data
+                           </Label>
+                           <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
+                              id="ab-data"
+                              type="date"
+                              value={dataAb}
+                              onChange={(e) => setDataAb(e.target.value)}
+                           />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                           <div>
+                              <Label
+                                 htmlFor="ab-qtd"
+                                 className="mb-1.5 block text-xs font-medium text-gray-600"
+                              >
+                                 Qtd. Ajuda
+                              </Label>
+                              <TextInput
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
+                                 id="ab-qtd"
+                                 value={qtdAjAb}
+                                 type="number"
+                                 min={0}
+                                 max={2}
+                                 step={0.5}
+                                 className="[&_input]:tabular-nums"
+                                 onChange={(e) =>
+                                    setQtdAjAb(Number(e.target.value))
+                                 }
+                              />
+                           </div>
+                           <div>
+                              <Label
+                                 htmlFor="ab-valor"
+                                 className="mb-1.5 block text-xs font-medium text-gray-600"
+                              >
+                                 Valor (R$)
+                              </Label>
+                              <TextInput
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
+                                 id="ab-valor"
+                                 value={valAjAb}
+                                 min={0}
+                                 type="number"
+                                 step={0.01}
+                                 className="[&_input]:tabular-nums"
+                                 onChange={(e) =>
+                                    setValAjAb(Number(e.target.value))
+                                 }
+                              />
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+
+                  {/* Fechamento */}
+                  <div className="rounded border border-orange-200 bg-white p-3.5 shadow-sm">
+                     <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-orange-800">
+                        <div className="h-2 w-2 rounded-full bg-orange-500" />
+                        Fechamento
+                     </h4>
+                     <div className="space-y-3">
+                        <div>
+                           <Label
+                              htmlFor="fc-data"
+                              className="mb-1.5 block text-xs font-medium text-gray-600"
+                           >
+                              Data
+                           </Label>
+                           <TextInput
+                              sizing="sm"
+                              theme={CAMPO_COMPACTO}
+                              id="fc-data"
+                              type="date"
+                              min={dataAb}
+                              value={dataFc}
+                              onChange={(e) => setDataFc(e.target.value)}
+                           />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                           <div>
+                              <Label
+                                 htmlFor="fc-qtd"
+                                 className="mb-1.5 block text-xs font-medium text-gray-600"
+                              >
+                                 Qtd. Ajuda
+                              </Label>
+                              <TextInput
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
+                                 id="fc-qtd"
+                                 value={qtdAjFc}
+                                 type="number"
+                                 min={0}
+                                 max={2}
+                                 step={0.5}
+                                 className="[&_input]:tabular-nums"
+                                 onChange={(e) =>
+                                    setQtdAjFc(Number(e.target.value))
+                                 }
+                              />
+                           </div>
+                           <div>
+                              <Label
+                                 htmlFor="fc-valor"
+                                 className="mb-1.5 block text-xs font-medium text-gray-600"
+                              >
+                                 Valor (R$)
+                              </Label>
+                              <TextInput
+                                 sizing="sm"
+                                 theme={CAMPO_COMPACTO}
+                                 id="fc-valor"
+                                 value={valAjFc}
+                                 min={0}
+                                 type="number"
+                                 step={0.01}
+                                 className="[&_input]:tabular-nums"
+                                 onChange={(e) =>
+                                    setValAjFc(Number(e.target.value))
+                                 }
+                              />
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+               {/* Configuracoes Adicionais */}
+               <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+                  <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
+                     Configurações
+                  </h4>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                     <div>
+                        <Label
+                           htmlFor="status"
+                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                        >
+                           Status
+                        </Label>
+                        <Select
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id="status"
+                           value={status}
+                           onChange={(e) => setStatus(e.target.value)}
+                        >
+                           <option value="" disabled>
+                              Selecione
+                           </option>
+                           <option value="aberto">Aberto</option>
+                           <option value="fechado">Fechado</option>
+                        </Select>
+                     </div>
+                     <div>
+                        <Label
+                           htmlFor="dias-cumprir"
+                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                        >
+                           Dias a Cumprir
+                        </Label>
+                        <TextInput
+                           sizing="sm"
+                           theme={CAMPO_COMPACTO}
+                           id="dias-cumprir"
+                           type="number"
+                           min={0}
+                           value={diasCumprir}
+                           onChange={(e) =>
+                              setDiasCumprir(Number(e.target.value))
+                           }
+                           placeholder="0 = Comparativo"
+                        />
+                     </div>
+                     <div className="flex flex-col justify-center">
+                        <Label
+                           htmlFor="dep"
+                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                        >
+                           Possui Dependente
+                        </Label>
+                        <div className="flex items-center gap-2">
+                           <Checkbox
+                              id="dep"
+                              color="primary"
+                              checked={dep}
+                              onChange={(e) => setDep(e.target.checked)}
+                           />
+                           <span className="text-xs text-gray-600">
+                              {dep ? "Sim" : "Não"}
+                           </span>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </fieldset>
          </div>
       </div>
    );

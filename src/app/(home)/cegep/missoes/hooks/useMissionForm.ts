@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
    Missao,
    Pernoite,
@@ -26,6 +26,13 @@ interface UseMissionFormOptions {
    onClone?: () => void;
 }
 
+/** Etiqueta é conjunto: tirar e recolocar não altera a missão. */
+const idsDe = (etiquetas: Etiqueta[]) =>
+   etiquetas
+      .map((e) => e.id)
+      .toSorted()
+      .join();
+
 export function useMissionForm({
    missao,
    initialEdit,
@@ -38,6 +45,7 @@ export function useMissionForm({
 
    const defaultValues = useMemo(
       () => ({
+         id: missao?.id,
          tipoDoc: missao ? missao.tipo_doc : "",
          nDoc: missao ? missao.n_doc : "",
          desc: missao ? missao.desc : "",
@@ -104,39 +112,22 @@ export function useMissionForm({
       [afast, regres, mils, pnts]
    );
 
-   const isChanged = useMemo(
-      () =>
-         nDoc !== defaultValues.nDoc ||
-         tipoDoc !== defaultValues.tipoDoc ||
-         desc !== defaultValues.desc ||
-         tipo !== defaultValues.tipo ||
-         afast !== defaultValues.afast ||
-         regres !== defaultValues.regres ||
-         acrecDesloc !== defaultValues.acrecDesloc ||
-         internacional !== defaultValues.internacional ||
-         ind !== defaultValues.ind ||
-         obs !== defaultValues.obs ||
-         JSON.stringify(pnts) !== JSON.stringify(defaultValues.pnts) ||
-         JSON.stringify(mils) !== JSON.stringify(defaultValues.mils) ||
-         JSON.stringify(etiquetasMissao) !==
-            JSON.stringify(defaultValues.etiquetas),
-      [
-         nDoc,
-         tipoDoc,
-         desc,
-         tipo,
-         afast,
-         regres,
-         acrecDesloc,
-         internacional,
-         ind,
-         obs,
-         pnts,
-         mils,
-         etiquetasMissao,
-         defaultValues,
-      ]
-   );
+   const difereDe = (base: typeof defaultValues) =>
+      nDoc !== base.nDoc ||
+      tipoDoc !== base.tipoDoc ||
+      desc !== base.desc ||
+      tipo !== base.tipo ||
+      afast !== base.afast ||
+      regres !== base.regres ||
+      acrecDesloc !== base.acrecDesloc ||
+      internacional !== base.internacional ||
+      ind !== base.ind ||
+      obs !== base.obs ||
+      JSON.stringify(pnts) !== JSON.stringify(base.pnts) ||
+      JSON.stringify(mils) !== JSON.stringify(base.mils) ||
+      idsDe(etiquetasMissao) !== idsDe(base.etiquetas);
+
+   const isChanged = difereDe(defaultValues);
 
    const toggleEtiqueta = (etiqueta: Etiqueta) => {
       const isSelected = etiquetasMissao.some((e) => e.id === etiqueta.id);
@@ -163,10 +154,23 @@ export function useMissionForm({
       setEtiquetasMissao(defaultValues.etiquetas);
    }
 
+   // Dados com que o formulário foi sincronizado por último.
+   const baseRef = useRef(defaultValues);
+
+   // A missão pode recarregar com a edição aberta: o que foi digitado fica, e
+   // os dados novos só entram se nada tiver sido alterado (ou se a missão for
+   // outra, para não gravar o digitado por cima dela).
    useEffect(() => {
+      const anterior = baseRef.current;
+      baseRef.current = defaultValues;
+      if (editMode && anterior.id === defaultValues.id && difereDe(anterior))
+         return;
       setDefaultValues();
+   }, [defaultValues]);
+
+   useEffect(() => {
       setEditMode(initialEdit);
-   }, [defaultValues, initialEdit]);
+   }, [initialEdit, defaultValues.id]);
 
    function handleValidate() {
       const errors: string[] = [];

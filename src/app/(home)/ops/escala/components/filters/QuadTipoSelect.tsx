@@ -18,6 +18,7 @@ export function QuadTipoSelect({
    disabled = false,
 }: QuadTipoSelectProps) {
    const { data: quadsType = [], isLoading, isError } = useQuadsTypes();
+   const semTipos = isError && quadsType.length === 0;
 
    const eligibleGroups = useMemo(
       () => quadsType.filter((g) => ELIGIBLE_GROUPS.has(g.short)),
@@ -45,10 +46,10 @@ export function QuadTipoSelect({
                      : null,
                })
             }
-            disabled={disabled || isLoading || isError}
+            disabled={disabled || isLoading || semTipos}
          >
             <option value="">
-               {isError ? "Falha ao carregar os tipos" : "— Selecionar —"}
+               {semTipos ? "Falha ao carregar os tipos" : "— Selecionar —"}
             </option>
             {eligibleGroups.map((group) => (
                <optgroup key={group.id} label={group.long.toUpperCase()}>

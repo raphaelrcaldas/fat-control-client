@@ -27,9 +27,9 @@ export function ExcluirRelatorioModal(props: Props) {
       <Modal
          show={props.aberto}
          size="md"
-         dismissible
+         dismissible={!props.excluindo}
          initialFocus={cancelarRef}
-         onClose={props.onFechar}
+         onClose={props.excluindo ? undefined : props.onFechar}
       >
          <ModalHeader>
             <span className="block text-base sm:text-lg">

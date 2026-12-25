@@ -45,6 +45,8 @@ interface QuadRowProps {
    selected: boolean;
    comSelecao: boolean;
    onToggleSelect: (id: number) => void;
+   /** O formulário da linha abriu ou fechou. */
+   onEditando: (editando: boolean) => void;
 }
 
 /* Borda forte de propósito: a espessura e o `gray-500` compensam o monitor
@@ -173,6 +175,8 @@ export function QuadsTrip({
       }
    }, [selectedIds, deleteQuadMutation, push]);
 
+   const [editandoLinha, setEditandoLinha] = useState(false);
+
    const handleCloseModal = useCallback(() => {
       setOpenModal(false);
       setShowForm(false);
@@ -249,7 +253,14 @@ export function QuadsTrip({
             size="md"
             onClose={handleCloseModal}
             popup
-            dismissible
+            // Com a confirmação ou o formulário por cima, o Esc é deles; com a
+            // remoção em andamento, a lista não fecha.
+            dismissible={
+               !batchDeleting &&
+               !showBatchDeleteConfirm &&
+               !showForm &&
+               !editandoLinha
+            }
          >
             {/* Cabeçalho no formato do modal de indisponibilidades: quem, e
                 logo abaixo o contexto em linha fina.
@@ -367,6 +378,7 @@ export function QuadsTrip({
                                        selectedIds.has(quad.id)
                                     }
                                     onToggleSelect={handleToggleSelect}
+                                    onEditando={setEditandoLinha}
                                  />
                               ))}
                            </TableBody>
@@ -457,8 +469,17 @@ function QuadRow({
    selected,
    comSelecao,
    onToggleSelect,
+   onEditando,
 }: QuadRowProps) {
    const [showForm, setShowForm] = useState(false);
+
+   // Por efeito, e não ao abrir e fechar: se a linha sair da lista com o
+   // formulário aberto, a limpeza solta a lista.
+   useEffect(() => {
+      if (!showForm) return;
+      onEditando(true);
+      return () => onEditando(false);
+   }, [showForm, onEditando]);
 
    const displayValue = quadDisplayValue(quad);
    const canEdit = Boolean(quad.value);

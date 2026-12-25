@@ -27,6 +27,13 @@ vi.mock("@/hooks/queries/useFuncoes", () => ({
 import { MatriculaModal } from "@/app/(home)/instrucao/paop/components/MatriculaModal";
 import { PaopSubprogramasModal } from "@/app/(home)/instrucao/paop/components/PaopSubprogramasModal";
 
+const planoAtual = {
+   atualizado: true,
+   falhou: false,
+   buscando: false,
+   tentar: () => {},
+};
+
 afterEach(() => {
    cleanup();
    vi.unstubAllGlobals();
@@ -60,6 +67,7 @@ describe("janelas do PAOP: atualização que falha", () => {
             selecionadosIniciais={[]}
             bloqueados={[]}
             isSaving={false}
+            plano={planoAtual}
             onClose={() => {}}
             onSubmit={() => {}}
          />
@@ -92,6 +100,7 @@ describe("janelas do PAOP: atualização que falha", () => {
                } as never
             }
             isSaving={false}
+            plano={planoAtual}
             onClose={() => {}}
             onSubmit={() => {}}
          />
@@ -128,6 +137,7 @@ describe("fechar com marcação não salva", () => {
             selecionadosIniciais={[]}
             bloqueados={[]}
             isSaving={false}
+            plano={planoAtual}
             onClose={onClose}
             onSubmit={() => {}}
          />

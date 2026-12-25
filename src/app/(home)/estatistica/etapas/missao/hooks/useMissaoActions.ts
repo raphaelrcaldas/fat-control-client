@@ -15,6 +15,7 @@ import { relatorioMensalKeys } from "@/hooks/queries/useRelatorioMensal";
 import { indispKeys } from "@/hooks/queries/useIndisps";
 import { escalaKeys } from "@/hooks/queries/useEscala";
 import { deleteMissaoComEtapas } from "services/routes/estatistica/etapas";
+import { ApiError } from "services/Api";
 
 import { useMissaoDraftDispatch } from "../context/MissaoDraftContext";
 import type { MissaoDraft } from "../context/types";
@@ -60,7 +61,16 @@ export function useMissaoActions({ draft, mode }: UseMissaoActionsArgs) {
    const updateMutation = useUpdateMissaoDraft();
 
    const deleteMutation = useMutation({
-      mutationFn: () => deleteMissaoComEtapas(draft.serverId!),
+      mutationFn: async () => {
+         // Sem lançar, a recusa sairia da tela como se tivesse excluído.
+         const result = await deleteMissaoComEtapas(draft.serverId!);
+         if (!result.ok) {
+            throw new ApiError(
+               result.message ?? "Falha ao excluir missão",
+               result.errors
+            );
+         }
+      },
       onSuccess: () => {
          queryClient.invalidateQueries({ queryKey: etapaKeys.all });
          queryClient.invalidateQueries({ queryKey: esfAerKeys.all });

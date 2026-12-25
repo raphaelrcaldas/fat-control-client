@@ -364,9 +364,9 @@ const EditPassaporteModal = memo(function EditPassaporteModal({
       <>
          <Modal
             show={show}
-            onClose={onClose}
+            onClose={isLoading ? undefined : onClose}
             size="xl"
-            dismissible={!isDeleting}
+            dismissible={!isLoading}
          >
             {/* Cabeçalho-dossiê: identidade do militar como título */}
             <ModalHeader>

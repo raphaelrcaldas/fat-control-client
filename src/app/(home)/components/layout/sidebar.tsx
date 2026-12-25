@@ -15,6 +15,7 @@ import { useRoleBased } from "../../hooks/useRoleBased";
 import { usePermBased } from "../../hooks/usePermBased";
 import { filtrarNavItems } from "./filtrarNavItems";
 import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { confirmarSaida } from "@/hooks/useUnsavedChangesGuard";
 
 interface SidebarProps {
    isOpen: boolean;
@@ -41,6 +42,7 @@ export default function SidebarWithFooter({
    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
    const handleLogout = async () => {
+      if (!confirmarSaida()) return;
       setIsLoggingOut(true);
       await onLogout();
       // O loading será removido quando o componente desmontar após o logout

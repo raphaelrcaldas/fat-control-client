@@ -42,13 +42,17 @@ export interface PropostaDraft extends Omit<Proposta, "cenarios"> {
 export interface DraftState {
    draft: PropostaDraft | null;
    dirtyCenarios: Record<string, true>;
-   dirtyMeta: boolean;
+   /** Nome carregado ou salvo por último: voltar a ele não é alteração. */
+   nomeSalvo: string | null;
+   /** A remoção não deixa cenário marcado: fica registrada à parte. */
+   cenarioRemovido: boolean;
 }
 
 export const initialDraftState: DraftState = {
    draft: null,
    dirtyCenarios: {},
-   dirtyMeta: false,
+   nomeSalvo: null,
+   cenarioRemovido: false,
 };
 
 export type DraftAction =
@@ -134,7 +138,8 @@ export function draftReducer(
          return {
             draft: toDraft(action.proposta),
             dirtyCenarios: {},
-            dirtyMeta: false,
+            nomeSalvo: action.proposta.nome,
+            cenarioRemovido: false,
          };
 
       // Eco do save: reaproveita os `localId` vigentes (a UI não pode piscar) e
@@ -152,7 +157,8 @@ export function draftReducer(
             return {
                draft: toDraft(saved),
                dirtyCenarios: {},
-               dirtyMeta: false,
+               nomeSalvo: saved.nome,
+               cenarioRemovido: false,
             };
          }
 
@@ -192,7 +198,8 @@ export function draftReducer(
                cenarios,
             },
             dirtyCenarios: {},
-            dirtyMeta: false,
+            nomeSalvo: saved.nome,
+            cenarioRemovido: false,
          };
       }
 
@@ -201,7 +208,6 @@ export function draftReducer(
          return {
             ...state,
             draft: { ...state.draft, nome: action.nome },
-            dirtyMeta: true,
          };
       }
 
@@ -260,7 +266,7 @@ export function draftReducer(
             },
             // A remoção em si é uma alteração pendente da proposta.
             dirtyCenarios,
-            dirtyMeta: true,
+            cenarioRemovido: true,
          };
       }
 

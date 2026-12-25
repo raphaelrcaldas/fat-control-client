@@ -163,7 +163,12 @@ export function PessoalFormModal({ show, onClose, op, editing }: Props) {
 
    return (
       <>
-         <Modal show={show} size="md" onClose={onClose} dismissible>
+         <Modal
+            show={show}
+            size="md"
+            onClose={isSubmitting ? undefined : onClose}
+            dismissible={!isSubmitting}
+         >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
                   {isEdit ? "Editar militar" : "Associar militar"}

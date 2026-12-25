@@ -22,9 +22,19 @@ function makeQueryClient() {
 
             // Não refetch ao focar a janela (pode ativar se quiser)
             refetchOnWindowFocus: false,
+
+            // Sem conexão, falha na hora. No padrão o pedido fica em espera
+            // (`paused`), que não é erro nem carregamento: a tela dizia "sem
+            // registros" do que não conseguiu ler.
+            networkMode: "always",
+            // Desligado por padrão com `networkMode: "always"`.
+            refetchOnReconnect: true,
          },
          mutations: {
             retry: false,
+            // Em espera, a janela ficava presa em "Salvando…" e o envio saía
+            // sozinho quando a rede voltasse.
+            networkMode: "always",
          },
       },
    });

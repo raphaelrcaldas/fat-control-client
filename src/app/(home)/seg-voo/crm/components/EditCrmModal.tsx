@@ -93,7 +93,12 @@ const EditCrmModal = memo(function EditCrmModal({
 
    return (
       <>
-         <Modal show={show} onClose={handleClose} size="sm" dismissible>
+         <Modal
+            show={show}
+            onClose={isLoading ? undefined : handleClose}
+            size="sm"
+            dismissible={!isLoading}
+         >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
                   {isEdit ? "Editar CRM" : "Cadastrar CRM"}

@@ -109,7 +109,12 @@ export function AssociarEtapasModal({ show, onClose, op }: Props) {
    }
 
    return (
-      <Modal show={show} size="xl" onClose={onClose} dismissible>
+      <Modal
+         show={show}
+         size="xl"
+         onClose={associarMutation.isPending ? undefined : onClose}
+         dismissible={!associarMutation.isPending}
+      >
          <ModalHeader>
             <span className="flex items-center gap-2 text-base sm:text-lg">
                <MdLink className="text-primary-600 h-5 w-5" />

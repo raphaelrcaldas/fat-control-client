@@ -125,7 +125,8 @@ export function EtapasModal({
          onClose={onClose}
          titulo="Etapas"
          contexto={opNome}
-         dismissible={confirmId === null}
+         // A confirmação fecha antes do fim do pedido: a lista continua presa.
+         dismissible={confirmId === null && removingId === null}
          largura="larga"
          ferramentas={
             <ModalTools>
