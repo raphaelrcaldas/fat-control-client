@@ -125,3 +125,29 @@ describe.each(janelas)("exclusão na janela de $nome", (janela) => {
       await waitFor(() => expect(onClose).toHaveBeenCalled());
    });
 });
+
+it("remover imagem do passaporte: Esc fecha só a confirmação", async () => {
+   const onClose = vi.fn();
+   render(
+      <QueryClientProvider client={queryClientDoApp()}>
+         <EditPassaporteModal
+            show
+            onClose={onClose}
+            item={
+               {
+                  ...militar,
+                  passaporte: { passaporte: "AB1", passaporte_url: "/x.jpg" },
+               } as never
+            }
+         />
+      </QueryClientProvider>
+   );
+   fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+   await screen.findByRole("button", { name: "Cancelar" });
+   esc();
+   await waitFor(() => expect(screen.queryByText("Remover imagem")).toBeNull());
+   expect(onClose).not.toHaveBeenCalled();
+
+   esc();
+   await waitFor(() => expect(onClose).toHaveBeenCalled());
+});

@@ -20,17 +20,11 @@ import {
 } from "@/hooks/queries/useEtiquetasMissoes";
 import { Etiqueta, coresPredefinidas } from "services/routes/cegep/missoes";
 import { useToast } from "@/app/context/toast";
-import {
-   HiTag,
-   HiPencil,
-   HiTrash,
-   HiPlus,
-   HiCheck,
-   HiExclamation,
-} from "react-icons/hi";
+import { HiTag, HiPencil, HiTrash, HiPlus, HiCheck } from "react-icons/hi";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { ConfiguracoesSkeleton } from "./ConfiguracoesSkeleton";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
@@ -274,81 +268,33 @@ export function ConfigPage() {
             )}
          </section>
 
-         {/* Modal de Confirmação de Exclusão */}
-         <Modal
+         <ConfirmModal
             show={!!etiquetaToDelete}
+            title="Excluir etiqueta"
+            confirmButtonText="Excluir"
+            isLoading={deleteMutation.isPending}
+            confirmDisabled={saving}
             onClose={() => setEtiquetaToDelete(null)}
-            size="sm"
-            dismissible={!deleteMutation.isPending}
-         >
-            <ModalHeader className="border-b border-red-200 bg-linear-to-r from-red-50 to-orange-50">
-               <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-red-300 bg-red-100">
-                     <HiExclamation className="text-lg text-red-600" />
-                  </div>
-                  <div>
-                     <h3 className="text-sm font-bold text-red-900">
-                        Excluir Etiqueta
-                     </h3>
-                     <p className="text-xs text-red-700">
-                        Esta ação não pode ser desfeita
-                     </p>
-                  </div>
-               </div>
-            </ModalHeader>
-            <ModalBody className="py-5">
-               <div className="space-y-3.5">
-                  <div className="flex items-center gap-3 rounded bg-gray-50 p-3">
-                     <div
-                        className="h-4 w-4 shrink-0 rounded-full"
+            onConfirm={handleConfirmDelete}
+            description={
+               <div className="space-y-4">
+                  <p>
+                     Esta ação não pode ser desfeita. A etiqueta será removida
+                     de todas as missões onde foi atribuída.
+                  </p>
+                  <div className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 p-3">
+                     <span
+                        aria-hidden
+                        className="size-4 shrink-0 rounded-full"
                         style={{ backgroundColor: etiquetaToDelete?.cor }}
                      />
-                     <span className="text-sm font-medium text-gray-800">
+                     <span className="font-semibold text-gray-800">
                         {etiquetaToDelete?.nome}
                      </span>
                   </div>
-                  <div className="rounded border border-amber-200 bg-amber-50 p-3">
-                     <p className="text-xs text-amber-800">
-                        <strong>Atenção:</strong> Esta etiqueta será removida de
-                        todas as missões onde foi atribuída.
-                     </p>
-                  </div>
-                  <p className="text-xs text-gray-600">
-                     Tem certeza que deseja excluir esta etiqueta?
-                  </p>
                </div>
-            </ModalBody>
-            <ModalFooter className="border-t border-slate-200 bg-gray-50">
-               <div className="flex w-full justify-end gap-3">
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="gray"
-                     onClick={() => setEtiquetaToDelete(null)}
-                     disabled={saving}
-                  >
-                     Cancelar
-                  </Button>
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="red"
-                     onClick={handleConfirmDelete}
-                     disabled={saving}
-                     aria-busy={deleteMutation.isPending}
-                  >
-                     {deleteMutation.isPending ? (
-                        <>
-                           <Spinner size="sm" color="white" className="mr-2" />
-                           Excluindo…
-                        </>
-                     ) : (
-                        "Excluir Etiqueta"
-                     )}
-                  </Button>
-               </div>
-            </ModalFooter>
-         </Modal>
+            }
+         />
 
          {/* Modal de Criação / Edição */}
          <Modal

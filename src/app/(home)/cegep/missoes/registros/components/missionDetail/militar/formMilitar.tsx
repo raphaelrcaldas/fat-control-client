@@ -17,8 +17,8 @@ import {
 import { useState, useMemo, useEffect } from "react";
 import { SearchUser } from "../../../../../../users/components/searchUser";
 import { UserMission } from "services/routes/cegep/missoes";
-import { DeleteMilitarModal } from "./deleteMilitarModal";
-import { ValidationModal } from "../../../../components/ValidationModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
 import { postoGradRecords } from "services/routes/postos";
 
 type FormMilitarProps = {
@@ -125,7 +125,13 @@ export function FormMilitar({
    }
 
    return (
-      <Modal size="lg" show={show} onClose={() => setShow(false)} dismissible>
+      <Modal
+         size="lg"
+         show={show}
+         onClose={() => setShow(false)}
+         // Com uma janela por cima, o Esc é dela.
+         dismissible={!showDeleteModal && validationErrors.length === 0}
+      >
          <ModalHeader className="border-b border-slate-200">
             <div className="flex items-center gap-3">
                <div className="bg-primary-100 rounded-md p-2 shadow-sm">
@@ -270,13 +276,21 @@ export function FormMilitar({
             onClose={() => setValidationErrors([])}
          />
 
-         {/* Modal de Confirmação de Exclusão */}
          {userMis && (
-            <DeleteMilitarModal
+            <ConfirmModal
                show={showDeleteModal}
-               setShow={setShowDeleteModal}
-               userMis={userMis}
-               onConfirm={onConfirmDelete}
+               title="Excluir militar da missão"
+               confirmButtonText="Excluir"
+               onClose={() => setShowDeleteModal(false)}
+               onConfirm={() => {
+                  onConfirmDelete();
+                  setShowDeleteModal(false);
+               }}
+               description={
+                  <p className="rounded border border-slate-200 bg-slate-50 p-3 font-semibold text-gray-800 uppercase">
+                     {userMis.p_g} {userMis.user.nome_guerra}
+                  </p>
+               }
             />
          )}
       </Modal>

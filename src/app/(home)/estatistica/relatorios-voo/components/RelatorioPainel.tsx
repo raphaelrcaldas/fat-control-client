@@ -26,7 +26,7 @@ import {
    formatDiaSemana,
    formatTimeUTC,
 } from "utils/dateHandler";
-import { ExcluirRelatorioModal } from "./ExcluirRelatorioModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { formatSize } from "@/../utils/formatSize";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
@@ -350,12 +350,21 @@ export function RelatorioPainel({
             </label>
          </div>
 
-         <ExcluirRelatorioModal
-            relatorio={relatorio}
-            aberto={confirmar}
-            excluindo={excluir.isPending}
-            onFechar={() => setConfirmar(false)}
-            onConfirmar={confirmarExclusao}
+         <ConfirmModal
+            show={confirmar}
+            title="Excluir relatório"
+            confirmButtonText="Excluir"
+            isLoading={excluir.isPending}
+            onClose={() => setConfirmar(false)}
+            onConfirm={confirmarExclusao}
+            description={
+               <>
+                  O relatório da{" "}
+                  <strong className="font-mono">{relatorio.anv}</strong> de{" "}
+                  {formatDiaSemana(relatorio.data)} será apagado do arquivo e do
+                  armazenamento. Isso não pode ser desfeito.
+               </>
+            }
          />
       </section>
    );

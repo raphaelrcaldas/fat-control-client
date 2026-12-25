@@ -356,13 +356,12 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
             onConfirm={handleConfirmDelete}
             title="Excluir Ordem Especial"
             confirmButtonText="Sim, excluir"
-            iconColor="text-red-400"
             description={
                <>
                   {/* Detalhes do campo */}
                   {deleteConfirmIndex !== null &&
                      campos[deleteConfirmIndex] && (
-                        <div className="mb-4 rounded bg-gray-50 p-3 text-left">
+                        <div className="mb-4 rounded bg-gray-50 p-3">
                            <div className="text-xs">
                               <span className="font-semibold text-purple-700 uppercase">
                                  {campos[deleteConfirmIndex].label}

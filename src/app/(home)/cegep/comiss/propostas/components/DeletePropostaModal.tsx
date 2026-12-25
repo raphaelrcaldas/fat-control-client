@@ -29,8 +29,6 @@ export function DeletePropostaModal({
          onConfirm={onConfirm}
          title="Excluir proposta"
          icon={HiOutlineTrash}
-         iconColor="text-red-500"
-         confirmButtonColor="red"
          confirmButtonText="Sim, excluir"
          isLoading={isDeleting}
          description={

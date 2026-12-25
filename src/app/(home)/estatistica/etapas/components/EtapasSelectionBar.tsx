@@ -190,6 +190,7 @@ export function EtapasSelectionBar({
 
          <ConfirmModal
             show={pendingBulkAction !== null}
+            tone="default"
             title={`Atualizar ${pendingLabel}`}
             description={
                <>

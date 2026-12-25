@@ -1,9 +1,9 @@
 "use client";
 
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useEsfAerImport, hasChanges } from "../../hooks/useEsfAerImport";
 import { ImportInputPanel } from "./ImportInputPanel";
-import { ConfirmImportModal } from "./ConfirmImportModal";
 import { ImportNoChangesModal } from "./ImportNoChangesModal";
 import { ImportResultModal } from "./ImportResultModal";
 
@@ -70,13 +70,21 @@ export function ImportModal({ show, setShow, anoRef }: ImportModalProps) {
             </ModalBody>
          </Modal>
 
-         <ConfirmImportModal
+         <ConfirmModal
             show={showConfirm}
-            anoRef={anoRef}
-            count={parsedRows.length}
-            isPending={isPending}
+            tone="default"
+            title="Importar esforço aéreo"
+            confirmButtonText="Importar"
+            isLoading={isPending}
+            onClose={() => setShowConfirm(false)}
             onConfirm={handleConfirm}
-            onCancel={() => setShowConfirm(false)}
+            description={
+               <>
+                  <strong>{parsedRows.length}</strong> registro(s) serão
+                  importados para o ano <strong>{anoRef}</strong>. Esta ação
+                  pode sobrescrever dados existentes.
+               </>
+            }
          />
 
          <ImportNoChangesModal

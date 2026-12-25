@@ -97,7 +97,7 @@ const EditCrmModal = memo(function EditCrmModal({
             show={show}
             onClose={isLoading ? undefined : handleClose}
             size="sm"
-            dismissible={!isLoading}
+            dismissible={!isLoading && !showDeleteConfirm}
          >
             <ModalHeader>
                <span className="block text-base sm:text-lg">

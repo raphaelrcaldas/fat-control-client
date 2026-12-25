@@ -11,7 +11,7 @@ import {
 } from "@/hooks/useUnsavedChangesGuard";
 import { MissionHeader } from "./MissionHeader";
 import { MissionActionBar } from "./MissionActionBar";
-import { ValidationModal } from "./ValidationModal";
+import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
 import { ErrorModal } from "../registros/components/missionDetail/errorModal";
 import { DeleteMissionModal } from "../registros/components/missionDetail/deleteMissionModal";
 import { EtiquetasSection } from "./sections/EtiquetasSection";

@@ -122,7 +122,27 @@ function DialogTitle({
    return (
       <DialogPrimitive.Title
          data-slot="dialog-title"
-         className={cn("text-base font-medium sm:text-lg", className)}
+         className={cn(
+            "text-base font-medium wrap-anywhere sm:text-lg",
+            className
+         )}
+         {...props}
+      />
+   );
+}
+
+/** Explica a janela e é lida junto com o título. `div`: aceita blocos dentro. */
+function DialogDescription({
+   className,
+   ...props
+}: Omit<DialogPrimitive.Description.Props, "className"> & {
+   className?: string;
+}) {
+   return (
+      <DialogPrimitive.Description
+         data-slot="dialog-description"
+         render={<div />}
+         className={cn("text-xs wrap-anywhere text-slate-600", className)}
          {...props}
       />
    );
@@ -157,6 +177,7 @@ export {
    Dialog,
    DialogBody,
    DialogContent,
+   DialogDescription,
    DialogFooter,
    DialogHeader,
    DialogTitle,

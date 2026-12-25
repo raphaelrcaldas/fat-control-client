@@ -44,7 +44,6 @@ export function DeleteOrdemModal({
          onConfirm={onConfirm}
          title={modalTitle}
          confirmButtonText="Sim, excluir"
-         iconColor="text-red-400"
          isLoading={isDeleting}
          description={
             <>

@@ -29,6 +29,7 @@ import { TbSquareOff } from "react-icons/tb";
 import { useToast } from "@/app/context/toast";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useQuadsByTrip, useDeleteQuad } from "@/hooks/queries";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
@@ -453,11 +454,19 @@ export function QuadsTrip({
             </ModalFooter>
          </Modal>
 
-         <ConfirmDeleteModal
+         <ConfirmModal
             show={showBatchDeleteConfirm}
+            title={
+               nSelecionados > 1 ? "Excluir quadrinhos" : "Excluir quadrinho"
+            }
+            description={
+               nSelecionados > 1
+                  ? `${nSelecionados} quadrinhos selecionados serão excluídos.`
+                  : "O quadrinho selecionado será excluído."
+            }
+            confirmButtonText="Excluir"
+            onClose={() => setShowBatchDeleteConfirm(false)}
             onConfirm={handleBatchDelete}
-            onCancel={() => setShowBatchDeleteConfirm(false)}
-            count={nSelecionados}
          />
       </>
    );
@@ -601,54 +610,5 @@ function EmptyState() {
          <TbSquareOff aria-hidden className="size-5 shrink-0" />
          Nenhum quadrinho registrado
       </div>
-   );
-}
-
-function ConfirmDeleteModal({
-   show,
-   onConfirm,
-   onCancel,
-   count,
-}: {
-   show: boolean;
-   onConfirm: () => void;
-   onCancel: () => void;
-   count?: number;
-}) {
-   const isBatch = count !== undefined && count > 1;
-   const message = isBatch
-      ? `Tem certeza que deseja deletar ${count} quadrinhos selecionados?`
-      : "Tem certeza que deseja deletar este quadrinho?";
-
-   return (
-      <Modal show={show} size="sm" onClose={onCancel} popup dismissible>
-         <ModalHeader />
-         <ModalBody>
-            <div className="text-center">
-               <FaRegTrashCan className="mx-auto mb-3.5 h-12 w-12 text-red-500" />
-               <h3 className="mb-4 text-base font-normal text-gray-500 dark:text-gray-400">
-                  {message}
-               </h3>
-               <div className="flex justify-center gap-3">
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="red"
-                     onClick={onConfirm}
-                  >
-                     Sim, deletar
-                  </Button>
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="gray"
-                     onClick={onCancel}
-                  >
-                     Cancelar
-                  </Button>
-               </div>
-            </div>
-         </ModalBody>
-      </Modal>
    );
 }

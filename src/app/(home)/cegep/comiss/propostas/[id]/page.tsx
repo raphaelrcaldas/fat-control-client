@@ -26,7 +26,7 @@ import {
 } from "./propostaCalc";
 import { novaLinhaDefaults } from "./linhaDefaults";
 import { SandboxSubheader } from "./components/SandboxSubheader";
-import { SairSemSalvarModal } from "./components/SairSemSalvarModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { CenarioChipsBar } from "./components/CenarioChipsBar";
 import { PlanoMetricCards } from "./components/PlanoMetricCards";
 import { LinhasTable } from "./components/LinhasTable";
@@ -467,8 +467,15 @@ export default function PropostaSandboxPage() {
             </fieldset>
          )}
 
-         <SairSemSalvarModal
-            href={saidaPendente}
+         {/* Guarda de saída do sandbox: vale para toda navegação para fora
+             (voltar, "Editar Teto", "Cadastrar teto"). O `beforeunload` só
+             cobre F5/fechar aba, e um link levava o rascunho em silêncio. */}
+         <ConfirmModal
+            show={!!saidaPendente}
+            title="Sair sem salvar a proposta"
+            description="A proposta tem alterações que ainda não foram salvas. Se sair agora, elas serão perdidas."
+            confirmButtonText="Sair sem salvar"
+            cancelButtonText="Continuar editando"
             onClose={() => setSaidaPendente(null)}
             onConfirm={() => {
                if (saidaPendente) router.push(saidaPendente);

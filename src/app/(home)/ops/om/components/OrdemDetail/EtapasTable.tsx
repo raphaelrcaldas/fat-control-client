@@ -275,13 +275,12 @@ export const EtapasTable = memo(function EtapasTable({
                deleteConfirmIndex !== null ? deleteConfirmIndex + 1 : ""
             }`}
             confirmButtonText="Sim, excluir"
-            iconColor="text-red-400"
             description={
                <>
                   {/* Detalhes da etapa */}
                   {deleteConfirmIndex !== null &&
                      etapas[deleteConfirmIndex] && (
-                        <div className="mb-4 rounded bg-gray-50 p-3 text-left font-mono text-xs">
+                        <div className="mb-4 rounded bg-gray-50 p-3 font-mono text-xs">
                            <div className="grid grid-cols-2 gap-2">
                               <div>
                                  <span className="text-xs text-gray-500">

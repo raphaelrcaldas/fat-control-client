@@ -311,7 +311,10 @@ export function SimuladorMissaoEditor({
 
          <SimuladorSidebarDrawer
             open={sidebarOpen}
-            onClose={() => setSidebarOpen(false)}
+            onClose={() => {
+               // Com a confirmação por cima, o Esc é dela.
+               if (!confirmDeleteMissao) setSidebarOpen(false);
+            }}
             returnFocusRef={sidebarTriggerRef}
          >
             {renderSidebar()}

@@ -11,13 +11,13 @@ import {
    ModalHeader,
    TextInput,
 } from "flowbite-react";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import clsx from "clsx";
 import {
    HiDotsHorizontal,
    HiOutlinePlus,
    HiSwitchHorizontal,
 } from "react-icons/hi";
-import { HiOutlineExclamationTriangle } from "react-icons/hi2";
 import type { CenarioDraft } from "../draftReducer";
 import { corDoCenario } from "../cenarioPalette";
 import { cenarioCodigo, type PlanoStats } from "../propostaCalc";
@@ -270,44 +270,19 @@ function RemoverCenarioModal({
    const linhas = cenario?.linhas.length ?? 0;
 
    return (
-      <Modal show={!!cenario} size="sm" onClose={onClose} popup dismissible>
-         <ModalHeader />
-         <ModalBody>
-            <div className="px-2 pb-2 text-center">
-               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-                  <HiOutlineExclamationTriangle className="h-7 w-7 text-red-600" />
-               </div>
-               <h3 className="mb-2 text-sm font-semibold text-slate-900">
-                  Remover “{cenario?.nome}”?
-               </h3>
-               <p className="mb-5 text-xs text-slate-600">
-                  {linhas === 0
-                     ? "O cenário está vazio."
-                     : linhas === 1
-                       ? "A única linha deste cenário será descartada."
-                       : `As ${linhas} linhas deste cenário serão descartadas.`}{" "}
-                  A remoção só vale de fato quando você salvar a proposta.
-               </p>
-               <div className="flex justify-center gap-3">
-                  <Button
-                     color="red"
-                     size="sm"
-                     className="text-xs"
-                     onClick={onConfirm}
-                  >
-                     Sim, remover
-                  </Button>
-                  <Button
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                     onClick={onClose}
-                  >
-                     Cancelar
-                  </Button>
-               </div>
-            </div>
-         </ModalBody>
-      </Modal>
+      <ConfirmModal
+         show={!!cenario}
+         title={`Remover cenário “${cenario?.nome}”`}
+         confirmButtonText="Remover"
+         onClose={onClose}
+         onConfirm={onConfirm}
+         description={`${
+            linhas === 0
+               ? "O cenário está vazio."
+               : linhas === 1
+                 ? "A única linha deste cenário será descartada."
+                 : `As ${linhas} linhas deste cenário serão descartadas.`
+         } A remoção só vale de fato quando você salvar a proposta.`}
+      />
    );
 }

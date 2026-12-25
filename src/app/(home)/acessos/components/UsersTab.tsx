@@ -119,8 +119,7 @@ export const UsersTab = memo(function UsersTab({
                onClose={() => devLogin.setShowModal(false)}
                onConfirm={devLogin.confirmLogin}
                icon={FaArrowRightToBracket}
-               iconColor="text-blue-500"
-               confirmButtonColor="blue"
+               tone="default"
                confirmButtonText="Fazer Login"
             />
          )}

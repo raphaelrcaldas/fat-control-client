@@ -25,7 +25,7 @@ import { MissaoGleActionBar } from "./components/MissaoGleActionBar";
 import { ResultadoGle } from "./components/ResultadoGle";
 import { TrechoRow, type TrechoForm } from "./components/TrechoRow";
 import { MissaoEditorSkeleton } from "./components/MissaoEditorSkeleton";
-import { ValidationModal } from "./components/ValidationModal";
+import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 import { isNotFoundError } from "utils/apiErrors";

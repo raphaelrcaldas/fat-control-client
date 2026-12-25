@@ -20,8 +20,8 @@ import {
    Pernoite,
 } from "services/routes/cegep/missoes";
 import { SearchLocal } from "@/components/location/SearchLocal";
-import { DeletePernoiteModal } from "../deletePernoiteModal";
-import { ValidationModal } from "../../../../../components/ValidationModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
 import { formatNaiveDate } from "utils/dateHandler";
 import {
    MSG_MEIA_GRATIFICACAO,
@@ -183,7 +183,13 @@ export function FormPernoite({
    }
 
    return (
-      <Modal size="xl" show={showFormPnt} onClose={onClose} dismissible>
+      <Modal
+         size="xl"
+         show={showFormPnt}
+         onClose={onClose}
+         // Com uma janela por cima, o Esc é dela.
+         dismissible={!showDeleteModal && validationErrors.length === 0}
+      >
          <ModalHeader className="border-b border-slate-200">
             <div className="flex items-center gap-2">
                <span className="text-lg font-bold text-gray-800">
@@ -441,17 +447,34 @@ export function FormPernoite({
             onClose={() => setValidationErrors([])}
          />
 
-         <DeletePernoiteModal
+         <ConfirmModal
             show={showDeleteModal}
+            title="Excluir pernoite"
+            confirmButtonText="Excluir"
             onClose={() => setShowDeleteModal(false)}
-            onConfirm={confirmDelete}
-            pernoiteInfo={{
-               cidade: local?.nome
-                  ? `${local.nome}, ${local.uf}`
-                  : "Não informado",
-               dataIni: dataIni ? formatNaiveDate(dataIni) : "Não informado",
-               dataFim: dataFim ? formatNaiveDate(dataFim) : "Não informado",
+            onConfirm={() => {
+               confirmDelete();
+               setShowDeleteModal(false);
             }}
+            description={
+               <dl className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex gap-2">
+                     <dt className="shrink-0">Cidade:</dt>
+                     <dd className="font-semibold text-gray-800">
+                        {local?.nome
+                           ? `${local.nome}, ${local.uf}`
+                           : "Não informado"}
+                     </dd>
+                  </div>
+                  <div className="flex gap-2">
+                     <dt className="shrink-0">Período:</dt>
+                     <dd className="font-semibold text-gray-800">
+                        {dataIni ? formatNaiveDate(dataIni) : "Não informado"} →{" "}
+                        {dataFim ? formatNaiveDate(dataFim) : "Não informado"}
+                     </dd>
+                  </div>
+               </dl>
+            }
          />
       </Modal>
    );

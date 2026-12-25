@@ -79,7 +79,10 @@ export function MultiSelect<T extends string>({
             </Select.Trigger>
             <Select.Portal>
                {dentroDeDialog && (
-                  <Select.Backdrop className="fixed inset-0 z-50" />
+                  <Select.Backdrop
+                     data-slot="multi-select-backdrop"
+                     className="fixed inset-0 z-50"
+                  />
                )}
                <Select.Positioner
                   sideOffset={4}

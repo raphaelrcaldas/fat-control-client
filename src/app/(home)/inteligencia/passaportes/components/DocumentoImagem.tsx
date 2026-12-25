@@ -25,6 +25,8 @@ interface DocumentoImagemProps {
    tripId: number;
    tipo: TipoImagem;
    url: string | null;
+   /** Confirmação aberta ou fechada: a janela de baixo não pode ouvir o Esc. */
+   onConfirmandoChange: (confirmando: boolean) => void;
 }
 
 /**
@@ -37,10 +39,19 @@ interface DocumentoImagemProps {
  * local (`currentUrl`), atualizado pelo retorno da mutação para refletir na
  * hora, sem depender do snapshot do pai (que não acompanha o refetch).
  */
-export function DocumentoImagem({ tripId, tipo, url }: DocumentoImagemProps) {
+export function DocumentoImagem({
+   tripId,
+   tipo,
+   url,
+   onConfirmandoChange,
+}: DocumentoImagemProps) {
    const { push } = useToast();
    const inputRef = useRef<HTMLInputElement>(null);
    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+   const confirmar = (aberta: boolean) => {
+      setShowDeleteConfirm(aberta);
+      onConfirmandoChange(aberta);
+   };
 
    // O `item` do modal é um snapshot (não atualiza no refetch da lista), então
    // o preview é estado local: semeado pela prop e atualizado pelo retorno da
@@ -104,7 +115,7 @@ export function DocumentoImagem({ tripId, tipo, url }: DocumentoImagemProps) {
             err instanceof Error ? err.message : "Erro ao remover imagem";
          push({ title: "Erro", message, type: "error" });
       } finally {
-         setShowDeleteConfirm(false);
+         confirmar(false);
       }
    };
 
@@ -170,7 +181,7 @@ export function DocumentoImagem({ tripId, tipo, url }: DocumentoImagemProps) {
                   <Button
                      size="xs"
                      color="red"
-                     onClick={() => setShowDeleteConfirm(true)}
+                     onClick={() => confirmar(true)}
                      disabled={isBusy}
                   >
                      <HiTrash className="mr-1.5 h-4 w-4" />
@@ -185,7 +196,7 @@ export function DocumentoImagem({ tripId, tipo, url }: DocumentoImagemProps) {
             title="Remover imagem"
             description={`Remover a ${LABELS[tipo].toLowerCase()}? Esta ação não pode ser desfeita.`}
             isLoading={deleteMutation.isPending}
-            onClose={() => setShowDeleteConfirm(false)}
+            onClose={() => confirmar(false)}
             onConfirm={handleDelete}
             confirmButtonText="Remover"
             icon={HiTrash}

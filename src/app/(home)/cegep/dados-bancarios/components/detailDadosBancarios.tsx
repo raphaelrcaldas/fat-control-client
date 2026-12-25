@@ -77,7 +77,12 @@ export default function DetailDadosBancarios({
 
    return (
       <>
-         <Modal show={show} onClose={onClose} size="md" dismissible={!isBusy}>
+         <Modal
+            show={show}
+            onClose={onClose}
+            size="md"
+            dismissible={!isBusy && !showDeleteConfirm}
+         >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
                   {!isEdit
@@ -378,7 +383,6 @@ export default function DetailDadosBancarios({
                </>
             }
             confirmButtonText="Deletar"
-            confirmButtonColor="red"
             isLoading={isDeleting}
          />
       </>

@@ -28,6 +28,7 @@ import {
 } from "services/routes/aeromedica/cartoesSaude";
 import { formatPhone, formatSaram } from "@/constants/formats";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import DateField from "./DateField";
 import AtasTab from "./AtasTab";
 import HistoricoTab from "./HistoricoTab";
@@ -347,60 +348,23 @@ export default function EditCartaoDrawer({
          {/* Modal de confirmação de deleção — sob o mesmo gate do gatilho,
              para a exclusão não depender de invariante implícita do estado. */}
          {canDelete && (
-            <Modal
+            <ConfirmModal
                show={showDeleteConfirm}
-               onClose={
-                  isDeleting ? undefined : () => setShowDeleteConfirm(false)
-               }
-               size="sm"
-               dismissible={!isDeleting}
-            >
-               <ModalHeader>
-                  <span className="block text-base sm:text-lg">
-                     Confirmar Exclusão
-                  </span>
-               </ModalHeader>
-               <ModalBody>
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                     Tem certeza que deseja deletar o cartão de saúde de{" "}
+               title="Excluir cartão de saúde"
+               confirmButtonText="Excluir"
+               isLoading={isDeleting}
+               onClose={() => setShowDeleteConfirm(false)}
+               onConfirm={handleDelete}
+               description={
+                  <>
+                     O cartão de saúde de{" "}
                      <strong className="uppercase">
                         {item.user.posto.short} {item.user.nome_guerra}
-                     </strong>
-                     ?
-                  </p>
-                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                     Esta ação não pode ser desfeita.
-                  </p>
-               </ModalBody>
-               <ModalFooter>
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="light"
-                     onClick={() => setShowDeleteConfirm(false)}
-                     disabled={isDeleting}
-                  >
-                     Cancelar
-                  </Button>
-                  <Button
-                     size="sm"
-                     className="text-xs"
-                     color="red"
-                     onClick={handleDelete}
-                     disabled={isDeleting}
-                     aria-busy={isDeleting}
-                  >
-                     {isDeleting ? (
-                        <>
-                           <Spinner size="sm" color="white" className="mr-2" />
-                           Deletando...
-                        </>
-                     ) : (
-                        "Deletar"
-                     )}
-                  </Button>
-               </ModalFooter>
-            </Modal>
+                     </strong>{" "}
+                     será excluído. Esta ação não pode ser desfeita.
+                  </>
+               }
+            />
          )}
       </>
    );

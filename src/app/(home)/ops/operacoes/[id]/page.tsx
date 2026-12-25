@@ -20,7 +20,7 @@ import { EsforcoModal } from "../components/EsforcoModal";
 import { SeboModal } from "../components/SeboModal";
 import { EtapasModal } from "../components/EtapasModal";
 import { EfetivoModal } from "../components/EfetivoModal";
-import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { OperacaoFormModal } from "../components/OperacaoFormModal";
 import { AssociarEtapasModal } from "../components/AssociarEtapasModal";
 import { OperacaoDetailSkeleton } from "../components/OperacaoDetailSkeleton";
@@ -300,10 +300,12 @@ export default function OperacaoDetailPage() {
             onClose={() => setShowAssociar(false)}
             op={op}
          />
-         <ConfirmDeleteModal
+         <ConfirmModal
             show={showDelete}
-            message={`Excluir a operação "${op.nome}"? Os registros de voo (etapas) serão preservados.`}
-            isDeleting={deleteMutation.isPending}
+            title="Excluir operação"
+            description={`A operação "${op.nome}" será excluída. Os registros de voo (etapas) serão preservados.`}
+            confirmButtonText="Excluir"
+            isLoading={deleteMutation.isPending}
             onClose={() => setShowDelete(false)}
             onConfirm={handleDelete}
          />

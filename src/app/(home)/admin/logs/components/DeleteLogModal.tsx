@@ -36,19 +36,19 @@ export function DeleteLogModal({
                   Esta ação não pode ser desfeita. O registro será removido
                   permanentemente.
                </p>
-               <dl className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 text-left">
+               <dl className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3">
                   <div className="flex items-center gap-2">
-                     <dt>ID:</dt>
+                     <dt className="shrink-0">ID:</dt>
                      <dd className="font-semibold text-gray-800">#{log.id}</dd>
                   </div>
                   <div className="flex items-center gap-2">
-                     <dt>Usuário:</dt>
+                     <dt className="shrink-0">Usuário:</dt>
                      <dd className="font-semibold text-gray-800 uppercase">
                         {userName}
                      </dd>
                   </div>
                   <div className="flex items-center gap-2">
-                     <dt>Data/Hora:</dt>
+                     <dt className="shrink-0">Data/Hora:</dt>
                      <dd className="font-mono font-semibold text-gray-800">
                         {timestamp}
                      </dd>

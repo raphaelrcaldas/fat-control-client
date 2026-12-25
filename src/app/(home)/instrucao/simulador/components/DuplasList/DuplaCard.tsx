@@ -21,7 +21,7 @@ import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import type { EtapaItem } from "services/routes/estatistica/etapas";
 import type { Dupla } from "../../types";
 import { formatPilotNames, sortEtapas } from "../../helpers/sessoes";
-import ConfirmDeleteModal from "../ConfirmDeleteModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SessaoRow } from "./SessaoRow";
 
 interface DuplaCardProps {
@@ -228,15 +228,16 @@ export function DuplaCard({
             )}
          </article>
 
-         <ConfirmDeleteModal
+         <ConfirmModal
             show={confirmDelete}
+            title="Excluir dupla"
+            description="A dupla será removida. Esta ação não pode ser desfeita."
+            confirmButtonText="Excluir"
             onClose={() => setConfirmDelete(false)}
             onConfirm={() => {
                onDeleteDupla(dupla);
                setConfirmDelete(false);
             }}
-            title="Excluir dupla?"
-            description="A dupla será removida. Esta ação não pode ser desfeita."
          />
       </>
    );

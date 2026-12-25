@@ -88,6 +88,7 @@ function DocumentSection({
    tripId,
    imageUrl,
    validade,
+   onConfirmandoChange,
    children,
 }: {
    titulo: string;
@@ -95,13 +96,19 @@ function DocumentSection({
    tripId: number;
    imageUrl: string | null;
    validade: string;
+   onConfirmandoChange: (confirmando: boolean) => void;
    children: React.ReactNode;
 }) {
    return (
       <div className="overflow-hidden rounded border border-slate-200 shadow-sm">
          <DocumentStatusStrip titulo={titulo} validade={validade} />
          <div className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-[minmax(0,--spacing(52))_1fr]">
-            <DocumentoImagem tripId={tripId} tipo={tipo} url={imageUrl} />
+            <DocumentoImagem
+               tripId={tripId}
+               tipo={tipo}
+               url={imageUrl}
+               onConfirmandoChange={onConfirmandoChange}
+            />
             <div className="space-y-3">{children}</div>
          </div>
       </div>
@@ -286,6 +293,7 @@ const EditPassaporteModal = memo(function EditPassaporteModal({
    const isDeleting = deleteMutation.isPending;
 
    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+   const [removendoImagem, setRemovendoImagem] = useState(false);
    const [copied, setCopied] = useState(false);
    const {
       formData,
@@ -366,7 +374,7 @@ const EditPassaporteModal = memo(function EditPassaporteModal({
             show={show}
             onClose={isLoading ? undefined : onClose}
             size="xl"
-            dismissible={!isLoading}
+            dismissible={!isLoading && !showDeleteConfirm && !removendoImagem}
          >
             {/* Cabeçalho-dossiê: identidade do militar como título */}
             <ModalHeader>
@@ -444,6 +452,7 @@ const EditPassaporteModal = memo(function EditPassaporteModal({
                      tripId={item.trip_id}
                      imageUrl={item.passaporte?.passaporte_url ?? null}
                      validade={formData.validade_passaporte}
+                     onConfirmandoChange={setRemovendoImagem}
                   >
                      <NumeroField
                         label="Nº Passaporte"
@@ -481,6 +490,7 @@ const EditPassaporteModal = memo(function EditPassaporteModal({
                      tripId={item.trip_id}
                      imageUrl={item.passaporte?.visa_url ?? null}
                      validade={formData.validade_visa}
+                     onConfirmandoChange={setRemovendoImagem}
                   >
                      <NumeroField
                         label="Nº Visto"

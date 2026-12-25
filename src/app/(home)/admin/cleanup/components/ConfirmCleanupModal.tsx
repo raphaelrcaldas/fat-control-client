@@ -45,7 +45,7 @@ export function ConfirmCleanupModal({
                </p>
                {/* Só o que será de fato apagado: tarefa zerada na lista era
                    ruído num aviso de exclusão */}
-               <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3 text-left">
+               <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3">
                   {tasks
                      .filter((task) => task.count > 0)
                      .map((task) => (

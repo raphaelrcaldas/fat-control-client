@@ -97,7 +97,7 @@ export default function EditCartoesModal({
             show={show}
             onClose={busy ? undefined : handleClose}
             size="lg"
-            dismissible={!busy}
+            dismissible={!busy && !showDeleteConfirm && !showDiscard}
             position="top-center"
             className="py-8"
          >

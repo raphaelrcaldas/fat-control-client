@@ -22,7 +22,7 @@ import { usePessoal, useRemovePessoal } from "@/hooks/queries/useOperacoes";
 import { PermBased } from "../../../hooks/usePermBased";
 import { SIT_VALUES, type SitOption } from "../schemas/operacaoSchema";
 import { BarraPresenca } from "./BarraPresenca";
-import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ListaModal, ModalTools, FiltroGrupo } from "./ListaModal";
 import { SortableHeadCell, useSortConfig } from "@/components/ui/SortableTable";
 import { ChipFuncao, ChipSituacao } from "./Chip";
@@ -464,15 +464,12 @@ export function EfetivoModal({ show, onClose, op }: Props) {
             op={op}
             editing={editing}
          />
-         <ConfirmDeleteModal
+         <ConfirmModal
             show={confirmTarget !== null}
-            message={
-               confirmTarget
-                  ? `Remover ${confirmTarget.user.p_g.toUpperCase()} ${confirmTarget.user.nome_guerra.toUpperCase()} desta operação?`
-                  : ""
-            }
-            confirmLabel="Sim, remover"
-            isDeleting={removingId === confirmTarget?.id}
+            title="Remover militar"
+            description={`${confirmTarget?.user.p_g.toUpperCase()} ${confirmTarget?.user.nome_guerra.toUpperCase()} sairá desta operação.`}
+            confirmButtonText="Remover"
+            isLoading={removingId === confirmTarget?.id}
             onClose={() => setConfirmTarget(null)}
             onConfirm={() => confirmTarget && handleRemove(confirmTarget)}
          />

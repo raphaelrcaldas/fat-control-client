@@ -26,7 +26,7 @@ import { useDesassociarEtapa } from "@/hooks/queries/useOperacoes";
 import { PermBased } from "../../../hooks/usePermBased";
 import { ListaModal, ModalTools, FiltroGrupo } from "./ListaModal";
 import { Segmented } from "./Segmented";
-import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Consumo, ConsumoLinha } from "./Consumo";
 import type { OperacaoEtapaRow } from "services/routes/ops/operacoes";
 
@@ -389,10 +389,12 @@ export function EtapasModal({
             </>
          )}
 
-         <ConfirmDeleteModal
+         <ConfirmModal
             show={confirmId !== null}
-            message="Desassociar esta etapa da operação?"
-            confirmLabel="Sim, desassociar"
+            tone="default"
+            title="Desassociar etapa"
+            description="A etapa deixará de fazer parte desta operação."
+            confirmButtonText="Desassociar"
             onClose={() => setConfirmId(null)}
             onConfirm={() => confirmId !== null && handleRemove(confirmId)}
          />

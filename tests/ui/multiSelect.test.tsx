@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MultiSelect } from "@/components/ui/multi-select";
 
 afterEach(cleanup);
@@ -77,5 +78,29 @@ describe("MultiSelect", () => {
    it("valor fora do catálogo aparece como veio", () => {
       render(<Tela n={2} inicial={["xx"]} />);
       expect(campo().textContent).toBe("xx");
+   });
+
+   // Sem o fundo próprio, o toque fora fecha a lista e a janela juntas. O jsdom
+   // não sabe o que está sob o dedo: aqui só se garante que o fundo existe.
+   it("tem fundo próprio só dentro de janela", async () => {
+      const fundo = () =>
+         document.querySelector("[data-slot=multi-select-backdrop]");
+      const { unmount } = render(<Tela n={3} />);
+      fireEvent.click(campo());
+      await screen.findByRole("option", { name: "Opção 0" });
+      expect(fundo()).toBeNull();
+      unmount();
+
+      render(
+         <Dialog open onOpenChange={() => {}}>
+            <DialogContent>
+               <DialogTitle>Filtros</DialogTitle>
+               <Tela n={3} />
+            </DialogContent>
+         </Dialog>
+      );
+      fireEvent.click(campo());
+      await screen.findByRole("option", { name: "Opção 0" });
+      expect(fundo()).not.toBeNull();
    });
 });

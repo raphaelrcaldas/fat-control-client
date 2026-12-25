@@ -87,7 +87,7 @@ describe("lista não fecha com a remoção em andamento", () => {
       fireEvent.click(
          screen.getAllByRole("button", { name: /desassociar/i })[0]
       );
-      fireEvent.click(screen.getByRole("button", { name: "Sim, desassociar" }));
+      fireEvent.click(screen.getByRole("button", { name: "Desassociar" }));
       await waitFor(() => expect(api.desassociarEtapa).toHaveBeenCalled());
 
       esc();
@@ -126,7 +126,7 @@ describe("lista não fecha com a remoção em andamento", () => {
          screen.getByRole("checkbox", { name: /Selecionar todos/ })
       );
       fireEvent.click(screen.getByRole("button", { name: "Deletar (1)" }));
-      fireEvent.click(screen.getByRole("button", { name: "Sim, deletar" }));
+      fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
       await screen.findByText("Deletando…");
 
       esc();

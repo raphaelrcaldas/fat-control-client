@@ -181,7 +181,7 @@ export function LabelManager({
             show={isOpen}
             onClose={handleClose}
             size="md"
-            dismissible={!isLoading}
+            dismissible={!isLoading && !deleting}
          >
             <ModalHeader>
                <span className="block text-base sm:text-lg">
@@ -465,12 +465,11 @@ export function LabelManager({
             onConfirm={handleConfirmDelete}
             title="Excluir etiqueta"
             confirmButtonText="Sim, excluir"
-            iconColor="text-red-400"
             isLoading={deleteMutation.isPending}
             description={
                <>
                   {deleting && (
-                     <span className="mb-3 flex justify-center">
+                     <span className="mb-3 flex">
                         <EtiquetaChip etiqueta={deleting} />
                      </span>
                   )}

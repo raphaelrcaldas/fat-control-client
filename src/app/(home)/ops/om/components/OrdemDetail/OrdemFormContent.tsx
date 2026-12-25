@@ -216,9 +216,6 @@ export function OrdemFormContent({
                "Tem certeza que deseja cancelar esta Ordem de Missão? Esta ação muda o status para cancelada.",
             confirmLabel: "Sim, cancelar OM",
             onConfirm: confirmCancelOm,
-            confirmButtonColor: "red" as const,
-            icon: undefined,
-            iconColor: "text-red-400",
          };
       }
       if (confirmAction === "approve-om") {
@@ -231,9 +228,8 @@ export function OrdemFormContent({
                ? "Sim, salvar e aprovar"
                : "Sim, aprovar OM",
             onConfirm: confirmApproveOm,
-            confirmButtonColor: "primary" as const,
+            tone: "default" as const,
             icon: HiCheckCircle,
-            iconColor: "text-primary-600",
          };
       }
       return {
@@ -249,9 +245,6 @@ export function OrdemFormContent({
                doCancelEdit();
             }
          },
-         confirmButtonColor: "red" as const,
-         icon: undefined,
-         iconColor: "text-red-400",
       };
    }, [
       confirmAction,
@@ -681,9 +674,8 @@ export function OrdemFormContent({
          />
 
          {/* Modal único de confirmação (descartar alterações / cancelar OM /
-             aprovar OM) — conteúdo derivado do ConfirmAction pendente. Cores e
-             ícone também vêm do confirmDialog: só "aprovar" foge do
-             vermelho/triângulo padrão do ConfirmModal. */}
+             aprovar OM) — conteúdo derivado do ConfirmAction pendente. Só
+             "aprovar" foge do vermelho e do triângulo padrão. */}
          <ConfirmModal
             show={confirmDialog !== null}
             onClose={() => setConfirmAction(null)}
@@ -692,9 +684,8 @@ export function OrdemFormContent({
             description={confirmDialog?.message}
             confirmButtonText={confirmDialog?.confirmLabel ?? "Confirmar"}
             cancelButtonText="Voltar"
-            confirmButtonColor={confirmDialog?.confirmButtonColor}
+            tone={confirmDialog?.tone}
             icon={confirmDialog?.icon}
-            iconColor={confirmDialog?.iconColor ?? "text-red-400"}
          />
       </div>
    );
