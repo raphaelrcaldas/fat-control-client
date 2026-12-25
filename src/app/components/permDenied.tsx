@@ -1,6 +1,9 @@
 "use client";
 
-import { Button } from "flowbite-react";
+import { FaLock } from "react-icons/fa6";
+import clsx from "clsx";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { clearSessionCookies } from "@/lib/sessionCookies";
 
 interface PermDeniedProps {
@@ -14,35 +17,39 @@ interface PermDeniedProps {
 
 export default function PermDenied({ comAcoes = false }: PermDeniedProps) {
    return (
-      <div className="flex h-screen flex-col items-center justify-center text-center">
-         <h1 className="text-xl font-bold text-gray-700">Acesso Negado</h1>
-         <p className="text-sm uppercase">
-            Você não tem permissão para acessar esta página.
-         </p>
-         {comAcoes && (
-            <div className="mt-4 flex gap-2">
-               {/* Recarga de verdade: remonta o AuthProvider, que reavalia a org */}
-               <Button
-                  size="sm"
-                  className="text-xs"
-                  color="primary"
-                  onClick={() => window.location.reload()}
-               >
-                  Tentar novamente
-               </Button>
-               <Button
-                  size="sm"
-                  className="text-xs"
-                  color="light"
-                  onClick={() => {
-                     clearSessionCookies();
-                     window.location.href = "/";
-                  }}
-               >
-                  Sair
-               </Button>
-            </div>
+      <div
+         className={clsx(
+            "mx-auto w-full max-w-md py-10",
+            comAcoes && "flex min-h-screen flex-col justify-center px-4"
          )}
+      >
+         <EmptyState
+            icon={FaLock}
+            title="Acesso negado"
+            titleAs="h1"
+            description="Você não tem permissão para acessar esta página."
+            action={
+               comAcoes && (
+                  <div className="flex justify-center gap-2">
+                     {/* Recarga de verdade: remonta o AuthProvider, que
+                         reavalia a org */}
+                     <Button size="xs" onClick={() => window.location.reload()}>
+                        Tentar novamente
+                     </Button>
+                     <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => {
+                           clearSessionCookies();
+                           window.location.href = "/";
+                        }}
+                     >
+                        Sair
+                     </Button>
+                  </div>
+               )
+            }
+         />
       </div>
    );
 }

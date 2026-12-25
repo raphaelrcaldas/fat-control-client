@@ -2,10 +2,15 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import HomeError from "@/app/(home)/error";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
-afterEach(cleanup);
+afterEach(() => {
+   cleanup();
+   vi.unstubAllGlobals();
+   vi.restoreAllMocks();
+});
 
 describe("ErrorState", () => {
    it("anuncia a falha com o motivo e tenta de novo", () => {
@@ -35,9 +40,45 @@ describe("ErrorState", () => {
       expect(screen.getAllByText(/ler o storage/)).toHaveLength(1);
    });
 
-   it("trava o botão durante a nova tentativa", () => {
-      render(<ErrorState title="Falhou" onRetry={vi.fn()} retrying />);
-      expect(screen.getByRole<HTMLButtonElement>("button").disabled).toBe(true);
+   it("na nova tentativa ignora o clique sem perder o foco", () => {
+      const onRetry = vi.fn();
+      const { rerender } = render(
+         <ErrorState title="Falhou" onRetry={onRetry} />
+      );
+      const botao = screen.getByRole("button", { name: "Tentar novamente" });
+      botao.focus();
+      rerender(<ErrorState title="Falhou" onRetry={onRetry} retrying />);
+      fireEvent.click(botao);
+      expect(onRetry).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(botao);
+      expect(botao.getAttribute("aria-busy")).toBe("true");
+   });
+
+   it("aceita o motivo já escrito e um segundo botão", () => {
+      render(
+         <ErrorState
+            title="Falhou"
+            error="Contate o administrador."
+            onRetry={vi.fn()}
+            acao={<button>Sair</button>}
+         />
+      );
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Contate o administrador."
+      );
+      expect(screen.getByRole("button", { name: "Sair" })).toBeTruthy();
+   });
+});
+
+describe("erro inesperado da página", () => {
+   it("esconde a mensagem técnica e recarrega de verdade", () => {
+      const reload = vi.fn();
+      vi.stubGlobal("location", { reload });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      render(<HomeError error={new Error("x is not a function")} />);
+      expect(screen.queryByText(/not a function/)).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+      expect(reload).toHaveBeenCalledTimes(1);
    });
 });
 

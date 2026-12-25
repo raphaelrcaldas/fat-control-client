@@ -383,7 +383,7 @@ describe("estados", () => {
       hasPerm.mockReturnValue(false);
       abrir("trip_id=7");
       expect(hasPerm).toHaveBeenCalledWith("ops.tripulantes", "view");
-      expect(screen.getByText("Acesso Negado")).toBeTruthy();
+      expect(screen.getByText("Acesso negado")).toBeTruthy();
       expect(screen.queryByRole("tab")).toBeNull();
       expect(useAnual).not.toHaveBeenCalled();
    });

@@ -27,7 +27,7 @@ afterEach(() => {
 describe("PermDenied", () => {
    it("sem comAcoes mostra só a mensagem (negação de página)", () => {
       render(<PermDenied />);
-      expect(screen.getByText("Acesso Negado")).toBeTruthy();
+      expect(screen.getByText("Acesso negado")).toBeTruthy();
       expect(screen.queryByText("Tentar novamente")).toBeNull();
       expect(screen.queryByText("Sair")).toBeNull();
    });

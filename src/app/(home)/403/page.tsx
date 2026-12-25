@@ -1,12 +1,12 @@
 "use client";
 
-import { Button } from "flowbite-react";
 import { FaLock } from "react-icons/fa6";
+import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function ForbiddenPage() {
    return (
-      <div className="mx-auto max-w-md py-10">
+      <div className="mx-auto w-full max-w-md py-10">
          <EmptyState
             icon={FaLock}
             title="Acesso negado"
@@ -17,15 +17,9 @@ export default function ForbiddenPage() {
                // (herda o tema da org), nunca `red`. Âncora, não `<Link>`: a
                // recarga de verdade remonta o AuthProvider, que reavalia a org
                // ativa (e reemite o token se ela foi revogada).
-               <Button
-                  as="a"
-                  href="/"
-                  color="primary"
-                  size="sm"
-                  className="text-xs"
-               >
+               <a href="/" className={buttonVariants({ size: "xs" })}>
                   Voltar ao início
-               </Button>
+               </a>
             }
          />
       </div>

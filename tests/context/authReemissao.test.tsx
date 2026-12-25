@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+   act,
+   cleanup,
+   fireEvent,
+   render,
+   screen,
+} from "@testing-library/react";
 import { OrgBrandProvider } from "@/app/context/orgBrand";
 import { AuthProvider } from "@/app/context/auth";
 import { DEFAULT_ORG_BRAND } from "@/lib/orgBrand";
 
-const { getMe, reemitirTokenDaOrg } = vi.hoisted(() => ({
+const { getMe, reemitirTokenDaOrg, clearSessionCookies } = vi.hoisted(() => ({
+   clearSessionCookies: vi.fn(),
    getMe: vi.fn(),
    reemitirTokenDaOrg: vi.fn(),
 }));
@@ -15,6 +22,7 @@ vi.mock("services/Api", async (orig) => ({
    ...(await orig<typeof import("services/Api")>()),
    reemitirTokenDaOrg,
 }));
+vi.mock("@/lib/sessionCookies", () => ({ clearSessionCookies }));
 vi.mock("cookies-next", () => ({
    setCookie: vi.fn(),
    deleteCookie: vi.fn(),
@@ -81,7 +89,7 @@ describe("AuthProvider reemite o token quando a org ativa some", () => {
       getMe.mockResolvedValue(REVOGADA);
       reemitirTokenDaOrg.mockResolvedValue(true);
       montar();
-      expect(await screen.findByText("Acesso Negado")).toBeTruthy();
+      expect(await screen.findByText("Acesso negado")).toBeTruthy();
       expect(reemitirTokenDaOrg).toHaveBeenCalledTimes(1);
       expect(getMe).toHaveBeenCalledTimes(2);
    });
@@ -90,7 +98,7 @@ describe("AuthProvider reemite o token quando a org ativa some", () => {
       getMe.mockResolvedValue(REVOGADA);
       reemitirTokenDaOrg.mockResolvedValue(false);
       montar();
-      expect(await screen.findByText("Acesso Negado")).toBeTruthy();
+      expect(await screen.findByText("Acesso negado")).toBeTruthy();
       expect(reemitirTokenDaOrg).toHaveBeenCalledTimes(1);
       expect(getMe).toHaveBeenCalledTimes(1);
    });
@@ -136,5 +144,37 @@ describe("AuthProvider reemite o token quando a org ativa some", () => {
       montar();
       expect(await screen.findByText("conteudo")).toBeTruthy();
       expect(reemitirTokenDaOrg).toHaveBeenCalledTimes(1);
+   });
+});
+
+describe("AuthProvider quando o perfil não carrega", () => {
+   beforeEach(async () => {
+      vi.useFakeTimers();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      clearSessionCookies.mockReset();
+      getMe.mockRejectedValue(new Error("Falha"));
+      montar();
+      // Quatro tentativas, com espera entre elas.
+      await act(() => vi.advanceTimersByTimeAsync(8000));
+   });
+   afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+   });
+
+   it("Sair limpa a sessão, senão a mesma falha voltaria", () => {
+      const location = { href: "" };
+      vi.stubGlobal("location", location);
+      fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+      expect(clearSessionCookies).toHaveBeenCalledTimes(1);
+      expect(location.href).toBe("/");
+   });
+
+   it("Tentar novamente abre o app quando o perfil volta", async () => {
+      getMe.mockResolvedValue(me());
+      fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByText("conteudo")).toBeTruthy();
    });
 });

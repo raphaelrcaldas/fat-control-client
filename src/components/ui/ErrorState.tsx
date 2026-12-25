@@ -1,16 +1,19 @@
 "use client";
 
-import { Button } from "flowbite-react";
+import type { ReactNode } from "react";
 import { HiExclamationCircle } from "react-icons/hi";
 import clsx from "clsx";
+import { Button } from "./button";
 
 interface ErrorStateProps {
    /** "Não foi possível carregar…", sem ponto final. */
    title: string;
-   /** Erro da consulta: a mensagem dele vira o motivo. */
+   /** Erro da consulta (a mensagem dele vira o motivo) ou o motivo já escrito. */
    error?: unknown;
    onRetry: () => void;
    retrying?: boolean;
+   /** Segundo botão, ao lado de "Tentar novamente". */
+   acao?: ReactNode;
    /** Dentro de um card que já tem moldura. */
    embedded?: boolean;
    /** Janelas e painéis pequenos. */
@@ -26,10 +29,16 @@ export function ErrorState({
    error,
    onRetry,
    retrying = false,
+   acao,
    embedded = false,
    compact = false,
 }: ErrorStateProps) {
-   const motivo = error instanceof Error ? error.message : "";
+   const motivo =
+      error instanceof Error
+         ? error.message
+         : typeof error === "string"
+           ? error
+           : "";
    // O serviço às vezes devolve a própria frase do título
    const repetido = motivo.replace(/\.$/, "") === title;
 
@@ -57,15 +66,18 @@ export function ErrorState({
          {motivo && !repetido && (
             <p className="max-w-md text-xs text-slate-500">{motivo}</p>
          )}
-         <Button
-            color="light"
-            size="xs"
-            className="mt-3"
-            onClick={() => onRetry()}
-            disabled={retrying}
-         >
-            Tentar novamente
-         </Button>
+         <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <Button
+               variant="outline"
+               size="xs"
+               onClick={() => onRetry()}
+               disabled={retrying}
+               aria-busy={retrying}
+            >
+               Tentar novamente
+            </Button>
+            {acao}
+         </div>
       </div>
    );
 }
