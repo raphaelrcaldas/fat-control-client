@@ -12,6 +12,7 @@ const variantes = cva(
             default: "bg-primary text-primary-foreground hover:bg-primary-800",
             outline:
                "border border-input bg-background text-foreground hover:bg-muted",
+            ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
             "destructive-solid":
                "bg-destructive text-destructive-foreground hover:bg-red-800 focus-visible:ring-destructive",
          },
@@ -20,6 +21,7 @@ const variantes = cva(
             xs: "h-8 gap-1.5 px-3 text-xs",
             sm: "h-9 gap-2 px-3 text-xs",
             default: "h-10 gap-2 px-5 text-sm",
+            icon: "size-9",
          },
       },
       defaultVariants: {

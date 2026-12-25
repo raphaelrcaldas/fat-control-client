@@ -2,29 +2,32 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { FaShieldHalved } from "react-icons/fa6";
 import { HiMenuAlt1 } from "react-icons/hi";
-import { MdClose, MdOutlineRateReview } from "react-icons/md";
+import {
+   HiOutlineChevronDoubleLeft,
+   HiOutlineChevronDoubleRight,
+} from "react-icons/hi2";
+import { MdOutlineRateReview } from "react-icons/md";
 import { NotificacoesBell } from "./NotificacoesBell";
+import { Button } from "@/components/ui/button";
+import { Marca } from "./marca";
 import { OrgSwitcher } from "./OrgSwitcher";
 import { useAuth } from "@/app/context/auth";
-import { brasaoUrl } from "@/lib/orgBrasao";
 import { EnviarFeedbackModal } from "@/components/feedback/EnviarFeedbackModal";
 
 interface NavbarProps {
-   onToggleSidebar: () => void;
-   isSidebarOpen: boolean;
+   menuExpandido: boolean;
+   onAlternarMenu: () => void;
+   onAbrirMenu: () => void;
 }
 
 export default function Navbar({
-   onToggleSidebar,
-   isSidebarOpen,
+   menuExpandido,
+   onAlternarMenu,
+   onAbrirMenu,
 }: NavbarProps) {
    const { activeOrg } = useAuth();
-   // Logo do shell herda o brasão estático da org ativa. No escopo Sistema
-   // (sem unidade) entra o selo de escudo no lugar do brasão; org com sigla
-   // mas sem brasão registrado continua só com o wordmark, sem fallback.
-   const brasao = brasaoUrl(activeOrg);
+   const rotulo = menuExpandido ? "Recolher menu" : "Expandir menu";
    const isSistema = activeOrg === null;
 
    const [feedbackAberto, setFeedbackAberto] = useState(false);
@@ -43,46 +46,31 @@ export default function Navbar({
              de empurrá-lo — em 360px os dois somavam a viewport inteira. */}
          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
-               onClick={onToggleSidebar}
-               className="hover:bg-primary-100 focus-visible:ring-primary-600 flex shrink-0 items-center justify-center rounded transition-colors focus-visible:ring-2 focus-visible:outline-none"
-               aria-label={isSidebarOpen ? "Fechar menu" : "Abrir menu"}
-               aria-expanded={isSidebarOpen}
+               type="button"
+               onClick={onAbrirMenu}
+               aria-label="Abrir menu"
+               aria-haspopup="dialog"
+               className="hover:bg-primary-100 focus-visible:ring-primary-600 flex shrink-0 items-center justify-center rounded transition-colors focus-visible:ring-2 focus-visible:outline-none lg:hidden"
             >
-               {isSidebarOpen ? (
-                  <MdClose className="text-primary-600 h-7 w-7" />
-               ) : (
-                  <HiMenuAlt1 className="text-primary-600 h-7 w-7" />
-               )}
+               <HiMenuAlt1 className="text-primary-600 h-7 w-7" />
             </button>
-
-            {/* Logo: no celular o nome fica em `text-base` para caber inteiro
-                ao lado dos botões. */}
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-               {brasao ? (
-                  <img
-                     src={brasao}
-                     alt={`Brasão ${activeOrg?.toUpperCase() ?? ""}`.trim()}
-                     className="h-9 w-9 shrink-0 object-contain drop-shadow-sm sm:h-10 sm:w-10"
-                  />
+            {/* `-ml-1.5`: ícone no eixo dos do trilho, logo abaixo. */}
+            <Button
+               variant="ghost"
+               size="icon"
+               onClick={onAlternarMenu}
+               aria-label={rotulo}
+               title={rotulo}
+               className="-ml-1.5 max-lg:hidden"
+            >
+               {menuExpandido ? (
+                  <HiOutlineChevronDoubleLeft aria-hidden className="size-5" />
                ) : (
-                  isSistema && (
-                     <div
-                        role="img"
-                        aria-label="Escopo de sistema — sem unidade"
-                        title="Escopo de sistema — sem unidade"
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 shadow ring-1 ring-slate-200 ring-inset sm:h-10 sm:w-10"
-                     >
-                        <FaShieldHalved className="h-5 w-5" />
-                     </div>
-                  )
+                  <HiOutlineChevronDoubleRight aria-hidden className="size-5" />
                )}
-               <span
-                  title="FATCONTROL"
-                  className="block truncate text-base font-bold text-gray-800 sm:text-xl"
-               >
-                  FAT<span className="text-primary-600">CONTROL</span>
-               </span>
-            </div>
+            </Button>
+
+            <Marca />
          </div>
 
          <div className="flex shrink-0 items-center gap-1">

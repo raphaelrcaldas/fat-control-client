@@ -182,9 +182,9 @@ describe("Sair", () => {
    const menu = () =>
       render(
          <Sidebar
-            isOpen
-            isMobile={false}
-            onClose={vi.fn()}
+            expandido
+            gavetaAberta={false}
+            onFecharGaveta={vi.fn()}
             onLogout={m.logout}
          />
       );

@@ -2,68 +2,62 @@
 
 import Link from "next/link";
 import type { IconType } from "react-icons";
+import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/tooltip";
+
+/** Linha do menu, de item ou de grupo. O ícone fica no mesmo lugar com o menu
+ *  aberto e no trilho. */
+export const LINHA =
+   "focus-visible:ring-primary relative flex min-h-10 w-full items-center gap-2.5 rounded px-3 text-left text-sm font-medium text-slate-700 outline-hidden transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-inset lg:min-h-8 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-slate-500";
+
+/** Onde a pessoa está: fundo e barra na cor da marca. */
+export const ATUAL =
+   "bg-primary-100 text-primary-800 hover:bg-primary-100 hover:text-primary-800 before:bg-primary-600 font-bold before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full [&>svg]:text-primary-700";
+
+/** A tela do item ou uma aberta a partir dela. */
+export const estaEm = (pathname: string, path: string) =>
+   pathname === path || pathname.startsWith(path + "/");
 
 interface SidebarItemProps {
-   item: {
-      icon: IconType;
-      label: string;
-      path?: string;
-   };
+   item: { icon: IconType; label: string; path: string };
    isActive: boolean;
-   onClick: () => void;
+   /** Item de grupo: menor que os do primeiro nível. */
    isChild?: boolean;
-   isMobile: boolean;
+   /** No trilho: o nome vira dica. */
+   soIcone?: boolean;
+   onClick?: () => void;
 }
 
 export default function SidebarItem({
    item,
    isActive,
+   isChild,
+   soIcone,
    onClick,
-   isChild = false,
-   isMobile,
 }: SidebarItemProps) {
    const Icon = item.icon;
 
-   /* Sem altura mínima no item: ele atravessa a largura da gaveta, e uma FAIXA
-      não é alvo compacto — na horizontal Fitts já está satisfeito com folga
-      (ver `docs/ai/rules/frontend.md`). O piso de 32px fica explícito no
-      filho. */
-   const className = `focus-visible:ring-primary-600 flex w-full items-center gap-2.5 rounded text-center transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none ${isChild ? "min-h-[32px] px-3.5 py-1.5" : "px-3.5 py-2.5"} ${
-      isActive
-         ? "bg-primary-100 text-primary-700 font-semibold"
-         : isChild
-           ? "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-           : "text-gray-700 hover:bg-gray-100"
-   } `;
-   const conteudo = (
-      <>
-         <Icon className="h-4 w-4 shrink-0" />
-         <span className={isChild ? "text-xs" : "text-sm"}>{item.label}</span>
-      </>
-   );
-
-   if (!item.path) {
-      return (
-         <button type="button" className={className}>
-            {conteudo}
-         </button>
-      );
-   }
-
    return (
-      // Link, e não `router.push`: o guarda de mudanças não salvas intercepta
-      // cliques em `<a>`, e a tela pode ser aberta em outra aba. Sem prefetch:
-      // são dezenas de itens à vista.
-      <Link
-         href={item.path}
-         prefetch={false}
-         aria-current={isActive ? "page" : undefined}
-         className={className}
-         onClick={() => {
-            if (isMobile) onClick();
-         }}
-      >
-         {conteudo}
-      </Link>
+      <Tooltip content={item.label} side="right" disabled={!soIcone}>
+         {/* Link, e não `router.push`: o guarda de mudanças não salvas intercepta
+             cliques em `<a>`, e a tela pode ser aberta em outra aba. Sem
+             prefetch: são dezenas de itens à vista. */}
+         <Link
+            href={item.path}
+            prefetch={false}
+            aria-current={isActive ? "page" : undefined}
+            onClick={onClick}
+            className={cn(
+               LINHA,
+               isChild && "text-xs font-normal text-slate-600",
+               isActive && [ATUAL, soIcone && "before:-left-2"]
+            )}
+         >
+            <Icon aria-hidden />
+            <span className={soIcone ? "sr-only" : "truncate"}>
+               {item.label}
+            </span>
+         </Link>
+      </Tooltip>
    );
 }

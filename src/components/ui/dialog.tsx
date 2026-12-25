@@ -60,6 +60,10 @@ const LADOS = {
       viewport: "items-end justify-center pt-4 md:items-center md:p-4",
       popup: "max-h-[90dvh] rounded data-starting-style:opacity-0 max-md:max-w-none max-md:rounded-b-none max-md:data-starting-style:translate-y-full md:data-starting-style:scale-95",
    },
+   left: {
+      viewport: "justify-start",
+      popup: "h-full data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
+   },
    right: {
       viewport: "justify-end",
       popup: "h-full data-ending-style:translate-x-full data-starting-style:translate-x-full",
@@ -68,7 +72,7 @@ const LADOS = {
 
 /** Janela no meio da tela; abaixo de `md`, painel preso embaixo, na largura toda.
  *
- *  `side="right"`: gaveta de altura inteira, que anima também a saída. A do
+ *  `side="left"` ou `"right"`: gaveta de altura inteira, que anima também a saída. A do
  *  centro não anima: telas que zeram o dado ao fechar piscariam vazias.
  *  Centraliza por flex, nunca por `translate`: `transform` deslocaria as listas
  *  em `position: fixed`. */
@@ -90,7 +94,7 @@ function DialogContent({
             forceRender
             className={cn(
                "fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs transition-opacity duration-200 data-starting-style:opacity-0 motion-reduce:transition-none",
-               side === "right" && "data-ending-style:opacity-0"
+               side !== "center" && "data-ending-style:opacity-0"
             )}
          />
          <DialogPrimitive.Viewport

@@ -5,7 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Popover } from "flowbite-react";
+import {
+   Popover,
+   PopoverContent,
+   PopoverTitle,
+   PopoverTrigger,
+} from "@/components/ui/popover";
 import { HiOutlineBell, HiOutlineTrash } from "react-icons/hi";
 import { formatRelativeTime } from "utils/dateHandler";
 import { useAuth } from "@/app/context/auth";
@@ -29,8 +34,7 @@ import { exigeContextoSistema, notificacaoHref } from "./notificacaoHref";
  * (`fatbird/src/app/(home)/components/NotificacoesBell.tsx`): mesmo
  * comportamento (contador, lista só com o popover aberto, clique marca
  * lida e navega, marcar todas, apagar, item sem link quando o tipo é
- * desconhecido), biblioteca de UI diferente — `Popover` do Flowbite
- * (`open`/`onOpenChange` controlados), nunca shadcn/Radix.
+ * desconhecido).
  *
  * Chegam os DOIS escopos de notificação, sempre de audiência `gestor`:
  * `"direta"` (o comum) e `"tarefa"` — dormente na v1 (nada ainda emite),
@@ -46,7 +50,7 @@ import { exigeContextoSistema, notificacaoHref } from "./notificacaoHref";
 export function NotificacoesBell() {
    const [open, setOpen] = useState(false);
    const [trocando, setTrocando] = useState(false);
-   const sinoRef = useRef<HTMLSpanElement>(null);
+   const sinoRef = useRef<HTMLButtonElement>(null);
    const devolverFoco = useRef(false);
    const { push } = useToast();
    const { activeOrg, orgs } = useAuth();
@@ -89,16 +93,11 @@ export function NotificacoesBell() {
 
    // Depois de uma troca de contexto que falhou, o foco volta ao sino — sem
    // isto ele caía no `body` quando o overlay fechava (o item clicado estava
-   // `disabled`). Em efeito, depois do cleanup do overlay. O `ref` fica num
-   // wrapper `contents`, não no botão: o `Popover` clona o gatilho espalhando
-   // `...children.props` depois do ref de posicionamento, e no React 19 um
-   // `ref` nosso no botão o sobrescreveria.
+   // `disabled`). Em efeito, depois do cleanup do overlay.
    useEffect(() => {
       if (trocando || !devolverFoco.current) return;
       devolverFoco.current = false;
-      sinoRef.current
-         ?.querySelector<HTMLButtonElement>(":scope > button")
-         ?.focus();
+      sinoRef.current?.focus();
    }, [trocando]);
 
    // Falha de mutação precisa ser dita: sem isso o item some/permanece sem
@@ -163,86 +162,14 @@ export function NotificacoesBell() {
          : null;
 
    return (
-      // `contents`: o wrapper não entra no layout da navbar; só dá ao efeito
-      // acima um ponto de onde achar o botão do sino.
-      <span ref={sinoRef} className="contents">
+      <>
          {/* Fica até a página ir embora: no sucesso `trocarOrg` recarrega. */}
          {trocando && (
             <LoadingOverlay message="Abrindo no contexto Sistema..." />
          )}
-         <Popover
-            open={open}
-            onOpenChange={setOpen}
-            trigger="click"
-            placement="bottom-end"
-            arrow={false}
-            aria-label="Notificações"
-            // Sobrescreve o `rounded-lg`/`border-gray-200` default do tema
-            // Flowbite: o padrão visual do projeto exige `rounded` (nunca
-            // `rounded-lg`) e a borda `slate-200`.
-            theme={{ base: "rounded border-slate-200 shadow-sm" }}
-            content={
-               <div className="w-80 max-w-[calc(100vw-(--spacing(4)))]">
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
-                     <span className="text-xs font-semibold text-slate-900">
-                        Notificações
-                     </span>
-                     {mostrarMarcarTodas && (
-                        <button
-                           type="button"
-                           disabled={marcarTodas.isPending}
-                           onClick={() => marcarTodas.mutate()}
-                           className="text-primary-600 hover:text-primary-700 min-h-[24px] shrink-0 text-xs font-semibold disabled:opacity-50"
-                        >
-                           Marcar todas como lidas
-                        </button>
-                     )}
-                  </div>
-
-                  <div className="max-h-80 overflow-y-auto">
-                     {isLoading ? (
-                        <NotificacoesSkeleton />
-                     ) : isError && !pagina ? (
-                        // Erro NUNCA vira lista vazia (regra do projeto):
-                        // anunciar a falha em vez de fingir que não há
-                        // notificação.
-                        <div role="alert" className="px-4 py-6 text-center">
-                           <p className="text-xs font-medium text-red-600">
-                              Não foi possível carregar as notificações
-                           </p>
-                           <p className="mt-1 text-xs text-slate-500">
-                              A consulta falhou — tente novamente mais tarde.
-                           </p>
-                        </div>
-                     ) : notificacoes.length === 0 ? (
-                        <p className="px-4 py-6 text-center text-xs text-slate-500">
-                           Nenhuma notificação
-                        </p>
-                     ) : (
-                        <ul className="divide-y divide-slate-200">
-                           {notificacoes.map((n) => (
-                              <NotificacaoItem
-                                 key={n.id}
-                                 notificacao={n}
-                                 trocaDeContexto={trocaDeContexto}
-                                 onAbrirNoSistema={abrirNoSistema}
-                                 trocando={trocando}
-                                 onItemClick={handleItemClick}
-                                 onApagar={(id) => apagar.mutate(id)}
-                                 apagando={
-                                    apagar.isPending &&
-                                    apagar.variables === n.id
-                                 }
-                              />
-                           ))}
-                        </ul>
-                     )}
-                  </div>
-               </div>
-            }
-         >
-            <button
-               type="button"
+         <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger
+               ref={sinoRef}
                aria-label={ariaLabel}
                title="Notificações"
                className="hover:bg-primary-100 focus-visible:ring-primary-600 relative flex items-center justify-center rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:p-1.5"
@@ -267,9 +194,65 @@ export function NotificacoesBell() {
                      {semContagem ? "?" : naoLidas > 9 ? "9+" : naoLidas}
                   </span>
                )}
-            </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80">
+               <div className="flex h-10 items-center justify-between gap-2 border-b border-slate-200 px-3">
+                  <PopoverTitle className="text-slate-900">
+                     Notificações
+                  </PopoverTitle>
+                  {mostrarMarcarTodas && (
+                     <button
+                        type="button"
+                        disabled={marcarTodas.isPending}
+                        onClick={() => marcarTodas.mutate()}
+                        className="text-primary-600 hover:text-primary-700 min-h-[24px] shrink-0 text-xs font-semibold disabled:opacity-50"
+                     >
+                        Marcar todas como lidas
+                     </button>
+                  )}
+               </div>
+
+               <div className="max-h-80 overflow-y-auto">
+                  {isLoading ? (
+                     <NotificacoesSkeleton />
+                  ) : isError && !pagina ? (
+                     // Erro NUNCA vira lista vazia (regra do projeto):
+                     // anunciar a falha em vez de fingir que não há
+                     // notificação.
+                     <div role="alert" className="px-4 py-6 text-center">
+                        <p className="text-xs font-medium text-red-600">
+                           Não foi possível carregar as notificações
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                           A consulta falhou — tente novamente mais tarde.
+                        </p>
+                     </div>
+                  ) : notificacoes.length === 0 ? (
+                     <p className="px-4 py-6 text-center text-xs text-slate-500">
+                        Nenhuma notificação
+                     </p>
+                  ) : (
+                     <ul className="divide-y divide-slate-200">
+                        {notificacoes.map((n) => (
+                           <NotificacaoItem
+                              key={n.id}
+                              notificacao={n}
+                              trocaDeContexto={trocaDeContexto}
+                              onAbrirNoSistema={abrirNoSistema}
+                              trocando={trocando}
+                              onItemClick={handleItemClick}
+                              onApagar={(id) => apagar.mutate(id)}
+                              apagando={
+                                 apagar.isPending && apagar.variables === n.id
+                              }
+                           />
+                        ))}
+                     </ul>
+                  )}
+               </div>
+            </PopoverContent>
          </Popover>
-      </span>
+      </>
    );
 }
 

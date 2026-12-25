@@ -26,6 +26,8 @@ export interface FilteredNavItem {
    roles?: readonly string[];
    resource?: string;
    permission?: string;
+   /** Fica separado, no pé do menu. */
+   gestao?: boolean;
    children?: readonly FilteredNavChild[] | FilteredNavChild[];
 }
 

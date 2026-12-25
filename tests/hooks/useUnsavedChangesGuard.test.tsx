@@ -89,16 +89,9 @@ describe("voltar e avançar do navegador", () => {
 describe("item do menu lateral", () => {
    const item = { icon: HiHome, label: "Missões", path: "/cegep/missoes" };
    const fechar = vi.fn();
-   function Menu({ sujo = false, isMobile = true, isActive = false }) {
+   function Menu({ sujo = false, isActive = false }) {
       useUnsavedChangesGuard({ enabled: sujo });
-      return (
-         <SidebarItem
-            item={item}
-            isActive={isActive}
-            onClick={fechar}
-            isMobile={isMobile}
-         />
-      );
+      return <SidebarItem item={item} isActive={isActive} onClick={fechar} />;
    }
    const link = () => screen.getByRole("link", { name: "Missões" });
    beforeEach(() => fechar.mockReset());
@@ -109,11 +102,8 @@ describe("item do menu lateral", () => {
       expect(link().getAttribute("aria-current")).toBe("page");
    });
 
-   it("fecha a gaveta só no celular", () => {
-      const { rerender } = render(<Menu isMobile={false} />);
-      fireEvent.click(link());
-      expect(fechar).not.toHaveBeenCalled();
-      rerender(<Menu />);
+   it("sem alteração, navega e fecha a gaveta sem perguntar", () => {
+      render(<Menu />);
       fireEvent.click(link());
       expect(fechar).toHaveBeenCalledTimes(1);
       expect(confirmar).not.toHaveBeenCalled();

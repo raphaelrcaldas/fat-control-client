@@ -1,95 +1,109 @@
 "use client";
 
-import { IoChevronDown } from "react-icons/io5";
-import SidebarItem from "./sidebarItem";
-import { usePersistedState } from "@/hooks/usePersistedState";
-import type { IconType } from "react-icons";
+import { useEffect, useState } from "react";
+import { Collapsible } from "@base-ui/react/collapsible";
+import { HiChevronDown, HiChevronRight } from "react-icons/hi";
+import { cn } from "@/lib/utils";
+import {
+   Popover,
+   PopoverContent,
+   PopoverTitle,
+   PopoverTrigger,
+} from "@/components/ui/popover";
+import { Tooltip } from "@/components/ui/tooltip";
+import type { FilteredNavItem } from "./filtrarNavItems";
+import SidebarItem, { ATUAL, estaEm, LINHA } from "./sidebarItem";
 
 interface SidebarCollapseProps {
-   item: {
-      icon: IconType;
-      label: string;
-      type?: string;
-      roles?: readonly string[];
-      children?: ReadonlyArray<{
-         icon: IconType;
-         label: string;
-         path: string;
-         resource?: string;
-         permission?: string;
-         roles?: readonly string[];
-      }>;
-   };
-   isMobile: boolean;
+   item: FilteredNavItem;
    pathname: string;
-   onClick: () => void;
+   /** No trilho: os itens abrem num balão ao lado. */
+   soIcone: boolean;
+   onNavigate?: () => void;
 }
 
+/** Grupo do menu. Só o da tela atual nasce aberto. */
 export default function SidebarCollapse({
    item,
    pathname,
-   onClick,
-   isMobile = false,
+   soIcone,
+   onNavigate,
 }: SidebarCollapseProps) {
    const Icon = item.icon;
-   const hasActiveChild = item.children?.some(
-      (child) =>
-         pathname === child.path || pathname.startsWith(child.path + "/")
-   );
-   const [isOpen, setIsOpen] = usePersistedState<boolean>(
-      `sidebar:${item.label}`,
-      true
-   );
+   const filhos = item.children ?? [];
+   const atual = filhos.some((f) => estaEm(pathname, f.path));
+   const [aberto, setAberto] = useState(atual);
+   const [balao, setBalao] = useState(false);
+
+   useEffect(() => {
+      if (atual) setAberto(true);
+   }, [atual]);
+
+   const lista = (onClick?: () => void) =>
+      filhos.map((f) => (
+         <li key={f.path}>
+            <SidebarItem
+               item={f}
+               isActive={estaEm(pathname, f.path)}
+               onClick={onClick}
+               isChild
+            />
+         </li>
+      ));
+
+   if (soIcone) {
+      return (
+         <Popover open={balao} onOpenChange={setBalao}>
+            <Tooltip content={item.label} side="right" disabled={balao}>
+               <PopoverTrigger
+                  className={cn(
+                     LINHA,
+                     "data-popup-open:bg-slate-200",
+                     atual && [ATUAL, "before:-left-2"]
+                  )}
+               >
+                  <Icon aria-hidden />
+                  <span className="sr-only">{item.label}</span>
+                  <HiChevronRight
+                     aria-hidden
+                     className="absolute right-0 size-3!"
+                  />
+               </PopoverTrigger>
+            </Tooltip>
+            <PopoverContent side="right" align="start" className="w-56">
+               <PopoverTitle className="border-primary-600 border-t-2 px-3 py-2 tracking-wide text-slate-700 uppercase">
+                  {item.label}
+               </PopoverTitle>
+               <ul className="space-y-px border-t border-slate-200 p-1">
+                  {lista(() => setBalao(false))}
+               </ul>
+            </PopoverContent>
+         </Popover>
+      );
+   }
 
    return (
-      <div className="space-y-1">
-         {/* Botão do collapse */}
-         <button
-            onClick={() => setIsOpen(!isOpen)}
-            /* Mesma razão do SidebarItem: faixa da largura da gaveta cobra
-               32px de altura, não 44 — e o `py-2.5` já entrega 40px. */
-            className={`focus-visible:ring-primary-600 flex w-full items-center justify-between gap-2.5 rounded px-3.5 py-2.5 text-sm transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none ${
-               hasActiveChild
-                  ? "bg-primary-50 text-primary-700"
-                  : "text-gray-700 hover:bg-gray-100"
-            } `}
-            aria-expanded={isOpen}
+      <Collapsible.Root open={aberto} onOpenChange={setAberto}>
+         <Collapsible.Trigger
+            className={cn(
+               LINHA,
+               atual && "text-primary-700 [&>svg]:text-primary-600 font-bold",
+               // Recolhido, a tela atual sai de vista: o grupo a representa.
+               atual && !aberto && "bg-primary-50"
+            )}
          >
-            <div className="flex items-center gap-2.5">
-               <Icon className="h-4 w-4 shrink-0" />
-               <span className="font-medium">{item.label}</span>
-            </div>
-            <IoChevronDown
-               className={`h-4 w-4 transition-transform duration-200 ${
-                  isOpen ? "rotate-180" : ""
-               }`}
+            <Icon aria-hidden />
+            <span className="flex-1 truncate">{item.label}</span>
+            <HiChevronDown
+               aria-hidden
+               className={cn("transition-transform", !aberto && "-rotate-90")}
             />
-         </button>
-
-         {/* Submenu */}
-         <div
-            className={`grid transition-[grid-template-rows] duration-200 ease-in-out ${
-               isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-            }`}
-         >
-            <div className="overflow-hidden">
-               <div className="ml-4 space-y-1 border-l-2 border-gray-200 pl-1">
-                  {item.children?.map((child) => (
-                     <SidebarItem
-                        key={child.path}
-                        item={child}
-                        isMobile={isMobile}
-                        isActive={
-                           pathname === child.path ||
-                           pathname.startsWith(child.path + "/")
-                        }
-                        onClick={onClick}
-                        isChild
-                     />
-                  ))}
-               </div>
-            </div>
-         </div>
-      </div>
+         </Collapsible.Trigger>
+         <Collapsible.Panel className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0">
+            <ul className="ml-5 space-y-px border-l border-slate-200 pb-1 pl-2">
+               {lista(onNavigate)}
+            </ul>
+         </Collapsible.Panel>
+      </Collapsible.Root>
    );
 }
