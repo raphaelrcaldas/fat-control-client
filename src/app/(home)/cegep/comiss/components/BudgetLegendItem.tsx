@@ -3,7 +3,7 @@ import clsx from "clsx";
 interface BudgetLegendItemProps {
    /** Rótulo curto da fatia (Pago, Previsto, Disponível, nome do cenário…). */
    label: string;
-   /** Valor já formatado — sempre na linha de baixo, nunca ao lado do rótulo. */
+   /** Valor já formatado. */
    valor: string;
    dotClass: string;
    textClass: string;
@@ -15,9 +15,8 @@ interface BudgetLegendItemProps {
  * Item de legenda das barras de orçamento — usado pelo `GestaoFiscalCard` e
  * pela `BudgetBar` do sandbox de propostas, que precisam ler igual.
  *
- * Rótulo em cima, valor embaixo: em linha única o par "PAGO R$ 814.339,22"
- * quebrava no meio quando o card ficava estreito, e um item ia parar sozinho
- * numa segunda linha desalinhado dos outros.
+ * Rótulo em cima, valor embaixo. Em contêiner estreito, onde os três valores
+ * se sobrepunham, cada item ocupa a linha toda, com o valor à direita.
  */
 export function BudgetLegendItem({
    label,
@@ -29,7 +28,7 @@ export function BudgetLegendItem({
    return (
       <div
          className={clsx(
-            "flex flex-col items-center gap-0.5 text-center",
+            "flex items-center justify-between gap-2 @[290px]:flex-col @[290px]:justify-start @[290px]:gap-0.5 @[290px]:text-center",
             textClass,
             className
          )}
@@ -41,7 +40,7 @@ export function BudgetLegendItem({
             />
             {label}
          </span>
-         <span className="text-xs leading-4 font-semibold tabular-nums">
+         <span className="text-xs leading-4 font-semibold whitespace-nowrap tabular-nums">
             {valor}
          </span>
       </div>

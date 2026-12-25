@@ -19,8 +19,8 @@ import {
    FaRegMoneyBillAlt,
 } from "react-icons/fa";
 import { HiOutlineAdjustments } from "react-icons/hi";
-import { useState, useMemo } from "react";
-import { formatDateFull, isoStrToDate } from "@/../utils/dateHandler";
+import { useState, useMemo, type ReactNode } from "react";
+import { isoDateToString, isoStrToDate } from "@/../utils/dateHandler";
 import { realCurrency } from "utils/financeiro";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
@@ -31,6 +31,7 @@ import { ComissSubheader } from "./components/ComissSubheader";
 import { StatusComissChip } from "./components/comissChips";
 import { GestaoFiscalRowCard } from "./components/GestaoFiscalRowCard";
 import { COMISS_TABLE_THEME } from "./comissTableTheme";
+import { FOLGA_SETA, TituloCurto } from "./components/tableComiss";
 import { progressColor } from "./comissDerivacoes";
 import {
    SortableHeadCell,
@@ -110,9 +111,10 @@ export function GestaoFiscalPage() {
    }, [data?.comissionamentos, sortConfig, ano]);
 
    const renderHeader = (
-      label: string,
+      label: ReactNode,
       sortKey: SortKey,
-      align: "left" | "center" | "right" = "center"
+      align: "left" | "center" | "right" = "center",
+      folga?: string
    ) => (
       <SortableHeadCell
          label={label}
@@ -120,7 +122,10 @@ export function GestaoFiscalPage() {
          sortConfig={sortConfig}
          onSort={requestSort}
          align={align}
-         headerClass="bg-slate-50 whitespace-nowrap hover:bg-slate-100"
+         headerClass={clsx(
+            "bg-slate-50 whitespace-nowrap hover:bg-slate-100",
+            folga
+         )}
       />
    );
 
@@ -290,13 +295,37 @@ export function GestaoFiscalPage() {
                         <TableHead>
                            <TableRow>
                               {renderHeader("Militar", "militar", "left")}
-                              {renderHeader("Abertura", "data_ab")}
-                              {renderHeader("Fechamento", "data_fc")}
+                              {renderHeader(
+                                 <TituloCurto
+                                    curto="Abert."
+                                    inteiro="Abertura"
+                                 />,
+                                 "data_ab",
+                                 "center",
+                                 FOLGA_SETA
+                              )}
+                              {renderHeader(
+                                 <TituloCurto
+                                    curto="Fech."
+                                    inteiro="Fechamento"
+                                 />,
+                                 "data_fc",
+                                 "center",
+                                 FOLGA_SETA
+                              )}
                               {renderHeader("Valor Ab.", "valor_ab")}
                               {renderHeader("Valor Fc.", "valor_fc")}
                               {renderHeader("Impacto", "impacto")}
                               {renderHeader("Status", "status")}
-                              {renderHeader("Completude", "completude")}
+                              {renderHeader(
+                                 <TituloCurto
+                                    curto="Compl."
+                                    inteiro="Completude"
+                                 />,
+                                 "completude",
+                                 "center",
+                                 "pr-5 pl-3"
+                              )}
                            </TableRow>
                         </TableHead>
                         <TableBody className="divide-y divide-slate-200">
@@ -341,7 +370,7 @@ export function GestaoFiscalPage() {
                                        )}
                                     >
                                        <span
-                                          className="block max-w-40 truncate uppercase xl:max-w-64"
+                                          className="block max-w-33 truncate uppercase lg:max-w-40 xl:max-w-64"
                                           title={`${c.user?.p_g ?? ""} ${
                                              c.user?.nome_guerra ?? ""
                                           }`.trim()}
@@ -362,7 +391,7 @@ export function GestaoFiscalPage() {
                                                 : "text-slate-500"
                                           )}
                                        >
-                                          {formatDateFull(c.data_ab)}
+                                          {isoDateToString(c.data_ab)}
                                        </span>
                                     </TableCell>
                                     <TableCell className="w-px text-center whitespace-nowrap">
@@ -375,7 +404,7 @@ export function GestaoFiscalPage() {
                                           )}
                                        >
                                           {c.data_fc
-                                             ? formatDateFull(c.data_fc)
+                                             ? isoDateToString(c.data_fc)
                                              : "—"}
                                        </span>
                                     </TableCell>
@@ -408,20 +437,26 @@ export function GestaoFiscalPage() {
                                        {realCurrency(impacto)}
                                     </TableCell>
                                     <TableCell className="w-px text-center whitespace-nowrap">
-                                       <StatusComissChip status={c.status} />
+                                       <StatusComissChip
+                                          status={c.status}
+                                          className="max-w-16 xl:max-w-20"
+                                       />
                                     </TableCell>
                                     <TableCell className="w-px">
                                        {/* Percentual ao lado da barra, nao
                                            acima: empilhado, o par custava duas
-                                           alturas de texto por linha. */}
+                                           alturas de texto por linha. Abaixo
+                                           de `xl`, so o percentual. */}
                                        <div className="flex items-center justify-center gap-2">
-                                          <Progress
-                                             progress={c.completude}
-                                             size="sm"
-                                             color={progressColor(c)}
-                                             textLabel={`Completude ${c.completude}%`}
-                                             className="w-16 xl:w-20"
-                                          />
+                                          <div className="hidden xl:block">
+                                             <Progress
+                                                progress={c.completude}
+                                                size="sm"
+                                                color={progressColor(c)}
+                                                textLabel={`Completude ${c.completude}%`}
+                                                className="w-20"
+                                             />
+                                          </div>
                                           <span className="w-9 shrink-0 text-right text-xs font-medium text-slate-600 tabular-nums">
                                              {c.completude}%
                                           </span>

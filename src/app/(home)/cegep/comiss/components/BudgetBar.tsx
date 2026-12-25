@@ -142,29 +142,32 @@ export function BudgetBar({ total, segments, remainder }: BudgetBarProps) {
             )}
          </div>
 
-         {/* Mesma grade de três colunas do `GestaoFiscalCard`. */}
-         <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-2">
-            {segments
-               .filter((s) => !s.omitirLegenda)
-               .map((s) => (
-                  <BudgetLegendItem
-                     key={s.id}
-                     label={s.label}
-                     valor={realCurrency(s.value)}
-                     dotClass={s.dotClass}
-                     textClass={s.textClass}
-                  />
-               ))}
+         {/* Três colunas só quando três valores cabem lado a lado; em cartão
+             estreito, uma linha por item. */}
+         <div className="@container mt-3">
+            <div className="grid gap-x-2 gap-y-1 @[290px]:grid-cols-3 @[290px]:gap-y-2">
+               {segments
+                  .filter((s) => !s.omitirLegenda)
+                  .map((s) => (
+                     <BudgetLegendItem
+                        key={s.id}
+                        label={s.label}
+                        valor={realCurrency(s.value)}
+                        dotClass={s.dotClass}
+                        textClass={s.textClass}
+                     />
+                  ))}
 
-            {remainder && (
-               <BudgetLegendItem
-                  label={remainder.label}
-                  valor={realCurrency(Math.abs(remainder.value))}
-                  dotClass={remainder.dotClass}
-                  textClass={remainder.textClass}
-                  className="col-start-3"
-               />
-            )}
+               {remainder && (
+                  <BudgetLegendItem
+                     label={remainder.label}
+                     valor={realCurrency(Math.abs(remainder.value))}
+                     dotClass={remainder.dotClass}
+                     textClass={remainder.textClass}
+                     className="@[290px]:col-start-3"
+                  />
+               )}
+            </div>
          </div>
       </div>
    );

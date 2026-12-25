@@ -2,7 +2,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { Progress } from "flowbite-react";
 import { HiChevronRight } from "react-icons/hi";
-import { formatDateFull, isoStrToDate } from "@/../utils/dateHandler";
+import { isoDateToString, isoStrToDate } from "@/../utils/dateHandler";
 import { realCurrency } from "utils/financeiro";
 import type { ComissList } from "services/routes/cegep/comiss";
 import { StatusComissChip } from "./comissChips";
@@ -40,7 +40,7 @@ export function GestaoFiscalRowCard({
          /* Espinha da linha, como na aba Registros: aqui ela marca se o
             comissionamento ainda está aberto no exercício. */
          className={clsx(
-            "focus-visible:outline-primary-600 block border-l-4 px-4 py-3 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50",
+            "focus-visible:outline-primary-600 block border-l-4 px-3 py-3 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50",
             comiss.status === "aberto"
                ? "border-l-emerald-500"
                : "border-l-slate-300"
@@ -79,16 +79,16 @@ export function GestaoFiscalRowCard({
          {/* Abertura e fechamento com o valor de cada ponta. A parcela que NÃO
              recai sobre o exercício exibido fica em cinza — por cor e peso, e
              não por `opacity`, que derrubaria o contraste abaixo de AA. */}
-         <div className="mt-1.5 flex items-center gap-4 text-xs whitespace-nowrap">
+         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 text-xs whitespace-nowrap">
             <PontaFiscal
                label="Ab."
-               data={formatDateFull(comiss.data_ab)}
+               data={isoDateToString(comiss.data_ab)}
                valor={realCurrency(comiss.valor_aj_ab)}
                dentroDoExercicio={anoAb === ano}
             />
             <PontaFiscal
                label="Fc."
-               data={comiss.data_fc ? formatDateFull(comiss.data_fc) : "—"}
+               data={comiss.data_fc ? isoDateToString(comiss.data_fc) : "—"}
                valor={
                   comiss.valor_aj_fc > 0
                      ? realCurrency(comiss.valor_aj_fc)

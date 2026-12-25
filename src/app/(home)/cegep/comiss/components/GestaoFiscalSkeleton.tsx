@@ -7,6 +7,7 @@ import {
    TableCell,
 } from "flowbite-react";
 import { COMISS_TABLE_THEME } from "../comissTableTheme";
+import { FOLGA_SETA, TituloCurto } from "./tableComiss";
 
 const Bar = ({ className = "" }: { className?: string }) => (
    <div className={`animate-pulse rounded bg-slate-200 ${className}`} />
@@ -17,15 +18,24 @@ const FaintBar = ({ className = "" }: { className?: string }) => (
 );
 
 const COLUMNS = [
-   "Militar",
-   "Abertura",
-   "Fechamento",
-   "Valor Ab.",
-   "Valor Fc.",
-   "Impacto",
-   "Status",
-   "Completude",
-] as const;
+   { titulo: "Militar" },
+   {
+      titulo: <TituloCurto curto="Abert." inteiro="Abertura" />,
+      classe: FOLGA_SETA,
+   },
+   {
+      titulo: <TituloCurto curto="Fech." inteiro="Fechamento" />,
+      classe: FOLGA_SETA,
+   },
+   { titulo: "Valor Ab." },
+   { titulo: "Valor Fc." },
+   { titulo: "Impacto" },
+   { titulo: "Status" },
+   {
+      titulo: <TituloCurto curto="Compl." inteiro="Completude" />,
+      classe: "pr-5 pl-3",
+   },
+];
 
 interface GestaoFiscalSkeletonProps {
    rows?: number;
@@ -57,17 +67,19 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
                      <FaintBar className="h-4 w-12" />
                   </div>
                   <Bar className="h-2.5 w-full rounded-full" />
-                  {/* Legenda: rótulo em cima, valor embaixo, 3 colunas */}
-                  <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
-                     {Array.from({ length: 3 }).map((_, j) => (
-                        <div
-                           key={j}
-                           className="flex flex-col items-center gap-1"
-                        >
-                           <FaintBar className="h-4 w-16" />
-                           <FaintBar className="h-4 w-20" />
-                        </div>
-                     ))}
+                  {/* Legenda: 3 colunas ou, em cartão estreito, uma linha por item */}
+                  <div className="@container mt-3">
+                     <div className="grid gap-x-2 gap-y-1 @[290px]:grid-cols-3">
+                        {Array.from({ length: 3 }).map((_, j) => (
+                           <div
+                              key={j}
+                              className="flex items-center justify-between gap-0.5 @[290px]:flex-col"
+                           >
+                              <FaintBar className="h-4 w-16" />
+                              <FaintBar className="h-4 w-20" />
+                           </div>
+                        ))}
+                     </div>
                   </div>
                </div>
             ))}
@@ -86,7 +98,7 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
                {Array.from({ length: rows }).map((_, i) => (
                   <li
                      key={i}
-                     className="border-l-4 border-l-slate-200 px-4 py-3"
+                     className="border-l-4 border-l-slate-200 px-3 py-3"
                   >
                      <div className="flex items-center gap-2">
                         <Bar className="h-4 flex-1" />
@@ -99,7 +111,7 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
                         <Bar className="ml-auto h-1.5 w-16 shrink-0" />
                         <FaintBar className="h-4 w-8 shrink-0" />
                      </div>
-                     <div className="mt-1.5 flex items-center gap-4">
+                     <div className="mt-1.5 flex items-center gap-2.5">
                         <FaintBar className="h-4 w-36" />
                         <FaintBar className="h-4 w-36" />
                      </div>
@@ -111,16 +123,16 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
                <Table striped className="text-xs" theme={COMISS_TABLE_THEME}>
                   <TableHead>
                      <TableRow>
-                        {COLUMNS.map((label, i) => (
+                        {COLUMNS.map(({ titulo, classe }, i) => (
                            <TableHeadCell
-                              key={label}
+                              key={i}
                               className={
                                  i === 0
                                     ? "bg-slate-50"
-                                    : "bg-slate-50 text-center whitespace-nowrap"
+                                    : `bg-slate-50 text-center whitespace-nowrap ${classe ?? ""}`
                               }
                            >
-                              {label}
+                              {titulo}
                            </TableHeadCell>
                         ))}
                      </TableRow>
@@ -130,29 +142,29 @@ export function GestaoFiscalSkeleton({ rows = 8 }: GestaoFiscalSkeletonProps) {
                         <TableRow key={i} className="bg-white">
                            {/* Militar — coluna elástica, com a espinha */}
                            <TableCell className="border-l-4 border-l-slate-200">
-                              <Bar className="h-4 w-40" />
+                              <Bar className="h-4 w-33 lg:w-40" />
                            </TableCell>
                            <TableCell className="w-px">
-                              <Bar className="mx-auto h-4 w-16" />
+                              <Bar className="mx-auto h-4 w-14.5" />
                            </TableCell>
                            <TableCell className="w-px">
-                              <Bar className="mx-auto h-4 w-16" />
+                              <Bar className="mx-auto h-4 w-14.5" />
                            </TableCell>
                            <TableCell className="w-px">
-                              <Bar className="mx-auto h-4 w-20" />
+                              <Bar className="mx-auto h-4 w-17.5" />
                            </TableCell>
                            <TableCell className="w-px">
-                              <Bar className="mx-auto h-4 w-20" />
+                              <Bar className="mx-auto h-4 w-17.5" />
                            </TableCell>
                            <TableCell className="w-px">
-                              <Bar className="mx-auto h-4 w-20" />
+                              <Bar className="mx-auto h-4 w-17.5" />
                            </TableCell>
                            <TableCell className="w-px">
-                              <Bar className="mx-auto h-5 w-20" />
+                              <Bar className="mx-auto h-5.5 w-16 xl:w-20" />
                            </TableCell>
                            <TableCell className="w-px">
                               <div className="flex items-center justify-center gap-2">
-                                 <Bar className="h-1.5 w-16 xl:w-20" />
+                                 <Bar className="hidden h-1.5 w-20 xl:block" />
                                  <Bar className="h-3 w-9 shrink-0" />
                               </div>
                            </TableCell>
