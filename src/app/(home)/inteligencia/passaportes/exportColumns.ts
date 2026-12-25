@@ -10,9 +10,10 @@ import { getDateStatus, getStatusConfig } from "./utils/dateStatus";
 import { getStatusPassaporteConfig } from "./utils/statusPassaporte";
 
 /**
- * Identidade que a projecao de passaportes nao carrega (`id_fab`, `ult_promo`,
- * `unidade`) ou que fica de fora de proposito (PII, mesmo a que a listagem
- * traz). Sem hidratacao: a planilha sai so do que a tela ja tem em memoria.
+ * Identidade que a projecao de passaportes nao carrega (`id_fab`, `unidade`) ou
+ * que fica de fora de proposito (PII, mesmo a que a listagem traz, e
+ * `ult_promo`, que vem so para a ordem das linhas). Sem hidratacao: a planilha
+ * sai so do que a tela ja tem em memoria.
  */
 const OMIT: MilitarColumnKey[] = [
    ...MILITAR_HYDRATED_COLUMNS,

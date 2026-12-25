@@ -21,6 +21,7 @@ import { useExportCart } from "@/components/export/useExportCart";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
+import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { PASSAPORTES_EXPORT_COLUMNS } from "./exportColumns";
 import { PageHeader } from "@/components/header/PageHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -29,6 +30,15 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 // Fora do componente: identidade estavel, para o `toggle` do carrinho nao
 // mudar a cada render e derrubar o `memo` das linhas.
 const getTripId = (item: TripPassaporteOut) => item.trip_id;
+const antiguidade = ({ posto_ant, ult_promo, ant_rel }: TripPassaporteOut) => ({
+   posto: { ant: posto_ant },
+   ult_promo,
+   ant_rel,
+});
+// Empate pelo usuario, como a API: o id do carrinho e o do tripulante.
+const porAntiguidade = (a: TripPassaporteOut, b: TripPassaporteOut) =>
+   compareByAntiguidade(antiguidade(a), antiguidade(b)) ||
+   a.user_id - b.user_id;
 const getCartLabel = (item: TripPassaporteOut) =>
    `${item.p_g} ${item.nome_guerra}`;
 const NOUN = { one: "militar", many: "militares" };
@@ -67,7 +77,7 @@ export default function PassaportesPage() {
    // Carrinho de exportacao. A planilha sai so do que a listagem ja traz —
    // sem hidratacao por `POST /users/export`, porque nenhuma coluna de PII e
    // oferecida aqui.
-   const cart = useExportCart<TripPassaporteOut>(getTripId);
+   const cart = useExportCart<TripPassaporteOut>(getTripId, porAntiguidade);
    const [showCartDrawer, setShowCartDrawer] = useState(false);
    const [showExportModal, setShowExportModal] = useState(false);
 

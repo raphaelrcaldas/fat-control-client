@@ -31,6 +31,10 @@ export interface TripPassaporteOut {
    trip_id: number;
    user_id: number;
    p_g: string;
+   /** Antiguidade do posto (menor = mais antigo). */
+   posto_ant: number;
+   ult_promo: string | null;
+   ant_rel: number | null;
    quadro: string | null;
    esp: string | null;
    nome_guerra: string;
