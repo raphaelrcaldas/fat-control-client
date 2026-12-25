@@ -324,103 +324,11 @@
    animation-delay: calc(min(var(--i, 0), 5) * 30ms);
 }
 
-@keyframes chipIn {
-   from {
-      opacity: 0;
-   }
-   to {
-      opacity: 1;
-   }
-}
-
-/* Entrada do chip de coluna, quando uma coluna passa a ser exportada.
-
-   SÓ `opacity`, e é uma restrição e não preguiça: o chip carrega o `transform`
-   do dnd-kit no style inline, e animação de CSS ganha de style inline — uma
-   que também mexesse no transform sequestraria o deslocamento do arrasto pelos
-   240ms iniciais. O movimento de "abrir espaço" já vem dos vizinhos cedendo
-   lugar. */
-@utility animate-chip-in {
-   animation: chipIn 180ms var(--ease-out-quint) both;
-}
-
-/* ---------------------------------------------------------------------------
-   Gaveta de revisão (entrada E saída)
-
-   Diferente das animações acima, estas têm CONTRAPARTIDA DE SAÍDA, e isso muda
-   a regra do jogo em dois pontos:
-
-   1. `prefers-reduced-motion` aqui zera a DURAÇÃO (0.01ms), nunca
-      `animation: none` — é o que faz o bloco global no fim do arquivo. O
-      componente desmonta no `animationend`; sem animação o evento não
-      dispara e a gaveta ficaria pendurada na tela para sempre.
-
-   2. A entrada não leva `forwards`/`both`: terminada a animação o `transform`
-      volta a `none` sozinho. Um transform retido num `position: fixed` vira
-      bloco contentor para qualquer `fixed` DESCENDENTE, e não custa nada
-      evitá-lo. (O `ConfirmModal` do "Limpar tudo" não é um deles: o `Modal`
-      do flowbite-react 0.12.17 usa `FloatingPortal` e renderiza no `<body>`.
-      Isso, aliás, é o motivo de o `useDialogFocus` precisar ser suspenso
-      enquanto ele está aberto.)
---------------------------------------------------------------------------- */
-@keyframes drawerIn {
-   from {
-      transform: translateX(100%);
-   }
-}
-
-@keyframes drawerOut {
-   to {
-      transform: translateX(100%);
-   }
-}
-
-@keyframes veilIn {
-   from {
-      opacity: 0;
-   }
-}
-
-@keyframes veilOut {
-   to {
-      opacity: 0;
-   }
-}
-
-/* Some para o lado de onde o dedo empurraria: a linha sai por onde o botão
-   de remover está, e não some no lugar. */
-@keyframes rowOut {
-   to {
-      opacity: 0;
-      transform: translateX(20px);
-   }
-}
-
-@utility animate-drawer-in {
-   animation: drawerIn 260ms var(--ease-out-quint);
-}
-
-@utility animate-drawer-out {
-   animation: drawerOut 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-
-@utility animate-veil-in {
-   animation: veilIn 260ms ease-out;
-}
-
-@utility animate-veil-out {
-   animation: veilOut 200ms ease-in forwards;
-}
-
-@utility animate-row-out {
-   animation: rowOut 160ms ease-in forwards;
-}
-
 /* Barra de rolagem sóbria para container que rola na horizontal.
 
    A barra padrão do sistema é escura e destoa do resto da UI, e nas telas em
-   que o conteúdo é baixo (a tira de chips do modal de exportar tem 23px) ela
-   domina a faixa inteira. Aqui ela só troca de cor: os cinzas do slate.
+   que o conteúdo é baixo (a prévia da planilha, na exportação) ela domina a
+   faixa inteira. Aqui ela só troca de cor: os cinzas do slate.
 
    Só a cor mesmo — `scrollbar-width` aceita apenas palavra-chave, e o `thin`
    além de fino demais vira barra SOBREPOSTA no Firefox, que é justamente o
@@ -442,11 +350,10 @@ body {
    de anotar `motion-reduce:` componente a componente — antes, só ~9 de ~170
    skeletons se lembravam disso.
 
-   `0.01ms` e UMA iteração, nunca `animation: none`: quem desmonta no
-   `animationend` (gaveta de revisão, `ExportCartDrawer`) precisa que o evento
-   dispare; com `none` ele nunca vem e o painel fica preso na tela. O atraso
-   também zera, para o escalonamento (`animate-enter`) não segurar o item
-   invisível. */
+   `0.01ms` e UMA iteração, nunca `animation: none`: com `none` o
+   `animationend` não dispara, e quem espera por ele para desmontar fica preso
+   na tela. O atraso também zera, para o escalonamento (`animate-enter`) não
+   segurar o item invisível. */
 @media (prefers-reduced-motion: reduce) {
    *,
    *::before,
