@@ -44,7 +44,7 @@ export function DiariaHeader({
             <HeaderAction
                icon={HiPlus}
                label="Nova Diária"
-               color="light"
+               variant="outline"
                onClick={onCreateClick}
             />
          </SystemAdminOnly>

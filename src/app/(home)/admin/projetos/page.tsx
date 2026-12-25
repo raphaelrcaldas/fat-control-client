@@ -192,7 +192,7 @@ export default function AdminProjetosPage() {
             <HeaderAction
                icon={FaPlus}
                label="Novo projeto"
-               color="light"
+               variant="outline"
                onClick={() => {
                   setEditando(null);
                   setShowForm(true);

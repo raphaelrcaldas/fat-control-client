@@ -73,7 +73,7 @@ export default function QuadPage() {
                   href="/ops/quads/gerenciar"
                   icon={FaSliders}
                   label="Gerenciar"
-                  color="light"
+                  variant="outline"
                   className="hidden sm:flex"
                />
             </PermBased>

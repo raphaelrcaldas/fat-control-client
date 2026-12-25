@@ -44,7 +44,7 @@ export function MissionActionBar({
             {onClone && (
                <HeaderAction
                   size="xs"
-                  color="gray"
+                  variant="outline"
                   icon={FaRegClone}
                   label="Clonar"
                   onClick={onClone}
@@ -59,7 +59,7 @@ export function MissionActionBar({
          {!isNew && (
             <HeaderAction
                size="xs"
-               color="alternative"
+               variant="outline"
                icon={HiX}
                label="Cancelar"
                onClick={onCancelEdit}

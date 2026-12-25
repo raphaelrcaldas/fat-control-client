@@ -1,5 +1,5 @@
-import { Table, TableBody, TableRow, TableCell } from "flowbite-react";
-import { TRIP_TABLE_THEME } from "../tripTableTheme";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { TRIP_TABLE } from "../tripTableTheme";
 import { TripTableHead } from "./TripTableHead";
 
 type TripListSkeletonProps = {
@@ -48,16 +48,13 @@ export function TripListSkeleton({ rows = 10 }: TripListSkeletonProps) {
          </ul>
 
          {/* Desktop */}
-         <div
-            aria-hidden
-            className="@container hidden min-h-96 overflow-x-auto md:block"
-         >
-            <Table theme={TRIP_TABLE_THEME}>
+         <div aria-hidden className="@container hidden min-h-96 md:block">
+            <Table className={TRIP_TABLE}>
                <TripTableHead />
-               <TableBody className="divide-y divide-slate-100">
+               <TableBody>
                   {Array.from({ length: rows }).map((_, i) => (
                      <TableRow key={i}>
-                        <TableCell className="pr-0 2xl:pr-0">
+                        <TableCell className="pr-0">
                            <Bar className="h-[20px] w-[20px]" tone="soft" />
                         </TableCell>
                         <TableCell>

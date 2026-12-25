@@ -69,7 +69,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                   <PermBased resource="cegep.comiss" requiredPerm="create">
                      <HeaderAction
                         size="xs"
-                        color="light"
+                        variant="outline"
                         icon={RiFileExcel2Fill}
                         iconClassName="text-green-600"
                         label="Planilha"
@@ -82,7 +82,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                      />
                      <HeaderAction
                         size="xs"
-                        color="light"
+                        variant="outline"
                         icon={HiDocumentText}
                         iconClassName="text-blue-600"
                         label="Apostila"

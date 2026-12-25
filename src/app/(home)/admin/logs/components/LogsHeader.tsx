@@ -60,7 +60,7 @@ export function LogsHeader({
             icon={HiRefresh}
             label="Atualizar"
             aria-label="Atualizar registros"
-            color="light"
+            variant="outline"
             onClick={onRefresh}
             disabled={isFetching}
             iconClassName={clsx(isFetching && "animate-spin")}

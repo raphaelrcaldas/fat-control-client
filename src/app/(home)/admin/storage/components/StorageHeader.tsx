@@ -56,7 +56,7 @@ export function StorageHeader({
             icon={HiRefresh}
             label="Atualizar"
             aria-label="Atualizar estatísticas do storage"
-            color="light"
+            variant="outline"
             onClick={onRefresh}
             disabled={isFetching}
             iconClassName={clsx(isFetching && "animate-spin")}

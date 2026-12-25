@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+
+import { useState } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MultiSelect } from "@/components/ui/multi-select";
+
+afterEach(cleanup);
+
+const opcoes = (n: number) =>
+   Array.from({ length: n }, (_, i) => ({
+      value: `v${i}`,
+      label: `Opção ${i}`,
+   }));
+
+function Tela({ n, inicial = [] }: { n: number; inicial?: string[] }) {
+   const [sel, setSel] = useState<string[]>(inicial);
+   return (
+      <MultiSelect
+         label="Função"
+         options={opcoes(n)}
+         selected={sel}
+         onChange={setSel}
+      />
+   );
+}
+
+const campo = () => screen.getByRole("combobox", { name: /^Função/ });
+
+/** O item só aceita o clique que começou nele. */
+function marcar(nome: string) {
+   const item = screen.getByRole("option", { name: nome });
+   fireEvent.pointerDown(item, { pointerType: "mouse" });
+   fireEvent.mouseDown(item);
+   fireEvent.click(item);
+}
+
+describe("MultiSelect", () => {
+   it("marca várias sem fechar, e o nome acessível diz quais", async () => {
+      render(<Tela n={3} />);
+      fireEvent.click(campo());
+      await screen.findByRole("option", { name: "Opção 0" });
+      marcar("Opção 0");
+      expect(campo().textContent).toBe("Opção 0");
+      marcar("Opção 2");
+      expect(campo().textContent).toBe("Função2");
+      expect(campo().getAttribute("aria-label")).toBe(
+         "Função, Opção 0, Opção 2"
+      );
+   });
+
+   it("Limpar desmarca tudo", async () => {
+      render(<Tela n={3} inicial={["v0", "v1"]} />);
+      fireEvent.click(campo());
+      fireEvent.click(await screen.findByText("Limpar"));
+      expect(campo().textContent).toBe("Função");
+      expect(screen.queryByText("Limpar")).toBeNull();
+   });
+
+   it("busca só em lista longa", async () => {
+      const { unmount } = render(<Tela n={8} />);
+      fireEvent.click(campo());
+      await screen.findByRole("option", { name: "Opção 0" });
+      expect(screen.queryByLabelText("Buscar em Função")).toBeNull();
+      unmount();
+
+      render(<Tela n={9} />);
+      fireEvent.click(campo());
+      fireEvent.change(await screen.findByLabelText("Buscar em Função"), {
+         target: { value: "8" },
+      });
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+         "Opção 8",
+      ]);
+   });
+
+   it("valor fora do catálogo aparece como veio", () => {
+      render(<Tela n={2} inicial={["xx"]} />);
+      expect(campo().textContent).toBe("xx");
+   });
+});

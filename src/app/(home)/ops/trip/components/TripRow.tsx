@@ -1,4 +1,6 @@
-import { Checkbox, TableRow, TableCell } from "flowbite-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TableCell, TableRow } from "@/components/ui/table";
+import { useRef } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { HiChevronRight } from "react-icons/hi";
@@ -15,23 +17,42 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
    const user = trip.user;
    const href = trip.id != null ? `/ops/trip/${trip.id}` : null;
 
+   const linkRef = useRef<HTMLAnchorElement>(null);
+
    return (
       <TableRow
-         // O `hover:bg-gray-50` do `hoverable` apagaria o tom da selecao sob o
-         // mouse; marcada, a linha escurece no proprio tom.
+         // A linha inteira leva ao link da seta, que segue sendo o único
+         // ponto de teclado e leitor de tela.
+         onClick={(e) => {
+            const alvo = e.target as Element;
+            if (alvo.closest("a, button, label")) return;
+            if (window.getSelection()?.toString()) return;
+            const { ctrlKey, metaKey, shiftKey } = e;
+            linkRef.current?.dispatchEvent(
+               new MouseEvent("click", {
+                  bubbles: true,
+                  cancelable: true,
+                  ctrlKey,
+                  metaKey,
+                  shiftKey,
+               })
+            );
+         }}
+         // Marcada, a linha escurece no proprio tom sob o mouse.
          className={clsx(
-            "group",
-            checked && "bg-primary-50/60 hover:bg-primary-50"
+            checked
+               ? "bg-primary-50/60 hover:bg-primary-50"
+               : "hover:bg-gray-50",
+            href && "cursor-pointer"
          )}
       >
          {/* A `<label>` ocupa a celula inteira, para a sobra em volta do
              quadrinho tambem marcar em vez de ser area morta. */}
-         <TableCell className="w-10 p-0 2xl:p-0">
+         <TableCell className="w-10 p-0">
             <label className="flex cursor-pointer items-center py-2 pl-3 2xl:pl-5">
                <Checkbox
-                  color="primary"
                   checked={checked}
-                  onChange={() => onToggle(trip)}
+                  onCheckedChange={() => onToggle(trip)}
                   aria-label={`Selecionar ${user.posto.short} ${user.nome_guerra}`}
                />
             </label>
@@ -40,11 +61,11 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
             {user.posto.short}
          </TableCell>
 
-         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase @[960px]:table-cell">
+         <TableCell className="hidden whitespace-nowrap text-slate-600 uppercase @[960px]:table-cell">
             {user.quadro}
          </TableCell>
 
-         <TableCell className="hidden whitespace-nowrap text-slate-500 uppercase @[960px]:table-cell">
+         <TableCell className="hidden whitespace-nowrap text-slate-600 uppercase @[960px]:table-cell">
             {user.esp}
          </TableCell>
 
@@ -100,6 +121,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
          <TableCell className="text-right">
             {href && (
                <Link
+                  ref={linkRef}
                   href={href}
                   aria-label={`Detalhes de ${user.nome_guerra}`}
                   title={`Detalhes de ${user.nome_guerra.toUpperCase()}`}

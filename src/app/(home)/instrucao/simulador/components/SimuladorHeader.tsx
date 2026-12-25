@@ -39,7 +39,7 @@ export default function SimuladorHeader({
             <HeaderAction
                icon={HiFilter}
                label="Filtros"
-               color="light"
+               variant="outline"
                className="px-2.5 sm:px-3"
                onClick={onToggleFilters}
                aria-expanded={showFilters}

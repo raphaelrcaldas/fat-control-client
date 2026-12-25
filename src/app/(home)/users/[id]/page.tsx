@@ -246,7 +246,7 @@ export default function UserDetailsPage() {
                   <PermBased resource="users" requiredPerm="delete">
                      <HeaderAction
                         size="xs"
-                        color="light"
+                        variant="outline"
                         icon={MdDelete}
                         iconClassName="text-red-600"
                         label="Excluir"

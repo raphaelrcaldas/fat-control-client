@@ -1,4 +1,5 @@
-import { Checkbox, TableHead, TableHeadCell, TableRow } from "flowbite-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type TripTableHeadProps = {
    /**
@@ -26,21 +27,17 @@ export function TripTableHead({ selection }: TripTableHeadProps) {
       selection.selected === selection.total;
 
    return (
-      <TableHead>
+      <TableHeader className="sticky -top-2 z-10 shadow-[0_1px_0_var(--border)]">
          <TableRow>
             {/* `w-10` e `pr-0`: o checkbox tem 20px, e o padding do tema
                 afastaria demais o P/G. */}
-            <TableHeadCell className="w-10 pr-0 2xl:pr-0">
+            <TableHead className="w-10 pr-0">
                {selection ? (
                   <Checkbox
-                     color="primary"
                      checked={all}
-                     ref={(el) => {
-                        // Estado indeterminado: parte da pagina marcada.
-                        if (el)
-                           el.indeterminate = selection.selected > 0 && !all;
-                     }}
-                     onChange={selection.onToggleAll}
+                     // Parte da página marcada.
+                     indeterminate={selection.selected > 0 && !all}
+                     onCheckedChange={selection.onToggleAll}
                      aria-label={
                         all
                            ? "Desmarcar todos desta página"
@@ -50,37 +47,27 @@ export function TripTableHead({ selection }: TripTableHeadProps) {
                ) : (
                   <div className="h-[20px] w-[20px] animate-pulse rounded bg-slate-200" />
                )}
-            </TableHeadCell>
-            <TableHeadCell className="w-20 whitespace-nowrap">
-               P/G
-            </TableHeadCell>
+            </TableHead>
+            <TableHead className="w-20">P/G</TableHead>
             {/* Largura da própria tabela, e não da janela: com o menu lateral
                 aberto a 1024 faltava espaço, e a seta de detalhes saía da tela. */}
-            <TableHeadCell className="hidden w-24 whitespace-nowrap @[960px]:table-cell">
+            <TableHead className="hidden w-24 @[960px]:table-cell">
                Quadro
-            </TableHeadCell>
-            <TableHeadCell className="hidden w-28 whitespace-nowrap @[960px]:table-cell">
+            </TableHead>
+            <TableHead className="hidden w-28 @[960px]:table-cell">
                Especialidade
-            </TableHeadCell>
-            <TableHeadCell className="w-44 whitespace-nowrap">
-               Nome de guerra
-            </TableHeadCell>
-            <TableHeadCell className="whitespace-nowrap">
-               Nome completo
-            </TableHeadCell>
-            <TableHeadCell className="w-24 text-center whitespace-nowrap">
-               Trigrama
-            </TableHeadCell>
-            <TableHeadCell className="w-28 text-center whitespace-nowrap">
-               Funções
-            </TableHeadCell>
-            <TableHeadCell className="hidden w-24 text-center whitespace-nowrap lg:table-cell">
+            </TableHead>
+            <TableHead className="w-44">Nome de guerra</TableHead>
+            <TableHead>Nome completo</TableHead>
+            <TableHead className="w-24 text-center">Trigrama</TableHead>
+            <TableHead className="w-28 text-center">Funções</TableHead>
+            <TableHead className="hidden w-24 text-center lg:table-cell">
                Status
-            </TableHeadCell>
-            <TableHeadCell className="w-16">
+            </TableHead>
+            <TableHead className="w-16">
                <span className="sr-only">Ações</span>
-            </TableHeadCell>
+            </TableHead>
          </TableRow>
-      </TableHead>
+      </TableHeader>
    );
 }

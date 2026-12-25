@@ -140,7 +140,7 @@ export default function TenantsPage() {
          <HeaderAction
             icon={FaPlus}
             label="Registrar Tenant"
-            color="light"
+            variant="outline"
             onClick={() => setShowRegisterModal(true)}
          />
       </PageHeader>

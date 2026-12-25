@@ -60,7 +60,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
             <PermBased resource="ops.operacoes" requiredPerm="create">
                <HeaderAction
                   size="xs"
-                  color="light"
+                  variant="outline"
                   icon={TbPencil}
                   label="Editar"
                   onClick={onEdit}
@@ -69,7 +69,7 @@ export function OperacaoIdentificacao({ op, onEdit, onDelete }: Props) {
             <PermBased resource="ops.operacoes" requiredPerm="delete">
                <HeaderAction
                   size="xs"
-                  color="light"
+                  variant="outline"
                   icon={TbTrash}
                   iconClassName="text-red-700"
                   label="Excluir"

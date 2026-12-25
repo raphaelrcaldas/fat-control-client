@@ -61,7 +61,7 @@ export function GerarGleDocxButton({ missao }: GerarGleDocxButtonProps) {
    return (
       <HeaderAction
          size="xs"
-         color="light"
+         variant="outline"
          icon={HiDocumentDownload}
          label="Documento"
          busy={gerando}

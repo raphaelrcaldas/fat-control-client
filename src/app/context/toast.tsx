@@ -196,7 +196,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             createPortal(
                <div
                   aria-live="assertive"
-                  className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto [body:has([data-testid=modal-overlay]_[role=dialog])_&]:top-0 [body:has([data-testid=modal-overlay]_[role=dialog])_&]:bottom-auto"
+                  className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto [body:has([data-testid=modal-overlay]_[role=dialog],[data-slot=dialog-content])_&]:top-0 [body:has([data-testid=modal-overlay]_[role=dialog],[data-slot=dialog-content])_&]:bottom-auto"
                >
                   {toasts.map((toast) => (
                      <ToastItem

@@ -99,7 +99,7 @@ export default function CleanupPage() {
                icon={HiRefresh}
                label="Atualizar"
                aria-label="Atualizar contagens"
-               color="light"
+               variant="outline"
                onClick={() => refetch()}
                disabled={isFetching}
                iconClassName={clsx(isFetching && "animate-spin")}

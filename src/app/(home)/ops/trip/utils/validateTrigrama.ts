@@ -1,21 +1,7 @@
-/**
- * Valida se a tecla pressionada é válida para um campo de trigrama
- * Permite apenas letras (a-z, A-Z) e teclas de navegação
- */
+/** Bloqueia só o caractere que não é letra. Teclas de comando (Enter, Tab,
+ *  setas, Esc) têm nome com mais de um caractere e passam. */
 export function isValidTrigramaKey(key: string): boolean {
-   const allowedNavigationKeys = [
-      "Backspace",
-      "Delete",
-      "Tab",
-      "ArrowLeft",
-      "ArrowRight",
-      "Home",
-      "End",
-   ];
-
-   return (
-      key.match(/^[a-zA-Z]$/) !== null || allowedNavigationKeys.includes(key)
-   );
+   return key.length > 1 || /^[a-zA-Z]$/.test(key);
 }
 
 /**

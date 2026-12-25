@@ -46,7 +46,7 @@ export function EsfAerHeader({
             href={`/estatistica/esfaer/historico?ano=${anoRef}`}
             icon={TbHistory}
             label="Histórico"
-            color="light"
+            variant="outline"
             size="xs"
             className="hidden sm:flex"
          />

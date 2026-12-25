@@ -382,11 +382,7 @@ describe("ops/trip — escolha no MultiSelect seguida de Limpar ou do X do chip"
    // valor exibido da tela. Se o MultiSelect guardasse um otimista próprio, ele
    // seguiria mostrando "2º Sgt" até o commit, com chip e botão já sumidos.
    const gatilho = () =>
-      screen
-         .getAllByRole("button")
-         .find(
-            (b) => b.getAttribute("aria-haspopup") === "listbox"
-         ) as HTMLButtonElement;
+      screen.getByRole("combobox", { name: /^Posto\/Graduação/ });
    const chip = (nome: string) =>
       screen.queryByRole("button", { name: `Remover filtro ${nome}` });
 

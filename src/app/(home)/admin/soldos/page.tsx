@@ -80,7 +80,7 @@ export default function SoldosPage() {
                <HeaderAction
                   icon={HiPlus}
                   label="Novo Soldo"
-                  color="light"
+                  variant="outline"
                   onClick={() => handleOpenModal()}
                />
             </SystemAdminOnly>

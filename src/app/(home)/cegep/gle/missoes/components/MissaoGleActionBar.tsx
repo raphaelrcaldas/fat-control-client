@@ -56,8 +56,8 @@ export function MissaoGleActionBar({
             <PermBased resource="cegep.gle" requiredPerm="delete">
                <HeaderAction
                   size="xs"
-                  color="red"
-                  outline
+                  variant="outline"
+                  iconClassName="text-red-700"
                   icon={HiTrash}
                   label="Excluir"
                   onClick={onDelete}

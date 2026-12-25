@@ -14,7 +14,10 @@ Leia `../docs/ai/WORKFLOW.md`, `../docs/ai/PROJECT_CONTEXT.md` e, em
 `../docs/ai/rules/`: `frontend.md`, `client-brand.md`, `tanstack-query.md` e
 `css-global.md`.
 
-A biblioteca de UI é **Flowbite React**, não shadcn.
+A biblioteca de UI é **Flowbite React**, em troca por shadcn/ui sobre Base UI
+(`../docs/ai/plans/frontend-shadcn.md`). O que já tem versão nova fica em
+`src/components/ui/`, com nome em minúsculas (`button`, `dialog`, `table`…);
+numa tela já migrada, use-a. Referência: `ops/trip` (lista e cadastro).
 
 Antes de dar uma tela por pronta, leia `../docs/ai/notes/frontend-armadilhas.md`
 e `../docs/ai/notes/ui-ux.md`: várias decisões visuais que parecem defeito são

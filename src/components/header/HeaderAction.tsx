@@ -1,11 +1,17 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import Link from "next/link";
-import { Badge, Button, Spinner, type ButtonProps } from "flowbite-react";
 import type { IconType } from "react-icons";
-import clsx from "clsx";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
-interface HeaderActionProps extends Omit<ButtonProps, "children" | "href"> {
+interface HeaderActionProps extends Omit<
+   ComponentProps<typeof Button>,
+   "children"
+> {
    icon: IconType;
    label: string;
    /** Troca o ícone pelo spinner, sem mudar o rótulo se `busyLabel` faltar. */
@@ -20,7 +26,8 @@ interface HeaderActionProps extends Omit<ButtonProps, "children" | "href"> {
 
 /**
  * Ação de cabeçalho: ícone e rótulo; no celular, só o ícone, com o rótulo
- * ainda lido pelo leitor de tela.
+ * ainda lido pelo leitor de tela. A principal da tela é cheia; as demais,
+ * `variant="outline"`.
  */
 export function HeaderAction({
    icon: Icon,
@@ -29,7 +36,7 @@ export function HeaderAction({
    busyLabel = label,
    iconClassName,
    count = 0,
-   color = "primary",
+   variant,
    size = "sm",
    className,
    title,
@@ -37,36 +44,41 @@ export function HeaderAction({
    ...props
 }: HeaderActionProps) {
    const texto = busy ? busyLabel : label;
+   const classes = cn("font-semibold", className);
+   const conteudo = (
+      <>
+         {busy ? (
+            <Spinner />
+         ) : (
+            <Icon aria-hidden className={cn("size-4", iconClassName)} />
+         )}
+         <span className="sr-only sm:not-sr-only">{texto}</span>
+         {count > 0 && <Badge>{count}</Badge>}
+      </>
+   );
+
+   if (href) {
+      return (
+         <Link
+            href={href}
+            title={title ?? texto}
+            className={buttonVariants({ variant, size, className: classes })}
+         >
+            {conteudo}
+         </Link>
+      );
+   }
 
    return (
       <Button
-         color={color}
+         variant={variant}
          size={size}
          aria-busy={busy}
          title={title ?? texto}
-         className={clsx("text-xs font-semibold whitespace-nowrap", className)}
+         className={classes}
          {...props}
-         {...(href ? { as: Link, href } : {})}
       >
-         {busy ? (
-            <Spinner
-               aria-hidden
-               size="sm"
-               color={color === "primary" ? "white" : "primary"}
-               className="sm:mr-2"
-            />
-         ) : (
-            <Icon
-               aria-hidden
-               className={clsx("size-4 sm:mr-2", iconClassName)}
-            />
-         )}
-         <span className="sr-only sm:not-sr-only">{texto}</span>
-         {count > 0 && (
-            <Badge color="primary" size="sm" className="ml-2">
-               {count}
-            </Badge>
-         )}
+         {conteudo}
       </Button>
    );
 }

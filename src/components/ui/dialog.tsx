@@ -1,0 +1,163 @@
+"use client";
+
+import { createContext, useContext, type ComponentProps } from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { HiX } from "react-icons/hi";
+import { cn } from "@/lib/utils";
+
+const DismissibleContext = createContext<boolean | null>(null);
+
+/** Verdadeiro dentro de um `Dialog`: lista aberta ali precisa de um fundo
+ *  próprio, senão o toque fora fecha a lista e a janela juntas. */
+export const useDentroDeDialog = () => useContext(DismissibleContext) !== null;
+
+type DialogProps = {
+   open: boolean;
+   onOpenChange: (open: boolean) => void;
+   /** `false` (envio em andamento): Esc e clique fora não fecham, e o X some. */
+   dismissible?: boolean;
+   children: React.ReactNode;
+};
+
+function Dialog({
+   open,
+   onOpenChange,
+   dismissible = true,
+   children,
+}: DialogProps) {
+   return (
+      <DismissibleContext value={dismissible}>
+         <DialogPrimitive.Root
+            open={open}
+            disablePointerDismissal={!dismissible}
+            onOpenChange={(aberto, detalhes) => {
+               if (!aberto && !dismissible) {
+                  detalhes.cancel();
+                  return;
+               }
+               onOpenChange(aberto);
+            }}
+         >
+            {children}
+         </DialogPrimitive.Root>
+      </DismissibleContext>
+   );
+}
+
+const TAMANHOS = {
+   md: "max-w-md",
+};
+
+/** Janela no meio da tela; abaixo de `md`, painel preso embaixo, na largura toda.
+ *
+ *  Sem animação de saída: telas que zeram o dado ao fechar piscariam vazias.
+ *  Centraliza por flex, nunca por `translate`: `transform` deslocaria as listas
+ *  em `position: fixed`. */
+function DialogContent({
+   size = "md",
+   className,
+   children,
+   ...props
+}: Omit<DialogPrimitive.Popup.Props, "className"> & {
+   size?: keyof typeof TAMANHOS;
+   className?: string;
+}) {
+   return (
+      <DialogPrimitive.Portal>
+         {/* `forceRender`: sem ele, o fundo de janela sobre janela não aparece. */}
+         <DialogPrimitive.Backdrop
+            forceRender
+            className="fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs transition-opacity duration-200 data-starting-style:opacity-0 motion-reduce:transition-none"
+         />
+         <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex items-end justify-center pt-4 md:items-center md:p-4">
+            <DialogPrimitive.Popup
+               data-slot="dialog-content"
+               className={cn(
+                  "bg-popover text-popover-foreground flex max-h-[90dvh] w-full flex-col rounded pb-[env(safe-area-inset-bottom)] shadow outline-hidden transition-[opacity,translate,scale] duration-200 ease-out data-starting-style:opacity-0 motion-reduce:transition-none max-md:max-w-none max-md:rounded-b-none max-md:data-starting-style:translate-y-full md:data-starting-style:scale-95",
+                  TAMANHOS[size],
+                  className
+               )}
+               {...props}
+            >
+               {children}
+            </DialogPrimitive.Popup>
+         </DialogPrimitive.Viewport>
+      </DialogPrimitive.Portal>
+   );
+}
+
+/** Título e X. A altura mínima é a do X, que some durante o envio. */
+function DialogHeader({
+   className,
+   children,
+   ...props
+}: ComponentProps<"div">) {
+   const dismissible = useContext(DismissibleContext);
+   return (
+      <div
+         data-slot="dialog-header"
+         className={cn(
+            "flex items-start justify-between gap-2 border-b border-gray-300 p-5",
+            className
+         )}
+         {...props}
+      >
+         <div className="min-h-8 min-w-0">{children}</div>
+         {dismissible && (
+            <DialogPrimitive.Close
+               aria-label="Fechar"
+               className="focus-visible:ring-primary rounded p-1.5 text-gray-400 outline-hidden hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-2"
+            >
+               <HiX aria-hidden className="size-5" />
+            </DialogPrimitive.Close>
+         )}
+      </div>
+   );
+}
+
+function DialogTitle({
+   className,
+   ...props
+}: Omit<DialogPrimitive.Title.Props, "className"> & { className?: string }) {
+   return (
+      <DialogPrimitive.Title
+         data-slot="dialog-title"
+         className={cn("text-base font-medium sm:text-lg", className)}
+         {...props}
+      />
+   );
+}
+
+/** Conteúdo; é ele que rola, com o título parado. */
+function DialogBody({ className, ...props }: ComponentProps<"div">) {
+   return (
+      <div
+         data-slot="dialog-body"
+         className={cn("min-h-0 flex-1 overflow-auto p-6", className)}
+         {...props}
+      />
+   );
+}
+
+/** Ações, sempre à vista: o `DialogBody` rola acima delas. */
+function DialogFooter({ className, ...props }: ComponentProps<"div">) {
+   return (
+      <div
+         data-slot="dialog-footer"
+         className={cn(
+            "border-border flex justify-end gap-3 border-t px-5 py-3 max-md:*:flex-1",
+            className
+         )}
+         {...props}
+      />
+   );
+}
+
+export {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+};

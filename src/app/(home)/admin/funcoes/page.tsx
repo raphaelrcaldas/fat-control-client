@@ -124,7 +124,7 @@ export default function AdminFuncoesPage() {
             <HeaderAction
                icon={FaPlus}
                label="Nova função"
-               color="light"
+               variant="outline"
                onClick={() => {
                   setEditando(null);
                   setShowForm(true);

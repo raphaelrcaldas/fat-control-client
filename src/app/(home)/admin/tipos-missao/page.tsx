@@ -122,7 +122,7 @@ export default function AdminTiposMissaoPage() {
             <HeaderAction
                icon={FaPlus}
                label="Novo tipo"
-               color="light"
+               variant="outline"
                onClick={() => {
                   setEditando(null);
                   setShowForm(true);

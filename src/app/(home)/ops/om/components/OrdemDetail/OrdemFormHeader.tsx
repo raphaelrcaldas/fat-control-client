@@ -105,7 +105,7 @@ export function OrdemFormHeader({
             <PermBased resource="ops.ordem_missao" requiredPerm="update">
                <HeaderAction
                   size="xs"
-                  color="light"
+                  variant="outline"
                   icon={HiPencil}
                   label="Editar"
                   onClick={onToggleReadOnly}
@@ -119,7 +119,7 @@ export function OrdemFormHeader({
          {isEditable && (hasChanges || !semRegistro) && (
             <HeaderAction
                size="xs"
-               color="gray"
+               variant="outline"
                icon={HiX}
                label={hasChanges ? "Descartar alterações" : "Cancelar"}
                onClick={onCancelEdit}
@@ -129,7 +129,7 @@ export function OrdemFormHeader({
          {isEditable && (
             <HeaderAction
                size="xs"
-               color="light"
+               variant="outline"
                type="submit"
                form="ordem-form"
                icon={HiSave}

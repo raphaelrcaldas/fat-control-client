@@ -1,17 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Select, Table, TableBody } from "flowbite-react";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Table, TableBody } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import clsx from "clsx";
 import { HiUserGroup } from "react-icons/hi";
 import { Pagination } from "@/components/Pagination";
-import { SearchUser } from "./components/searchUserTrip";
+import { TripRegister } from "./components/tripRegister";
 import { TripCard } from "./components/TripCard";
 import { TripFilters } from "./components/TripFilters";
 import { TripListSkeleton } from "./components/TripListSkeleton";
 import { TripRow } from "./components/TripRow";
 import { TripTableHead } from "./components/TripTableHead";
-import { TRIP_TABLE_THEME } from "./tripTableTheme";
+import { TRIP_TABLE } from "./tripTableTheme";
 import { PermBased } from "../../hooks/usePermBased";
 import { useTripList } from "./hooks/useTripList";
 import { useFuncoes } from "@/hooks/queries";
@@ -21,7 +23,6 @@ import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
 import { tripsExportColumns } from "./exportColumns";
 import type { Trip } from "./types/trip.types";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { PageHeader } from "@/components/header/PageHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
@@ -117,22 +118,23 @@ export default function TripPage() {
                     `${totalTrips} ${listaAtivos ? "ativos" : "inativos"}`
             }
          >
-            {/* No celular a ação de cadastro não acontece: a tela é de
-                consulta. */}
-            <div className="hidden md:block">
-               <PermBased resource={"ops.tripulantes"} requiredPerm={"create"}>
-                  <SearchUser onOpenChange={setCadastroAberto} />
-               </PermBased>
-            </div>
+            <PermBased resource={"ops.tripulantes"} requiredPerm={"create"}>
+               <TripRegister onOpenChange={setCadastroAberto} />
+            </PermBased>
          </PageHeader>
 
          {/* Card da lista */}
-         <div className="relative overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+         <div className="relative overflow-clip rounded border border-slate-200 bg-white shadow-sm">
             <TripFilters
                filters={filters}
                updateFilter={updateFilter}
                onClear={clearFilters}
                hasActiveFilters={hasActiveFilters}
+               resultado={
+                  isError || isFetching
+                     ? "Ver tripulantes"
+                     : `Ver ${totalTrips} ${totalTrips === 1 ? "tripulante" : "tripulantes"}`
+               }
                disabled={loading}
             />
 
@@ -179,19 +181,10 @@ export default function TripPage() {
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
                         : "Comece adicionando o primeiro tripulante ao sistema."}
                   </p>
-                  {listaFiltrada ? (
-                     <Button color="light" size="xs" onClick={clearFilters}>
+                  {listaFiltrada && (
+                     <Button variant="outline" size="xs" onClick={clearFilters}>
                         Limpar filtros
                      </Button>
-                  ) : (
-                     <div className="hidden md:block">
-                        <PermBased
-                           resource={"ops.tripulantes"}
-                           requiredPerm={"create"}
-                        >
-                           <SearchUser onOpenChange={setCadastroAberto} />
-                        </PermBased>
-                     </div>
                   )}
                </div>
             ) : (
@@ -220,8 +213,11 @@ export default function TripPage() {
                         ))}
                      </ul>
 
-                     <div className="@container hidden min-h-96 overflow-x-auto md:block">
-                        <Table hoverable theme={TRIP_TABLE_THEME}>
+                     <div className="@container hidden min-h-96 md:block">
+                        <Table
+                           className={TRIP_TABLE}
+                           containerClassName="overflow-x-visible"
+                        >
                            <TripTableHead
                               selection={{
                                  selected: selectedOnPage,
@@ -229,7 +225,7 @@ export default function TripPage() {
                                  onToggleAll: togglePage,
                               }}
                            />
-                           <TableBody className="divide-y divide-slate-100">
+                           <TableBody>
                               {trips.map((trip) => (
                                  <TripRow
                                     key={trip.id ?? trip.trig}
@@ -273,25 +269,24 @@ export default function TripPage() {
                            >
                               Por página:
                            </label>
-                           {/* `Select` do Flowbite, não `SelectDaUrl`: o
+                           {/* `NativeSelect`, não `SelectDaUrl`: o
                                valor é o EXIBIDO do hook, que o "Limpar" zera
                                junto dos demais controles. */}
-                           <Select
-                              id="perPage"
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              value={perPageExibido}
-                              onChange={(e) =>
-                                 handlePerPageChange(Number(e.target.value))
-                              }
-                              className="w-18"
-                           >
-                              {PER_PAGE_OPTIONS.map((option) => (
-                                 <option key={option} value={option}>
-                                    {option}
-                                 </option>
-                              ))}
-                           </Select>
+                           <div className="w-18">
+                              <NativeSelect
+                                 id="perPage"
+                                 value={perPageExibido}
+                                 onChange={(e) =>
+                                    handlePerPageChange(Number(e.target.value))
+                                 }
+                              >
+                                 {PER_PAGE_OPTIONS.map((option) => (
+                                    <option key={option} value={option}>
+                                       {option}
+                                    </option>
+                                 ))}
+                              </NativeSelect>
+                           </div>
                         </div>
                      </div>
                      {totalPages > 1 && (

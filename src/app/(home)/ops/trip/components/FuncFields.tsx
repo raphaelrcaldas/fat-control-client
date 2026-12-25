@@ -1,9 +1,10 @@
-import { Label, Select, TextInput } from "flowbite-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { OPER_LABELS } from "@/constants/tripulantes";
 import { useFuncoes } from "@/hooks/queries";
 import { useOrgProjetos } from "@/hooks/queries/useAeronaves";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 
 type FuncFieldsProps = {
    register: UseFormRegister<any>;
@@ -31,15 +32,13 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
    return (
       <div className="grid grid-cols-2 gap-3.5">
          <div className="flex flex-col gap-2">
-            <Label htmlFor="func" className="text-xs font-semibold">
+            <Label htmlFor="func" className="font-semibold">
                Função <span className="text-red-500">*</span>
             </Label>
-            <Select
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
+            <NativeSelect
                id="func"
                {...register("func", { required: "Função é obrigatória" })}
-               color={errors.func ? "failure" : "gray"}
+               aria-invalid={!!errors.func}
             >
                <option value="">Selecione</option>
                {funcoes.map((func) => (
@@ -47,7 +46,7 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
                      {func.nome}
                   </option>
                ))}
-            </Select>
+            </NativeSelect>
             {errors.func && (
                <p className="mt-1 text-xs text-red-600">
                   {String(errors.func.message)}
@@ -56,17 +55,15 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
          </div>
 
          <div className="flex flex-col gap-2">
-            <Label htmlFor="oper" className="text-xs font-semibold">
+            <Label htmlFor="oper" className="font-semibold">
                Operacionalidade <span className="text-red-500">*</span>
             </Label>
-            <Select
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
+            <NativeSelect
                id="oper"
                {...register("oper", {
                   required: "Operacionalidade é obrigatória",
                })}
-               color={errors.oper ? "failure" : "gray"}
+               aria-invalid={!!errors.oper}
             >
                <option value="">Selecione</option>
                {Object.entries(OPER_LABELS).map(([key, label]) => (
@@ -74,7 +71,7 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
                      {label}
                   </option>
                ))}
-            </Select>
+            </NativeSelect>
             {errors.oper && (
                <p className="mt-1 text-xs text-red-600">
                   {String(errors.oper.message)}
@@ -83,16 +80,14 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
          </div>
 
          <div className="flex flex-col gap-2">
-            <Label htmlFor="proj" className="text-xs font-semibold">
+            <Label htmlFor="proj" className="font-semibold">
                Projeto <span className="text-red-500">*</span>
             </Label>
-            <Select
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
+            <NativeSelect
                id="proj"
                disabled={loadingProjetos}
                {...register("proj", { required: "Projeto é obrigatório" })}
-               color={errors.proj ? "failure" : "gray"}
+               aria-invalid={!!errors.proj}
             >
                <option value="">
                   {loadingProjetos ? "Carregando..." : "Selecione"}
@@ -102,7 +97,7 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
                      {projeto.modelo.toUpperCase()}
                   </option>
                ))}
-            </Select>
+            </NativeSelect>
             {errors.proj && (
                <p className="mt-1 text-xs text-red-600">
                   {String(errors.proj.message)}
@@ -111,15 +106,13 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
          </div>
 
          <div className="flex flex-col gap-2">
-            <Label htmlFor="data_op" className="text-xs font-semibold">
+            <Label htmlFor="data_op" className="font-semibold">
                Data Operacional
                {currentOper !== "al" && (
                   <span className="text-red-500"> *</span>
                )}
             </Label>
-            <TextInput
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
+            <Input
                id="data_op"
                type="date"
                {...register("data_op", {
@@ -130,7 +123,7 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
                      return true;
                   },
                })}
-               color={errors.data_op ? "failure" : "gray"}
+               aria-invalid={!!errors.data_op}
             />
             {errors.data_op ? (
                <p className="mt-1 text-xs text-red-600">

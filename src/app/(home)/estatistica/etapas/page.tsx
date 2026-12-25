@@ -61,7 +61,7 @@ export default function EtapasPage() {
             <HeaderAction
                icon={HiFilter}
                label="Filtros"
-               color="light"
+               variant="outline"
                onClick={() => setShowFilters((v) => !v)}
                aria-expanded={showFilters}
                aria-controls="filtros-panel"

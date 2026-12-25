@@ -137,7 +137,7 @@ export default function OrganizacoesPage() {
             <HeaderAction
                icon={FaPlus}
                label="Nova Organização"
-               color="light"
+               variant="outline"
                onClick={handleOpenCreateModal}
             />
          )}
