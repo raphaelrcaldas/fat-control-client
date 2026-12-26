@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { IconType } from "react-icons";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { FaPlus } from "react-icons/fa6";
@@ -36,16 +36,18 @@ export type ColunaCadastro<T> = {
 };
 
 /**
- * Página de um cadastro do Sistema: lista sem filtro em que a linha abre a janela
- * de edição (`JanelaCadastro`). Em linhas no celular e em tabela a partir de `md`.
- * Referência: `admin/tipos-missao`.
+ * Página de um cadastro do Sistema: lista em que a linha abre a janela de edição
+ * (`JanelaCadastro`). Em linhas no celular e em tabela a partir de `md`.
+ * Referência: `admin/tipos-missao`; com filtro e grupos, `admin/diarias`.
  */
 export function ListaCadastro<T>({
    icon,
    title,
    nome,
    termo,
-   consulta: { data, isError, isFetching, error, refetch },
+   consulta,
+   filtros,
+   grupos,
    chave,
    rotulo,
    colunas,
@@ -61,7 +63,25 @@ export function ListaCadastro<T>({
    /** Do que é a lista, com artigo: "os projetos". */
    nome: string;
    termo: Termo;
-   consulta: UseQueryResult<T[]>;
+   consulta: Pick<
+      UseQueryResult<T[]>,
+      | "data"
+      | "isError"
+      | "isFetching"
+      | "isPlaceholderData"
+      | "error"
+      | "refetch"
+   >;
+   /** Faixa acima da lista. */
+   filtros?: ReactNode;
+   /** Separa a lista por grupo, cada um com o seu título. */
+   grupos?: {
+      de: (item: T) => number;
+      titulo: (grupo: number) => string;
+      /** Grupos que aparecem mesmo sem item. */
+      todos: number[];
+      vazio: string;
+   };
    chave: (item: T) => string | number;
    /** Como o item é chamado para leitor de tela. */
    rotulo: (item: T) => string;
@@ -77,11 +97,26 @@ export function ListaCadastro<T>({
    /** Outras janelas da tela. */
    children?: ReactNode;
 }) {
+   const { isError, isFetching, isPlaceholderData, error, refetch } = consulta;
+   // A lista vazia do filtro anterior não diz nada sobre o filtro novo.
+   const data =
+      isPlaceholderData && consulta.data?.length === 0
+         ? undefined
+         : consulta.data;
    const [aberta, setAberta] = useState<{ item: T | null } | null>(null);
    const abrir = (item: T | null) => setAberta({ item });
    if (!useIsSystemAdmin()) return <PermDenied />;
 
-   const tabela = (itens?: T[]) => (
+   const blocos: { titulo?: string; itens: T[] }[] = grupos
+      ? [...new Set([...grupos.todos, ...(data ?? []).map(grupos.de)])]
+           .sort((a, b) => a - b)
+           .map((g) => ({
+              titulo: grupos.titulo(g),
+              itens: (data ?? []).filter((item) => grupos.de(item) === g),
+           }))
+      : [{ itens: data ?? [] }];
+
+   const tabela = (carregada: boolean) => (
       <Table
          className="[--cell-px:--spacing(1.5)] xl:[--cell-px:--spacing(3)] [&_tr>:first-child]:pl-3 xl:[&_tr>:first-child]:pl-5"
          containerClassName="overflow-x-visible"
@@ -98,34 +133,61 @@ export function ListaCadastro<T>({
                </TableHead>
             </TableRow>
          </TableHeader>
-         <TableBody>
-            {itens
-               ? itens.map((item) => (
-                    <LinhaLista
-                       key={chave(item)}
-                       nome={rotulo(item)}
-                       onOpen={() => abrir(item)}
-                    >
-                       {colunas.map(({ label, className, celula }) => (
-                          <TableCell key={label} className={className}>
-                             {celula(item)}
-                          </TableCell>
-                       ))}
-                    </LinhaLista>
-                 ))
-               : Array.from({ length: 8 }, (_, i) => (
-                    <TableRow key={i}>
-                       {colunas.map(({ label, className, esqueleto }) => (
-                          <TableCell key={label} className={className}>
-                             <Skeleton className={cn("h-3", esqueleto)} />
-                          </TableCell>
-                       ))}
-                       <TableCell>
-                          <Skeleton className="ml-auto size-[26px]" />
-                       </TableCell>
-                    </TableRow>
-                 ))}
-         </TableBody>
+         {carregada ? (
+            blocos.map(({ titulo, itens }) => (
+               <TableBody
+                  key={titulo ?? ""}
+                  className="border-border not-first-of-type:border-t"
+               >
+                  {titulo && (
+                     <TableRow>
+                        <TableHead
+                           scope="rowgroup"
+                           colSpan={colunas.length + 1}
+                           className="font-semibold text-slate-700"
+                        >
+                           {titulo}
+                        </TableHead>
+                     </TableRow>
+                  )}
+                  {itens.map((item) => (
+                     <LinhaLista
+                        key={chave(item)}
+                        nome={rotulo(item)}
+                        onOpen={() => abrir(item)}
+                     >
+                        {colunas.map(({ label, className, celula }) => (
+                           <TableCell key={label} className={className}>
+                              {celula(item)}
+                           </TableCell>
+                        ))}
+                     </LinhaLista>
+                  ))}
+                  {itens.length === 0 && (
+                     <TableRow>
+                        <TableCell colSpan={colunas.length + 1}>
+                           {grupos?.vazio}
+                        </TableCell>
+                     </TableRow>
+                  )}
+               </TableBody>
+            ))
+         ) : (
+            <TableBody>
+               {Array.from({ length: 8 }, (_, i) => (
+                  <TableRow key={i}>
+                     {colunas.map(({ label, className, esqueleto }) => (
+                        <TableCell key={label} className={className}>
+                           <Skeleton className={cn("h-3", esqueleto)} />
+                        </TableCell>
+                     ))}
+                     <TableCell>
+                        <Skeleton className="ml-auto size-[26px]" />
+                     </TableCell>
+                  </TableRow>
+               ))}
+            </TableBody>
+         )}
       </Table>
    );
 
@@ -154,6 +216,8 @@ export function ListaCadastro<T>({
             <StaleNotice onRetry={refetch} retrying={isFetching} />
          )}
 
+         {filtros}
+
          {isError && !data ? (
             <ErrorState
                title={`Não foi possível carregar ${nome}`}
@@ -164,43 +228,64 @@ export function ListaCadastro<T>({
          ) : data?.length === 0 ? (
             <EmptyState icon={icon} titleAs="h2" {...vazio} />
          ) : (
-            <div className="overflow-clip rounded border border-slate-200 bg-white shadow-sm">
+            <div
+               // Troca de filtro: a lista do filtro anterior espera a nova.
+               inert={data && isPlaceholderData}
+               className={cn(
+                  "overflow-clip rounded border border-slate-200 bg-white shadow-sm transition-opacity",
+                  data && isPlaceholderData && "opacity-50"
+               )}
+            >
                {data ? (
                   <>
                      <ul className="divide-y divide-slate-100 md:hidden">
-                        {data.map((item) => (
-                           <li
-                              key={chave(item)}
-                              className="relative flex items-center gap-2 px-3.5 py-2 active:bg-slate-50"
-                           >
-                              {/* O `after` estende o toque à linha inteira; o que
+                        {blocos.map(({ titulo, itens }) => (
+                           <Fragment key={titulo ?? ""}>
+                              {titulo && (
+                                 <li className="bg-gray-50 px-3.5 py-2 text-xs font-semibold text-slate-700">
+                                    {titulo}
+                                 </li>
+                              )}
+                              {itens.map((item) => (
+                                 <li
+                                    key={chave(item)}
+                                    className="relative flex items-center gap-2 px-3.5 py-2 active:bg-slate-50"
+                                 >
+                                    {/* O `after` estende o toque à linha inteira; o que
                                   é clicável à direita fica por cima dele. */}
-                              <button
-                                 type="button"
-                                 aria-haspopup="dialog"
-                                 onClick={() => abrir(item)}
-                                 className="focus-visible:after:outline-primary-600 flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-[2px] focus-visible:after:-outline-offset-2 focus-visible:after:[outline-style:solid]"
-                              >
-                                 {linha(item)}
-                              </button>
-                              <span className="pointer-events-none relative z-1 flex shrink-0 items-center gap-1 text-xs text-slate-600 [&_button]:pointer-events-auto">
-                                 {colunas.map(
-                                    ({ label, noCelular, celula }) =>
-                                       noCelular && (
-                                          <span key={label}>
-                                             {celula(item)}
-                                          </span>
-                                       )
-                                 )}
-                              </span>
-                              <HiChevronRight
-                                 aria-hidden
-                                 className="size-4 shrink-0 text-slate-400"
-                              />
-                           </li>
+                                    <button
+                                       type="button"
+                                       aria-haspopup="dialog"
+                                       onClick={() => abrir(item)}
+                                       className="focus-visible:after:outline-primary-600 flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-[2px] focus-visible:after:-outline-offset-2 focus-visible:after:[outline-style:solid]"
+                                    >
+                                       {linha(item)}
+                                    </button>
+                                    <span className="pointer-events-none relative z-1 flex shrink-0 items-center gap-1 text-xs text-slate-600 [&_button]:pointer-events-auto">
+                                       {colunas.map(
+                                          ({ label, noCelular, celula }) =>
+                                             noCelular && (
+                                                <span key={label}>
+                                                   {celula(item)}
+                                                </span>
+                                             )
+                                       )}
+                                    </span>
+                                    <HiChevronRight
+                                       aria-hidden
+                                       className="size-4 shrink-0 text-slate-400"
+                                    />
+                                 </li>
+                              ))}
+                              {itens.length === 0 && (
+                                 <li className="px-3.5 py-2 text-xs text-slate-600">
+                                    {grupos?.vazio}
+                                 </li>
+                              )}
+                           </Fragment>
                         ))}
                      </ul>
-                     <div className="hidden md:block">{tabela(data)}</div>
+                     <div className="hidden md:block">{tabela(true)}</div>
                   </>
                ) : (
                   <div role="status">
@@ -229,7 +314,7 @@ export function ListaCadastro<T>({
                               </li>
                            ))}
                         </ul>
-                        <div className="hidden md:block">{tabela()}</div>
+                        <div className="hidden md:block">{tabela(false)}</div>
                      </div>
                   </div>
                )}

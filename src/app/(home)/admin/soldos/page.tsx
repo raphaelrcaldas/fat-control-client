@@ -1,176 +1,150 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { HiCurrencyDollar } from "react-icons/hi";
+import { ListaCadastro } from "@/components/lista/ListaCadastro";
+import { Badge } from "@/components/ui/badge";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useSoldos } from "@/hooks/queries";
-import { HiCurrencyDollar, HiPlus } from "react-icons/hi";
-import { SystemAdminOnly } from "../../hooks/useSystemAdmin";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { PageHeader } from "@/components/header/PageHeader";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { SoldoPublic } from "services/routes/admin/soldos";
-import { SoldoFormData } from "./schemas/soldoSchema";
-import { resolveMid, sortSoldosByAnt } from "./helpers/soldoHelpers";
-import { useSoldosFilters } from "./hooks/useSoldosFilters";
-import { useSoldoMutations } from "./hooks/useSoldoMutations";
-import SoldosFilters from "./components/SoldosFilters";
-import SoldoTable from "./components/SoldoTable";
-import SoldoTableSkeleton from "./components/SoldoTableSkeleton";
-import SoldoFormModal from "./components/SoldoFormModal";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { cn } from "@/lib/utils";
+import type { SoldoPublic } from "services/routes/admin/soldos";
+import { CIRCULO_LABELS, postoGradRecords } from "services/routes/postos";
+import {
+   colunasVigencia,
+   periodo,
+   SomenteVigentes,
+   StatusVigencia,
+   Valor,
+} from "../components/vigencia";
+import { SoldoModal } from "./SoldoModal";
+
+const CIRCULOS = [...new Set(postoGradRecords.map((p) => p.circulo))];
+
+const CIRCULO_COR: Record<string, string> = {
+   of_gen: "bg-red-100 text-red-800",
+   of_sup: "bg-cyan-100 text-cyan-800",
+   of_int: "bg-yellow-100 text-yellow-800",
+   of_sub: "bg-green-100 text-green-800",
+   grad: "bg-indigo-100 text-indigo-800",
+   praca: "bg-gray-100 text-gray-800",
+};
+
+const cor = (soldo: SoldoPublic) =>
+   CIRCULO_COR[soldo.posto_grad?.circulo ?? "praca"];
+const circuloDe = (soldo: SoldoPublic) =>
+   CIRCULO_LABELS[soldo.posto_grad?.circulo ?? ""] ?? "—";
+const posto = (soldo: SoldoPublic) => soldo.posto_grad?.mid ?? soldo.pg;
+
+const Sigla = ({ soldo }: { soldo: SoldoPublic }) => (
+   <Badge className={cn("w-9 shrink-0 justify-center uppercase", cor(soldo))}>
+      {soldo.pg}
+   </Badge>
+);
 
 export default function SoldosPage() {
-   const { circulo, setCirculo, onlyActive, setOnlyActive, queryParams } =
-      useSoldosFilters();
-   const [showModal, setShowModal] = useState(false);
-   const [editingSoldo, setEditingSoldo] = useState<SoldoPublic | null>(null);
-   const [soldoParaExcluir, setSoldoParaExcluir] = useState<SoldoPublic | null>(
-      null
+   const [circulo, setCirculo] = useState("");
+   const [vigentes, setVigentes] = useState(true);
+   const consulta = useSoldos({
+      circulo: circulo || undefined,
+      activeOnly: vigentes,
+   });
+   const { data } = consulta;
+   // Por antiguidade; no mesmo posto, a API já traz o mais novo antes.
+   const soldos = useMemo(
+      () =>
+         data?.toSorted(
+            (a, b) => (a.posto_grad?.ant ?? 0) - (b.posto_grad?.ant ?? 0)
+         ),
+      [data]
    );
 
-   const {
-      data: soldosData,
-      isLoading,
-      isFetching,
-      error,
-      refetch,
-   } = useSoldos(queryParams);
-   const soldos = useMemo(() => soldosData ?? [], [soldosData]);
-   const { save, remove, isSaving, isDeleting } = useSoldoMutations();
-
-   const sortedSoldos = useMemo(() => sortSoldosByAnt(soldos), [soldos]);
-
-   const handleOpenModal = (soldo: SoldoPublic | null = null) => {
-      setEditingSoldo(soldo);
-      setShowModal(true);
-   };
-
-   const handleCloseModal = () => {
-      setShowModal(false);
-      setEditingSoldo(null);
-   };
-
-   // Deixa a falha subir: o modal devolve o 422 aos campos e só fecha no
-   // caminho feliz.
-   const handleSubmit = async (formData: SoldoFormData): Promise<void> => {
-      await save(formData, editingSoldo);
-      handleCloseModal();
-   };
-
-   const handleConfirmDelete = async () => {
-      if (!soldoParaExcluir) return;
-      const ok = await remove(soldoParaExcluir);
-      if (ok) setSoldoParaExcluir(null);
-   };
-
-   const errorMessage = error instanceof Error ? error.message : null;
-   // Falha sem dado em tela: "Nenhum soldo encontrado" seria mentira
-   const semDado = Boolean(error) && !soldosData;
-   const hasFilters = Boolean(circulo) || onlyActive;
-
    return (
-      <div className="space-y-2">
-         <PageHeader
-            tone="system"
-            icon={HiCurrencyDollar}
-            section="Administração"
-            title="Soldos"
-         >
-            <SystemAdminOnly>
-               <HeaderAction
-                  icon={HiPlus}
-                  label="Novo Soldo"
-                  variant="outline"
-                  onClick={() => handleOpenModal()}
-               />
-            </SystemAdminOnly>
-         </PageHeader>
-
-         {/* Refetch que falhou com a tabela em tela: mantém e avisa */}
-         {error && soldosData && (
-            <StaleNotice
-               message={errorMessage ?? "Não foi possível atualizar os soldos"}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         )}
-
-         <SoldosFilters
-            circulo={circulo}
-            onCirculoChange={setCirculo}
-            onlyActive={onlyActive}
-            onOnlyActiveChange={setOnlyActive}
-            disabled={isLoading}
-         />
-
-         {!isLoading && !semDado && (
-            <p className="text-xs font-medium text-slate-400">
-               {sortedSoldos.length}{" "}
-               {sortedSoldos.length === 1
-                  ? "registro encontrado"
-                  : "registros encontrados"}
-            </p>
-         )}
-
-         {semDado ? (
-            <ErrorState
-               title="Não foi possível carregar os soldos"
-               error={error}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : (
-            <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-               {isLoading ? (
-                  <SoldoTableSkeleton />
-               ) : sortedSoldos.length === 0 ? (
-                  <div className="px-4 py-14 text-center">
-                     <p className="text-xs font-semibold text-slate-600">
-                        Nenhum soldo encontrado
-                     </p>
-                     <p className="mt-1 text-xs text-slate-400">
-                        {hasFilters
-                           ? "Não há registros para os filtros selecionados."
-                           : "Comece adicionando o primeiro registro de soldo."}
-                     </p>
-                  </div>
-               ) : (
-                  <div
-                     className={`transition-opacity ${
-                        isFetching ? "pointer-events-none opacity-50" : ""
-                     }`}
+      <ListaCadastro
+         icon={HiCurrencyDollar}
+         title="Soldos"
+         nome="os soldos"
+         termo={["soldo", "soldos"]}
+         consulta={{ ...consulta, data: soldos }}
+         filtros={
+            <div className="flex items-center gap-3">
+               <div className="min-w-0 flex-1 sm:max-w-52">
+                  <NativeSelect
+                     aria-label="Círculo"
+                     value={circulo}
+                     onChange={(e) => setCirculo(e.target.value)}
                   >
-                     <SoldoTable
-                        soldos={sortedSoldos}
-                        onEdit={handleOpenModal}
-                        onDelete={setSoldoParaExcluir}
-                     />
-                  </div>
-               )}
+                     <option value="">Todos os círculos</option>
+                     {CIRCULOS.map((c) => (
+                        <option key={c} value={c}>
+                           {CIRCULO_LABELS[c]}
+                        </option>
+                     ))}
+                  </NativeSelect>
+               </div>
+               <SomenteVigentes checked={vigentes} onChange={setVigentes} />
             </div>
+         }
+         chave={(soldo) => soldo.id}
+         rotulo={(soldo) => `${posto(soldo)}, ${periodo(soldo)}`}
+         colunas={[
+            {
+               label: "Posto/Graduação",
+               esqueleto: "h-5 w-28",
+               celula: (soldo) => (
+                  <span className="flex items-center gap-3 font-medium text-slate-800">
+                     <Sigla soldo={soldo} />
+                     {posto(soldo)}
+                  </span>
+               ),
+            },
+            {
+               label: "Círculo",
+               esqueleto: "h-5 w-24",
+               celula: (soldo) => (
+                  <Badge className={cor(soldo)}>{circuloDe(soldo)}</Badge>
+               ),
+            },
+            ...colunasVigencia<SoldoPublic>("Data início", "Data fim"),
+         ]}
+         linha={(soldo) => (
+            <>
+               <Sigla soldo={soldo} />
+               <span className="min-w-0 flex-1 text-xs text-slate-600">
+                  <span className="flex items-center gap-2 text-sm">
+                     <span
+                        className="truncate font-semibold text-slate-800"
+                        title={posto(soldo)}
+                     >
+                        {posto(soldo)}
+                     </span>
+                     {!vigentes && <StatusVigencia item={soldo} />}
+                     <span className="ml-auto">
+                        <Valor valor={soldo.valor} />
+                     </span>
+                  </span>
+                  <span className="flex justify-between gap-2">
+                     <span className="truncate" title={circuloDe(soldo)}>
+                        {circuloDe(soldo)}
+                     </span>
+                     <span className="shrink-0 tabular-nums">
+                        {periodo(soldo)}
+                     </span>
+                  </span>
+               </span>
+            </>
          )}
-
-         <ConfirmModal
-            show={soldoParaExcluir !== null}
-            title="Excluir soldo"
-            description={
-               soldoParaExcluir
-                  ? `O soldo de ${resolveMid(soldoParaExcluir)} será removido. As missões do período têm o custo recalculado.`
-                  : undefined
-            }
-            confirmButtonText="Sim, excluir"
-            isLoading={isDeleting}
-            onClose={() => setSoldoParaExcluir(null)}
-            onConfirm={handleConfirmDelete}
-         />
-
-         <SoldoFormModal
-            show={showModal}
-            editingSoldo={editingSoldo}
-            submitting={isSaving}
-            onClose={handleCloseModal}
-            onSubmit={handleSubmit}
-         />
-      </div>
+         linhasNoCelular={2}
+         novo="Novo soldo"
+         vazio={{
+            title: "Nenhum soldo encontrado",
+            description:
+               circulo || vigentes
+                  ? "Não há soldo para os filtros escolhidos."
+                  : "Cadastre o primeiro soldo.",
+         }}
+         janela={(soldo, onClose) => (
+            <SoldoModal soldo={soldo} onClose={onClose} />
+         )}
+      />
    );
 }

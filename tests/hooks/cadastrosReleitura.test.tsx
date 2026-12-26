@@ -18,8 +18,18 @@ vi.mock("services/routes/organizacoes", async (original) => ({
    ...(await original<object>()),
    updateOrganizacao: api.gravar,
 }));
+vi.mock("services/routes/admin/soldos", async (original) => ({
+   ...(await original<object>()),
+   updateSoldo: api.gravar,
+}));
+vi.mock("services/routes/admin/diarias", async (original) => ({
+   ...(await original<object>()),
+   updateDiariaValor: api.gravar,
+}));
 vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ activeOrg: null }) }));
 
+import { useUpdateDiariaValor } from "@/hooks/queries/useDiariaValores";
+import { useUpdateSoldo } from "@/hooks/queries/useSoldos";
 import { useSetFuncaoPosicoes } from "@/hooks/queries/useFuncoes";
 import { useUpdateOrganizacao } from "@/hooks/queries/useOrganizacoes";
 import { useUpdateTenant } from "@/hooks/queries/useTenants";
@@ -27,6 +37,8 @@ import { useUpdateTenant } from "@/hooks/queries/useTenants";
 afterEach(cleanup);
 
 const casos = [
+   ["soldo", useUpdateSoldo, { id: 1, data: {} }],
+   ["diária", useUpdateDiariaValor, { id: 1, data: {} }],
    ["posições", useSetFuncaoPosicoes, { cod: "mc", posicoes: [] }],
    ["organização", useUpdateOrganizacao, { sigla: "x", data: {} }],
    ["tenant", useUpdateTenant, { organizacaoId: "x", data: {} }],
@@ -57,6 +69,8 @@ it.each(casos)("%s: a gravação espera a releitura", async (_, hook, dados) => 
    });
    expect(terminou).toBe(true);
 
+   // O serviço de soldo e o de diária já lançam a recusa.
+   if (hook === useUpdateSoldo || hook === useUpdateDiariaValor) return;
    const errors = { "body.x": "ruim" };
    api.gravar.mockResolvedValueOnce({ ok: false, message: "não", errors });
    await act(async () => {

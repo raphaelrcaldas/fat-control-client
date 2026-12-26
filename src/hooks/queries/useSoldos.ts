@@ -57,9 +57,7 @@ export function useCreateSoldo() {
 
    return useMutation({
       mutationFn: (data: SoldoCreate) => createSoldo(data),
-      onSuccess: () => {
-         invalidateFinanceiro(queryClient, soldoKeys.all);
-      },
+      onSuccess: () => invalidateFinanceiro(queryClient, soldoKeys.all),
    });
 }
 
@@ -72,9 +70,7 @@ export function useUpdateSoldo() {
    return useMutation({
       mutationFn: ({ id, data }: { id: number; data: SoldoUpdate }) =>
          updateSoldo(id, data),
-      onSuccess: () => {
-         invalidateFinanceiro(queryClient, soldoKeys.all);
-      },
+      onSuccess: () => invalidateFinanceiro(queryClient, soldoKeys.all),
    });
 }
 
@@ -86,8 +82,6 @@ export function useDeleteSoldo() {
 
    return useMutation({
       mutationFn: (id: number) => deleteSoldo(id),
-      onSuccess: () => {
-         invalidateFinanceiro(queryClient, soldoKeys.all);
-      },
+      onSuccess: () => invalidateFinanceiro(queryClient, soldoKeys.all),
    });
 }

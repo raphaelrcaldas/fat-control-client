@@ -95,9 +95,7 @@ export function useCreateDiariaValor() {
 
    return useMutation({
       mutationFn: (data: DiariaValorCreate) => createDiariaValor(data),
-      onSuccess: () => {
-         invalidateFinanceiro(queryClient, diariaValorKeys.all);
-      },
+      onSuccess: () => invalidateFinanceiro(queryClient, diariaValorKeys.all),
    });
 }
 
@@ -110,9 +108,7 @@ export function useUpdateDiariaValor() {
    return useMutation({
       mutationFn: ({ id, data }: { id: number; data: DiariaValorUpdate }) =>
          updateDiariaValor(id, data),
-      onSuccess: () => {
-         invalidateFinanceiro(queryClient, diariaValorKeys.all);
-      },
+      onSuccess: () => invalidateFinanceiro(queryClient, diariaValorKeys.all),
    });
 }
 
@@ -124,8 +120,6 @@ export function useDeleteDiariaValor() {
 
    return useMutation({
       mutationFn: (id: number) => deleteDiariaValor(id),
-      onSuccess: () => {
-         invalidateFinanceiro(queryClient, diariaValorKeys.all);
-      },
+      onSuccess: () => invalidateFinanceiro(queryClient, diariaValorKeys.all),
    });
 }

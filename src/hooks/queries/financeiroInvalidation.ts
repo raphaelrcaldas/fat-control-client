@@ -23,13 +23,14 @@ export const comissKeys = {
 /**
  * Invalida os consumidores dos custos que o backend recalcula (missões,
  * comissionamentos e pagamentos). Não aguarda o refetch: quem chama não deve
- * bloquear a navegação.
+ * bloquear a navegação. Só a releitura do catálogo é devolvida, para a janela
+ * dele fechar com a lista já atual.
  */
 export function invalidateFinanceiro(
    queryClient: QueryClient,
    catalogKey?: QueryKey
 ) {
    const keys: QueryKey[] = [missaoKeys.all, comissKeys.all, pagamentoKeys.all];
-   if (catalogKey) keys.push(catalogKey);
    for (const queryKey of keys) queryClient.invalidateQueries({ queryKey });
+   return catalogKey && queryClient.invalidateQueries({ queryKey: catalogKey });
 }

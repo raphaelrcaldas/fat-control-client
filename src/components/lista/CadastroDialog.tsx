@@ -27,6 +27,7 @@ import {
    formatSaveError,
    translatePydanticMessage,
 } from "utils/apiErrors";
+import { toastSucesso } from "utils/toastSucesso";
 
 /** Cabeçalho da janela de um militar: "MJ Bastos" e, embaixo, quem é. */
 export function MilitarDialogHeader({
@@ -182,22 +183,40 @@ export function JanelaCadastro<F extends FieldValues>({
    const formRef = useRef<HTMLFormElement>(null);
    // O segundo de dois cliques chega antes de o botão desabilitar.
    const enviando = useRef(false);
+   const [dataIncompleta, setDataIncompleta] = useState<Path<F>>();
+   const alterado = isDirty || !!dataIncompleta;
    const [gravando, setGravando] = useState(false);
    const [descartando, setDescartando] = useState(false);
    const [perguntando, setPerguntando] = useState(false);
    const [excluindo, setExcluindo] = useState(false);
 
-   const falhou = (err: unknown, texto: string) =>
+   const falhou = (err: unknown, texto: string) => {
+      const message = formatSaveError(err, texto, { fields: rotulos });
       push({
-         message: formatSaveError(err, texto, { fields: rotulos }),
+         message,
          type: "error",
+         // Lista de campos ou de missões: tempo para ler.
+         ...(message.includes("\n") && { duration: 12000 }),
       });
+   };
+
+   /** O servidor pode ter gravado e devolvido pendências, uma por linha. */
+   const deuCerto = (resposta: unknown, texto: string) => {
+      const doServidor = (resposta as { message?: string | null } | undefined)
+         ?.message;
+      push(
+         doServidor?.includes("\n")
+            ? toastSucesso(doServidor, texto)
+            : { message: texto, type: "success" }
+      );
+      onClose();
+   };
 
    async function gravar(dados: F) {
       const foco = document.activeElement as HTMLElement | null;
       setGravando(true);
       try {
-         await salvar(
+         const resposta = await salvar(
             dados,
             (pedido) =>
                Object.fromEntries(
@@ -206,8 +225,7 @@ export function JanelaCadastro<F extends FieldValues>({
                   )
                ) as Partial<typeof pedido>
          );
-         push({ message: salvo, type: "success" });
-         onClose();
+         deuCerto(resposta, salvo);
       } catch (err: unknown) {
          // Os campos travados perderam o foco, e só o recebem depois de soltos.
          flushSync(() => setGravando(false));
@@ -225,8 +243,31 @@ export function JanelaCadastro<F extends FieldValues>({
       }
    }
 
+   /** Data pela metade chega ao formulário como "", igual a campo vazio: sem esta
+    *  conferência, seria gravada como sem data. */
+   function conferirDatas() {
+      const campo = [
+         ...formRef.current!.querySelectorAll<HTMLInputElement>(
+            'input[type="date"]'
+         ),
+      ].find(({ validity }) => validity.badInput)?.name as Path<F> | undefined;
+      if (dataIncompleta && campo !== dataIncompleta)
+         form.clearErrors(dataIncompleta);
+      setDataIncompleta(campo);
+      return campo;
+   }
+
    async function enviar(e: FormEvent) {
       e.preventDefault();
+      const campo = conferirDatas();
+      if (campo) {
+         form.setError(
+            campo,
+            { message: "Complete a data" },
+            { shouldFocus: true }
+         );
+         return;
+      }
       // Enter envia mesmo com o Salvar desabilitado.
       if (!isDirty || enviando.current) return;
       enviando.current = true;
@@ -240,9 +281,7 @@ export function JanelaCadastro<F extends FieldValues>({
    async function excluir() {
       setExcluindo(true);
       try {
-         await exclusao!.excluir();
-         push({ message: exclusao!.excluido, type: "success" });
-         onClose();
+         deuCerto(await exclusao!.excluir(), exclusao!.excluido);
       } catch (err: unknown) {
          falhou(err, "Erro ao excluir");
          setPerguntando(false);
@@ -251,14 +290,14 @@ export function JanelaCadastro<F extends FieldValues>({
       }
    }
 
-   const fechar = () => (isDirty ? setDescartando(true) : onClose());
+   const fechar = () => (alterado ? setDescartando(true) : onClose());
 
    return (
       <Dialog
          open
          onOpenChange={fechar}
          dismissible={!isSubmitting}
-         closeOnOutsideClick={!isDirty}
+         closeOnOutsideClick={!alterado}
       >
          <DialogContent
             size={size}
@@ -273,7 +312,15 @@ export function JanelaCadastro<F extends FieldValues>({
                <DialogTitle className="sm:text-base">{titulo}</DialogTitle>
             </DialogHeader>
             <DialogBody className="px-5 py-4">
-               <form ref={formRef} id={id} noValidate onSubmit={enviar}>
+               <form
+                  ref={formRef}
+                  id={id}
+                  noValidate
+                  // Dígito em data incompleta não dispara `change`.
+                  onKeyUp={conferirDatas}
+                  onChange={conferirDatas}
+                  onSubmit={enviar}
+               >
                   <fieldset disabled={gravando} className="min-w-0 space-y-3.5">
                      {children}
                   </fieldset>
@@ -285,7 +332,7 @@ export function JanelaCadastro<F extends FieldValues>({
                ocupado={isSubmitting}
                salvando={isSubmitting}
                impedimento={
-                  isDirty
+                  alterado
                      ? undefined
                      : novo
                        ? "Preencha os dados"

@@ -306,6 +306,9 @@ describe("cadastros do Sistema", () => {
       });
       await waitFor(() => expect(mocks.gravar).toHaveBeenCalledTimes(1));
       expect(screen.queryByRole("button", { name: "Fechar" })).toBeNull();
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(screen.getByText("Editar tipo 01TT")).toBeTruthy();
+      expect(screen.queryByText("Descartar alterações?")).toBeNull();
       await act(async () => soltar());
       expect(mocks.gravar).toHaveBeenCalledTimes(1);
    });

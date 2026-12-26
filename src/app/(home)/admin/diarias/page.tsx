@@ -1,181 +1,120 @@
 "use client";
 
-import clsx from "clsx";
-import { ErrorState } from "@/components/ui/ErrorState";
+import { useState } from "react";
+import { HiCurrencyDollar } from "react-icons/hi";
+import { ListaCadastro } from "@/components/lista/ListaCadastro";
 import { StaleNotice } from "@/components/ui/StaleNotice";
-import { GRUPO_PG_LABELS } from "./labels";
-import { useDiarias } from "./hooks/useDiarias";
-import { useDiariaForm } from "./hooks/useDiariaForm";
-import { DiariaHeader } from "./components/DiariaHeader";
-import { DiariaMobileCard } from "./components/DiariaMobileCard";
-import { DiariaTable } from "./components/DiariaTable";
-import { DiariaFormModal } from "./components/DiariaFormModal";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { DiariaSkeleton } from "./components/DiariaSkeleton";
+import { useDiariaValores, useGruposCidade } from "@/hooks/queries";
+import type { DiariaValorPublic } from "services/routes/admin/diarias";
+import {
+   colunasVigencia,
+   periodo,
+   SomenteVigentes,
+   StatusVigencia,
+   Valor,
+} from "../components/vigencia";
+import { DiariaModal } from "./DiariaModal";
+import { gruposPg, tituloCidade, tituloPg } from "./grupos";
 
 export default function DiariasPage() {
-   const {
-      valores,
-      isLoading,
-      isFetching,
-      error,
-      onlyActive,
-      setOnlyActive,
-      refetch,
-      cidadesByGrupo,
-      uniqueGruposCidade,
-      uniqueGruposPg,
-      descricaoCidade,
-      descricaoPg,
-   } = useDiarias();
+   const [vigentes, setVigentes] = useState(true);
+   const consulta = useDiariaValores({ activeOnly: vigentes });
+   const cidades = useGruposCidade();
 
-   const {
-      showModal,
-      showDeleteModal,
-      isCreating,
-      formData,
-      hasChanges,
-      isSubmitting,
-      isDeleting,
-      errors,
-      handleOpenModal,
-      handleOpenCreateModal,
-      handleCloseModal,
-      handleOpenDeleteModal,
-      handleCloseDeleteModal,
-      handleSubmit,
-      handleConfirmDelete,
-      updateField,
-   } = useDiariaForm();
-
-   // Sem a lista de valores, cada grupo diria "Nenhum valor cadastrado" e o
-   // contador "0 valor(es)": mentira depois de uma falha. Já a falha só dos
-   // grupos (cidade/posto) deixa os valores legíveis, sem as descrições.
-   const semValores = valores === undefined && !isLoading;
-   const blockingError = semValores ? error : null;
+   // Só o grupo 1 tem as cidades contadas nos dedos; sem elas, vale o título.
+   const cidade = (grupo: number) => {
+      if (grupo === 2) return "Demais Capitais";
+      if (grupo === 3) return "Demais Localidades";
+      return (
+         cidades.data
+            ?.filter((c) => c.grupo === grupo)
+            .map((c) => c.cidade?.nome)
+            .filter(Boolean)
+            .join(", ") || tituloCidade(grupo)
+      );
+   };
 
    return (
-      <div className="space-y-2">
-         <DiariaHeader
-            onlyActive={onlyActive}
-            onOnlyActiveChange={setOnlyActive}
-            onCreateClick={handleOpenCreateModal}
-         />
-
-         {blockingError && (
-            <ErrorState
-               title="Não foi possível carregar as diárias"
-               error={blockingError}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         )}
-
-         {/* Falha que não zera a tela (refetch ou grupos): aviso discreto */}
-         {error && !blockingError && (
-            <StaleNotice
-               message={error.message}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         )}
-
-         {!isLoading && valores && (
-            <p className="text-xs font-medium text-slate-400">
-               {valores?.length || 0} valor(es) · {uniqueGruposCidade.length}{" "}
-               grupo(s) de cidade
-            </p>
-         )}
-
-         {isLoading ? (
-            <DiariaSkeleton />
-         ) : semValores ? null : (
-            <div
-               className={clsx(
-                  "space-y-3 transition-opacity",
-                  isFetching && "opacity-50"
+      <ListaCadastro
+         icon={HiCurrencyDollar}
+         title="Diárias"
+         nome="as diárias"
+         termo={["valor", "valores"]}
+         consulta={{
+            ...consulta,
+            // O nome da linha depende das cidades; a nova tentativa não some com ela.
+            data: cidades.isFetched ? consulta.data : undefined,
+         }}
+         filtros={
+            <>
+               <SomenteVigentes checked={vigentes} onChange={setVigentes} />
+               {cidades.isFetched && !cidades.data && (
+                  <StaleNotice
+                     message="Não foi possível carregar os nomes das cidades"
+                     onRetry={cidades.refetch}
+                     retrying={cidades.isFetching}
+                  />
                )}
-            >
-               {uniqueGruposPg.map((grupoNum) => {
-                  const valoresGrupo = (valores || []).filter(
-                     (v) => v.grupo_pg === grupoNum
-                  );
-
-                  return (
-                     <div
-                        key={grupoNum}
-                        className="rounded border border-slate-200 bg-slate-50 p-3.5"
-                     >
-                        <div className="mb-3">
-                           <span className="text-sm font-medium text-gray-700">
-                              {GRUPO_PG_LABELS[grupoNum] || `Grupo ${grupoNum}`}
-                           </span>
-                        </div>
-
-                        {valoresGrupo.length === 0 ? (
-                           <p className="text-xs text-gray-500">
-                              Nenhum valor cadastrado
-                           </p>
-                        ) : (
-                           <>
-                              {/* Mobile: Cards */}
-                              <div className="space-y-2 md:hidden">
-                                 {valoresGrupo.map((valor) => (
-                                    <DiariaMobileCard
-                                       key={valor.id}
-                                       valor={valor}
-                                       cidades={
-                                          cidadesByGrupo.get(valor.grupo_cid) ||
-                                          []
-                                       }
-                                       onEdit={handleOpenModal}
-                                       onDelete={handleOpenDeleteModal}
-                                    />
-                                 ))}
-                              </div>
-
-                              {/* Desktop: Tabela */}
-                              <DiariaTable
-                                 valores={valoresGrupo}
-                                 cidadesByGrupo={cidadesByGrupo}
-                                 onEdit={handleOpenModal}
-                                 onDelete={handleOpenDeleteModal}
-                              />
-                           </>
-                        )}
-                     </div>
-                  );
-               })}
-            </div>
+            </>
+         }
+         grupos={{
+            de: (diaria) => diaria.grupo_pg,
+            titulo: tituloPg,
+            todos: gruposPg(),
+            vazio: vigentes
+               ? "Nenhum valor vigente"
+               : "Nenhum valor cadastrado",
+         }}
+         chave={(diaria) => diaria.id}
+         rotulo={(diaria) =>
+            `${tituloPg(diaria.grupo_pg)}, ${cidade(diaria.grupo_cid)}, ${periodo(diaria)}`
+         }
+         colunas={[
+            {
+               label: "Grupo cidade",
+               esqueleto: "w-44",
+               celula: (diaria) => (
+                  <span className="font-medium text-slate-800">
+                     {cidade(diaria.grupo_cid)}
+                  </span>
+               ),
+            },
+            ...colunasVigencia<DiariaValorPublic>("Início", "Fim"),
+         ]}
+         linha={(diaria) => (
+            <>
+               <span className="min-w-0 flex-1 text-xs text-slate-600">
+                  <span
+                     className="block truncate text-sm font-medium text-slate-800"
+                     title={cidade(diaria.grupo_cid)}
+                  >
+                     {cidade(diaria.grupo_cid)}
+                  </span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                     {periodo(diaria)}
+                     {!vigentes && <StatusVigencia item={diaria} />}
+                  </span>
+               </span>
+               <span className="shrink-0 text-sm">
+                  <Valor valor={diaria.valor} />
+               </span>
+            </>
          )}
-
-         {/* Edit/Create Modal */}
-         <DiariaFormModal
-            show={showModal}
-            isCreating={isCreating}
-            formData={formData}
-            hasChanges={hasChanges}
-            isSubmitting={isSubmitting}
-            errors={errors}
-            uniqueGruposCidade={uniqueGruposCidade}
-            uniqueGruposPg={uniqueGruposPg}
-            descricaoCidade={descricaoCidade}
-            descricaoPg={descricaoPg}
-            onClose={handleCloseModal}
-            onSubmit={handleSubmit}
-            onFieldChange={updateField}
-         />
-
-         {/* Delete Confirmation Modal */}
-         <ConfirmModal
-            show={showDeleteModal}
-            title="Excluir diária"
-            description="Deseja realmente excluir esta diária?"
-            confirmButtonText="Excluir"
-            isLoading={isDeleting}
-            onClose={handleCloseDeleteModal}
-            onConfirm={handleConfirmDelete}
-         />
-      </div>
+         linhasNoCelular={2}
+         novo="Nova diária"
+         vazio={{
+            title: "Nenhuma diária encontrada",
+            description: vigentes
+               ? "Nenhum valor está vigente hoje."
+               : "Cadastre o primeiro valor de diária.",
+         }}
+         janela={(diaria, onClose) => (
+            <DiariaModal
+               diaria={diaria}
+               cidade={diaria ? cidade(diaria.grupo_cid) : undefined}
+               onClose={onClose}
+            />
+         )}
+      />
    );
 }
