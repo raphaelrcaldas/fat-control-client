@@ -133,7 +133,12 @@ function NovaPromocaoModal({
                   >
                      <Input
                         type="date"
-                        {...register("data_promo", { required: "Obrigatório" })}
+                        max={todayIso()}
+                        {...register("data_promo", {
+                           required: "Obrigatório",
+                           validate: (data) =>
+                              data <= todayIso() || "Não pode ser futura",
+                        })}
                      />
                   </Field>
                </DialogBody>

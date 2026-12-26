@@ -128,10 +128,10 @@ describe("permissões", () => {
       expect(screen.getByRole("tab", { name: "Histórico" })).toBeTruthy();
    });
 
-   it("o próprio cadastro se edita sem permissão, mas sem Histórico", async () => {
+   it("o próprio cadastro se edita sem permissão, mas sem desativar nem Histórico", async () => {
       await abrir({ userId: 7 });
       expect(botao("Editar")).not.toBeNull();
-      expect(await menu()).toEqual(["Desativar usuário"]);
+      expect(botao("Mais ações")).toBeNull();
       expect(screen.queryByRole("tab", { name: "Histórico" })).toBeNull();
    });
 
@@ -269,6 +269,8 @@ describe("promoções", () => {
       fireEvent.click(botao("Registrar")!);
       expect(await screen.findAllByText("Obrigatório")).toHaveLength(2);
       digitar(/^Posto/, "1s");
+      digitar(/^Data/, "2999-01-01");
+      expect(await screen.findByText("Não pode ser futura")).toBeTruthy();
       digitar(/^Data/, "2025-12-01");
       fireEvent.click(botao("Registrar")!);
       await waitFor(() => expect(janela()).toBeNull());

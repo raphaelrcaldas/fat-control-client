@@ -114,12 +114,7 @@ export function MilitarRow({
 /** Ponto e palavra: a cor nunca é a única pista. */
 export function Situacao({ ativo }: { ativo: boolean }) {
    return (
-      <span
-         className={cn(
-            "inline-flex items-center gap-1.5",
-            ativo ? "text-slate-600" : "text-slate-500"
-         )}
-      >
+      <span className="inline-flex items-center gap-1.5 text-slate-600">
          <span
             aria-hidden
             className={cn(

@@ -84,6 +84,8 @@ export function TripFields({
             <NativeSelect
                {...register("oper", {
                   required: "Operacionalidade é obrigatória",
+                  // A data só é obrigatória para quem não é aluno.
+                  deps: ["data_op"],
                })}
             >
                <option value="">Selecione</option>

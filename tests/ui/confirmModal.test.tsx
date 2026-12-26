@@ -57,6 +57,24 @@ describe("ConfirmModal", () => {
       expect(screen.queryByRole("button", { name: "Fechar" })).toBeNull();
    });
 
+   it("clique duplo confirma uma vez; depois de terminar, confirma de novo", async () => {
+      const a = acoes();
+      let terminar = () => {};
+      a.onConfirm.mockImplementation(
+         () => new Promise<void>((ok) => (terminar = ok))
+      );
+      render(<ConfirmModal show title="X" {...a} />);
+      fireEvent.click(botao("Confirmar"));
+      fireEvent.click(botao("Confirmar"));
+      expect(a.onConfirm).toHaveBeenCalledOnce();
+
+      terminar();
+      await waitFor(() => {
+         fireEvent.click(botao("Confirmar"));
+         expect(a.onConfirm).toHaveBeenCalledTimes(2);
+      });
+   });
+
    it("sobre um Modal do Flowbite, Esc fecha só a confirmação", async () => {
       const a = acoes();
       const fecharDeBaixo = vi.fn();

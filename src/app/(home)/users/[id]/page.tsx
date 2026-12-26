@@ -123,7 +123,8 @@ export default function UserDetailsPage() {
    const verbo = user?.active ? "Desativar" : "Ativar";
 
    const acoes: MenuAction[] = [];
-   if (podeEditar)
+   // Ninguém desativa o próprio usuário: a API recusa.
+   if (podeEditar && !(user?.active && meuId === userId))
       acoes.push({
          label: `${verbo} usuário`,
          icon: user?.active ? HiBan : HiCheckCircle,

@@ -29,7 +29,8 @@ interface ConfirmModalProps {
    /** Desabilita só o botão de confirmar (ex: sem nada a confirmar). */
    confirmDisabled?: boolean;
    onClose: () => void;
-   onConfirm: () => void;
+   /** Devolvendo uma promessa, novos cliques são ignorados até ela terminar. */
+   onConfirm: () => void | Promise<unknown>;
    confirmButtonText?: string;
    cancelButtonText?: string;
 }
@@ -51,6 +52,19 @@ export function ConfirmModal({
    // Foco inicial no Cancelar: Enter logo após abrir não pode disparar a ação.
    const cancelRef = useRef<HTMLButtonElement>(null);
    const perigo = tone === "danger";
+   // O `isLoading` só chega no render seguinte; até lá, um clique duplo
+   // enviaria duas vezes.
+   const emCurso = useRef(false);
+
+   async function confirmar() {
+      if (emCurso.current) return;
+      emCurso.current = true;
+      try {
+         await onConfirm();
+      } finally {
+         emCurso.current = false;
+      }
+   }
 
    return (
       <Dialog open={show} onOpenChange={onClose} dismissible={!isLoading}>
@@ -85,7 +99,7 @@ export function ConfirmModal({
                <Button
                   variant={perigo ? "destructive-solid" : "default"}
                   size="sm"
-                  onClick={onConfirm}
+                  onClick={confirmar}
                   disabled={isLoading || confirmDisabled}
                   aria-busy={isLoading}
                >

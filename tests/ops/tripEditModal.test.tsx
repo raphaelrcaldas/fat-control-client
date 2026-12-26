@@ -82,6 +82,18 @@ describe("Editar tripulante", () => {
       ]);
    });
 
+   it("voltar a aluno tira o erro da data, que deixa de ser obrigatória", async () => {
+      render(tela());
+      digitar(/^Operacionalidade/, "in");
+      salvar();
+      await screen.findByText("Data operacional é obrigatória");
+      digitar(/^Operacionalidade/, "al");
+      expect(await screen.findByText("Opcional para alunos")).toBeTruthy();
+      expect(campo(/^Data Operacional/).getAttribute("aria-invalid")).not.toBe(
+         "true"
+      );
+   });
+
    it("trigrama vai em maiúsculas; sem mudança fecha sem gravar", async () => {
       render(tela());
       digitar(/^Trigrama/, "ABC");
