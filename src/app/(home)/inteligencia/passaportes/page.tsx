@@ -12,6 +12,7 @@ import {
    useExportCart,
 } from "@/components/export/useExportCart";
 import { PageHeader } from "@/components/header/PageHeader";
+import { MilitarDocsCardSkeleton } from "@/components/lista/MilitarCard";
 import { OffPageNotice } from "@/components/lista/MilitarRow";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -24,10 +25,7 @@ import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { EditPassaporteModal } from "./components/EditPassaporteModal";
 import { Filters } from "./components/Filters";
 import OrfaosAlert from "./components/OrfaosAlert";
-import {
-   PassaporteCard,
-   PassaporteCardSkeleton,
-} from "./components/PassaporteCard";
+import { PassaporteCard } from "./components/PassaporteCard";
 import { PassaportesResumo } from "./components/PassaportesResumo";
 import {
    PassaportesTable,
@@ -155,7 +153,7 @@ export default function PassaportesPage() {
                      <ul className="divide-y divide-slate-100 md:hidden">
                         {Array.from({ length: 10 }, (_, i) => (
                            <li key={i}>
-                              <PassaporteCardSkeleton />
+                              <MilitarDocsCardSkeleton />
                            </li>
                         ))}
                      </ul>

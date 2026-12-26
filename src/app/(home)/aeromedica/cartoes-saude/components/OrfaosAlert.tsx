@@ -19,13 +19,11 @@ export default function OrfaosAlert() {
    const totalMilitares = orfaos?.total_militares ?? 0;
    const partes: string[] = [];
    if (orfaos && orfaos.total_cartoes > 0) {
-      partes.push(
-         contar(orfaos.total_cartoes, ["cartão de saúde", "cartões de saúde"])
-      );
+      partes.push(contar(orfaos.total_cartoes, ["cartão", "cartões"]));
    }
    if (orfaos && orfaos.total_atas > 0) {
       partes.push(
-         `${contar(orfaos.total_atas, ["ata", "atas"])} ocupando ${formatSize(orfaos.atas_size)}`
+         `${contar(orfaos.total_atas, ["ata", "atas"])} (${formatSize(orfaos.atas_size)})`
       );
    }
 
@@ -39,8 +37,7 @@ export default function OrfaosAlert() {
                   {plural(totalMilitares, [
                      "militar inativo",
                      "militares inativos",
-                  ])}{" "}
-                  com documentos aeromédicos
+                  ])}
                   {partes.length > 0 && `: ${partes.join(" e ")}`}.
                </>
             }

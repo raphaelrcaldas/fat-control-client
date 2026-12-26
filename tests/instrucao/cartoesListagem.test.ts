@@ -7,12 +7,12 @@ import { DOC_FIELDS } from "@/app/(home)/instrucao/cartoes/cartoes.config";
 import type { DocKey } from "@/app/(home)/instrucao/cartoes/types";
 import {
    filtrarPilotos,
-   normalizar,
    ordenarPilotos,
    parseCartaoPresenca,
    piorStatus,
    type FiltrosLista,
 } from "@/app/(home)/instrucao/cartoes/utils/listagem";
+import { normalizar } from "@/utils/buscaNome";
 
 // Datas longe de hoje: o status não depende do dia em que o teste roda.
 const VENCIDA = "2000-01-01";

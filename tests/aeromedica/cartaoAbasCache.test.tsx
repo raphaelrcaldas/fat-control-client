@@ -21,12 +21,15 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 
-import AtasTab from "@/app/(home)/aeromedica/cartoes-saude/components/EditCartaoDrawer/AtasTab";
-import HistoricoTab from "@/app/(home)/aeromedica/cartoes-saude/components/EditCartaoDrawer/HistoricoTab";
+import { AtasSecao } from "@/app/(home)/aeromedica/cartoes-saude/components/AtasSecao";
+import HistoricoTab from "@/app/(home)/aeromedica/cartoes-saude/components/HistoricoTab";
 
 afterEach(cleanup);
 
-async function falharDepoisDeCarregar(aba: React.ReactNode, vazio: string) {
+async function falharDepoisDeCarregar(
+   aba: React.ReactNode,
+   vazio: string | RegExp
+) {
    const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
    });
@@ -41,12 +44,19 @@ describe("abas do cartão: atualização que falha", () => {
    it("Atas mantém o que carregou e avisa", async () => {
       api.getAtasByUser.mockResolvedValue([]);
       await falharDepoisDeCarregar(
-         <AtasTab userId={1} />,
-         "Nenhuma ata anexada"
+         <AtasSecao
+            item={{ user: { id: 1 }, cartao: null } as never}
+            conferindo={null}
+            setConferindo={vi.fn()}
+            leitura={{ isPending: false } as never}
+            envio={{ isPending: false } as never}
+            onCemal={vi.fn()}
+         />,
+         /Nenhuma ata anexada/
       );
 
       await screen.findByText("Atas desatualizadas");
-      screen.getByText("Nenhuma ata anexada");
+      screen.getByText(/Nenhuma ata anexada/);
       expect(screen.queryByText(/Não foi possível carregar/)).toBeNull();
    });
 

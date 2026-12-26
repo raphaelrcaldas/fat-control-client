@@ -20,7 +20,7 @@ import { useCartaoSaudeHistorico } from "@/hooks/queries";
 import { HISTORICO_LIMIT } from "services/routes/aeromedica/cartoesSaude";
 import type { UserActionLog } from "services/routes/logs";
 import { formatDateFull } from "utils/dateHandler";
-import HistoricoTabSkeleton from "./HistoricoTabSkeleton";
+import { AuditTimelineSkeleton } from "@/components/audit/AuditTimelineSkeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
@@ -171,7 +171,8 @@ export default function HistoricoTab({ userId }: { userId: number }) {
       refetch,
    } = useCartaoSaudeHistorico(userId);
 
-   if (isLoading) return <HistoricoTabSkeleton />;
+   // Um evento de uma linha é o caso comum: fingir mais faria a aba encolher.
+   if (isLoading) return <AuditTimelineSkeleton linhasPorEvento={[1]} />;
 
    // Falha de carga não pode se passar por "sem registros": a diferença entre
    // "nada aconteceu" e "não consegui ler" é o ponto de uma auditoria.

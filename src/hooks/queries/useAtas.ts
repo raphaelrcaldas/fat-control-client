@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+   useQuery,
+   useMutation,
+   useQueryClient,
+   type QueryClient,
+} from "@tanstack/react-query";
 import {
    extrairAta,
    uploadAta,
@@ -39,6 +44,15 @@ export function useAtasByUser(userId: number | undefined) {
 // Mutations
 // ========================================
 
+/** Atas do militar e lista de cartões, que muda com elas (CEMAL, clipe, cartão
+ *  criado pela ata). Quem grava espera as duas: a janela não pode oferecer
+ *  "cadastrar" um cartão que a ata acabou de criar. */
+const atualizarListas = (queryClient: QueryClient) =>
+   Promise.all([
+      queryClient.invalidateQueries({ queryKey: atasKeys.all }),
+      queryClient.invalidateQueries({ queryKey: cartoesSaudeKeys.lists() }),
+   ]);
+
 export function useExtrairAta() {
    return useMutation({
       mutationFn: async ({ userId, file }: { userId: number; file: File }) => {
@@ -62,14 +76,7 @@ export function useUploadAta() {
       }) => {
          return uploadAta(userId, file, dados);
       },
-      onSuccess: (_data, variables) => {
-         queryClient.invalidateQueries({
-            queryKey: atasKeys.byUser(variables.userId),
-         });
-         // Invalida cartões pois cemal pode ter sido atualizado
-         queryClient.invalidateQueries({
-            queryKey: cartoesSaudeKeys.lists(),
-         });
+      onSuccess: () => {
          // O anexo entra na mesma trilha de auditoria do cartão.
          queryClient.invalidateQueries({
             queryKey: cartoesSaudeKeys.historicos(),
@@ -80,6 +87,7 @@ export function useUploadAta() {
          });
          queryClient.invalidateQueries({ queryKey: indispKeys.all });
          queryClient.invalidateQueries({ queryKey: escalaKeys.all });
+         return atualizarListas(queryClient);
       },
    });
 }
@@ -93,14 +101,7 @@ export function useDeleteAta() {
       },
       onSuccess: () => {
          queryClient.invalidateQueries({
-            queryKey: atasKeys.all,
-         });
-         queryClient.invalidateQueries({
             queryKey: storageKeys.all,
-         });
-         // cemal_tem_ata e total_atas podem mudar
-         queryClient.invalidateQueries({
-            queryKey: cartoesSaudeKeys.lists(),
          });
          // A remoção entra na mesma trilha de auditoria do cartão.
          queryClient.invalidateQueries({
@@ -108,6 +109,7 @@ export function useDeleteAta() {
          });
          queryClient.invalidateQueries({ queryKey: indispKeys.all });
          queryClient.invalidateQueries({ queryKey: escalaKeys.all });
+         return atualizarListas(queryClient);
       },
    });
 }

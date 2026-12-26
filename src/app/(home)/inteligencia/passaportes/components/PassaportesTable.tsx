@@ -1,5 +1,10 @@
 import type { ComponentProps } from "react";
-import { MilitarRow, SelectAllHead } from "@/components/lista/MilitarRow";
+import {
+   MilitarCell,
+   MilitarRow,
+   SelectAllHead,
+} from "@/components/lista/MilitarRow";
+import { Validade } from "@/components/lista/Validade";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
    SortableHead,
@@ -11,8 +16,9 @@ import {
    TableRow,
 } from "@/components/ui/table";
 import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
-import type { Ordenacao, SortField } from "../types";
-import { Numero, Situacao, Validade } from "./celulas";
+import type { Ordenacao } from "@/hooks/useOrdenacao";
+import type { SortField } from "../types";
+import { Numero, Situacao } from "./celulas";
 
 const TABELA =
    "[--cell-px:--spacing(1.5)] xl:[--cell-px:--spacing(3)] 2xl:[--cell-px:--spacing(5)]";
@@ -23,7 +29,7 @@ function Cabecalho({
    ordem = null,
    onSort = () => {},
 }: ComponentProps<typeof SelectAllHead> & {
-   ordem?: Ordenacao | null;
+   ordem?: Ordenacao<SortField> | null;
    onSort?: (field: SortField) => void;
 }) {
    const ordena = (field: SortField) => ({
@@ -86,19 +92,11 @@ export function PassaportesTable({
                      checked={isSelected(item.trip_id)}
                      onToggle={() => onToggle(item)}
                   >
-                     <TableCell>
-                        <span
-                           className="flex max-w-40 gap-2 xl:max-w-56"
-                           title={item.nome_completo ?? undefined}
-                        >
-                           <span className="w-6 shrink-0 font-medium text-slate-600 uppercase">
-                              {item.p_g}
-                           </span>
-                           <span className="truncate font-medium text-slate-800 capitalize">
-                              {item.nome_guerra}
-                           </span>
-                        </span>
-                     </TableCell>
+                     <MilitarCell
+                        pg={item.p_g}
+                        nome={item.nome_guerra}
+                        nomeCompleto={item.nome_completo}
+                     />
                      <TableCell>
                         <Situacao status={doc?.status_passaporte} />
                      </TableCell>

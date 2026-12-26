@@ -4,6 +4,8 @@ import { HiChevronRight } from "react-icons/hi";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const LINHA = "flex items-center gap-2.5 px-3.5 py-2";
+const ALVO =
+   "focus-visible:outline-primary-600 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50";
 
 /** Linha de militar no celular: o nome é o primeiro dado e a linha inteira é o
  *  alvo de toque. `children` é o que a tela mostra à direita. */
@@ -46,12 +48,69 @@ export function MilitarCard({
 
    if (!href) return <div className={LINHA}>{content}</div>;
    return (
-      <Link
-         href={href}
-         className={`${LINHA} focus-visible:outline-primary-600 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50`}
-      >
+      <Link href={href} className={`${LINHA} ${ALVO}`}>
          {content}
       </Link>
+   );
+}
+
+/** Militar com os documentos dele, no celular: nome numa linha, documentos
+ *  (`children`) embaixo, e a linha inteira abre a janela. */
+export function MilitarDocsCard({
+   pg,
+   nome,
+   lado,
+   onOpen,
+   children,
+}: {
+   pg: string;
+   nome: string;
+   /** À direita do nome. */
+   lado?: ReactNode;
+   onOpen: () => void;
+   children: ReactNode;
+}) {
+   return (
+      <button
+         type="button"
+         aria-haspopup="dialog"
+         onClick={onOpen}
+         className={`flex w-full items-center gap-2 px-3.5 py-2 text-left ${ALVO}`}
+      >
+         <span className="min-w-0 flex-1 space-y-0.5 text-xs">
+            <span className="flex items-center gap-1.5">
+               <span className="w-6 shrink-0 font-bold text-slate-600 uppercase">
+                  {pg}
+               </span>
+               <span
+                  className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 capitalize"
+                  title={nome.toUpperCase()}
+               >
+                  {nome}
+               </span>
+               {lado}
+            </span>
+            {children}
+         </span>
+         <HiChevronRight
+            aria-hidden
+            className="size-4 shrink-0 text-slate-400"
+         />
+      </button>
+   );
+}
+
+export function MilitarDocsCardSkeleton() {
+   return (
+      <div className="flex items-center gap-2 px-3.5 py-2">
+         {/* 22 + 16 + 16 de texto e 2 + 2 de espaço, como a linha real. */}
+         <div className="flex h-[58px] flex-1 flex-col justify-between py-1">
+            <Skeleton className="h-3.5 w-36" />
+            <Skeleton className="h-3 w-56" />
+            <Skeleton className="h-3 w-52" />
+         </div>
+         <Skeleton className="size-4" />
+      </div>
    );
 }
 

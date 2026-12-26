@@ -5,7 +5,7 @@ import {
    MILITAR_HYDRATED_COLUMNS,
 } from "@/components/export/militarColumns";
 import type { ExportColumn } from "@/components/export/exportTypes";
-import { getDateStatus, getStatusConfig } from "./utils/dateStatus";
+import { getDateStatus, getStatusConfig } from "@/utils/dateStatus";
 
 const GRUPO_CARTAO = "Cartão de Saúde";
 

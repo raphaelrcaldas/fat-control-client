@@ -72,10 +72,12 @@ export function useCartaoSaudeHistorico(userId: number | null | undefined) {
 /**
  * Documentos aeromédicos (cartão + atas) de militares inativos
  */
-export function useOrfaosAeromedica() {
+export function useOrfaosAeromedica(enabled = true) {
    return useQuery({
       queryKey: cartoesSaudeKeys.orfaos(),
       queryFn: ({ signal }) => getOrfaosAeromedica(signal),
+      staleTime: 60_000,
+      enabled,
    });
 }
 
@@ -109,6 +111,10 @@ export function useCreateCartaoSaude() {
          queryClient.invalidateQueries({ queryKey: indispKeys.all });
          queryClient.invalidateQueries({ queryKey: escalaKeys.all });
       },
+      // A recusa pode ser "já existe cartão": com a lista atualizada, quem tentar
+      // de novo edita em vez de cadastrar.
+      onError: () =>
+         queryClient.invalidateQueries({ queryKey: cartoesSaudeKeys.lists() }),
    });
 }
 

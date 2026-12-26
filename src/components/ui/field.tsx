@@ -24,7 +24,7 @@ export function Field({
    /** Erro do campo no React Hook Form. */
    error?: { message?: unknown };
    /** Ajuda abaixo do campo; o erro toma o lugar dela. */
-   hint?: string;
+   hint?: ReactNode;
    className?: string;
    children: ReactElement<{ id?: string } & AriaAttributes>;
 }) {

@@ -62,7 +62,7 @@ describe("aeromédica: frase do banner", () => {
       mocks.aero.data = aero({ total_cartoes: 2 });
       render(<AeromedicaAlert />);
       expect(screen.getByText(/militares inativos/).textContent).toBe(
-         "2 militares inativos com documentos aeromédicos: 2 cartões de saúde."
+         "2 militares inativos: 2 cartões."
       );
    });
 
@@ -70,7 +70,7 @@ describe("aeromédica: frase do banner", () => {
       mocks.aero.data = aero({ total_atas: 1, atas_size: 2048 });
       render(<AeromedicaAlert />);
       const frase = screen.getByText(/militares inativos/).textContent;
-      expect(frase).toMatch(/: 1 ata ocupando /);
+      expect(frase).toMatch(/: 1 ata \(.+\)\.$/);
       expect(frase).not.toMatch(/cartão|cartões/);
    });
 
@@ -83,16 +83,14 @@ describe("aeromédica: frase do banner", () => {
       });
       render(<AeromedicaAlert />);
       const frase = screen.getByText(/militar inativo/).textContent;
-      expect(frase).toMatch(
-         /^1 militar inativo com documentos aeromédicos: 1 cartão de saúde e 3 atas ocupando /
-      );
+      expect(frase).toMatch(/^1 militar inativo: 1 cartão e 3 atas \(.+\)\.$/);
    });
 
    it("sem partes, a frase termina sem ': .'", () => {
       mocks.aero.data = aero();
       render(<AeromedicaAlert />);
       const frase = screen.getByText(/militares inativos/).textContent;
-      expect(frase).toBe("2 militares inativos com documentos aeromédicos.");
+      expect(frase).toBe("2 militares inativos.");
    });
 });
 

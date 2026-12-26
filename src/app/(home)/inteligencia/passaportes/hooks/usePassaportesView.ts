@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
+import { nomeContem } from "@/utils/buscaNome";
 import { getDateStatus, type DateStatus } from "@/utils/dateStatus";
 import type { Documento } from "../types";
 import type { PassaportesFiltersApi } from "./usePassaportesFilters";
@@ -19,12 +20,9 @@ export function usePassaportesView(
    { busca, validade, status, ordem }: PassaportesFiltersApi
 ) {
    const lista = useMemo(() => {
-      const q = busca.trim().toLowerCase();
       const filtrada = (data ?? []).filter(
          (item) =>
-            (!q ||
-               item.nome_guerra.toLowerCase().includes(q) ||
-               item.nome_completo?.toLowerCase().includes(q)) &&
+            nomeContem(busca, item.nome_guerra, item.nome_completo) &&
             (!validade || situacao(item, validade.doc) === validade.status) &&
             // Sem registro não há caderno: some de qualquer recorte por status.
             (!status || item.passaporte?.status_passaporte === status)

@@ -1,4 +1,3 @@
-import type { SortDirection } from "@/components/ui/SortableTable";
 import type { RecorteValidade } from "@/components/lista/ResumoValidade";
 
 /** Documentos com validade própria. */
@@ -12,4 +11,3 @@ export const DOC_LABEL: Record<Documento, string> = {
 export type ValidadeFilter = RecorteValidade<Documento>;
 
 export type SortField = "militar" | `validade_${Documento}`;
-export type Ordenacao = { field: SortField; direction: SortDirection };

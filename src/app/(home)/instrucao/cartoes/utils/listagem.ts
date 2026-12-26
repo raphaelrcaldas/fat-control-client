@@ -1,3 +1,4 @@
+import { normalizar } from "@/utils/buscaNome";
 import type { TripCartoesOut } from "services/routes/instrucao/cartoes";
 import type { CartaoStatus, DocKey } from "../types";
 import { DOC_FIELDS, LANG_FIELDS, SEVERIDADES } from "../cartoes.config";
@@ -17,14 +18,6 @@ export interface FiltrosLista {
 /** Valor desconhecido na URL cai no padrão, em vez de esvaziar a lista. */
 export function parseCartaoPresenca(raw: string | null): CartaoPresenca {
    return raw === "com" || raw === "sem" ? raw : "all";
-}
-
-/** Sem acento e sem caixa: "JOÃO" e "joao" são a mesma busca. */
-export function normalizar(s: string): string {
-   return s
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
 }
 
 const soDigitos = (s: string) => s.replace(/\D/g, "");

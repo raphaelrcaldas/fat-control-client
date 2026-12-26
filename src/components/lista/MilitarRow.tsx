@@ -139,6 +139,33 @@ export function MilitarRow({
    );
 }
 
+/** Posto e nome de guerra numa linha; o nome completo aparece sob o mouse. */
+export function MilitarCell({
+   pg,
+   nome,
+   nomeCompleto,
+}: {
+   pg: string;
+   nome: string;
+   nomeCompleto?: string | null;
+}) {
+   return (
+      <TableCell>
+         <span
+            className="flex max-w-40 gap-2 xl:max-w-56"
+            title={nomeCompleto ?? undefined}
+         >
+            <span className="w-6 shrink-0 font-medium text-slate-600 uppercase">
+               {pg}
+            </span>
+            <span className="truncate font-medium text-slate-800 capitalize">
+               {nome}
+            </span>
+         </span>
+      </TableCell>
+   );
+}
+
 /** Ponto e palavra: a cor nunca é a única pista. */
 export function Situacao({ ativo }: { ativo: boolean }) {
    return (
