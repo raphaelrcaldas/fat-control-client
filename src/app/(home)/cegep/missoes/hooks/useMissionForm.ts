@@ -273,24 +273,26 @@ export function useMissionForm({
    function handleDelete() {
       if (!missao?.id) return;
 
-      deleteMutation.mutate(missao.id, {
-         onSuccess: (result) => {
-            push({
-               message: result.message || "Missão excluída com sucesso",
-               type: "success",
-            });
-            onClose();
-         },
-         onError: (err) => {
-            // O modal de exclusão ficou aberto durante o envio: sai dele para
-            // o de erro, senão os dois se empilhariam.
-            setShowDeleteModal(false);
-            setErrorMessage(
-               formatMissaoSaveError(err, "Erro ao deletar missão")
-            );
-            setShowErrorModal(true);
-         },
-      });
+      return deleteMutation
+         .mutateAsync(missao.id, {
+            onSuccess: (result) => {
+               push({
+                  message: result.message || "Missão excluída com sucesso",
+                  type: "success",
+               });
+               onClose();
+            },
+            onError: (err) => {
+               // O modal de exclusão ficou aberto durante o envio: sai dele para
+               // o de erro, senão os dois se empilhariam.
+               setShowDeleteModal(false);
+               setErrorMessage(
+                  formatMissaoSaveError(err, "Erro ao deletar missão")
+               );
+               setShowErrorModal(true);
+            },
+         })
+         .catch(() => {});
    }
 
    function handleClone() {

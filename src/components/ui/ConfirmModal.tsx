@@ -29,7 +29,8 @@ interface ConfirmModalProps {
    /** Desabilita só o botão de confirmar (ex: sem nada a confirmar). */
    confirmDisabled?: boolean;
    onClose: () => void;
-   /** Devolvendo uma promessa, novos cliques são ignorados até ela terminar. */
+   /** Quem grava devolve a promessa: novos cliques são ignorados até ela
+    *  terminar. */
    onConfirm: () => void | Promise<unknown>;
    confirmButtonText?: string;
    cancelButtonText?: string;

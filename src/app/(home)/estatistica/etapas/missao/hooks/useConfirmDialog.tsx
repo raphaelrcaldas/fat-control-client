@@ -54,9 +54,11 @@ export function useConfirmDialog({ deleteMutation }: UseConfirmDialogArgs) {
          return;
       }
       if (dialog.kind === "deleteMissao") {
-         deleteMutation.mutate(undefined, {
-            onSettled: () => setDialog(null),
-         });
+         return deleteMutation
+            .mutateAsync(undefined, {
+               onSettled: () => setDialog(null),
+            })
+            .catch(() => {});
       }
    }, [dialog, dispatch, voltar, deleteMutation]);
 

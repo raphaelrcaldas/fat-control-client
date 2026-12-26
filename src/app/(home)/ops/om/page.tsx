@@ -295,25 +295,27 @@ export default function OrdensMissao() {
    const confirmDeleteOrdem = () => {
       if (!ordemToDelete) return;
 
-      deleteOrdemMutation.mutate(ordemToDelete.id, {
-         onSuccess: () => {
-            setDeleteModalOpen(false);
-            setOrdemToDelete(null);
-            pushToast({
-               type: "success",
-               title: "Sucesso",
-               message: "Rascunho excluído",
-            });
-         },
-         onError: (err) => {
-            console.error("Erro ao excluir ordem:", err);
-            pushToast({
-               type: "error",
-               title: "Erro",
-               message: "Erro ao excluir a ordem. Tente novamente.",
-            });
-         },
-      });
+      return deleteOrdemMutation
+         .mutateAsync(ordemToDelete.id, {
+            onSuccess: () => {
+               setDeleteModalOpen(false);
+               setOrdemToDelete(null);
+               pushToast({
+                  type: "success",
+                  title: "Sucesso",
+                  message: "Rascunho excluído",
+               });
+            },
+            onError: (err) => {
+               console.error("Erro ao excluir ordem:", err);
+               pushToast({
+                  type: "error",
+                  title: "Erro",
+                  message: "Erro ao excluir a ordem. Tente novamente.",
+               });
+            },
+         })
+         .catch(() => {});
    };
 
    // Cancela exclusao

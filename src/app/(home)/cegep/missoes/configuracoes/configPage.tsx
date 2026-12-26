@@ -106,20 +106,22 @@ export function ConfigPage() {
    const handleConfirmDelete = () => {
       if (!etiquetaToDelete?.id) return;
 
-      deleteMutation.mutate(etiquetaToDelete.id, {
-         onSuccess: () => {
-            setEtiquetaToDelete(null);
-         },
-         onError: (err) => {
-            push({
-               message:
-                  err instanceof Error
-                     ? err.message
-                     : "Erro ao excluir etiqueta",
-               type: "error",
-            });
-         },
-      });
+      return deleteMutation
+         .mutateAsync(etiquetaToDelete.id, {
+            onSuccess: () => {
+               setEtiquetaToDelete(null);
+            },
+            onError: (err) => {
+               push({
+                  message:
+                     err instanceof Error
+                        ? err.message
+                        : "Erro ao excluir etiqueta",
+                  type: "error",
+               });
+            },
+         })
+         .catch(() => {});
    };
 
    return (

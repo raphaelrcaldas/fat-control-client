@@ -25,6 +25,7 @@ import { formatCpf, formatPhone, formatSaram } from "@/constants/formats";
 import { especialidadeOptions } from "@/constants/militar/especialidades";
 import { quadroOptions } from "@/constants/militar/quadros";
 import { useCreateUser, useUpdateUser } from "@/hooks/queries";
+import { todayIso } from "utils/dateHandler";
 import {
    createUserFormSchema,
    defaultUserValues,
@@ -325,7 +326,11 @@ export function UserFormModal({
                         <Input type="date" {...register("data_praca")} />
                      </Field>
                      <Field {...campo("ult_promo", "Última Promoção")}>
-                        <Input type="date" {...register("ult_promo")} />
+                        <Input
+                           type="date"
+                           max={todayIso()}
+                           {...register("ult_promo")}
+                        />
                      </Field>
                      <Field {...campo("ant_rel", "Antiguidade Relativa")}>
                         <Input type="number" min={1} {...register("ant_rel")} />

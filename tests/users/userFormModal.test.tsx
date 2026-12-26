@@ -94,6 +94,15 @@ describe("Cadastrar novo usuário", () => {
       });
    });
 
+   it("última promoção não aceita data futura", async () => {
+      abrir();
+      preencher();
+      digitar(/^Última Promoção/, "2999-01-01");
+      cadastrar();
+      expect(await screen.findByText("Não pode ser futura")).toBeTruthy();
+      expect(api.addUser).not.toHaveBeenCalled();
+   });
+
    it("erro de validação da API volta para o campo, com o texto mantido", async () => {
       api.addUser.mockResolvedValue({
          ok: false,

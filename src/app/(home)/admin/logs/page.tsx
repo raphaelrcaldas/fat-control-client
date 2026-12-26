@@ -68,18 +68,20 @@ export default function LogDashboard() {
 
    const handleDelete = () => {
       if (!logToDelete) return;
-      deleteMutation.mutate(logToDelete.id, {
-         onSuccess: () => {
-            setLogToDelete(null);
-            push({ type: "success", message: "Log excluído com sucesso." });
-         },
-         onError: () => {
-            push({
-               type: "error",
-               message: "Erro ao excluir log. Tente novamente.",
-            });
-         },
-      });
+      return deleteMutation
+         .mutateAsync(logToDelete.id, {
+            onSuccess: () => {
+               setLogToDelete(null);
+               push({ type: "success", message: "Log excluído com sucesso." });
+            },
+            onError: () => {
+               push({
+                  type: "error",
+                  message: "Erro ao excluir log. Tente novamente.",
+               });
+            },
+         })
+         .catch(() => {});
    };
 
    return (
