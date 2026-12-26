@@ -16,6 +16,8 @@ export function Input({
       <input
          data-slot="input"
          className={cn(CAMPO, Icon && "pl-10", className)}
+         // Sem limite, o campo de data aceita ano com seis dígitos.
+         max={props.type === "date" ? "9999-12-31" : undefined}
          {...props}
       />
    );

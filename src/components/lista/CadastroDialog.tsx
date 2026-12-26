@@ -35,7 +35,9 @@ export function MilitarDialogHeader({
             <span className="capitalize">{nome_guerra}</span>
          </DialogTitle>
          <DialogDescription className="flex flex-wrap gap-x-3">
-            <span className="capitalize">{nome_completo}</span>
+            {nome_completo && (
+               <span className="capitalize">{nome_completo}</span>
+            )}
             {saram && <span>SARAM {formatSaram(saram)}</span>}
             {telefone && <span>{formatPhone(telefone)}</span>}
             {children}

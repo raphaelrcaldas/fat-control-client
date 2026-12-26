@@ -55,8 +55,6 @@ export function CrmModal({
    });
    const campo = {
       type: "date",
-      // Sem ele, o campo aceita ano com seis dígitos.
-      max: "9999-12-31",
       readOnly,
       className: "read-only:bg-gray-50",
    } as const;
