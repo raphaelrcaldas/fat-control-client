@@ -1,6 +1,6 @@
 import { MilitarRow, Situacao } from "@/components/lista/MilitarRow";
 import { TableCell } from "@/components/ui/table";
-import { TripFuncBadge } from "./TripFuncBadge";
+import { FuncBadge } from "@/components/lista/FuncBadge";
 import type { Trip } from "../types/trip.types";
 
 type TripRowProps = {
@@ -58,7 +58,7 @@ export function TripRow({ trip, checked, onToggle }: TripRowProps) {
          </TableCell>
 
          <TableCell className="text-center">
-            <TripFuncBadge func={trip.func} oper={trip.oper} />
+            <FuncBadge func={trip.func} oper={trip.oper} />
          </TableCell>
 
          <TableCell className="hidden text-center lg:table-cell">

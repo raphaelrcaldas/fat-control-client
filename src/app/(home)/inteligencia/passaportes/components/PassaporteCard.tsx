@@ -1,7 +1,7 @@
 import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
 import { MilitarDocsCard } from "@/components/lista/MilitarCard";
 import { Validade } from "@/components/lista/Validade";
-import { DOC_LABEL } from "../types";
+import { DOCS } from "../types";
 import { Numero, Situacao } from "./celulas";
 
 /** Militar no celular. */
@@ -21,12 +21,12 @@ export function PassaporteCard({
          onOpen={onOpen}
       >
          {doc ? (
-            (["passaporte", "visa"] as const).map((tipo) => (
+            DOCS.map(({ key: tipo, label }) => (
                <span
                   key={tipo}
                   className="grid grid-cols-[4rem_6rem_1fr] gap-x-2"
                >
-                  <span className="text-slate-500">{DOC_LABEL[tipo]}</span>
+                  <span className="text-slate-500">{label}</span>
                   <Numero numero={doc[tipo]} url={doc[`${tipo}_url`]} />
                   <Validade data={doc[`validade_${tipo}`]} />
                </span>

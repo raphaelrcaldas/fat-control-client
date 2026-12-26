@@ -274,7 +274,7 @@ describe("lista e filtros", () => {
       // Até a URL mudar, a lista ainda é a filtrada.
       screen.getByText("Nenhum resultado com os filtros aplicados.");
       await comitarEAguardar();
-      await screen.findByText("Carregando cartões de saúde…");
+      await screen.findByText("Carregando os cartões de saúde…");
       expect(screen.queryByText("Nenhum militar encontrado")).toBeNull();
       expect(screen.queryByText("0 tripulantes")).toBeNull();
       expect(screen.queryByRole("button", { name: /Vencido, 0/ })).toBeNull();

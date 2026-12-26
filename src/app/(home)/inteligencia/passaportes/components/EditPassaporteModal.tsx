@@ -8,21 +8,17 @@ import {
 } from "react-icons/hi2";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
+import {
+   CadastroFooter,
+   MilitarDialogHeader,
+   SEM_ALTERACAO,
+} from "@/components/lista/CadastroDialog";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import {
-   Dialog,
-   DialogBody,
-   DialogContent,
-   DialogDescription,
-   DialogFooter,
-   DialogHeader,
-   DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { formatPgDisplay } from "@/constants/militar/postos";
 import { useDeletePassaporte, useUpsertPassaporte } from "@/hooks/queries";
 import { cn } from "@/lib/utils";
@@ -33,10 +29,9 @@ import {
    passaporteFormSchema,
    type PassaporteForm,
 } from "../schemas/passaporteSchema";
-import { DOC_LABEL, type Documento } from "../types";
+import { DOC_ICONE, DOC_LABEL, DOCS, type Documento } from "../types";
 import { STATUS_PASSAPORTE } from "../utils/statusPassaporte";
 import { DocumentoImagem } from "./DocumentoImagem";
-import { DOC_ICONE } from "./PassaportesResumo";
 
 const SITUACOES = STATUS_PASSAPORTE.map(({ value, short }) => ({
    value,
@@ -208,8 +203,13 @@ export function EditPassaporteModal({
          closeOnOutsideClick={!isDirty}
       >
          <DialogContent size="3xl">
-            <DialogHeader
-               className="px-5 py-3.5"
+            <MilitarDialogHeader
+               // Sem SARAM e telefone: aqui interessa o nascimento.
+               militar={{
+                  p_g: item.p_g,
+                  nome_guerra: item.nome_guerra,
+                  nome_completo: item.nome_completo,
+               }}
                actions={
                   <Button
                      variant="outline"
@@ -229,20 +229,8 @@ export function EditPassaporteModal({
                   </Button>
                }
             >
-               <DialogTitle className="sm:text-base">
-                  <span className="uppercase">{formatPgDisplay(item.p_g)}</span>{" "}
-                  <span className="capitalize">{item.nome_guerra}</span>
-               </DialogTitle>
-               <DialogDescription>
-                  <span className="capitalize">{item.nome_completo}</span>
-                  {item.nasc && (
-                     <span className="whitespace-nowrap">
-                        {item.nome_completo && " · "}nasc.{" "}
-                        {formatDateFull(item.nasc)}
-                     </span>
-                  )}
-               </DialogDescription>
-            </DialogHeader>
+               {item.nasc && <span>nasc. {formatDateFull(item.nasc)}</span>}
+            </MilitarDialogHeader>
             <form
                onSubmit={form.handleSubmit(salvar)}
                noValidate
@@ -268,7 +256,7 @@ export function EditPassaporteModal({
                      />
                   </div>
                   <div className="grid gap-3.5 md:grid-cols-2">
-                     {(["passaporte", "visa"] as const).map((d) => (
+                     {DOCS.map(({ key: d }) => (
                         <DocumentoSecao
                            key={d}
                            doc={d}
@@ -279,42 +267,18 @@ export function EditPassaporteModal({
                      ))}
                   </div>
                </DialogBody>
-               <DialogFooter className="gap-2">
-                  {doc && hasPerm("inteligencia.passaportes", "delete") && (
-                     <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mr-auto max-md:flex-none"
-                        disabled={ocupado}
-                        onClick={() => setExcluindo(true)}
-                     >
-                        <HiTrash />
-                        Excluir
-                     </Button>
-                  )}
-                  <Button
-                     variant="outline"
-                     size="sm"
-                     disabled={ocupado}
-                     onClick={onClose}
-                  >
-                     {readOnly ? "Fechar" : "Cancelar"}
-                  </Button>
-                  {!readOnly && (
-                     <Button
-                        size="sm"
-                        type="submit"
-                        disabled={ocupado || !isDirty}
-                        aria-busy={upsert.isPending}
-                        title={
-                           isDirty ? undefined : "Nenhuma alteração para salvar"
-                        }
-                     >
-                        {upsert.isPending && <Spinner />}
-                        {upsert.isPending ? "Salvando…" : "Salvar"}
-                     </Button>
-                  )}
-               </DialogFooter>
+               <CadastroFooter
+                  readOnly={readOnly}
+                  ocupado={ocupado}
+                  salvando={upsert.isPending}
+                  impedimento={isDirty ? undefined : SEM_ALTERACAO}
+                  onExcluir={
+                     doc && hasPerm("inteligencia.passaportes", "delete")
+                        ? () => setExcluindo(true)
+                        : undefined
+                  }
+                  onClose={onClose}
+               />
             </form>
 
             <ConfirmModal

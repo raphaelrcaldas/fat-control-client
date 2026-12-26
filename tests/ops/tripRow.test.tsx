@@ -17,8 +17,8 @@ vi.mock("next/link", () => ({
       />
    ),
 }));
-vi.mock("@/app/(home)/ops/trip/components/TripFuncBadge", () => ({
-   TripFuncBadge: () => null,
+vi.mock("@/components/lista/FuncBadge", () => ({
+   FuncBadge: () => null,
 }));
 
 afterEach(() => {

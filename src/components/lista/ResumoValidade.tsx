@@ -1,8 +1,6 @@
-import type { IconType } from "react-icons";
 import { cn } from "@/lib/utils";
 import { getStatusConfig, type DateStatus } from "@/utils/dateStatus";
-
-export type RecorteValidade<D extends string> = { doc: D; status: DateStatus };
+import type { ConfigLista, Opcoes, RecorteValidade } from "./listaValidades";
 
 /**
  * Quantos militares há em cada situação de validade, por documento. O contador
@@ -11,23 +9,22 @@ export type RecorteValidade<D extends string> = { doc: D; status: DateStatus };
  */
 export function ResumoValidade<D extends string>({
    docs,
+   contagens,
+   detalhe = (comData) => `${comData} com data`,
    recorte,
    onChange,
 }: {
-   docs: {
-      key: D;
-      label: string;
-      icon: IconType;
-      detalhe: string;
-      /** Na ordem de leitura. Sem número: carregando. */
-      contagens: { status: DateStatus; total?: number }[];
-   }[];
+   docs: ConfigLista<never, D, Opcoes>["docs"];
+   /** Por documento, na ordem de `docs`. Sem número: carregando. */
+   contagens: { status: DateStatus; total?: number }[][];
+   /** Texto para quantos militares têm a data. */
+   detalhe?: (comData: number) => string;
    recorte: RecorteValidade<D> | null;
    onChange: (recorte: RecorteValidade<D> | null) => void;
 }) {
    return (
       <div className="flex flex-col divide-y divide-slate-200 overflow-hidden rounded border border-slate-200 bg-white shadow-sm xl:flex-row xl:divide-x xl:divide-y-0">
-         {docs.map(({ key, label, icon: Icon, detalhe, contagens }) => (
+         {docs.map(({ key, label, icon: Icon }, i) => (
             <section
                key={key}
                aria-label={label}
@@ -55,12 +52,20 @@ export function ResumoValidade<D extends string>({
                         {label}
                      </p>
                      <p className="text-xs whitespace-nowrap text-slate-500">
-                        {detalhe}
+                        {contagens[i][0].total === undefined
+                           ? "Carregando…"
+                           : detalhe(
+                                contagens[i].reduce(
+                                   (n, { status, total = 0 }) =>
+                                      status === "empty" ? n : n + total,
+                                   0
+                                )
+                             )}
                      </p>
                   </div>
                </div>
                <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-1">
-                  {contagens.map(({ status, total }) => {
+                  {contagens[i].map(({ status, total }) => {
                      const cor = getStatusConfig(status);
                      const ativo =
                         recorte?.doc === key && recorte.status === status;

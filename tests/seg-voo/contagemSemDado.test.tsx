@@ -59,7 +59,7 @@ function montar(tela: React.ReactNode) {
 }
 
 describe.each([
-   ["CRM", CrmPage, api.getCrm, /Exibindo/],
+   ["CRM", CrmPage, api.getCrm, "0 tripulantes"],
    ["Passaportes", PassaportesPage, api.getPassaportes, "0 militares"],
 ])("%s", (_, Pagina, get, contagem) => {
    it("sem dado, mostra o erro sem contagem", async () => {

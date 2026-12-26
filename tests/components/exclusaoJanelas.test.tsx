@@ -40,7 +40,7 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
 }));
 
 import { EditPassaporteModal } from "@/app/(home)/inteligencia/passaportes/components/EditPassaporteModal";
-import EditCrmModal from "@/app/(home)/seg-voo/crm/components/EditCrmModal";
+import { CrmModal } from "@/app/(home)/seg-voo/crm/components/CrmModal";
 import EditCartoesModal from "@/app/(home)/instrucao/cartoes/components/EditCartoesModal";
 
 afterEach(cleanup);
@@ -74,13 +74,12 @@ const janelas = [
    {
       nome: "CRM",
       excluir: api.deleteCrm,
-      botao: "Deletar",
-      confirmar: "Remover",
+      botao: "^Excluir$",
+      confirmar: "Excluir",
       render: (onClose: () => void) => (
-         <EditCrmModal
-            show
+         <CrmModal
             onClose={onClose}
-            item={{ ...militar, crm: { data_voo: null } } as never}
+            item={{ ...militar, crm: { data_realizacao: null } } as never}
          />
       ),
    },

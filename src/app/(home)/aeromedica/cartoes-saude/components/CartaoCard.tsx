@@ -2,7 +2,7 @@ import { MilitarDocsCard } from "@/components/lista/MilitarCard";
 import { Validade } from "@/components/lista/Validade";
 import type { UserCartaoSaude } from "services/routes/aeromedica/cartoesSaude";
 import { DOCS } from "../types";
-import { ClipeAta } from "./CartoesSaudeTable";
+import { ClipeAta } from "../lista";
 
 /** Militar no celular. */
 export function CartaoCard({

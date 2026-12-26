@@ -59,8 +59,9 @@ export function MilitarRow({
    href?: string | null;
    /** No lugar do `href`: os detalhes abrem numa janela da própria tela. */
    onOpen?: () => void;
-   checked: boolean;
-   onToggle: () => void;
+   checked?: boolean;
+   /** Sem ele, a lista não tem caixas de seleção. */
+   onToggle?: () => void;
    children: ReactNode;
 }) {
    const linkRef = useRef<HTMLAnchorElement>(null);
@@ -99,15 +100,17 @@ export function MilitarRow({
       >
          {/* A `<label>` ocupa a célula inteira, para a sobra em volta do
              quadrinho também marcar em vez de ser área morta. */}
-         <TableCell className="w-10 p-0">
-            <label className="flex cursor-pointer items-center py-2 pl-3 2xl:pl-5">
-               <Checkbox
-                  checked={checked}
-                  onCheckedChange={onToggle}
-                  aria-label={`Selecionar ${militar.posto.short} ${militar.nome_guerra}`}
-               />
-            </label>
-         </TableCell>
+         {onToggle && (
+            <TableCell className="w-10 p-0">
+               <label className="flex cursor-pointer items-center py-2 pl-3 2xl:pl-5">
+                  <Checkbox
+                     checked={checked}
+                     onCheckedChange={onToggle}
+                     aria-label={`Selecionar ${militar.posto.short} ${militar.nome_guerra}`}
+                  />
+               </label>
+            </TableCell>
+         )}
          {children}
          <TableCell className="text-right">
             {href && (

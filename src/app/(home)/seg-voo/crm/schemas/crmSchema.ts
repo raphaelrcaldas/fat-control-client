@@ -26,4 +26,4 @@ export const crmFormSchema = z
       }
    );
 
-export type CrmFormSchema = z.infer<typeof crmFormSchema>;
+export type CrmForm = z.infer<typeof crmFormSchema>;

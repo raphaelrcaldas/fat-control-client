@@ -27,3 +27,9 @@ export function Validade({ data }: { data?: string | null }) {
       </span>
    );
 }
+
+/** Situação de uma data em palavra, abaixo do campo em que ela é digitada. */
+export function SituacaoValidade({ data }: { data?: string | null }) {
+   const { color, label } = getStatusConfig(getDateStatus(data));
+   return <span className={cn("font-medium", color)}>{label}</span>;
+}

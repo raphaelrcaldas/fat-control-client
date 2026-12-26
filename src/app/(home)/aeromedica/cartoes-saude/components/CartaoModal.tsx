@@ -3,23 +3,17 @@ import { useForm } from "react-hook-form";
 import { HiTrash } from "react-icons/hi";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
-import { Button } from "@/components/ui/button";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import {
-   Dialog,
-   DialogBody,
-   DialogContent,
-   DialogDescription,
-   DialogFooter,
-   DialogHeader,
-   DialogTitle,
-} from "@/components/ui/dialog";
+   CadastroFooter,
+   MilitarDialogHeader,
+   SEM_ALTERACAO,
+} from "@/components/lista/CadastroDialog";
+import { SituacaoValidade } from "@/components/lista/Validade";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Dialog, DialogBody, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs } from "@/components/ui/tabs";
-import { formatPhone, formatSaram } from "@/constants/formats";
-import { formatPgDisplay } from "@/constants/militar/postos";
 import {
    useCreateCartaoSaude,
    useDeleteCartaoSaude,
@@ -27,7 +21,6 @@ import {
    useUpdateCartaoSaude,
    useUploadAta,
 } from "@/hooks/queries";
-import { getDateStatus, getStatusConfig } from "@/utils/dateStatus";
 import type { UserCartaoSaude } from "services/routes/aeromedica/cartoesSaude";
 import { DOCS, type Documento } from "../types";
 import { AtasSecao } from "./AtasSecao";
@@ -143,17 +136,7 @@ export function CartaoModal({
          closeOnOutsideClick={!isDirty && !ataPendente}
       >
          <DialogContent size="3xl">
-            <DialogHeader className="px-5 py-3.5">
-               <DialogTitle className="sm:text-base">
-                  <span className="uppercase">{formatPgDisplay(user.p_g)}</span>{" "}
-                  <span className="capitalize">{user.nome_guerra}</span>
-               </DialogTitle>
-               <DialogDescription className="flex flex-wrap gap-x-3">
-                  <span className="capitalize">{user.nome_completo}</span>
-                  {user.saram && <span>SARAM {formatSaram(user.saram)}</span>}
-                  {user.telefone && <span>{formatPhone(user.telefone)}</span>}
-               </DialogDescription>
-            </DialogHeader>
+            <MilitarDialogHeader militar={user} />
             {/* `min-h`: trocar de aba não encolhe a janela. */}
             <DialogBody className="p-0 md:min-h-96">
                <Tabs<Aba>
@@ -187,32 +170,25 @@ export function CartaoModal({
                                           autoComplete="off"
                                        />
                                     </Field>
-                                    {DOCS.map((doc) => {
-                                       const { color, label } = getStatusConfig(
-                                          getDateStatus(form.watch(doc))
-                                       );
-                                       return (
-                                          <Field
-                                             key={doc}
-                                             id={doc}
-                                             label={doc.toUpperCase()}
-                                             hint={
-                                                <span
-                                                   className={`font-medium ${color}`}
-                                                >
-                                                   {label}
-                                                </span>
-                                             }
-                                          >
-                                             <Input
-                                                type="date"
-                                                title={`Validade do ${doc.toUpperCase()}`}
-                                                {...form.register(doc)}
-                                                {...campo}
+                                    {DOCS.map((doc) => (
+                                       <Field
+                                          key={doc}
+                                          id={doc}
+                                          label={doc.toUpperCase()}
+                                          hint={
+                                             <SituacaoValidade
+                                                data={form.watch(doc)}
                                              />
-                                          </Field>
-                                       );
-                                    })}
+                                          }
+                                       >
+                                          <Input
+                                             type="date"
+                                             title={`Validade do ${doc.toUpperCase()}`}
+                                             {...form.register(doc)}
+                                             {...campo}
+                                          />
+                                       </Field>
+                                    ))}
                                  </form>
                               )}
                               <AtasSecao
@@ -244,49 +220,27 @@ export function CartaoModal({
                   ]}
                />
             </DialogBody>
-            <DialogFooter className="gap-2">
-               {cartao && hasPerm("aeromedica.cartoes", "delete") && (
-                  <Button
-                     variant="ghost"
-                     size="sm"
-                     className="mr-auto max-md:flex-none"
-                     disabled={ocupado}
-                     onClick={() => setExcluindo(true)}
-                  >
-                     <HiTrash />
-                     Excluir
-                  </Button>
-               )}
-               <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={ocupado}
-                  onClick={onClose}
-               >
-                  {readOnly ? "Fechar" : "Cancelar"}
-               </Button>
-               {!readOnly && (
-                  <Button
-                     size="sm"
-                     type="submit"
-                     form="cartao-form"
-                     disabled={ocupado || !isDirty || ataPendente}
-                     aria-busy={salvando}
-                     title={
-                        leituraAta.isPending
-                           ? "Aguarde a leitura da ata"
-                           : conferindo
-                             ? "Anexe ou descarte a ata antes de salvar"
-                             : isDirty
-                               ? undefined
-                               : "Nenhuma alteração para salvar"
-                     }
-                  >
-                     {salvando && <Spinner />}
-                     {salvando ? "Salvando…" : "Salvar"}
-                  </Button>
-               )}
-            </DialogFooter>
+            <CadastroFooter
+               form="cartao-form"
+               readOnly={readOnly}
+               ocupado={ocupado}
+               salvando={salvando}
+               impedimento={
+                  leituraAta.isPending
+                     ? "Aguarde a leitura da ata"
+                     : conferindo
+                       ? "Anexe ou descarte a ata antes de salvar"
+                       : isDirty
+                         ? undefined
+                         : SEM_ALTERACAO
+               }
+               onExcluir={
+                  cartao && hasPerm("aeromedica.cartoes", "delete")
+                     ? () => setExcluindo(true)
+                     : undefined
+               }
+               onClose={onClose}
+            />
 
             <ConfirmModal
                show={excluindo}

@@ -70,10 +70,12 @@ export function useDeleteCrm() {
    });
 }
 
-export function useCrmOrfaos() {
+export function useCrmOrfaos(enabled = true) {
    return useQuery({
       queryKey: crmKeys.orfaos(),
       queryFn: ({ signal }) => getCrmOrfaos(signal),
+      staleTime: 60_000,
+      enabled,
    });
 }
 

@@ -1,170 +1,55 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { MdGroups } from "react-icons/md";
-import clsx from "clsx";
-import { useCrm } from "@/hooks/queries";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { ListaMilitares, verLista } from "@/components/lista/ListaMilitares";
+import { useFiltrosMilitares } from "@/components/lista/useFiltrosMilitares";
+import { useCrm, useCrmOrfaos } from "@/hooks/queries";
 import type { TripCrmOut } from "services/routes/seg-voo/crm";
-import { useCrmFilters } from "./hooks/useCrmFilters";
-import { useCrmView } from "./hooks/useCrmView";
-import SummaryBar from "./components/SummaryBar";
-import SummaryBarSkeleton from "./components/SummaryBarSkeleton";
-import Filters from "./components/Filters";
-import CrmTable from "./components/CrmTable";
-import CrmTableSkeleton from "./components/CrmTableSkeleton";
-import CrmCardList from "./components/CrmCardList";
-import CrmCardListSkeleton from "./components/CrmCardListSkeleton";
-import EditCrmModal from "./components/EditCrmModal";
+import { CrmCard } from "./components/CrmCard";
+import { CrmModal } from "./components/CrmModal";
 import OrfaosAlert from "./components/OrfaosAlert";
-import { PermBased } from "../../hooks/usePermBased";
-import { PageHeader } from "@/components/header/PageHeader";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { COLUNAS, LISTA } from "./lista";
 
 export default function CrmPage() {
-   const filters = useCrmFilters();
+   const filtros = useFiltrosMilitares(LISTA);
+   const consulta = useCrm(filtros.api);
 
-   const { data, isLoading, isFetching, isError, error, refetch } = useCrm(
-      filters.queryParams
-   );
-   const crmData = data ?? [];
-   // Lista vazia carregada também é dado; sem dado não há o que contar
-   const semDados = isError && !data;
+   // `isFetched`, e não `isLoading`: numa falha o aviso monta e consulta de
+   // novo, o que voltaria ao esqueleto e o desmontaria, sem fim.
+   const podeLimpar = usePermBased().hasPerm("seg_voo.crm", "delete");
+   const orfaos = useCrmOrfaos(podeLimpar);
 
-   const { sortedData, stats } = useCrmView(crmData, filters);
-
-   // Snapshot estável do item ao abrir — desacopla o modal de crmData,
-   // evitando que um refetch em background desmonte o modal ou resete o form.
-   const [selectedItem, setSelectedItem] = useState<TripCrmOut | null>(null);
-   const [showModal, setShowModal] = useState(false);
-
-   const handleRowClick = useCallback((item: TripCrmOut) => {
-      setSelectedItem(item);
-      setShowModal(true);
-   }, []);
-
-   const handleCloseModal = useCallback(() => {
-      setShowModal(false);
-      setSelectedItem(null);
-   }, []);
+   // O tripulante de quando a janela abriu: atualizar a lista por baixo não pode
+   // mexer no que está sendo digitado.
+   const [aberto, setAberto] = useState<TripCrmOut | null>(null);
 
    return (
-      <div className="flex flex-col space-y-2">
-         <PageHeader icon={MdGroups} section="Segurança de Voo" title="CRM" />
-
-         {/* Documentos de inativos (gated por permissão de remoção) */}
-         <PermBased resource="seg_voo.crm" requiredPerm="delete">
-            <OrfaosAlert />
-         </PermBased>
-
-         {/* Resumo — os contadores são o filtro de status */}
-         {isLoading ? (
-            <SummaryBarSkeleton />
-         ) : (
-            crmData.length > 0 && (
-               <div
-                  className={clsx(
-                     "transition-opacity",
-                     // `pointer-events-none` junto do esmaecimento: a 50% o
-                     // controle sinaliza "desabilitado", então não pode
-                     // continuar respondendo ao clique (mesma regra da lista).
-                     isFetching && "pointer-events-none opacity-50"
-                  )}
-               >
-                  <SummaryBar
-                     stats={stats}
-                     statusFilter={filters.statusFilter}
-                     onStatusFilterChange={filters.setStatusFilter}
-                  />
-               </div>
-            )
-         )}
-
-         {/* Filtros + Tabela */}
-         <div className="relative overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <Filters
-               search={filters.search}
-               onSearchChange={filters.setSearch}
-               filterPG={filters.filterPG}
-               onFilterPGChange={filters.setFilterPG}
-               filterFunc={filters.filterFunc}
-               onFilterFuncChange={filters.setFilterFunc}
-               totalCount={crmData.length}
-               filteredCount={sortedData.length}
-               semDados={semDados}
-               isLoading={isLoading}
-               hasActiveFilters={filters.hasActiveFilters}
-               onClearFilters={filters.clearFilters}
-            />
-
-            {isLoading ? (
-               <>
-                  <div className="md:hidden">
-                     <CrmCardListSkeleton />
-                  </div>
-                  <div className="hidden md:block">
-                     <CrmTableSkeleton />
-                  </div>
-               </>
-            ) : semDados ? (
-               <ErrorState
-                  embedded
-                  title="Não foi possível carregar o CRM"
-                  error={error}
-                  onRetry={refetch}
-                  retrying={isFetching}
-               />
-            ) : (
-               <>
-                  {isError && (
-                     <StaleNotice
-                        className="mx-2 mt-2"
-                        onRetry={refetch}
-                        retrying={isFetching}
-                     />
-                  )}
-                  <div
-                     className={clsx(
-                        "transition-opacity",
-                        isFetching && "pointer-events-none opacity-50"
-                     )}
-                  >
-                     {/* Cards no dedo, tabela no mouse. As duas árvores ficam
-                         montadas e só uma é exibida (o `client` não tem hook de
-                         media query): evita o flash de remontagem ao girar o
-                         aparelho, ao custo de DOM extra. */}
-                     <div className="md:hidden">
-                        <CrmCardList
-                           data={sortedData}
-                           onCardClick={handleRowClick}
-                           hasActiveFilters={filters.hasActiveFilters}
-                           searchTerm={filters.debouncedSearch}
-                        />
-                     </div>
-                     <div className="hidden md:block">
-                        <CrmTable
-                           data={sortedData}
-                           sortField={filters.sortField}
-                           sortDirection={filters.sortDirection}
-                           onSort={filters.handleSort}
-                           onRowClick={handleRowClick}
-                           hasActiveFilters={filters.hasActiveFilters}
-                           searchTerm={filters.debouncedSearch}
-                        />
-                     </div>
-                  </div>
-               </>
-            )}
-         </div>
-
-         {/* Edit Modal */}
-         {showModal && selectedItem && (
-            <EditCrmModal
-               show={showModal}
-               onClose={handleCloseModal}
-               item={selectedItem}
+      <ListaMilitares
+         config={LISTA}
+         icon={MdGroups}
+         section="Segurança de Voo"
+         title="CRM"
+         nome="o CRM"
+         termo={["tripulante", "tripulantes"]}
+         vista={verLista(LISTA, consulta, filtros, {
+            pronto: !podeLimpar || orfaos.isFetched,
+         })}
+         filtros={filtros}
+         colunas={COLUNAS}
+         Card={CrmCard}
+         linhasDoCard={2}
+         onOpen={setAberto}
+         aviso={podeLimpar && <OrfaosAlert />}
+      >
+         {aberto && (
+            <CrmModal
+               key={aberto.trip_id}
+               item={aberto}
+               onClose={() => setAberto(null)}
             />
          )}
-      </div>
+      </ListaMilitares>
    );
 }

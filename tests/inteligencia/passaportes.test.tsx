@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+   act,
    cleanup,
    fireEvent,
    render,
@@ -18,6 +19,12 @@ const api = vi.hoisted(() => ({
    uploadImagem: vi.fn(),
    perms: new Set<string>(),
 }));
+// `replace` não comita na hora, como no App Router.
+vi.mock("next/navigation", async () =>
+   (await import("../helpers/navegacaoPendente")).moduloNavegacao(
+      "/inteligencia/passaportes"
+   )
+);
 vi.mock("services/routes/inteligencia/passaportes", async (original) => ({
    ...(await original<object>()),
    getPassaportes: api.getPassaportes,
@@ -38,6 +45,12 @@ vi.mock("@/hooks/queries/useFuncoes", () => ({
 }));
 
 import PassaportesPage from "@/app/(home)/inteligencia/passaportes/page";
+
+import {
+   comitarEAguardar,
+   escritas,
+   reiniciar,
+} from "../helpers/navegacaoPendente";
 
 window.matchMedia = vi.fn(() => ({
    matches: true,
@@ -77,19 +90,21 @@ const LISTA = [
 ];
 
 beforeEach(() => {
+   reiniciar();
    api.perms = new Set(["inteligencia.passaportes:update"]);
    api.getPassaportes.mockResolvedValue(LISTA);
    api.upsertPassaporte.mockReset().mockResolvedValue({ ok: true });
 });
 afterEach(cleanup);
 
-async function abrir() {
+const abrir = () => abrirCom("4 militares");
+async function abrirCom(total: string) {
    render(
       <QueryClientProvider client={queryClientDoApp()}>
          <PassaportesPage />
       </QueryClientProvider>
    );
-   await screen.findByText("4 militares");
+   await screen.findByText(total);
 }
 const nomes = () =>
    within(screen.getByRole("table"))
@@ -97,19 +112,41 @@ const nomes = () =>
       .map((b) => b.getAttribute("aria-label")!.slice(12));
 const contador = (nome: string) => screen.getByRole("button", { name: nome });
 
+const clicar = (nome: string) =>
+   act(async () => void fireEvent.click(contador(nome)));
+
 it("cada contador lista exatamente os militares do seu documento", async () => {
    await abrir();
-   fireEvent.click(contador("Passaporte: Vencido, 1"));
+   await clicar("Passaporte: Vencido, 1");
    expect(nomes()).toEqual(["ana"]);
    screen.getByText("1 de 4 militares");
 
-   fireEvent.click(contador("Visto: Vencido, 2"));
+   await clicar("Visto: Vencido, 2");
    expect(nomes()).toEqual(["bia", "caio"]);
    expect(contador("Passaporte: Vencido, 1").getAttribute("aria-pressed")).toBe(
       "false"
    );
 
-   fireEvent.click(contador("Remover filtro Visto vencido"));
+   await clicar("Remover filtro Visto vencido");
+   expect(nomes()).toHaveLength(4);
+   expect(escritas.at(-1)).toBe("/inteligencia/passaportes");
+});
+
+it("filtros da URL valem ao abrir, e o Limpar tira todos de uma vez", async () => {
+   reiniciar("doc=visa&status=expired&caderno=missao&pg=cp");
+   await abrirCom("1 de 4 militares");
+   expect(nomes()).toEqual(["caio"]);
+   expect(api.getPassaportes.mock.lastCall?.[0]).toEqual({ p_g: "cp" });
+   await clicar("Limpar filtros");
+   expect(nomes()).toHaveLength(4);
+   expect(escritas).toEqual(["/inteligencia/passaportes"]);
+   await comitarEAguardar();
+   expect(api.getPassaportes.mock.lastCall?.[0]).toEqual({});
+});
+
+it("situação que a tela não conta é ignorada na URL", async () => {
+   reiniciar("doc=visa&status=empty&caderno=xyz");
+   await abrir();
    expect(nomes()).toHaveLength(4);
 });
 

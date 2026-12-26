@@ -1,0 +1,113 @@
+import type { IconType } from "react-icons";
+import { nomeContem } from "@/utils/buscaNome";
+import { getDateStatus, type DateStatus } from "@/utils/dateStatus";
+import type { Ordenacao } from "@/hooks/useOrdenacao";
+
+export type RecorteValidade<D extends string> = { doc: D; status: DateStatus };
+
+/** Colunas ordenáveis: o militar e cada documento. */
+export type CampoOrdem<D extends string> = "militar" | D;
+
+/** Filtro de escolha única da tela, com o nome dele na URL como chave. */
+export type OpcaoFiltro = {
+   label: string;
+   opcoes: readonly { value: string; label: string }[];
+   /** Nome da lista sem o filtro, quando ela já é um recorte: entra como a
+    *  primeira opção, e escolhê-la desliga o filtro. */
+   padrao?: string;
+   /** Vem antes de posto e função. */
+   antes?: boolean;
+   /** Valor que não combina com função: escolhê-lo tira e desliga o filtro. */
+   semFuncao?: string;
+   className: string;
+};
+export type Opcoes = Record<string, OpcaoFiltro>;
+
+/** O que distingue uma lista de militares com documentos que vencem. */
+export type ConfigLista<T, D extends string, O extends Opcoes> = {
+   docs: readonly { key: D; label: string; icon: IconType }[];
+   /** Situações contadas no resumo, na ordem de leitura. */
+   situacoes: readonly DateStatus[];
+   opcoes: O;
+   militar: (item: T) => {
+      id: number;
+      pg: string;
+      nome: string;
+      nomeCompleto?: string | null;
+   };
+   validadeDe: (item: T, doc: D) => string | null | undefined;
+   porMilitar: (a: T, b: T) => number;
+};
+
+/** Só para o TypeScript deduzir documentos e filtros do que foi escrito. */
+export const definirLista = <T, const D extends string, const O extends Opcoes>(
+   config: ConfigLista<T, D, O>
+) => config;
+
+/** O que exige ação primeiro. */
+export const SITUACOES: readonly DateStatus[] = [
+   "expired",
+   "critical",
+   "warning",
+   "valid",
+   "empty",
+];
+
+/** Lista filtrada e ordenada, e a contagem de cada documento por validade,
+ *  sempre sobre a lista inteira. */
+export function listarValidades<T, D extends string>(
+   dados: T[] | undefined,
+   {
+      busca,
+      validade,
+      ordem,
+   }: {
+      busca: string;
+      validade: RecorteValidade<D> | null;
+      ordem: Ordenacao<CampoOrdem<D>> | null;
+   },
+   {
+      docs,
+      situacoes,
+      militar,
+      validadeDe,
+      porMilitar,
+   }: Pick<
+      ConfigLista<T, D, Opcoes>,
+      "docs" | "situacoes" | "militar" | "validadeDe" | "porMilitar"
+   >,
+   /** Filtros próprios da tela. */
+   filtro: (item: T) => boolean = () => true
+) {
+   const situacao = (item: T, doc: D) => getDateStatus(validadeDe(item, doc));
+
+   const lista = (dados ?? []).filter((item) => {
+      const { nome, nomeCompleto } = militar(item);
+      return (
+         nomeContem(busca, nome, nomeCompleto) &&
+         filtro(item) &&
+         (!validade || situacao(item, validade.doc) === validade.status)
+      );
+   });
+   if (ordem) {
+      const { field } = ordem;
+      const sentido = ordem.direction === "asc" ? 1 : -1;
+      lista.sort((a, b) => {
+         if (field === "militar") return porMilitar(a, b) * sentido;
+         const dataA = validadeDe(a, field) ?? "";
+         const dataB = validadeDe(b, field) ?? "";
+         // Vazios por último, nos dois sentidos.
+         if (!dataA || !dataB) return Number(!dataA) - Number(!dataB);
+         return dataA.localeCompare(dataB) * sentido;
+      });
+   }
+
+   const contagens = docs.map(({ key }) =>
+      situacoes.map((status) => ({
+         status,
+         total: dados?.filter((item) => situacao(item, key) === status).length,
+      }))
+   );
+
+   return { lista, contagens };
+}
