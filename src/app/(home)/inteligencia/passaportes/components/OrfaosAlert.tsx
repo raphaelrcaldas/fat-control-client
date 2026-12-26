@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "flowbite-react";
+import { Badge } from "@/components/ui/badge";
 import OrfaosBanner from "@/components/orfaos/OrfaosBanner";
 import OrfaosCleanupModal from "@/components/orfaos/OrfaosCleanupModal";
 import { contar, plural } from "utils/plural";
@@ -62,9 +62,15 @@ export default function OrfaosAlert() {
                   cell: (i) => (
                      <span className="inline-flex gap-1.5 align-middle">
                         {i.tem_passaporte && (
-                           <Badge color="gray">Passaporte</Badge>
+                           <Badge className="bg-gray-100 text-gray-700">
+                              Passaporte
+                           </Badge>
                         )}
-                        {i.tem_visa && <Badge color="gray">Visto</Badge>}
+                        {i.tem_visa && (
+                           <Badge className="bg-gray-100 text-gray-700">
+                              Visto
+                           </Badge>
+                        )}
                         {!i.tem_passaporte && !i.tem_visa && (
                            <span className="text-gray-600 dark:text-gray-400">
                               —

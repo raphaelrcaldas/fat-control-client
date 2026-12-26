@@ -42,6 +42,12 @@ vi.mock("@/hooks/queries/useFuncoes", () => ({
 import CrmPage from "@/app/(home)/seg-voo/crm/page";
 import PassaportesPage from "@/app/(home)/inteligencia/passaportes/page";
 
+window.matchMedia = vi.fn(() => ({
+   matches: true,
+   addEventListener: vi.fn(),
+   removeEventListener: vi.fn(),
+})) as never;
+
 afterEach(cleanup);
 
 function montar(tela: React.ReactNode) {
@@ -53,26 +59,26 @@ function montar(tela: React.ReactNode) {
 }
 
 describe.each([
-   ["CRM", CrmPage, api.getCrm],
-   ["Passaportes", PassaportesPage, api.getPassaportes],
-])("%s", (_, Pagina, get) => {
+   ["CRM", CrmPage, api.getCrm, /Exibindo/],
+   ["Passaportes", PassaportesPage, api.getPassaportes, "0 militares"],
+])("%s", (_, Pagina, get, contagem) => {
    it("sem dado, mostra o erro sem contagem", async () => {
       get.mockRejectedValue(new Error("fora"));
       montar(<Pagina />);
       await screen.findByRole("alert");
-      expect(screen.queryByText(/Exibindo/)).toBeNull();
+      expect(screen.queryByText(contagem)).toBeNull();
    });
 
    it("lista vazia carregada segue na tela quando a atualização falha", async () => {
       get.mockResolvedValue([]);
       const client = montar(<Pagina />);
-      await screen.findByText(/Exibindo/);
+      await screen.findAllByText(contagem);
 
       get.mockRejectedValue(new Error("fora"));
       await client.refetchQueries();
 
       await screen.findByText("Não foi possível atualizar a lista");
-      screen.getByText(/Exibindo/);
+      screen.getAllByText(contagem);
       expect(screen.queryByRole("alert")).toBeNull();
    });
 });

@@ -5,10 +5,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
+const SETA =
+   "hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]";
+
 /** Caixa que marca a página. Sem `selection` (esqueleto), só o espaço dela. */
 export function SelectAllHead({
    selection,
+   onde = "desta página",
 }: {
+   /** O que a caixa marca: a lista sem paginação diz "da lista". */
+   onde?: string;
    selection?: { selected: number; total: number; onToggleAll: () => void };
 }) {
    const all =
@@ -26,9 +32,7 @@ export function SelectAllHead({
                indeterminate={selection.selected > 0 && !all}
                onCheckedChange={selection.onToggleAll}
                aria-label={
-                  all
-                     ? "Desmarcar todos desta página"
-                     : "Selecionar todos desta página"
+                  all ? `Desmarcar todos ${onde}` : `Selecionar todos ${onde}`
                }
             />
          ) : (
@@ -40,29 +44,40 @@ export function SelectAllHead({
 
 /**
  * Linha de militar numa lista: caixa de seleção, as células da tela e a seta de
- * detalhes. A linha inteira leva ao link da seta, que segue sendo o único ponto
- * de teclado e leitor de tela.
+ * detalhes. A linha inteira aciona a seta, que segue sendo o único ponto de
+ * teclado e leitor de tela.
  */
 export function MilitarRow({
    militar,
    href,
+   onOpen,
    checked,
    onToggle,
    children,
 }: {
    militar: { posto: { short: string }; nome_guerra: string };
-   href: string | null;
+   href?: string | null;
+   /** No lugar do `href`: os detalhes abrem numa janela da própria tela. */
+   onOpen?: () => void;
    checked: boolean;
    onToggle: () => void;
    children: ReactNode;
 }) {
    const linkRef = useRef<HTMLAnchorElement>(null);
+   const botaoRef = useRef<HTMLButtonElement>(null);
+   const detalhes = `Detalhes de ${militar.nome_guerra.toUpperCase()}`;
    return (
       <TableRow
          onClick={(e) => {
             const alvo = e.target as Element;
             if (alvo.closest("a, button, label")) return;
             if (window.getSelection()?.toString()) return;
+            if (onOpen) {
+               // É para onde a janela devolve o foco ao fechar.
+               botaoRef.current?.focus({ preventScroll: true });
+               onOpen();
+               return;
+            }
             const { ctrlKey, metaKey, shiftKey } = e;
             linkRef.current?.dispatchEvent(
                new MouseEvent("click", {
@@ -79,7 +94,7 @@ export function MilitarRow({
             checked
                ? "bg-primary-50/60 hover:bg-primary-50"
                : "hover:bg-gray-50",
-            href && "cursor-pointer"
+            (href || onOpen) && "cursor-pointer"
          )}
       >
          {/* A `<label>` ocupa a célula inteira, para a sobra em volta do
@@ -100,11 +115,24 @@ export function MilitarRow({
                   ref={linkRef}
                   href={href}
                   aria-label={`Detalhes de ${militar.nome_guerra}`}
-                  title={`Detalhes de ${militar.nome_guerra.toUpperCase()}`}
-                  className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+                  title={detalhes}
+                  className={SETA}
                >
                   <HiChevronRight className="h-4 w-4" />
                </Link>
+            )}
+            {onOpen && (
+               <button
+                  ref={botaoRef}
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`Detalhes de ${militar.nome_guerra}`}
+                  title={detalhes}
+                  onClick={onOpen}
+                  className={SETA}
+               >
+                  <HiChevronRight className="h-4 w-4" />
+               </button>
             )}
          </TableCell>
       </TableRow>
@@ -127,24 +155,25 @@ export function Situacao({ ativo }: { ativo: boolean }) {
    );
 }
 
-/** Diz o que está marcado fora da página visível; sem isso, o contador da barra
- *  parece não bater com a lista. Fica sempre montado: leitor de tela não anuncia
+/** Diz o que está marcado fora da vista; sem isso, o contador da barra parece não
+ *  bater com a lista. Fica sempre montado: leitor de tela não anuncia
  *  `role="status"` que já nasce com o texto. */
 export function OffPageNotice({
    quantidade,
+   fora = "desta página",
    className,
 }: {
    quantidade: number;
+   /** Fora de quê: a lista sem paginação diz "do filtro atual". */
+   fora?: string;
    className?: string;
 }) {
    return (
       <div role="status" className={className}>
          {quantidade > 0 && (
             <p className="px-3.5 py-2 text-xs text-slate-500">
-               {quantidade}{" "}
-               {quantidade === 1
-                  ? "selecionado fora desta página"
-                  : "selecionados fora desta página"}
+               {quantidade} {quantidade === 1 ? "selecionado" : "selecionados"}{" "}
+               fora {fora}
             </p>
          )}
       </div>

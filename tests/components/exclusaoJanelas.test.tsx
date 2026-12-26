@@ -39,7 +39,7 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 
-import EditPassaporteModal from "@/app/(home)/inteligencia/passaportes/components/EditPassaporteModal";
+import { EditPassaporteModal } from "@/app/(home)/inteligencia/passaportes/components/EditPassaporteModal";
 import EditCrmModal from "@/app/(home)/seg-voo/crm/components/EditCrmModal";
 import EditCartoesModal from "@/app/(home)/instrucao/cartoes/components/EditCartoesModal";
 
@@ -60,10 +60,10 @@ const janelas = [
    {
       nome: "passaporte",
       excluir: api.deletePassaporte,
-      botao: "Deletar",
+      botao: "^Excluir$",
+      confirmar: "Excluir",
       render: (onClose: () => void) => (
          <EditPassaporteModal
-            show
             onClose={onClose}
             item={
                { ...militar, passaporte: { passaporte: "AB123456" } } as never
@@ -75,6 +75,7 @@ const janelas = [
       nome: "CRM",
       excluir: api.deleteCrm,
       botao: "Deletar",
+      confirmar: "Remover",
       render: (onClose: () => void) => (
          <EditCrmModal
             show
@@ -87,6 +88,7 @@ const janelas = [
       nome: "cartão",
       excluir: api.deleteCartao,
       botao: "Remover cartão",
+      confirmar: "Remover",
       render: (onClose: () => void) => (
          <EditCartoesModal
             show
@@ -112,7 +114,11 @@ describe.each(janelas)("exclusão na janela de $nome", (janela) => {
       fireEvent.click(
          screen.getByRole("button", { name: RegExp(janela.botao) })
       );
-      fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+      const confirmacao = () => screen.queryByText(/não pode ser desfeita/);
+      const janelaDe = confirmacao()!.closest<HTMLElement>("[role=dialog]")!;
+      fireEvent.click(
+         within(janelaDe).getByRole("button", { name: janela.confirmar })
+      );
       await screen.findByText("Processando…");
 
       esc();
@@ -121,9 +127,7 @@ describe.each(janelas)("exclusão na janela de $nome", (janela) => {
       expect(screen.queryByLabelText("Close")).toBeNull();
 
       await act(async () => responder({ ok: false, message: "falhou" }));
-      await waitFor(() =>
-         expect(screen.queryByRole("button", { name: "Remover" })).toBeNull()
-      );
+      await waitFor(() => expect(confirmacao()).toBeNull());
       esc();
       await waitFor(() => expect(onClose).toHaveBeenCalled());
    });
@@ -134,7 +138,6 @@ it("remover imagem do passaporte: Esc fecha só a confirmação", async () => {
    render(
       <QueryClientProvider client={queryClientDoApp()}>
          <EditPassaporteModal
-            show
             onClose={onClose}
             item={
                {
@@ -145,15 +148,16 @@ it("remover imagem do passaporte: Esc fecha só a confirmação", async () => {
          />
       </QueryClientProvider>
    );
-   fireEvent.click(screen.getByRole("button", { name: "Remover" }));
-   await screen.findByRole("button", { name: "Cancelar" });
+   const remover = { name: "Remover imagem do passaporte" };
+   fireEvent.click(screen.getByRole("button", remover));
+   await screen.findByText("Remover imagem");
    esc();
    await waitFor(() => expect(screen.queryByText("Remover imagem")).toBeNull());
    expect(onClose).not.toHaveBeenCalled();
 
    // Excluída a imagem, a janela volta a ouvir o Esc.
    api.deleteImagem.mockResolvedValue({ passaporte_url: null, visa_url: null });
-   fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+   fireEvent.click(screen.getByRole("button", remover));
    const janela = await screen.findByRole("dialog", { name: "Remover imagem" });
    fireEvent.click(within(janela).getByRole("button", { name: "Remover" }));
    await waitFor(() => expect(screen.queryByText("Remover imagem")).toBeNull());

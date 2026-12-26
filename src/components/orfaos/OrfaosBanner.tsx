@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Alert, Button } from "flowbite-react";
-import { HiExclamation } from "react-icons/hi";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
 interface OrfaosBannerProps {
@@ -50,22 +50,10 @@ export default function OrfaosBanner({
    if (count <= 0) return null;
 
    return (
-      <Alert
-         color="warning"
-         icon={HiExclamation}
-         withBorderAccent
-         className="p-3.5 text-xs"
-      >
-         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <Alert tone="warning" className="items-center py-2">
+         <div className="flex items-center justify-between gap-3">
             <span>{message}</span>
-            {/* `light`, nunca `yellow`: o yellow do Flowbite é texto branco
-                sobre yellow-400 (~1,8:1) e reprova AA. */}
-            <Button
-               color="light"
-               size="xs"
-               className="self-start sm:self-auto"
-               onClick={onReview}
-            >
+            <Button variant="outline" size="xs" onClick={onReview}>
                Revisar e limpar
             </Button>
          </div>

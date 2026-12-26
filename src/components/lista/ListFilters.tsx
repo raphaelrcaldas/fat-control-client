@@ -24,7 +24,7 @@ type ListFiltersProps = {
       onChange: (value: string) => void;
    };
    /** Recorte Ativos/Inativos. */
-   situacao: {
+   situacao?: {
       label: string;
       ativos: boolean;
       onChange: (ativos: boolean) => void;
@@ -57,23 +57,25 @@ export function ListFilters({
 
    // O recorte Ativos/Inativos entra na conta: fechado o painel, o número é a
    // única pista de que a lista não está no padrão.
-   const escolhas = chips.length + (situacao.ativos ? 0 : 1);
+   const escolhas = chips.length + (situacao && !situacao.ativos ? 1 : 0);
    const temFiltro = escolhas > 0 || busca.value !== "";
 
    const campos = (
       <>
          {children}
-         <SegmentedControl
-            sizing="sm"
-            options={[
-               { label: "Ativos", value: "true" },
-               { label: "Inativos", value: "false" },
-            ]}
-            value={String(situacao.ativos) as "true" | "false"}
-            onChange={(value) => situacao.onChange(value === "true")}
-            ariaLabel={situacao.label}
-            className="w-full md:w-auto"
-         />
+         {situacao && (
+            <SegmentedControl
+               sizing="sm"
+               options={[
+                  { label: "Ativos", value: "true" },
+                  { label: "Inativos", value: "false" },
+               ]}
+               value={String(situacao.ativos) as "true" | "false"}
+               onChange={(value) => situacao.onChange(value === "true")}
+               ariaLabel={situacao.label}
+               className="w-full md:w-auto"
+            />
+         )}
       </>
    );
 

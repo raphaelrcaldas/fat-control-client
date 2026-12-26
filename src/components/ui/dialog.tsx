@@ -1,6 +1,11 @@
 "use client";
 
-import { createContext, useContext, type ComponentProps } from "react";
+import {
+   createContext,
+   useContext,
+   type ComponentProps,
+   type ReactNode,
+} from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { HiX } from "react-icons/hi";
 import { cn } from "@/lib/utils";
@@ -53,6 +58,7 @@ function Dialog({
 const TAMANHOS = {
    md: "max-w-md",
    "2xl": "max-w-2xl",
+   "3xl": "max-w-3xl",
    "7xl": "max-w-7xl",
 };
 
@@ -121,9 +127,13 @@ function DialogContent({
 /** Título e X. A altura mínima é a do X, que some durante o envio. */
 function DialogHeader({
    className,
+   actions,
    children,
    ...props
-}: ComponentProps<"div">) {
+}: ComponentProps<"div"> & {
+   /** Botões ao lado do X. */
+   actions?: ReactNode;
+}) {
    const dismissible = useContext(DismissibleContext);
    return (
       <div
@@ -134,7 +144,8 @@ function DialogHeader({
          )}
          {...props}
       >
-         <div className="min-h-8 min-w-0">{children}</div>
+         <div className="min-h-8 min-w-0 flex-1">{children}</div>
+         {actions}
          {dismissible && (
             <DialogPrimitive.Close
                aria-label="Fechar"

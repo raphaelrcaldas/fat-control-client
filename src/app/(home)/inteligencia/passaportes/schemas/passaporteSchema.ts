@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-/**
- * Schema do formulário de passaporte (espelha o Pydantic PassaporteUpsert).
- * Campos controlados como string ("" = vazio). As regras cruzadas garantem
- * que a expedição não seja posterior à validade, em cada par de datas.
- */
+/** Espelha `PassaporteUpsert` da API; campo vazio é `""`. */
 export const passaporteFormSchema = z
    .object({
       passaporte: z.string(),
@@ -20,27 +16,17 @@ export const passaporteFormSchema = z
          "renovacao",
       ]),
    })
-   .refine(
-      (d) =>
-         !d.data_expedicao_passaporte ||
-         !d.validade_passaporte ||
-         d.data_expedicao_passaporte <= d.validade_passaporte,
-      {
-         message:
-            "Data de expedição do passaporte não pode ser maior que a validade",
-         path: ["data_expedicao_passaporte"],
+   .superRefine((dados, ctx) => {
+      for (const doc of ["passaporte", "visa"] as const) {
+         const expedicao = dados[`data_expedicao_${doc}`];
+         const validade = dados[`validade_${doc}`];
+         if (expedicao && validade && expedicao > validade)
+            ctx.addIssue({
+               code: "custom",
+               path: [`data_expedicao_${doc}`],
+               message: "Não pode ser depois da validade",
+            });
       }
-   )
-   .refine(
-      (d) =>
-         !d.data_expedicao_visa ||
-         !d.validade_visa ||
-         d.data_expedicao_visa <= d.validade_visa,
-      {
-         message:
-            "Data de expedição do visto não pode ser maior que a validade",
-         path: ["data_expedicao_visa"],
-      }
-   );
+   });
 
-export type PassaporteFormSchema = z.infer<typeof passaporteFormSchema>;
+export type PassaporteForm = z.infer<typeof passaporteFormSchema>;

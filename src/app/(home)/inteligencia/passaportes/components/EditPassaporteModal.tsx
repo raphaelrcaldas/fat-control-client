@@ -1,604 +1,333 @@
-"use client";
-
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { memo, useState } from "react";
-import {
-   Modal,
-   ModalHeader,
-   ModalBody,
-   ModalFooter,
-   Button,
-   Label,
-   TextInput,
-   Spinner,
-} from "flowbite-react";
+import { useState } from "react";
+import { useForm, type UseFormReturn } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { HiTrash } from "react-icons/hi";
 import {
    HiOutlineClipboardDocument,
    HiOutlineClipboardDocumentCheck,
 } from "react-icons/hi2";
-import { FaPassport } from "react-icons/fa";
-import clsx from "clsx";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
-import { formatPgDisplay } from "@/constants/militar/postos";
-import { formatDateFull } from "@/../utils/dateHandler";
-import { useUpsertPassaporte, useDeletePassaporte } from "@/hooks/queries";
-import type {
-   TripPassaporteOut,
-   StatusPassaporte,
-} from "services/routes/inteligencia/passaportes";
-import { getDateStatus, getStatusConfig } from "../utils/dateStatus";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import {
-   getStatusPassaporteConfig,
-   STATUS_PASSAPORTE,
-} from "../utils/statusPassaporte";
-import { usePassaporteForm } from "../hooks/usePassaporteForm";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { formatPgDisplay } from "@/constants/militar/postos";
+import { useDeletePassaporte, useUpsertPassaporte } from "@/hooks/queries";
+import { cn } from "@/lib/utils";
+import { getDateStatus, getStatusConfig } from "@/utils/dateStatus";
+import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
+import { formatDateFull } from "utils/dateHandler";
+import {
+   passaporteFormSchema,
+   type PassaporteForm,
+} from "../schemas/passaporteSchema";
+import { DOC_LABEL, type Documento } from "../types";
+import { STATUS_PASSAPORTE } from "../utils/statusPassaporte";
 import { DocumentoImagem } from "./DocumentoImagem";
+import { DOC_ICONE } from "./PassaportesResumo";
 
-// ========================================
-// DocumentStatusStrip — assinatura da tela
-// ========================================
-
-/**
- * Faixa de status no topo de cada documento: tingida pela cor do status de
- * validade (Regular/Atenção/Crítico/Vencido) com o tipo do documento e o
- * rótulo do status. É o sinal operacional da tela — fonte única de status (por
- * isso os campos abaixo não repetem essa informação). Atualiza ao vivo
- * conforme a data de validade é editada no formulário.
- */
-function DocumentStatusStrip({
-   titulo,
-   validade,
-}: {
-   titulo: string;
-   validade: string;
-}) {
-   const status = getDateStatus(validade || null);
-   const config = getStatusConfig(status);
-   const Icon = config.icon;
-
-   return (
-      <div
-         className={clsx(
-            "flex items-center justify-between gap-3 border-b px-3.5 py-2",
-            config.bg,
-            config.border
-         )}
-      >
-         <span className="font-mono text-[10px] font-bold tracking-[0.3em] text-slate-600 uppercase">
-            {titulo}
-         </span>
-         <div className={clsx("flex items-center gap-1.5", config.color)}>
-            <Icon className="h-3.5 w-3.5 shrink-0" />
-            <span className="text-xs font-semibold">{config.label}</span>
-         </div>
-      </div>
-   );
-}
-
-// ========================================
-// DocumentSection — card de um documento
-// ========================================
-
-function DocumentSection({
-   titulo,
-   tipo,
-   tripId,
-   imageUrl,
-   validade,
-   onConfirmandoChange,
-   children,
-}: {
-   titulo: string;
-   tipo: "passaporte" | "visa";
-   tripId: number;
-   imageUrl: string | null;
-   validade: string;
-   onConfirmandoChange: (confirmando: boolean) => void;
-   children: React.ReactNode;
-}) {
-   return (
-      <div className="overflow-hidden rounded border border-slate-200 shadow-sm">
-         <DocumentStatusStrip titulo={titulo} validade={validade} />
-         <div className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-[minmax(0,--spacing(52))_1fr]">
-            <DocumentoImagem
-               tripId={tripId}
-               tipo={tipo}
-               url={imageUrl}
-               onConfirmandoChange={onConfirmandoChange}
-            />
-            <div className="space-y-3">{children}</div>
-         </div>
-      </div>
-   );
-}
-
-// ========================================
-// DateField — input de data rotulado
-// ========================================
-
-function DateField({
-   label,
-   name,
+const SITUACOES = STATUS_PASSAPORTE.map(({ value, short }) => ({
    value,
-   onChange,
-   min,
-   max,
-   disabled,
+   label: short,
+}));
+
+/** Imagem, número e datas de um documento, com a situação da validade
+ *  acompanhando o que está digitado. */
+function DocumentoSecao({
+   doc,
+   item,
+   form: {
+      register,
+      watch,
+      formState: { errors },
+   },
+   readOnly,
 }: {
-   label: string;
-   name: string;
-   value: string;
-   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-   min?: string;
-   max?: string;
-   disabled?: boolean;
-}) {
-   return (
-      <div>
-         <Label className="text-xs" htmlFor={name}>
-            {label}
-         </Label>
-         <div className="mt-1">
-            <TextInput
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
-               id={name}
-               name={name}
-               type="date"
-               value={value}
-               onChange={onChange}
-               min={min || undefined}
-               max={max || undefined}
-               disabled={disabled}
-            />
-         </div>
-      </div>
-   );
-}
-
-// ========================================
-// NumeroField — input de número do documento (serial, mono)
-// ========================================
-
-function NumeroField({
-   label,
-   name,
-   value,
-   onChange,
-   disabled,
-}: {
-   label: string;
-   name: string;
-   value: string;
-   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-   disabled?: boolean;
-}) {
-   return (
-      <div>
-         <Label className="text-xs" htmlFor={name}>
-            {label}
-         </Label>
-         <div className="mt-1">
-            <TextInput
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
-               id={name}
-               name={name}
-               type="text"
-               placeholder="----"
-               value={value}
-               onChange={onChange}
-               disabled={disabled}
-               className="font-mono"
-            />
-         </div>
-      </div>
-   );
-}
-
-// ========================================
-// StatusField — situação do passaporte físico
-// ========================================
-
-/**
- * Onde o caderno está *agora* (disponível / militar / missão / renovação).
- *
- * Fica acima dos dois cards, e não dentro do card do passaporte, porque o
- * visto é uma página *dentro* do passaporte: fisicamente há um documento só,
- * então a situação vale para os dois de uma vez.
- *
- * Botões em vez de select: são quatro opções fixas, e mudar a situação é a
- * edição mais frequente da tela — um clique, sem abrir lista. O realce do
- * ativo usa a cor de marca (padrão de segmento do sistema, ver QuadsToolbar);
- * a cor semântica de cada estado vive no chip da listagem.
- *
- * 2x2 no mobile pelo mesmo motivo da SummaryBar: em quatro colunas
- * "Disponível" não cabe na largura do modal em 390px.
- */
-function StatusField({
-   value,
-   onChange,
-   disabled,
-}: {
-   value: StatusPassaporte;
-   onChange: (status: StatusPassaporte) => void;
-   disabled?: boolean;
-}) {
-   return (
-      <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
-         <Label className="text-xs">Status do documento físico</Label>
-         <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {STATUS_PASSAPORTE.map((status) => {
-               const config = getStatusPassaporteConfig(status);
-               const Icon = config.icon;
-               const active = value === status;
-               return (
-                  <Button
-                     key={status}
-                     size="xs"
-                     color={active ? "primary" : "light"}
-                     aria-pressed={active}
-                     disabled={disabled}
-                     onClick={() => onChange(status)}
-                     // `min-h-8.5` (34px) = altura do TextInput/date ao lado:
-                     // o segmento fica na mesma régua dos campos.
-                     className="h-auto min-h-8.5 w-full"
-                  >
-                     <span className="flex items-center gap-1.5 whitespace-nowrap">
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
-                        {config.short}
-                     </span>
-                  </Button>
-               );
-            })}
-         </div>
-      </div>
-   );
-}
-
-// ========================================
-// EditPassaporteModal
-// ========================================
-
-interface EditPassaporteModalProps {
-   show: boolean;
-   onClose: () => void;
+   doc: Documento;
    item: TripPassaporteOut;
+   form: UseFormReturn<PassaporteForm>;
+   readOnly: boolean;
+}) {
+   const expedicao = `data_expedicao_${doc}` as const;
+   const validade = `validade_${doc}` as const;
+   const situacao = getStatusConfig(getDateStatus(watch(validade)));
+   const Icon = DOC_ICONE[doc];
+   const campo = { readOnly, className: "read-only:bg-gray-50" };
+
+   return (
+      <section
+         aria-label={DOC_LABEL[doc]}
+         className="min-w-0 space-y-3 rounded border border-slate-200 p-3.5"
+      >
+         <div className="flex items-center gap-2">
+            <Icon aria-hidden className="size-4 text-slate-500" />
+            <h3 className="flex-1 text-sm font-medium text-slate-900">
+               {DOC_LABEL[doc]}
+            </h3>
+            <span className={cn("text-xs font-medium", situacao.color)}>
+               {situacao.label}
+            </span>
+         </div>
+         <DocumentoImagem
+            tripId={item.trip_id}
+            tipo={doc}
+            url={item.passaporte?.[`${doc}_url`] ?? null}
+         />
+         <Field id={doc} label="Número">
+            <Input {...register(doc)} {...campo} autoComplete="off" />
+         </Field>
+         <div className="grid grid-cols-2 gap-3">
+            <Field id={expedicao} label="Expedição" error={errors[expedicao]}>
+               <Input type="date" {...register(expedicao)} {...campo} />
+            </Field>
+            <Field id={validade} label="Validade">
+               <Input
+                  type="date"
+                  {...register(validade, { deps: [expedicao] })}
+                  {...campo}
+               />
+            </Field>
+         </div>
+      </section>
+   );
 }
 
-const EditPassaporteModal = memo(function EditPassaporteModal({
-   show,
+/** Passaporte e visto de um militar. Parte do `item` da montagem: quem abre
+ *  monta de novo a cada militar. Sem permissão de gravar, só leitura. */
+export function EditPassaporteModal({
    onClose,
    item,
-}: EditPassaporteModalProps) {
+}: {
+   onClose: () => void;
+   item: TripPassaporteOut;
+}) {
    const { push } = useToast();
    const { hasPerm } = usePermBased();
-   const isEdit = !!item.passaporte;
-
-   // Só-view abre o modal em modo leitura: sem a permissão de gravar
-   // (update ao editar, create ao cadastrar) os campos ficam desabilitados.
-   const canSave = hasPerm(
+   const doc = item.passaporte;
+   const readOnly = !hasPerm(
       "inteligencia.passaportes",
-      isEdit ? "update" : "create"
+      doc ? "update" : "create"
    );
-   const readOnly = !canSave;
 
-   const upsertMutation = useUpsertPassaporte();
-   const deleteMutation = useDeletePassaporte();
+   const upsert = useUpsertPassaporte();
+   const exclusao = useDeletePassaporte();
+   const ocupado = upsert.isPending || exclusao.isPending;
+   const [excluindo, setExcluindo] = useState(false);
+   const [copiado, setCopiado] = useState(false);
 
-   const isLoading = upsertMutation.isPending || deleteMutation.isPending;
-   const isDeleting = deleteMutation.isPending;
+   const form = useForm<PassaporteForm>({
+      resolver: zodResolver(passaporteFormSchema),
+      defaultValues: {
+         passaporte: doc?.passaporte ?? "",
+         data_expedicao_passaporte: doc?.data_expedicao_passaporte ?? "",
+         validade_passaporte: doc?.validade_passaporte ?? "",
+         visa: doc?.visa ?? "",
+         data_expedicao_visa: doc?.data_expedicao_visa ?? "",
+         validade_visa: doc?.validade_visa ?? "",
+         status_passaporte: doc?.status_passaporte ?? "disponivel",
+      },
+   });
+   const { isDirty } = form.formState;
 
-   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-   const [removendoImagem, setRemovendoImagem] = useState(false);
-   const [copied, setCopied] = useState(false);
-   const {
-      formData,
-      handleChange,
-      setStatus,
-      validate,
-      buildPayload,
-      isDirty,
-   } = usePassaporteForm(item, show);
+   const erro = (err: unknown, padrao: string) =>
+      push({
+         message: err instanceof Error ? err.message : padrao,
+         type: "error",
+      });
 
-   // Identidade exibida no bloco acima + os dados do documento que a tela não
-   // mostra em linha (PASSAP · VAL · NASC) — é o texto que a seção cola em
-   // ofício. Mesmo fallback de nome do bloco, para não copiar "—" de quem
-   // aparece na tela pelo nome de guerra.
-   const handleCopy = async () => {
-      const identidade = [
-         formatPgDisplay(item.p_g) || "—",
-         item.nome_completo || item.nome_guerra,
-      ].join(" ");
-      const texto =
-         `${identidade} (PASSAP ${formData.passaporte || "—"} VAL ${formatDateFull(formData.validade_passaporte) || "—"} NASC ${formatDateFull(item.nasc) || "—"})`.toUpperCase();
+   /** Texto que a seção cola nos ofícios. */
+   async function copiar() {
+      const { passaporte, validade_passaporte } = form.getValues();
+      const pg = formatPgDisplay(item.p_g) || "—";
+      const texto = `${pg} ${item.nome_completo || item.nome_guerra} (PASSAP ${
+         passaporte || "—"
+      } VAL ${formatDateFull(validade_passaporte) || "—"} NASC ${
+         formatDateFull(item.nasc) || "—"
+      })`;
       try {
-         await navigator.clipboard.writeText(texto);
-         setCopied(true);
-         setTimeout(() => setCopied(false), 2000);
+         await navigator.clipboard.writeText(texto.toUpperCase());
+         setCopiado(true);
+         setTimeout(() => setCopiado(false), 2000);
       } catch {
-         push({
-            title: "Erro",
-            message: "Não foi possível copiar os dados",
-            type: "error",
-         });
+         push({ message: "Não foi possível copiar os dados", type: "error" });
       }
-   };
+   }
 
-   const handleSave = async () => {
-      const error = validate();
-      if (error) {
-         push({ title: "Erro", message: error, type: "error" });
-         return;
-      }
-
+   async function salvar({ status_passaporte, ...campos }: PassaporteForm) {
       try {
-         await upsertMutation.mutateAsync({
+         await upsert.mutateAsync({
             trip_id: item.trip_id,
-            data: buildPayload(),
+            data: {
+               ...Object.fromEntries(
+                  Object.entries(campos).map(([k, v]) => [k, v || null])
+               ),
+               status_passaporte,
+            },
          });
          push({
-            message: isEdit
+            message: doc
                ? "Passaporte atualizado com sucesso"
                : "Passaporte cadastrado com sucesso",
             type: "success",
          });
          onClose();
       } catch (err: unknown) {
-         const message =
-            err instanceof Error ? err.message : "Erro ao salvar passaporte";
-         push({ title: "Erro", message, type: "error" });
+         erro(err, "Erro ao salvar passaporte");
       }
-   };
+   }
 
-   const handleDelete = async () => {
+   async function excluir() {
       try {
-         await deleteMutation.mutateAsync(item.trip_id);
+         await exclusao.mutateAsync(item.trip_id);
          push({ message: "Passaporte removido com sucesso", type: "success" });
          onClose();
       } catch (err: unknown) {
-         const message =
-            err instanceof Error ? err.message : "Erro ao remover passaporte";
-         push({ title: "Erro", message, type: "error" });
+         erro(err, "Erro ao remover passaporte");
       } finally {
-         setShowDeleteConfirm(false);
+         setExcluindo(false);
       }
-   };
+   }
 
    return (
-      <>
-         <Modal
-            show={show}
-            onClose={isLoading ? undefined : onClose}
-            size="xl"
-            dismissible={!isLoading && !showDeleteConfirm && !removendoImagem}
-         >
-            {/* Cabeçalho-dossiê: identidade do militar como título */}
-            <ModalHeader>
-               <div className="flex w-full items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-3">
-                     <span className="bg-primary-50 text-primary-600 ring-primary-100 grid h-9 w-9 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                        <FaPassport className="h-4 w-4" />
-                     </span>
-                     <span className="grid min-w-0 gap-1">
-                        <span className="text-primary-600 block font-mono text-[10px] font-bold tracking-[0.3em] uppercase">
-                           Inteligência · Documentos
-                        </span>
-                        <span
-                           className="block truncate text-base leading-tight font-extrabold tracking-tight text-slate-900 uppercase"
-                           title={`${formatPgDisplay(item.p_g)} ${item.nome_guerra}`.toUpperCase()}
-                        >
-                           {formatPgDisplay(item.p_g)} {item.nome_guerra}
-                        </span>
-                     </span>
-                  </span>
-               </div>
-            </ModalHeader>
-            <ModalBody className="py-2">
-               <div className="space-y-2">
-                  {/* Identidade do militar: nome em primeiro plano, o resto
-                      como metadado — é o que se lê antes de copiar. */}
-                  <div className="flex items-center gap-2 rounded border border-slate-300 bg-slate-100 px-3 py-2">
-                     <span className="min-w-0 flex-1">
-                        <span
-                           className="block truncate text-xs font-semibold text-slate-700 uppercase"
-                           title={(
-                              item.nome_completo || item.nome_guerra
-                           ).toUpperCase()}
-                        >
-                           {item.nome_completo || item.nome_guerra}
-                        </span>
-                        <span
-                           className="mt-0.5 block truncate font-mono text-xs text-slate-500 uppercase"
-                           title={`${formatPgDisplay(item.p_g) || "—"} · NASC ${formatDateFull(item.nasc) || "—"}`.toUpperCase()}
-                        >
-                           {formatPgDisplay(item.p_g) || "—"} · NASC{" "}
-                           {formatDateFull(item.nasc) || "—"}
-                        </span>
-                     </span>
-                     <Button
-                        color={copied ? "green" : "light"}
-                        size="xs"
-                        onClick={handleCopy}
-                        title="Copiar dados do militar"
-                        className="shrink-0"
-                     >
-                        <span className="flex items-center gap-1.5">
-                           {copied ? (
-                              <HiOutlineClipboardDocumentCheck className="h-4 w-4" />
-                           ) : (
-                              <HiOutlineClipboardDocument className="h-4 w-4" />
-                           )}
-                           {copied ? "Copiado" : "Copiar dados"}
-                        </span>
-                     </Button>
-                  </div>
-
-                  {/* Situação física do caderno — vale para passaporte e
-                      visto ao mesmo tempo, por isso vem antes dos dois. */}
-                  <StatusField
-                     value={formData.status_passaporte}
-                     onChange={setStatus}
-                     disabled={readOnly}
-                  />
-
-                  {/* Documento — Passaporte */}
-                  <DocumentSection
-                     titulo="Passaporte"
-                     tipo="passaporte"
-                     tripId={item.trip_id}
-                     imageUrl={item.passaporte?.passaporte_url ?? null}
-                     validade={formData.validade_passaporte}
-                     onConfirmandoChange={setRemovendoImagem}
+      <Dialog
+         open
+         onOpenChange={onClose}
+         dismissible={!ocupado}
+         closeOnOutsideClick={!isDirty}
+      >
+         <DialogContent size="3xl">
+            <DialogHeader
+               className="px-5 py-3.5"
+               actions={
+                  <Button
+                     variant="outline"
+                     size="xs"
+                     className="max-sm:px-2"
+                     onClick={copiar}
+                     title="Copiar dados do militar"
                   >
-                     <NumeroField
-                        label="Nº Passaporte"
-                        name="passaporte"
-                        value={formData.passaporte}
-                        onChange={handleChange}
-                        disabled={readOnly}
-                     />
-                     {/* Expedição e validade dividem a linha: o par é lido
-                         junto e o card não cresce a cada campo novo. */}
-                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <DateField
-                           label="Expedição"
-                           name="data_expedicao_passaporte"
-                           value={formData.data_expedicao_passaporte}
-                           onChange={handleChange}
-                           max={formData.validade_passaporte}
-                           disabled={readOnly}
-                        />
-                        <DateField
-                           label="Validade"
-                           name="validade_passaporte"
-                           value={formData.validade_passaporte}
-                           onChange={handleChange}
-                           min={formData.data_expedicao_passaporte}
-                           disabled={readOnly}
-                        />
-                     </div>
-                  </DocumentSection>
-
-                  {/* Documento — Visto */}
-                  <DocumentSection
-                     titulo="Visto"
-                     tipo="visa"
-                     tripId={item.trip_id}
-                     imageUrl={item.passaporte?.visa_url ?? null}
-                     validade={formData.validade_visa}
-                     onConfirmandoChange={setRemovendoImagem}
-                  >
-                     <NumeroField
-                        label="Nº Visto"
-                        name="visa"
-                        value={formData.visa}
-                        onChange={handleChange}
-                        disabled={readOnly}
-                     />
-                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <DateField
-                           label="Expedição"
-                           name="data_expedicao_visa"
-                           value={formData.data_expedicao_visa}
-                           onChange={handleChange}
-                           max={formData.validade_visa}
-                           disabled={readOnly}
-                        />
-                        <DateField
-                           label="Validade"
-                           name="validade_visa"
-                           value={formData.validade_visa}
-                           onChange={handleChange}
-                           min={formData.data_expedicao_visa}
-                           disabled={readOnly}
-                        />
-                     </div>
-                  </DocumentSection>
-               </div>
-            </ModalBody>
-            <ModalFooter>
-               {/* Três ações não cabem numa linha a 360px: quebra, e o
-                   destrutivo fica sozinho, afastado das outras duas. */}
-               <div className="flex w-full flex-wrap justify-between gap-2">
-                  <div>
-                     {isEdit && (
-                        <PermBased
-                           resource="inteligencia.passaportes"
-                           requiredPerm="delete"
-                        >
-                           <Button
-                              size="sm"
-                              className="text-xs"
-                              color="red"
-                              onClick={() => setShowDeleteConfirm(true)}
-                              disabled={isLoading}
-                           >
-                              <HiTrash className="mr-2" />
-                              Deletar
-                           </Button>
-                        </PermBased>
+                     {copiado ? (
+                        <HiOutlineClipboardDocumentCheck className="text-green-700" />
+                     ) : (
+                        <HiOutlineClipboardDocument />
                      )}
+                     <span aria-live="polite" className="max-sm:sr-only">
+                        {copiado ? "Copiado" : "Copiar dados"}
+                     </span>
+                  </Button>
+               }
+            >
+               <DialogTitle className="sm:text-base">
+                  <span className="uppercase">{formatPgDisplay(item.p_g)}</span>{" "}
+                  <span className="capitalize">{item.nome_guerra}</span>
+               </DialogTitle>
+               <DialogDescription>
+                  <span className="capitalize">{item.nome_completo}</span>
+                  {item.nasc && (
+                     <span className="whitespace-nowrap">
+                        {item.nome_completo && " · "}nasc.{" "}
+                        {formatDateFull(item.nasc)}
+                     </span>
+                  )}
+               </DialogDescription>
+            </DialogHeader>
+            <form
+               onSubmit={form.handleSubmit(salvar)}
+               noValidate
+               className="flex min-h-0 flex-1 flex-col"
+            >
+               <DialogBody className="space-y-3.5 px-5 py-4">
+                  <div className="space-y-2">
+                     <p aria-hidden className="text-xs font-semibold">
+                        Onde está o passaporte
+                     </p>
+                     <SegmentedControl
+                        sizing="sm"
+                        className="max-sm:[&_label]:px-1"
+                        ariaLabel="Onde está o passaporte"
+                        options={SITUACOES}
+                        value={form.watch("status_passaporte")}
+                        onChange={(v) =>
+                           form.setValue("status_passaporte", v, {
+                              shouldDirty: true,
+                           })
+                        }
+                        disabled={readOnly}
+                     />
                   </div>
-                  <div className="ml-auto flex gap-2">
+                  <div className="grid gap-3.5 md:grid-cols-2">
+                     {(["passaporte", "visa"] as const).map((d) => (
+                        <DocumentoSecao
+                           key={d}
+                           doc={d}
+                           item={item}
+                           form={form}
+                           readOnly={readOnly}
+                        />
+                     ))}
+                  </div>
+               </DialogBody>
+               <DialogFooter className="gap-2">
+                  {doc && hasPerm("inteligencia.passaportes", "delete") && (
+                     <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mr-auto max-md:flex-none"
+                        disabled={ocupado}
+                        onClick={() => setExcluindo(true)}
+                     >
+                        <HiTrash />
+                        Excluir
+                     </Button>
+                  )}
+                  <Button
+                     variant="outline"
+                     size="sm"
+                     disabled={ocupado}
+                     onClick={onClose}
+                  >
+                     {readOnly ? "Fechar" : "Cancelar"}
+                  </Button>
+                  {!readOnly && (
                      <Button
                         size="sm"
-                        className="text-xs"
-                        color="gray"
-                        onClick={onClose}
-                        disabled={isLoading}
+                        type="submit"
+                        disabled={ocupado || !isDirty}
+                        aria-busy={upsert.isPending}
+                        title={
+                           isDirty ? undefined : "Nenhuma alteração para salvar"
+                        }
                      >
-                        {readOnly || !isDirty ? "Fechar" : "Cancelar"}
+                        {upsert.isPending && <Spinner />}
+                        {upsert.isPending ? "Salvando…" : "Salvar"}
                      </Button>
-                     <PermBased
-                        resource="inteligencia.passaportes"
-                        requiredPerm={isEdit ? "update" : "create"}
-                     >
-                        <Button
-                           size="sm"
-                           className="text-xs"
-                           color="primary"
-                           onClick={handleSave}
-                           disabled={isLoading || !isDirty}
-                           aria-busy={isLoading}
-                           title={
-                              !isDirty && !isLoading
-                                 ? "Nenhuma alteração para salvar"
-                                 : undefined
-                           }
-                        >
-                           {isLoading ? (
-                              <div className="flex items-center gap-2">
-                                 <Spinner size="sm" color="white" />
-                                 <span>Salvando...</span>
-                              </div>
-                           ) : isEdit ? (
-                              "Atualizar"
-                           ) : (
-                              "Cadastrar"
-                           )}
-                        </Button>
-                     </PermBased>
-                  </div>
-               </div>
-            </ModalFooter>
-         </Modal>
+                  )}
+               </DialogFooter>
+            </form>
 
-         <ConfirmModal
-            show={showDeleteConfirm}
-            title="Confirmar Exclusão"
-            description={`Remover o passaporte de ${item.p_g} ${item.nome_guerra}? Esta ação não pode ser desfeita.`}
-            isLoading={isDeleting}
-            onClose={() => setShowDeleteConfirm(false)}
-            onConfirm={handleDelete}
-            confirmButtonText="Remover"
-            icon={HiTrash}
-         />
-      </>
+            <ConfirmModal
+               show={excluindo}
+               title="Excluir passaporte"
+               description={`Excluir os dados e as imagens do passaporte e do visto de ${`${item.p_g} ${item.nome_guerra}`.toUpperCase()}? Esta ação não pode ser desfeita.`}
+               isLoading={exclusao.isPending}
+               onClose={() => setExcluindo(false)}
+               onConfirm={excluir}
+               confirmButtonText="Excluir"
+               icon={HiTrash}
+            />
+         </DialogContent>
+      </Dialog>
    );
-});
-
-export default EditPassaporteModal;
+}

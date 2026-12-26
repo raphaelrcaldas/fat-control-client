@@ -1,41 +1,50 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FaPassport } from "react-icons/fa";
 import clsx from "clsx";
-import { usePassaportes, usePassaportesOrfaos } from "@/hooks/queries";
-import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
-import { usePassaportesFilters } from "./hooks/usePassaportesFilters";
-import { usePassaportesView } from "./hooks/usePassaportesView";
-import SummaryBar from "./components/SummaryBar";
-import SummaryBarSkeleton from "./components/SummaryBarSkeleton";
-import Filters from "./components/Filters";
-import PassaportesTable from "./components/PassaportesTable";
-import PassaportesTableSkeleton from "./components/PassaportesTableSkeleton";
-import PassaportesCardList from "./components/PassaportesCardList";
-import PassaportesCardListSkeleton from "./components/PassaportesCardListSkeleton";
-import EditPassaporteModal from "./components/EditPassaporteModal";
-import OrfaosAlert from "./components/OrfaosAlert";
-import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { useExportCart } from "@/components/export/useExportCart";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
-import { compareByAntiguidade } from "utils/sortByAntiguidade";
-import { PASSAPORTES_EXPORT_COLUMNS } from "./exportColumns";
+import {
+   selecaoDaPagina,
+   useExportCart,
+} from "@/components/export/useExportCart";
 import { PageHeader } from "@/components/header/PageHeader";
+import { OffPageNotice } from "@/components/lista/MilitarRow";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
+import { usePassaportes, usePassaportesOrfaos } from "@/hooks/queries";
+import type { TripPassaporteOut } from "services/routes/inteligencia/passaportes";
+import { contar } from "utils/plural";
+import { compareByAntiguidade } from "utils/sortByAntiguidade";
+import { EditPassaporteModal } from "./components/EditPassaporteModal";
+import { Filters } from "./components/Filters";
+import OrfaosAlert from "./components/OrfaosAlert";
+import {
+   PassaporteCard,
+   PassaporteCardSkeleton,
+} from "./components/PassaporteCard";
+import { PassaportesResumo } from "./components/PassaportesResumo";
+import {
+   PassaportesTable,
+   PassaportesTableSkeleton,
+} from "./components/PassaportesTable";
+import { PASSAPORTES_EXPORT_COLUMNS } from "./exportColumns";
+import { usePassaportesFilters } from "./hooks/usePassaportesFilters";
+import { usePassaportesView } from "./hooks/usePassaportesView";
 
-// Fora do componente: identidade estavel, para o `toggle` do carrinho nao
-// mudar a cada render e derrubar o `memo` das linhas.
+// Fora do componente: identidade estável para o carrinho.
 const getTripId = (item: TripPassaporteOut) => item.trip_id;
 const antiguidade = ({ posto_ant, ult_promo, ant_rel }: TripPassaporteOut) => ({
    posto: { ant: posto_ant },
    ult_promo,
    ant_rel,
 });
-// Empate pelo usuario, como a API: o id do carrinho e o do tripulante.
+// Empate pelo usuário, como a API: o id do carrinho é o do tripulante.
 const porAntiguidade = (a: TripPassaporteOut, b: TripPassaporteOut) =>
    compareByAntiguidade(antiguidade(a), antiguidade(b)) ||
    a.user_id - b.user_id;
@@ -45,78 +54,51 @@ const NOUN = { one: "militar", many: "militares" };
 
 export default function PassaportesPage() {
    const filters = usePassaportesFilters();
-
    const { data, isLoading, isFetching, isError, error, refetch } =
       usePassaportes(filters.queryParams);
-   const passaportesData = data ?? [];
-   // Lista vazia carregada também é dado; sem dado não há o que contar
+
+   // O aviso de órfãos entra acima do resumo: se chegasse depois, empurraria a
+   // lista já na tela. Por isso o esqueleto espera as duas consultas.
+   // `isFetched`, e não `isLoading`: numa falha o aviso monta e consulta de
+   // novo, o que voltaria ao esqueleto e o desmontaria, sem fim.
+   const { hasPerm } = usePermBased();
+   const podeLimpar = hasPerm("inteligencia.passaportes", "delete");
+   const orfaos = usePassaportesOrfaos(podeLimpar);
+   const carregando = isLoading || (podeLimpar && !orfaos.isFetched);
+   // Lista vazia carregada também é dado; sem dado não há o que contar.
    const semDados = isError && !data;
 
-   const { sortedData, passaporteStats, visaStats } = usePassaportesView(
-      passaportesData,
+   const { lista, contagens } = usePassaportesView(
+      carregando ? undefined : data,
       filters
    );
 
-   // Snapshot estável do item ao abrir — desacopla o modal de passaportesData,
-   // evitando que um refetch em background desmonte o modal ou resete o form.
-   const [selectedItem, setSelectedItem] = useState<TripPassaporteOut | null>(
-      null
-   );
-   const [showModal, setShowModal] = useState(false);
+   // O militar de quando a janela abriu: atualizar a lista por baixo não pode
+   // mexer no que está sendo digitado.
+   const [aberto, setAberto] = useState<TripPassaporteOut | null>(null);
 
-   const handleRowClick = useCallback((item: TripPassaporteOut) => {
-      setSelectedItem(item);
-      setShowModal(true);
-   }, []);
-
-   const handleCloseModal = useCallback(() => {
-      setShowModal(false);
-      setSelectedItem(null);
-   }, []);
-
-   // Carrinho de exportacao. A planilha sai so do que a listagem ja traz —
-   // sem hidratacao por `POST /users/export`, porque nenhuma coluna de PII e
+   // Sem hidratação por `POST /users/export`: nenhuma coluna de dado pessoal é
    // oferecida aqui.
    const cart = useExportCart<TripPassaporteOut>(getTripId, porAntiguidade);
    const [showCartDrawer, setShowCartDrawer] = useState(false);
    const [showExportModal, setShowExportModal] = useState(false);
+   const selecao = selecaoDaPagina(cart, lista, getTripId);
 
-   // O carrinho guarda o retrato do clique; um passaporte editado depois
-   // sairia com a validade antiga. Na hora de exportar, cada item e trocado
-   // pela linha atual da listagem — o retrato so fica para quem saiu dela
-   // (filtro de P/G ou funcao, que e server-side).
+   // O carrinho guarda o retrato do clique; na hora de exportar, cada item é
+   // trocado pela linha atual. O retrato fica para quem saiu da lista (filtro
+   // de posto ou função, que é da API).
    const exportRows = useMemo(() => {
-      const atual = new Map(passaportesData.map((p) => [p.trip_id, p]));
+      const atual = new Map(data?.map((p) => [p.trip_id, p]));
       return cart.items.map((item) => atual.get(item.trip_id) ?? item);
-   }, [cart.items, passaportesData]);
-
-   // O que esta marcado e o filtro esconde: sem isso, o contador da barra
-   // parece nao bater com a lista.
-   const selectedOffView =
-      cart.count - sortedData.filter((item) => cart.has(item.trip_id)).length;
-
-   // O alerta de órfãos entra em cima da página; se ele resolver depois dos
-   // passaportes, a inserção empurra o resumo + lista já pintados (CLS > 0.1 no
-   // mobile). Por isso o boot espera as duas queries e troca skeleton →
-   // conteúdo num único commit. Só o alerta, o resumo e a lista esperam: os
-   // Filters ficam sempre montados no mesmo ponto da árvore (como em
-   // cartoes-saude e crm), com a barra de contagem em skeleton durante o boot.
-   const { hasPerm } = usePermBased();
-   const canCleanOrfaos = hasPerm("inteligencia.passaportes", "delete");
-   const orfaosQuery = usePassaportesOrfaos(canCleanOrfaos);
-   // `isFetched`, e não `isLoading`: numa falha o alerta monta e consulta de
-   // novo, o que voltaria ao skeleton e o desmontaria, sem fim.
-   const booting = isLoading || (canCleanOrfaos && !orfaosQuery.isFetched);
+   }, [cart.items, data]);
 
    return (
-      // `md:pb-24` reservado SEMPRE a partir de `md` (onde a tabela, e com ela
-      // a selecao, aparece): condicional, marcar o primeiro militar
-      // empurraria a pagina inteira para cima. Abaixo de `md` so com carrinho
-      // cheio — selecao feita na tabela que sobrevive ao celular girar para
-      // retrato; ali nao ha como marcar, entao nao ha salto.
+      // `md:pb-24` sempre, onde há seleção: condicional, marcar o primeiro
+      // militar empurraria a página. No celular, só com o carrinho cheio
+      // (seleção feita na tabela, aparelho girado).
       <div
          className={clsx(
-            "flex flex-col space-y-2 md:pb-24",
+            "flex flex-col gap-2 md:pb-24",
             !cart.isEmpty && "pb-24"
          )}
       >
@@ -124,67 +106,64 @@ export default function PassaportesPage() {
             icon={FaPassport}
             section="Inteligência"
             title="Passaportes"
-         />
+         >
+            {!carregando && data && (
+               <span className="text-right text-xs text-slate-600 max-sm:max-w-20">
+                  {lista.length < data.length && `${lista.length} de `}
+                  {contar(data.length, ["militar", "militares"])}
+               </span>
+            )}
+         </PageHeader>
 
-         {booting ? (
-            <SummaryBarSkeleton />
-         ) : (
-            <>
-               {/* Limpeza de registros de militares inativos (só quem pode remover) */}
-               <PermBased
-                  resource="inteligencia.passaportes"
-                  requiredPerm="delete"
-               >
-                  <OrfaosAlert />
-               </PermBased>
+         {!carregando && podeLimpar && <OrfaosAlert />}
 
-               {/* Resumo por documento — também é o filtro de status */}
-               {passaportesData.length > 0 && (
-                  <div
-                     className={clsx(
-                        "transition-opacity",
-                        isFetching && "opacity-50"
-                     )}
-                  >
-                     <SummaryBar
-                        passaporteStats={passaporteStats}
-                        visaStats={visaStats}
-                        validadeFilter={filters.validadeFilter}
-                        onValidadeFilterChange={filters.setValidadeFilter}
-                     />
-                  </div>
+         {!semDados && (
+            <div
+               className={clsx(
+                  "transition-opacity",
+                  !carregando && isFetching && "opacity-50"
                )}
-            </>
+            >
+               <PassaportesResumo
+                  contagens={contagens}
+                  validade={filters.validade}
+                  onChange={filters.setValidade}
+               />
+            </div>
          )}
 
-         {/* Filtros + lista (cards no mobile, tabela no desktop) */}
-         <div className="relative overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+         <div className="relative overflow-clip rounded border border-slate-200 bg-white shadow-sm">
             <Filters
-               search={filters.search}
-               onSearchChange={filters.setSearch}
-               filterPG={filters.filterPG}
-               onFilterPGChange={filters.setFilterPG}
-               filterFunc={filters.filterFunc}
-               onFilterFuncChange={filters.setFilterFunc}
-               statusFilter={filters.statusFilter}
-               onStatusFilterChange={filters.setStatusFilter}
-               totalCount={passaportesData.length}
-               filteredCount={sortedData.length}
-               semDados={semDados}
-               isLoading={booting}
-               hasActiveFilters={filters.hasActiveFilters}
-               onClearFilters={filters.clearFilters}
+               filters={filters}
+               resultado={
+                  isError || isFetching
+                     ? "Ver militares"
+                     : `Ver ${contar(lista.length, ["militar", "militares"])}`
+               }
             />
 
-            {booting ? (
-               <>
-                  <div className="md:hidden">
-                     <PassaportesCardListSkeleton />
+            <OffPageNotice
+               quantidade={carregando ? 0 : selecao.foraDaPagina}
+               fora="do filtro atual"
+               className="hidden md:block"
+            />
+
+            {carregando ? (
+               <div role="status">
+                  <span className="sr-only">Carregando passaportes…</span>
+                  <div inert>
+                     <ul className="divide-y divide-slate-100 md:hidden">
+                        {Array.from({ length: 10 }, (_, i) => (
+                           <li key={i}>
+                              <PassaporteCardSkeleton />
+                           </li>
+                        ))}
+                     </ul>
+                     <div className="hidden md:block">
+                        <PassaportesTableSkeleton rows={15} />
+                     </div>
                   </div>
-                  <div className="hidden md:block">
-                     <PassaportesTableSkeleton />
-                  </div>
-               </>
+               </div>
             ) : semDados ? (
                <ErrorState
                   embedded
@@ -197,7 +176,7 @@ export default function PassaportesPage() {
                <>
                   {isError && (
                      <StaleNotice
-                        className="mx-2 mt-2"
+                        className="m-2"
                         onRetry={refetch}
                         retrying={isFetching}
                      />
@@ -208,50 +187,61 @@ export default function PassaportesPage() {
                         isFetching && "pointer-events-none opacity-50"
                      )}
                   >
-                     <div className="md:hidden">
-                        <PassaportesCardList
-                           data={sortedData}
-                           onCardClick={handleRowClick}
-                           hasActiveFilters={filters.hasActiveFilters}
-                           onClearFilters={filters.clearFilters}
+                     {lista.length === 0 ? (
+                        <EmptyState
+                           embedded
+                           icon={FaPassport}
+                           titleAs="h2"
+                           title="Nenhum militar encontrado"
+                           description={
+                              filters.filtrado
+                                 ? "Nenhum resultado com os filtros aplicados."
+                                 : undefined
+                           }
+                           action={
+                              filters.filtrado && (
+                                 <Button
+                                    variant="outline"
+                                    size="xs"
+                                    onClick={filters.limpar}
+                                 >
+                                    Limpar filtros
+                                 </Button>
+                              )
+                           }
                         />
-                     </div>
-                     {/* Regiao viva sempre montada: leitor de tela nao anuncia
-                         `role="status"` que ja nasce com o texto. */}
-                     <div role="status" className="hidden md:block">
-                        {selectedOffView > 0 && (
-                           <p className="px-4 py-2 text-xs text-slate-500">
-                              {selectedOffView}{" "}
-                              {selectedOffView === 1
-                                 ? "selecionado fora do filtro atual"
-                                 : "selecionados fora do filtro atual"}
-                           </p>
-                        )}
-                     </div>
-                     <div className="hidden md:block">
-                        <PassaportesTable
-                           data={sortedData}
-                           sortField={filters.sortField}
-                           sortDirection={filters.sortDirection}
-                           onSort={filters.handleSort}
-                           onRowClick={handleRowClick}
-                           hasActiveFilters={filters.hasActiveFilters}
-                           onClearFilters={filters.clearFilters}
-                           isSelected={cart.has}
-                           onToggle={cart.toggle}
-                           onSelectMany={cart.addMany}
-                           onUnselectMany={cart.removeMany}
-                        />
-                     </div>
+                     ) : (
+                        <>
+                           <ul className="divide-y divide-slate-100 md:hidden">
+                              {lista.map((item) => (
+                                 <li key={item.trip_id}>
+                                    <PassaporteCard
+                                       item={item}
+                                       onOpen={() => setAberto(item)}
+                                    />
+                                 </li>
+                              ))}
+                           </ul>
+                           <div className="hidden md:block">
+                              <PassaportesTable
+                                 lista={lista}
+                                 selection={selecao}
+                                 ordem={filters.ordem}
+                                 onSort={filters.ordenar}
+                                 isSelected={cart.has}
+                                 onToggle={cart.toggle}
+                                 onOpen={setAberto}
+                              />
+                           </div>
+                        </>
+                     )}
                   </div>
                </>
             )}
          </div>
 
-         {/* `desktopOnly={false}`: a tabela (e a selecao) aparece ja em `md`,
-             abaixo do `lg` padrao da barra. Nos cards nao ha checkbox; a barra
-             so aparece abaixo de `md` se a selecao veio da tabela (aparelho
-             girado), e por isso continua la para revisar ou exportar. */}
+         {/* `desktopOnly={false}`: a tabela, e com ela a seleção, já aparece em
+             `md`, abaixo do `lg` padrão da barra. */}
          <ExportCartBar
             cart={cart}
             getId={getTripId}
@@ -260,9 +250,7 @@ export default function PassaportesPage() {
             onExport={() => setShowExportModal(true)}
             noun={NOUN}
             desktopOnly={false}
-            // Some tambem com o modal de edicao aberto: por baixo do backdrop
-            // ela ficaria escurecida e alcancavel pelo Tab.
-            hidden={showCartDrawer || showExportModal || showModal}
+            hidden={showCartDrawer || showExportModal || !!aberto}
          />
 
          <ExportCartDrawer
@@ -291,12 +279,11 @@ export default function PassaportesPage() {
             sheetName="Passaportes"
          />
 
-         {/* Edit Modal */}
-         {showModal && selectedItem && (
+         {aberto && (
             <EditPassaporteModal
-               show={showModal}
-               onClose={handleCloseModal}
-               item={selectedItem}
+               key={aberto.trip_id}
+               item={aberto}
+               onClose={() => setAberto(null)}
             />
          )}
       </div>

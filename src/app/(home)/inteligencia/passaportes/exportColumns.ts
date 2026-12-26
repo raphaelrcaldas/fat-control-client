@@ -6,8 +6,8 @@ import {
    type MilitarColumnKey,
 } from "@/components/export/militarColumns";
 import type { ExportColumn } from "@/components/export/exportTypes";
-import { getDateStatus, getStatusConfig } from "./utils/dateStatus";
-import { getStatusPassaporteConfig } from "./utils/statusPassaporte";
+import { getDateStatus, getStatusConfig } from "@/utils/dateStatus";
+import { getStatusPassaporte } from "./utils/statusPassaporte";
 
 /**
  * Identidade que a projecao de passaportes nao carrega (`id_fab`, `unidade`) ou
@@ -50,7 +50,7 @@ export const PASSAPORTES_EXPORT_COLUMNS: ExportColumn<TripPassaporteOut>[] = [
       width: 16,
       get: (row) =>
          row.passaporte
-            ? getStatusPassaporteConfig(row.passaporte.status_passaporte).label
+            ? getStatusPassaporte(row.passaporte.status_passaporte).label
             : null,
    },
    {

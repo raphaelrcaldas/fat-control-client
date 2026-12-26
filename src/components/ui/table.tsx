@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { HiChevronDown, HiChevronUp, HiSelector } from "react-icons/hi";
 import { cn } from "@/lib/utils";
 
 /**
@@ -64,6 +65,59 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
          )}
          {...props}
       />
+   );
+}
+
+/** Cabeçalho que ordena a coluna. */
+export function SortableHead({
+   label,
+   coluna = label,
+   direction,
+   onSort,
+   className,
+}: {
+   label: string;
+   /** Nome para leitor de tela, quando o rótulo se repete na tabela. */
+   coluna?: string;
+   /** `null`: a lista não está ordenada por esta coluna. */
+   direction: "asc" | "desc" | null;
+   onSort: () => void;
+   className?: string;
+}) {
+   const Icon =
+      direction === "asc"
+         ? HiChevronUp
+         : direction === "desc"
+           ? HiChevronDown
+           : HiSelector;
+   return (
+      <TableHead
+         className={className}
+         aria-sort={
+            direction
+               ? direction === "asc"
+                  ? "ascending"
+                  : "descending"
+               : "none"
+         }
+      >
+         <button
+            type="button"
+            onClick={onSort}
+            aria-label={coluna}
+            title={`Ordenar por ${coluna.toLowerCase()}`}
+            className="focus-visible:outline-primary-600 -my-1 inline-flex min-h-6 items-center gap-1 rounded font-[inherit] uppercase outline-none hover:text-gray-900 focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+         >
+            {label}
+            <Icon
+               aria-hidden
+               className={cn(
+                  "size-4",
+                  direction ? "text-primary-600" : "text-gray-400"
+               )}
+            />
+         </button>
+      </TableHead>
    );
 }
 

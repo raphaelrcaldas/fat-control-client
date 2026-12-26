@@ -1,38 +1,15 @@
-import type { DateStatus } from "@/utils/dateStatus";
-import type { StatusPassaporte } from "services/routes/inteligencia/passaportes";
+import type { SortDirection } from "@/components/ui/SortableTable";
+import type { RecorteValidade } from "@/components/lista/ResumoValidade";
 
-export type SortField = "militar" | "validade_passaporte" | "validade_visa";
-export type SortDirection = "asc" | "desc";
+/** Documentos com validade própria. */
+export type Documento = "passaporte" | "visa";
 
-/**
- * Recorte pelo farol de VALIDADE (o pior status da linha). Nomeado pela
- * validade, e não "status", porque a tela tem dois eixos de status desde que
- * a coluna `status_passaporte` entrou — este aqui é o do vencimento.
- */
-export type ValidadeFilter =
-   "all" | "expired" | "critical" | "warning" | "valid";
+export const DOC_LABEL: Record<Documento, string> = {
+   passaporte: "Passaporte",
+   visa: "Visto",
+};
 
-/** Recorte pela situação física do documento; "all" desliga o recorte. */
-export type StatusPassaporteFilter = "all" | StatusPassaporte;
+export type ValidadeFilter = RecorteValidade<Documento>;
 
-/** Status de validade que entram nas contagens da SummaryBar (exclui "empty"). */
-export type CountableStatus = Exclude<DateStatus, "empty">;
-
-export type StatusCounts = Record<CountableStatus, number>;
-
-export interface PassaporteStats {
-   total: number;
-   counts: StatusCounts;
-}
-
-/** Estado do formulário de edição (strings controladas; "" = vazio). */
-export interface PassaporteFormData {
-   passaporte: string;
-   data_expedicao_passaporte: string;
-   validade_passaporte: string;
-   visa: string;
-   data_expedicao_visa: string;
-   validade_visa: string;
-   /** Lista fechada — nunca "" (a coluna é NOT NULL no backend). */
-   status_passaporte: StatusPassaporte;
-}
+export type SortField = "militar" | `validade_${Documento}`;
+export type Ordenacao = { field: SortField; direction: SortDirection };

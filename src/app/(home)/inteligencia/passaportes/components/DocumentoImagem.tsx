@@ -1,203 +1,183 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { Button, Spinner } from "flowbite-react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { HiOutlineUpload, HiPhotograph, HiTrash } from "react-icons/hi";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
+import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Spinner } from "@/components/ui/spinner";
 import {
-   useUploadPassaporteImagem,
    useDeletePassaporteImagem,
+   useUploadPassaporteImagem,
 } from "@/hooks/queries";
+import { DOC_LABEL, type Documento } from "../types";
 
 const TIPOS_ACEITOS = ["image/jpeg", "image/png"];
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-const LABELS: Record<TipoImagem, string> = {
-   passaporte: "Imagem do passaporte",
-   visa: "Imagem do visto",
-};
-
-type TipoImagem = "passaporte" | "visa";
-
-interface DocumentoImagemProps {
-   tripId: number;
-   tipo: TipoImagem;
-   url: string | null;
-   /** Confirmação aberta ou fechada: a janela de baixo não pode ouvir o Esc. */
-   onConfirmandoChange: (confirmando: boolean) => void;
-}
+const VAZIO =
+   "flex h-20 w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-slate-300 text-xs text-slate-600 md:h-50";
 
 /**
- * Exibe e gerencia a imagem (JPG) de UM documento (passaporte ou visto).
+ * Imagem de um documento: grava na hora, sem esperar o Salvar da janela.
  *
- * As ações são gateadas pelo recurso próprio `passaporte.image` (independente
- * das permissões dos dados textuais do passaporte): enviar exige `create`,
- * trocar `update`, remover `delete`. A `url` (signed URL) chega por prop — só
- * vem preenchida para quem tem `passaporte.image.view`. O preview é estado
- * local (`currentUrl`), atualizado pelo retorno da mutação para refletir na
- * hora, sem depender do snapshot do pai (que não acompanha o refetch).
+ * As permissões são as do recurso próprio da imagem, separadas das do
+ * passaporte. Quem não pode vê-la recebe `url` nula, igual a "sem imagem".
  */
 export function DocumentoImagem({
    tripId,
    tipo,
    url,
-   onConfirmandoChange,
-}: DocumentoImagemProps) {
+}: {
+   tripId: number;
+   tipo: Documento;
+   url: string | null;
+}) {
    const { push } = useToast();
+   const { hasPerm } = usePermBased();
+   const pode = (acao: string) =>
+      hasPerm("inteligencia.passaportes.imagem", acao);
+
+   const areaRef = useRef<HTMLDivElement>(null);
    const inputRef = useRef<HTMLInputElement>(null);
-   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-   const confirmar = (aberta: boolean) => {
-      setShowDeleteConfirm(aberta);
-      onConfirmandoChange(aberta);
-   };
+   const removerRef = useRef<HTMLButtonElement>(null);
+   const [removendo, setRemovendo] = useState(false);
+   // A janela guarda o militar de quando abriu; a troca aparece por aqui.
+   const [atual, setAtual] = useState(url);
 
-   // O `item` do modal é um snapshot (não atualiza no refetch da lista), então
-   // o preview é estado local: semeado pela prop e atualizado pelo retorno da
-   // mutação (upload devolve a nova signed URL; delete zera) para refletir na
-   // hora, sem depender do snapshot do pai.
-   const [currentUrl, setCurrentUrl] = useState<string | null>(url);
-   useEffect(() => setCurrentUrl(url), [url]);
+   const upload = useUploadPassaporteImagem();
+   const remocao = useDeletePassaporteImagem();
+   const ocupado = upload.isPending || remocao.isPending;
+   const nome = `imagem do ${DOC_LABEL[tipo].toLowerCase()}`;
 
-   const uploadMutation = useUploadPassaporteImagem();
-   const deleteMutation = useDeletePassaporteImagem();
-   const isBusy = uploadMutation.isPending || deleteMutation.isPending;
+   const erro = (err: unknown, padrao: string) =>
+      push({
+         message: err instanceof Error ? err.message : padrao,
+         type: "error",
+      });
 
-   const handlePick = () => inputRef.current?.click();
-
-   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+   async function enviar(e: ChangeEvent<HTMLInputElement>) {
       const file = e.target.files?.[0];
-      e.target.value = ""; // permite re-selecionar o mesmo arquivo
+      e.target.value = ""; // permite escolher o mesmo arquivo de novo
       if (!file) return;
-
-      if (!TIPOS_ACEITOS.includes(file.type)) {
-         push({
-            title: "Erro",
-            message: "Envie uma imagem JPG ou PNG",
-            type: "error",
-         });
-         return;
-      }
-      if (file.size > MAX_FILE_SIZE) {
-         push({
-            title: "Erro",
+      if (!TIPOS_ACEITOS.includes(file.type))
+         return push({ message: "Envie uma imagem JPG ou PNG", type: "error" });
+      if (file.size > MAX_FILE_SIZE)
+         return push({
             message: "A imagem excede o limite de 10 MB",
             type: "error",
          });
-         return;
-      }
-
       try {
-         const res = await uploadMutation.mutateAsync({
-            trip_id: tripId,
-            tipo,
-            file,
-         });
-         setCurrentUrl(
-            tipo === "passaporte" ? res.passaporte_url : res.visa_url
-         );
+         const res = await upload.mutateAsync({ trip_id: tripId, tipo, file });
+         setAtual(res[`${tipo}_url`]);
          push({ message: "Imagem enviada com sucesso", type: "success" });
+         // O botão de enviar dá lugar à imagem: sem isto o foco se perderia. Quem
+         // já foi digitar em outro campo continua lá.
+         if (areaRef.current?.contains(document.activeElement))
+            areaRef.current.focus();
       } catch (err: unknown) {
-         const message =
-            err instanceof Error ? err.message : "Erro ao enviar imagem";
-         push({ title: "Erro", message, type: "error" });
+         erro(err, "Erro ao enviar imagem");
       }
-   };
+   }
 
-   const handleDelete = async () => {
+   async function remover() {
       try {
-         await deleteMutation.mutateAsync({ trip_id: tripId, tipo });
-         setCurrentUrl(null);
+         await remocao.mutateAsync({ trip_id: tripId, tipo });
+         setAtual(null);
          push({ message: "Imagem removida com sucesso", type: "success" });
       } catch (err: unknown) {
-         const message =
-            err instanceof Error ? err.message : "Erro ao remover imagem";
-         push({ title: "Erro", message, type: "error" });
+         erro(err, "Erro ao remover imagem");
       } finally {
-         confirmar(false);
+         setRemovendo(false);
       }
-   };
+   }
+
+   const escolher = () => inputRef.current?.click();
+   const iconeEnvio = upload.isPending ? <Spinner /> : <HiOutlineUpload />;
 
    return (
-      <div className="space-y-2">
-         {currentUrl ? (
-            <a
-               href={currentUrl}
-               target="_blank"
-               rel="noopener noreferrer"
-               className="block"
+      <div ref={areaRef} tabIndex={-1} className="outline-hidden">
+         <input
+            ref={inputRef}
+            type="file"
+            accept={TIPOS_ACEITOS.join(",")}
+            aria-label={`Arquivo da ${nome}`}
+            className="hidden"
+            onChange={enviar}
+         />
+         {atual ? (
+            <div className="flex h-50 flex-col gap-2">
+               <a
+                  href={atual}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Abrir em outra aba"
+                  className="focus-visible:ring-primary min-h-0 flex-1 rounded outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
+               >
+                  <img
+                     src={atual}
+                     alt={`Imagem do ${DOC_LABEL[tipo].toLowerCase()}`}
+                     className="size-full rounded border border-slate-200 bg-slate-50 object-cover text-xs text-slate-600"
+                  />
+               </a>
+               {(pode("update") || pode("delete")) && (
+                  <div className="flex justify-center gap-2">
+                     {pode("update") && (
+                        <Button
+                           variant="outline"
+                           size="xs"
+                           aria-label={`Trocar ${nome}`}
+                           disabled={ocupado}
+                           aria-busy={upload.isPending}
+                           onClick={escolher}
+                        >
+                           {iconeEnvio}
+                           {upload.isPending ? "Enviando…" : "Trocar"}
+                        </Button>
+                     )}
+                     {pode("delete") && (
+                        <Button
+                           ref={removerRef}
+                           variant="ghost"
+                           size="xs"
+                           aria-label={`Remover ${nome}`}
+                           disabled={ocupado}
+                           onClick={() => setRemovendo(true)}
+                        >
+                           <HiTrash />
+                           Remover
+                        </Button>
+                     )}
+                  </div>
+               )}
+            </div>
+         ) : pode("create") ? (
+            <Button
+               variant="ghost"
+               aria-label={`Enviar ${nome}`}
+               disabled={ocupado}
+               aria-busy={upload.isPending}
+               onClick={escolher}
+               className={`${VAZIO} [&_svg]:size-6!`}
             >
-               <img
-                  src={currentUrl}
-                  alt={LABELS[tipo]}
-                  className="h-42 w-full rounded border border-slate-200 object-cover shadow-sm"
-               />
-            </a>
+               {iconeEnvio}
+               {upload.isPending ? "Enviando…" : "Enviar imagem"}
+            </Button>
          ) : (
-            <div className="flex h-42 w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-slate-300 bg-gray-50 text-gray-400">
-               <HiPhotograph className="h-8 w-8" />
-               <span className="text-xs font-medium">Sem imagem</span>
+            <div className={VAZIO}>
+               <HiPhotograph aria-hidden className="size-6 text-slate-400" />
+               Sem imagem
             </div>
          )}
 
-         <div className="flex justify-center gap-2">
-            <input
-               ref={inputRef}
-               type="file"
-               accept="image/jpeg,image/png"
-               className="hidden"
-               onChange={handleFile}
-            />
-            <PermBased
-               resource="inteligencia.passaportes.imagem"
-               requiredPerm={currentUrl ? "update" : "create"}
-            >
-               <Button
-                  size="xs"
-                  color="gray"
-                  onClick={handlePick}
-                  disabled={isBusy}
-                  aria-busy={uploadMutation.isPending}
-               >
-                  {uploadMutation.isPending ? (
-                     <>
-                        <Spinner size="sm" color="primary" className="mr-1.5" />
-                        Enviando...
-                     </>
-                  ) : (
-                     <>
-                        <HiOutlineUpload className="mr-1.5 h-4 w-4" />
-                        {currentUrl ? "Trocar" : "Enviar"}
-                     </>
-                  )}
-               </Button>
-            </PermBased>
-            {currentUrl && (
-               <PermBased
-                  resource="inteligencia.passaportes.imagem"
-                  requiredPerm="delete"
-               >
-                  <Button
-                     size="xs"
-                     color="red"
-                     onClick={() => confirmar(true)}
-                     disabled={isBusy}
-                  >
-                     <HiTrash className="mr-1.5 h-4 w-4" />
-                     Remover
-                  </Button>
-               </PermBased>
-            )}
-         </div>
-
          <ConfirmModal
-            show={showDeleteConfirm}
+            show={removendo}
             title="Remover imagem"
-            description={`Remover a ${LABELS[tipo].toLowerCase()}? Esta ação não pode ser desfeita.`}
-            isLoading={deleteMutation.isPending}
-            onClose={() => confirmar(false)}
-            onConfirm={handleDelete}
+            description={`Remover a ${nome}? Esta ação não pode ser desfeita.`}
+            isLoading={remocao.isPending}
+            onClose={() => setRemovendo(false)}
+            onConfirm={remover}
+            // Removida a imagem, o botão que abriu some.
+            finalFocus={() => removerRef.current ?? areaRef.current}
             confirmButtonText="Remover"
             icon={HiTrash}
          />

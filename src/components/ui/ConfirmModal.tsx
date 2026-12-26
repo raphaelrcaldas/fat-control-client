@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import type { IconType } from "react-icons";
 import { FaTriangleExclamation } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
@@ -34,6 +34,9 @@ interface ConfirmModalProps {
    onConfirm: () => void | Promise<unknown>;
    confirmButtonText?: string;
    cancelButtonText?: string;
+   /** Para onde vai o foco ao fechar, quando a ação tira da tela o botão que
+    *  abriu a janela. */
+   finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
 }
 
 /** Pergunta antes de agir. É a única confirmação do sistema. */
@@ -49,6 +52,7 @@ export function ConfirmModal({
    onConfirm,
    confirmButtonText = "Confirmar",
    cancelButtonText = "Cancelar",
+   finalFocus,
 }: ConfirmModalProps) {
    // Foco inicial no Cancelar: Enter logo após abrir não pode disparar a ação.
    const cancelRef = useRef<HTMLButtonElement>(null);
@@ -69,7 +73,7 @@ export function ConfirmModal({
 
    return (
       <Dialog open={show} onOpenChange={onClose} dismissible={!isLoading}>
-         <DialogContent initialFocus={cancelRef}>
+         <DialogContent initialFocus={cancelRef} finalFocus={finalFocus}>
             <DialogHeader>
                <DialogTitle className="flex gap-2.5">
                   <Icon
