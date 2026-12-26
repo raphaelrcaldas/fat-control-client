@@ -55,7 +55,6 @@ export const relatorioAnualSchema = z.object({
    data_cadastro: z.iso.date().nullable().default(null),
 });
 
-export type MetricasAnuais = z.infer<typeof metricasAnuaisSchema>;
 export type AeronaveFuncaoAnual = z.infer<typeof aeronaveFuncaoAnualSchema>;
 export type ResumoAnual = z.infer<typeof resumoAnualSchema>;
 export type ProjetoAnual = z.infer<typeof projetoAnualSchema>;

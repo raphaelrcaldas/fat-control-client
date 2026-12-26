@@ -27,7 +27,10 @@ describe("faixas derivadas", () => {
          from: 1,
          to: 7,
          effect: "aviso",
+         // Abre a ficha da derivada, e não o formulário de edição.
          indisp: null,
+         restricao: dsp,
+         locked: true,
          cutRight: true,
       });
    });

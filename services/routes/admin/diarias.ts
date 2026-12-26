@@ -92,16 +92,6 @@ export async function getDiariaValores(
    return json.data || [];
 }
 
-export async function getDiariaValorById(
-   valorId: number
-): Promise<DiariaValorPublic> {
-   const response = await request("GET", `${diariasRoute}valores/${valorId}`);
-
-   const json = await readApiData<ApiResponse<DiariaValorPublic>>(response);
-
-   return json.data as DiariaValorPublic;
-}
-
 export async function createDiariaValor(
    data: DiariaValorCreate
 ): Promise<ApiMutation<DiariaValorPublic>> {

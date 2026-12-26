@@ -27,12 +27,6 @@ export interface TripDetail extends TripFuncFields {
    user: UserPublic;
 }
 
-export interface SearchTripsParams {
-   func: string;
-   q?: string;
-   proj?: string;
-}
-
 export interface GetTripsParams {
    [key: string]: string | number | boolean | string[] | undefined;
    active?: boolean;
@@ -138,15 +132,6 @@ export async function addTrip(trip: CreateTripData): Promise<ApiResult<null>> {
    return parseApiResponse<null>(await request("POST", tripRoute, trip));
 }
 
-export async function updateTrip(
-   tripId: number,
-   trip: UpdateTripData
-): Promise<ApiResult<null>> {
-   return parseApiResponse<null>(
-      await request("PUT", tripRoute + tripId, trip)
-   );
-}
-
 /**
  * Detalhe completo de um tripulante (página dedicada `ops/trip/[id]`).
  */
@@ -179,9 +164,8 @@ export async function getTripLogs(
 }
 
 /**
- * Atualização parcial campo-a-campo (página dedicada). Diferente de
- * `updateTrip` (PUT, payload completo, usado no modal/grade), aqui o body é
- * parcial — ver `useUpdateUser` sobre o padrão de erro estruturado.
+ * Atualização parcial campo-a-campo (página dedicada) — ver `useUpdateUser`
+ * sobre o padrão de erro estruturado.
  */
 export async function patchTrip(
    id: number,

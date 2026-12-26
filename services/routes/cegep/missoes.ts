@@ -360,10 +360,6 @@ export const SimularMissaoRequestSchema = z.object({
       .min(1, "Adicione ao menos uma combinação de militar"),
 });
 
-export type SimularMissaoRequestValidated = z.infer<
-   typeof SimularMissaoRequestSchema
->;
-
 /**
  * Simula o custo de uma missão em fase de planejamento (nada persiste).
  * Reusa a mesma regra de cálculo do cadastro real (`calcular_custos_frag_mis`

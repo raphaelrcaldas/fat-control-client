@@ -41,8 +41,6 @@ vi.mock("@/hooks/queries/useTiposMissao", () => ({
    }),
 }));
 vi.mock("@/hooks/queries/useEtapas", () => ({
-   useCreateEtapa: () => ({ mutateAsync: vi.fn(), isPending: false }),
-   useUpdateEtapa: () => ({ mutateAsync: vi.fn(), isPending: false }),
    useCreateMissaoWithEtapas: () => ({
       mutateAsync: mocks.createMissaoWithEtapas,
       isPending: false,

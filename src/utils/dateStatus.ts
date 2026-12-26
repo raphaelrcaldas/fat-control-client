@@ -97,15 +97,3 @@ export function getStatusConfig(status: DateStatus): {
 export function formatDate(dateStr: string | null | undefined): string {
    return formatDateFull(dateStr) || "---";
 }
-
-export function getDaysRemaining(dateStr: string | null | undefined): string {
-   if (!dateStr) return "";
-   const today = new Date();
-   today.setHours(0, 0, 0, 0);
-   const date = new Date(dateStr + "T00:00:00");
-   const diffMs = date.getTime() - today.getTime();
-   const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-   if (diffDays < 0) return `${Math.abs(diffDays)}d atrás`;
-   if (diffDays === 0) return "Hoje";
-   return `${diffDays}d`;
-}

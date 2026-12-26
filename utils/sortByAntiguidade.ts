@@ -61,23 +61,3 @@ export function sortByAntiguidade<T extends { user?: UserPublic }>(
       return compareByAntiguidade(a.user, b.user);
    });
 }
-
-/**
- * Ordena array in-place de objetos que contêm { user: UserPublic }
- * MODIFICA o array original e o retorna
- * Itens sem user são colocados no final
- *
- * @example
- * sortByAntiguidadeInPlace(data)
- */
-export function sortByAntiguidadeInPlace<T extends { user?: UserPublic }>(
-   items: T[]
-): T[] {
-   return items.sort((a, b) => {
-      // Itens sem user vão para o final
-      if (!a.user && !b.user) return 0;
-      if (!a.user) return 1;
-      if (!b.user) return -1;
-      return compareByAntiguidade(a.user, b.user);
-   });
-}

@@ -214,10 +214,6 @@ export function serializeNumberArray(arr: number[]): string | undefined {
    return arr.length > 0 ? arr.join(",") : undefined;
 }
 
-export function serializeNumber(n: number | undefined): string | undefined {
-   return n !== undefined ? String(n) : undefined;
-}
-
 export function serializeString(
    s: string,
    defaultValue?: string

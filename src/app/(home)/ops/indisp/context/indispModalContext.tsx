@@ -16,9 +16,6 @@ import {
 } from "services/routes/indisps";
 import type { RestricaoDerivada } from "services/routes/ops/restricoes";
 
-export type IndispModalState =
-   { status: "closed" } | { status: "open"; tripId: number; dateRef: Date };
-
 /** Alvo do formulário global (null = fechado). */
 export type IndispFormTarget = {
    trip: CrewIndisp;

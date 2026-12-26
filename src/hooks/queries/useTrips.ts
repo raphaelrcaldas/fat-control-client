@@ -10,7 +10,6 @@ import {
    getAllTrips,
    getTripUserIds,
    addTrip,
-   updateTrip,
    getTrip,
    getTripLogs,
    patchTrip,
@@ -148,25 +147,6 @@ export function useCreateTrip() {
       onSuccess: () => {
          queryClient.invalidateQueries({ queryKey: tripKeys.lists() });
          queryClient.invalidateQueries({ queryKey: tripKeys.all });
-         queryClient.invalidateQueries({ queryKey: indispKeys.all });
-         queryClient.invalidateQueries({ queryKey: escalaKeys.all });
-      },
-   });
-}
-
-/**
- * Atualizar tripulante existente
- */
-export function useUpdateTrip() {
-   const queryClient = useQueryClient();
-
-   return useMutation({
-      mutationFn: ({ id, data }: { id: number; data: UpdateTripData }) =>
-         updateTrip(id, data),
-      onSuccess: (_, { id }) => {
-         queryClient.invalidateQueries({ queryKey: tripKeys.detail(id) });
-         queryClient.invalidateQueries({ queryKey: tripKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: tripKeys.logs(id) });
          queryClient.invalidateQueries({ queryKey: indispKeys.all });
          queryClient.invalidateQueries({ queryKey: escalaKeys.all });
       },

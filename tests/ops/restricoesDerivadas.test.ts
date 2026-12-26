@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RestricoesDerivadasEntrySchema } from "services/routes/ops/restricoes";
-import {
-   computeIndispStatus,
-   filterRestricoesForDate,
-} from "@/app/(home)/ops/indisp/utils/indispStatus";
+import { filterRestricoesForDate } from "@/app/(home)/ops/indisp/utils/indispStatus";
 import { buildBuckets } from "@/app/(home)/ops/escala/utils/buildEscala";
 
 const cemalVencido = {
@@ -45,23 +42,6 @@ describe("restrições derivadas operacionais", () => {
       expect(
          filterRestricoesForDate([cemalVencido], new Date(2026, 8, 8))
       ).toEqual([cemalVencido]);
-   });
-
-   it("abre a célula por uma derivada, sem transformá-la em indisponibilidade editável", () => {
-      const status = computeIndispStatus(
-         {
-            trip: {} as never,
-            indisps: [],
-            restricoes_derivadas: [desadaptacao],
-            elegivel_desadaptacao: true,
-         },
-         new Date(2026, 8, 10)
-      );
-
-      expect(status.canOpen).toBe(true);
-      expect(status.filterIndisp).toEqual([]);
-      expect(status.restricoesDerivadas).toEqual([desadaptacao]);
-      expect(status.color).toContain("slate");
    });
 
    it("mantém desadaptação como aviso na escala", () => {

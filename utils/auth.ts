@@ -30,16 +30,3 @@ function base64urlencode(data: ArrayBuffer | Uint8Array): string {
    const base64 = btoa(String.fromCharCode(...new Uint8Array(data)));
    return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-
-// Função auxiliar para decodificar e verificar a expiração do token
-export function isTokenExpired(token: string): boolean {
-   try {
-      const [, payloadBase64] = token.split(".");
-      const payload = JSON.parse(atob(payloadBase64));
-      const expirationTime = payload.exp * 1000; // Converte para milissegundos
-      return Date.now() >= expirationTime;
-   } catch (error) {
-      console.error("Erro ao decodificar o token:", error);
-      return true; // Se não puder decodificar, considere-o inválido/expirado
-   }
-}

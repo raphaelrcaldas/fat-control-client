@@ -1,7 +1,6 @@
 import {
    fieldErrorsFrom,
    formatSaveError,
-   humanizeValidationErrors,
    translatePydanticMessage,
    type ApiErrorLabels,
 } from "@/../utils/apiErrors";
@@ -21,12 +20,6 @@ export const LABELS: ApiErrorLabels = {
       trechos: "Trecho",
    },
 };
-
-/** Retorna as linhas legíveis dos erros de validação enviados pelo backend. */
-export function formatGleValidationErrors(err: unknown): string[] {
-   const errors = fieldErrorsFrom(err);
-   return errors ? humanizeValidationErrors(errors, LABELS) : [];
-}
 
 /** Converte um erro de missão em texto para o toast e o resumo de validação. */
 export function formatGleSaveError(err: unknown, fallback: string): string {

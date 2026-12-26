@@ -44,17 +44,6 @@ export interface MissaoPublic {
    is_simulador: boolean;
 }
 
-export interface MissaoCreate {
-   titulo?: string | null;
-   obs?: string | null;
-   is_simulador?: boolean;
-}
-
-export interface MissaoUpdate {
-   titulo?: string | null;
-   obs?: string | null;
-}
-
 export interface GetEtapasParams {
    data_ini?: string;
    data_fim?: string;
@@ -287,27 +276,6 @@ export interface EtapaUpdatePayload extends Partial<
    oi_etapas?: OIEtapaIn[];
 }
 
-export interface EtapaPublic {
-   id: number;
-}
-
-export async function createEtapa(
-   data: EtapaCreatePayload
-): Promise<ApiResult<EtapaPublic>> {
-   return parseApiResponse<EtapaPublic>(
-      await request("POST", etapasRoute, data)
-   );
-}
-
-export async function updateEtapa(
-   id: number,
-   data: EtapaUpdatePayload
-): Promise<ApiResult<EtapaPublic>> {
-   return parseApiResponse<EtapaPublic>(
-      await request("PUT", `${etapasRoute}${id}`, data)
-   );
-}
-
 /**
  * `notFound` distingue 404 de outras falhas: a etapa já havia sido excluída
  * por outra pessoa, e quem mantém rascunho local precisa tratá-la como removida
@@ -362,23 +330,6 @@ export async function getMissao(
       (message) => message || "Erro ao buscar a missão"
    );
    return json.data!;
-}
-
-export async function createMissao(
-   data: MissaoCreate
-): Promise<ApiResult<MissaoPublic>> {
-   return parseApiResponse<MissaoPublic>(
-      await request("POST", missaoRoute, data)
-   );
-}
-
-export async function updateMissao(
-   id: number,
-   data: MissaoUpdate
-): Promise<ApiResult<MissaoPublic>> {
-   return parseApiResponse<MissaoPublic>(
-      await request("PUT", `${missaoRoute}${id}`, data)
-   );
 }
 
 export async function deleteMissao(id: number): Promise<ApiResult<null>> {

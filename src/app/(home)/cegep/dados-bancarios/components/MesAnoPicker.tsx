@@ -12,9 +12,9 @@ interface MesAnoPickerProps {
 
 /**
  * Seletor de mês/ano em dois <Select>. A seleção parcial fica no próprio
- * valor ("2026-" / "-05"): com `joinMonthInput`, que devolve "" se faltar uma
- * parte, escolher só o mês apagava o ano e os dois selects travavam no vazio.
- * Quem valida o valor completo é o formulário.
+ * valor ("2026-" / "-05"): devolvendo "" quando falta uma parte, escolher só o
+ * mês apagava o ano e os dois selects travavam no vazio. Quem valida o
+ * valor completo é o formulário.
  */
 export function MesAnoPicker({ value, onChange, error }: MesAnoPickerProps) {
    const { ano, mes } = splitMonthInput(value);

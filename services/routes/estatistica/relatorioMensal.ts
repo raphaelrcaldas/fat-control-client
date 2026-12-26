@@ -50,7 +50,6 @@ export const relatorioMensalSchema = z.object({
    simuladores: resumoMensalSchema,
 });
 
-export type FuncaoEtapaMensal = z.infer<typeof funcaoEtapaMensalSchema>;
 export type EtapaMensal = z.infer<typeof etapaMensalSchema>;
 export type ResumoMensal = z.infer<typeof resumoMensalSchema>;
 export type RelatorioMensal = z.infer<typeof relatorioMensalSchema>;

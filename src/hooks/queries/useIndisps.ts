@@ -22,8 +22,6 @@ import { escalaKeys } from "./useEscala";
 
 export const indispKeys = {
    all: ["indisps"] as const,
-   lists: () => [...indispKeys.all, "list"] as const,
-   list: (filters?: IndispFilters) => [...indispKeys.lists(), filters] as const,
    byFunc: (func: string, from?: string, to?: string) =>
       [...indispKeys.all, "func", func, from, to] as const,
    byUser: (userId: number, filters?: IndispFilters) =>

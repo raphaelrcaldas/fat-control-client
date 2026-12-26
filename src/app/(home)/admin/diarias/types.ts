@@ -28,18 +28,3 @@ export const INITIAL_FORM_DATA: DiariaFormData = {
    grupo_cid: 1,
    grupo_pg: 1,
 };
-
-/**
- * Props for components that need cidade grouping
- */
-export interface CidadesByGrupoMap {
-   cidadesByGrupo: Map<number, GrupoCidadePublic[]>;
-}
-
-/**
- * Common action handlers for diaria items
- */
-export interface DiariaActionHandlers {
-   onEdit: (valor: DiariaValorPublic) => void;
-   onDelete: (id: number) => void;
-}

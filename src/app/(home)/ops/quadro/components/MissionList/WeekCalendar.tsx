@@ -471,52 +471,10 @@ export default function WeekCalendar({
                            })}
                         </tr>
                      ))}
-
-                     {/* Linha de Sobreaviso */}
-                     {/* <tr className="bg-amber-50/30">
-                     <td className="border-r border-b border-gray-200 bg-amber-100/50 p-1">
-                        <div className="text-center text-sm font-bold text-amber-800">
-                           SOBREAVISO
-                        </div>
-                     </td>
-                     {dates.map((day, idx) => {
-                        const isWeekend =
-                           day.getDay() === 0 || day.getDay() === 6;
-                        return (
-                           <td
-                              key={idx}
-                              className={`border-r border-b border-gray-200 p-0 ${
-                                 isWeekend ? "bg-red-100/40" : ""
-                              }`}
-                           >
-                              <SobreavisoCell
-                                 date={day}
-                                 onEdit={handleSobreavisoClick}
-                              />
-                           </td>
-                        );
-                     })}
-                  </tr> */}
                   </tbody>
                )}
             </table>
          </div>
-
-         {/* Legenda */}
-         {/* <div className="mt-2 flex flex-wrap justify-center gap-2 text-xs text-gray-600">
-            <div className="flex items-center gap-1.5">
-               <span className="text-[10px] font-medium">Funções:</span>
-               {Object.entries(FUNCTION_COLORS).map(([func, colors]) => (
-                  <span
-                     key={func}
-                     style={{ backgroundColor: colors.bg, color: colors.text }}
-                     className="rounded px-1 py-0.5 text-[8px] font-bold uppercase"
-                  >
-                     {func}
-                  </span>
-               ))}
-            </div>
-         </div> */}
 
          {/* Modal Editar Aeronave */}
          <AeronaveFormModal

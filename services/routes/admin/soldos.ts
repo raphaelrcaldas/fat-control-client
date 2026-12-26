@@ -34,32 +34,6 @@ export interface SoldoUpdate {
    valor?: number;
 }
 
-export interface SoldoStats {
-   total: number;
-   min_valor: number | null;
-   max_valor: number | null;
-}
-
-// GET - Retorna estatisticas dos soldos
-export async function getSoldoStats(circulo?: string): Promise<SoldoStats> {
-   const params: Record<string, string> = {};
-
-   if (circulo && circulo.trim() !== "") {
-      params.circulo = circulo;
-   }
-
-   const response = await request(
-      "GET",
-      `${soldosRoute}stats`,
-      null,
-      Object.keys(params).length > 0 ? params : null
-   );
-
-   const json = await readApiData<ApiResponse<SoldoStats>>(response);
-
-   return json.data as SoldoStats;
-}
-
 // GET - Lista todos os soldos
 export async function getSoldos(
    circulo?: string,
@@ -85,15 +59,6 @@ export async function getSoldos(
    const json = await readApiData<ApiResponse<SoldoPublic[]>>(response);
 
    return json.data || [];
-}
-
-// GET - Busca soldo por ID
-export async function getSoldoById(soldo_id: number): Promise<SoldoPublic> {
-   const response = await request("GET", `${soldosRoute}${soldo_id}`);
-
-   const json = await readApiData<ApiResponse<SoldoPublic>>(response);
-
-   return json.data as SoldoPublic;
 }
 
 // POST - Cria novo soldo

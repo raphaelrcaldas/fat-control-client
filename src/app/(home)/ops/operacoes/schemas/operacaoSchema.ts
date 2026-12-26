@@ -62,8 +62,6 @@ export const pessoalFormSchema = z
       path: ["data_regresso"],
    });
 
-export type PessoalFormData = z.infer<typeof pessoalFormSchema>;
-
 export const defaultOperacaoValues: OperacaoFormData = {
    nome: "",
    tipo: "operacao",

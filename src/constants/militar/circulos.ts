@@ -12,10 +12,3 @@ export const CIRCULO_LABELS: Record<string, string> = {
 };
 
 export type CirculoType = keyof typeof CIRCULO_LABELS;
-
-/**
- * Retorna o label de um círculo
- */
-export function getCirculoLabel(circulo: string): string {
-   return CIRCULO_LABELS[circulo] || circulo;
-}

@@ -365,5 +365,3 @@ export function useMissionForm({
       isNew: !missao?.id,
    };
 }
-
-export type MissionFormState = ReturnType<typeof useMissionForm>;

@@ -37,10 +37,3 @@ export const ACTION_CONFIG: Record<ActionType, ActionConfig> = {
       label: "Logout",
    },
 };
-
-/**
- * Retorna a configuração de uma ação
- */
-export function getActionConfig(action: string): ActionConfig {
-   return ACTION_CONFIG[action as ActionType] || ACTION_CONFIG.update;
-}

@@ -79,13 +79,7 @@ const financialKeys = [
    pagamentoKeys.list(),
    pagamentoKeys.list({}),
 ];
-const catalogKeys = [
-   diariaValorKeys.list(),
-   diariaValorKeys.detail(301),
-   soldoKeys.list(),
-   soldoKeys.detail(401),
-   soldoKeys.stats(),
-];
+const catalogKeys = [diariaValorKeys.list(), soldoKeys.list()];
 const oldData = { valor_total: 850 };
 const clients: QueryClient[] = [];
 
@@ -202,7 +196,7 @@ const cases: {
             execute: () => mutation.mutateAsync(diaria),
          };
       },
-      catalogs: catalogKeys.slice(0, 2),
+      catalogs: [diariaValorKeys.list()],
    },
    {
       name: "atualizar diária",
@@ -214,7 +208,7 @@ const cases: {
                mutation.mutateAsync({ id: 301, data: { valor: 900 } }),
          };
       },
-      catalogs: catalogKeys.slice(0, 2),
+      catalogs: [diariaValorKeys.list()],
    },
    {
       name: "excluir diária",
@@ -225,7 +219,7 @@ const cases: {
             execute: () => mutation.mutateAsync(301),
          };
       },
-      catalogs: catalogKeys.slice(0, 2),
+      catalogs: [diariaValorKeys.list()],
    },
    {
       name: "criar soldo",
@@ -236,7 +230,7 @@ const cases: {
             execute: () => mutation.mutateAsync(soldo),
          };
       },
-      catalogs: catalogKeys.slice(2),
+      catalogs: [soldoKeys.list()],
    },
    {
       name: "atualizar soldo",
@@ -248,7 +242,7 @@ const cases: {
                mutation.mutateAsync({ id: 401, data: { valor: 900 } }),
          };
       },
-      catalogs: catalogKeys.slice(2),
+      catalogs: [soldoKeys.list()],
    },
    {
       name: "excluir soldo",
@@ -259,7 +253,7 @@ const cases: {
             execute: () => mutation.mutateAsync(401),
          };
       },
-      catalogs: catalogKeys.slice(2),
+      catalogs: [soldoKeys.list()],
    },
 ];
 

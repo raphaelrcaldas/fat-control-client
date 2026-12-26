@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import {
    getDiariaValores,
-   getDiariaValorById,
    createDiariaValor,
    updateDiariaValor,
    deleteDiariaValor,
@@ -32,8 +31,6 @@ export const diariaValorKeys = {
    lists: () => [...diariaValorKeys.all, "list"] as const,
    list: (filters?: GetDiariaValoresParams) =>
       [...diariaValorKeys.lists(), filters] as const,
-   details: () => [...diariaValorKeys.all, "detail"] as const,
-   detail: (id: number) => [...diariaValorKeys.details(), id] as const,
 };
 
 export const gruposCidadeKeys = {
@@ -61,17 +58,6 @@ export function useDiariaValores(params?: GetDiariaValoresParams) {
             params?.activeOnly
          ),
       placeholderData: keepPreviousData,
-   });
-}
-
-/**
- * Detalhes de um valor de diaria especifico
- */
-export function useDiariaValor(id: number | null | undefined) {
-   return useQuery({
-      queryKey: diariaValorKeys.detail(id!),
-      queryFn: () => getDiariaValorById(id!),
-      enabled: !!id,
    });
 }
 

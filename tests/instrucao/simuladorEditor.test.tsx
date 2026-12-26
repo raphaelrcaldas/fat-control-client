@@ -23,10 +23,8 @@ const mocks = vi.hoisted(() => ({
    push: vi.fn(),
    toast: vi.fn(),
    update: vi.fn(),
-   create: vi.fn(),
    delete: vi.fn(),
    deleteMissao: vi.fn(),
-   updateMissao: vi.fn(),
    esfAer: [{ id: 1, descricao: "SML" }],
    tipos: [{ id: 1, cod: "SIM", desc: "Simulador" }],
 }));
@@ -47,8 +45,6 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
       mutateAsync: mocks.update,
       isPending: false,
    }),
-   useUpdateEtapa: () => ({ mutateAsync: mocks.update, isPending: false }),
-   useCreateEtapa: () => ({ mutateAsync: mocks.create, isPending: false }),
    useCreateMissaoWithEtapas: () => ({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -56,10 +52,6 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
    useDeleteEtapa: () => ({ mutateAsync: mocks.delete, isPending: false }),
    useDeleteMissaoComEtapas: () => ({
       mutateAsync: mocks.deleteMissao,
-      isPending: false,
-   }),
-   useUpdateMissao: () => ({
-      mutateAsync: mocks.updateMissao,
       isPending: false,
    }),
 }));

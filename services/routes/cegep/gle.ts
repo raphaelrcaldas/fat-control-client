@@ -11,8 +11,6 @@ const gleRoute = cegepRoute + "gle";
 export const GRUPO_A = 1;
 export const GRUPO_B = 2;
 
-export type GrupoLocEsp = typeof GRUPO_A | typeof GRUPO_B;
-
 export function grupoLetra(grupo: number): string {
    return grupo === GRUPO_A ? "A" : "B";
 }

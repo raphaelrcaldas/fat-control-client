@@ -6,8 +6,6 @@ import {
 } from "@tanstack/react-query";
 import {
    getSoldos,
-   getSoldoStats,
-   getSoldoById,
    createSoldo,
    updateSoldo,
    deleteSoldo,
@@ -30,9 +28,6 @@ export const soldoKeys = {
    lists: () => [...soldoKeys.all, "list"] as const,
    list: (filters?: GetSoldosParams) =>
       [...soldoKeys.lists(), filters] as const,
-   details: () => [...soldoKeys.all, "detail"] as const,
-   detail: (id: number) => [...soldoKeys.details(), id] as const,
-   stats: (circulo?: string) => [...soldoKeys.all, "stats", circulo] as const,
 };
 
 // ========================================
@@ -47,27 +42,6 @@ export function useSoldos(params?: GetSoldosParams) {
       queryKey: soldoKeys.list(params),
       queryFn: () => getSoldos(params?.circulo, params?.activeOnly),
       placeholderData: keepPreviousData,
-   });
-}
-
-/**
- * Estatisticas dos soldos
- */
-export function useSoldoStats(circulo?: string) {
-   return useQuery({
-      queryKey: soldoKeys.stats(circulo),
-      queryFn: () => getSoldoStats(circulo),
-   });
-}
-
-/**
- * Detalhes de um soldo especifico
- */
-export function useSoldo(id: number | null | undefined) {
-   return useQuery({
-      queryKey: soldoKeys.detail(id!),
-      queryFn: () => getSoldoById(id!),
-      enabled: !!id,
    });
 }
 

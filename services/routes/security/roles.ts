@@ -84,13 +84,6 @@ export async function getRoles(): Promise<RoleDetail[]> {
    return json.data!;
 }
 
-export async function getRoleDetail(roleId: number): Promise<RoleDetail> {
-   const response = await request("GET", `${rolesPath}/${roleId}`);
-   const json = await readApiData<ApiResponse<RoleDetail>>(response);
-
-   return json.data!;
-}
-
 // ========================================
 // Cadastro de perfis
 // ========================================

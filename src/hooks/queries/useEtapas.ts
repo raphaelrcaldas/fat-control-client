@@ -7,25 +7,17 @@ import {
 } from "@tanstack/react-query";
 import {
    bulkUpdateEtapas,
-   createEtapa,
-   createMissao,
    createMissaoWithEtapas,
    deleteEtapa,
    deleteMissao,
    deleteMissaoComEtapas,
    getEtapas,
    getEtapasPendentes,
-   updateEtapa,
-   updateMissao,
    updateMissaoWithEtapas,
    type BulkUpdatePayload,
-   type EtapaCreatePayload,
-   type EtapaUpdatePayload,
    type GetEtapasParams,
    type MissaoComEtapasCreatePayload,
    type MissaoComEtapasUpdatePayload,
-   type MissaoCreate,
-   type MissaoUpdate,
 } from "services/routes/estatistica/etapas";
 import { esfAerKeys } from "./useEsfAer";
 import { indicadoresKeys } from "./useIndicadores";
@@ -107,18 +99,6 @@ export function useEtapasPendentes(
 // Mutations - Missao CRUD
 // ========================================
 
-export function useCreateMissao() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: (data: MissaoCreate) => createMissao(data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
-         queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
-      },
-   });
-}
-
 /**
  * Cria uma missao ja com suas etapas de forma atomica. Usado pelo simulador
  * para persistir a dupla apenas junto da primeira sessao (evita missao orfa).
@@ -136,19 +116,6 @@ export function useCreateMissaoWithEtapas() {
          queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
          queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
          queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
-      },
-   });
-}
-
-export function useUpdateMissao() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: ({ id, data }: { id: number; data: MissaoUpdate }) =>
-         updateMissao(id, data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
-         queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
          invalidateRestricoesOperacionais(queryClient);
       },
    });
@@ -231,41 +198,6 @@ export function useDeleteMissaoComEtapas() {
 // ========================================
 // Mutations - Etapa CRUD
 // ========================================
-
-export function useCreateEtapa() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: (data: EtapaCreatePayload) => createEtapa(data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
-         queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
-      },
-   });
-}
-
-export function useUpdateEtapa() {
-   const queryClient = useQueryClient();
-   return useMutation({
-      mutationFn: ({ id, data }: { id: number; data: EtapaUpdatePayload }) =>
-         updateEtapa(id, data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
-         queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
-      },
-   });
-}
 
 export function useBulkUpdateEtapas() {
    const queryClient = useQueryClient();

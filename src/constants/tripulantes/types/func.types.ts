@@ -9,9 +9,6 @@
 /** Código da função ('pil', 'mc', ...). */
 export type FuncType = string;
 
-/** @deprecated Use FuncType — as "principais" saem de `useFuncoes()`. */
-export type FuncaoTripulante = FuncType;
-
 /** Posição a bordo de um tripulante em uma etapa/voo. */
 export interface PosicaoABordo {
    /** Código da posição (ex: "1P", "2P", "IC") */

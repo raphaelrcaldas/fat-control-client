@@ -86,13 +86,6 @@ export function getRoleTheme(roleName: string): RoleTheme {
 }
 
 /**
- * Retorna todas as chaves de roles disponíveis (exceto default)
- */
-export function getAvailableRoles(): string[] {
-   return Object.keys(ROLE_THEMES).filter((key) => key !== "default");
-}
-
-/**
  * Tema suave para o chip de uma permissão, derivado da semântica da ação
  * (CRUD). Ações desconhecidas caem no tema neutro.
  */
