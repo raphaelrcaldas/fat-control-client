@@ -1,6 +1,4 @@
-// Principais bancos brasileiros (ordenados por código). BMG e C6 existem nos
-// cadastros carregados por script: sem eles, a edição desses militares abria
-// com o banco em branco e sem como reescolhê-lo.
+// Principais bancos brasileiros, por código.
 export const BANCOS_BRASILEIROS = [
    { codigo: "001", nome: "Banco do Brasil" },
    { codigo: "033", nome: "Santander" },

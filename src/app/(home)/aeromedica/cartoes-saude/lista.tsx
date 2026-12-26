@@ -42,7 +42,7 @@ export const LISTA = definirLista({
       nome: user.nome_guerra,
       nomeCompleto: user.nome_completo,
    }),
-   validadeDe: ({ cartao }, doc) => cartao?.[doc],
+   dataDe: ({ cartao }, doc) => cartao?.[doc],
    porMilitar: (a, b) => compareByAntiguidade(a.user, b.user),
 });
 

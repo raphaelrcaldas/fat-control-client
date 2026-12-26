@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
    modal: vi.fn(),
    aero: { data: undefined as unknown },
    quads: { data: undefined as unknown },
+   banco: { data: undefined as unknown },
 }));
 
 // O modal já é coberto em orfaosCleanupModal.test.tsx; aqui só se captura o
@@ -34,6 +35,12 @@ vi.mock("@/hooks/queries", () => ({
       refetch: vi.fn(),
    }),
    useDeleteQuadsOrfaos: () => idle,
+   useDadosBancariosOrfaos: () => ({
+      data: mocks.banco.data,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+   }),
    useDeleteDadosBancariosOrfaos: () => idle,
 }));
 
@@ -166,15 +173,10 @@ describe("cegep: dados bancários", () => {
       conta: "2",
       user: { posto: { short: "3S" }, nome_guerra: "Fulano" },
    };
-   const props = {
-      orfaos: [reg] as never,
-      isError: false,
-      isFetching: false,
-      onRetry: vi.fn(),
-   };
+   beforeEach(() => void (mocks.banco.data = [reg]));
 
    it("a célula do banco leva o texto completo no title e o código separado", () => {
-      render(<CegepAlert {...props} />);
+      render(<CegepAlert />);
       const { columns, getMilitar } = modalProps();
       expect(getMilitar(reg)).toEqual({ pg: "3S", nome: "Fulano" });
       render(<>{columns[0].cell(reg)}</>);
@@ -188,7 +190,7 @@ describe("cegep: dados bancários", () => {
    });
 
    it("resultMessage conta os removidos", () => {
-      render(<CegepAlert {...props} />);
+      render(<CegepAlert />);
       const { resultMessage } = modalProps();
       expect(resultMessage({ data: { deleted: 1 } })).toEqual({
          count: 1,

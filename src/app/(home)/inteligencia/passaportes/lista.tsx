@@ -25,7 +25,7 @@ export const LISTA = definirLista({
       nome: item.nome_guerra,
       nomeCompleto: item.nome_completo,
    }),
-   validadeDe: ({ passaporte }, doc) => passaporte?.[`validade_${doc}`],
+   dataDe: ({ passaporte }, doc) => passaporte?.[`validade_${doc}`],
    porMilitar: (a, b) => nome(a).localeCompare(nome(b)),
 });
 

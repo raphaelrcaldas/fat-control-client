@@ -18,7 +18,7 @@ export const LISTA = definirLista({
       nome: item.nome_guerra,
       nomeCompleto: item.nome_completo,
    }),
-   validadeDe: ({ crm }) => crm?.data_validade,
+   dataDe: ({ crm }) => crm?.data_validade,
    porMilitar: (a, b) => nome(a).localeCompare(nome(b)),
 });
 

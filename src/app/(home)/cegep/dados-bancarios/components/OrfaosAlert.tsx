@@ -1,26 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import type { DadosBancariosWithUser } from "services/routes/cegep/dadosBancarios";
 import OrfaosBanner from "@/components/orfaos/OrfaosBanner";
 import OrfaosCleanupModal from "@/components/orfaos/OrfaosCleanupModal";
 import { contar, plural } from "utils/plural";
-import { useDeleteDadosBancariosOrfaos } from "@/hooks/queries";
+import {
+   useDadosBancariosOrfaos,
+   useDeleteDadosBancariosOrfaos,
+} from "@/hooks/queries";
 
-interface OrfaosAlertProps {
-   /** `undefined` enquanto a query não tem dado (carregando ou com erro). */
-   orfaos: DadosBancariosWithUser[] | undefined;
-   isError: boolean;
-   isFetching: boolean;
-   onRetry: () => void;
-}
-
-export function OrfaosAlert({
-   orfaos,
-   isError,
-   isFetching,
-   onRetry,
-}: OrfaosAlertProps) {
+export function OrfaosAlert() {
+   const {
+      data: orfaos,
+      isError,
+      isFetching,
+      refetch,
+   } = useDadosBancariosOrfaos();
    const deleteMutation = useDeleteDadosBancariosOrfaos();
    const [showModal, setShowModal] = useState(false);
 
@@ -48,7 +43,7 @@ export function OrfaosAlert({
             onReview={() => setShowModal(true)}
             isError={isError && !orfaos}
             errorMessage="Não foi possível verificar os dados bancários de militares inativos"
-            onRetry={onRetry}
+            onRetry={() => refetch()}
             isRetrying={isFetching}
          />
 

@@ -5,7 +5,7 @@ import type { Ordenacao } from "@/hooks/useOrdenacao";
 
 export type RecorteValidade<D extends string> = { doc: D; status: DateStatus };
 
-/** Colunas ordenáveis: o militar e cada documento. */
+/** Colunas ordenáveis: o militar e cada data. */
 export type CampoOrdem<D extends string> = "militar" | D;
 
 /** Filtro de escolha única da tela, com o nome dele na URL como chave. */
@@ -25,6 +25,7 @@ export type Opcoes = Record<string, OpcaoFiltro>;
 
 /** O que distingue uma lista de militares com documentos que vencem. */
 export type ConfigLista<T, D extends string, O extends Opcoes> = {
+   /** Vazia: a lista não tem validade a controlar, nem resumo. */
    docs: readonly {
       key: D;
       label: string;
@@ -45,7 +46,8 @@ export type ConfigLista<T, D extends string, O extends Opcoes> = {
       nome: string;
       nomeCompleto?: string | null;
    };
-   validadeDe: (item: T, doc: D) => string | null | undefined;
+   /** Data da coluna, para ordenar; num documento, a validade. */
+   dataDe: (item: T, coluna: D) => string | null | undefined;
    /** Regra de prazo; sem ela, a de `getDateStatus`. */
    situacaoDe?: (data: string | null | undefined) => DateStatus;
    /** Sem ela, a ordem da API, que já é a antiguidade. */
@@ -84,14 +86,14 @@ export function listarValidades<T, D extends string>(
       situacoes,
       militar,
       busca: buscaDaTela,
-      validadeDe,
+      dataDe,
       situacaoDe = getDateStatus,
       porMilitar,
    }: Omit<ConfigLista<T, D, Opcoes>, "opcoes">,
    /** Filtros próprios da tela. */
    filtro: (item: T) => boolean = () => true
 ) {
-   const situacao = (item: T, doc: D) => situacaoDe(validadeDe(item, doc));
+   const situacao = (item: T, doc: D) => situacaoDe(dataDe(item, doc));
 
    const lista = (dados ?? []).filter((item) => {
       const { nome, nomeCompleto } = militar(item);
@@ -110,8 +112,8 @@ export function listarValidades<T, D extends string>(
       const sentido = ordem.direction === "asc" ? 1 : -1;
       lista.sort((a, b) => {
          if (field === "militar") return porMilitar!(a, b) * sentido;
-         const dataA = validadeDe(a, field) ?? "";
-         const dataB = validadeDe(b, field) ?? "";
+         const dataA = dataDe(a, field) ?? "";
+         const dataB = dataDe(b, field) ?? "";
          // Vazios por último, nos dois sentidos.
          if (!dataA || !dataB) return Number(!dataA) - Number(!dataB);
          return dataA.localeCompare(dataB) * sentido;

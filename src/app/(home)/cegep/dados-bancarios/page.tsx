@@ -1,126 +1,71 @@
 "use client";
 
-import { useState } from "react";
-import clsx from "clsx";
+import { useMemo, useState } from "react";
 import { HiOfficeBuilding, HiPlus } from "react-icons/hi";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
-import { useDadosBancarios, useDadosBancariosOrfaos } from "@/hooks/queries";
-import { DadosBancariosToolbar } from "./components/DadosBancariosToolbar";
-import { OrfaosAlert } from "./components/OrfaosAlert";
-import { EmptyState } from "./components/EmptyState";
-import ListDadosBancarios from "./components/listDadosBancarios";
-import ListDadosBancariosSkeleton from "./components/ListDadosBancariosSkeleton";
-import DetailDadosBancarios from "./components/detailDadosBancarios";
-import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { PageHeader } from "@/components/header/PageHeader";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { ListaMilitares, verLista } from "@/components/lista/ListaMilitares";
+import { useFiltrosMilitares } from "@/components/lista/useFiltrosMilitares";
+import { useDadosBancarios, useDadosBancariosOrfaos } from "@/hooks/queries";
+import type { DadosBancariosWithUser } from "services/routes/cegep/dadosBancarios";
+import { DadosBancariosCard } from "./components/DadosBancariosCard";
+import { DadosBancariosModal } from "./components/DadosBancariosModal";
+import { OrfaosAlert } from "./components/OrfaosAlert";
+import { COLUNAS, listaDe } from "./lista";
 
 export default function DadosBancariosPage() {
-   const [searchUser, setSearchUser] = useState("");
-   const [showCreate, setShowCreate] = useState(false);
-
-   const debouncedSearch = useDebouncedValue(searchUser, 300).trim();
-
-   // Só quem pode limpar vê o alerta; sem a permissão, nem busca os órfãos.
    const { hasPerm } = usePermBased();
-   const {
-      data: orfaos,
-      isError: isOrfaosError,
-      isFetching: isOrfaosFetching,
-      refetch: refetchOrfaos,
-   } = useDadosBancariosOrfaos({
-      enabled: hasPerm("cegep.dados_bancarios", "delete"),
-   });
+   const consulta = useDadosBancarios();
+   const lista = useMemo(() => listaDe(consulta.data), [consulta.data]);
+   const filtros = useFiltrosMilitares(lista);
+   const { pg, opcoes } = filtros.escolhas;
 
-   const {
-      data: dadosBancarios = [],
-      isLoading,
-      isFetching,
-      isError,
-      refetch,
-   } = useDadosBancarios({
-      search: debouncedSearch || undefined,
-   });
+   // `isFetched`, e não `isLoading`: numa falha o aviso monta e consulta de
+   // novo, o que voltaria ao esqueleto e o desmontaria, sem fim.
+   const podeLimpar = hasPerm("cegep.dados_bancarios", "delete");
+   const orfaos = useDadosBancariosOrfaos({ enabled: podeLimpar });
 
-   const clearSearch = () => setSearchUser("");
+   // O registro de quando a janela abriu: atualizar a lista por baixo não pode
+   // mexer no que está sendo digitado.
+   const [aberto, setAberto] = useState<DadosBancariosWithUser | "novo" | null>(
+      null
+   );
 
    return (
-      <div className="space-y-2">
-         <PageHeader
-            icon={HiOfficeBuilding}
-            section="CEGEP"
-            title="Dados Bancários"
-            note={
-               <span title="Gerencie contas correntes dos militares">
-                  Gerencie contas correntes dos militares
-               </span>
-            }
-         >
-            <PermBased resource="cegep.dados_bancarios" requiredPerm="create">
+      <ListaMilitares
+         config={lista}
+         icon={HiOfficeBuilding}
+         section="CEGEP"
+         title="Dados Bancários"
+         nome="os dados bancários"
+         vista={verLista(lista, consulta, filtros, {
+            pronto: !podeLimpar || orfaos.isFetched,
+            filtro: ({ user, codigo_banco }) =>
+               (!pg.length || pg.includes(user.p_g)) &&
+               (!opcoes.banco || codigo_banco === opcoes.banco),
+         })}
+         filtros={filtros}
+         colunas={COLUNAS}
+         Card={DadosBancariosCard}
+         onOpen={setAberto}
+         acao={
+            hasPerm("cegep.dados_bancarios", "create") && (
                <HeaderAction
                   icon={HiPlus}
                   label="Cadastrar"
-                  onClick={() => setShowCreate(true)}
+                  onClick={() => setAberto("novo")}
                />
-            </PermBased>
-         </PageHeader>
-
-         <DadosBancariosToolbar
-            search={searchUser}
-            onSearchChange={setSearchUser}
-            total={dadosBancarios.length}
-            isLoading={isLoading}
-            isError={isError && dadosBancarios.length === 0}
-         />
-
-         <PermBased resource="cegep.dados_bancarios" requiredPerm="delete">
-            <OrfaosAlert
-               orfaos={orfaos}
-               isError={isOrfaosError}
-               isFetching={isOrfaosFetching}
-               onRetry={() => refetchOrfaos()}
-            />
-         </PermBased>
-
-         <section
-            className={clsx(
-               "transition-opacity",
-               isFetching && !isLoading && "opacity-50"
-            )}
-         >
-            {isLoading ? (
-               <ListDadosBancariosSkeleton />
-            ) : isError && dadosBancarios.length === 0 ? (
-               // Erro nunca vira "nenhum registro": sem dado, mostra a falha.
-               <ErrorState
-                  title="Não foi possível carregar os dados bancários"
-                  onRetry={refetch}
-                  retrying={isFetching}
-               />
-            ) : dadosBancarios.length === 0 ? (
-               <EmptyState
-                  search={debouncedSearch}
-                  onClear={clearSearch}
-                  onCreate={() => setShowCreate(true)}
-               />
-            ) : (
-               <div className="space-y-2">
-                  {isError && (
-                     <StaleNotice onRetry={refetch} retrying={isFetching} />
-                  )}
-                  <ListDadosBancarios dados={dadosBancarios} />
-               </div>
-            )}
-         </section>
-
-         {showCreate && (
-            <DetailDadosBancarios
-               show={showCreate}
-               onClose={() => setShowCreate(false)}
+            )
+         }
+         aviso={podeLimpar && <OrfaosAlert />}
+      >
+         {aberto && (
+            <DadosBancariosModal
+               dados={aberto === "novo" ? undefined : aberto}
+               cadastrados={consulta.data?.map((d) => d.user_id)}
+               onClose={() => setAberto(null)}
             />
          )}
-      </div>
+      </ListaMilitares>
    );
 }

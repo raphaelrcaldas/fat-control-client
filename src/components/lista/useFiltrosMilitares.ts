@@ -67,7 +67,10 @@ export function useFiltrosMilitares<T, D extends string, O extends Opcoes>(
       ...(config.docs.length > 1 && { doc: validade?.doc }),
       status: validade?.status,
       ...Object.fromEntries(
-         Object.entries(opcoes).map(([chave, v]) => [chave, v || undefined])
+         Object.entries(opcoes)
+            // Opções que ainda vão chegar com os dados: o valor da URL espera.
+            .filter(([chave]) => config.opcoes[chave].opcoes.length > 0)
+            .map(([chave, v]) => [chave, v || undefined])
       ),
    });
 
@@ -91,7 +94,13 @@ export function useFiltrosMilitares<T, D extends string, O extends Opcoes>(
       limparBusca();
       startTransition(() => {
          setEscolhas(vazio, { gravar: false });
-         setParams({ ...paraUrl(vazio), search: undefined });
+         setParams({
+            ...paraUrl(vazio),
+            ...Object.fromEntries(
+               Object.keys(config.opcoes).map((chave) => [chave, undefined])
+            ),
+            search: undefined,
+         });
       });
    }
 

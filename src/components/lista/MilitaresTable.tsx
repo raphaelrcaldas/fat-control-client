@@ -16,7 +16,7 @@ import { MilitarCell, MilitarRow, SelectAllHead } from "./MilitarRow";
 
 export type Coluna<T, D extends string> = {
    label: string;
-   /** Documento pelo qual a coluna ordena. */
+   /** Data pela qual a coluna ordena. */
    ordena?: D;
    /** Nome da coluna para leitor de tela, quando o rótulo se repete. */
    coluna?: string;
@@ -62,7 +62,10 @@ export function MilitaresTable<T, D extends string>({
    return (
       <Table
          className={cn(
-            "[--cell-px:--spacing(1.5)] xl:[--cell-px:--spacing(3)] 2xl:[--cell-px:--spacing(5)]",
+            // Com a barra lateral aberta, oito colunas só cabem com recuo menor.
+            colunas.length > 7
+               ? "[--cell-px:--spacing(1)] xl:[--cell-px:--spacing(1.5)] 2xl:[--cell-px:--spacing(3)]"
+               : "[--cell-px:--spacing(1.5)] xl:[--cell-px:--spacing(3)] 2xl:[--cell-px:--spacing(5)]",
             !selecao && "[&_tr>:first-child]:pl-3 2xl:[&_tr>:first-child]:pl-5"
          )}
          // O cabeçalho fixo acompanha a rolagem da página.
@@ -129,8 +132,8 @@ export function MilitaresTable<T, D extends string>({
                        <TableCell>
                           <Skeleton className="h-3 w-32" />
                        </TableCell>
-                       {colunas.map(({ esqueleto }, c) => (
-                          <TableCell key={c}>
+                       {colunas.map(({ esqueleto, className }, c) => (
+                          <TableCell key={c} className={className}>
                              <Skeleton className={cn("h-3", esqueleto)} />
                           </TableCell>
                        ))}

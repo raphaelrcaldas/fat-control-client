@@ -40,35 +40,17 @@ export interface DadosBancariosWithUser extends DadosBancariosPublic {
    user: UserPublic;
 }
 
-// Parâmetros para busca de dados bancários
-export interface GetDadosBancariosParams {
-   user_id?: number;
-   search?: string;
-}
-
-// GET - Lista todos os dados bancários ou filtra por usuário/busca
+// GET - Lista os dados bancários da organização
 export async function getDadosBancarios(
-   params?: GetDadosBancariosParams,
    signal?: AbortSignal
 ): Promise<DadosBancariosWithUser[]> {
-   const queryParams: Record<string, string | number> = {};
-
-   if (params?.user_id !== undefined) {
-      queryParams.user_id = params.user_id;
-   }
-
-   if (params?.search && params.search.trim() !== "") {
-      queryParams.search = params.search;
-   }
-
    const response = await request(
       "GET",
       dadosBancariosRoute,
       null,
-      Object.keys(queryParams).length > 0 ? queryParams : null,
+      null,
       signal
    );
-
    const json =
       await readApiData<ApiResponse<DadosBancariosWithUser[]>>(response);
    return json.data || [];

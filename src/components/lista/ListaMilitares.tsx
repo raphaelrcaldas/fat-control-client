@@ -56,8 +56,8 @@ export function verLista<T, D extends string, O extends Opcoes>(
 }
 
 /**
- * Página de uma lista de militares com documentos que vencem: total no
- * cabeçalho, resumo por validade, filtros e a lista, em linhas no celular e em
+ * Página de uma lista de militares: total no cabeçalho, resumo por validade (se
+ * houver documentos que vencem), filtros e a lista, em linhas no celular e em
  * tabela a partir de `md`. Referência: `aeromedica/cartoes-saude`.
  */
 export function ListaMilitares<T, D extends string, O extends Opcoes>({
@@ -76,6 +76,7 @@ export function ListaMilitares<T, D extends string, O extends Opcoes>({
    linhasDoCard,
    selecao,
    onOpen,
+   acao,
    aviso,
    className,
    children,
@@ -99,6 +100,8 @@ export function ListaMilitares<T, D extends string, O extends Opcoes>({
    linhasDoCard?: number;
    selecao?: SelecaoLista<T>;
    onOpen: (item: T) => void;
+   /** Botão do cabeçalho; no celular, toma o lugar do total. */
+   acao?: ReactNode;
    /** Acima do resumo. */
    aviso?: ReactNode;
    className?: string;
@@ -123,16 +126,22 @@ export function ListaMilitares<T, D extends string, O extends Opcoes>({
       <div className={cn("flex flex-col gap-2", className)}>
          <PageHeader icon={icon} section={section} title={title}>
             {!semContagem && data && (
-               <span className="text-right text-xs text-slate-600 max-sm:max-w-20">
+               <span
+                  className={cn(
+                     "text-right text-xs text-slate-600 max-sm:max-w-20",
+                     acao && "max-sm:hidden"
+                  )}
+               >
                   {lista.length < data.length && `${lista.length} de `}
                   {contar(data.length, termo)}
                </span>
             )}
+            {acao}
          </PageHeader>
 
          {!abrindo && aviso}
 
-         {!semDados && (
+         {!semDados && config.docs.length > 0 && (
             <div
                className={cn(
                   "transition-opacity",

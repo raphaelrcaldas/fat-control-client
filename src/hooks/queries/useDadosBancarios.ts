@@ -2,7 +2,6 @@ import {
    useQuery,
    useMutation,
    useQueryClient,
-   keepPreviousData,
    queryOptions,
 } from "@tanstack/react-query";
 import {
@@ -14,7 +13,6 @@ import {
    deleteDadosBancarios,
    deleteDadosBancariosOrfaos,
    syncRemuneracaoPortal,
-   GetDadosBancariosParams,
    DadosBancariosCreate,
    DadosBancariosUpdate,
 } from "services/routes/cegep/dadosBancarios";
@@ -27,11 +25,7 @@ import { sortByAntiguidade } from "utils/sortByAntiguidade";
 
 export const dadosBancariosKeys = {
    all: ["dadosBancarios"] as const,
-   lists: () => [...dadosBancariosKeys.all, "list"] as const,
-   list: (filters?: GetDadosBancariosParams) =>
-      [...dadosBancariosKeys.lists(), filters] as const,
-   details: () => [...dadosBancariosKeys.all, "detail"] as const,
-   detail: (id: number) => [...dadosBancariosKeys.details(), id] as const,
+   list: () => [...dadosBancariosKeys.all, "list"] as const,
    orfaos: () => [...dadosBancariosKeys.all, "orfaos"] as const,
    remuneracao: (userId: number) =>
       [...dadosBancariosKeys.all, "remuneracao", userId] as const,
@@ -59,21 +53,12 @@ export function remuneracaoQueryOptions(userId: number) {
 // Queries
 // ========================================
 
-/**
- * Lista de dados bancários com filtros
- */
-export function useDadosBancarios(
-   params?: GetDadosBancariosParams,
-   { enabled = true } = {}
-) {
+/** Dados bancários da organização, por antiguidade. */
+export function useDadosBancarios() {
    return useQuery({
-      queryKey: dadosBancariosKeys.list(params),
-      enabled,
-      queryFn: async ({ signal }) => {
-         const data = await getDadosBancarios(params, signal);
-         return sortByAntiguidade(data);
-      },
-      placeholderData: keepPreviousData,
+      queryKey: dadosBancariosKeys.list(),
+      queryFn: async ({ signal }) =>
+         sortByAntiguidade(await getDadosBancarios(signal)),
       staleTime: 0,
    });
 }
@@ -90,7 +75,6 @@ export function useDadosBancariosOrfaos({ enabled = true } = {}) {
          const data = await getDadosBancariosOrfaos(signal);
          return sortByAntiguidade(data);
       },
-      placeholderData: keepPreviousData,
       staleTime: 0,
    });
 }
@@ -117,9 +101,7 @@ export function useCreateDadosBancarios() {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({
-            queryKey: dadosBancariosKeys.lists(),
-         });
+         queryClient.invalidateQueries({ queryKey: dadosBancariosKeys.all });
       },
    });
 }
@@ -147,13 +129,8 @@ export function useUpdateDadosBancarios() {
          }
          return result;
       },
-      onSuccess: (_, { id }) => {
-         queryClient.invalidateQueries({
-            queryKey: dadosBancariosKeys.detail(id),
-         });
-         queryClient.invalidateQueries({
-            queryKey: dadosBancariosKeys.lists(),
-         });
+      onSuccess: () => {
+         queryClient.invalidateQueries({ queryKey: dadosBancariosKeys.all });
       },
    });
 }
@@ -192,12 +169,7 @@ export function useDeleteDadosBancariosOrfaos() {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({
-            queryKey: dadosBancariosKeys.orfaos(),
-         });
-         queryClient.invalidateQueries({
-            queryKey: dadosBancariosKeys.lists(),
-         });
+         queryClient.invalidateQueries({ queryKey: dadosBancariosKeys.all });
       },
    });
 }
@@ -220,9 +192,7 @@ export function useDeleteDadosBancarios() {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({
-            queryKey: dadosBancariosKeys.lists(),
-         });
+         queryClient.invalidateQueries({ queryKey: dadosBancariosKeys.all });
       },
    });
 }

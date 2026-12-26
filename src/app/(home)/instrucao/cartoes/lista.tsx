@@ -49,7 +49,7 @@ export const LISTA = definirLista({
       nome: item.nome_guerra,
       nomeCompleto: item.nome_completo,
    }),
-   validadeDe: ({ cartao }, doc: Documento) => validadeDe(cartao, doc),
+   dataDe: ({ cartao }, doc: Documento) => validadeDe(cartao, doc),
    situacaoDe,
 });
 
