@@ -78,7 +78,7 @@ export const MILITAR_HYDRATED_COLUMNS: MilitarColumnKey[] = [
  */
 /**
  * Secoes do seletor de colunas, iguais as do formulario de cadastro
- * (`UserCreateModal.tsx`) — quem preenche o cadastro reconhece o
+ * (`UserFormModal.tsx`) — quem preenche o cadastro reconhece o
  * agrupamento na hora de exportar.
  */
 export const GRUPO_MILITAR = "Dados Militares";

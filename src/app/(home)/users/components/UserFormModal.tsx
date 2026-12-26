@@ -1,9 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { ReactNode } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useState, type ReactNode } from "react";
+import { Controller, useForm, type Resolver } from "react-hook-form";
 import { HiMail, HiPhone, HiUserAdd } from "react-icons/hi";
+import type { UserCreate, UserFull } from "services/routes/users";
 import { postoGradRecords } from "services/routes/postos";
 import { useToast } from "@/app/context/toast";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { formatCpf, formatPhone, formatSaram } from "@/constants/formats";
 import { especialidadeOptions } from "@/constants/militar/especialidades";
 import { quadroOptions } from "@/constants/militar/quadros";
-import { useCreateUser } from "@/hooks/queries";
+import { useCreateUser, useUpdateUser } from "@/hooks/queries";
 import {
    createUserFormSchema,
    defaultUserValues,
@@ -41,28 +42,53 @@ const soAceita = (padrao: RegExp) => (e: React.KeyboardEvent) => {
 const soLetras = soAceita(/[a-zA-ZÀ-ÿ\s]/);
 const soNumeros = soAceita(/\d/);
 
+const SO_DIGITOS = ["saram", "cpf", "telefone"];
+
 /** Campo em branco vira `null`, e os mascarados viajam só com os dígitos. */
-function toPayload(data: CreateUserFormData) {
-   const digits = (v: string | null) => v?.replace(/\D/g, "") || null;
-   const text = (v: string | null) => v?.trim() || null;
+const toPayload = (data: Partial<CreateUserFormData>) =>
+   Object.fromEntries(
+      Object.entries(data).map(([campo, valor]) => {
+         if (typeof valor !== "string") return [campo, valor ?? null];
+         const limpo = SO_DIGITOS.includes(campo)
+            ? valor.replace(/\D/g, "")
+            : valor.trim();
+         return [campo, limpo || null];
+      })
+   ) as Partial<UserCreate>;
+
+/** Cadastro existente no formato do formulário. */
+function toForm(user: UserFull): CreateUserFormData {
+   const form = Object.fromEntries(
+      Object.entries(defaultUserValues).map(([campo, vazio]) => [
+         campo,
+         user[campo as Campo] ?? vazio,
+      ])
+   ) as CreateUserFormData;
    return {
-      p_g: data.p_g,
-      nome_guerra: data.nome_guerra,
-      saram: digits(data.saram) ?? "",
-      quadro: text(data.quadro),
-      esp: text(data.esp),
-      nome_completo: text(data.nome_completo),
-      id_fab: text(data.id_fab),
-      cpf: digits(data.cpf),
-      telefone: digits(data.telefone),
-      email_fab: text(data.email_fab),
-      email_pess: text(data.email_pess),
-      nasc: data.nasc || null,
-      data_praca: data.data_praca || null,
-      ult_promo: data.ult_promo || null,
-      ant_rel: data.ant_rel ?? null,
+      ...form,
+      saram: formatSaram(form.saram),
+      cpf: formatCpf(form.cpf),
+      telefone: formatPhone(form.telefone),
+      quadro: form.quadro.toUpperCase(),
+      esp: form.esp.toUpperCase(),
    };
 }
+
+/** Na edição valida e devolve só o que mudou: um dado antigo fora da regra não
+ *  impede corrigir outro. */
+const resolverDaEdicao =
+   (inicial: CreateUserFormData): Resolver<CreateUserFormData> =>
+   (valores, contexto, opcoes) => {
+      const mudou = Object.keys(inicial).filter(
+         (campo) =>
+            String(valores[campo as Campo] ?? "") !==
+            String(inicial[campo as Campo] ?? "")
+      );
+      const schema = createUserFormSchema.pick(
+         Object.fromEntries(mudou.map((campo) => [campo, true])) as any
+      );
+      return zodResolver(schema)(valores, contexto, opcoes as any) as any;
+   };
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
    return (
@@ -77,15 +103,25 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
    );
 }
 
-export function UserCreateModal({
+/** Cadastro e, com `user`, edição. A edição parte do `user` da montagem: use
+ *  uma `key` nova a cada abertura. */
+export function UserFormModal({
    show,
-   setShow,
+   onClose,
+   user,
+   foco,
 }: {
    show: boolean;
-   setShow: (v: boolean) => void;
+   onClose: () => void;
+   user?: UserFull & { id: number };
+   /** Campo que abre com o foco. */
+   foco?: string;
 }) {
    const { push } = useToast();
-   const { mutateAsync, isPending } = useCreateUser();
+   const criar = useCreateUser();
+   const atualizar = useUpdateUser();
+   const isPending = criar.isPending || atualizar.isPending;
+   const [inicial] = useState(() => (user ? toForm(user) : defaultUserValues));
    const {
       register,
       handleSubmit,
@@ -94,22 +130,32 @@ export function UserCreateModal({
       setError,
       formState: { errors, isDirty },
    } = useForm<CreateUserFormData>({
-      defaultValues: defaultUserValues,
-      resolver: zodResolver(createUserFormSchema) as any,
+      defaultValues: inicial,
+      resolver: user
+         ? resolverDaEdicao(inicial)
+         : (zodResolver(createUserFormSchema) as any),
    });
 
    function fechar() {
-      setShow(false);
+      onClose();
       reset();
    }
 
    async function salvar(data: CreateUserFormData) {
       try {
-         const result = await mutateAsync(toPayload(data));
-         push({
-            message: result.message || "Usuário cadastrado com sucesso",
-            type: "success",
-         });
+         const payload = toPayload(data);
+         if (user) {
+            // Nada mudou: fecha sem gravar.
+            if (Object.keys(payload).length === 0) return fechar();
+            await atualizar.mutateAsync({ id: user.id, data: payload });
+            push({ message: "Cadastro atualizado", type: "success" });
+         } else {
+            const result = await criar.mutateAsync(payload as UserCreate);
+            push({
+               message: result.message || "Usuário cadastrado com sucesso",
+               type: "success",
+            });
+         }
          fechar();
       } catch (err: unknown) {
          // 422 do Pydantic volta como dict campo → mensagem: devolve cada erro
@@ -176,9 +222,16 @@ export function UserCreateModal({
          dismissible={!isPending}
          closeOnOutsideClick={!isDirty}
       >
-         <DialogContent size="2xl">
+         <DialogContent
+            size="2xl"
+            initialFocus={
+               foco ? () => document.getElementById(foco) : undefined
+            }
+         >
             <DialogHeader>
-               <DialogTitle>Cadastrar novo usuário</DialogTitle>
+               <DialogTitle>
+                  {user ? "Editar usuário" : "Cadastrar novo usuário"}
+               </DialogTitle>
             </DialogHeader>
             <form
                onSubmit={handleSubmit(salvar)}
@@ -197,9 +250,13 @@ export function UserCreateModal({
                            onKeyDown={soLetras}
                         />
                      </Field>
-                     <Field {...campo("cpf", "CPF")}>
+                     <Field
+                        {...campo("cpf", "CPF")}
+                        hint={user && "O CPF não pode ser alterado aqui"}
+                     >
                         <Input
                            {...mascarado("cpf", formatCpf, 11)}
+                           disabled={!!user}
                            inputMode="numeric"
                            placeholder="000.000.000-00"
                         />
@@ -290,8 +347,8 @@ export function UserCreateModal({
                      disabled={isPending}
                      aria-busy={isPending}
                   >
-                     {isPending ? <Spinner /> : <HiUserAdd />}
-                     {isPending ? "Salvando…" : "Cadastrar"}
+                     {isPending ? <Spinner /> : !user && <HiUserAdd />}
+                     {isPending ? "Salvando…" : user ? "Salvar" : "Cadastrar"}
                   </Button>
                </DialogFooter>
             </form>

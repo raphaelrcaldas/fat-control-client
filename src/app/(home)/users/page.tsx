@@ -20,7 +20,7 @@ import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { usersExportColumns } from "./exportColumns";
 import { UserFilters } from "./components/UserFilters";
-import { UserCreateModal } from "./components/UserCreateModal";
+import { UserFormModal } from "./components/UserFormModal";
 import { UserTable } from "./components/UserTable";
 import { UserCard } from "./components/UserCard";
 import { UsersListSkeleton } from "./components/UsersListSkeleton";
@@ -233,7 +233,10 @@ export default function UsersPage() {
             )}
          </div>
 
-         <UserCreateModal show={showCreateModal} setShow={setShowCreateModal} />
+         <UserFormModal
+            show={showCreateModal}
+            onClose={() => setShowCreateModal(false)}
+         />
 
          <ExportCartBar
             cart={cart}

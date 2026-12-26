@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { HiExclamation, HiX } from "react-icons/hi";
+import { HiExclamation, HiInformationCircle, HiX } from "react-icons/hi";
 import { cn } from "@/lib/utils";
 
 const TONS = {
+   info: "border-sky-200 bg-sky-50 text-sky-800",
    warning: "border-amber-200 bg-amber-50 text-amber-800",
    danger: "border-red-200 bg-red-50 text-red-800",
 };
@@ -21,9 +22,10 @@ export function Alert({
    className?: string;
    children: ReactNode;
 }) {
+   const Icon = tone === "info" ? HiInformationCircle : HiExclamation;
    return (
       <div
-         role="alert"
+         role={tone === "danger" ? "alert" : "status"}
          data-slot="alert"
          className={cn(
             "flex items-start gap-2 rounded border p-3 text-xs",
@@ -31,7 +33,7 @@ export function Alert({
             className
          )}
       >
-         <HiExclamation aria-hidden className="size-4 shrink-0" />
+         <Icon aria-hidden className="size-4 shrink-0" />
          <div className="min-w-0 flex-1 wrap-anywhere">{children}</div>
          {onDismiss && (
             <button

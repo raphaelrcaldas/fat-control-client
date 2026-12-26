@@ -1,56 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Button, Spinner } from "flowbite-react";
-import { useUser, useUpdateUser, useDeleteUser } from "@/hooks/queries";
-import { useToast } from "@/app/context/toast";
+import { HiBan, HiCheckCircle, HiKey, HiTrash } from "react-icons/hi";
 import { useAuth } from "@/app/context/auth";
-import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
-import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { isNotFoundError } from "utils/apiErrors";
-import { formatUserSaveError } from "../userErrors";
-import { UserReadView } from "./components/UserReadView";
-import { UserAudit } from "./components/UserAudit";
-import { UserPromotions } from "./components/UserPromotions";
-import { ResetPassword } from "./components/ResetPassword";
-import { DeleteUserModal } from "./components/DeleteUserModal";
-import { UserDetailSkeleton } from "./components/UserDetailSkeleton";
-import clsx from "clsx";
-import {
-   HiUser,
-   HiClipboardList,
-   HiTrendingUp,
-   HiKey,
-   HiCheckCircle,
-   HiXCircle,
-} from "react-icons/hi";
-import { MdDelete } from "react-icons/md";
-import { DetailHeader } from "@/components/header/DetailHeader";
+import { useToast } from "@/app/context/toast";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { MilitarHeader } from "@/components/detalhe/MilitarHeader";
 import { DetailUnavailable } from "@/components/header/DetailUnavailable";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { PostoInsignia } from "@/components/posto/PostoInsignia";
-import { Skeleton } from "@/components/ui/Skeleton";
+import type { MenuAction } from "@/components/ui/action-menu";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Tabs } from "@/components/ui/tabs";
+import { useDeleteUser, useUpdateUser, useUser } from "@/hooks/queries";
+import { useResetPassword } from "@/hooks/queries/useUsers";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { isNotFoundError } from "utils/apiErrors";
+import { UserFormModal } from "../components/UserFormModal";
+import { formatUserSaveError } from "../userErrors";
+import { UserAudit } from "./components/UserAudit";
+import { UserData } from "./components/UserData";
+import { UserPromotions } from "./components/UserPromotions";
 
-const TABS = [
-   { key: "dados", label: "Dados Cadastrais", icon: HiUser },
-   { key: "promocoes", label: "Promoções", icon: HiTrendingUp },
-   { key: "historico", label: "Histórico", icon: HiClipboardList },
-   { key: "senha", label: "Redefinir Senha", icon: HiKey },
-] as const;
-
-type TabKey = (typeof TABS)[number]["key"];
+type Acao = "situacao" | "senha" | "excluir";
 
 export default function UserDetailsPage() {
    const params = useParams<{ id: string }>();
    const router = useRouter();
    const userId = Number(params.id);
-   const [showDeleteModal, setShowDeleteModal] = useState(false);
+   const [confirmando, setConfirmando] = useState<Acao | null>(null);
+   // `n` remonta o formulário a cada abertura, com o cadastro do momento.
+   const [edicao, setEdicao] = useState<{
+      n: number;
+      aberta: boolean;
+      foco?: string;
+   }>({ n: 0, aberta: false });
 
    const deleteUser = useDeleteUser();
-   // Depois de excluir, o registro nao existe mais: `null` desliga a query
-   // (`enabled: !!id`) e poupa um GET condenado ao 404 na fracao de segundo
-   // ate o redirecionamento.
+   const updateUser = useUpdateUser();
+   const resetPassword = useResetPassword();
+   // Depois de excluir, o registro não existe mais: `null` desliga a query e
+   // poupa um GET condenado ao 404 até o redirecionamento.
    const {
       data: user,
       isLoading,
@@ -59,106 +49,58 @@ export default function UserDetailsPage() {
       isFetching,
       refetch,
    } = useUser(deleteUser.isSuccess ? null : userId);
-   const updateUser = useUpdateUser();
    const { push } = useToast();
    const { roles, userId: meuId } = useAuth();
-   // O backend exige `require_admin` da org ativa em reset-pwd; esconder a
-   // aba evita o 403 SCOPE_FORBIDDEN que redireciona a página inteira para
-   // /403 (services/Api.ts). Mesmo padrão de useRoleBased.
-   const isAdmin = roles.includes("admin");
-   // `GET /users/{id}/logs` exige `users.view`, inclusive do próprio usuário;
-   // sem a permissão o backend responde 403 e a aba cairia em erro.
    const { hasPerm } = usePermBased();
-   const podeVerHistorico = hasPerm("users", "view");
+   // O backend exige `require_admin` da org ativa em reset-pwd; o 403 dele
+   // levaria a página inteira para /403.
+   const isAdmin = roles.includes("admin");
    // Mesma regra do PUT /users/{id}: a permissão ou o próprio cadastro.
    const podeEditar = meuId === userId || hasPerm("users", "update");
-   const tabs = TABS.filter(
-      (tab) =>
-         (tab.key !== "senha" || isAdmin) &&
-         (tab.key !== "historico" || podeVerHistorico)
+
+   const editar = (foco?: string) =>
+      setEdicao(({ n }) => ({ n: n + 1, aberta: true, foco }));
+
+   const abas: { key: string; label: string; content: ReactNode }[] = [
+      {
+         key: "dados",
+         label: "Dados cadastrais",
+         content: (
+            <UserData
+               user={user}
+               userId={userId}
+               onEdit={podeEditar ? editar : undefined}
+            />
+         ),
+      },
+      {
+         key: "promocoes",
+         label: "Promoções",
+         content: <UserPromotions userId={userId} />,
+      },
+   ];
+   // `GET /users/{id}/logs` exige `users.view`, inclusive do próprio usuário.
+   if (hasPerm("users", "view"))
+      abas.push({
+         key: "historico",
+         label: "Histórico",
+         content: (
+            <div className="p-2.5">
+               <UserAudit userId={userId} />
+            </div>
+         ),
+      });
+
+   // A aba vive na URL (`?tab=`). "dados" é o padrão e fica fora dela; valor
+   // desconhecido ou sem permissão cai em "dados".
+   const { searchParams, setParams } = useSearchParamsUpdater();
+   const [aba, abrirAba] = useEscolhaDaUrl<string>(
+      abas.find(({ key }) => key === searchParams.get("tab"))?.key ?? "dados",
+      (key) => setParams({ tab: key === "dados" ? undefined : key })
    );
 
-   // A aba vive na URL (`?tab=`), como em ops/om e cegep/missoes: link
-   // compartilhável e voltar/avançar coerentes com o resto do app. "dados" é
-   // o padrão e fica fora da URL; valor desconhecido — ou "senha" para quem
-   // não é admin — cai em "dados" em vez de painel vazio.
-   const { searchParams, setParams } = useSearchParamsUpdater();
-   const tabParam = searchParams.get("tab");
-   const activeTab: TabKey = tabs.some((tab) => tab.key === tabParam)
-      ? (tabParam as TabKey)
-      : "dados";
-   const handleTabChange = (key: TabKey) =>
-      setParams({ tab: key === "dados" ? undefined : key });
-
-   // No celular a nav rola na horizontal: traz a aba ativa (ex.: aberta por
-   // `?tab=historico`) para a vista em vez de deixá-la cortada na borda. Ajusta
-   // só o `scrollLeft` da nav (instantâneo, sem animação): `scrollIntoView`
-   // também rolaria a página e os ancestrais. Sem estouro (desktop) não há o
-   // que rolar. Refaz quando o conjunto de abas muda (permissões chegam depois
-   // do mount).
-   const navRef = useRef<HTMLElement>(null);
-   const activeTabRef = useRef<HTMLButtonElement>(null);
-   const tabsCount = tabs.length;
-   useEffect(() => {
-      const centralizar = () => {
-         const nav = navRef.current;
-         const btn = activeTabRef.current;
-         if (!nav || !btn) return;
-         const navRect = nav.getBoundingClientRect();
-         const btnRect = btn.getBoundingClientRect();
-         nav.scrollTo({
-            left:
-               nav.scrollLeft +
-               (btnRect.left - navRect.left) -
-               (navRect.width - btnRect.width) / 2,
-            behavior: "instant",
-         });
-      };
-      centralizar();
-   }, [activeTab, tabsCount]);
-
-   async function handleDelete() {
-      try {
-         await deleteUser.mutateAsync(userId);
-         push({ message: "Usuário excluído com sucesso", type: "success" });
-         router.push("/users");
-      } catch (err) {
-         // A recusa do backend (vinculo com outra tabela) chega aqui como
-         // `ApiError` com a mensagem dele. Antes ela caia no ramo generico e
-         // virava "Erro de conexao", escondendo o motivo real da recusa.
-         push({
-            message:
-               err instanceof Error ? err.message : "Erro ao excluir usuário",
-            type: "error",
-         });
-         setShowDeleteModal(false);
-      }
-   }
-
-   async function toggleActive() {
-      if (!user) return;
-      const newStatus = !user.active;
-      try {
-         await updateUser.mutateAsync({
-            id: userId,
-            data: { active: newStatus },
-         });
-         push({
-            message: `Usuário ${newStatus ? "ativado" : "desativado"}`,
-            type: "success",
-         });
-      } catch (err: unknown) {
-         push({
-            message: formatUserSaveError(err, "Erro ao alterar status"),
-            type: "error",
-         });
-      }
-   }
-
-   // `&& !deleteUser.isSuccess`: entre o toast de sucesso e o
-   // `router.push("/users")` completar ha um render em que a query ja esta
-   // desligada e `user` e undefined. Sem a guarda a tela anuncia "Usuario nao
-   // encontrado" ao lado do toast que acabou de dizer que deu certo.
+   // `&& !deleteUser.isSuccess`: até o redirecionamento completar, a query já
+   // está desligada e a tela diria "não encontrado" ao lado do aviso de sucesso.
    if (!user && !isLoading && !deleteUser.isSuccess) {
       return (
          <DetailUnavailable
@@ -168,8 +110,6 @@ export default function UserDetailsPage() {
             title="Usuário"
             // Falha que não é 404 é dita como falha: "não encontrado" depois de
             // um erro de rede mandaria a pessoa procurar um militar que existe.
-            // Sem o motivo, porque o serviço responde "não encontrado" também
-            // para falha sem mensagem.
             notFound={!isError || isNotFoundError(error)}
             notFoundTitle="Usuário não encontrado"
             errorTitle="Não foi possível carregar o usuário"
@@ -179,136 +119,150 @@ export default function UserDetailsPage() {
       );
    }
 
-   const statusAtivo = user?.active ? "Ativo" : "Inativo";
+   const nome = user && `${user.p_g} ${user.nome_guerra}`.toUpperCase();
+   const verbo = user?.active ? "Desativar" : "Ativar";
+
+   const acoes: MenuAction[] = [];
+   if (podeEditar)
+      acoes.push({
+         label: `${verbo} usuário`,
+         icon: user?.active ? HiBan : HiCheckCircle,
+         onSelect: () => setConfirmando("situacao"),
+      });
+   if (isAdmin)
+      acoes.push({
+         label: "Redefinir senha",
+         icon: HiKey,
+         onSelect: () => setConfirmando("senha"),
+      });
+   if (hasPerm("users", "delete"))
+      acoes.push({
+         label: "Excluir usuário",
+         icon: HiTrash,
+         danger: true,
+         onSelect: () => setConfirmando("excluir"),
+      });
+
+   const CONFIRMACOES: Record<
+      Acao,
+      {
+         titulo: string;
+         texto: ReactNode;
+         botao: string;
+         reversivel?: boolean;
+         executar: () => Promise<string>;
+      }
+   > = {
+      situacao: {
+         titulo: `${verbo} usuário?`,
+         texto: (
+            <>
+               {/* A API desativa junto os vínculos de tripulante, e reativar o
+                   usuário não os devolve. */}
+               <strong>{nome}</strong>{" "}
+               {user?.active
+                  ? "ficará inativo, e os vínculos de tripulante dessa pessoa em todas as unidades também. Reativar o usuário não reativa esses vínculos."
+                  : "voltará a constar como ativo. Os vínculos de tripulante continuam como estão e se reativam em Tripulantes."}
+            </>
+         ),
+         botao: verbo,
+         reversivel: !user?.active,
+         executar: async () => {
+            const active = !user?.active;
+            await updateUser.mutateAsync({ id: userId, data: { active } });
+            return `Usuário ${active ? "ativado" : "desativado"}`;
+         },
+      },
+      senha: {
+         titulo: "Redefinir senha?",
+         texto: (
+            <>
+               A senha de <strong>{nome}</strong> voltará à senha padrão do
+               sistema e a atual deixará de valer. Informe a senha padrão ao
+               militar, que terá de trocá-la no próximo acesso. Sessões já
+               abertas continuam válidas até expirar.
+            </>
+         ),
+         botao: "Redefinir",
+         executar: async () =>
+            (await resetPassword.mutateAsync(userId)).message ||
+            "Senha redefinida com sucesso",
+      },
+      excluir: {
+         titulo: "Excluir usuário?",
+         texto: (
+            <>
+               Todos os dados de <strong>{nome}</strong> (ID {userId}) serão
+               removidos permanentemente. Esta ação não pode ser desfeita.
+            </>
+         ),
+         botao: "Excluir",
+         executar: async () => {
+            await deleteUser.mutateAsync(userId);
+            router.push("/users");
+            return "Usuário excluído com sucesso";
+         },
+      },
+   };
+   const confirmacao = confirmando && CONFIRMACOES[confirmando];
+
+   async function confirmar() {
+      if (!confirmacao) return;
+      try {
+         push({ message: await confirmacao.executar(), type: "success" });
+      } catch (err: unknown) {
+         push({
+            message: formatUserSaveError(err, "Não foi possível concluir"),
+            type: "error",
+         });
+      }
+      setConfirmando(null);
+   }
 
    return (
-      <div className="flex flex-col space-y-2">
-         {/* Perfil do Usuário */}
-         <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            {/* O cabeçalho e as abas não dependem do dado; só a identidade
-                espera. O anúncio para leitor de tela fica no skeleton do painel
-                de dados. */}
-            <DetailHeader
-               embedded
-               backHref="/users"
-               backLabel="Usuários"
-               title={user && `${user.p_g} ${user.nome_guerra}`.toUpperCase()}
-               subtitle={
-                  user ? (
-                     <span title={user.nome_completo} className="capitalize">
-                        {user.nome_completo}
-                     </span>
-                  ) : null
-               }
-               media={
-                  user ? (
-                     <PostoInsignia
-                        posto={user.p_g}
-                        decorativo
-                        className="w-11"
-                     />
-                  ) : (
-                     <Skeleton className="h-7 w-11" />
-                  )
-               }
-            >
-               {!user && <Skeleton className="h-8 w-20" />}
-               {user?.active !== undefined && !podeEditar && (
-                  <span className="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
-                     {statusAtivo}
-                  </span>
-               )}
-               {user?.active !== undefined && podeEditar && (
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={toggleActive}
-                     disabled={updateUser.isPending}
-                     aria-busy={updateUser.isPending}
-                     title={
-                        user.active
-                           ? "Clique para desativar"
-                           : "Clique para ativar"
-                     }
-                  >
-                     {updateUser.isPending ? (
-                        <Spinner size="sm" color="primary" className="mr-1.5" />
-                     ) : user.active ? (
-                        <HiCheckCircle className="mr-1.5 h-4 w-4 text-green-600" />
-                     ) : (
-                        <HiXCircle className="mr-1.5 h-4 w-4 text-gray-500" />
-                     )}
-                     {updateUser.isPending ? "Salvando…" : statusAtivo}
-                  </Button>
-               )}
-               {user && (
-                  <PermBased resource="users" requiredPerm="delete">
-                     <HeaderAction
-                        size="xs"
-                        variant="outline"
-                        icon={MdDelete}
-                        iconClassName="text-red-600"
-                        label="Excluir"
-                        title="Excluir usuário"
-                        className="hidden sm:flex"
-                        onClick={() => setShowDeleteModal(true)}
-                     />
-                  </PermBased>
-               )}
-            </DetailHeader>
+      <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+         {/* O cabeçalho e as abas não dependem do dado; só a identidade espera. */}
+         <MilitarHeader
+            backHref="/users"
+            backLabel="Usuários"
+            militar={user}
+            ativo={user?.active}
+            onEdit={podeEditar ? () => editar() : undefined}
+            actions={acoes}
+         />
 
-            {/* Tabs */}
-            <div className="border-b border-slate-200">
-               <nav
-                  ref={navRef}
-                  className="flex [scrollbar-width:none] gap-0 overflow-x-auto px-5 [&::-webkit-scrollbar]:hidden"
-                  aria-label="Abas do usuário"
-               >
-                  {tabs.map((tab) => (
-                     <button
-                        key={tab.key}
-                        ref={activeTab === tab.key ? activeTabRef : undefined}
-                        onClick={() => handleTabChange(tab.key)}
-                        className={clsx(
-                           "flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                           activeTab === tab.key
-                              ? "border-primary-500 text-primary-600"
-                              : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                        )}
-                     >
-                        <tab.icon className="h-4 w-4" />
-                        {tab.label}
-                     </button>
-                  ))}
-               </nav>
-            </div>
-
-            {/* Conteúdo da Tab */}
-            <div className="p-2.5">
-               {activeTab === "dados" &&
-                  (user ? (
-                     <UserReadView user={user} userId={userId} />
-                  ) : (
-                     <UserDetailSkeleton />
-                  ))}
-               {activeTab === "promocoes" && <UserPromotions userId={userId} />}
-               {activeTab === "historico" && podeVerHistorico && (
-                  <UserAudit userId={userId} />
-               )}
-               {activeTab === "senha" && isAdmin && (
-                  <ResetPassword userId={userId} />
-               )}
-            </div>
-         </div>
+         <Tabs
+            label="Seções do usuário"
+            value={aba}
+            onChange={abrirAba}
+            tabs={abas}
+         />
 
          {user && (
-            <DeleteUserModal
-               show={showDeleteModal}
-               onClose={() => setShowDeleteModal(false)}
-               onConfirm={handleDelete}
-               isPending={deleteUser.isPending}
-               userName={user.nome_guerra}
-               userId={userId}
+            <UserFormModal
+               key={edicao.n}
+               show={edicao.aberta}
+               onClose={() =>
+                  setEdicao((atual) => ({ ...atual, aberta: false }))
+               }
+               user={{ ...user, id: userId }}
+               foco={edicao.foco}
+            />
+         )}
+         {user && (
+            <ConfirmModal
+               show={!!confirmacao}
+               title={confirmacao?.titulo ?? ""}
+               description={confirmacao?.texto}
+               confirmButtonText={confirmacao?.botao}
+               tone={confirmacao?.reversivel ? "default" : "danger"}
+               isLoading={
+                  updateUser.isPending ||
+                  resetPassword.isPending ||
+                  deleteUser.isPending
+               }
+               onClose={() => setConfirmando(null)}
+               onConfirm={confirmar}
             />
          )}
       </div>

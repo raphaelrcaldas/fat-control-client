@@ -39,8 +39,8 @@ vi.mock("@/app/(home)/users/components/UserTable", () => ({
 vi.mock("@/app/(home)/users/components/UserCard", () => ({
    UserCard: () => null,
 }));
-vi.mock("@/app/(home)/users/components/UserCreateModal", () => ({
-   UserCreateModal: () => null,
+vi.mock("@/app/(home)/users/components/UserFormModal", () => ({
+   UserFormModal: () => null,
 }));
 
 import UsersPage from "@/app/(home)/users/page";

@@ -22,7 +22,7 @@ vi.mock("services/routes/users", async (original) => ({
 vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ activeOrg: "x" }) }));
 vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
 
-import { UserCreateModal } from "@/app/(home)/users/components/UserCreateModal";
+import { UserFormModal } from "@/app/(home)/users/components/UserFormModal";
 
 const SARAM = generateValidSaram(123456);
 
@@ -31,7 +31,7 @@ function Tela() {
    return (
       <>
          <button onClick={() => setShow(true)}>Novo</button>
-         <UserCreateModal show={show} setShow={setShow} />
+         <UserFormModal show={show} onClose={() => setShow(false)} />
       </>
    );
 }

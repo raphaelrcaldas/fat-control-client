@@ -10,7 +10,11 @@ import { validarSaram } from "utils/validators";
  */
 export const createUserFormSchema = z.object({
    p_g: z.string().nonempty("Obrigatório").length(2),
-   nome_guerra: z.string().nonempty("Obrigatório").transform(sanitizeText),
+   nome_guerra: z
+      .string()
+      .trim()
+      .nonempty("Obrigatório")
+      .transform(sanitizeText),
    saram: z
       .string()
       .nonempty("Obrigatório")

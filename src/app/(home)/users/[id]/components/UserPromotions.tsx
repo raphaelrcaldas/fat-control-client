@@ -1,244 +1,202 @@
 /**
- * Histórico de promoções (progressão de carreira) do usuário.
- * Permite visualizar, adicionar e remover promoções.
- * A validação de hierarquia (progressão ascendente) é feita no backend.
+ * Progressão de carreira do militar, da promoção mais recente à mais antiga.
+ * A ordem dos postos (sempre subindo) quem confere é o backend.
  */
 
 import { useState } from "react";
-import { Button, Label, Select, Spinner, TextInput } from "flowbite-react";
-import clsx from "clsx";
-import { HiPlus, HiTrash, HiArrowUp } from "react-icons/hi";
-import { postoGradRecords } from "@/constants/militar/postos";
+import { useForm } from "react-hook-form";
+import { HiPlus, HiTrash } from "react-icons/hi";
+import type { UserPromoCreate } from "services/routes/users";
+import { useToast } from "@/app/context/toast";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { DetailSection } from "@/components/detalhe/DetailSection";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import {
-   useUserPromos,
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { getPostoByShort, postoOptions } from "@/constants/militar/postos";
+import {
    useCreateUserPromo,
    useDeleteUserPromo,
+   useUserPromos,
 } from "@/hooks/queries";
-import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { useToast } from "@/app/context/toast";
-import { formatDateFull } from "utils/dateHandler";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { PostoAvatar } from "@/components/posto/PostoAvatar";
-import { UserPromotionsSkeleton } from "./UserPromotionsSkeleton";
-import { ErrorState } from "@/components/ui/ErrorState";
+import { cn } from "@/lib/utils";
+import { formatDateFull, todayIso } from "utils/dateHandler";
 
-// postos ordenados por antiguidade (menor ant = graduação superior)
-const pgOptions = [...postoGradRecords]
-   .sort((a, b) => a.ant - b.ant)
-   .map((pg) => ({ value: pg.short, label: pg.mid }));
+const nomeDoPosto = (pg: string) => getPostoByShort(pg)?.mid ?? pg;
 
-// Campos e botão dividem a linha: uma altura só para os três.
-const ALTURA_CONTROLE = "h-[38px] sm:h-[32px]";
-
-function AddPromoForm({ userId }: { userId: number }) {
-   const [pg, setPg] = useState("");
-   const [data, setData] = useState("");
-   const createPromo = useCreateUserPromo();
-   const { push } = useToast();
-
-   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-      e.preventDefault();
-      if (!pg || !data) {
-         push({ message: "Preencha graduação e data", type: "error" });
-         return;
-      }
-
-      try {
-         const result = await createPromo.mutateAsync({
-            id: userId,
-            data: { p_g: pg, data_promo: data },
-         });
-         if (result.ok) {
-            push({ message: "Promoção registrada", type: "success" });
-            setPg("");
-            setData("");
-         } else {
-            push({
-               message: result.message || "Erro ao registrar promoção",
-               type: "error",
-            });
-         }
-      } catch (err: any) {
-         push({ message: err?.message || "Erro ao registrar", type: "error" });
-      }
-   }
-
-   return (
-      <form
-         onSubmit={handleSubmit}
-         className="flex items-end gap-2 rounded border border-slate-200 bg-gray-50 p-2 sm:gap-3 sm:p-3.5"
-      >
-         <div className="min-w-0 flex-1 sm:w-[180px] sm:flex-none">
-            <Label
-               htmlFor="promo-pg"
-               className="mb-1 block text-xs font-medium tracking-wide text-gray-500 uppercase"
-            >
-               Graduação
-            </Label>
-            <Select
-               id="promo-pg"
-               sizing="sm"
-               theme={{
-                  field: {
-                     select: {
-                        base: ALTURA_CONTROLE,
-                        sizes: { sm: "p-2 text-xs" },
-                     },
-                  },
-               }}
-               value={pg}
-               onChange={(e) => setPg(e.target.value)}
-            >
-               <option value="" disabled>
-                  Selecione...
-               </option>
-               {pgOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                     {opt.label}
-                  </option>
-               ))}
-            </Select>
-         </div>
-         <div className="min-w-0 flex-1 sm:w-[180px] sm:flex-none">
-            <Label
-               htmlFor="promo-data"
-               className="mb-1 block text-xs font-medium tracking-wide text-gray-500 uppercase"
-            >
-               Data<span className="sr-only sm:not-sr-only"> da Promoção</span>
-            </Label>
-            <TextInput
-               id="promo-data"
-               type="date"
-               sizing="sm"
-               theme={{
-                  field: {
-                     input: {
-                        base: ALTURA_CONTROLE,
-                        sizes: { sm: "p-2 text-xs" },
-                     },
-                  },
-               }}
-               value={data}
-               onChange={(e) => setData(e.target.value)}
-            />
-         </div>
-         <Button
-            type="submit"
-            color="primary"
-            size="xs"
-            disabled={createPromo.isPending}
-            aria-busy={createPromo.isPending}
-            className={clsx("shrink-0", ALTURA_CONTROLE)}
-         >
-            {createPromo.isPending ? (
-               <>
-                  <Spinner size="sm" color="white" className="sm:mr-1.5" />
-                  <span className="sr-only sm:not-sr-only">Adicionando…</span>
-               </>
-            ) : (
-               <>
-                  <HiPlus className="h-4 w-4 sm:mr-1.5" />
-                  <span className="sr-only sm:not-sr-only">Adicionar</span>
-               </>
-            )}
-         </Button>
-      </form>
-   );
+/** Tempo completo entre duas datas ISO: "6 anos e 2 meses". Vazio se a segunda
+ *  vem antes da primeira. */
+function tempoEntre(inicio: string, fim: string): string {
+   const [a1, m1, d1] = inicio.split("-").map((n) => parseInt(n, 10));
+   const [a2, m2, d2] = fim.split("-").map((n) => parseInt(n, 10));
+   const total = (a2 - a1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0);
+   if (total < 0) return "";
+   if (total === 0) return "menos de 1 mês";
+   const anos = Math.floor(total / 12);
+   const meses = total % 12;
+   return [
+      anos && `${anos} ${anos === 1 ? "ano" : "anos"}`,
+      meses && `${meses} ${meses === 1 ? "mês" : "meses"}`,
+   ]
+      .filter(Boolean)
+      .join(" e ");
 }
 
-function PromoRow({
+function NovaPromocaoModal({
    userId,
-   promoId,
-   pgShort,
-   dataPromo,
+   show,
+   onClose,
 }: {
    userId: number;
-   promoId: number;
-   pgShort: string;
-   dataPromo: string;
+   show: boolean;
+   onClose: () => void;
 }) {
-   const [confirmando, setConfirmando] = useState(false);
-   const deletePromo = useDeleteUserPromo();
    const { push } = useToast();
+   const { mutateAsync, isPending } = useCreateUserPromo();
+   const {
+      register,
+      handleSubmit,
+      reset,
+      formState: { errors, isDirty },
+   } = useForm<UserPromoCreate>({ defaultValues: { p_g: "", data_promo: "" } });
 
-   const posto = postoGradRecords.find((p) => p.short === pgShort);
-   const label = posto ? posto.mid : pgShort;
+   function fechar() {
+      onClose();
+      reset();
+   }
 
-   async function handleDelete() {
+   async function salvar(data: UserPromoCreate) {
       try {
-         const result = await deletePromo.mutateAsync({ id: userId, promoId });
-         if (result.ok) {
-            push({ message: "Promoção removida", type: "success" });
-         } else {
-            push({
-               message: result.message || "Erro ao remover",
-               type: "error",
-            });
-         }
-      } catch (err: any) {
-         push({ message: err?.message || "Erro ao remover", type: "error" });
-      } finally {
-         setConfirmando(false);
+         const result = await mutateAsync({ id: userId, data });
+         if (!result.ok) throw new Error(result.message);
+         push({ message: "Promoção registrada", type: "success" });
+         fechar();
+      } catch (err: unknown) {
+         push({
+            message:
+               (err instanceof Error && err.message) ||
+               "Erro ao registrar promoção",
+            type: "error",
+         });
       }
    }
 
    return (
-      <div className="group flex items-center gap-3 px-4 py-3">
-         <PostoAvatar posto={pgShort} decorativo className="size-8" />
-         <div className="min-w-0 flex-1">
-            <p className="text-xs leading-tight font-semibold text-gray-900 capitalize">
-               {label}
-            </p>
-            <p className="text-xs text-gray-500">{formatDateFull(dataPromo)}</p>
-         </div>
-         <PermBased resource="users" requiredPerm="update">
-            <button
-               type="button"
-               onClick={() => setConfirmando(true)}
-               className="shrink-0 rounded p-1.5 text-gray-500 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 pointer-coarse:opacity-100"
-               aria-label="Remover promoção"
-            >
-               <HiTrash className="h-4 w-4" />
-            </button>
-            <ConfirmModal
-               show={confirmando}
-               title="Remover promoção"
-               description={
-                  <>
-                     A promoção a{" "}
-                     <strong className="capitalize">{label}</strong>, de{" "}
-                     {formatDateFull(dataPromo)}, será removida do histórico.
-                  </>
-               }
-               confirmButtonText="Remover"
-               isLoading={deletePromo.isPending}
-               onClose={() => setConfirmando(false)}
-               onConfirm={handleDelete}
-            />
-         </PermBased>
-      </div>
+      <Dialog
+         open={show}
+         onOpenChange={fechar}
+         dismissible={!isPending}
+         closeOnOutsideClick={!isDirty}
+      >
+         <DialogContent>
+            <DialogHeader>
+               <DialogTitle>Registrar promoção</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit(salvar)} noValidate>
+               <DialogBody className="grid grid-cols-2 gap-3.5">
+                  <Field
+                     id="promo-pg"
+                     label="Posto/Graduação"
+                     required
+                     error={errors.p_g}
+                  >
+                     <NativeSelect
+                        {...register("p_g", { required: "Obrigatório" })}
+                     >
+                        <option value="">Selecione</option>
+                        {postoOptions.map((opt) => (
+                           <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                           </option>
+                        ))}
+                     </NativeSelect>
+                  </Field>
+                  <Field
+                     id="promo-data"
+                     label="Data"
+                     required
+                     error={errors.data_promo}
+                  >
+                     <Input
+                        type="date"
+                        {...register("data_promo", { required: "Obrigatório" })}
+                     />
+                  </Field>
+               </DialogBody>
+               <DialogFooter>
+                  <Button
+                     variant="outline"
+                     size="sm"
+                     disabled={isPending}
+                     onClick={fechar}
+                  >
+                     Cancelar
+                  </Button>
+                  <Button
+                     size="sm"
+                     type="submit"
+                     disabled={isPending}
+                     aria-busy={isPending}
+                  >
+                     {isPending && <Spinner />}
+                     {isPending ? "Salvando…" : "Registrar"}
+                  </Button>
+               </DialogFooter>
+            </form>
+         </DialogContent>
+      </Dialog>
    );
 }
 
 export function UserPromotions({ userId }: { userId: number }) {
-   const {
-      data: promosData,
-      isLoading,
-      error,
-      isFetching,
-      refetch,
-   } = useUserPromos(userId);
-   const promos = promosData ?? [];
+   const { data, isLoading, error, isFetching, refetch } =
+      useUserPromos(userId);
+   const promos = data ?? [];
    const { hasPerm } = usePermBased();
    const canManage = hasPerm("users", "update");
+   const { push } = useToast();
+   const excluir = useDeleteUserPromo();
+   const [adicionando, setAdicionando] = useState(false);
+   const [removendo, setRemovendo] = useState<(typeof promos)[number] | null>(
+      null
+   );
 
-   if (isLoading) {
-      return <UserPromotionsSkeleton comFormulario={canManage} />;
+   async function remover() {
+      if (!removendo) return;
+      try {
+         const result = await excluir.mutateAsync({
+            id: userId,
+            promoId: removendo.id,
+         });
+         if (!result.ok) throw new Error(result.message);
+         push({ message: "Promoção removida", type: "success" });
+      } catch (err: unknown) {
+         push({
+            message: (err instanceof Error && err.message) || "Erro ao remover",
+            type: "error",
+         });
+      } finally {
+         setRemovendo(null);
+      }
    }
 
    // Erro sem dado: "Nenhuma promoção registrada" seria mentira. Com o
    // histórico já em cache o erro não derruba a aba (cai na lista abaixo).
-   if (error && !promosData) {
+   if (error && !data) {
       return (
          <ErrorState
             embedded
@@ -251,34 +209,121 @@ export function UserPromotions({ userId }: { userId: number }) {
    }
 
    return (
-      <div className="space-y-4">
-         {canManage && <AddPromoForm userId={userId} />}
-
-         <div className="rounded border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-4 py-2.5">
-               <h2 className="flex items-center gap-2 text-xs font-bold text-gray-900">
-                  <HiArrowUp className="text-primary-600 h-4 w-4" />
-                  Progressão de Carreira
-               </h2>
+      <DetailSection
+         title="Progressão de carreira"
+         actions={
+            canManage && (
+               <Button
+                  variant="outline"
+                  size="xs"
+                  disabled={isLoading}
+                  onClick={() => setAdicionando(true)}
+               >
+                  <HiPlus aria-hidden />
+                  Promoção
+               </Button>
+            )
+         }
+      >
+         {isLoading ? (
+            <div role="status" className="space-y-4 pl-6">
+               <span className="sr-only">Carregando promoções…</span>
+               {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-8 w-36" />
+               ))}
             </div>
-            {promos.length === 0 ? (
-               <p className="px-4 py-7 text-center text-xs text-gray-500">
-                  Nenhuma promoção registrada para este militar.
-               </p>
-            ) : (
-               <div className="divide-y divide-slate-100">
-                  {promos.map((promo) => (
-                     <PromoRow
+         ) : promos.length === 0 ? (
+            <p className="text-xs text-slate-500">
+               Nenhuma promoção registrada para este militar.
+            </p>
+         ) : (
+            <ol>
+               {promos.map((promo, i) => {
+                  const atual = i === 0;
+                  const tempo = tempoEntre(
+                     promo.data_promo,
+                     atual ? todayIso() : promos[i - 1].data_promo
+                  );
+                  return (
+                     <li
                         key={promo.id}
-                        userId={userId}
-                        promoId={promo.id}
-                        pgShort={promo.p_g}
-                        dataPromo={promo.data_promo}
-                     />
-                  ))}
-               </div>
-            )}
-         </div>
-      </div>
+                        className="group relative flex items-start gap-3 pb-4 pl-6 text-xs last:pb-0"
+                     >
+                        <span
+                           aria-hidden
+                           className="absolute top-3 bottom-[-4px] left-[5px] w-px bg-slate-200 group-last:hidden"
+                        />
+                        <span
+                           aria-hidden
+                           className={cn(
+                              "absolute top-1 left-0 size-[11px] rounded-full border-2",
+                              atual
+                                 ? "border-primary-600 bg-primary-600"
+                                 : "border-slate-300 bg-white"
+                           )}
+                        />
+                        {/* Caixa fixa: os nomes alinham mesmo com insígnia baixa ou posto
+                            sem insígnia. */}
+                        <span className="flex h-8 w-9 shrink-0 items-center">
+                           <PostoInsignia
+                              posto={promo.p_g}
+                              decorativo
+                              className="w-9"
+                           />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                           <p className="font-semibold text-slate-900 capitalize">
+                              {nomeDoPosto(promo.p_g)}
+                           </p>
+                           <p className="text-slate-500">
+                              {formatDateFull(promo.data_promo)}
+                           </p>
+                        </div>
+                        <span className="py-1 text-slate-500">
+                           {atual && tempo ? `há ${tempo}` : tempo}
+                        </span>
+                        {canManage && (
+                           <Button
+                              variant="ghost"
+                              className="size-6 p-0 hover:text-red-600"
+                              aria-label={`Remover promoção a ${nomeDoPosto(promo.p_g)}`}
+                              title="Remover promoção"
+                              onClick={() => setRemovendo(promo)}
+                           >
+                              <HiTrash aria-hidden />
+                           </Button>
+                        )}
+                     </li>
+                  );
+               })}
+            </ol>
+         )}
+
+         <NovaPromocaoModal
+            userId={userId}
+            show={adicionando}
+            onClose={() => setAdicionando(false)}
+         />
+         <ConfirmModal
+            show={!!removendo}
+            title="Remover promoção?"
+            description={
+               removendo && (
+                  <>
+                     A promoção a{" "}
+                     <strong className="capitalize">
+                        {nomeDoPosto(removendo.p_g)}
+                     </strong>
+                     , de {formatDateFull(removendo.data_promo)}, será removida
+                     do histórico.
+                  </>
+               )
+            }
+            confirmButtonText="Remover"
+            isLoading={excluir.isPending}
+            onClose={() => setRemovendo(null)}
+            onConfirm={remover}
+         />
+      </DetailSection>
    );
 }

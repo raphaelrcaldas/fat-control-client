@@ -1,7 +1,7 @@
 /**
  * Mapa de nomes de campo da API → labels amigáveis.
  * Fonte única usada na auditoria (UserAudit), nos avisos de completude
- * de cadastro (UserReadView) e na humanização dos erros de validação da
+ * de cadastro (UserData) e na humanização dos erros de validação da
  * API (userErrors).
  */
 export const USER_FIELD_LABELS: Record<string, string> = {
