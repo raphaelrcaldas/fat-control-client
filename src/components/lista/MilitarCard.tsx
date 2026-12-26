@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { HiChevronRight } from "react-icons/hi";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/lib/utils";
 
 const LINHA = "flex items-center gap-2.5 px-3.5 py-2";
 const ALVO =
@@ -104,16 +103,15 @@ export function MilitarDocsCard({
 export function MilitarDocsCardSkeleton({ linhas = 3 }: { linhas?: number }) {
    return (
       <div className="flex items-center gap-2 px-3.5 py-2">
-         {/* 22 + 16 + 16 de texto e 2 + 2 de espaço, como a linha real. */}
+         {/* 22 do nome e, por linha, 16 de texto e 2 de espaço. */}
          <div
-            className={cn(
-               "flex flex-1 flex-col justify-between py-1",
-               linhas === 3 ? "h-[58px]" : "h-10"
-            )}
+            style={{ height: 22 + (linhas - 1) * 18 }}
+            className="flex flex-1 flex-col justify-between py-1"
          >
             <Skeleton className="h-3.5 w-36" />
-            <Skeleton className="h-3 w-56" />
-            {linhas === 3 && <Skeleton className="h-3 w-52" />}
+            {Array.from({ length: linhas - 1 }, (_, i) => (
+               <Skeleton key={i} className="h-3 w-56" />
+            ))}
          </div>
          <Skeleton className="size-4" />
       </div>

@@ -67,6 +67,7 @@ export function ListaMilitares<T, D extends string, O extends Opcoes>({
    title,
    nome,
    termo = ["militar", "militares"],
+   postos,
    vista: { consulta, abrindo, semContagem, carregando, lista, contagens },
    filtros,
    detalhe,
@@ -86,6 +87,8 @@ export function ListaMilitares<T, D extends string, O extends Opcoes>({
    /** Do que é a lista, com artigo: "os passaportes". */
    nome: string;
    termo?: [string, string];
+   /** Postos oferecidos no filtro; sem ela, todos. */
+   postos?: string[];
    vista: ReturnType<typeof verLista<T, D, O>>;
    filtros: FiltrosMilitaresApi<D, O>;
    /** Texto do resumo para quantos militares têm a data. */
@@ -147,9 +150,20 @@ export function ListaMilitares<T, D extends string, O extends Opcoes>({
          )}
 
          <div className="relative overflow-clip rounded border border-slate-200 bg-white shadow-sm">
+            {/* Sempre montado: região criada já com texto não é anunciada. */}
+            <p role="status" className="sr-only">
+               {filtros.filtrado &&
+                  !carregando &&
+                  !isFetching &&
+                  data &&
+                  `Exibindo ${lista.length} de ${contar(data.length, termo)}`}
+            </p>
             <FiltrosMilitares
                docs={config.docs}
                opcoes={config.opcoes}
+               funcao={config.funcao}
+               busca={config.busca}
+               postos={postos}
                filtros={filtros}
                resultado={
                   isError || isFetching

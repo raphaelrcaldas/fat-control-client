@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, type ComponentProps, type ReactNode } from "react";
+import {
+   useEffect,
+   useRef,
+   type ComponentProps,
+   type MouseEvent,
+   type ReactNode,
+} from "react";
 import type { IconType } from "react-icons";
 import { FaTriangleExclamation } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
@@ -61,8 +67,18 @@ export function ConfirmModal({
    // enviaria duas vezes.
    const emCurso = useRef(false);
 
-   async function confirmar() {
-      if (emCurso.current) return;
+   // Segundo toque de um toque duplo: o primeiro abriu esta janela, e no celular
+   // o Confirmar nasce sob o dedo.
+   const abertaEm = useRef(0);
+   useEffect(() => {
+      if (show) abertaEm.current = performance.now();
+   }, [show]);
+
+   async function confirmar({ detail }: MouseEvent) {
+      // `detail` 0 é teclado: não há dedo para cair aqui sem querer.
+      const recemAberta =
+         detail > 0 && performance.now() - abertaEm.current < 400;
+      if (recemAberta || emCurso.current) return;
       emCurso.current = true;
       try {
          await onConfirm();

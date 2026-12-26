@@ -1,6 +1,6 @@
 import { daysUntil } from "./dateHandler";
 
-export const CARD_WARN_DAYS = 60;
+const CARD_WARN_DAYS = 60;
 
 export type CardValidity = "ok" | "warn" | "danger" | "empty";
 

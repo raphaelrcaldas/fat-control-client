@@ -12,9 +12,13 @@ import type { FiltrosMilitaresApi } from "./useFiltrosMilitares";
 export function FiltrosMilitares<D extends string, O extends Opcoes>({
    docs,
    opcoes,
+   funcao,
+   busca: buscaDaTela,
+   postos,
    filtros: { busca, setBusca, escolhas, escolher, escolherOpcao, limpar },
    resultado,
-}: Pick<ConfigLista<never, D, O>, "docs" | "opcoes"> & {
+}: Pick<ConfigLista<never, D, O>, "docs" | "opcoes" | "funcao" | "busca"> & {
+   postos?: string[];
    filtros: FiltrosMilitaresApi<D, O>;
    resultado: string;
 }) {
@@ -88,7 +92,7 @@ export function FiltrosMilitares<D extends string, O extends Opcoes>({
       <ListFilters
          busca={{
             label: "Buscar militar",
-            placeholder: "Buscar por nome...",
+            placeholder: buscaDaTela?.placeholder ?? "Buscar por nome...",
             value: busca,
             onChange: setBusca,
          }}
@@ -100,22 +104,34 @@ export function FiltrosMilitares<D extends string, O extends Opcoes>({
          <MultiSelect
             label="Posto/Graduação"
             placeholder={apertado && abaixoDeXl && !celular ? "P/G" : undefined}
-            options={postoOptions}
+            options={
+               postos
+                  ? postoOptions.filter(({ value }) =>
+                       // O já escolhido fica, para aparecer pelo nome.
+                       [...postos, ...pg].includes(value)
+                    )
+                  : postoOptions
+            }
             selected={pg}
             onChange={(v) => escolher({ pg: v })}
             className={apertado ? "md:w-24 xl:w-40" : "md:w-36 xl:w-40"}
          />
-         <MultiSelect
-            label="Função"
-            options={principais.map((f) => ({ value: f.cod, label: f.nome }))}
-            selected={func}
-            onChange={(v) => escolher({ func: v })}
-            disabled={extras.some(
-               ([chave, { semFuncao }]) =>
-                  !!semFuncao && escolhas.opcoes[chave] === semFuncao
-            )}
-            className="md:w-28 xl:w-36"
-         />
+         {funcao !== false && (
+            <MultiSelect
+               label="Função"
+               options={principais.map((f) => ({
+                  value: f.cod,
+                  label: f.nome,
+               }))}
+               selected={func}
+               onChange={(v) => escolher({ func: v })}
+               disabled={extras.some(
+                  ([chave, { semFuncao }]) =>
+                     !!semFuncao && escolhas.opcoes[chave] === semFuncao
+               )}
+               className="md:w-28 xl:w-36"
+            />
+         )}
          {seletores(false)}
       </ListFilters>
    );

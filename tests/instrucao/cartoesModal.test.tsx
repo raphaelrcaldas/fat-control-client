@@ -8,6 +8,7 @@ import {
    render,
    screen,
    waitFor,
+   within,
 } from "@testing-library/react";
 import type { TripCartoesOut } from "services/routes/instrucao/cartoes";
 
@@ -43,7 +44,8 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
 }));
 
 import { ApiError } from "services/Api";
-import EditCartoesModal from "@/app/(home)/instrucao/cartoes/components/EditCartoesModal";
+import { dataIncompleta } from "@/app/(home)/instrucao/cartoes/schemas/cartaoSchema";
+import { CartaoModal } from "@/app/(home)/instrucao/cartoes/components/CartaoModal";
 
 function piloto(cartao: Partial<TripCartoesOut["cartao"]> | null) {
    return {
@@ -74,111 +76,54 @@ function piloto(cartao: Partial<TripCartoesOut["cartao"]> | null) {
 
 function abrir(item = piloto({})) {
    const onClose = vi.fn();
-   render(<EditCartoesModal show onClose={onClose} item={item} />);
+   render(<CartaoModal onClose={onClose} item={item} />);
    return { onClose };
 }
 
-const salvar = () => screen.getByRole("button", { name: /Salvar/ });
-const escolherNivel = (lang: string, valor: string) =>
-   fireEvent.change(screen.getByLabelText(`Nível de ${lang}`), {
-      target: { value: valor },
-   });
+const campo = (rotulo: string, idioma?: string) =>
+   (idioma
+      ? within(screen.getByRole("group", { name: idioma }))
+      : screen
+   ).getByLabelText(rotulo) as HTMLInputElement;
+const mudar = (el: HTMLElement, value: string) =>
+   act(async () => void fireEvent.change(el, { target: { value } }));
+const salvar = () =>
+   screen.getByRole("button", { name: /Salvar/ }) as HTMLButtonElement;
+const clicar = (el: HTMLElement) => act(async () => void fireEvent.click(el));
+const enviar = () =>
+   act(async () => void fireEvent.submit(campo("PTAI").form!));
+const erroPedido = () =>
+   mocks.push.mock.calls.map(([t]) => t).find((t) => t.type === "error")
+      ?.message;
 
 beforeEach(() => {
    mocks.pending = false;
    mocks.hasPerm.mockImplementation(() => true);
    mocks.upsert.mockResolvedValue(undefined);
 });
-
 afterEach(() => {
    cleanup();
    vi.clearAllMocks();
    vi.useRealTimers();
 });
 
-describe("modal de cartão de instrução", () => {
-   it("Salvar começa desabilitado e habilita ao mudar uma data", () => {
+describe("janela do cartão de instrução", () => {
+   it("Salvar só com alteração; Enter sem alteração não grava", async () => {
       abrir();
-      expect(salvar()).toHaveProperty("disabled", true);
-      const tai = screen.getByLabelText("TAI S1");
-      fireEvent.change(tai, { target: { value: "2027-05-01" } });
-      expect(salvar()).toHaveProperty("disabled", false);
-      // Desfazer a edição volta ao estado inicial: nada a salvar.
-      fireEvent.change(tai, { target: { value: "" } });
-      expect(salvar()).toHaveProperty("disabled", true);
-   });
-
-   it("validade de inglês sem nível: não chama mutateAsync e o select fica aria-invalid com foco", async () => {
-      abrir();
-      fireEvent.change(screen.getByLabelText("Validade de Inglês"), {
-         target: { value: "2027-06-01" },
-      });
-      await act(async () => {
-         fireEvent.click(salvar());
-      });
+      expect(salvar().disabled).toBe(true);
+      await enviar();
       expect(mocks.upsert).not.toHaveBeenCalled();
-      const nivel = screen.getByLabelText("Nível de Inglês");
-      expect(nivel.tagName).toBe("SELECT");
-      expect(nivel.getAttribute("aria-invalid")).toBe("true");
-      const erroId = nivel.getAttribute("aria-describedby");
-      expect(erroId).toBeTruthy();
-      expect(document.getElementById(erroId!)?.textContent).toMatch(
-         /Informe o nível/
-      );
-      expect(document.activeElement).toBe(nivel);
-      expect(mocks.push).toHaveBeenCalledWith(
-         expect.objectContaining({ type: "error" })
-      );
+      await mudar(campo("TAI S1"), "2027-05-01");
+      expect(salvar().disabled).toBe(false);
+      await mudar(campo("TAI S1"), "");
+      expect(salvar().disabled).toBe(true);
    });
 
-   it("sem permissão de update: inputs disabled e só o botão Fechar", () => {
-      mocks.hasPerm.mockImplementation(() => false);
-      abrir();
-      expect(screen.getByRole("heading", { name: "Cartão de instrução" }));
-      // Só as 6 datas: no modo leitura o nível vira texto estático.
-      const campos = document.body.querySelectorAll("input, select");
-      expect(campos.length).toBe(6);
-      campos.forEach((c) =>
-         expect((c as HTMLInputElement).disabled).toBe(true)
-      );
-      expect(screen.getByRole("button", { name: "Fechar" }));
-      expect(screen.queryByRole("button", { name: /Salvar/ })).toBeNull();
-      expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
-      expect(screen.queryByRole("button", { name: /Remover/ })).toBeNull();
-      expect(screen.queryByRole("button", { name: /Limpar/ })).toBeNull();
-   });
-
-   it("sem cartão e sem permissão de create: estado vazio no lugar do formulário", () => {
-      mocks.hasPerm.mockImplementation(() => false);
-      abrir(piloto(null));
-      expect(screen.getByText("Nenhum cartão de instrução cadastrado"));
-      expect(document.body.querySelectorAll("input, select").length).toBe(0);
-   });
-
-   it('data passada mostra "Vencida há"', () => {
-      vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(new Date(2027, 0, 22, 12));
-      abrir();
-      const ptai = screen.getByLabelText("PTAI");
-      const dica = screen.getByText("Vencida há 12d");
-      expect(ptai.getAttribute("aria-describedby")?.split(" ")).toContain(
-         dica.closest("[id]")?.id
-      );
-      // Ao vivo: mudar a data troca a dica sem salvar.
-      fireEvent.change(ptai, { target: { value: "2027-02-01" } });
-      expect(screen.getByText("Vence em 10d"));
-      expect(screen.getAllByText("Sem data").length).toBeGreaterThan(0);
-   });
-
-   it("salvar envia null nos campos vazios e chama onClose", async () => {
+   it("envia os oito campos, com null nos vazios, e fecha", async () => {
       const { onClose } = abrir();
-      fireEvent.change(screen.getByLabelText("CVI"), {
-         target: { value: "2027-08-15" },
-      });
-      escolherNivel("Espanhol", "B2");
-      await act(async () => {
-         fireEvent.click(salvar());
-      });
+      await mudar(campo("CVI"), "2027-08-15");
+      await mudar(campo("Nível", "Espanhol"), "B2");
+      await clicar(salvar());
       expect(mocks.upsert).toHaveBeenCalledWith({
          trip_id: 7,
          data: {
@@ -195,204 +140,172 @@ describe("modal de cartão de instrução", () => {
       await waitFor(() => expect(onClose).toHaveBeenCalled());
    });
 
-   it("data com ano 0026 bloqueia o salvar e marca o campo", async () => {
-      abrir();
-      const tai = screen.getByLabelText("TAI S");
-      fireEvent.change(tai, { target: { value: "0026-06-01" } });
-      // A dica não calcula prazo sobre o ano pela metade.
-      expect(screen.getByText("Data incompleta"));
-      expect(screen.queryByText(/Vencida há \d{4,}/)).toBeNull();
-      await act(async () => {
-         fireEvent.click(salvar());
-      });
-      expect(mocks.upsert).not.toHaveBeenCalled();
-      expect(tai.getAttribute("aria-invalid")).toBe("true");
-      const descritos = tai
-         .getAttribute("aria-describedby")!
-         .split(" ")
-         .map((id) => document.getElementById(id)?.textContent ?? "");
-      expect(descritos.some((t) => /ano com 4 dígitos/.test(t))).toBe(true);
-      expect(document.activeElement).toBe(tai);
-      expect(mocks.push).toHaveBeenCalledWith(
-         expect.objectContaining({
-            type: "error",
-            message: expect.stringContaining("TAI S"),
-         })
-      );
-      // Completar o ano limpa o erro do campo.
-      fireEvent.change(tai, { target: { value: "2026-06-01" } });
-      expect(tai.getAttribute("aria-invalid")).toBe("false");
-   });
+   it.each([
+      ["escolher o nível", "Nível", "B1"],
+      ["apagar a validade", "Validade", ""],
+   ])(
+      "validade sem nível não grava, e %s tira o erro",
+      async (_, rotulo, valor) => {
+         abrir();
+         await mudar(campo("Validade", "Inglês"), "2027-06-01");
+         await clicar(salvar());
+         expect(mocks.upsert).not.toHaveBeenCalled();
+         const nivel = campo("Nível", "Inglês");
+         expect(nivel.getAttribute("aria-invalid")).toBe("true");
+         expect(document.activeElement).toBe(nivel);
+         screen.getByText("Informe o nível.");
+         expect(
+            campo("Nível", "Espanhol").getAttribute("aria-invalid")
+         ).toBeNull();
+         await mudar(campo(rotulo, "Inglês"), valor);
+         await waitFor(() =>
+            expect(screen.queryByText("Informe o nível.")).toBeNull()
+         );
+      }
+   );
 
-   it("cartão todo vazio com delete: aponta para o Remover", async () => {
+   it("ano 0026 não grava, e a dica não calcula prazo sobre ele", async () => {
       abrir();
-      fireEvent.change(screen.getByLabelText("PTAI"), {
-         target: { value: "" },
-      });
-      await act(async () => {
-         fireEvent.click(salvar());
-      });
+      await mudar(campo("TAI S"), "0026-06-01");
+      screen.getByText("Data incompleta");
+      await clicar(salvar());
       expect(mocks.upsert).not.toHaveBeenCalled();
-      expect(mocks.push).toHaveBeenCalledWith(
-         expect.objectContaining({
-            type: "error",
-            message: expect.stringContaining("use “Remover”"),
-         })
+      screen.getByText("Informe o ano com 4 dígitos.");
+      expect(document.activeElement).toBe(campo("TAI S"));
+      await mudar(campo("TAI S"), "2026-06-01");
+      await waitFor(() =>
+         expect(campo("TAI S").getAttribute("aria-invalid")).toBeNull()
       );
    });
 
-   it("cartão todo vazio sem delete: pede ao menos um campo", async () => {
+   it("ano com cinco dígitos também não grava", () => {
+      expect(dataIncompleta("20270-06-01")).toBe(true);
+      expect(dataIncompleta("2027-06-01")).toBe(false);
+   });
+
+   it("a dica acompanha a data, com aviso a partir de 60 dias", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2027, 0, 22, 12));
+      abrir();
+      const dica = () =>
+         document.getElementById(
+            campo("PTAI").getAttribute("aria-describedby")!
+         )?.textContent;
+      expect(dica()).toBe("Vencida há 12 dias");
+      for (const [data, texto] of [
+         ["2027-01-21", "Vencida há 1 dia"],
+         ["2027-01-22", "Vence hoje"],
+         ["2027-03-23", "Vence em 60 dias"],
+         ["2027-03-24", "Regular"],
+         ["", "Sem data"],
+      ]) {
+         await mudar(campo("PTAI"), data);
+         expect(dica()).toBe(texto);
+      }
+   });
+
+   it("cartão todo vazio não grava: aponta o Excluir a quem pode", async () => {
+      abrir();
+      await mudar(campo("PTAI"), "");
+      await clicar(salvar());
+      expect(erroPedido()).toMatch(/use Excluir/);
+      cleanup();
+      mocks.push.mockClear();
       mocks.hasPerm.mockImplementation((_r, perm) => perm !== "delete");
       abrir();
-      fireEvent.change(screen.getByLabelText("PTAI"), {
-         target: { value: "" },
-      });
-      await act(async () => {
-         fireEvent.click(salvar());
-      });
+      await mudar(campo("PTAI"), "");
+      await clicar(salvar());
+      expect(erroPedido()).toBe("Preencha ao menos um campo para salvar.");
       expect(mocks.upsert).not.toHaveBeenCalled();
-      expect(mocks.push).toHaveBeenCalledWith(
-         expect.objectContaining({
-            type: "error",
-            message: "Preencha ao menos um campo para salvar.",
-         })
-      );
    });
 
-   it("422: o toast cita o rótulo legível do campo", async () => {
+   it("422 cita o campo pelo nome da tela e mantém a janela", async () => {
       mocks.upsert.mockRejectedValue(
-         new ApiError(
-            "Erro de validação",
-            { "body.hab_ingles": "valor inválido" },
-            422
-         )
+         new ApiError("Erro", { "body.hab_ingles": "valor inválido" }, 422)
       );
       const { onClose } = abrir();
-      fireEvent.change(screen.getByLabelText("CVI"), {
-         target: { value: "2027-08-15" },
-      });
+      await mudar(campo("CVI"), "2027-08-15");
+      await clicar(salvar());
+      expect(erroPedido()).toContain("Nível de Inglês");
+      expect(onClose).not.toHaveBeenCalled();
+      // A trava solta: dá para tentar de novo.
+      await clicar(salvar());
+      expect(mocks.upsert).toHaveBeenCalledTimes(2);
+   });
+
+   it("dois envios seguidos gravam uma vez", async () => {
+      mocks.upsert.mockReturnValue(new Promise(() => {}));
+      abrir();
+      await mudar(campo("CVI"), "2027-08-15");
       await act(async () => {
-         fireEvent.click(salvar());
+         fireEvent.submit(campo("CVI").form!);
+         fireEvent.submit(campo("CVI").form!);
       });
       expect(mocks.upsert).toHaveBeenCalledTimes(1);
-      const erro = mocks.push.mock.calls
-         .map(([t]) => t)
-         .find((t) => t.type === "error");
-      expect(erro.message).toContain("Nível de Inglês");
-      expect(erro.message).not.toContain("hab_ingles");
-      expect(onClose).not.toHaveBeenCalled();
    });
 
-   it("delete sem update: Remover visível e Salvar ausente", () => {
-      mocks.hasPerm.mockImplementation((_r, perm) => perm !== "update");
+   it("cada permissão libera só a sua ação", () => {
+      const acoes = (perm: string, item: TripCartoesOut) => {
+         cleanup();
+         mocks.hasPerm.mockImplementation((_r, p) => p === perm);
+         abrir(item);
+         return ["Salvar", "Excluir"].filter((name) =>
+            screen.queryByRole("button", { name })
+         );
+      };
+      expect(acoes("update", piloto({}))).toEqual(["Salvar"]);
+      expect(acoes("update", piloto(null))).toEqual([]);
+      screen.getByText(/Nenhum cartão cadastrado/);
+      expect(acoes("create", piloto(null))).toEqual(["Salvar"]);
+      expect(acoes("create", piloto({}))).toEqual([]);
+      expect(acoes("delete", piloto({}))).toEqual(["Excluir"]);
+      expect(acoes("delete", piloto(null))).toEqual([]);
+   });
+
+   it("só leitura: nada editável, e Enter não grava", async () => {
+      mocks.hasPerm.mockImplementation(() => false);
       abrir();
-      expect(screen.getByRole("button", { name: "Remover cartão" }));
-      expect(screen.queryByRole("button", { name: /Salvar/ })).toBeNull();
-      expect(screen.getByRole("button", { name: "Fechar" }));
+      const campos = [...document.querySelectorAll("input, select")];
+      expect(campos).toHaveLength(8);
+      expect(
+         campos.every(
+            (c) =>
+               (c as HTMLInputElement).readOnly ||
+               (c as HTMLSelectElement).disabled
+         )
+      ).toBe(true);
+      await enviar();
+      expect(mocks.upsert).not.toHaveBeenCalled();
    });
 
-   it("sem nada em voo, ESC fecha", () => {
-      const { onClose } = abrir();
-      fireEvent.keyDown(document, { key: "Escape" });
-      expect(onClose).toHaveBeenCalledTimes(1);
-   });
-
-   it("com o salvar em voo, Cancelar e ESC não fecham", () => {
+   it("gravando, Cancelar e Esc não fecham", () => {
       mocks.pending = true;
       const { onClose } = abrir();
       fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-      fireEvent.keyDown(document, { key: "Escape" });
+      fireEvent.keyDown(document.body, { key: "Escape" });
       expect(onClose).not.toHaveBeenCalled();
-      expect(screen.getByRole("button", { name: /Salvando/ }));
    });
 
-   it("submit repetido chama mutateAsync uma vez só", async () => {
-      // Nunca resolve: o segundo Enter chega com o primeiro ainda em voo, e
-      // o `isPending` do mock continua false — só a trava síncrona segura.
-      mocks.upsert.mockReturnValue(new Promise(() => {}));
-      abrir();
-      const cvi = screen.getByLabelText("CVI");
-      fireEvent.change(cvi, { target: { value: "2027-08-15" } });
-      const form = cvi.closest("form")!;
-      await act(async () => {
-         fireEvent.submit(form);
-         fireEvent.submit(form);
-      });
-      expect(mocks.upsert).toHaveBeenCalledTimes(1);
-   });
-
-   it("limpar data: só aparece com valor, zera o campo e devolve o foco ao input", () => {
-      abrir();
-      const ptai = screen.getByLabelText("PTAI") as HTMLInputElement;
-      // TAI S vem vazio: nada a limpar.
-      expect(screen.queryByRole("button", { name: "Limpar TAI S" })).toBeNull();
-      fireEvent.click(screen.getByRole("button", { name: "Limpar PTAI" }));
-      expect(ptai.value).toBe("");
-      expect(screen.queryByRole("button", { name: "Limpar PTAI" })).toBeNull();
-      // O botão some ao limpar: o foco não pode cair no <body>.
-      expect(document.activeElement).toBe(ptai);
-      expect(salvar()).toHaveProperty("disabled", false);
-   });
-
-   it("alterações visíveis: marcador no rótulo e contagem no Salvar", () => {
-      abrir();
-      const tai = screen.getByLabelText("TAI S1");
-      fireEvent.change(tai, { target: { value: "2027-05-01" } });
-      expect(screen.getByLabelText("TAI S1 alterado")).toBe(tai);
-      expect(screen.queryByLabelText("CVI alterado")).toBeNull();
-      // Uma alteração só: o rótulo fica limpo.
-      expect(salvar().textContent).toBe("Salvar");
-      fireEvent.change(screen.getByLabelText("CVI"), {
-         target: { value: "2027-08-15" },
-      });
-      escolherNivel("Inglês", "B1");
-      expect(screen.getByLabelText("Nível de Inglês alterado"));
-      fireEvent.change(screen.getByLabelText("Validade de Inglês"), {
-         target: { value: "2027-09-01" },
-      });
-      expect(salvar().textContent).toContain("(4)");
-      expect(screen.getByRole("button", { name: /Salvar 4 alterações/ })).toBe(
-         salvar()
-      );
-   });
-
-   it("com alteração, Cancelar pede para descartar e Descartar fecha", () => {
+   it("sem alteração, Esc fecha; com alteração, pergunta antes", async () => {
       const { onClose } = abrir();
-      fireEvent.change(screen.getByLabelText("PTAI"), {
-         target: { value: "2027-03-01" },
-      });
-      fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+      const esc = () =>
+         act(async () => {
+            fireEvent.keyDown(document.activeElement ?? document.body, {
+               key: "Escape",
+            });
+         });
+      await mudar(campo("PTAI"), "2027-03-01");
+      await esc();
       expect(onClose).not.toHaveBeenCalled();
-      expect(screen.getByRole("heading", { name: /Descartar alterações\?/ }));
-      fireEvent.click(screen.getByRole("button", { name: "Descartar" }));
+      await clicar(screen.getByRole("button", { name: "Continuar editando" }));
+      expect(campo("PTAI").value).toBe("2027-03-01");
+      await clicar(screen.getByRole("button", { name: "Cancelar" }));
+      expect(onClose).not.toHaveBeenCalled();
+      await clicar(screen.getByRole("button", { name: "Descartar" }));
       expect(onClose).toHaveBeenCalledTimes(1);
-   });
-
-   it("com alteração, ESC pede para descartar e Continuar editando mantém", () => {
-      const { onClose } = abrir();
-      const ptai = screen.getByLabelText("PTAI") as HTMLInputElement;
-      fireEvent.change(ptai, { target: { value: "2027-03-01" } });
-      fireEvent.keyDown(document, { key: "Escape" });
-      expect(onClose).not.toHaveBeenCalled();
-      fireEvent.click(
-         screen.getByRole("button", { name: "Continuar editando" })
-      );
-      expect(
-         screen.queryByRole("heading", { name: /Descartar alterações\?/ })
-      ).toBeNull();
-      expect(onClose).not.toHaveBeenCalled();
-      expect(ptai.value).toBe("2027-03-01");
-   });
-});
-
-describe("dataIncompleta", () => {
-   it("recusa ano pela metade, ano com mais de 4 dígitos e aceita data completa", async () => {
-      const { dataIncompleta } =
-         await import("@/app/(home)/instrucao/cartoes/utils/dataIncompleta");
-      expect(dataIncompleta("0026-06-01")).toBe(true);
-      expect(dataIncompleta("20270-06-01")).toBe(true);
-      expect(dataIncompleta("2027-06-01")).toBe(false);
-      expect(dataIncompleta("")).toBe(false);
-      expect(dataIncompleta(null)).toBe(false);
+      cleanup();
+      const outra = abrir();
+      await esc();
+      expect(outra.onClose).toHaveBeenCalledTimes(1);
    });
 });

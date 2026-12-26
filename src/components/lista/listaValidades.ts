@@ -25,10 +25,20 @@ export type Opcoes = Record<string, OpcaoFiltro>;
 
 /** O que distingue uma lista de militares com documentos que vencem. */
 export type ConfigLista<T, D extends string, O extends Opcoes> = {
-   docs: readonly { key: D; label: string; icon: IconType }[];
+   docs: readonly {
+      key: D;
+      label: string;
+      /** Por extenso, para leitor de tela, quando o rótulo é sigla. */
+      nome?: string;
+      icon?: IconType;
+   }[];
    /** Situações contadas no resumo, na ordem de leitura. */
    situacoes: readonly DateStatus[];
    opcoes: O;
+   /** `false`: a lista é de uma função só, sem esse filtro. */
+   funcao?: false;
+   /** Busca da tela, quando vai além dos nomes. */
+   busca?: { placeholder: string; casa: (item: T, busca: string) => boolean };
    militar: (item: T) => {
       id: number;
       pg: string;
@@ -36,7 +46,10 @@ export type ConfigLista<T, D extends string, O extends Opcoes> = {
       nomeCompleto?: string | null;
    };
    validadeDe: (item: T, doc: D) => string | null | undefined;
-   porMilitar: (a: T, b: T) => number;
+   /** Regra de prazo; sem ela, a de `getDateStatus`. */
+   situacaoDe?: (data: string | null | undefined) => DateStatus;
+   /** Sem ela, a ordem da API, que já é a antiguidade. */
+   porMilitar?: (a: T, b: T) => number;
 };
 
 /** Só para o TypeScript deduzir documentos e filtros do que foi escrito. */
@@ -70,30 +83,33 @@ export function listarValidades<T, D extends string>(
       docs,
       situacoes,
       militar,
+      busca: buscaDaTela,
       validadeDe,
+      situacaoDe = getDateStatus,
       porMilitar,
-   }: Pick<
-      ConfigLista<T, D, Opcoes>,
-      "docs" | "situacoes" | "militar" | "validadeDe" | "porMilitar"
-   >,
+   }: Omit<ConfigLista<T, D, Opcoes>, "opcoes">,
    /** Filtros próprios da tela. */
    filtro: (item: T) => boolean = () => true
 ) {
-   const situacao = (item: T, doc: D) => getDateStatus(validadeDe(item, doc));
+   const situacao = (item: T, doc: D) => situacaoDe(validadeDe(item, doc));
 
    const lista = (dados ?? []).filter((item) => {
       const { nome, nomeCompleto } = militar(item);
       return (
-         nomeContem(busca, nome, nomeCompleto) &&
+         (buscaDaTela
+            ? buscaDaTela.casa(item, busca)
+            : nomeContem(busca, nome, nomeCompleto)) &&
          filtro(item) &&
          (!validade || situacao(item, validade.doc) === validade.status)
       );
    });
-   if (ordem) {
+   if (ordem?.field === "militar" && !porMilitar) {
+      if (ordem.direction === "desc") lista.reverse();
+   } else if (ordem) {
       const { field } = ordem;
       const sentido = ordem.direction === "asc" ? 1 : -1;
       lista.sort((a, b) => {
-         if (field === "militar") return porMilitar(a, b) * sentido;
+         if (field === "militar") return porMilitar!(a, b) * sentido;
          const dataA = validadeDe(a, field) ?? "";
          const dataB = validadeDe(b, field) ?? "";
          // Vazios por último, nos dois sentidos.

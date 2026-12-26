@@ -5,9 +5,13 @@ import {
    MdCancel,
    MdRemoveCircleOutline,
 } from "react-icons/md";
+import type { IconType } from "react-icons";
 import { formatDateFull } from "utils/dateHandler";
 
-export type DateStatus = "valid" | "warning" | "critical" | "expired" | "empty";
+/** `due` é o "a vencer" de quem usa um aviso só (`utils/cardValidity`), no
+ *  lugar de `warning` e `critical`. */
+export type DateStatus =
+   "valid" | "due" | "warning" | "critical" | "expired" | "empty";
 
 export function getDateStatus(dateStr: string | null | undefined): DateStatus {
    if (!dateStr) return "empty";
@@ -25,7 +29,15 @@ export function getDateStatus(dateStr: string | null | undefined): DateStatus {
 // `color` (texto) usa tons 700 / gray-500: os 600/gray-400 reprovam contraste
 // AA (4.5:1) sobre fundo branco. Os `dot`/`bg`/`barColor` seguem mais claros
 // de propósito — são gráficos, não texto.
-export function getStatusConfig(status: DateStatus) {
+export function getStatusConfig(status: DateStatus): {
+   color: string;
+   bg: string;
+   border: string;
+   barColor: "green" | "yellow" | "red" | "gray";
+   dot: string;
+   icon: IconType;
+   label: string;
+} {
    switch (status) {
       case "valid":
          return {
@@ -47,6 +59,8 @@ export function getStatusConfig(status: DateStatus) {
             icon: MdWarning,
             label: "Atenção",
          };
+      case "due":
+         return { ...getStatusConfig("warning"), label: "A vencer" };
       case "critical":
          return {
             color: "text-orange-700",

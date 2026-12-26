@@ -7,208 +7,239 @@ import {
    fireEvent,
    render,
    screen,
+   within,
 } from "@testing-library/react";
-import type {
-   CartoesPublic,
-   TripCartoesOut,
-} from "services/routes/instrucao/cartoes";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClientDoApp } from "../helpers/queryClientDoApp";
 
-// Navegação mínima: `replace` grava a query na hora, e cada escrita fica em
-// `escritas` para contar quantas a ação fez. O `useSearchParams` devolve o
-// objeto vigente, que troca de identidade a cada escrita, como o do Next.
-let qs = new URLSearchParams();
-const escritas: string[] = [];
-const replace = vi.fn((url: string) => {
-   escritas.push(url);
-   qs = new URLSearchParams(url.split("?")[1] ?? "");
-});
-vi.mock("next/navigation", () => ({
-   useSearchParams: () => qs,
-   useRouter: () => ({ replace, push: replace }),
-   usePathname: () => "/instrucao/cartoes",
+const api = vi.hoisted(() => ({
+   getCartoes: vi.fn(),
+   getCartoesOrfaos: vi.fn(),
+   podeLimpar: false,
 }));
-
-const { useCartoes } = vi.hoisted(() => ({ useCartoes: vi.fn() }));
-vi.mock("@/hooks/queries", () => ({ useCartoes }));
+// `replace` não comita na hora, como no App Router.
+vi.mock("next/navigation", async () =>
+   (await import("../helpers/navegacaoPendente")).moduloNavegacao(
+      "/instrucao/cartoes"
+   )
+);
+vi.mock("services/routes/instrucao/cartoes", async (original) => ({
+   ...(await original<object>()),
+   ...api,
+}));
+vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
-   PermBased: () => null,
-   usePermBased: () => ({ hasPerm: () => true }),
+   usePermBased: () => ({ hasPerm: () => api.podeLimpar }),
 }));
-// O modal é da outra frente; aqui basta saber quem abriu e poder fechar.
-vi.mock("@/app/(home)/instrucao/cartoes/components/EditCartoesModal", () => ({
-   default: ({
-      item,
-      onClose,
-   }: {
-      item: TripCartoesOut;
-      onClose: () => void;
-   }) => (
-      <button type="button" data-testid="modal" onClick={onClose}>
-         {item.nome_guerra}
-      </button>
-   ),
-}));
-vi.mock("@/app/(home)/instrucao/cartoes/components/OrfaosAlert", () => ({
-   default: () => null,
+vi.mock("@/hooks/queries/useFuncoes", () => ({
+   useFuncoes: () => ({ principais: [], label: (v: string) => v }),
 }));
 
 import CartoesPage from "@/app/(home)/instrucao/cartoes/page";
+import {
+   comitarEAguardar,
+   escritas,
+   reiniciar,
+} from "../helpers/navegacaoPendente";
 
-// Datas longe de hoje: o status não depende do dia em que o teste roda.
-const VENCIDA = "2000-01-01";
-const REGULAR = "2099-01-01";
+window.matchMedia = vi.fn(() => ({
+   matches: true,
+   addEventListener: vi.fn(),
+   removeEventListener: vi.fn(),
+})) as never;
 
-function cartao(over: Partial<CartoesPublic> = {}): CartoesPublic {
-   return {
-      id: 1,
-      user_id: 1,
-      ptai_validade: null,
-      tai_s_validade: null,
-      tai_s1_validade: null,
-      cvi_validade: null,
-      hab_espanhol: null,
-      val_espanhol: null,
-      hab_ingles: null,
-      val_ingles: null,
-      ...over,
-   };
-}
-
-function pilotos(ptaiJoao: string | null): TripCartoesOut[] {
-   return [
-      {
-         trip_id: 1,
-         user_id: 1,
-         p_g: "cp",
-         nome_guerra: "joao",
-         nome_completo: "joão da silva",
-         saram: "1234567",
-         cartao: cartao({ ptai_validade: ptaiJoao }),
-      },
-      {
-         trip_id: 2,
-         user_id: 2,
-         p_g: "1t",
-         nome_guerra: "maria",
-         nome_completo: null,
-         saram: null,
-         cartao: null,
-      },
-   ];
-}
-
-function consulta(data: TripCartoesOut[]) {
-   return {
-      data,
-      isLoading: false,
-      isFetching: false,
-      isError: false,
-      error: null,
-      refetch: vi.fn(),
-   };
-}
-
-const contador = () => screen.getByText(/Exibindo/).textContent;
-// Botão do nome na tabela (o card tem o mesmo verbo, mas o nome dele inclui
-// os documentos).
-const botaoJoao = () =>
-   screen.queryAllByRole("button", { name: /^Editar cartão de cp joao$/i });
-
-// `act` assíncrono: a escolha roda em transição.
-const clicar = (el: HTMLElement) =>
-   act(async () => {
-      fireEvent.click(el);
-   });
+const dia = (n: number) => {
+   const d = new Date();
+   d.setDate(d.getDate() + n);
+   return d.toLocaleDateString("sv");
+};
+const piloto = (
+   id: number,
+   p_g: string,
+   nome: string,
+   cartao: object | null,
+   saram: string | null = null
+) => ({
+   trip_id: id,
+   user_id: id + 100,
+   p_g,
+   nome_guerra: nome,
+   nome_completo: `${nome} de tal`,
+   saram,
+   cartao: cartao && { id, user_id: id + 100, ...cartao },
+});
+// Na ordem da API: antiguidade, que não é a alfabética.
+const LISTA = [
+   piloto(1, "mj", "zeca", { ptai_validade: dia(60) }, "1234567"),
+   piloto(2, "cp", "joão", {
+      ptai_validade: dia(-5),
+      hab_ingles: "B2",
+      val_ingles: dia(61),
+   }),
+   piloto(3, "cp", "bia", { ptai_validade: dia(61), hab_espanhol: "A1" }),
+   piloto(4, "1t", "caio", null),
+];
 
 beforeEach(() => {
-   qs = new URLSearchParams();
-   escritas.length = 0;
-   replace.mockClear();
-   useCartoes.mockReturnValue(consulta(pilotos(VENCIDA)));
+   reiniciar();
+   vi.clearAllMocks();
+   api.getCartoes.mockResolvedValue(LISTA);
+   api.podeLimpar = false;
 });
 afterEach(cleanup);
 
-describe("página de cartões de instrução", () => {
-   it("URL inválida cai no padrão em vez de esvaziar a lista", () => {
-      qs = new URLSearchParams("doc=xyz&status=foo&cartao=bar&pg=ZZ");
-      render(<CartoesPage />);
-      expect(contador()).toMatch(/2\s*de\s*2/);
-      expect(
-         screen.queryByRole("button", { name: /Limpar filtros/ })
-      ).toBeNull();
-   });
-
-   it("pg=1T na URL casa o 1t da API", () => {
-      qs = new URLSearchParams("pg=1T");
-      render(<CartoesPage />);
-      expect(contador()).toMatch(/1\s*de\s*2/);
-   });
-
-   it("ordenar por PTAI marca aria-sort no cabeçalho e cicla", async () => {
-      render(<CartoesPage />);
-      const ptai = screen.getByRole("button", { name: "PTAI" });
-      const th = () => ptai.closest("th")?.getAttribute("aria-sort");
-      expect(th()).toBe("none");
-      await clicar(ptai);
-      expect(th()).toBe("ascending");
-      await clicar(ptai);
-      expect(th()).toBe("descending");
-      await clicar(ptai);
-      expect(th()).toBe("none");
-   });
-
-   it("Limpar zera tudo numa única escrita de URL", async () => {
-      qs = new URLSearchParams(
-         "pg=1t&cartao=sem&doc=ptai&status=empty&search=mar"
-      );
-      render(<CartoesPage />);
-      const [limpar] = screen.getAllByRole("button", {
-         name: /Limpar filtros/,
+const montar = () =>
+   render(
+      <QueryClientProvider client={queryClientDoApp()}>
+         <CartoesPage />
+      </QueryClientProvider>
+   );
+async function abrir() {
+   montar();
+   await screen.findAllByRole("button", { name: /^Detalhes de/ });
+}
+const nomes = () =>
+   within(screen.getByRole("table"))
+      .getAllByRole("button", { name: /^Detalhes de/ })
+      .map((b) => b.getAttribute("aria-label")!.slice(12));
+const clicar = (nome: string) =>
+   act(
+      async () =>
+         void fireEvent.click(screen.getByRole("button", { name: nome }))
+   );
+const buscar = (value: string) =>
+   act(async () => {
+      fireEvent.change(screen.getByLabelText("Buscar militar"), {
+         target: { value },
       });
-      await clicar(limpar);
-      expect(escritas).toHaveLength(1);
-      expect(escritas[0]).not.toContain("?");
-      expect(contador()).toMatch(/2\s*de\s*2/);
    });
 
-   it("piloto editado fica visível ao sair do recorte e é solto quando o filtro muda", async () => {
-      qs = new URLSearchParams("doc=ptai&status=danger");
-      const { rerender } = render(<CartoesPage />);
-      expect(contador()).toMatch(/1\s*de\s*2/);
-
-      await clicar(botaoJoao()[0]);
-      // Salvou: a PTAI ficou em dia e ele saiu do recorte "Vencido".
-      useCartoes.mockReturnValue(consulta(pilotos(REGULAR)));
-      rerender(<CartoesPage />);
-      await clicar(screen.getByTestId("modal"));
-
-      expect(contador()).toMatch(/0\s*de\s*2/);
-      expect(botaoJoao()).toHaveLength(1);
-
-      // Outro filtro: o fixado é solto e a lista fica vazia de verdade.
-      await clicar(screen.getByLabelText("Com"));
-      expect(botaoJoao()).toHaveLength(0);
-      expect(screen.getAllByText("Nenhum piloto neste recorte")).toHaveLength(
-         2
-      );
+describe("cartões de instrução", () => {
+   it("conta com o aviso único de 60 dias, e o contador é o filtro", async () => {
+      await abrir();
+      screen.getByText("4 pilotos");
+      for (const nome of [
+         "PTAI: Vencido, 1",
+         "PTAI: A vencer, 1",
+         "PTAI: Regular, 1",
+         "PTAI: Sem data, 1",
+         "Inglês: Regular, 1",
+      ])
+         screen.getByRole("button", { name: nome });
+      expect(screen.queryByLabelText("Função")).toBeNull();
+      await clicar("PTAI: A vencer, 1");
+      expect(nomes()).toEqual(["zeca"]);
+      expect(escritas).toEqual(["/instrucao/cartoes?doc=ptai&status=due"]);
+      screen.getByRole("button", { name: "PTAI: Vencido, 1" });
+      await clicar("Remover filtro PTAI a vencer");
+      expect(nomes()).toHaveLength(4);
    });
 
-   it("clicar num contador do resumo não muda o número dele", async () => {
-      render(<CartoesPage />);
-      const vencido = () =>
-         screen.getByRole("button", { name: /^PTAI: Vencido, \d+/ });
-      expect(vencido().getAttribute("aria-label")).toMatch(/Vencido, 1 /);
+   it("posto e cartão da URL valem sem nova consulta; Limpar é uma escrita", async () => {
+      reiniciar("pg=cp&cartao=com&doc=ptai&status=expired&search=jo");
+      await abrir();
+      expect(nomes()).toEqual(["joão"]);
+      screen.getByText("1 de 4 pilotos");
+      screen.getByText("Exibindo 1 de 4 pilotos");
+      await clicar("Limpar filtros");
+      expect(escritas).toEqual(["/instrucao/cartoes"]);
+      await comitarEAguardar();
+      expect(nomes()).toHaveLength(4);
+      expect(api.getCartoes).toHaveBeenCalledTimes(1);
+   });
 
-      await clicar(vencido());
-      expect(vencido().getAttribute("aria-pressed")).toBe("true");
-      expect(vencido().getAttribute("aria-label")).toMatch(/Vencido, 1 /);
-      // E os demais contadores do mesmo documento também não mudam: a base
-      // é a lista antes do recorte.
+   it("valor desconhecido na URL não esvazia a lista", async () => {
+      reiniciar("pg=zz&doc=ptai&status=critical&cartao=xyz&func=mc");
+      await abrir();
+      expect(nomes()).toHaveLength(4);
+      expect(screen.queryByText("Limpar filtros")).toBeNull();
+   });
+
+   it("posto da URL em maiúsculas vale; o que não está na lista aparece pelo nome", async () => {
+      reiniciar("pg=CP");
+      await abrir();
+      expect(nomes()).toEqual(["joão", "bia"]);
+      cleanup();
+      reiniciar("pg=tc");
+      await act(async () => void montar());
+      await screen.findByText("Nenhum militar encontrado");
       expect(
-         screen
-            .getByRole("button", { name: /^PTAI: Sem data, \d+/ })
-            .getAttribute("aria-label")
-      ).toMatch(/Sem data, 1 /);
-      expect(contador()).toMatch(/1\s*de\s*2/);
+         screen.getByRole("combobox", { name: /Posto/ }).textContent
+      ).toMatch(/Ten/);
+   });
+
+   it("Sem cartão lista só quem não tem", async () => {
+      reiniciar("cartao=sem");
+      await abrir();
+      expect(nomes()).toEqual(["caio"]);
+   });
+
+   it("datas iguais mantêm a antiguidade nos dois sentidos", async () => {
+      api.getCartoes.mockResolvedValue(
+         ["ana", "bob", "cid"].map((nome, i) =>
+            piloto(i + 1, "cp", nome, { ptai_validade: dia(10) })
+         )
+      );
+      await abrir();
+      await clicar("PTAI");
+      expect(nomes()).toEqual(["ana", "bob", "cid"]);
+      await clicar("PTAI");
+      expect(nomes()).toEqual(["ana", "bob", "cid"]);
+   });
+
+   it("só quem pode excluir consulta e vê os inativos", async () => {
+      api.getCartoesOrfaos.mockResolvedValue({
+         total_registros: 1,
+         itens: [
+            { user_id: 9, p_g: "cp", nome_guerra: "ex", nome_completo: null },
+         ],
+      });
+      await abrir();
+      expect(api.getCartoesOrfaos).not.toHaveBeenCalled();
+      cleanup();
+      api.podeLimpar = true;
+      await abrir();
+      screen.getByRole("button", { name: "Revisar e limpar" });
+   });
+
+   it.each([
+      ["ze", ["zeca"]],
+      ["JOAO", ["joão"]],
+      ["cp bia", ["bia"]],
+      ["123.456-7", ["zeca"]],
+      ["34567", ["zeca"]],
+      ["   ", ["zeca", "joão", "bia", "caio"]],
+   ])("busca %j", async (termo, esperado) => {
+      await abrir();
+      await buscar(termo);
+      expect(nomes()).toEqual(esperado);
+   });
+
+   it.each(["jo2", "-"])("busca %j não acha ninguém", async (termo) => {
+      await abrir();
+      await buscar(termo);
+      screen.getByText("Nenhum militar encontrado");
+   });
+
+   it("Militar ordena pela antiguidade da API; documento, com vazio no fim", async () => {
+      await abrir();
+      await clicar("Militar");
+      expect(nomes()).toEqual(["zeca", "joão", "bia", "caio"]);
+      await clicar("Militar");
+      expect(nomes()).toEqual(["caio", "bia", "joão", "zeca"]);
+      await clicar("PTAI");
+      expect(nomes()).toEqual(["joão", "zeca", "bia", "caio"]);
+      await clicar("PTAI");
+      expect(nomes()).toEqual(["bia", "zeca", "joão", "caio"]);
+   });
+
+   it("o nível aparece com a data e também sem ela", async () => {
+      await abrir();
+      const linha = (nome: string) =>
+         within(screen.getByRole("table"))
+            .getByRole("button", { name: `Detalhes de ${nome}` })
+            .closest("tr")!.textContent;
+      expect(linha("joão")).toMatch(/Nível B2\d\d\/\d\d\/\d{4}/);
+      expect(linha("bia")).toContain("Nível A1—");
    });
 });

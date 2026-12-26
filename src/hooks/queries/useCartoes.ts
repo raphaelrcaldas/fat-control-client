@@ -23,10 +23,12 @@ export function useCartoes() {
    });
 }
 
-export function useCartoesOrfaos() {
+export function useCartoesOrfaos(enabled = true) {
    return useQuery({
       queryKey: cartoesKeys.orfaos(),
       queryFn: ({ signal }) => getCartoesOrfaos(signal),
+      staleTime: 60_000,
+      enabled,
    });
 }
 

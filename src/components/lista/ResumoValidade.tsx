@@ -6,6 +6,9 @@ import type { ConfigLista, Opcoes, RecorteValidade } from "./listaValidades";
  * Quantos militares há em cada situação de validade, por documento. O contador
  * também é o filtro daquele documento, e clicar de novo desliga. A contagem não
  * muda com a busca nem com os outros filtros aplicados na tela.
+ *
+ * Com mais de três documentos, abaixo de `xl` vira um quadro: uma linha por
+ * documento, com o nome das situações só no topo.
  */
 export function ResumoValidade<D extends string>({
    docs,
@@ -22,14 +25,36 @@ export function ResumoValidade<D extends string>({
    recorte: RecorteValidade<D> | null;
    onChange: (recorte: RecorteValidade<D> | null) => void;
 }) {
+   const quadro = docs.length > 3;
    return (
-      <div className="flex flex-col divide-y divide-slate-200 overflow-hidden rounded border border-slate-200 bg-white shadow-sm xl:flex-row xl:divide-x xl:divide-y-0">
-         {docs.map(({ key, label, icon: Icon }, i) => (
+      <div
+         className={cn(
+            "overflow-hidden rounded border border-slate-200 bg-white shadow-sm",
+            quadro
+               ? // O vão de 1px sobre o fundo desenha as divisórias.
+                 "max-xl:py-1.5 xl:grid xl:grid-cols-3 xl:gap-px xl:bg-slate-200"
+               : "flex flex-col divide-y divide-slate-200 xl:flex-row xl:divide-x xl:divide-y-0"
+         )}
+      >
+         {quadro && (
+            <div
+               aria-hidden
+               className="grid auto-cols-fr grid-flow-col gap-1 pr-3 pl-16 text-center text-xs whitespace-nowrap text-slate-600 xl:hidden"
+            >
+               {contagens[0].map(({ status }) => (
+                  <span key={status}>{getStatusConfig(status).label}</span>
+               ))}
+            </div>
+         )}
+         {docs.map(({ key, label, nome = label, icon: Icon }, i) => (
             <section
                key={key}
-               aria-label={label}
+               aria-label={nome}
                className={cn(
-                  "flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3.5",
+                  "flex min-w-0 flex-1",
+                  quadro
+                     ? "bg-white px-3 max-xl:items-center max-xl:py-0.5 xl:py-2.5"
+                     : "flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3.5",
                   // Três documentos lado a lado: o nome sobe, para os
                   // contadores terem a coluna inteira.
                   docs.length > 2 && "xl:flex-col xl:items-stretch xl:gap-1.5"
@@ -37,11 +62,16 @@ export function ResumoValidade<D extends string>({
             >
                <div
                   className={cn(
-                     "flex items-center gap-2 sm:w-28 sm:shrink-0",
+                     "flex items-center gap-2",
+                     quadro
+                        ? "max-xl:w-13 max-xl:shrink-0"
+                        : "sm:w-28 sm:shrink-0",
                      docs.length > 2 && "xl:w-auto"
                   )}
                >
-                  <Icon aria-hidden className="size-4.5 text-slate-500" />
+                  {Icon && (
+                     <Icon aria-hidden className="size-4.5 text-slate-500" />
+                  )}
                   <div
                      className={cn(
                         "flex flex-1 justify-between gap-2 sm:block",
@@ -51,7 +81,12 @@ export function ResumoValidade<D extends string>({
                      <p className="text-xs font-semibold text-slate-800">
                         {label}
                      </p>
-                     <p className="text-xs whitespace-nowrap text-slate-500">
+                     <p
+                        className={cn(
+                           "text-xs whitespace-nowrap text-slate-500",
+                           quadro && "max-xl:hidden"
+                        )}
+                     >
                         {contagens[i][0].total === undefined
                            ? "Carregando…"
                            : detalhe(
@@ -64,7 +99,14 @@ export function ResumoValidade<D extends string>({
                      </p>
                   </div>
                </div>
-               <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-1">
+               <div
+                  className={cn(
+                     "grid flex-1 gap-1",
+                     quadro
+                        ? "auto-cols-fr grid-flow-col"
+                        : "grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))]"
+                  )}
+               >
                   {contagens[i].map(({ status, total }) => {
                      const cor = getStatusConfig(status);
                      const ativo =
@@ -75,12 +117,15 @@ export function ResumoValidade<D extends string>({
                            type="button"
                            disabled={total === undefined}
                            aria-pressed={ativo}
-                           aria-label={`${label}: ${cor.label}, ${total ?? "carregando"}`}
+                           aria-label={`${nome}: ${cor.label}, ${total ?? "carregando"}`}
                            onClick={() =>
                               onChange(ativo ? null : { doc: key, status })
                            }
                            className={cn(
-                              "focus-visible:outline-primary-600 rounded border py-1 pr-0.5 pl-1.5 text-left outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid] sm:max-xl:px-2",
+                              "focus-visible:outline-primary-600 rounded border py-1 pr-0.5 pl-1.5 text-left outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]",
+                              quadro
+                                 ? "max-xl:px-0 max-xl:text-center"
+                                 : "sm:max-xl:px-2",
                               cor.color,
                               ativo
                                  ? [
@@ -93,6 +138,11 @@ export function ResumoValidade<D extends string>({
                            <span
                               className={cn(
                                  "block w-fit text-base leading-5 font-bold tabular-nums",
+                                 quadro && "max-xl:mx-auto",
+                                 quadro &&
+                                    total === 0 &&
+                                    !ativo &&
+                                    "max-xl:text-slate-500",
                                  total === undefined &&
                                     "animate-pulse rounded bg-slate-200 text-transparent"
                               )}
@@ -102,6 +152,7 @@ export function ResumoValidade<D extends string>({
                            <span
                               className={cn(
                                  "block text-xs whitespace-nowrap",
+                                 quadro && "max-xl:hidden",
                                  ativo ? "font-medium" : "text-slate-600"
                               )}
                            >

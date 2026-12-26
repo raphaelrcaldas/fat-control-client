@@ -1,4 +1,5 @@
 import { startTransition, useMemo } from "react";
+import { postoOptions } from "@/constants/militar/postos";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useOrdenacao } from "@/hooks/useOrdenacao";
@@ -23,7 +24,7 @@ const lista = (valor: string | null) => valor?.split(",").filter(Boolean) ?? [];
  *  filtro aparece desligado. */
 function lerUrl<D extends string, O extends Opcoes>(
    url: URLSearchParams,
-   { docs, situacoes, opcoes }: ConfigLista<never, D, O>
+   { docs, situacoes, opcoes, funcao }: ConfigLista<never, D, O>
 ): Escolhas<D, O> {
    // Com um documento só, a situação basta.
    const doc =
@@ -32,8 +33,10 @@ function lerUrl<D extends string, O extends Opcoes>(
          : docs.find((d) => d.key === url.get("doc"))?.key;
    const status = situacoes.find((s) => s === url.get("status"));
    return {
-      pg: lista(url.get("pg")),
-      func: lista(url.get("func")),
+      pg: lista(url.get("pg")?.toLowerCase() ?? null).filter((v) =>
+         postoOptions.some((p) => p.value === v)
+      ),
+      func: funcao === false ? [] : lista(url.get("func")),
       validade: doc && status ? { doc, status } : null,
       opcoes: Object.fromEntries(
          Object.entries(opcoes).map(([chave, { opcoes }]) => [

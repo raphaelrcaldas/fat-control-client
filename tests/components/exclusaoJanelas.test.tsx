@@ -41,7 +41,7 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
 
 import { EditPassaporteModal } from "@/app/(home)/inteligencia/passaportes/components/EditPassaporteModal";
 import { CrmModal } from "@/app/(home)/seg-voo/crm/components/CrmModal";
-import EditCartoesModal from "@/app/(home)/instrucao/cartoes/components/EditCartoesModal";
+import { CartaoModal } from "@/app/(home)/instrucao/cartoes/components/CartaoModal";
 
 afterEach(cleanup);
 
@@ -86,11 +86,10 @@ const janelas = [
    {
       nome: "cartão",
       excluir: api.deleteCartao,
-      botao: "Remover cartão",
-      confirmar: "Remover",
+      botao: "^Excluir$",
+      confirmar: "Excluir",
       render: (onClose: () => void) => (
-         <EditCartoesModal
-            show
+         <CartaoModal
             onClose={onClose}
             item={{ ...militar, cartao: { id: 1 } } as never}
          />
