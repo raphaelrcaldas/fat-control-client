@@ -40,7 +40,7 @@ export default function Navbar({
    return (
       <nav
          aria-label="Barra superior"
-         className="border-primary-200 relative z-50 flex h-13 shrink-0 items-center justify-between gap-2 border-b bg-white px-2 lg:px-2.5"
+         className="border-primary-200 relative z-50 flex h-(--altura-topo) shrink-0 items-center justify-between gap-2 border-b bg-white px-2 lg:px-2.5"
       >
          <div className="flex min-w-0 items-center gap-1 lg:gap-2">
             <Button

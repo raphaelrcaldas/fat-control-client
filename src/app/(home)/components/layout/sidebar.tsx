@@ -78,7 +78,7 @@ export default function Sidebar({
 
          <Dialog open={gavetaAberta} onOpenChange={onFecharGaveta}>
             <DialogContent side="left" className="max-w-72">
-               <DialogHeader className="h-13 items-center border-slate-200 py-0 pr-2 pl-3">
+               <DialogHeader className="h-(--altura-topo) items-center border-slate-200 py-0 pr-2 pl-3">
                   <DialogTitle className="sr-only">Menu</DialogTitle>
                   <Marca />
                </DialogHeader>
