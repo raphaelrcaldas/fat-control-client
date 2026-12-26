@@ -10,6 +10,8 @@ interface EmptyStateProps {
    titleAs?: "p" | "h1" | "h2";
    description?: string;
    action?: ReactNode;
+   /** Dentro de um card: sem moldura própria e com altura de lista. */
+   embedded?: boolean;
 }
 
 export function EmptyState({
@@ -18,9 +20,16 @@ export function EmptyState({
    titleAs: Title = "p",
    description,
    action,
+   embedded = false,
 }: EmptyStateProps) {
    return (
-      <div className="rounded border border-slate-200 bg-white p-7 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div
+         className={
+            embedded
+               ? "flex min-h-96 flex-col items-center justify-center p-7 text-center"
+               : "rounded border border-slate-200 bg-white p-7 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800"
+         }
+      >
          <Icon className="mx-auto mb-4 h-10 w-10 text-gray-400 dark:text-gray-500" />
          <Title className="text-sm font-medium text-gray-600 dark:text-gray-300">
             {title}

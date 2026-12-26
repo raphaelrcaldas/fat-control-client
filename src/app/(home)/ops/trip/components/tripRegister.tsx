@@ -18,7 +18,7 @@ import {
    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { useCreateTrip, useTripUserIds } from "@/hooks/queries";
 import type { UserPublic } from "services/routes/users";
@@ -155,12 +155,13 @@ export function TripRegister({
                            </Button>
                         </div>
 
-                        <div className="flex flex-col gap-2">
-                           <Label htmlFor="trig" className="font-semibold">
-                              Trigrama <span className="text-red-500">*</span>
-                           </Label>
+                        <Field
+                           id="trig"
+                           label="Trigrama"
+                           required
+                           error={errors.trig}
+                        >
                            <Input
-                              id="trig"
                               {...register("trig", {
                                  ...trigramaValidationRules,
                                  setValueAs: (t) => t.toUpperCase(),
@@ -170,18 +171,12 @@ export function TripRegister({
                               placeholder="Ex: ABC"
                               maxLength={3}
                               className="uppercase placeholder:normal-case"
-                              aria-invalid={!!errors.trig}
                               onKeyDown={(e) => {
                                  if (!isValidTrigramaKey(e.key))
                                     e.preventDefault();
                               }}
                            />
-                           {errors.trig && (
-                              <p className="text-xs text-red-600">
-                                 {errors.trig.message}
-                              </p>
-                           )}
-                        </div>
+                        </Field>
 
                         <FuncFields
                            register={register}

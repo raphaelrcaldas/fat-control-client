@@ -214,15 +214,6 @@ export function useTripList() {
       [updateParams]
    );
 
-   // "Tem filtro" pelo que a tela mostra (controles e rascunho da busca): o
-   // "Limpar" aparece com o clique, não só depois do commit.
-   const hasActiveFilters =
-      pg.length > 0 ||
-      func.length > 0 ||
-      oper.length > 0 ||
-      busca !== "" ||
-      active !== DEFAULT_ACTIVE;
-
    // A lista em tela foi filtrada, pela URL comitada: é ela que diz o que as
    // linhas (ou a falta delas) representam. Entre o "Limpar" e o commit, uma
    // lista vazia ainda é a do filtro antigo.
@@ -241,7 +232,6 @@ export function useTripList() {
       isPlaceholderData,
       refetch,
       filters,
-      hasActiveFilters,
       listaFiltrada,
       // Recorte da lista em tela (URL): o contador do masthead soma as linhas
       // dele, não o do segmento já clicado.

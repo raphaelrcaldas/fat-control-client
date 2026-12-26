@@ -105,3 +105,22 @@ export function useExportCart<T>(
       clear,
    };
 }
+
+/** O que o cabeçalho e o aviso da lista mostram: quantas linhas da página estão
+ *  marcadas e quantas ficaram fora dela. */
+export function selecaoDaPagina<T>(
+   cart: ExportCart<T>,
+   linhas: T[],
+   getId: (item: T) => number
+) {
+   const selected = linhas.filter((l) => cart.has(getId(l))).length;
+   return {
+      selected,
+      total: linhas.length,
+      foraDaPagina: cart.count - selected,
+      onToggleAll: () =>
+         selected === linhas.length
+            ? cart.removeMany(linhas.map(getId))
+            : cart.addMany(linhas),
+   };
+}

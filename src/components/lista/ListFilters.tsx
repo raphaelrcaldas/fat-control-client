@@ -1,0 +1,164 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { HiFilter, HiSearch, HiX } from "react-icons/hi";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { useAbaixoDe } from "@/hooks/useAbaixoDe";
+
+type ListFiltersProps = {
+   busca: {
+      label: string;
+      placeholder: string;
+      value: string;
+      onChange: (value: string) => void;
+   };
+   /** Recorte Ativos/Inativos. */
+   situacao: {
+      label: string;
+      ativos: boolean;
+      onChange: (ativos: boolean) => void;
+   };
+   /** Seletores da tela. */
+   children: ReactNode;
+   /** Uma etiqueta por escolha dos seletores. */
+   chips: { key: string; label: string; onRemove: () => void }[];
+   onClear: () => void;
+   /** Botão que fecha o painel do celular: "Ver 23 tripulantes". */
+   resultado: string;
+};
+
+/**
+ * Busca e filtros de uma lista: numa linha a partir de `md`, com as escolhas em
+ * etiquetas abaixo; no celular, busca e um botão que abre os filtros em painel.
+ * Recebe os valores EXIBIDOS (rascunho e escolhas ainda não gravadas na URL).
+ */
+export function ListFilters({
+   busca,
+   situacao,
+   children,
+   chips,
+   onClear,
+   resultado,
+}: ListFiltersProps) {
+   const compacto = useAbaixoDe("md");
+   const verRef = useRef<HTMLButtonElement>(null);
+   const [painelAberto, setPainelAberto] = useState(false);
+
+   // O recorte Ativos/Inativos entra na conta: fechado o painel, o número é a
+   // única pista de que a lista não está no padrão.
+   const escolhas = chips.length + (situacao.ativos ? 0 : 1);
+   const temFiltro = escolhas > 0 || busca.value !== "";
+
+   const campos = (
+      <>
+         {children}
+         <SegmentedControl
+            sizing="sm"
+            options={[
+               { label: "Ativos", value: "true" },
+               { label: "Inativos", value: "false" },
+            ]}
+            value={String(situacao.ativos) as "true" | "false"}
+            onChange={(value) => situacao.onChange(value === "true")}
+            ariaLabel={situacao.label}
+            className="w-full md:w-auto"
+         />
+      </>
+   );
+
+   return (
+      <div className="space-y-3 border-b border-slate-200 p-3">
+         <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+               <Input
+                  icon={HiSearch}
+                  type="search"
+                  aria-label={busca.label}
+                  placeholder={busca.placeholder}
+                  value={busca.value}
+                  onChange={(e) => busca.onChange(e.target.value)}
+               />
+            </div>
+            {compacto ? (
+               <Button
+                  variant="outline"
+                  className="h-[34px] gap-1 text-xs"
+                  onClick={() => setPainelAberto(true)}
+               >
+                  <HiFilter />
+                  Filtros
+                  {escolhas > 0 && <Badge>{escolhas}</Badge>}
+               </Button>
+            ) : (
+               campos
+            )}
+         </div>
+
+         <Dialog open={compacto && painelAberto} onOpenChange={setPainelAberto}>
+            <DialogContent>
+               <DialogHeader>
+                  <DialogTitle>Filtros</DialogTitle>
+               </DialogHeader>
+               <DialogBody className="space-y-3">{campos}</DialogBody>
+               <DialogFooter>
+                  <Button
+                     variant="outline"
+                     size="sm"
+                     onClick={() => {
+                        onClear();
+                        // O botão se desabilita: sem isto o foco cairia fora.
+                        verRef.current?.focus();
+                     }}
+                     disabled={!temFiltro}
+                  >
+                     Limpar
+                  </Button>
+                  <Button
+                     ref={verRef}
+                     size="sm"
+                     onClick={() => setPainelAberto(false)}
+                  >
+                     {resultado}
+                  </Button>
+               </DialogFooter>
+            </DialogContent>
+         </Dialog>
+
+         {!compacto && temFiltro && (
+            <div className="flex flex-wrap items-center gap-1.5">
+               {chips.map(({ key, label, onRemove }) => (
+                  <button
+                     key={key}
+                     type="button"
+                     onClick={onRemove}
+                     aria-label={`Remover filtro ${label}`}
+                     title={`Remover filtro ${label}`}
+                     className="focus-visible:outline-primary-600 group inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 py-1 pr-1.5 pl-2 text-xs leading-5 font-medium text-slate-700 transition-colors outline-none hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+                  >
+                     {label}
+                     <HiX className="h-3 w-3 text-slate-400 group-hover:text-slate-700" />
+                  </button>
+               ))}
+               <button
+                  type="button"
+                  onClick={onClear}
+                  className="focus-visible:outline-primary-600 rounded px-2 py-1 text-xs leading-5 font-medium text-slate-500 underline-offset-2 outline-none hover:text-slate-800 hover:underline focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+               >
+                  Limpar filtros
+               </button>
+            </div>
+         )}
+      </div>
+   );
+}

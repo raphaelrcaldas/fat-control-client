@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Table, TableBody } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { OffPageNotice } from "@/components/lista/MilitarRow";
 import clsx from "clsx";
 import { HiUserGroup } from "react-icons/hi";
 import { Pagination } from "@/components/ui/pagination";
@@ -16,7 +18,10 @@ import { TRIP_TABLE } from "./tripTableTheme";
 import { PermBased } from "../../hooks/usePermBased";
 import { useTripList } from "./hooks/useTripList";
 import { useFuncoes } from "@/hooks/queries";
-import { useExportCart } from "@/components/export/useExportCart";
+import {
+   selecaoDaPagina,
+   useExportCart,
+} from "@/components/export/useExportCart";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
@@ -45,7 +50,6 @@ export default function TripPage() {
       isError,
       refetch,
       filters,
-      hasActiveFilters,
       listaFiltrada,
       listaAtivos,
       updateFilter,
@@ -80,17 +84,7 @@ export default function TripPage() {
       return cart.items.map((item) => atual.get(getTripId(item)) ?? item);
    }, [cart.items, trips]);
 
-   // O que esta marcado fora da pagina visivel: sem isso, o contador da
-   // barra parece nao bater com a lista.
-   const selectedOnPage = trips.filter((t) => cart.has(getTripId(t))).length;
-   const selectedOffPage = cart.count - selectedOnPage;
-   const togglePage = () => {
-      if (trips.length > 0 && selectedOnPage === trips.length) {
-         cart.removeMany(trips.map(getTripId));
-      } else {
-         cart.addMany(trips);
-      }
-   };
+   const selecao = selecaoDaPagina(cart, trips, getTripId);
 
    return (
       // `md:pb-24` reservado SEMPRE a partir de `md` (onde a tabela, e com ela
@@ -127,30 +121,20 @@ export default function TripPage() {
                filters={filters}
                updateFilter={updateFilter}
                onClear={clearFilters}
-               hasActiveFilters={hasActiveFilters}
                resultado={
                   isError || isFetching
                      ? "Ver tripulantes"
                      : `Ver ${totalTrips} ${totalTrips === 1 ? "tripulante" : "tripulantes"}`
                }
-               disabled={loading}
             />
 
-            {/* Regiao viva sempre montada: leitor de tela nao anuncia
-                `role="status"` que ja nasce com o texto. Fora do ternario para
-                o aviso valer tambem no estado vazio e no de erro; sem
-                `loading`, no boot `trips` esta vazio e o texto cairia sobre o
-                skeleton. */}
-            <div role="status" className="hidden md:block">
-               {!loading && selectedOffPage > 0 && (
-                  <p className="px-3.5 py-2 text-xs text-slate-500">
-                     {selectedOffPage}{" "}
-                     {selectedOffPage === 1
-                        ? "selecionado fora desta página"
-                        : "selecionados fora desta página"}
-                  </p>
-               )}
-            </div>
+            {/* Fora do ternario para o aviso valer tambem no estado vazio e no
+                de erro; sem `loading`, no boot `trips` esta vazio e o texto
+                cairia sobre o skeleton. */}
+            <OffPageNotice
+               quantidade={loading ? 0 : selecao.foraDaPagina}
+               className="hidden md:block"
+            />
 
             {loading ? (
                <TripListSkeleton rows={perPage} />
@@ -168,23 +152,32 @@ export default function TripPage() {
                // resposta nova chegar.
                <TripListSkeleton rows={perPage} />
             ) : trips.length === 0 ? (
-               <div className="flex min-h-96 flex-col items-center justify-center px-4 text-center">
-                  <h2 className="mb-1 text-base font-semibold text-slate-700">
-                     {listaFiltrada
+               <EmptyState
+                  embedded
+                  icon={HiUserGroup}
+                  titleAs="h2"
+                  title={
+                     listaFiltrada
                         ? "Nenhum tripulante encontrado"
-                        : "Nenhum tripulante cadastrado"}
-                  </h2>
-                  <p className="mb-4 max-w-md text-xs text-slate-500">
-                     {listaFiltrada
+                        : "Nenhum tripulante cadastrado"
+                  }
+                  description={
+                     listaFiltrada
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
-                        : "Comece adicionando o primeiro tripulante ao sistema."}
-                  </p>
-                  {listaFiltrada && (
-                     <Button variant="outline" size="xs" onClick={clearFilters}>
-                        Limpar filtros
-                     </Button>
-                  )}
-               </div>
+                        : "Comece adicionando o primeiro tripulante ao sistema."
+                  }
+                  action={
+                     listaFiltrada && (
+                        <Button
+                           variant="outline"
+                           size="xs"
+                           onClick={clearFilters}
+                        >
+                           Limpar filtros
+                        </Button>
+                     )
+                  }
+               />
             ) : (
                <div>
                   {/* Refetch falho com dados em tela: uma faixa, nunca a tela
@@ -216,13 +209,7 @@ export default function TripPage() {
                            className={TRIP_TABLE}
                            containerClassName="overflow-x-visible"
                         >
-                           <TripTableHead
-                              selection={{
-                                 selected: selectedOnPage,
-                                 total: trips.length,
-                                 onToggleAll: togglePage,
-                              }}
-                           />
+                           <TripTableHead selection={selecao} />
                            <TableBody>
                               {trips.map((trip) => (
                                  <TripRow

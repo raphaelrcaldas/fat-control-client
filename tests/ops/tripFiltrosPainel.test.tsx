@@ -25,7 +25,6 @@ function Tela() {
          filters={{ name: "", p_g: [], func: [], oper: [], active: ativo }}
          updateFilter={() => {}}
          onClear={() => setAtivo(true)}
-         hasActiveFilters={!ativo}
          resultado="Ver 3 tripulantes"
       />
    );

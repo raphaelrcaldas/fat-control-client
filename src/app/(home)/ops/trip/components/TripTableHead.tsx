@@ -1,17 +1,6 @@
-import { Checkbox } from "@/components/ui/checkbox";
+import type { ComponentProps } from "react";
+import { SelectAllHead } from "@/components/lista/MilitarRow";
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
-
-type TripTableHeadProps = {
-   /**
-    * Selecao da pagina para o carrinho de exportacao. Ausente no skeleton,
-    * que desenha so o espaco do checkbox.
-    */
-   selection?: {
-      selected: number;
-      total: number;
-      onToggleAll: () => void;
-   };
-};
 
 /**
  * Cabeçalho da tabela de tripulantes.
@@ -20,34 +9,13 @@ type TripTableHeadProps = {
  * colunas e das mesmas larguras — duplicado, o par diverge no primeiro ajuste
  * e o skeleton passa a mentir sobre o layout que vem.
  */
-export function TripTableHead({ selection }: TripTableHeadProps) {
-   const all =
-      selection !== undefined &&
-      selection.total > 0 &&
-      selection.selected === selection.total;
-
+export function TripTableHead({
+   selection,
+}: ComponentProps<typeof SelectAllHead>) {
    return (
       <TableHeader className="sticky -top-2 z-10 shadow-[0_1px_0_var(--border)]">
          <TableRow>
-            {/* `w-10` e `pr-0`: o checkbox tem 20px, e o padding do tema
-                afastaria demais o P/G. */}
-            <TableHead className="w-10 pr-0">
-               {selection ? (
-                  <Checkbox
-                     checked={all}
-                     // Parte da página marcada.
-                     indeterminate={selection.selected > 0 && !all}
-                     onCheckedChange={selection.onToggleAll}
-                     aria-label={
-                        all
-                           ? "Desmarcar todos desta página"
-                           : "Selecionar todos desta página"
-                     }
-                  />
-               ) : (
-                  <div className="h-[20px] w-[20px] animate-pulse rounded bg-slate-200" />
-               )}
-            </TableHead>
+            <SelectAllHead selection={selection} />
             <TableHead className="w-20">P/G</TableHead>
             {/* Largura da própria tabela, e não da janela: com o menu lateral
                 aberto a 1024 faltava espaço, e a seta de detalhes saía da tela. */}

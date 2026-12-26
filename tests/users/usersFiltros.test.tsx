@@ -17,7 +17,10 @@ const { queryUsers } = vi.hoisted(() => ({ queryUsers: vi.fn() }));
 vi.mock("next/navigation", async () =>
    (await import("../helpers/navegacaoPendente")).moduloNavegacao("/users")
 );
-vi.mock("@/hooks/queries", () => ({ useUsers: queryUsers }));
+vi.mock("@/hooks/queries", () => ({
+   useUsers: queryUsers,
+   useUnidadeOptions: () => [],
+}));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    PermBased: ({ children }: { children: React.ReactNode }) => children,
    usePermBased: () => ({ hasPerm: () => true }),
@@ -31,6 +34,7 @@ vi.mock("@/components/export/ExportCartDrawer", () => ({
 }));
 vi.mock("@/app/(home)/users/components/UserTable", () => ({
    UserTable: () => null,
+   UserTableSkeleton: () => null,
 }));
 vi.mock("@/app/(home)/users/components/UserCard", () => ({
    UserCard: () => null,
@@ -55,6 +59,16 @@ function ultimaUrl() {
 // `act` assíncrono: o consumidor da URL suspende enquanto a transição está
 // pendente e o `act` síncrono deixaria o render seguinte para depois.
 const agir = (fn: () => void) => act(async () => fn());
+
+/** O item do seletor só aceita o clique que começou nele. */
+async function escolher(nome: string) {
+   const item = await screen.findByRole("option", { name: nome });
+   await agir(() => {
+      fireEvent.pointerDown(item, { pointerType: "mouse" });
+      fireEvent.mouseDown(item);
+      fireEvent.click(item);
+   });
+}
 
 beforeEach(() => {
    reiniciar();
@@ -131,20 +145,24 @@ describe("filtros da lista de usuários mostram a escolha antes da URL comitar",
    it("quadro: o campo mostra a escolha na hora, depois do commit, e acompanha a URL por fora", async () => {
       render(<UsersPage />);
 
-      fireEvent.click(screen.getByRole("button", { name: /Todos Quadros/ }));
-      await agir(() =>
-         fireEvent.click(screen.getByRole("option", { name: "QOMED" }))
-      );
+      fireEvent.click(screen.getByRole("combobox", { name: "Quadro" }));
+      await escolher("QOMED");
 
-      expect(screen.getByRole("button", { name: /QOMED/ })).toBeTruthy();
+      expect(
+         screen.getByRole("combobox", { name: "Quadro, QOMED" })
+      ).toBeTruthy();
       expect(ultimaUrl()).toContain("quadro=QOMED");
 
       await comitarEAguardar();
-      expect(screen.getByRole("button", { name: /QOMED/ })).toBeTruthy();
+      expect(
+         screen.getByRole("combobox", { name: "Quadro, QOMED" })
+      ).toBeTruthy();
 
       // Voltar/avançar: a URL por fora com outro quadro muda o campo.
       await agir(() => irPara("quadro=QOFARM"));
-      expect(screen.getByRole("button", { name: /QOFARM/ })).toBeTruthy();
+      expect(
+         screen.getByRole("combobox", { name: "Quadro, QOFARM" })
+      ).toBeTruthy();
    });
 
    it("quadro e depois 'Limpar filtros': depois do commit o campo volta ao default", async () => {
@@ -159,10 +177,8 @@ describe("filtros da lista de usuários mostram a escolha antes da URL comitar",
       });
       render(<UsersPage />);
 
-      fireEvent.click(screen.getByRole("button", { name: /QOFARM/ }));
-      await agir(() =>
-         fireEvent.click(screen.getByRole("option", { name: "QOMED" }))
-      );
+      fireEvent.click(screen.getByRole("combobox", { name: "Quadro, QOFARM" }));
+      await escolher("QOMED");
       await agir(() =>
          fireEvent.click(
             screen.getAllByRole("button", { name: "Limpar filtros" })[0]
@@ -170,9 +186,7 @@ describe("filtros da lista de usuários mostram a escolha antes da URL comitar",
       );
       await comitarEAguardar();
 
-      expect(
-         screen.getByRole("button", { name: /Todos Quadros/ })
-      ).toBeTruthy();
+      expect(screen.getByRole("combobox", { name: "Quadro" })).toBeTruthy();
    });
 
    it("per_page: o select exibe a escolha na hora e acompanha a URL por fora", async () => {
@@ -215,10 +229,8 @@ describe("filtros da lista de usuários mostram a escolha antes da URL comitar",
       );
       expect(pagina()).toBe("2");
 
-      fireEvent.click(screen.getByRole("button", { name: /Todos Quadros/ }));
-      await agir(() =>
-         fireEvent.click(screen.getByRole("option", { name: "QOMED" }))
-      );
+      fireEvent.click(screen.getByRole("combobox", { name: "Quadro" }));
+      await escolher("QOMED");
       await comitarEAguardar();
 
       expect(pagina()).toBe("1");
@@ -346,7 +358,7 @@ describe("users — busca de texto com a navegação pendente", () => {
 });
 
 describe("users — 'Limpar filtros' pelo exibido, antes do commit", () => {
-   it("zera os controles e o contador na hora, com uma escrita só", async () => {
+   it("zera os controles e as etiquetas na hora, com uma escrita só", async () => {
       queryUsers.mockReturnValue({
          data: { items: [], pages: 1, total: 0 },
          isLoading: false,
@@ -357,9 +369,12 @@ describe("users — 'Limpar filtros' pelo exibido, antes do commit", () => {
       reiniciar("pg=CAP&quadro=QOFARM&esp=AV&active=false");
       render(<UsersPage />);
 
-      // Contador do botão "Filtros" (P/G, quadro, especialidade e status).
-      expect(screen.getByText("4")).toBeTruthy();
-      expect(screen.getByRole("button", { name: /QOFARM/ })).toBeTruthy();
+      const etiquetas = () =>
+         screen.queryAllByRole("button", { name: /^Remover filtro/ }).length;
+      expect(etiquetas()).toBe(3);
+      expect(
+         screen.getByRole("combobox", { name: "Quadro, QOFARM" })
+      ).toBeTruthy();
 
       await agir(() =>
          fireEvent.click(
@@ -368,11 +383,11 @@ describe("users — 'Limpar filtros' pelo exibido, antes do commit", () => {
       );
 
       // A navegação não comitou: os controles já mostram o estado limpo.
-      expect(screen.queryByText("4")).toBeNull();
+      expect(etiquetas()).toBe(0);
+      expect(screen.getByRole("combobox", { name: "Quadro" })).toBeTruthy();
       expect(
-         screen.getByRole("button", { name: /Todos Quadros/ })
+         screen.getByRole("combobox", { name: "Posto/Graduação" })
       ).toBeTruthy();
-      expect(screen.getByRole("button", { name: /Todos P\/G/ })).toBeTruthy();
       expect(
          (screen.getByRole("radio", { name: "Ativos" }) as HTMLInputElement)
             .checked
@@ -380,7 +395,7 @@ describe("users — 'Limpar filtros' pelo exibido, antes do commit", () => {
       expect(escritas).toEqual(["/users"]);
 
       await comitarEAguardar();
-      expect(screen.queryByText("4")).toBeNull();
+      expect(etiquetas()).toBe(0);
    });
 
    it("o estado vazio segue a URL comitada: não vira 'Nenhum usuário cadastrado' antes do commit", async () => {

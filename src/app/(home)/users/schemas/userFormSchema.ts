@@ -35,8 +35,13 @@ export const createUserFormSchema = z.object({
          .string()
          .refine((userCPF) => cpf.isValid(userCPF), "Digite um CPF válido"),
    ]),
-   email_fab: z.union([z.literal(""), z.email().endsWith("@fab.mil.br")]),
-   email_pess: z.union([z.literal(""), z.email()]),
+   email_fab: z.union([
+      z.literal(""),
+      z
+         .email("Digite um email válido")
+         .endsWith("@fab.mil.br", "Deve terminar em @fab.mil.br"),
+   ]),
+   email_pess: z.union([z.literal(""), z.email("Digite um email válido")]),
    telefone: z.union([
       z.literal(""),
       z.string().refine((v) => {
@@ -58,7 +63,6 @@ export const createUserFormSchema = z.object({
             .gt(0, "Deve ser maior que zero")
       )
    ),
-   active: z.boolean(),
 });
 
 export type CreateUserFormData = z.infer<typeof createUserFormSchema>;
@@ -79,5 +83,4 @@ export const defaultUserValues: CreateUserFormData = {
    email_fab: "",
    email_pess: "",
    telefone: "",
-   active: true,
 };

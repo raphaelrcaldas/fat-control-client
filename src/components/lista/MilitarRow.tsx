@@ -1,0 +1,157 @@
+import { useRef, type ReactNode } from "react";
+import Link from "next/link";
+import { HiChevronRight } from "react-icons/hi";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TableCell, TableHead, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+
+/** Caixa que marca a página. Sem `selection` (esqueleto), só o espaço dela. */
+export function SelectAllHead({
+   selection,
+}: {
+   selection?: { selected: number; total: number; onToggleAll: () => void };
+}) {
+   const all =
+      !!selection &&
+      selection.total > 0 &&
+      selection.selected === selection.total;
+   return (
+      // `w-10` e `pr-0`: o checkbox tem 20px, e o recuo da tabela afastaria
+      // demais a coluna seguinte.
+      <TableHead className="w-10 pr-0 pl-3 2xl:pl-5">
+         {selection ? (
+            <Checkbox
+               checked={all}
+               // Parte da página marcada.
+               indeterminate={selection.selected > 0 && !all}
+               onCheckedChange={selection.onToggleAll}
+               aria-label={
+                  all
+                     ? "Desmarcar todos desta página"
+                     : "Selecionar todos desta página"
+               }
+            />
+         ) : (
+            <div className="size-5 animate-pulse rounded bg-slate-200" />
+         )}
+      </TableHead>
+   );
+}
+
+/**
+ * Linha de militar numa lista: caixa de seleção, as células da tela e a seta de
+ * detalhes. A linha inteira leva ao link da seta, que segue sendo o único ponto
+ * de teclado e leitor de tela.
+ */
+export function MilitarRow({
+   militar,
+   href,
+   checked,
+   onToggle,
+   children,
+}: {
+   militar: { posto: { short: string }; nome_guerra: string };
+   href: string | null;
+   checked: boolean;
+   onToggle: () => void;
+   children: ReactNode;
+}) {
+   const linkRef = useRef<HTMLAnchorElement>(null);
+   return (
+      <TableRow
+         onClick={(e) => {
+            const alvo = e.target as Element;
+            if (alvo.closest("a, button, label")) return;
+            if (window.getSelection()?.toString()) return;
+            const { ctrlKey, metaKey, shiftKey } = e;
+            linkRef.current?.dispatchEvent(
+               new MouseEvent("click", {
+                  bubbles: true,
+                  cancelable: true,
+                  ctrlKey,
+                  metaKey,
+                  shiftKey,
+               })
+            );
+         }}
+         // Marcada, a linha escurece no próprio tom sob o mouse.
+         className={cn(
+            checked
+               ? "bg-primary-50/60 hover:bg-primary-50"
+               : "hover:bg-gray-50",
+            href && "cursor-pointer"
+         )}
+      >
+         {/* A `<label>` ocupa a célula inteira, para a sobra em volta do
+             quadrinho também marcar em vez de ser área morta. */}
+         <TableCell className="w-10 p-0">
+            <label className="flex cursor-pointer items-center py-2 pl-3 2xl:pl-5">
+               <Checkbox
+                  checked={checked}
+                  onCheckedChange={onToggle}
+                  aria-label={`Selecionar ${militar.posto.short} ${militar.nome_guerra}`}
+               />
+            </label>
+         </TableCell>
+         {children}
+         <TableCell className="text-right">
+            {href && (
+               <Link
+                  ref={linkRef}
+                  href={href}
+                  aria-label={`Detalhes de ${militar.nome_guerra}`}
+                  title={`Detalhes de ${militar.nome_guerra.toUpperCase()}`}
+                  className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
+               >
+                  <HiChevronRight className="h-4 w-4" />
+               </Link>
+            )}
+         </TableCell>
+      </TableRow>
+   );
+}
+
+/** Ponto e palavra: a cor nunca é a única pista. */
+export function Situacao({ ativo }: { ativo: boolean }) {
+   return (
+      <span
+         className={cn(
+            "inline-flex items-center gap-1.5",
+            ativo ? "text-slate-600" : "text-slate-500"
+         )}
+      >
+         <span
+            aria-hidden
+            className={cn(
+               "size-1.5 rounded-full",
+               ativo ? "bg-emerald-500" : "bg-slate-400"
+            )}
+         />
+         {ativo ? "Ativo" : "Inativo"}
+      </span>
+   );
+}
+
+/** Diz o que está marcado fora da página visível; sem isso, o contador da barra
+ *  parece não bater com a lista. Fica sempre montado: leitor de tela não anuncia
+ *  `role="status"` que já nasce com o texto. */
+export function OffPageNotice({
+   quantidade,
+   className,
+}: {
+   quantidade: number;
+   className?: string;
+}) {
+   return (
+      <div role="status" className={className}>
+         {quantidade > 0 && (
+            <p className="px-3.5 py-2 text-xs text-slate-500">
+               {quantidade}{" "}
+               {quantidade === 1
+                  ? "selecionado fora desta página"
+                  : "selecionados fora desta página"}
+            </p>
+         )}
+      </div>
+   );
+}

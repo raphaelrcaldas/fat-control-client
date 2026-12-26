@@ -162,3 +162,9 @@ export function getPostoByAnt(ant: number): PostoGrad | undefined {
 export function getPostosByCirculo(circulo: string): PostoGrad[] {
    return postoGradRecords.filter((p) => p.circulo === circulo);
 }
+
+/** Opções de posto/graduação para seletores. */
+export const postoOptions = postoGradRecords.map((pg) => ({
+   value: pg.short,
+   label: pg.mid,
+}));

@@ -1,210 +1,157 @@
-"use client";
-
+import type { ComponentProps } from "react";
 import {
-   Checkbox,
+   MilitarRow,
+   SelectAllHead,
+   Situacao,
+} from "@/components/lista/MilitarRow";
+import { Skeleton } from "@/components/ui/Skeleton";
+import {
    Table,
-   TableHead,
    TableBody,
-   TableRow,
    TableCell,
-   TableHeadCell,
-} from "flowbite-react";
-import Link from "next/link";
-import { HiChevronRight } from "react-icons/hi";
-import { UserPublic } from "services/routes/users";
-import { useUnidadeOptions } from "@/hooks/queries";
-import { formatSaram } from "@/constants/formats/saram";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
 import type { ExportCart } from "@/components/export/useExportCart";
-import clsx from "clsx";
+import { formatSaram } from "@/constants/formats/saram";
+import type { UserPublic } from "services/routes/users";
 
-interface UserTableProps {
-   usuarios: UserPublic[];
-   cart: ExportCart<UserPublic>;
-}
+/** Colunas entre a caixa de seleção e a seta. `barra` é a largura do texto real
+ *  no esqueleto: mais larga, alargaria a coluna e a tabela mudaria ao carregar. */
+const COLUNAS = [
+   { titulo: "P/G", barra: "w-5" },
+   { titulo: "Quadro", barra: "w-9" },
+   { titulo: "Especialidade", barra: "w-6" },
+   { titulo: "Nome de Guerra", barra: "w-20" },
+   // Única elástica: recebe a sobra da tabela e só trunca quando ela acaba.
+   { titulo: "Nome Completo", barra: "w-40 max-w-full", celula: "w-full" },
+   { titulo: "SARAM", barra: "w-14 mx-auto", celula: "text-center" },
+   { titulo: "ID", barra: "w-10 mx-auto", celula: "text-center" },
+   { titulo: "Unidade", barra: "w-12 mx-auto", celula: "text-center" },
+   { titulo: "Status", barra: "w-10 mx-auto", celula: "text-center" },
+];
 
-export function UserTable({ usuarios, cart }: UserTableProps) {
-   const unidadeOptions = useUnidadeOptions();
-
-   const pageIds = usuarios.map((u) => u.id);
-   const selectedOnPage = pageIds.filter((id) => cart.has(id)).length;
-   const allOnPage = usuarios.length > 0 && selectedOnPage === usuarios.length;
-
-   // O checkbox do cabecalho tem escopo de PAGINA, nao do filtro inteiro —
-   // a acao de escopo amplo mora na barra acima da tabela, dita por extenso.
-   const togglePage = () => {
-      if (allOnPage) cart.removeMany(pageIds);
-      else cart.addMany(usuarios);
-   };
-
-   // Sem moldura propria: a tabela ocupa o card da pagina de ponta a ponta,
-   // como a de tripulantes. Antes era um card dentro do card, e a margem
-   // lateral roubava a largura que faltava as colunas.
+/** Moldura e cabeçalho, iguais na lista e no esqueleto. */
+function Moldura({
+   selection,
+   children,
+}: ComponentProps<typeof SelectAllHead> & { children: React.ReactNode }) {
    return (
-      <div className="hidden min-h-100 overflow-x-auto lg:block">
+      <div className="hidden min-h-96 lg:block">
          <Table
-            hoverable
-            className="text-xs"
-            theme={{
-               // `px-1.5` até `xl`: em 1024px o `px-2.5` empurrava o botão
-               // de detalhes para fora da área visível.
-               body: { cell: { base: "px-1.5 py-1 xl:px-2.5 2xl:px-4" } },
-               head: {
-                  cell: {
-                     base: "bg-gray-50 px-1.5 xl:px-2.5 2xl:px-4",
-                  },
-               },
-            }}
+            // Recuo menor até `2xl`: em 1024px, com o menu aberto, o padrão
+            // empurrava a seta de detalhes para fora da tela.
+            className="[--cell-px:--spacing(1.5)] xl:[--cell-px:--spacing(2.5)] 2xl:[--cell-px:--spacing(4)]"
+            containerClassName="overflow-x-visible"
          >
-            <TableHead>
+            <TableHeader className="sticky -top-2 z-10 shadow-[0_1px_0_var(--border)]">
                <TableRow>
-                  <TableHeadCell className="w-10 px-3">
-                     <Checkbox
-                        color="primary"
-                        checked={allOnPage}
-                        ref={(el) => {
-                           // Estado indeterminado: parte da pagina marcada.
-                           if (el) {
-                              el.indeterminate =
-                                 selectedOnPage > 0 && !allOnPage;
-                           }
-                        }}
-                        onChange={togglePage}
-                        aria-label={
-                           allOnPage
-                              ? "Desmarcar todos desta página"
-                              : "Selecionar todos desta página"
-                        }
-                     />
-                  </TableHeadCell>
-                  <TableHeadCell className="whitespace-nowrap">
-                     P/G
-                  </TableHeadCell>
-                  <TableHeadCell className="whitespace-nowrap">
-                     Quadro
-                  </TableHeadCell>
-                  <TableHeadCell className="whitespace-nowrap">
-                     Especialidade
-                  </TableHeadCell>
-                  <TableHeadCell className="whitespace-nowrap">
-                     Nome de Guerra
-                  </TableHeadCell>
-                  <TableHeadCell className="whitespace-nowrap">
-                     Nome Completo
-                  </TableHeadCell>
-                  <TableHeadCell className="text-center whitespace-nowrap">
-                     SARAM
-                  </TableHeadCell>
-                  <TableHeadCell className="text-center whitespace-nowrap">
-                     ID
-                  </TableHeadCell>
-                  <TableHeadCell className="text-center whitespace-nowrap">
-                     Unidade
-                  </TableHeadCell>
-                  <TableHeadCell className="text-center whitespace-nowrap">
-                     Status
-                  </TableHeadCell>
-                  <TableHeadCell>
+                  <SelectAllHead selection={selection} />
+                  {COLUNAS.map(({ titulo, celula }) => (
+                     <TableHead key={titulo} className={celula}>
+                        {titulo}
+                     </TableHead>
+                  ))}
+                  <TableHead>
                      <span className="sr-only">Ações</span>
-                  </TableHeadCell>
+                  </TableHead>
                </TableRow>
-            </TableHead>
-            <TableBody className="divide-y">
-               {usuarios.map((user) => {
-                  const checked = cart.has(user.id);
-                  return (
-                     <TableRow
-                        key={user.id}
-                        className={clsx(checked && "bg-primary-50/60")}
-                     >
-                        <TableCell className="px-3">
-                           <Checkbox
-                              color="primary"
-                              checked={checked}
-                              onChange={() => cart.toggle(user)}
-                              aria-label={`Selecionar ${user.nome_guerra}`}
-                           />
-                        </TableCell>
-                        <TableCell className="font-medium whitespace-nowrap text-slate-600 uppercase">
-                           {user.posto.short}
-                        </TableCell>
-                        <TableCell className="text-gray-600 uppercase">
-                           {user.quadro || "—"}
-                        </TableCell>
-                        <TableCell className="text-gray-600 uppercase">
-                           {user.esp || "—"}
-                        </TableCell>
-                        <TableCell className="font-medium text-gray-800 capitalize dark:text-white">
-                           <span
-                              className="block max-w-36 truncate"
-                              title={user.nome_guerra.toUpperCase()}
-                           >
-                              {user.nome_guerra}
-                           </span>
-                        </TableCell>
-                        {/* Unica coluna elastica, e por isso a unica que pode
-                            truncar: `w-full max-w-0` faz a celula receber a
-                            sobra da tabela e cortar so quando ela acaba — um
-                            `max-w-*` fixo cortava o nome com espaco livre ao
-                            lado. */}
-                        <TableCell className="w-full max-w-0 text-gray-600 capitalize">
-                           <span
-                              className="block truncate"
-                              title={user.nome_completo ?? undefined}
-                           >
-                              {user.nome_completo}
-                           </span>
-                        </TableCell>
-                        <TableCell className="text-center font-mono whitespace-nowrap text-gray-500">
-                           {formatSaram(user.saram)}
-                        </TableCell>
-                        <TableCell className="text-center font-mono text-gray-500">
-                           {user.id_fab ?? "—"}
-                        </TableCell>
-                        <TableCell className="text-center whitespace-nowrap">
-                           {unidadeOptions.find((u) => u.value === user.unidade)
-                              ?.label || user.unidade}
-                        </TableCell>
-                        <TableCell className="text-center">
-                           {/* Ponto em vez de icone: o check de 16px repetido
-                               em cinquenta linhas virava um carimbo, e a cor
-                               ja diz o estado. O texto fica em slate — verde
-                               no rotulo dobrava o mesmo sinal. */}
-                           <span className="inline-flex items-center gap-1.5">
-                              <span
-                                 aria-hidden
-                                 className={clsx(
-                                    "size-1.5 rounded-full",
-                                    user.active
-                                       ? "bg-emerald-500"
-                                       : "bg-slate-400"
-                                 )}
-                              />
-                              <span
-                                 className={clsx(
-                                    user.active
-                                       ? "text-slate-600"
-                                       : "text-slate-500"
-                                 )}
-                              >
-                                 {user.active ? "Ativo" : "Inativo"}
-                              </span>
-                           </span>
-                        </TableCell>
-                        <TableCell className="text-right">
-                           <Link
-                              href={`/users/${user.id}`}
-                              aria-label={`Detalhes de ${user.nome_guerra}`}
-                              title={`Detalhes de ${user.nome_guerra.toUpperCase()}`}
-                              className="hover:border-primary-300 hover:text-primary-700 focus-visible:outline-primary-600 inline-flex items-center justify-center rounded border border-slate-200 p-1 text-slate-500 transition-colors outline-none focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
-                           >
-                              <HiChevronRight className="h-4 w-4" />
-                           </Link>
-                        </TableCell>
-                     </TableRow>
-                  );
-               })}
-            </TableBody>
+            </TableHeader>
+            <TableBody>{children}</TableBody>
          </Table>
       </div>
+   );
+}
+
+export function UserTable({
+   usuarios,
+   cart,
+   nomeDaUnidade,
+   selection,
+}: {
+   usuarios: UserPublic[];
+   cart: ExportCart<UserPublic>;
+   nomeDaUnidade: (user: UserPublic) => string;
+   selection: ComponentProps<typeof SelectAllHead>["selection"];
+}) {
+   return (
+      <Moldura selection={selection}>
+         {usuarios.map((user) => (
+            <MilitarRow
+               key={user.id}
+               militar={user}
+               href={`/users/${user.id}`}
+               checked={cart.has(user.id)}
+               onToggle={() => cart.toggle(user)}
+            >
+               <TableCell className="font-medium whitespace-nowrap text-slate-600 uppercase">
+                  {user.posto.short}
+               </TableCell>
+               <TableCell className="text-slate-600 uppercase">
+                  {user.quadro || "—"}
+               </TableCell>
+               <TableCell className="text-slate-600 uppercase">
+                  {user.esp || "—"}
+               </TableCell>
+               <TableCell className="font-medium text-slate-800 capitalize">
+                  <span
+                     className="block max-w-36 truncate"
+                     title={user.nome_guerra.toUpperCase()}
+                  >
+                     {user.nome_guerra}
+                  </span>
+               </TableCell>
+               {/* `max-w-0`: sem ele o nome longo alargaria a tabela. */}
+               <TableCell className="w-full max-w-0 text-slate-600 capitalize">
+                  <span
+                     className="block truncate"
+                     title={user.nome_completo ?? undefined}
+                  >
+                     {user.nome_completo}
+                  </span>
+               </TableCell>
+               <TableCell className="text-center font-mono whitespace-nowrap">
+                  {formatSaram(user.saram)}
+               </TableCell>
+               <TableCell className="text-center font-mono">
+                  {user.id_fab ?? "—"}
+               </TableCell>
+               <TableCell className="text-center">
+                  <span
+                     className="mx-auto block max-w-24 truncate"
+                     title={nomeDaUnidade(user)}
+                  >
+                     {nomeDaUnidade(user)}
+                  </span>
+               </TableCell>
+               <TableCell className="text-center">
+                  <Situacao ativo={user.active} />
+               </TableCell>
+            </MilitarRow>
+         ))}
+      </Moldura>
+   );
+}
+
+export function UserTableSkeleton({ rows }: { rows: number }) {
+   return (
+      <Moldura>
+         {Array.from({ length: rows }, (_, i) => (
+            <TableRow key={i}>
+               <TableCell className="w-10 pr-0 pl-3 2xl:pl-5">
+                  <Skeleton className="size-5" />
+               </TableCell>
+               {COLUNAS.map(({ titulo, barra, celula }) => (
+                  <TableCell key={titulo} className={celula}>
+                     <Skeleton className={`h-3 ${barra}`} />
+                  </TableCell>
+               ))}
+               <TableCell>
+                  <Skeleton className="ml-auto size-6.5" />
+               </TableCell>
+            </TableRow>
+         ))}
+      </Moldura>
    );
 }

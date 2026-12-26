@@ -1,84 +1,49 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useCallback, useMemo, useState } from "react";
-import { Badge, Button, TextInput } from "flowbite-react";
-import { HiFilter, HiSearch, HiUserAdd, HiUsers } from "react-icons/hi";
+import { HiUserAdd, HiUsers } from "react-icons/hi";
 import clsx from "clsx";
 import { Pagination } from "@/components/ui/pagination";
-import { MultiSelect } from "@/components/MultiSelect";
-import { SegmentedControl } from "@/components/SegmentedControl";
-import { SearchableSelect } from "@/components/SearchableSelect";
-import { postoGradRecords } from "services/routes/postos";
-import { quadroOptions } from "@/constants/militar/quadros";
-import { especialidadeOptions } from "@/constants/militar/especialidades";
-import { useUsers } from "@/hooks/queries";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { OffPageNotice } from "@/components/lista/MilitarRow";
+import { useUnidadeOptions, useUsers } from "@/hooks/queries";
 import { exportUsers, type UserPublic } from "services/routes/users";
 import { PermBased, usePermBased } from "../hooks/usePermBased";
-import { useExportCart } from "@/components/export/useExportCart";
+import {
+   selecaoDaPagina,
+   useExportCart,
+} from "@/components/export/useExportCart";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import { ExportCartDrawer } from "@/components/export/ExportCartDrawer";
 import { ExportColumnsModal } from "@/components/export/ExportColumnsModal";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { usersExportColumns } from "./exportColumns";
+import { UserFilters } from "./components/UserFilters";
 import { UserCreateModal } from "./components/UserCreateModal";
 import { UserTable } from "./components/UserTable";
 import { UserCard } from "./components/UserCard";
 import { UsersListSkeleton } from "./components/UsersListSkeleton";
 import { useUsersFilters, PER_PAGE_OPTIONS } from "./hooks/useUsersFilters";
-import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { PageHeader } from "@/components/header/PageHeader";
 import { HeaderAction } from "@/components/header/HeaderAction";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
-// Opções dos MultiSelects
-const PG_OPTIONS = postoGradRecords.map((pg) => ({
-   value: pg.short,
-   label: pg.mid,
-}));
-
-const STATUS_OPTIONS = [
-   { label: "Ativos", value: "true" },
-   { label: "Inativos", value: "false" },
-];
-
 const getUserId = (user: UserPublic) => user.id;
 
 export default function UsersPage() {
+   const filtros = useUsersFilters();
    const {
-      filterName,
-      filterPG,
-      filterQuadro,
-      filterEsp,
-      filterActive,
       currentPage,
       perPage,
+      perPageExibido,
       hasFilters,
       queryParams,
-      setSearch,
-      setPG,
-      setQuadro,
-      setEsp,
-      setActive,
       setPage,
-      perPageExibido,
       setPerPage,
       clearFilters,
-   } = useUsersFilters();
-
-   // Filtros avancados sao os que o disclosure esconde no celular; o recorte
-   // ativo/inativo entra na conta porque, fechado o painel, o contador do botao
-   // e a unica pista de que a lista nao esta no padrao. Conta o que a tela
-   // MOSTRA (escolhas otimistas), nao a URL comitada: o "Limpar" zera o
-   // contador na hora, nao so depois do commit.
-   const filtrosAvancados =
-      filterPG.length +
-      (filterQuadro ? 1 : 0) +
-      (filterEsp ? 1 : 0) +
-      (filterActive ? 0 : 1);
-   const [filtersOpen, setFiltersOpen] = useState(filtrosAvancados > 0);
-   const compacto = useAbaixoDe("lg");
+   } = filtros;
 
    const [showCreateModal, setShowCreateModal] = useState(false);
    const [showCartDrawer, setShowCartDrawer] = useState(false);
@@ -112,11 +77,13 @@ export default function UsersPage() {
 
    const usuarios = data?.items ?? [];
    const totalPages = data?.pages ?? 1;
+   const total = data?.total ?? 0;
 
-   // Quanto da seleção está fora da página visível — é o que o usuário não
-   // consegue ver e por isso precisa ser dito.
-   const selectedOffPage =
-      cart.count - usuarios.filter((user) => cart.has(user.id)).length;
+   const unidades = useUnidadeOptions();
+   const nomeDaUnidade = ({ unidade }: UserPublic) =>
+      unidades.find((u) => u.value === unidade)?.label ?? unidade;
+
+   const selecao = selecaoDaPagina(cart, usuarios, getUserId);
 
    // keepPreviousData: na 1ª carga mostra skeleton; no refetch esmaece o
    // conteúdo anterior sem overlay (regra de refetch suave).
@@ -127,7 +94,17 @@ export default function UsersPage() {
       // cheio: condicional, marcar o primeiro militar empurraria a pagina
       // inteira para cima. Ate `lg` nao ha barra de carrinho, nem folga.
       <div className="flex flex-col space-y-2 lg:pb-24">
-         <PageHeader icon={HiUsers} section="Cadastro" title="Usuários">
+         <PageHeader
+            icon={HiUsers}
+            section="Cadastro"
+            title="Usuários"
+            note={
+               isLoading
+                  ? "Carregando…"
+                  : !isError &&
+                    `${total} ${queryParams.active ? "ativos" : "inativos"}`
+            }
+         >
             <PermBased resource="users" requiredPerm="create">
                <HeaderAction
                   icon={HiUserAdd}
@@ -137,102 +114,24 @@ export default function UsersPage() {
             </PermBased>
          </PageHeader>
 
-         <div className="overflow-hidden rounded border border-slate-200 bg-white shadow">
-            {/* Barra de busca e filtros. `lg` (não `md`): no tablet a linha
-                única esmagava a busca a ~77px — largura de meio placeholder.
-                O `border-b` é o que separa a barra do cabeçalho da tabela, como
-                em /ops/trip. */}
-            <div className="flex flex-col border-b border-slate-200 p-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
-               <div className="flex flex-1 gap-3 lg:min-w-60">
-                  <div className="flex-1">
-                     <TextInput
-                        icon={HiSearch}
-                        type="search"
-                        aria-label="Buscar usuário"
-                        placeholder="Buscar por nome de guerra ou nome completo..."
-                        value={filterName}
-                        onChange={(e) => setSearch(e.target.value)}
-                        sizing="sm"
-                        // O `sm` do Flowbite só reduz a fonte a partir de 640px.
-                        theme={CAMPO_COMPACTO}
-                     />
-                  </div>
-                  {/* `h-auto`: estica até a altura da busca, ao lado. */}
-                  <Button
-                     color="light"
-                     className="h-auto shrink-0 text-xs lg:hidden"
-                     onClick={() => setFiltersOpen((open) => !open)}
-                     aria-expanded={filtersOpen}
-                     aria-controls="users-filters"
-                  >
-                     <HiFilter className="mr-1 h-4 w-4" />
-                     Filtros
-                     {filtrosAvancados > 0 && (
-                        <Badge color="primary" className="ml-1.5">
-                           {filtrosAvancados}
-                        </Badge>
-                     )}
-                  </Button>
-               </div>
+         <div className="overflow-clip rounded border border-slate-200 bg-white shadow-sm">
+            <UserFilters
+               filtros={filtros}
+               resultado={
+                  isError || isFetching
+                     ? "Ver usuários"
+                     : `Ver ${total} ${total === 1 ? "usuário" : "usuários"}`
+               }
+            />
 
-               {/* A altura anima por `grid-template-rows` (0fr → 1fr): com
-                   `max-height` a duração vira função de um palpite de altura. */}
-               <div
-                  className={clsx(
-                     "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none lg:contents",
-                     filtersOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  )}
-               >
-                  <div className="overflow-hidden lg:contents">
-                     {/* `inert` só abaixo de `lg`: no desktop `filtersOpen` é
-                         falso e mesmo assim os filtros estão visíveis. */}
-                     <div
-                        id="users-filters"
-                        inert={compacto && !filtersOpen}
-                        className="flex flex-col gap-3 pt-3 lg:contents"
-                     >
-                        <MultiSelect
-                           options={PG_OPTIONS}
-                           selected={filterPG}
-                           onChange={setPG}
-                           placeholder="Todos P/G"
-                           sizing="sm"
-                           className="w-full lg:w-40"
-                        />
-                        <SearchableSelect
-                           options={quadroOptions}
-                           value={filterQuadro}
-                           onChange={setQuadro}
-                           placeholder="Todos Quadros"
-                           clearable
-                           sizing="sm"
-                           className="w-full lg:w-40"
-                        />
-                        <SearchableSelect
-                           options={especialidadeOptions}
-                           value={filterEsp}
-                           onChange={setEsp}
-                           placeholder="Todas Especialidades"
-                           clearable
-                           sizing="sm"
-                           className="w-full lg:w-40"
-                        />
-                        <SegmentedControl
-                           options={STATUS_OPTIONS}
-                           value={String(filterActive) as "true" | "false"}
-                           onChange={(value) => setActive(value === "true")}
-                           ariaLabel="Situação do usuário"
-                           sizing="sm"
-                           className="w-full self-start lg:w-auto"
-                        />
-                     </div>
-                  </div>
-               </div>
-            </div>
+            <OffPageNotice
+               quantidade={isLoading ? 0 : selecao.foraDaPagina}
+               className="hidden lg:block"
+            />
 
             {/* Conteúdo */}
             {isLoading ? (
-               <UsersListSkeleton rows={perPage <= 25 ? 25 : 50} />
+               <UsersListSkeleton rows={perPage} />
             ) : isError && !data ? (
                // Falha sem lista em tela: "Nenhum usuário cadastrado" seria
                // mentira depois de um erro de rede
@@ -247,47 +146,36 @@ export default function UsersPage() {
                // depois do "Limpar" ela ainda é a do filtro antigo, e nem
                // "Nenhum encontrado" nem "Nenhum cadastrado" valem até a
                // resposta nova chegar.
-               <UsersListSkeleton rows={perPage <= 25 ? 25 : 50} />
+               <UsersListSkeleton rows={perPage} />
             ) : usuarios.length === 0 ? (
-               <div className="flex h-64 flex-col items-center justify-center">
-                  <div className="mb-4 rounded-full bg-gray-100 p-4">
-                     <HiUsers className="h-10 w-10 text-gray-400" />
-                  </div>
-                  <h2 className="mb-2 text-base font-semibold text-gray-900">
-                     {hasFilters
+               <EmptyState
+                  embedded
+                  icon={HiUsers}
+                  titleAs="h2"
+                  title={
+                     hasFilters
                         ? "Nenhum usuário encontrado"
-                        : "Nenhum usuário cadastrado"}
-                  </h2>
-                  <p className="mb-4 max-w-md text-center text-xs text-gray-500">
-                     {hasFilters
+                        : "Nenhum usuário cadastrado"
+                  }
+                  description={
+                     hasFilters
                         ? "Não encontramos resultados com os filtros aplicados. Tente ajustar os filtros."
                         : podeCriar
                           ? "Comece adicionando o primeiro usuário ao sistema."
-                          : "Os usuários cadastrados aparecem aqui."}
-                  </p>
-                  {hasFilters ? (
-                     <Button
-                        color="light"
-                        size="sm"
-                        className="text-xs"
-                        onClick={clearFilters}
-                     >
-                        Limpar filtros
-                     </Button>
-                  ) : (
-                     <PermBased resource="users" requiredPerm="create">
+                          : "Os usuários cadastrados aparecem aqui."
+                  }
+                  action={
+                     hasFilters && (
                         <Button
-                           color="primary"
-                           size="sm"
-                           className="text-xs"
-                           onClick={() => setShowCreateModal(true)}
+                           variant="outline"
+                           size="xs"
+                           onClick={clearFilters}
                         >
-                           <HiUserAdd className="mr-2 h-4 w-4" />
-                           Adicionar Primeiro Usuário
+                           Limpar filtros
                         </Button>
-                     </PermBased>
-                  )}
-               </div>
+                     )
+                  }
+               />
             ) : (
                <>
                   <div
@@ -306,31 +194,26 @@ export default function UsersPage() {
                         />
                      )}
 
-                     {/* Parte da seleção pode estar fora da página visível — e o
-                      que o usuário não vê precisa ser dito, senão o contador
-                      da barra parece errado. */}
-                     {selectedOffPage > 0 && (
-                        <p
-                           role="status"
-                           className="hidden px-4 py-2 text-xs text-slate-500 lg:block"
-                        >
-                           {selectedOffPage}{" "}
-                           {selectedOffPage === 1
-                              ? "selecionado em outra página"
-                              : "selecionados em outras páginas"}
-                        </p>
-                     )}
-
                      {/* Tabela Desktop */}
-                     <UserTable usuarios={usuarios} cart={cart} />
+                     <UserTable
+                        usuarios={usuarios}
+                        cart={cart}
+                        nomeDaUnidade={nomeDaUnidade}
+                        selection={selecao}
+                     />
 
-                     {/* Cards até lg: no tablet a tabela estourava 237px e
-                      escondia a coluna de ação atrás de scroll sem indício. */}
-                     <div className="space-y-2 p-2 lg:hidden">
+                     {/* Até `lg`: no tablet a tabela estourava a largura e
+                         escondia a seta de detalhes. */}
+                     <ul className="divide-y divide-slate-100 lg:hidden">
                         {usuarios.map((user) => (
-                           <UserCard key={user.id} user={user} />
+                           <li key={user.id}>
+                              <UserCard
+                                 user={user}
+                                 unidade={nomeDaUnidade(user)}
+                              />
+                           </li>
                         ))}
-                     </div>
+                     </ul>
                   </div>
                   {/* Footer com Paginação */}
                   <Pagination

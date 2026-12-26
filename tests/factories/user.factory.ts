@@ -56,7 +56,6 @@ export const UserFactory = {
          nasc: "1990-01-01",
          ult_promo: "2023-12-01",
          ant_rel: 50,
-         active: true,
          ...overrides,
       };
    },

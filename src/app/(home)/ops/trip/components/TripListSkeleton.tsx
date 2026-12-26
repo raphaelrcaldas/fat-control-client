@@ -1,3 +1,4 @@
+import { MilitarCardSkeleton } from "@/components/lista/MilitarCard";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { TRIP_TABLE } from "../tripTableTheme";
 import { TripTableHead } from "./TripTableHead";
@@ -35,14 +36,8 @@ export function TripListSkeleton({ rows = 10 }: TripListSkeletonProps) {
          {/* Mobile */}
          <ul aria-hidden className="divide-y divide-slate-100 md:hidden">
             {Array.from({ length: rows }).map((_, i) => (
-               <li key={i} className="flex items-center gap-2.5 px-3.5 py-2">
-                  <Bar className="w-8 shrink-0" />
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                     <Bar className="w-24" />
-                     <Bar className="w-32" tone="soft" />
-                  </div>
-                  <Bar className="h-5 w-16 shrink-0" tone="soft" />
-                  <Bar className="w-4 shrink-0" tone="soft" />
+               <li key={i}>
+                  <MilitarCardSkeleton />
                </li>
             ))}
          </ul>
