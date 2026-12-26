@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "services/Api";
 import {
    getFuncoesCatalogo,
    getFuncoesOrg,
@@ -20,6 +21,7 @@ import {
    type FuncColorSet,
 } from "@/constants/tripulantes/funcoes";
 import { useAuth } from "@/app/context/auth";
+import type { ApiResult } from "@/types/api";
 
 // A org é implícita (org ativa do token) mas entra na key: trocar de org no
 // OrgSwitcher tem de trocar o conjunto de funções, não reaproveitar o
@@ -132,7 +134,7 @@ export function useSetFuncoesOrg() {
 }
 
 function useCatalogoMutation<TVars>(
-   mutationFn: (vars: TVars) => Promise<{ ok: boolean; message?: string }>,
+   mutationFn: (vars: TVars) => Promise<ApiResult<unknown>>,
    erroPadrao: string
 ) {
    const queryClient = useQueryClient();
@@ -141,14 +143,15 @@ function useCatalogoMutation<TVars>(
       mutationFn: async (vars: TVars) => {
          const result = await mutationFn(vars);
          if (!result.ok) {
-            throw new Error(result.message || erroPadrao);
+            throw new ApiError(result.message || erroPadrao, result.errors);
          }
          return result;
       },
       onSuccess: () => {
          // O catálogo alimenta também o conjunto por org (rótulo, cor,
-         // posições vêm dele), então as duas famílias saem do cache.
-         queryClient.invalidateQueries({ queryKey: funcoesKeys.all });
+         // posições vêm dele), então as duas famílias saem do cache. Devolver a
+         // promessa evita reabrir as posições com o conjunto antigo.
+         return queryClient.invalidateQueries({ queryKey: funcoesKeys.all });
       },
    });
 }

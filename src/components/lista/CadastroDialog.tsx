@@ -1,7 +1,19 @@
-import type { ReactNode } from "react";
-import { HiTrash } from "react-icons/hi";
-import { Button } from "@/components/ui/button";
+import { flushSync } from "react-dom";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
+   useFormState,
+   type FieldValues,
+   type Path,
+   type UseFormReturn,
+} from "react-hook-form";
+import { HiTrash } from "react-icons/hi";
+import { useToast } from "@/app/context/toast";
+import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
    DialogDescription,
    DialogFooter,
    DialogHeader,
@@ -10,6 +22,11 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { formatPhone, formatSaram } from "@/constants/formats";
 import { formatPgDisplay } from "@/constants/militar/postos";
+import {
+   fieldErrorsFrom,
+   formatSaveError,
+   translatePydanticMessage,
+} from "utils/apiErrors";
 
 /** Cabeçalho da janela de um militar: "MJ Bastos" e, embaixo, quem é. */
 export function MilitarDialogHeader({
@@ -54,6 +71,7 @@ export function CadastroFooter({
    ocupado,
    salvando,
    impedimento,
+   textoExcluir = "Excluir",
    onExcluir,
    onClose,
 }: {
@@ -65,6 +83,7 @@ export function CadastroFooter({
    salvando: boolean;
    /** Por que ainda não dá para salvar. */
    impedimento?: string;
+   textoExcluir?: string;
    /** Ausente: nada a excluir, ou sem permissão. */
    onExcluir?: () => void;
    onClose: () => void;
@@ -80,7 +99,7 @@ export function CadastroFooter({
                onClick={onExcluir}
             >
                <HiTrash />
-               Excluir
+               {textoExcluir}
             </Button>
          )}
          <Button
@@ -109,3 +128,200 @@ export function CadastroFooter({
 }
 
 export const SEM_ALTERACAO = "Nenhuma alteração para salvar";
+
+/**
+ * Janela de um cadastro simples: formulário, gravação, exclusão e a pergunta antes
+ * de descartar. A tela entrega o `useForm` e os campos. Erro de validação do
+ * servidor volta ao campo dele. Referência: `admin/tipos-missao`.
+ */
+export function JanelaCadastro<F extends FieldValues>({
+   titulo,
+   form,
+   novo,
+   rotulos,
+   salvar,
+   salvo,
+   exclusao,
+   size,
+   onClose,
+   children,
+}: {
+   titulo: string;
+   form: UseFormReturn<F>;
+   novo: boolean;
+   /** Nome de cada campo nas mensagens de erro do servidor. */
+   rotulos: Record<string, string>;
+   /** Grava; a falha é lançada e a janela continua aberta. `soAlterados` tira do
+    *  pedido os campos em que não se mexeu: a tela pode estar com dado antigo, e
+    *  reenviá-lo desfaria a gravação de outra pessoa. */
+   salvar: (
+      dados: F,
+      soAlterados: <D extends object>(pedido: D) => Partial<D>
+   ) => Promise<unknown>;
+   /** Aviso de sucesso. */
+   salvo: string;
+   exclusao?: {
+      titulo: string;
+      descricao: ReactNode;
+      /** Texto dos botões, quando não é "Excluir". */
+      botao?: string;
+      /** Já se sabe que o servidor recusaria. */
+      bloqueada?: boolean;
+      excluir: () => Promise<unknown>;
+      excluido: string;
+   };
+   size?: "md" | "2xl";
+   onClose: () => void;
+   children: ReactNode;
+}) {
+   const { push } = useToast();
+   const { isDirty, isSubmitting, dirtyFields } = useFormState({
+      control: form.control,
+   });
+   const id = useId();
+   const formRef = useRef<HTMLFormElement>(null);
+   // O segundo de dois cliques chega antes de o botão desabilitar.
+   const enviando = useRef(false);
+   const [gravando, setGravando] = useState(false);
+   const [descartando, setDescartando] = useState(false);
+   const [perguntando, setPerguntando] = useState(false);
+   const [excluindo, setExcluindo] = useState(false);
+
+   const falhou = (err: unknown, texto: string) =>
+      push({
+         message: formatSaveError(err, texto, { fields: rotulos }),
+         type: "error",
+      });
+
+   async function gravar(dados: F) {
+      const foco = document.activeElement as HTMLElement | null;
+      setGravando(true);
+      try {
+         await salvar(
+            dados,
+            (pedido) =>
+               Object.fromEntries(
+                  Object.entries(pedido).filter(
+                     ([campo]) => campo in dirtyFields
+                  )
+               ) as Partial<typeof pedido>
+         );
+         push({ message: salvo, type: "success" });
+         onClose();
+      } catch (err: unknown) {
+         // Os campos travados perderam o foco, e só o recebem depois de soltos.
+         flushSync(() => setGravando(false));
+         foco?.focus();
+         for (const [chave, msg] of Object.entries(
+            fieldErrorsFrom(err) ?? {}
+         )) {
+            const campo = chave.replace(/^body\./, "");
+            if (campo.split(".")[0] in dados)
+               form.setError(campo as Path<F>, {
+                  message: translatePydanticMessage(String(msg)),
+               });
+         }
+         falhou(err, "Erro ao salvar");
+      }
+   }
+
+   async function enviar(e: FormEvent) {
+      e.preventDefault();
+      // Enter envia mesmo com o Salvar desabilitado.
+      if (!isDirty || enviando.current) return;
+      enviando.current = true;
+      try {
+         await form.handleSubmit(gravar)();
+      } finally {
+         enviando.current = false;
+      }
+   }
+
+   async function excluir() {
+      setExcluindo(true);
+      try {
+         await exclusao!.excluir();
+         push({ message: exclusao!.excluido, type: "success" });
+         onClose();
+      } catch (err: unknown) {
+         falhou(err, "Erro ao excluir");
+         setPerguntando(false);
+      } finally {
+         setExcluindo(false);
+      }
+   }
+
+   const fechar = () => (isDirty ? setDescartando(true) : onClose());
+
+   return (
+      <Dialog
+         open
+         onOpenChange={fechar}
+         dismissible={!isSubmitting}
+         closeOnOutsideClick={!isDirty}
+      >
+         <DialogContent
+            size={size}
+            // O primeiro alvo da janela seria o X.
+            initialFocus={() =>
+               formRef.current?.querySelector<HTMLElement>(
+                  "input:enabled:not([readonly]), select:enabled"
+               ) ?? true
+            }
+         >
+            <DialogHeader className="px-5 py-3.5">
+               <DialogTitle className="sm:text-base">{titulo}</DialogTitle>
+            </DialogHeader>
+            <DialogBody className="px-5 py-4">
+               <form ref={formRef} id={id} noValidate onSubmit={enviar}>
+                  <fieldset disabled={gravando} className="min-w-0 space-y-3.5">
+                     {children}
+                  </fieldset>
+               </form>
+            </DialogBody>
+            <CadastroFooter
+               form={id}
+               readOnly={false}
+               ocupado={isSubmitting}
+               salvando={isSubmitting}
+               impedimento={
+                  isDirty
+                     ? undefined
+                     : novo
+                       ? "Preencha os dados"
+                       : SEM_ALTERACAO
+               }
+               textoExcluir={exclusao?.botao}
+               onExcluir={exclusao && (() => setPerguntando(true))}
+               onClose={fechar}
+            />
+            {exclusao && (
+               <ConfirmModal
+                  show={perguntando}
+                  title={exclusao.titulo}
+                  description={exclusao.descricao}
+                  icon={HiTrash}
+                  confirmButtonText={exclusao.botao ?? "Excluir"}
+                  confirmDisabled={exclusao.bloqueada}
+                  isLoading={excluindo}
+                  onClose={() => setPerguntando(false)}
+                  onConfirm={excluir}
+               />
+            )}
+            <ConfirmModal
+               show={descartando}
+               title="Descartar alterações?"
+               description={
+                  novo
+                     ? "O que você preencheu será perdido."
+                     : "O que você mudou será perdido."
+               }
+               onClose={() => setDescartando(false)}
+               onConfirm={onClose}
+               confirmButtonText="Descartar"
+               cancelButtonText="Continuar editando"
+            />
+         </DialogContent>
+      </Dialog>
+   );
+}

@@ -43,30 +43,29 @@ export function SelectAllHead({
 }
 
 /**
- * Linha de militar numa lista: caixa de seleção, as células da tela e a seta de
- * detalhes. A linha inteira aciona a seta, que segue sendo o único ponto de
- * teclado e leitor de tela.
+ * Linha de tabela que abre o item inteiro: as células da tela e a seta. Clicar em
+ * qualquer ponto aciona a seta, que segue sendo o único ponto de teclado e leitor
+ * de tela.
  */
-export function MilitarRow({
-   militar,
+export function LinhaLista({
+   nome,
+   title = `Detalhes de ${nome}`,
    href,
    onOpen,
-   checked,
-   onToggle,
+   className = "hover:bg-gray-50",
    children,
 }: {
-   militar: { posto: { short: string }; nome_guerra: string };
+   /** De quem são os detalhes, para o leitor de tela. */
+   nome: string;
+   title?: string;
    href?: string | null;
    /** No lugar do `href`: os detalhes abrem numa janela da própria tela. */
    onOpen?: () => void;
-   checked?: boolean;
-   /** Sem ele, a lista não tem caixas de seleção. */
-   onToggle?: () => void;
+   className?: string;
    children: ReactNode;
 }) {
    const linkRef = useRef<HTMLAnchorElement>(null);
    const botaoRef = useRef<HTMLButtonElement>(null);
-   const detalhes = `Detalhes de ${militar.nome_guerra.toUpperCase()}`;
    return (
       <TableRow
          onClick={(e) => {
@@ -90,13 +89,66 @@ export function MilitarRow({
                })
             );
          }}
+         className={cn(className, (href || onOpen) && "cursor-pointer")}
+      >
+         {children}
+         <TableCell className="text-right">
+            {href && (
+               <Link
+                  ref={linkRef}
+                  href={href}
+                  aria-label={`Detalhes de ${nome}`}
+                  title={title}
+                  className={SETA}
+               >
+                  <HiChevronRight className="h-4 w-4" />
+               </Link>
+            )}
+            {onOpen && (
+               <button
+                  ref={botaoRef}
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`Detalhes de ${nome}`}
+                  title={title}
+                  onClick={onOpen}
+                  className={SETA}
+               >
+                  <HiChevronRight className="h-4 w-4" />
+               </button>
+            )}
+         </TableCell>
+      </TableRow>
+   );
+}
+
+/** Linha de militar numa lista: caixa de seleção e as células da tela. */
+export function MilitarRow({
+   militar,
+   href,
+   onOpen,
+   checked,
+   onToggle,
+   children,
+}: {
+   militar: { posto: { short: string }; nome_guerra: string };
+   href?: string | null;
+   onOpen?: () => void;
+   checked?: boolean;
+   /** Sem ele, a lista não tem caixas de seleção. */
+   onToggle?: () => void;
+   children: ReactNode;
+}) {
+   return (
+      <LinhaLista
+         nome={militar.nome_guerra}
+         title={`Detalhes de ${militar.nome_guerra.toUpperCase()}`}
+         href={href}
+         onOpen={onOpen}
          // Marcada, a linha escurece no próprio tom sob o mouse.
-         className={cn(
-            checked
-               ? "bg-primary-50/60 hover:bg-primary-50"
-               : "hover:bg-gray-50",
-            (href || onOpen) && "cursor-pointer"
-         )}
+         className={
+            checked ? "bg-primary-50/60 hover:bg-primary-50" : undefined
+         }
       >
          {/* A `<label>` ocupa a célula inteira, para a sobra em volta do
              quadrinho também marcar em vez de ser área morta. */}
@@ -112,33 +164,7 @@ export function MilitarRow({
             </TableCell>
          )}
          {children}
-         <TableCell className="text-right">
-            {href && (
-               <Link
-                  ref={linkRef}
-                  href={href}
-                  aria-label={`Detalhes de ${militar.nome_guerra}`}
-                  title={detalhes}
-                  className={SETA}
-               >
-                  <HiChevronRight className="h-4 w-4" />
-               </Link>
-            )}
-            {onOpen && (
-               <button
-                  ref={botaoRef}
-                  type="button"
-                  aria-haspopup="dialog"
-                  aria-label={`Detalhes de ${militar.nome_guerra}`}
-                  title={detalhes}
-                  onClick={onOpen}
-                  className={SETA}
-               >
-                  <HiChevronRight className="h-4 w-4" />
-               </button>
-            )}
-         </TableCell>
-      </TableRow>
+      </LinhaLista>
    );
 }
 

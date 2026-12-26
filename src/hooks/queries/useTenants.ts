@@ -34,6 +34,9 @@ export function useTenants() {
 // Mutations
 // ========================================
 
+// O `onSuccess` das gravações devolve a promessa: a janela só fecha com a lista
+// recarregada, e reabrir não parte do dado antigo.
+
 export function useCreateTenant() {
    const queryClient = useQueryClient();
    return useMutation({
@@ -47,9 +50,8 @@ export function useCreateTenant() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: tenantKeys.list() });
-      },
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: tenantKeys.list() }),
    });
 }
 
@@ -72,9 +74,8 @@ export function useUpdateTenant() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: tenantKeys.list() });
-      },
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: tenantKeys.list() }),
    });
 }
 
@@ -92,9 +93,9 @@ export function useDeleteTenant() {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: tenantKeys.list() });
          // `tenant_projetos` cai em cascata: o catálogo de projetos perde o chip.
          queryClient.invalidateQueries({ queryKey: projetoKeys.all });
+         return queryClient.invalidateQueries({ queryKey: tenantKeys.list() });
       },
    });
 }

@@ -1,295 +1,167 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Badge } from "flowbite-react";
-import { FaPlane, FaPlus } from "react-icons/fa6";
-import { useToast } from "@/app/context/toast";
+import { useState } from "react";
+import { FaPlane, FaSitemap } from "react-icons/fa6";
+import PermDenied from "@/app/components/permDenied";
+import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
 import {
-   useProjetos,
-   useCreateProjeto,
-   useUpdateProjeto,
-   useDeleteProjeto,
-   useAssociarProjeto,
-   useDesassociarProjeto,
-   useTenants,
-} from "@/hooks/queries";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import type { ProjetoAdminOut, ProjetoCreate } from "services/routes/projetos";
-import {
-   ProjetosTable,
-   ProjetosTableSkeleton,
-} from "./components/ProjetosTable";
-import { ProjetoFormModal } from "./components/ProjetoFormModal";
-import { ProjetoTenantsModal } from "./components/ProjetoTenantsModal";
-import { tenantSigla } from "./components/TenantChip";
-import { formatProjetoSaveError } from "./projetoErrors";
+   ListaCadastro,
+   type ColunaCadastro,
+} from "@/components/lista/ListaCadastro";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useProjetos, useTenants } from "@/hooks/queries";
+import { cn } from "@/lib/utils";
+import type { ProjetoAdminOut } from "services/routes/projetos";
+import { ProjetoModal } from "./ProjetoModal";
+import { ProjetoOrgsModal } from "./ProjetoOrgsModal";
+import { TenantChip, tenantSigla } from "./TenantChip";
+
+const Simulador = ({ curto }: { curto?: boolean }) => (
+   <Badge className="shrink-0 bg-slate-100 text-slate-600" title="Simulador">
+      {curto ? "Sim" : "Simulador"}
+   </Badge>
+);
 
 /**
- * Catálogo global de projetos de aeronave (control-plane de sistema) e as
- * organizações que operam cada um (`tenant_projetos`). Cada org só enxerga e
- * cadastra a frota dos projetos associados a ela.
+ * Catálogo global de projetos de aeronave e as organizações que operam cada um
+ * (`tenant_projetos`): a org só enxerga e cadastra a frota dos projetos dela.
  */
-export default function AdminProjetosPage() {
-   const { push } = useToast();
+function Projetos() {
+   const consulta = useProjetos();
+   // Sem os tenants, os chips caem no id em caixa alta, e a falha é dita na
+   // janela de organizações.
+   const { data: tenants } = useTenants();
+   // Só o id: a janela acompanha as associações novas da lista.
+   const [orgsDe, setOrgsDe] = useState<string | null>(null);
 
-   const {
-      data: projetosData,
-      isLoading,
-      isFetching,
-      error,
-      refetch,
-   } = useProjetos();
-   const projetos = useMemo(() => projetosData ?? [], [projetosData]);
+   const tenantDe = (id: string) =>
+      tenants?.find((t) => t.organizacao_id === id);
+   const siglas = (ids: string[]) =>
+      ids.map((id) => tenantSigla(id, tenantDe(id))).join(", ");
+   const projetoDasOrgs = consulta.data?.find((p) => p.id_projeto === orgsDe);
 
-   // Query secundária: nome/tema das orgs nos chips e opções do select de
-   // associar. Sem ela os chips caem no id em caixa alta, e a falha é dita
-   // dentro do modal de organizações. Refetch que falha mantém o `data` e liga
-   // `isError`: só é bloqueante sem nada em cache.
-   const {
-      data: tenantsData,
-      isLoading: tenantsLoading,
-      isFetching: tenantsFetching,
-      isError: tenantsRefetchError,
-      refetch: refetchTenants,
-   } = useTenants();
-   const tenantsError = tenantsRefetchError && !tenantsData;
-   const tenants = useMemo(() => tenantsData ?? [], [tenantsData]);
-   const tenantsById = useMemo(
-      () => new Map(tenants.map((t) => [t.organizacao_id, t])),
-      [tenants]
-   );
-
-   const createMutation = useCreateProjeto();
-   const updateMutation = useUpdateProjeto();
-   const deleteMutation = useDeleteProjeto();
-   const associarMutation = useAssociarProjeto();
-   const desassociarMutation = useDesassociarProjeto();
-
-   const [showForm, setShowForm] = useState(false);
-   const [editando, setEditando] = useState<ProjetoAdminOut | null>(null);
-   const [excluindo, setExcluindo] = useState<ProjetoAdminOut | null>(null);
-   // Guarda só o id: o projeto do modal é derivado da lista, para refletir as
-   // associações novas depois de cada invalidação.
-   const [tenantsDeId, setTenantsDeId] = useState<string | null>(null);
-   const tenantsDe = projetos.find((p) => p.id_projeto === tenantsDeId) ?? null;
-
-   const isBusy =
-      createMutation.isPending ||
-      updateMutation.isPending ||
-      deleteMutation.isPending ||
-      associarMutation.isPending ||
-      desassociarMutation.isPending;
-
-   function sigla(id: string) {
-      return tenantSigla(id, tenantsById.get(id));
-   }
-
-   async function handleSubmit(data: ProjetoCreate) {
-      try {
-         if (editando) {
-            await updateMutation.mutateAsync({
-               idProjeto: editando.id_projeto,
-               data: { modelo: data.modelo },
-            });
-            push({ type: "success", message: "Projeto atualizado" });
-         } else {
-            await createMutation.mutateAsync(data);
-            push({ type: "success", message: "Projeto cadastrado" });
-         }
-         setShowForm(false);
-         setEditando(null);
-      } catch (err) {
-         push({
-            type: "error",
-            message: formatProjetoSaveError(err, "Erro ao salvar o projeto"),
-         });
-      }
-   }
-
-   async function handleDelete() {
-      if (!excluindo) return;
-      try {
-         await deleteMutation.mutateAsync(excluindo.id_projeto);
-         push({ type: "success", message: "Projeto excluído" });
-         setExcluindo(null);
-      } catch (err) {
-         push({
-            type: "error",
-            message: formatProjetoSaveError(err, "Erro ao excluir o projeto"),
-         });
-      }
-   }
-
-   async function handleAssociar(organizacaoId: string): Promise<boolean> {
-      if (!tenantsDe) return false;
-      try {
-         await associarMutation.mutateAsync({
-            organizacaoId,
-            idProjeto: tenantsDe.id_projeto,
-         });
-         push({
-            type: "success",
-            message: `${sigla(organizacaoId)} passa a operar o ${tenantsDe.modelo}`,
-         });
-         return true;
-      } catch (err) {
-         push({
-            type: "error",
-            message: formatProjetoSaveError(
-               err,
-               "Erro ao associar a organização"
+   const colunas: ColunaCadastro<ProjetoAdminOut>[] = [
+      {
+         label: "Projeto",
+         className: "w-28",
+         esqueleto: "w-6",
+         celula: (p) => (
+            <span className="font-mono font-bold text-slate-800">
+               {p.id_projeto}
+            </span>
+         ),
+      },
+      {
+         label: "Modelo",
+         esqueleto: "w-20",
+         celula: (p) => (
+            <span className="flex items-center gap-2 font-medium text-slate-800">
+               {p.modelo}
+               {p.is_sim && <Simulador />}
+            </span>
+         ),
+      },
+      {
+         label: "Organizações",
+         esqueleto: "h-5 w-24",
+         noCelular: true,
+         celula: ({ tenants: ids }) =>
+            ids.length === 0 ? (
+               <span className="text-slate-500">Nenhuma</span>
+            ) : (
+               // Uma linha só: o excedente vira "+N", com a lista no `title`.
+               <span className="flex items-center gap-1" title={siglas(ids)}>
+                  <span className="sr-only">{siglas(ids)}</span>
+                  {ids.slice(0, 3).map((id, i) => (
+                     <span
+                        key={id}
+                        aria-hidden
+                        className={cn(i > 0 && "max-md:hidden")}
+                     >
+                        <TenantChip id={id} tenant={tenantDe(id)} />
+                     </span>
+                  ))}
+                  {ids.length > 1 && (
+                     <span aria-hidden className="md:hidden">
+                        +{ids.length - 1}
+                     </span>
+                  )}
+                  {ids.length > 3 && (
+                     <span aria-hidden className="max-md:hidden">
+                        +{ids.length - 3}
+                     </span>
+                  )}
+               </span>
             ),
-         });
-         return false;
-      }
-   }
-
-   async function handleDesassociar(organizacaoId: string): Promise<boolean> {
-      if (!tenantsDe) return false;
-      try {
-         await desassociarMutation.mutateAsync({
-            organizacaoId,
-            idProjeto: tenantsDe.id_projeto,
-         });
-         push({
-            type: "success",
-            message: `${sigla(organizacaoId)} deixou de operar o ${tenantsDe.modelo}`,
-         });
-         return true;
-      } catch (err) {
-         push({
-            type: "error",
-            message: formatProjetoSaveError(
-               err,
-               "Erro ao desassociar a organização"
-            ),
-         });
-         return false;
-      }
-   }
-
-   const operadoras = excluindo?.tenants.length ?? 0;
+      },
+      {
+         label: "Ações",
+         oculto: true,
+         className: "w-12 pr-0",
+         esqueleto: "size-8",
+         noCelular: true,
+         celula: (p) => (
+            <Button
+               variant="ghost"
+               size="icon"
+               className="size-8"
+               aria-label={`Organizações que operam o ${p.modelo}`}
+               title="Organizações que operam"
+               onClick={() => setOrgsDe(p.id_projeto)}
+            >
+               <FaSitemap />
+            </Button>
+         ),
+      },
+   ];
 
    return (
-      <div className="space-y-2">
-         <PageHeader
-            tone="system"
-            icon={FaPlane}
-            section="Administração"
-            title="Projetos"
-         >
-            {projetosData && (
-               <Badge color="gray" size="sm" className="hidden sm:block">
-                  {projetosData.length}{" "}
-                  {projetosData.length === 1 ? "projeto" : "projetos"}
-               </Badge>
-            )}
-            <HeaderAction
-               icon={FaPlus}
-               label="Novo projeto"
-               variant="outline"
-               onClick={() => {
-                  setEditando(null);
-                  setShowForm(true);
-               }}
-            />
-         </PageHeader>
-
-         {/* Refetch que falhou com o catálogo em tela: mantém e avisa */}
-         {error && projetosData && (
-            <StaleNotice
-               message="Não foi possível atualizar o catálogo"
-               onRetry={refetch}
-               retrying={isFetching}
+      <ListaCadastro
+         icon={FaPlane}
+         title="Projetos"
+         nome="os projetos"
+         termo={["projeto", "projetos"]}
+         consulta={consulta}
+         chave={(p) => p.id_projeto}
+         rotulo={(p) => p.modelo}
+         colunas={colunas}
+         linha={(p) => (
+            <>
+               <span className="font-mono text-xs font-bold text-slate-800">
+                  {p.id_projeto}
+               </span>
+               <span
+                  className="truncate text-sm font-semibold text-slate-800"
+                  title={p.modelo}
+               >
+                  {p.modelo}
+               </span>
+               {p.is_sim && <Simulador curto />}
+            </>
+         )}
+         novo="Novo projeto"
+         vazio={{
+            title: "Nenhum projeto cadastrado",
+            description:
+               "Cadastre os projetos de aeronave e associe-os às organizações que os operam.",
+         }}
+         janela={(projeto, onClose) => (
+            <ProjetoModal projeto={projeto} onClose={onClose} />
+         )}
+      >
+         {projetoDasOrgs && (
+            <ProjetoOrgsModal
+               projeto={projetoDasOrgs}
+               onClose={() => setOrgsDe(null)}
             />
          )}
-
-         {isLoading ? (
-            <ProjetosTableSkeleton />
-         ) : error && !projetosData ? (
-            <ErrorState
-               title="Não foi possível carregar o catálogo de projetos"
-               error={error}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : projetos.length === 0 ? (
-            <EmptyState
-               icon={FaPlane}
-               title="Nenhum projeto cadastrado"
-               description="Cadastre os projetos de aeronave e associe-os às organizações que os operam."
-            />
-         ) : (
-            <ProjetosTable
-               projetos={projetos}
-               tenantsById={tenantsById}
-               isBusy={isBusy}
-               onTenants={(projeto) => setTenantsDeId(projeto.id_projeto)}
-               onEdit={(projeto) => {
-                  setEditando(projeto);
-                  setShowForm(true);
-               }}
-               onDelete={setExcluindo}
-            />
-         )}
-
-         <ProjetoFormModal
-            show={showForm}
-            projeto={editando}
-            isSaving={createMutation.isPending || updateMutation.isPending}
-            onClose={() => {
-               setShowForm(false);
-               setEditando(null);
-            }}
-            onSubmit={handleSubmit}
-         />
-
-         <ProjetoTenantsModal
-            projeto={tenantsDe}
-            tenants={tenants}
-            tenantsById={tenantsById}
-            tenantsLoading={tenantsLoading}
-            tenantsError={tenantsError}
-            tenantsFetching={tenantsFetching}
-            onRetryTenants={() => refetchTenants()}
-            associando={
-               associarMutation.isPending
-                  ? (associarMutation.variables?.organizacaoId ?? null)
-                  : null
-            }
-            removendo={
-               desassociarMutation.isPending
-                  ? (desassociarMutation.variables?.organizacaoId ?? null)
-                  : null
-            }
-            onClose={() => setTenantsDeId(null)}
-            onAssociar={handleAssociar}
-            onDesassociar={handleDesassociar}
-         />
-
-         <ConfirmModal
-            show={excluindo !== null}
-            title={`Excluir o projeto ${excluindo?.modelo ?? ""}?`}
-            description={
-               operadoras > 0
-                  ? `${
-                       operadoras === 1
-                          ? "Ainda há 1 organização associada — desassocie-a"
-                          : `Ainda há ${operadoras} organizações associadas — desassocie-as`
-                    } antes. Projeto com aeronaves ou tripulantes também não é excluído.`
-                  : "Projeto em uso por aeronaves ou tripulantes não é excluído — remova os vínculos antes."
-            }
-            isLoading={deleteMutation.isPending}
-            onClose={() => setExcluindo(null)}
-            onConfirm={handleDelete}
-            confirmButtonText="Excluir"
-            confirmDisabled={operadoras > 0}
-         />
-      </div>
+      </ListaCadastro>
    );
+}
+
+/** O catálogo de projetos recusa a leitura fora do contexto Sistema, e a recusa
+ *  leva a página ao 403: por isso a conferência vem antes da consulta. */
+export default function AdminProjetosPage() {
+   return useIsSystemAdmin() ? <Projetos /> : <PermDenied />;
 }

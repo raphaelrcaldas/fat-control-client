@@ -1,195 +1,71 @@
 "use client";
 
-import { useState } from "react";
-import { FaPlus } from "react-icons/fa6";
-import { Badge } from "flowbite-react";
 import { MdOutlineCategory } from "react-icons/md";
-import PermDenied from "@/app/components/permDenied";
-import { useIsSystemAdmin } from "@/app/(home)/hooks/useSystemAdmin";
-import { useToast } from "@/app/context/toast";
 import {
-   useTiposMissao,
-   useCreateTipoMissao,
-   useUpdateTipoMissao,
-   useDeleteTipoMissao,
-} from "@/hooks/queries/useTiposMissao";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
+   ListaCadastro,
+   type ColunaCadastro,
+} from "@/components/lista/ListaCadastro";
+import { useTiposMissao } from "@/hooks/queries/useTiposMissao";
 import type { TipoMissaoPublic } from "services/routes/estatistica/tiposMissao";
-import type { TipoMissaoFormData } from "./schemas/tipoMissaoSchema";
-import {
-   TiposMissaoTable,
-   TiposMissaoTableSkeleton,
-} from "./components/TiposMissaoTable";
-import { TipoMissaoFormModal } from "./components/TipoMissaoFormModal";
+import { TipoMissaoModal } from "./TipoMissaoModal";
 
-/**
- * Tipos de missão (control-plane de sistema).
- *
- * Tabela global, sem organização: o código classifica as etapas de todas as
- * unidades e alimenta editor de etapa, simulador, filtros e indicadores.
- */
+const COLUNAS: ColunaCadastro<TipoMissaoPublic>[] = [
+   {
+      label: "Código",
+      className: "w-28",
+      esqueleto: "w-10",
+      celula: (tipo) => (
+         <span className="font-mono font-bold text-slate-800">{tipo.cod}</span>
+      ),
+   },
+   {
+      label: "Descrição",
+      className: "max-w-0",
+      esqueleto: "w-48",
+      celula: (tipo) => (
+         <span className="block truncate text-slate-700" title={tipo.desc}>
+            {tipo.desc}
+         </span>
+      ),
+   },
+];
+
+/** Tabela global, sem organização: o código classifica as etapas de todas as
+ *  unidades e alimenta editor de etapa, simulador, filtros e indicadores. */
 export default function AdminTiposMissaoPage() {
-   const { push } = useToast();
-   const isSystemAdmin = useIsSystemAdmin();
-
-   const {
-      data: tiposData,
-      isLoading,
-      isFetching,
-      error,
-      refetch,
-   } = useTiposMissao();
-   const tipos = tiposData ?? [];
-   const createMutation = useCreateTipoMissao();
-   const updateMutation = useUpdateTipoMissao();
-   const deleteMutation = useDeleteTipoMissao();
-
-   const [showForm, setShowForm] = useState(false);
-   const [editando, setEditando] = useState<TipoMissaoPublic | null>(null);
-   const [excluindo, setExcluindo] = useState<TipoMissaoPublic | null>(null);
-
-   const isSaving = createMutation.isPending || updateMutation.isPending;
-   const isBusy = isSaving || deleteMutation.isPending;
-
-   function fecharForm() {
-      setShowForm(false);
-      setEditando(null);
-   }
-
-   /** Rejeita em falha: o modal mostra o erro e mantém o formulário aberto. */
-   async function handleSubmit(data: TipoMissaoFormData) {
-      if (editando) {
-         // PUT parcial: só o que mudou viaja.
-         const mudancas = {
-            ...(data.cod !== editando.cod && { cod: data.cod }),
-            ...(data.desc !== editando.desc && { desc: data.desc }),
-         };
-         // Só espaço nas pontas deixa o form "sujo", mas o zod apara: não há
-         // o que enviar.
-         if (Object.keys(mudancas).length === 0) {
-            fecharForm();
-            return;
-         }
-         await updateMutation.mutateAsync({ id: editando.id, data: mudancas });
-         push({ type: "success", message: "Tipo de missão atualizado" });
-      } else {
-         await createMutation.mutateAsync(data);
-         push({ type: "success", message: "Tipo de missão cadastrado" });
-      }
-      fecharForm();
-   }
-
-   async function handleDelete() {
-      if (!excluindo) return;
-      try {
-         await deleteMutation.mutateAsync(excluindo.id);
-         push({ type: "success", message: "Tipo de missão removido" });
-         setExcluindo(null);
-      } catch (err) {
-         // 409 "em uso por etapas" vem pronto do backend — não replicamos a
-         // regra aqui.
-         push({
-            type: "error",
-            message:
-               err instanceof Error
-                  ? err.message
-                  : "Erro ao remover o tipo de missão",
-         });
-      }
-   }
-
-   // A leitura é aberta na API; gravar exige admin de sistema
-   if (!isSystemAdmin) return <PermDenied />;
+   const consulta = useTiposMissao();
 
    return (
-      <div className="space-y-2">
-         <PageHeader
-            tone="system"
-            icon={MdOutlineCategory}
-            section="Administração"
-            title="Tipos de Missão"
-         >
-            {tiposData && (
-               <Badge color="gray" size="sm" className="hidden sm:block">
-                  {tipos.length} {tipos.length === 1 ? "tipo" : "tipos"}
-               </Badge>
-            )}
-            <HeaderAction
-               icon={FaPlus}
-               label="Novo tipo"
-               variant="outline"
-               onClick={() => {
-                  setEditando(null);
-                  setShowForm(true);
-               }}
-            />
-         </PageHeader>
-
-         {/* Refetch que falhou com a lista em tela: mantém e avisa */}
-         {error && tiposData && (
-            <StaleNotice
-               message="Não foi possível atualizar os tipos de missão"
-               onRetry={refetch}
-               retrying={isFetching}
-            />
+      <ListaCadastro
+         icon={MdOutlineCategory}
+         title="Tipos de Missão"
+         nome="os tipos de missão"
+         termo={["tipo", "tipos"]}
+         consulta={consulta}
+         chave={(tipo) => tipo.id}
+         rotulo={(tipo) => tipo.cod}
+         colunas={COLUNAS}
+         linha={(tipo) => (
+            <>
+               <span className="font-mono text-xs font-bold text-slate-800">
+                  {tipo.cod}
+               </span>
+               <span
+                  className="min-w-0 flex-1 truncate text-xs text-slate-700"
+                  title={tipo.desc}
+               >
+                  {tipo.desc}
+               </span>
+            </>
          )}
-
-         {isLoading ? (
-            <TiposMissaoTableSkeleton />
-         ) : error && !tiposData ? (
-            <ErrorState
-               title="Não foi possível carregar os tipos de missão"
-               error={error}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : tipos.length === 0 ? (
-            <EmptyState
-               icon={MdOutlineCategory}
-               title="Nenhum tipo de missão cadastrado"
-               description="Cadastre os tipos usados para classificar as etapas."
-            />
-         ) : (
-            <TiposMissaoTable
-               tipos={tipos}
-               isBusy={isBusy}
-               onEdit={(tipo) => {
-                  setEditando(tipo);
-                  setShowForm(true);
-               }}
-               onDelete={setExcluindo}
-            />
+         novo="Novo tipo"
+         vazio={{
+            title: "Nenhum tipo de missão cadastrado",
+            description: "Cadastre os tipos usados para classificar as etapas.",
+         }}
+         janela={(tipo, onClose) => (
+            <TipoMissaoModal tipo={tipo} onClose={onClose} />
          )}
-
-         <TipoMissaoFormModal
-            show={showForm}
-            tipo={editando}
-            isSaving={isSaving}
-            onClose={fecharForm}
-            onSubmit={handleSubmit}
-         />
-
-         <ConfirmModal
-            show={excluindo !== null}
-            title={`Remover o tipo ${excluindo?.cod ?? ""}?`}
-            description={
-               <>
-                  <span className="block font-medium text-slate-700">
-                     {excluindo?.desc}
-                  </span>
-                  Tipo em uso por etapas não é removido.
-               </>
-            }
-            isLoading={deleteMutation.isPending}
-            onClose={() => setExcluindo(null)}
-            onConfirm={handleDelete}
-            confirmButtonText="Remover"
-         />
-      </div>
+      />
    );
 }

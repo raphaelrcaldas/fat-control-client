@@ -14,6 +14,7 @@
 export type { FuncType, PosicaoABordo } from "./types/func.types";
 
 export interface FuncColorSet {
+   label: string;
    bg: string;
    border: string;
    text: string;
@@ -23,6 +24,7 @@ export interface FuncColorSet {
 
 export const FUNC_COLORS: Record<string, FuncColorSet> = {
    blue: {
+      label: "Azul",
       bg: "bg-blue-50/60",
       border: "border-blue-200",
       text: "text-blue-700",
@@ -30,6 +32,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-blue-500",
    },
    amber: {
+      label: "Âmbar",
       bg: "bg-amber-50/60",
       border: "border-amber-200",
       text: "text-amber-700",
@@ -37,6 +40,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-amber-500",
    },
    emerald: {
+      label: "Esmeralda",
       bg: "bg-emerald-50/60",
       border: "border-emerald-200",
       text: "text-emerald-700",
@@ -44,6 +48,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-emerald-500",
    },
    cyan: {
+      label: "Ciano",
       bg: "bg-cyan-50/60",
       border: "border-cyan-200",
       text: "text-cyan-700",
@@ -51,6 +56,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-cyan-500",
    },
    red: {
+      label: "Vermelho",
       bg: "bg-red-50/60",
       border: "border-red-200",
       text: "text-red-700",
@@ -58,6 +64,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-red-500",
    },
    purple: {
+      label: "Roxo",
       bg: "bg-purple-50/60",
       border: "border-purple-200",
       text: "text-purple-700",
@@ -65,6 +72,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-purple-500",
    },
    pink: {
+      label: "Rosa",
       bg: "bg-pink-50/60",
       border: "border-pink-200",
       text: "text-pink-700",
@@ -72,6 +80,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       bar: "bg-pink-500",
    },
    gray: {
+      label: "Cinza",
       bg: "bg-gray-50/60",
       border: "border-gray-200",
       text: "text-gray-700",
@@ -80,8 +89,10 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
    },
 };
 
-/** Cores disponíveis para o cadastro do catálogo (/admin/funcoes). */
-export const FUNC_CORES = Object.keys(FUNC_COLORS);
+/** Cores oferecidas no cadastro do catálogo (/admin/funcoes). */
+export const FUNC_CORES = Object.entries(FUNC_COLORS).map(
+   ([value, { label }]) => ({ value, label })
+);
 
 /**
  * Conjunto de classes da cor. Cor desconhecida (ou função ainda não

@@ -41,8 +41,8 @@ export function useOrganizacoes() {
  * Cadastrar organização.
  *
  * Falha vira `ApiError` para preservar o dict `errors` do 422 (campo →
- * mensagem), consumido em `organizacaoErrors` para marcar os inputs do
- * formulário.
+ * mensagem), que a janela devolve aos campos. O `onSuccess` devolve a promessa:
+ * a janela só fecha com a lista recarregada, e reabrir não parte do dado antigo.
  */
 export function useCreateOrganizacao() {
    const queryClient = useQueryClient();
@@ -57,9 +57,8 @@ export function useCreateOrganizacao() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: organizacaoKeys.list() });
-      },
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: organizacaoKeys.list() }),
    });
 }
 
@@ -83,9 +82,8 @@ export function useUpdateOrganizacao() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: organizacaoKeys.list() });
-      },
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: organizacaoKeys.list() }),
    });
 }
 
@@ -103,8 +101,7 @@ export function useDeleteOrganizacao() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: organizacaoKeys.list() });
-      },
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: organizacaoKeys.list() }),
    });
 }

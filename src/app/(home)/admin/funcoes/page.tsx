@@ -1,202 +1,166 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "flowbite-react";
-import { useToast } from "@/app/context/toast";
+import { FaListOl, FaUserGroup } from "react-icons/fa6";
 import {
-   useFuncoesCatalogo,
-   useCreateFuncao,
-   useUpdateFuncao,
-   useDeleteFuncao,
-   useSetFuncaoPosicoes,
-} from "@/hooks/queries";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { FaPlus, FaUserGroup } from "react-icons/fa6";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import type {
-   Funcao,
-   FuncaoPosicaoInput,
-   FuncaoUpsert,
-} from "services/routes/funcs";
-import { FuncoesTable, FuncoesTableSkeleton } from "./components/FuncoesTable";
-import { FuncaoFormModal } from "./components/FuncaoFormModal";
-import { PosicoesModal } from "./components/PosicoesModal";
+   ListaCadastro,
+   type ColunaCadastro,
+} from "@/components/lista/ListaCadastro";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getFuncColors } from "@/constants/tripulantes/funcoes";
+import { useFuncoesCatalogo } from "@/hooks/queries";
+import { cn } from "@/lib/utils";
+import type { Funcao } from "services/routes/funcs";
+import { FuncaoModal } from "./FuncaoModal";
+import { PosicoesModal } from "./PosicoesModal";
 
-/**
- * Catálogo de funções de tripulante (control-plane de sistema).
- *
- * Cada unidade escolhe em /config quais dessas funções opera — aqui só se
- * mantém o catálogo comum: código, rótulo, cor e posições a bordo.
- */
+const Codigo = ({ funcao }: { funcao: Funcao }) => (
+   <span
+      className={cn(
+         "grid size-8 shrink-0 place-items-center rounded-md text-xs font-bold uppercase",
+         getFuncColors(funcao.cor).badge
+      )}
+   >
+      {funcao.cod}
+   </span>
+);
+
+const Posicoes = ({ funcao }: { funcao: Funcao }) =>
+   funcao.posicoes.length > 0 ? (
+      <span className="flex flex-wrap gap-1">
+         {funcao.posicoes.map((p) => (
+            <span
+               key={p.id}
+               title={p.nome}
+               className="rounded border border-slate-200 bg-slate-50 px-1.5 text-xs leading-5 font-semibold text-slate-700"
+            >
+               {p.cod}
+            </span>
+         ))}
+      </span>
+   ) : (
+      <span className="text-slate-500">
+         {funcao.esporadica ? "Esporádica, sem controle" : "Nenhuma"}
+      </span>
+   );
+
+/** Catálogo comum a todas as unidades; cada uma escolhe em `/config` quais
+ *  opera. */
 export default function AdminFuncoesPage() {
-   const { push } = useToast();
-
-   const {
-      data: funcoesData,
-      isLoading,
-      isFetching,
-      error,
-      refetch,
-   } = useFuncoesCatalogo(true);
-   const funcoes = funcoesData ?? [];
-   const createMutation = useCreateFuncao();
-   const updateMutation = useUpdateFuncao();
-   const deleteMutation = useDeleteFuncao();
-   const posicoesMutation = useSetFuncaoPosicoes();
-
-   const [showForm, setShowForm] = useState(false);
-   const [editando, setEditando] = useState<Funcao | null>(null);
+   const consulta = useFuncoesCatalogo(true);
    const [posicoesDe, setPosicoesDe] = useState<Funcao | null>(null);
-   const [excluindo, setExcluindo] = useState<Funcao | null>(null);
 
-   const isBusy =
-      createMutation.isPending ||
-      updateMutation.isPending ||
-      deleteMutation.isPending ||
-      posicoesMutation.isPending;
-
-   function erro(err: unknown, fallback: string) {
-      push({
-         type: "error",
-         message: err instanceof Error ? err.message : fallback,
-      });
-   }
-
-   async function handleSubmit(data: FuncaoUpsert & { cod: string }) {
-      const { cod, ...resto } = data;
-      try {
-         if (editando) {
-            await updateMutation.mutateAsync({ cod, data: resto });
-            push({ type: "success", message: "Função atualizada" });
-         } else {
-            await createMutation.mutateAsync(data);
-            push({ type: "success", message: "Função cadastrada" });
-         }
-         setShowForm(false);
-         setEditando(null);
-      } catch (err) {
-         erro(err, "Erro ao salvar a função");
-      }
-   }
-
-   async function handlePosicoes(posicoes: FuncaoPosicaoInput[]) {
-      if (!posicoesDe) return;
-      try {
-         await posicoesMutation.mutateAsync({
-            cod: posicoesDe.cod,
-            posicoes,
-         });
-         push({ type: "success", message: "Posições a bordo atualizadas" });
-         setPosicoesDe(null);
-      } catch (err) {
-         erro(err, "Erro ao salvar as posições");
-      }
-   }
-
-   async function handleDelete() {
-      if (!excluindo) return;
-      try {
-         await deleteMutation.mutateAsync(excluindo.cod);
-         push({ type: "success", message: "Função removida" });
-         setExcluindo(null);
-      } catch (err) {
-         erro(err, "Erro ao remover a função");
-      }
-   }
+   const colunas: ColunaCadastro<Funcao>[] = [
+      {
+         label: "Código",
+         className: "w-20",
+         esqueleto: "size-8",
+         celula: (f) => <Codigo funcao={f} />,
+      },
+      {
+         label: "Nome",
+         esqueleto: "w-28",
+         celula: (f) => (
+            <span className="font-medium text-slate-800">{f.nome}</span>
+         ),
+      },
+      { label: "Curto", esqueleto: "w-16", celula: (f) => f.nome_curto },
+      {
+         label: "Ordem",
+         className: "w-20 tabular-nums",
+         esqueleto: "w-4",
+         celula: (f) => f.ordem,
+      },
+      {
+         label: "Posições a bordo",
+         esqueleto: "h-5 w-32",
+         celula: (f) => <Posicoes funcao={f} />,
+      },
+      {
+         label: "Situação",
+         className: "w-24",
+         esqueleto: "h-5 w-12",
+         celula: (f) => (
+            <Badge
+               className={
+                  f.active
+                     ? "bg-green-100 text-green-800"
+                     : "bg-slate-100 text-slate-600"
+               }
+            >
+               {f.active ? "Ativa" : "Inativa"}
+            </Badge>
+         ),
+      },
+      {
+         label: "Ações",
+         oculto: true,
+         className: "w-12 pr-0",
+         esqueleto: "size-8",
+         noCelular: true,
+         celula: (f) => (
+            <Button
+               variant="ghost"
+               size="icon"
+               className="size-8"
+               aria-label={`Posições a bordo de ${f.nome}`}
+               title="Posições a bordo"
+               onClick={() => setPosicoesDe(f)}
+            >
+               <FaListOl />
+            </Button>
+         ),
+      },
+   ];
 
    return (
-      <div className="space-y-2">
-         <PageHeader
-            tone="system"
-            icon={FaUserGroup}
-            section="Administração"
-            title="Funções"
-         >
-            {funcoesData && (
-               <Badge color="gray" size="sm" className="hidden sm:block">
-                  {funcoes.length} {funcoes.length === 1 ? "função" : "funções"}
-               </Badge>
-            )}
-            <HeaderAction
-               icon={FaPlus}
-               label="Nova função"
-               variant="outline"
-               onClick={() => {
-                  setEditando(null);
-                  setShowForm(true);
-               }}
-            />
-         </PageHeader>
-
-         {/* Refetch que falhou com o catálogo em tela: mantém e avisa */}
-         {error && funcoesData && (
-            <StaleNotice
-               message="Não foi possível atualizar o catálogo"
-               onRetry={refetch}
-               retrying={isFetching}
+      <ListaCadastro
+         icon={FaUserGroup}
+         title="Funções"
+         nome="as funções"
+         termo={["função", "funções"]}
+         consulta={consulta}
+         chave={(f) => f.cod}
+         rotulo={(f) => f.nome}
+         colunas={colunas}
+         linha={(f) => (
+            <>
+               <Codigo funcao={f} />
+               <span className="min-w-0 flex-1 text-xs">
+                  <span className="flex items-center gap-2">
+                     <span
+                        className="truncate text-sm font-semibold text-slate-800"
+                        title={f.nome}
+                     >
+                        {f.nome}
+                     </span>
+                     {!f.active && (
+                        <Badge className="bg-slate-100 text-slate-600">
+                           Inativa
+                        </Badge>
+                     )}
+                  </span>
+                  <Posicoes funcao={f} />
+               </span>
+            </>
+         )}
+         linhasNoCelular={2}
+         novo="Nova função"
+         vazio={{
+            title: "Nenhuma função cadastrada",
+            description: "Cadastre as funções que as unidades podem operar.",
+         }}
+         janela={(funcao, onClose) => (
+            <FuncaoModal funcao={funcao} onClose={onClose} />
+         )}
+      >
+         {posicoesDe && (
+            <PosicoesModal
+               funcao={posicoesDe}
+               onClose={() => setPosicoesDe(null)}
             />
          )}
-
-         {isLoading ? (
-            <FuncoesTableSkeleton />
-         ) : error && !funcoesData ? (
-            <ErrorState
-               title="Não foi possível carregar o catálogo de funções"
-               error={error}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : funcoes.length === 0 ? (
-            <EmptyState
-               icon={FaUserGroup}
-               title="Nenhuma função cadastrada"
-               description="Cadastre as funções que as unidades podem operar."
-            />
-         ) : (
-            <FuncoesTable
-               funcoes={funcoes}
-               isBusy={isBusy}
-               onEdit={(funcao) => {
-                  setEditando(funcao);
-                  setShowForm(true);
-               }}
-               onPosicoes={setPosicoesDe}
-               onDelete={setExcluindo}
-            />
-         )}
-
-         <FuncaoFormModal
-            show={showForm}
-            funcao={editando}
-            isSaving={createMutation.isPending || updateMutation.isPending}
-            onClose={() => {
-               setShowForm(false);
-               setEditando(null);
-            }}
-            onSubmit={handleSubmit}
-         />
-
-         <PosicoesModal
-            show={posicoesDe !== null}
-            funcao={posicoesDe}
-            isSaving={posicoesMutation.isPending}
-            onClose={() => setPosicoesDe(null)}
-            onSubmit={handlePosicoes}
-         />
-
-         <ConfirmModal
-            show={excluindo !== null}
-            title={`Remover a função ${excluindo?.nome ?? ""}?`}
-            description="Função em uso por tripulante ou unidade não é removida — nesse caso, desative-a."
-            isLoading={deleteMutation.isPending}
-            onClose={() => setExcluindo(null)}
-            onConfirm={handleDelete}
-            confirmButtonText="Remover"
-         />
-      </div>
+      </ListaCadastro>
    );
 }
