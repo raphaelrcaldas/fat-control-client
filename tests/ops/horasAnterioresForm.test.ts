@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
    comLinha,
-   alterarData,
-   alterarObs,
+   alterarCadastro,
    conflitoComData,
    errosDaApi,
    mensagemDeFalha,
@@ -241,7 +240,7 @@ describe("alteração sobre o cadastro atual", () => {
          : preparo;
 
    it("preserva o que está gravado e muda só o pedido", () => {
-      expect(alterarObs(atual, "nova")).toEqual({
+      expect(alterarCadastro(atual, { obs: "nova" }, false)).toEqual({
          payload: { ...payloadDe(cadastroDe(atual)), obs: "nova" },
       });
       expect(projetos(removerLinha(atual, "C8"))).toEqual(["S8"]);
@@ -251,14 +250,16 @@ describe("alteração sobre o cadastro atual", () => {
       expect(
          salvarLinha(atual, linha({ projeto: "S8" }), { original: "S8" })
       ).toMatchObject({ indice: 1 });
-      expect(alterarData(atual, "2026-07-01", false)).toMatchObject({
+      expect(
+         alterarCadastro(atual, { data: "2026-07-01" }, false)
+      ).toMatchObject({
          payload: { data_cadastro: "2026-07-01", obs: "de fora" },
       });
    });
 
    it("cadastro excluído por fora descarta linha, observação e remoção", () => {
       const conflito = { conflito: "excluido" };
-      expect(alterarObs(excluido, "x")).toEqual(conflito);
+      expect(alterarCadastro(excluido, { obs: "x" }, false)).toEqual(conflito);
       expect(removerLinha(excluido, "C8")).toEqual(conflito);
       expect(salvarLinha(excluido, linha(), { original: "C8" })).toEqual(
          conflito
@@ -281,13 +282,13 @@ describe("alteração sobre o cadastro atual", () => {
    });
 
    it("a data não recria o excluído nem sobrescreve o criado por fora", () => {
-      expect(alterarData(excluido, "2026-07-01", false)).toEqual({
+      expect(alterarCadastro(excluido, { data: "2026-07-01" }, false)).toEqual({
          conflito: "excluido",
       });
-      expect(alterarData(atual, "2026-07-01", true)).toEqual({
+      expect(alterarCadastro(atual, { data: "2026-07-01" }, true)).toEqual({
          conflito: "ja-criado",
       });
-      expect(alterarData(excluido, "2026-07-01", true)).toEqual({
+      expect(alterarCadastro(excluido, { data: "2026-07-01" }, true)).toEqual({
          payload: {
             data_cadastro: "2026-07-01",
             obs: null,
@@ -302,7 +303,9 @@ describe("alteração sobre o cadastro atual", () => {
       expect(salvarLinha(antecipado, linha(), {})).toMatchObject({
          erros: { ultimoVoo: "Deve ser anterior à data de cadastro" },
       });
-      expect(alterarData(atual, "2026-05-01", false)).toHaveProperty("recusa");
+      expect(
+         alterarCadastro(atual, { data: "2026-05-01" }, false)
+      ).toHaveProperty("recusa");
    });
 });
 

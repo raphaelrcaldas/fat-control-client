@@ -17,12 +17,13 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { HorasAnteriores } from "services/routes/ops/horasAnteriores";
 
-const { get, put, del, empilhar, estado } = vi.hoisted(() => ({
+const { get, put, del, patch, empilhar, estado } = vi.hoisted(() => ({
    get: vi.fn(),
    put: vi.fn(),
    del: vi.fn(),
+   patch: vi.fn(),
    empilhar: vi.fn(),
-   estado: { podeVer: true, carregando: false },
+   estado: { podeVer: true, carregando: false, unidade: "11gt" },
 }));
 
 vi.mock("next/navigation", async () => {
@@ -66,17 +67,30 @@ vi.mock("@/hooks/queries/useTrips", () => ({
          : {
               trig: "abc",
               active: true,
-              user: { posto: { short: "1t" }, nome_guerra: "fulano" },
+              func: "pil",
+              oper: "in",
+              proj: "kc-390",
+              data_op: "2025-03-21",
+              user: {
+                 id: 7,
+                 unidade: estado.unidade,
+                 posto: { short: "1t" },
+                 nome_guerra: "fulano",
+                 nome_completo: "fulano de tal",
+              },
            },
       isLoading: estado.carregando,
       isError: false,
       isFetching: false,
       refetch: vi.fn(),
    }),
-   usePatchTrip: () => ({ mutateAsync: vi.fn(), isPending: false }),
+   usePatchTrip: () => ({ mutateAsync: patch, isPending: false }),
 }));
-vi.mock("@/app/(home)/ops/trip/[id]/components/TripReadView", () => ({
-   TripReadView: () => <p>conteúdo dados</p>,
+vi.mock("@/hooks/queries", () => ({
+   useFuncoes: () => ({ label: (cod: string) => cod.toUpperCase() }),
+}));
+vi.mock("@/app/(home)/ops/trip/[id]/components/TripEditModal", () => ({
+   TripEditModal: () => null,
 }));
 vi.mock("@/app/(home)/ops/trip/[id]/components/TripAudit", () => ({
    TripAudit: () => <p>conteúdo histórico</p>,
@@ -110,6 +124,7 @@ beforeEach(() => {
    reiniciar();
    estado.podeVer = true;
    estado.carregando = false;
+   estado.unidade = "11gt";
    client = new QueryClient();
    get.mockResolvedValue(CADASTRO);
 });
@@ -143,14 +158,8 @@ async function navegar(query: string) {
    await assentar();
 }
 
-const nav = () =>
-   screen.getByRole("navigation", { name: "Abas do tripulante" });
-const aba = (nome: string) => within(nav()).getByRole("button", { name: nome });
-const ativa = () =>
-   within(nav())
-      .getAllByRole("button")
-      .filter((b) => b.getAttribute("aria-current") === "page")
-      .map((b) => b.textContent);
+const aba = (name: string) => screen.getByRole("tab", { name });
+const ativa = () => screen.getByRole("tab", { selected: true }).textContent;
 
 async function clicar(el: HTMLElement) {
    await act(async () => {
@@ -164,38 +173,78 @@ const escondido = (el: Element) => !!el.closest("[hidden]");
 
 describe("deeplink", () => {
    it.each([
-      ["", "Dados Cadastrais"],
-      ["tab=horas", "Horas anteriores"],
+      ["", "Dados e horas"],
+      // Link antigo: as horas passaram para a primeira aba.
+      ["tab=horas", "Dados e horas"],
       ["tab=historico", "Histórico"],
-      ["tab=nao-existe", "Dados Cadastrais"],
+      ["tab=nao-existe", "Dados e horas"],
    ])("'%s' abre %s", async (query, nome) => {
       await abrir(query);
 
-      expect(ativa()).toEqual([nome]);
-      expect(!!screen.queryByText("conteúdo dados")).toBe(
-         nome === "Dados Cadastrais"
-      );
+      expect(ativa()).toBe(nome);
       expect(!!screen.queryByText("conteúdo histórico")).toBe(
          nome === "Histórico"
       );
-      expect(!!screen.queryByText("extrato")).toBe(nome === "Horas anteriores");
+      for (const texto of ["KC-390", "extrato"])
+         expect(escondido(screen.getAllByText(texto)[0])).toBe(
+            nome === "Histórico"
+         );
    });
 
-   it("aba sem permissão cai em dados; quando a permissão chega, abre", async () => {
+   it("sem permissão de ver, só os dados; quando ela chega, abre", async () => {
       estado.podeVer = false;
-      const tela = await abrir("tab=horas");
+      const tela = await abrir("tab=historico");
 
-      expect(ativa()).toEqual(["Dados Cadastrais"]);
-      screen.getByText("conteúdo dados");
+      expect(ativa()).toBe("Dados cadastrais");
+      expect(screen.getAllByRole("tab")).toHaveLength(1);
+      expect(screen.queryByText("Horas anteriores")).toBeNull();
       expect(get).not.toHaveBeenCalled();
 
       estado.podeVer = true;
       tela.atualizar();
       await assentar();
 
-      expect(ativa()).toEqual(["Horas anteriores"]);
-      expect(escondido(screen.getByText("extrato"))).toBe(false);
+      expect(ativa()).toBe("Histórico");
       expect(escritas).toEqual([]);
+   });
+});
+
+describe("menu", () => {
+   const abrirMenu = async () => {
+      await clicar(botao("Mais ações"));
+      await assentar();
+   };
+   const link = () =>
+      screen.queryByRole("menuitem", { name: "Ver cadastro do usuário" });
+
+   it("leva ao cadastro do usuário da própria unidade", async () => {
+      await abrir();
+      await abrirMenu();
+      expect(link()?.getAttribute("href")).toBe("/users/7");
+   });
+
+   it("não oferece o cadastro de quem é de outra unidade", async () => {
+      estado.unidade = "1gtt";
+      await abrir();
+      await abrirMenu();
+      expect(link()).toBeNull();
+   });
+
+   it("só desativa depois de confirmar", async () => {
+      await abrir();
+      await abrirMenu();
+      await clicar(
+         screen.getByRole("menuitem", { name: "Desativar tripulante" })
+      );
+      await assentar();
+      expect(patch).not.toHaveBeenCalled();
+
+      await clicar(noModal().getByRole("button", { name: "Desativar" }));
+      await assentar();
+      expect(patch).toHaveBeenCalledExactlyOnceWith({
+         id: 1,
+         data: { active: false },
+      });
    });
 });
 
@@ -204,14 +253,14 @@ describe("clique e histórico", () => {
       await abrir("origem=lista");
       await clicar(aba("Histórico"));
 
-      expect(ativa()).toEqual(["Histórico"]);
+      expect(ativa()).toBe("Histórico");
       await clicar(aba("Histórico"));
       expect(empilhar.mock.calls).toEqual([
          ["/ops/trip/1?origem=lista&tab=historico"],
       ]);
       await comitarEAguardar();
 
-      expect(ativa()).toEqual(["Histórico"]);
+      expect(ativa()).toBe("Histórico");
       screen.getByText("conteúdo histórico");
       await clicar(aba("Histórico"));
       expect(empilhar).toHaveBeenCalledTimes(1);
@@ -220,7 +269,7 @@ describe("clique e histórico", () => {
 
    it("dados sai da URL e preserva os outros parâmetros", async () => {
       await abrir("origem=lista&tab=historico");
-      await clicar(aba("Dados Cadastrais"));
+      await clicar(aba("Dados e horas"));
 
       expect(empilhar.mock.calls).toEqual([["/ops/trip/1?origem=lista"]]);
    });
@@ -228,38 +277,17 @@ describe("clique e histórico", () => {
    it("voltar e avançar trocam a aba", async () => {
       await abrir();
       await navegar("tab=historico");
-      expect(ativa()).toEqual(["Histórico"]);
-      await navegar("tab=horas");
-      expect(ativa()).toEqual(["Horas anteriores"]);
-      expect(escondido(screen.getByText("extrato"))).toBe(false);
+      expect(ativa()).toBe("Histórico");
       await navegar("");
-      expect(ativa()).toEqual(["Dados Cadastrais"]);
-      expect(escondido(screen.getByText("extrato"))).toBe(true);
+      expect(ativa()).toBe("Dados e horas");
+      expect(escondido(screen.getByText("extrato"))).toBe(false);
       expect(escritas).toEqual([]);
-   });
-
-   it("o campo aberto sobrevive à troca de aba", async () => {
-      await abrir("tab=horas");
-      await clicar(botao("Editar Observação"));
-      fireEvent.change(screen.getByRole("textbox", { name: "Observação" }), {
-         target: { value: "rascunho" },
-      });
-      await clicar(aba("Dados Cadastrais"));
-      await comitarEAguardar();
-      await clicar(aba("Horas anteriores"));
-      await comitarEAguardar();
-
-      expect(
-         screen.getByRole<HTMLTextAreaElement>("textbox", {
-            name: "Observação",
-         }).value
-      ).toBe("rascunho");
    });
 });
 
 describe("modal aberto ao voltar", () => {
    it("some com a aba e volta com o digitado", async () => {
-      await abrir("tab=horas");
+      await abrir();
       await clicar(botao("Adicionar projeto"));
       fireEvent.change(noModal().getByLabelText("Projeto"), {
          target: { value: "C1" },
@@ -269,14 +297,14 @@ describe("modal aberto ao voltar", () => {
          { target: { value: "12:30" } }
       );
 
-      await navegar("");
+      await navegar("tab=historico");
 
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(document.body.style.overflow).toBe("");
       expect(put).not.toHaveBeenCalled();
       expect(escondido(document.activeElement!)).toBe(false);
 
-      await navegar("tab=horas");
+      await navegar("");
 
       expect(noModal().getByLabelText<HTMLSelectElement>("Projeto").value).toBe(
          "C1"
@@ -288,20 +316,16 @@ describe("modal aberto ao voltar", () => {
       ).toBe("12:30");
    });
 
-   it.each([
-      ["remover", "Remover KC-390", "Remover projeto?"],
-      ["excluir", "Excluir", "Excluir horas anteriores?"],
-   ])("a confirmação de %s some e volta", async (_, gatilho, titulo) => {
-      await abrir("tab=horas");
-      await clicar(botao(gatilho));
-      noModal().getByText(titulo);
+   it("a confirmação de remover some e volta", async () => {
+      await abrir();
+      await clicar(botao("Remover KC-390"));
+      noModal().getByText("Remover projeto?");
 
-      await navegar("");
+      await navegar("tab=historico");
       expect(screen.queryByRole("dialog")).toBeNull();
-      await navegar("tab=horas");
-      noModal().getByText(titulo);
+      await navegar("");
+      noModal().getByText("Remover projeto?");
       expect(put).not.toHaveBeenCalled();
-      expect(del).not.toHaveBeenCalled();
    });
 
    it("gravação que termina com a aba escondida não puxa o foco para ela", async () => {
@@ -312,41 +336,31 @@ describe("modal aberto ao voltar", () => {
                responder = () => resolve({ data: CADASTRO });
             })
       );
-      await abrir("tab=horas");
+      await abrir();
       await clicar(botao("Editar KC-390"));
       await clicar(noModal().getByRole("button", { name: "Salvar" }));
       await assentar();
-      await navegar("");
+      await navegar("tab=historico");
       await act(async () => responder());
       await assentar();
 
       expect(escondido(document.activeElement!)).toBe(false);
 
-      await navegar("tab=horas");
+      await navegar("");
 
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(document.activeElement).toBe(botao("Editar KC-390"));
    });
 });
 
-describe("skeleton da página", () => {
-   it("destaca a aba da URL e, em horas, usa o skeleton da aba", async () => {
+describe("carregando", () => {
+   it("mostra os rótulos e a aba da URL, sem buscar as horas", async () => {
       estado.carregando = true;
-      const { container } = await abrir("tab=horas");
+      await abrir("tab=historico");
 
-      const destacadas = container.querySelectorAll(".border-primary-500");
-      expect([...destacadas].map((e) => e.textContent)).toEqual([
-         "Horas anteriores",
-      ]);
-      screen.getByText("Carregando horas anteriores…");
-      expect(screen.queryByTestId("skeleton-dados")).toBeNull();
-   });
-
-   it("sem aba na URL, mostra a seção de dados", async () => {
-      estado.carregando = true;
-      await abrir();
-
-      screen.getByTestId("skeleton-dados");
-      expect(screen.queryByText("Carregando horas anteriores…")).toBeNull();
+      expect(ativa()).toBe("Histórico");
+      screen.getByText("Carregando tripulante…");
+      screen.getByText("Trigrama");
+      expect(get).not.toHaveBeenCalled();
    });
 });

@@ -44,7 +44,7 @@ function parseLogPayload(raw: string | null): Record<string, unknown> {
 }
 
 export interface HistoricoProps {
-   /** Ausente enquanto não carregou; `[]` é "nunca foi alterado". */
+   /** Ausente enquanto não carregou; `[]` é sem registros. */
    logs: UserActionLog[] | undefined;
    /** Criação do registro, para recursos que não a gravam como log. */
    createdAt?: string | null;

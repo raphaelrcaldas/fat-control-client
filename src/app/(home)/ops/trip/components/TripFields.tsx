@@ -5,34 +5,70 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { OPER_LABELS } from "@/constants/tripulantes";
 import { useFuncoes } from "@/hooks/queries";
 import { useOrgProjetos } from "@/hooks/queries/useAeronaves";
+import {
+   isValidTrigramaKey,
+   trigramaValidationRules,
+} from "../utils/validateTrigrama";
 
-type FuncFieldsProps = {
+type TripFieldsProps = {
    register: UseFormRegister<any>;
    errors: FieldErrors<any>;
    currentOper?: string;
+   /** Foca o trigrama ao aparecer. Só com a janela já aberta: na abertura, ela
+    *  perderia de onde o foco veio. */
+   autoFocus?: boolean;
 };
 
 /**
- * Campos da função única (1:1) do tripulante: func, oper, proj e data_op.
- * Compartilhado entre o cadastro e a edição de tripulante — a função deixou
- * de ser entidade separada e passou a viver no próprio tripulante.
+ * Campos do tripulante, no cadastro e na edição: trigrama e a função única
+ * (func, oper, proj e data_op).
  *
  * `func` e `proj` seguem a mesma lógica: as opções são o que a org ativa
  * opera (`GET /config/funcoes` e `tenant_projetos`), não listas fixas — é o
  * que o backend valida no write-path.
  */
-export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
+export function TripFields({
+   register,
+   errors,
+   currentOper,
+   autoFocus,
+}: TripFieldsProps) {
    const { data: projetos = [], isLoading: loadingProjetos } = useOrgProjetos();
    // Projeto de simulador não é atribuível a tripulante (o backend responde
    // 400). O mesmo hook serve a aeronaves e indicadores, que precisam de todos:
    // o recorte é daqui.
    const projetosTrip = projetos.filter((projeto) => !projeto.is_sim);
-   const { funcoes } = useFuncoes();
+   const { funcoes, isLoading: loadingFuncoes } = useFuncoes();
 
    return (
       <div className="grid grid-cols-2 gap-3.5">
+         <Field
+            id="trig"
+            label="Trigrama"
+            required
+            error={errors.trig}
+            className="col-span-2"
+         >
+            <Input
+               {...register("trig", {
+                  ...trigramaValidationRules,
+                  setValueAs: (t) => t.toUpperCase(),
+               })}
+               autoFocus={autoFocus}
+               autoComplete="off"
+               placeholder="Ex: ABC"
+               maxLength={3}
+               className="uppercase placeholder:normal-case"
+               onKeyDown={(e) => {
+                  if (!isValidTrigramaKey(e.key)) e.preventDefault();
+               }}
+            />
+         </Field>
          <Field id="func" label="Função" required error={errors.func}>
+            {/* `key`: remontado quando as opções chegam, o seletor recebe de volta
+                o valor do formulário, que antes não tinha opção. */}
             <NativeSelect
+               key={String(loadingFuncoes)}
                {...register("func", { required: "Função é obrigatória" })}
             >
                <option value="">Selecione</option>
@@ -61,6 +97,7 @@ export function FuncFields({ register, errors, currentOper }: FuncFieldsProps) {
 
          <Field id="proj" label="Projeto" required error={errors.proj}>
             <NativeSelect
+               key={String(loadingProjetos)}
                disabled={loadingProjetos}
                {...register("proj", { required: "Projeto é obrigatório" })}
             >

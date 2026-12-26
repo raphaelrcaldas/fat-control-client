@@ -1,64 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useParams } from "next/navigation";
-import clsx from "clsx";
-import {
-   HiUser,
-   HiClipboardList,
-   HiClock,
-   HiCheckCircle,
-   HiXCircle,
-} from "react-icons/hi";
-import { useTrip, usePatchTrip } from "@/hooks/queries/useTrips";
+import { HiBan, HiCheckCircle, HiUser } from "react-icons/hi";
+import { useAuth } from "@/app/context/auth";
 import { useToast } from "@/app/context/toast";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { DataList, DetailSection } from "@/components/detalhe/DetailSection";
+import { MilitarHeader } from "@/components/detalhe/MilitarHeader";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import type { MenuAction } from "@/components/ui/action-menu";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Tabs } from "@/components/ui/tabs";
+import { OPER_LABELS } from "@/constants/tripulantes";
+import { useFuncoes } from "@/hooks/queries";
+import { usePatchTrip, useTrip } from "@/hooks/queries/useTrips";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
-import { PermBased, usePermBased } from "../../../hooks/usePermBased";
-import { TripReadView } from "./components/TripReadView";
-import { TripHorasAnteriores } from "./components/TripHorasAnteriores";
-import { TripAudit } from "./components/TripAudit";
-import { TripDetailSkeleton } from "./components/TripDetailSkeleton";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { DetailHeader } from "@/components/header/DetailHeader";
-import { PostoInsignia } from "@/components/posto/PostoInsignia";
 import { isNotFoundError } from "utils/apiErrors";
-import { DetailUnavailable } from "@/components/header/DetailUnavailable";
-
-const TABS = [
-   { key: "dados", label: "Dados Cadastrais", icon: HiUser },
-   { key: "horas", label: "Horas anteriores", icon: HiClock },
-   { key: "historico", label: "Histórico", icon: HiClipboardList },
-] as const;
-
-type TabKey = (typeof TABS)[number]["key"];
+import { formatDateFull } from "utils/dateHandler";
+import { TripAudit } from "./components/TripAudit";
+import { TripEditModal } from "./components/TripEditModal";
+import {
+   HorasAnterioresSkeleton,
+   TripHorasAnteriores,
+} from "./components/TripHorasAnteriores";
 
 export default function TripDetailsPage() {
    const params = useParams<{ id: string }>();
    const tripId = Number(params.id);
-   // Sem `ops.tripulantes.view` o backend recusa as horas anteriores e o
-   // histórico com 403 e a aba cairia em erro: ela nem aparece.
-   const { hasPerm } = usePermBased();
-   const tabs = TABS.filter(
-      (tab) => tab.key === "dados" || hasPerm("ops.tripulantes", "view")
-   );
-
-   // A aba vive na URL (`?tab=`): "dados" é o padrão e fica fora dela; valor
-   // desconhecido ou sem permissão cai em "dados". Cada troca empilha, para o
-   // voltar/avançar percorrer as abas.
-   const { searchParams, setParams } = useSearchParamsUpdater();
-   const tabParam = searchParams.get("tab");
-   const [activeTab, abrirAba] = useEscolhaDaUrl<TabKey>(
-      tabs.find((tab) => tab.key === tabParam)?.key ?? "dados",
-      (aba) =>
-         setParams({ tab: aba === "dados" ? undefined : aba }, { push: true })
-   );
-   // Montada na primeira visita e só escondida depois: o aviso de projeto
-   // esquecido (e o que está aberto na aba) sobrevive à troca de aba.
-   const [abriuHoras, setAbriuHoras] = useState(false);
-   if (activeTab === "horas" && !abriuHoras) setAbriuHoras(true);
-
    const {
       data: trip,
       isLoading,
@@ -69,33 +39,31 @@ export default function TripDetailsPage() {
    } = useTrip(tripId);
    const patchTrip = usePatchTrip();
    const { push } = useToast();
+   const { userId: meuId, activeOrg } = useAuth();
+   const { hasPerm } = usePermBased();
+   const { label: funcLabel } = useFuncoes();
+   // Sem `ops.tripulantes.view` o backend recusa as horas anteriores e o
+   // histórico com 403: nem aparecem.
+   const podeVer = hasPerm("ops.tripulantes", "view");
+   const podeEditar = hasPerm("ops.tripulantes", "update");
 
-   async function toggleActive() {
-      if (!trip) return;
-      const newStatus = !trip.active;
-      try {
-         await patchTrip.mutateAsync({
-            id: tripId,
-            data: { active: newStatus },
-         });
-         push({
-            message: `Tripulante ${newStatus ? "ativado" : "desativado"}`,
-            type: "success",
-         });
-      } catch (err: unknown) {
-         push({
-            message:
-               err instanceof Error ? err.message : "Erro ao alterar status",
-            type: "error",
-         });
-      }
-   }
+   const [confirmando, setConfirmando] = useState(false);
+   // `n` remonta o formulário a cada abertura, com os dados do momento.
+   const [edicao, setEdicao] = useState({ n: 0, aberta: false });
 
-   if (isLoading) {
-      return <TripDetailSkeleton abas={tabs} aba={activeTab} />;
-   }
+   // A aba vive na URL (`?tab=`): "dados" é o padrão e fica fora dela; valor
+   // desconhecido ou sem permissão cai em "dados". Cada troca empilha, para o
+   // voltar/avançar percorrer as abas.
+   const { searchParams, setParams } = useSearchParamsUpdater();
+   const [aba, abrirAba] = useEscolhaDaUrl<string>(
+      podeVer && searchParams.get("tab") === "historico"
+         ? "historico"
+         : "dados",
+      (key) =>
+         setParams({ tab: key === "dados" ? undefined : key }, { push: true })
+   );
 
-   if (!trip) {
+   if (!trip && !isLoading) {
       return (
          <DetailUnavailable
             backHref="/ops/trip"
@@ -111,107 +79,165 @@ export default function TripDetailsPage() {
       );
    }
 
-   return (
-      <div className="flex flex-col space-y-2">
-         {/* Perfil do Tripulante */}
-         <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <DetailHeader
-               embedded
-               backHref="/ops/trip"
-               backLabel="Tripulantes"
-               title={`${trip.user.posto?.short ?? ""} ${trip.user.nome_guerra}`
-                  .trim()
-                  .toUpperCase()}
-               subtitle={
-                  <span title={trip.user.nome_completo} className="capitalize">
-                     {trip.user.nome_completo}
-                  </span>
-               }
-               media={
-                  <PostoInsignia
-                     posto={trip.user.posto?.short}
-                     decorativo
-                     className="w-11"
+   const militar = trip && {
+      ...trip.user,
+      p_g: trip.user.posto?.short ?? "",
+   };
+   const verbo = trip?.active ? "Desativar" : "Ativar";
+
+   const acoes: MenuAction[] = [];
+   // Tripulante cedido por outra unidade: a API não abre o cadastro dele aqui.
+   if (
+      trip &&
+      (meuId === trip.user.id ||
+         (hasPerm("users", "view") && trip.user.unidade === activeOrg))
+   )
+      acoes.push({
+         label: "Ver cadastro do usuário",
+         icon: HiUser,
+         href: `/users/${trip.user.id}`,
+      });
+   if (podeEditar)
+      acoes.push({
+         label: `${verbo} tripulante`,
+         icon: trip?.active ? HiBan : HiCheckCircle,
+         onSelect: () => setConfirmando(true),
+      });
+
+   async function trocarSituacao() {
+      const active = !trip?.active;
+      try {
+         await patchTrip.mutateAsync({ id: tripId, data: { active } });
+         push({
+            message: `Tripulante ${active ? "ativado" : "desativado"}`,
+            type: "success",
+         });
+      } catch (err: unknown) {
+         push({
+            message:
+               err instanceof Error ? err.message : "Erro ao alterar situação",
+            type: "error",
+         });
+      }
+      setConfirmando(false);
+   }
+
+   const abas: {
+      key: string;
+      label: string;
+      content: ReactNode;
+      keepMounted?: boolean;
+   }[] = [
+      {
+         key: "dados",
+         label: podeVer ? "Dados e horas" : "Dados cadastrais",
+         // O aviso de projeto esquecido e o que está aberto nas horas sobrevivem
+         // à troca de aba.
+         keepMounted: true,
+         content: (
+            <>
+               <DetailSection title="Dados do tripulante">
+                  <DataList
+                     loading={!trip}
+                     className="md:grid-cols-5"
+                     items={[
+                        { label: "Trigrama", value: trip?.trig.toUpperCase() },
+                        {
+                           label: "Função",
+                           value: trip && funcLabel(trip.func),
+                        },
+                        {
+                           label: "Operacionalidade",
+                           value: trip && OPER_LABELS[trip.oper],
+                        },
+                        { label: "Projeto", value: trip?.proj?.toUpperCase() },
+                        {
+                           label: "Data operacional",
+                           // Só é cobrada de quem não é aluno.
+                           value: trip?.data_op
+                              ? formatDateFull(trip.data_op)
+                              : trip?.oper === "al" && "—",
+                        },
+                     ]}
                   />
-               }
-            >
-               <PermBased resource="ops.tripulantes" requiredPerm="update">
-                  <Button
-                     variant="outline"
-                     size="xs"
-                     onClick={toggleActive}
-                     disabled={patchTrip.isPending}
-                     aria-busy={patchTrip.isPending}
-                     title={
-                        trip.active
-                           ? "Clique para desativar"
-                           : "Clique para ativar"
-                     }
-                  >
-                     {patchTrip.isPending ? (
-                        <Spinner />
-                     ) : trip.active ? (
-                        <HiCheckCircle className="text-green-600" />
-                     ) : (
-                        <HiXCircle className="text-gray-500" />
-                     )}
-                     {patchTrip.isPending
-                        ? "Salvando…"
-                        : trip.active
-                          ? "Ativo"
-                          : "Inativo"}
-                  </Button>
-               </PermBased>
-            </DetailHeader>
-
-            {/* Tabs */}
-            <div className="border-b border-slate-200">
-               <nav
-                  className="flex gap-0 overflow-x-auto px-2 sm:px-5"
-                  aria-label="Abas do tripulante"
-               >
-                  {tabs.map((tab) => (
-                     <button
-                        key={tab.key}
-                        onClick={() => {
-                           // A aba já ativa não empilha outra entrada.
-                           if (tab.key !== activeTab) abrirAba(tab.key);
-                        }}
-                        aria-current={
-                           activeTab === tab.key ? "page" : undefined
-                        }
-                        className={clsx(
-                           "flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5",
-                           activeTab === tab.key
-                              ? "border-primary-500 text-primary-600"
-                              : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                        )}
-                     >
-                        {/* Sem ícone no celular: as três abas cabem a 360px. */}
-                        <tab.icon className="hidden h-4 w-4 sm:block" />
-                        {tab.label}
-                     </button>
-                  ))}
-               </nav>
-            </div>
-
-            {/* Conteúdo da Tab */}
-            <div className="p-2.5">
-               {activeTab === "dados" && (
-                  <TripReadView trip={trip} tripId={tripId} />
-               )}
-               {abriuHoras && (
-                  <div hidden={activeTab !== "horas"}>
+               </DetailSection>
+               {podeVer &&
+                  (trip ? (
                      <TripHorasAnteriores
                         tripId={tripId}
                         ativo={trip.active}
-                        visivel={activeTab === "horas"}
+                        visivel={aba === "dados"}
                      />
-                  </div>
-               )}
-               {activeTab === "historico" && <TripAudit tripId={tripId} />}
+                  ) : (
+                     <HorasAnterioresSkeleton />
+                  ))}
+            </>
+         ),
+      },
+   ];
+   if (podeVer)
+      abas.push({
+         key: "historico",
+         label: "Histórico",
+         content: (
+            <div className="px-3.5 py-4 sm:px-4.5">
+               <TripAudit tripId={tripId} />
             </div>
-         </div>
+         ),
+      });
+
+   return (
+      <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+         {!trip && (
+            <span role="status" className="sr-only">
+               Carregando tripulante…
+            </span>
+         )}
+         <MilitarHeader
+            backHref="/ops/trip"
+            backLabel="Tripulantes"
+            militar={militar}
+            ativo={trip?.active}
+            onEdit={
+               podeEditar
+                  ? () => setEdicao(({ n }) => ({ n: n + 1, aberta: true }))
+                  : undefined
+            }
+            actions={acoes}
+         />
+         <Tabs
+            label="Seções do tripulante"
+            value={aba}
+            onChange={abrirAba}
+            tabs={abas}
+         />
+         {trip && (
+            <TripEditModal
+               key={edicao.n}
+               show={edicao.aberta}
+               onClose={() => setEdicao(({ n }) => ({ n, aberta: false }))}
+               trip={trip}
+               tripId={tripId}
+            />
+         )}
+         <ConfirmModal
+            show={confirmando}
+            tone="default"
+            title={`${verbo} tripulante?`}
+            description={
+               <>
+                  <strong className="uppercase">
+                     {militar?.p_g} {militar?.nome_guerra}
+                  </strong>{" "}
+                  passará a constar como {trip?.active ? "inativo" : "ativo"}.
+                  Dá para voltar atrás neste mesmo menu.
+               </>
+            }
+            confirmButtonText={verbo}
+            isLoading={patchTrip.isPending}
+            onClose={() => setConfirmando(false)}
+            onConfirm={trocarSituacao}
+         />
       </div>
    );
 }

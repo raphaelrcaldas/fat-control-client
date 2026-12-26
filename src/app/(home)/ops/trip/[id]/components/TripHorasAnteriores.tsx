@@ -1,5 +1,5 @@
 /**
- * Aba "Horas anteriores": saldo de horas voadas antes do FATCONTROL. Mostra só
+ * Seção "Horas anteriores": saldo de horas voadas antes do FATCONTROL. Mostra só
  * o que foi cadastrado — nunca somado às etapas (decisão do produto). O
  * cadastro é da pessoa; a rota chega nela pelo tripulante. Ver
  * `docs/dominio/cadastro-horas-anteriores.md`.
@@ -9,14 +9,18 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { DetailSection } from "@/components/detalhe/DetailSection";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { HiClock, HiPlus, HiTrash } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 import type {
    HorasAntLinha,
    ProjetoRef,
 } from "services/routes/ops/horasAnteriores";
 import { isNotFoundError } from "utils/apiErrors";
+import { formatDateFull } from "utils/dateHandler";
 import { toastSucesso } from "utils/toastSucesso";
 import { useToast } from "@/app/context/toast";
 import {
@@ -26,41 +30,46 @@ import {
    useSalvarHorasAnteriores,
 } from "@/hooks/queries/useHorasAnteriores";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { SectionCard } from "@/app/(home)/users/components/SectionCard";
-import {
-   CampoDataCadastro,
-   CampoObservacao,
-   type ResultadoGravacao,
-} from "./HorasAnterioresCampos";
+import { HorasAnterioresCadastroModal } from "./HorasAnterioresCadastroModal";
 import { HorasAnterioresLinhaModal } from "./HorasAnterioresLinhaModal";
 import {
    HorasAnterioresTabela,
    idEditarLinha,
    idRemoverLinha,
 } from "./HorasAnterioresTabela";
-import { TripHorasAnterioresSkeleton } from "./TripHorasAnterioresSkeleton";
 import {
    AGUARDE,
-   alterarData,
-   alterarObs,
-   conflitoComData,
    CONFLITOS,
    LINHAS_MAX,
    mensagemDeFalha,
    Recusa,
    removerLinha,
    type Alteracao,
+   type ResultadoGravacao,
 } from "./horasAnterioresForm";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 const ID_CADASTRAR = "horas-ant-cadastrar";
 const ID_ADICIONAR = "horas-ant-adicionar";
-const ID_EXCLUIR = "horas-ant-excluir";
+const ID_MENU = "horas-ant-menu";
 const ID_ESGOTADO = "horas-ant-esgotado";
-const NADA_EDITANDO = { data: false, obs: false };
+
+const TITULO = "Horas anteriores";
+
+export function HorasAnterioresSkeleton() {
+   return (
+      <DetailSection title={TITULO}>
+         <div role="status" className="space-y-3">
+            <span className="sr-only">Carregando horas anteriores…</span>
+            <Skeleton className="h-4 w-72 max-w-full" />
+            <Skeleton className="h-28 w-full" />
+         </div>
+      </DetailSection>
+   );
+}
 
 interface TripHorasAnterioresProps {
    tripId: number;
@@ -84,17 +93,14 @@ export function TripHorasAnteriores({
    const excluir = useExcluirHorasAnteriores(tripId);
    const { hasPerm } = usePermBased();
    const { push } = useToast();
-   // Os dois campos podem estar abertos ao mesmo tempo, como na aba vizinha.
-   const [editando, setEditando] = useState(NADA_EDITANDO);
+   /** Data e observação. */
+   const [editando, setEditando] = useState(false);
    /** Linha em edição (`original: null` = nova); `null` = modal fechado. */
    const [modal, setModal] = useState<{
       original: HorasAntLinha | null;
    } | null>(null);
    const [removendo, setRemovendo] = useState<HorasAntLinha | null>(null);
    const [excluindo, setExcluindo] = useState(false);
-   // O editor da data foi aberto por "Cadastrar horas". Guardado na abertura:
-   // um refetch pode criar ou excluir o cadastro com o campo aberto.
-   const criandoRef = useRef(false);
    // Vêm na resposta de cada `PUT`; vale sempre o último.
    const [avisos, setAvisos] = useState<ProjetoRef[]>([]);
    // Duas gravações em voo partiriam do mesmo cadastro e uma apagaria a outra.
@@ -105,9 +111,8 @@ export function TripHorasAnteriores({
    const temPermissao = hasPerm("ops.tripulantes", "update");
    const podeEditar = temPermissao && ativo;
    // Desativado com algo aberto: fecha, a API recusaria a gravação.
-   const comCampo = editando.data || editando.obs;
-   if (!podeEditar && (comCampo || modal || removendo || excluindo)) {
-      setEditando(NADA_EDITANDO);
+   if (!podeEditar && (editando || modal || removendo || excluindo)) {
+      setEditando(false);
       setModal(null);
       setRemovendo(null);
       setExcluindo(false);
@@ -117,7 +122,7 @@ export function TripHorasAnteriores({
    // aparecer habilitado, já sem o modal por cima.
    const [foco, setFoco] = useState<string | null>(null);
    const ocupado = gravando || excluir.isPending;
-   const comModal = !!(modal || removendo || excluindo);
+   const comModal = !!(editando || modal || removendo || excluindo);
    useEffect(() => {
       // Aba escondida: o pedido espera ela voltar.
       if (!foco || !visivel || comModal || ocupado) return;
@@ -130,7 +135,7 @@ export function TripHorasAnteriores({
          if (!alvo && deLinha) alvo = document.getElementById(ID_ADICIONAR);
          // "Adicionar" fica desabilitado quando o catálogo se esgota.
          if (alvo?.matches(":disabled"))
-            alvo = document.getElementById(ID_EXCLUIR);
+            alvo = document.getElementById(ID_MENU);
          if (!alvo) return;
          alvo.focus();
          setFoco(null);
@@ -139,15 +144,16 @@ export function TripHorasAnteriores({
    }, [foco, visivel, comModal, ocupado, data]);
 
    if (!data) {
-      if (!isError)
-         return <TripHorasAnterioresSkeleton podeEditar={podeEditar} />;
+      if (!isError) return <HorasAnterioresSkeleton />;
       return (
-         <ErrorState
-            embedded
-            title="Não foi possível carregar as horas anteriores"
-            onRetry={refetch}
-            retrying={isFetching}
-         />
+         <DetailSection title={TITULO}>
+            <ErrorState
+               embedded
+               title="Não foi possível carregar as horas anteriores"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
+         </DetailSection>
       );
    }
 
@@ -170,17 +176,14 @@ export function TripHorasAnteriores({
    /** Outra sessão mudou o que se ia alterar: fecha e avisa; nada é enviado. */
    function descartar(conflito: keyof typeof CONFLITOS) {
       push({ message: CONFLITOS[conflito], type: "warning" });
+      setEditando(false);
       setModal(null);
       setRemovendo(null);
       if (conflito === "excluido") {
-         setEditando(NADA_EDITANDO);
          setAvisos([]);
          setFoco(ID_CADASTRAR);
          return;
       }
-      // Quem cadastrava vê o cadastro do outro, sem o editor por cima.
-      if (conflito === "ja-criado")
-         setEditando((atual) => ({ ...atual, data: false }));
       setFoco(ID_ADICIONAR);
    }
 
@@ -240,7 +243,6 @@ export function TripHorasAnteriores({
       try {
          const { message } = await excluir.mutateAsync();
          setAvisos([]);
-         setEditando(NADA_EDITANDO);
          setFoco(ID_CADASTRAR);
          push(toastSucesso(message, "Horas anteriores excluídas"));
       } catch (err: unknown) {
@@ -259,22 +261,71 @@ export function TripHorasAnteriores({
       }
    }
 
-   const abrirCampo = (nome: "data" | "obs", aberto: boolean) =>
-      setEditando((atual) => ({ ...atual, [nome]: aberto }));
-
-   const campoProps = (nome: "data" | "obs") => ({
-      podeEditar,
-      editando: editando[nome],
-      ocupado,
-      onEditar: () => {
-         if (nome === "data") criandoRef.current = false;
-         abrirCampo(nome, true);
-      },
-      onFechar: () => abrirCampo(nome, false),
-   });
-
    return (
-      <div className="space-y-2">
+      <DetailSection
+         title={TITULO}
+         description={
+            cadastro.data_cadastro ? (
+               <>
+                  Voadas antes de {formatDateFull(cadastro.data_cadastro)}, data
+                  do extrato oficial
+                  {cadastro.obs && (
+                     <span className="block wrap-anywhere whitespace-pre-line">
+                        {cadastro.obs}
+                     </span>
+                  )}
+               </>
+            ) : (
+               "Nenhuma hora voada antes do FATCONTROL foi cadastrada."
+            )
+         }
+         actions={
+            podeEditar &&
+            (temCadastro ? (
+               <>
+                  <HeaderAction
+                     id={ID_ADICIONAR}
+                     variant="outline"
+                     size="xs"
+                     icon={HiPlus}
+                     label="Adicionar projeto"
+                     disabled={ocupado || semMaisProjetos}
+                     aria-describedby={
+                        semMaisProjetos ? ID_ESGOTADO : undefined
+                     }
+                     onClick={() => setModal({ original: null })}
+                  />
+                  <ActionMenu
+                     id={ID_MENU}
+                     label="Mais ações das horas anteriores"
+                     disabled={ocupado}
+                     actions={[
+                        {
+                           label: "Editar data e observação",
+                           icon: HiPencil,
+                           onSelect: () => setEditando(true),
+                        },
+                        {
+                           label: "Excluir horas anteriores",
+                           icon: HiTrash,
+                           danger: true,
+                           onSelect: () => setExcluindo(true),
+                        },
+                     ]}
+                  />
+               </>
+            ) : (
+               <Button
+                  id={ID_CADASTRAR}
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setEditando(true)}
+               >
+                  Cadastrar horas
+               </Button>
+            ))
+         }
+      >
          {isError && (
             <StaleNotice
                message="Não foi possível atualizar as horas anteriores"
@@ -292,125 +343,48 @@ export function TripHorasAnteriores({
                deixam de contar.
             </Alert>
          )}
-
-         {temCadastro || editando.data ? (
-            <SectionCard
-               title="Horas anteriores"
-               icon={HiClock}
-               bodyClassName="divide-y divide-slate-100"
-            >
-               <CampoDataCadastro
-                  {...campoProps("data")}
-                  valor={cadastro.data_cadastro}
-                  conflito={(nova) => conflitoComData(cadastro.linhas, nova)}
-                  onSalvar={async (nova) => {
-                     const resultado = await gravar((atual) =>
-                        alterarData(atual, nova, criandoRef.current)
-                     );
-                     // Criado o cadastro, "Cadastrar horas" deixa de existir.
-                     if (resultado === "salvo" && !temCadastro)
-                        setFoco(ID_ADICIONAR);
-                     return resultado;
-                  }}
-                  onCancelar={() => {
-                     // Cancelado o primeiro cadastro, o campo some junto.
-                     if (!temCadastro) setFoco(ID_CADASTRAR);
-                  }}
+         {temCadastro &&
+            (cadastro.linhas.length === 0 ? (
+               <p className="text-xs text-slate-500">
+                  Nenhum projeto informado: o saldo anterior é zero.
+               </p>
+            ) : (
+               <HorasAnterioresTabela
+                  linhas={cadastro.linhas}
+                  podeEditar={podeEditar}
+                  ocupado={ocupado}
+                  onEditar={(original) => setModal({ original })}
+                  onRemover={setRemovendo}
                />
-               {temCadastro && (
-                  <>
-                     <CampoObservacao
-                        {...campoProps("obs")}
-                        valor={cadastro.obs}
-                        onSalvar={(obs) =>
-                           gravar((atual) => alterarObs(atual, obs))
-                        }
-                     />
-                     {cadastro.linhas.length === 0 ? (
-                        <p className="px-4 py-3.5 text-xs text-gray-500">
-                           Nenhum projeto informado: o saldo anterior é zero.
-                        </p>
-                     ) : (
-                        <HorasAnterioresTabela
-                           linhas={cadastro.linhas}
-                           podeEditar={podeEditar}
-                           ocupado={ocupado}
-                           onEditar={(original) => setModal({ original })}
-                           onRemover={setRemovendo}
-                        />
-                     )}
-                     {podeEditar && (
-                        <div className="flex items-start justify-between gap-2 px-4 py-2.5">
-                           <div className="flex min-w-0 flex-wrap items-center gap-2">
-                              <Button
-                                 id={ID_ADICIONAR}
-                                 variant="outline"
-                                 size="xs"
-                                 disabled={ocupado || semMaisProjetos}
-                                 aria-describedby={
-                                    semMaisProjetos ? ID_ESGOTADO : undefined
-                                 }
-                                 onClick={() => setModal({ original: null })}
-                              >
-                                 <HiPlus className="text-gray-600" />
-                                 Adicionar projeto
-                              </Button>
-                              {semMaisProjetos && (
-                                 <p
-                                    id={ID_ESGOTADO}
-                                    className="text-xs text-gray-500"
-                                 >
-                                    {cadastro.linhas.length >= LINHAS_MAX
-                                       ? `Máximo de ${LINHAS_MAX} projetos`
-                                       : "Todos os projetos já foram incluídos"}
-                                 </p>
-                              )}
-                           </div>
-                           <Button
-                              variant="outline"
-                              size="xs"
-                              className="shrink-0"
-                              id={ID_EXCLUIR}
-                              disabled={ocupado}
-                              onClick={() => setExcluindo(true)}
-                           >
-                              <HiTrash className="text-red-600" />
-                              Excluir
-                           </Button>
-                        </div>
-                     )}
-                  </>
-               )}
-            </SectionCard>
-         ) : (
-            <EmptyState
-               icon={HiClock}
-               titleAs="h2"
-               title="Sem horas anteriores cadastradas"
-               description="Informe primeiro a data de cadastro (a do extrato do sistema oficial); depois, as horas de cada projeto voadas antes do FATCONTROL."
-               action={
-                  podeEditar && (
-                     <Button
-                        id={ID_CADASTRAR}
-                        size="xs"
-                        onClick={() => {
-                           criandoRef.current = true;
-                           abrirCampo("data", true);
-                        }}
-                     >
-                        Cadastrar horas
-                     </Button>
-                  )
-               }
-            />
+            ))}
+         {temCadastro && podeEditar && semMaisProjetos && (
+            <p id={ID_ESGOTADO} className="text-xs text-slate-500">
+               {cadastro.linhas.length >= LINHAS_MAX
+                  ? `Máximo de ${LINHAS_MAX} projetos`
+                  : "Todos os projetos já foram incluídos"}
+            </p>
          )}
-
          {temPermissao && !ativo && (
-            <p className="px-1 text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
                Tripulante inativo: ative-o para alterar as horas anteriores.
             </p>
          )}
 
+         <HorasAnterioresCadastroModal
+            show={editando}
+            visivel={visivel}
+            cadastro={cadastro}
+            salvando={gravando}
+            onGravar={gravar}
+            onSalvo={() => {
+               setFoco(temCadastro ? ID_MENU : ID_ADICIONAR);
+               setEditando(false);
+            }}
+            onFechar={() => {
+               setFoco(temCadastro ? ID_MENU : ID_CADASTRAR);
+               setEditando(false);
+            }}
+         />
          <HorasAnterioresLinhaModal
             show={!!modal}
             visivel={visivel}
@@ -464,11 +438,11 @@ export function TripHorasAnteriores({
             confirmButtonText="Excluir"
             isLoading={excluir.isPending}
             onClose={() => {
-               setFoco(ID_EXCLUIR);
+               setFoco(ID_MENU);
                setExcluindo(false);
             }}
             onConfirm={confirmarExclusao}
          />
-      </div>
+      </DetailSection>
    );
 }

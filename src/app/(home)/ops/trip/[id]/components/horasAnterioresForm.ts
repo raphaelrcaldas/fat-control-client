@@ -242,6 +242,9 @@ export type Preparo =
 
 export type Alteracao = (atual: HorasAnteriores) => Preparo;
 
+/** `ocupado`: outra gravação em voo. `descartado`: conflito já avisado. */
+export type ResultadoGravacao = "salvo" | "ocupado" | "descartado";
+
 /** Alteração recusada pelas regras contra o cadastro recém-buscado. */
 export class Recusa extends Error {
    constructor(
@@ -264,29 +267,37 @@ const temProjeto = (atual: HorasAnteriores, projeto: string) =>
    atual.linhas.some((l) => l.projeto === projeto);
 
 /**
+ * Data e observação; o que vier `undefined` fica como está no servidor.
  * `criando` é a intenção de quem editou (a tela não tinha cadastro). Se o
  * servidor diz o contrário, outra sessão criou ou excluiu: nada é enviado.
  */
-export function alterarData(
+export function alterarCadastro(
    atual: HorasAnteriores,
-   data: string,
+   { data, obs }: { data?: string; obs?: string },
    criando: boolean
 ): Preparo {
-   if (criando && atual.data_cadastro) return { conflito: "ja-criado" };
-   if (!criando && !atual.data_cadastro) return { conflito: "excluido" };
-   const recusa = conflitoComData(atual.linhas, data);
-   if (recusa) return { recusa };
-   const base = atual.data_cadastro
-      ? payloadDe({ ...atual, data_cadastro: atual.data_cadastro })
-      : { obs: null, linhas: [] };
-   return { payload: { ...base, data_cadastro: data } };
-}
-
-export function alterarObs(
-   atual: HorasAnteriores,
-   obs: string | null
-): Preparo {
-   return comCadastro(atual, (c) => ({ payload: { ...payloadDe(c), obs } }));
+   if (criando)
+      return atual.data_cadastro
+         ? { conflito: "ja-criado" }
+         : {
+              payload: {
+                 data_cadastro: data ?? "",
+                 obs: obs || null,
+                 linhas: [],
+              },
+           };
+   return comCadastro(atual, (c) => {
+      const recusa = data && conflitoComData(c.linhas, data);
+      if (recusa) return { recusa };
+      const base = payloadDe(c);
+      return {
+         payload: {
+            ...base,
+            data_cadastro: data ?? base.data_cadastro,
+            obs: obs === undefined ? base.obs : obs || null,
+         },
+      };
+   });
 }
 
 export function removerLinha(atual: HorasAnteriores, projeto: string): Preparo {

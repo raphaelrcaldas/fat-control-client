@@ -17,17 +17,11 @@ import {
    DialogHeader,
    DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Field } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { useCreateTrip, useTripUserIds } from "@/hooks/queries";
 import type { UserPublic } from "services/routes/users";
 import type { TripRegisterFormFields } from "../types/trip.types";
-import {
-   isValidTrigramaKey,
-   trigramaValidationRules,
-} from "../utils/validateTrigrama";
-import { FuncFields } from "./FuncFields";
+import { TripFields } from "./TripFields";
 
 /**
  * Botão "Adicionar" e a janela dele, em dois passos: buscar o militar e
@@ -155,30 +149,8 @@ export function TripRegister({
                            </Button>
                         </div>
 
-                        <Field
-                           id="trig"
-                           label="Trigrama"
-                           required
-                           error={errors.trig}
-                        >
-                           <Input
-                              {...register("trig", {
-                                 ...trigramaValidationRules,
-                                 setValueAs: (t) => t.toUpperCase(),
-                              })}
-                              autoFocus
-                              autoComplete="off"
-                              placeholder="Ex: ABC"
-                              maxLength={3}
-                              className="uppercase placeholder:normal-case"
-                              onKeyDown={(e) => {
-                                 if (!isValidTrigramaKey(e.key))
-                                    e.preventDefault();
-                              }}
-                           />
-                        </Field>
-
-                        <FuncFields
+                        <TripFields
+                           autoFocus
                            register={register}
                            errors={errors}
                            currentOper={watch("oper")}

@@ -185,7 +185,7 @@ function MissaoLogEntry({ log }: { log: MissaoLog }) {
                   </AuditChange>
                ))}
                {listDiffs.map((d) => (
-                  <AuditChange key={d.field} label={FIELD_LABELS[d.field]}>
+                  <AuditChange key={d.field} label={FIELD_LABELS[d.field]} wide>
                      <AuditListDelta
                         added={d.adicionados}
                         removed={d.removidos}

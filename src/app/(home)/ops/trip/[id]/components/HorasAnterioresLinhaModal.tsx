@@ -44,8 +44,8 @@ import {
    type Alteracao,
    type CampoLinha,
    type ErrosLinha,
+   type ResultadoGravacao,
 } from "./horasAnterioresForm";
-import type { ResultadoGravacao } from "./HorasAnterioresCampos";
 
 interface HorasAnterioresLinhaModalProps {
    show: boolean;

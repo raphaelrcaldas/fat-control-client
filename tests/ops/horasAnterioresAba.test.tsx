@@ -134,16 +134,23 @@ const escrever = (rotulo: string, value: string) =>
       target: { value },
    });
 
+/** Item do menu "⋯" da seção. */
+async function menu(item: string) {
+   await clicar("Mais ações das horas anteriores");
+   fireEvent.click(await screen.findByRole("menuitem", { name: item }));
+   await screen.findByRole("dialog");
+   await assentar();
+}
+const editarCadastro = () => menu("Editar data e observação");
+
 const campoData = () =>
-   screen.queryByLabelText<HTMLInputElement>("Data de cadastro", {
-      selector: "input",
-   });
+   screen.queryByLabelText<HTMLInputElement>(/^Data de cadastro/);
 
 const digitarData = (value: string) =>
    fireEvent.change(campoData()!, { target: { value } });
 
 const enter = async () => {
-   fireEvent.keyDown(campoData()!, { key: "Enter" });
+   fireEvent.submit(campoData()!.form!);
    await assentar();
 };
 
@@ -167,66 +174,59 @@ async function abrirModalNovo() {
    escrever("Horas totais", "12:30");
 }
 
-describe("edição inline independente", () => {
-   it("o fim do salvamento de um campo não fecha nem apaga o outro", async () => {
+describe("data e observação", () => {
+   it("grava só o que mudou, sobre o que está no servidor", async () => {
       await abrir();
-      await clicar("Editar Observação");
-      escrever("Observação", "nova");
-      await clicar("Salvar");
-
-      await clicar("Editar Data de cadastro");
+      await editarCadastro();
       digitarData("2026-05-01");
-      await responder();
-
-      expect(screen.queryByRole("textbox", { name: "Observação" })).toBeNull();
-      expect(campoData()!.value).toBe("2026-05-01");
-   });
-
-   it("abrir um campo não descarta o rascunho do outro", async () => {
-      await abrir();
-      await clicar("Editar Observação");
-      escrever("Observação", "rascunho");
-      await clicar("Editar Data de cadastro");
-
-      expect(
-         screen.getByRole<HTMLTextAreaElement>("textbox", {
-            name: "Observação",
-         }).value
-      ).toBe("rascunho");
-      expect(campoData()).not.toBeNull();
-   });
-
-   it("recusa com aviso o salvamento durante outro PUT, e o aviso não volta", async () => {
-      await abrir();
-      await clicar("Editar Observação");
-      escrever("Observação", "nova");
-      await clicar("Salvar");
-      await clicar("Editar Data de cadastro");
-      digitarData("2026-05-01");
+      servidor = { ...CADASTRO, obs: "de outra sessão", linhas: [linha()] };
       await enter();
 
-      expect(screen.getByRole("alert").textContent).toBe(
-         "Aguarde o salvamento em andamento"
-      );
-      expect(put).toHaveBeenCalledTimes(1);
+      expect(put.mock.calls[0][1]).toMatchObject({
+         data_cadastro: "2026-05-01",
+         obs: "de outra sessão",
+         linhas: [{ projeto: "C8" }],
+      });
       await responder();
-      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+   });
 
-      // Outra gravação começa: o aviso antigo não reaparece.
-      await clicar("Editar Observação");
-      escrever("Observação", "outra");
-      // Os dois campos abertos: o primeiro "Salvar" é o da data.
-      fireEvent.click(screen.getAllByRole("button", { name: "Salvar" })[1]);
-      await assentar();
-      expect(screen.queryByRole("alert")).toBeNull();
+   it("sem mudança fecha sem gravar; sem data não envia", async () => {
+      await abrir();
+      await editarCadastro();
+      await clicar("Salvar", noModal());
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      await editarCadastro();
+      digitarData("");
+      await enter();
+      noModal().getByText("Informe a data de cadastro");
+      expect(put).not.toHaveBeenCalled();
+   });
+
+   it("cadastra a primeira vez e o foco vai para Adicionar projeto", async () => {
+      await abrir(SEM_CADASTRO, "Cadastrar horas");
+      await clicar("Cadastrar horas");
+      digitarData("2026-05-01");
+      escrever("Observação", " extrato novo ");
+      await enter();
+      expect(put.mock.calls[0][1]).toEqual({
+         data_cadastro: "2026-05-01",
+         obs: "extrato novo",
+         linhas: [],
+      });
       await responder();
+      await assentar();
+      await waitFor(() =>
+         expect(document.activeElement?.textContent).toBe("Adicionar projeto")
+      );
    });
 });
 
 describe("outra sessão mudou o cadastro", () => {
    it("data editada com cadastro excluído por fora: avisa e não recria", async () => {
       await abrir();
-      await clicar("Editar Data de cadastro");
+      await editarCadastro();
       digitarData("2026-05-01");
       servidor = SEM_CADASTRO;
       await enter();
@@ -239,7 +239,7 @@ describe("outra sessão mudou o cadastro", () => {
 
    it("mesmo que um refetch mostre a exclusão com o campo aberto", async () => {
       await abrir();
-      await clicar("Editar Data de cadastro");
+      await editarCadastro();
       digitarData("2026-05-01");
       await recarregar(SEM_CADASTRO);
       await enter();
@@ -262,7 +262,7 @@ describe("outra sessão mudou o cadastro", () => {
       aviso("O cadastro já foi criado por outra pessoa. Recarregado.");
       expect(put).not.toHaveBeenCalled();
       expect(campoData()).toBeNull();
-      screen.getByText("01/06/2026");
+      screen.getByText(/01\/06\/2026/);
       screen.getByText("extrato");
    });
 
@@ -295,7 +295,7 @@ describe("outra sessão mudou o cadastro", () => {
       await clicar("Cancelar", noModal());
       await assentar();
 
-      expect(document.activeElement?.textContent).toBe("Excluir");
+      expect(document.activeElement?.id).toBe("horas-ant-menu");
    });
 
    it("projeto já incluído: modal aberto, com o digitado e o erro no campo", async () => {
@@ -322,16 +322,16 @@ describe("outra sessão mudou o cadastro", () => {
 describe("gravação", () => {
    it("falha na busca mostra o erro e libera a trava", async () => {
       await abrir();
-      await clicar("Editar Observação");
+      await editarCadastro();
       escrever("Observação", "nova");
       get.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
 
       expect(screen.getByRole("alert").textContent).toContain(
          "Falha de conexão"
       );
       expect(put).not.toHaveBeenCalled();
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
       expect(put).toHaveBeenCalledTimes(1);
       await responder();
    });
@@ -376,7 +376,7 @@ describe("gravação", () => {
 
    it("excluir o cadastro volta ao estado vazio", async () => {
       await abrir(COM_LINHAS);
-      await clicar("Excluir");
+      await menu("Excluir horas anteriores");
       servidor = SEM_CADASTRO;
       await clicar("Excluir", noModal());
 
@@ -386,9 +386,9 @@ describe("gravação", () => {
 
    it("mostra os avisos do PUT até o projeto ganhar linha", async () => {
       await abrir();
-      await clicar("Editar Observação");
+      await editarCadastro();
       escrever("Observação", "nova");
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
       await responder([KC390]);
 
       const texto = /Há voos anteriores à data de cadastro/;
@@ -397,23 +397,19 @@ describe("gravação", () => {
       expect(screen.queryByText(texto)).toBeNull();
    });
 
-   it("corrigida a linha, o erro de conflito da data sai", async () => {
+   it("data que invalida um projeto é recusada, com o motivo na janela", async () => {
       const comVoo = { ...linha(), ultimo_voo: "2026-05-20" };
       await abrir({ ...CADASTRO, linhas: [comVoo] });
-      await clicar("Editar Data de cadastro");
+      await editarCadastro();
       digitarData("2026-05-01");
       await enter();
       expect(screen.getByRole("alert").textContent).toContain("KC-390");
-
-      await clicar("Editar KC-390");
-      fireEvent.change(noModal().getByLabelText("Último voo"), {
-         target: { value: "2026-04-01" },
-      });
-      await clicar("Salvar", noModal());
-      await responder();
-
+      expect(put).not.toHaveBeenCalled();
+      digitarData("2026-05-21");
       expect(screen.queryByRole("alert")).toBeNull();
-      expect(campoData()!.value).toBe("2026-05-01");
+      await enter();
+      expect(put).toHaveBeenCalledTimes(1);
+      await responder();
    });
 
    it("invalida o Pau de Sebo depois de gravar e de excluir", async () => {
@@ -422,15 +418,15 @@ describe("gravação", () => {
       const invalidado = () =>
          client.getQueryState(seboKeys.list())!.isInvalidated;
 
-      await clicar("Editar Observação");
+      await editarCadastro();
       escrever("Observação", "nova");
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
       await responder();
       await waitFor(() => expect(invalidado()).toBe(true));
 
       client.setQueryData(seboKeys.list(), []);
       expect(invalidado()).toBe(false);
-      await clicar("Excluir");
+      await menu("Excluir horas anteriores");
       await clicar("Excluir", noModal());
       expect(invalidado()).toBe(true);
    });
@@ -448,7 +444,7 @@ describe("sair da aba com o envio na busca", () => {
    /** `GET` demorado que atende o `signal`, como o `fetch`. */
    async function salvarObsComGetLento() {
       await abrir();
-      await clicar("Editar Observação");
+      await editarCadastro();
       escrever("Observação", "minha");
       servidor = DE_FORA;
       get.mockImplementation(
@@ -460,7 +456,7 @@ describe("sair da aba com o envio na busca", () => {
                setTimeout(() => resolve(servidor), 100);
             })
       );
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
       expect(put).not.toHaveBeenCalled();
    }
 
@@ -482,9 +478,9 @@ describe("sair da aba com o envio na busca", () => {
       await salvarObsComGetLento();
       cleanup();
       montar();
-      await clicar("Editar Observação");
+      await editarCadastro();
       escrever("Observação", "segunda");
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
       await esperar();
 
       expect(put.mock.calls.map((c) => c[1])).toEqual([
@@ -495,16 +491,14 @@ describe("sair da aba com o envio na busca", () => {
 });
 
 describe("o que sumiu por fora", () => {
-   it("excluir o já excluído limpa a edição e os avisos", async () => {
+   it("excluir o já excluído limpa os avisos", async () => {
       await abrir();
-      await clicar("Editar Observação");
+      await editarCadastro();
       escrever("Observação", "nova");
-      await clicar("Salvar");
+      await clicar("Salvar", noModal());
       await responder([KC390]);
-      await clicar("Editar Observação");
-      escrever("Observação", "rascunho");
 
-      await clicar("Excluir");
+      await menu("Excluir horas anteriores");
       servidor = SEM_CADASTRO;
       del.mockRejectedValueOnce(new ApiError("Não encontrado", undefined, 404));
       await clicar("Excluir", noModal());
@@ -513,8 +507,6 @@ describe("o que sumiu por fora", () => {
       aviso("O cadastro foi excluído por outra pessoa. Recarregado.");
       expect(screen.queryByText(/Há voos anteriores/)).toBeNull();
       expect(document.activeElement?.textContent).toBe("Cadastrar horas");
-      await clicar("Cadastrar horas");
-      expect(screen.queryByRole("textbox", { name: "Observação" })).toBeNull();
    });
 
    it("linha sumida: cancelar o modal foca Adicionar e não guarda o pedido", async () => {

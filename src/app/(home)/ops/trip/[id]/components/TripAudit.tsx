@@ -9,7 +9,7 @@ import { TRIP_FIELD_LABELS } from "./tripFieldLabels";
 /**
  * Traduz os valores crus do log de auditoria do tripulante para linguagem
  * humana. `func`/`oper` resolvem pelas mesmas fontes usadas no formulário
- * (FuncFields/TripReadView); `data_op` é `date` puro (sem hora) — formatado em
+ * (TripFields); `data_op` é `date` puro (sem hora) — formatado em
  * UTC (`formatDateFull`), para não deslocar o dia por fuso.
  */
 function formatTripFieldValue(

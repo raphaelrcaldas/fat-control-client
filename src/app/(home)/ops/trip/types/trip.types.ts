@@ -3,14 +3,18 @@ import type { CrewMember } from "services/routes/trips";
 
 export type Trip = CrewMember;
 
-export type TripRegisterFormFields = {
-   user_id: number;
-   active: boolean;
+/** O que `TripFields` preenche. */
+export type TripFormFields = {
    trig: string;
    func: FuncType;
    oper: OperType;
    proj: string;
    data_op: string;
+};
+
+export type TripRegisterFormFields = TripFormFields & {
+   user_id: number;
+   active: boolean;
 };
 
 export type { FuncType, OperType, TripFuncFields };
