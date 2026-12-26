@@ -36,7 +36,7 @@ export default function OrfaosAlert() {
             onClose={() => setShowModal(false)}
             itens={orfaos?.itens ?? []}
             getId={(i) => i.user_id}
-            getLabel={(i) => `${i.p_g} ${i.nome_guerra}`}
+            getMilitar={(i) => ({ pg: i.p_g, nome: i.nome_guerra })}
             title="Limpar CRM de militares inativos"
             description="Selecione os militares. A exclusão remove o certificado CRM de militares atualmente inativos."
             onDelete={deleteMutation.mutateAsync}

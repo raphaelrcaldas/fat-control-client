@@ -133,14 +133,14 @@ describe("quads", () => {
       quads_count: 4,
    };
 
-   it("getLabel traz o texto completo com o trigrama; renderLabel mostra os dois", () => {
+   it("identifica o tripulante com o trigrama", () => {
       mocks.quads.data = [orfao];
       render(<QuadsOrfaosAlert />);
-      const { getLabel, renderLabel } = modalProps();
-      expect(getLabel(orfao)).toBe("2S Nome (ABC)");
-      render(<>{renderLabel(orfao)}</>);
-      expect(screen.getByText("2S Nome")).toBeTruthy();
-      expect(screen.getByText("(ABC)")).toBeTruthy();
+      expect(modalProps().getMilitar(orfao)).toEqual({
+         pg: "2S",
+         nome: "Nome",
+         trig: "ABC",
+      });
    });
 
    it("resultMessage concorda no singular e no plural", () => {
@@ -177,8 +177,8 @@ describe("cegep: dados bancários", () => {
 
    it("a célula do banco leva o texto completo no title e o código separado", () => {
       render(<CegepAlert {...props} />);
-      const { columns, getLabel } = modalProps();
-      expect(getLabel(reg)).toBe("3S Fulano");
+      const { columns, getMilitar } = modalProps();
+      expect(getMilitar(reg)).toEqual({ pg: "3S", nome: "Fulano" });
       render(<>{columns[0].cell(reg)}</>);
       const codigo = screen.getByText("(748)");
       expect(codigo.parentElement?.getAttribute("title")).toBe(

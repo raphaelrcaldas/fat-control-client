@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "flowbite-react";
+import { Badge } from "@/components/ui/badge";
 import OrfaosBanner from "@/components/orfaos/OrfaosBanner";
 import OrfaosCleanupModal from "@/components/orfaos/OrfaosCleanupModal";
 import { contar, plural } from "utils/plural";
@@ -56,19 +56,15 @@ export default function OrfaosAlert() {
             onClose={() => setShowModal(false)}
             itens={orfaos?.itens ?? []}
             getId={(i) => i.user_id}
-            getLabel={(i) => `${i.p_g} ${i.nome_guerra}`}
+            getMilitar={(i) => ({ pg: i.p_g, nome: i.nome_guerra })}
             columns={[
                {
                   header: "Cartão",
                   cell: (i) =>
                      i.tem_cartao ? (
-                        <Badge color="gray" className="inline-flex">
-                           Sim
-                        </Badge>
+                        <Badge className="bg-gray-100 text-gray-700">Sim</Badge>
                      ) : (
-                        <span className="text-gray-600 dark:text-gray-400">
-                           —
-                        </span>
+                        "—"
                      ),
                },
                {

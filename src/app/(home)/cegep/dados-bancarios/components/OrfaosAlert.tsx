@@ -57,20 +57,21 @@ export function OrfaosAlert({
             onClose={() => setShowModal(false)}
             itens={itens}
             getId={(d) => d.id}
-            getLabel={(d) => `${d.user.posto.short} ${d.user.nome_guerra}`}
+            getMilitar={(d) => ({
+               pg: d.user.posto.short,
+               nome: d.user.nome_guerra,
+            })}
             columns={[
                {
                   header: "Banco",
                   // O nome trunca; o código fica sempre visível.
                   cell: (d) => (
                      <span
-                        className="inline-flex max-w-full min-w-0 gap-1 align-bottom sm:max-w-48"
+                        className="sm:inline-flex sm:max-w-48 sm:gap-1 sm:align-bottom"
                         title={`${d.banco} (${d.codigo_banco})`}
                      >
-                        <span className="truncate">{d.banco}</span>
-                        <span className="shrink-0 text-gray-600 dark:text-gray-400">
-                           ({d.codigo_banco})
-                        </span>
+                        <span className="sm:truncate">{d.banco}</span>{" "}
+                        <span className="shrink-0">({d.codigo_banco})</span>
                      </span>
                   ),
                },

@@ -55,7 +55,7 @@ export default function OrfaosAlert() {
             onClose={() => setShowModal(false)}
             itens={orfaos?.itens ?? []}
             getId={(i) => i.user_id}
-            getLabel={(i) => `${i.p_g} ${i.nome_guerra}`}
+            getMilitar={(i) => ({ pg: i.p_g, nome: i.nome_guerra })}
             columns={[
                {
                   header: "Imagens",
@@ -71,11 +71,7 @@ export default function OrfaosAlert() {
                               Visto
                            </Badge>
                         )}
-                        {!i.tem_passaporte && !i.tem_visa && (
-                           <span className="text-gray-600 dark:text-gray-400">
-                              —
-                           </span>
-                        )}
+                        {!i.tem_passaporte && !i.tem_visa && "—"}
                      </span>
                   ),
                },
