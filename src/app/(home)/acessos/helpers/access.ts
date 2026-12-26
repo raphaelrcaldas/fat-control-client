@@ -10,10 +10,6 @@ export function isAdminRole(role: { name: string }): boolean {
    return role.name.toLowerCase() === "admin";
 }
 
-export function sameIds(a: number[], b: number[]): boolean {
-   return a.length === b.length && a.every((id) => b.includes(id));
-}
-
 /** Junta os vínculos por militar e organização, preservando a ordem de entrada. */
 export function groupAccess(links: UserWithRole[]): AccessRow[] {
    const rows = new Map<string, AccessRow>();

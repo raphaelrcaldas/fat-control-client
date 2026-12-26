@@ -1,11 +1,15 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import clsx from "clsx";
 
 type SegmentedOption<T extends string> = {
    label: string;
    value: T;
+   disabled?: boolean;
+   title?: string;
+   /** Cor da opção quando escolhida; sem ela, branco. */
+   cor?: { bg: string; text: string };
 };
 
 type SegmentedControlProps<T extends string> = {
@@ -18,6 +22,10 @@ type SegmentedControlProps<T extends string> = {
    /** Acompanha o `sizing` dos campos ao lado. */
    sizing?: "sm" | "md";
    disabled?: boolean;
+   /** Primeira opção disponível, para o formulário levar o foco ao erro. */
+   ref?: Ref<HTMLInputElement>;
+   /** `id` da mensagem de erro. */
+   describedBy?: string;
 };
 
 /**
@@ -45,12 +53,16 @@ export function SegmentedControl<T extends string>({
    className,
    sizing = "md",
    disabled,
+   ref,
+   describedBy,
 }: SegmentedControlProps<T>) {
    const name = useId();
+   const primeira = options.find((option) => !option.disabled);
 
    return (
       <fieldset
          disabled={disabled}
+         aria-describedby={describedBy}
          className={clsx(
             // `min-w-0`: fieldset nasce com `min-width: min-content` e sem isso
             // o `flex-1` das opções não encolhe.
@@ -63,19 +75,29 @@ export function SegmentedControl<T extends string>({
          {options.map((option) => (
             <label
                key={option.value}
+               title={option.title}
                className={clsx(
                   "has-[:focus-visible]:outline-primary-600 flex flex-1 cursor-pointer items-center justify-center rounded px-3 font-medium whitespace-nowrap transition-colors select-none group-disabled:cursor-not-allowed group-disabled:opacity-60 has-[:focus-visible]:outline-[2px] has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:[outline-style:solid]",
                   sizing === "sm" ? "py-1.5 text-xs" : "py-2 text-sm",
                   value === option.value
-                     ? "bg-white text-slate-900 shadow-sm"
-                     : "text-slate-500 hover:text-slate-800"
+                     ? [
+                          "shadow-sm",
+                          option.cor
+                             ? [option.cor.bg, option.cor.text]
+                             : "bg-white text-slate-900",
+                       ]
+                     : option.disabled
+                       ? "cursor-not-allowed text-slate-400 line-through"
+                       : "text-slate-500 hover:text-slate-800"
                )}
             >
                <input
+                  ref={option === primeira ? ref : undefined}
                   type="radio"
                   name={name}
                   value={option.value}
                   checked={value === option.value}
+                  disabled={option.disabled}
                   onChange={() => onChange(option.value)}
                   className="sr-only"
                />

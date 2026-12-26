@@ -7,7 +7,6 @@ import type { PermissionDetail } from "services/routes/security/roles";
 export interface RoleTheme {
    bg: string;
    text: string;
-   hover: string;
    label?: string;
 }
 
@@ -15,61 +14,51 @@ export const ROLE_THEMES: Record<string, RoleTheme> = {
    admin: {
       bg: "bg-red-100 dark:bg-red-900/40",
       text: "text-red-700 dark:text-red-300",
-      hover: "hover:bg-red-200 dark:hover:bg-red-900/20",
       label: "Administrador",
    },
    aeromed: {
       bg: "bg-teal-100 dark:bg-teal-900/40",
       text: "text-teal-700 dark:text-teal-300",
-      hover: "hover:bg-teal-200 dark:hover:bg-teal-900/20",
       label: "Aeromédica",
    },
    apoio_avancado: {
       bg: "bg-blue-100 dark:bg-blue-900/40",
       text: "text-blue-700 dark:text-blue-300",
-      hover: "hover:bg-blue-200 dark:hover:bg-blue-900/20",
       label: "Apoio Avançado",
    },
    apoio_basico: {
       bg: "bg-blue-100 dark:bg-blue-900/40",
       text: "text-blue-700 dark:text-blue-300",
-      hover: "hover:bg-blue-200 dark:hover:bg-blue-900/20",
       label: "Apoio Básico",
    },
    ops_avancado: {
       bg: "bg-orange-100 dark:bg-orange-900/40",
       text: "text-orange-700 dark:text-orange-300",
-      hover: "hover:bg-orange-200 dark:hover:bg-orange-900/20",
       label: "Operações Avançado",
    },
    ops_basico: {
       bg: "bg-orange-100 dark:bg-orange-900/40",
       text: "text-orange-700 dark:text-orange-300",
-      hover: "hover:bg-orange-200 dark:hover:bg-orange-900/20",
       label: "Operações Básico",
    },
    dout_avancado: {
       bg: "bg-green-100 dark:bg-green-900/40",
       text: "text-green-700 dark:text-green-300",
-      hover: "hover:bg-green-200 dark:hover:bg-green-900/20",
       label: "Doutrina Avançado",
    },
    inteligencia: {
       bg: "bg-purple-100 dark:bg-purple-900/40",
       text: "text-purple-700 dark:text-purple-300",
-      hover: "hover:bg-purple-200 dark:hover:bg-purple-900/20",
       label: "Inteligência",
    },
    seg_voo: {
       bg: "bg-amber-100 dark:bg-amber-900/40",
       text: "text-amber-700 dark:text-amber-300",
-      hover: "hover:bg-amber-200 dark:hover:bg-amber-900/20",
       label: "Segurança de Voo",
    },
    default: {
       bg: "bg-gray-100 dark:bg-gray-700",
       text: "text-gray-700 dark:text-gray-300",
-      hover: "hover:bg-gray-200 dark:hover:bg-gray-700/60",
    },
 };
 

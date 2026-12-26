@@ -70,10 +70,10 @@ export function ProjetoModal({
                ? {
                     titulo: `Excluir o projeto ${projeto.modelo}?`,
                     descricao:
-                       operadoras > 0
-                          ? `Ainda há ${contar(operadoras, ["organização associada", "organizações associadas"])}. Desassocie antes de excluir.`
-                          : "Projeto em uso por aeronaves ou tripulantes não é excluído.",
-                    bloqueada: operadoras > 0,
+                       "Projeto em uso por aeronaves ou tripulantes não é excluído.",
+                    impedimento:
+                       operadoras > 0 &&
+                       `Ainda há ${contar(operadoras, ["organização associada", "organizações associadas"])}. Desassocie antes de excluir.`,
                     excluir: () => exclusao.mutateAsync(projeto.id_projeto),
                     excluido: "Projeto excluído",
                  }

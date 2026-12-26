@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StaleNotice } from "@/components/ui/StaleNotice";
+import { Tabs } from "@/components/ui/tabs";
 import {
    Table,
    TableBody,
@@ -40,9 +41,12 @@ export type ColunaCadastro<T> = {
  * (`JanelaCadastro`). Em linhas no celular e em tabela a partir de `md`.
  * Referência: `admin/tipos-missao`; com filtro e grupos, `admin/diarias`.
  */
-export function ListaCadastro<T>({
+export function ListaCadastro<T, G extends string | number = number>({
+   tone = "system",
    icon,
    title,
+   nota,
+   abas,
    nome,
    termo,
    consulta,
@@ -50,6 +54,7 @@ export function ListaCadastro<T>({
    grupos,
    chave,
    rotulo,
+   fixo,
    colunas,
    linha,
    linhasNoCelular = 1,
@@ -58,40 +63,48 @@ export function ListaCadastro<T>({
    janela,
    children,
 }: {
+   /** `system`: só o administrador do Sistema abre. */
+   tone?: "brand" | "system";
    icon: IconType;
    title: string;
+   /** No cabeçalho, no lugar da contagem. */
+   nota?: string;
+   /** Listas irmãs na mesma tela. Quem usa troca as demais props pela aba. */
+   abas?: {
+      label: string;
+      value: string;
+      onChange: (aba: string) => void;
+      tabs: { key: string; label: string; total?: number }[];
+   };
    /** Do que é a lista, com artigo: "os projetos". */
    nome: string;
    termo: Termo;
    consulta: Pick<
       UseQueryResult<T[]>,
-      | "data"
-      | "isError"
-      | "isFetching"
-      | "isPlaceholderData"
-      | "error"
-      | "refetch"
-   >;
+      "data" | "isError" | "isFetching" | "isPlaceholderData" | "error"
+   > & { refetch: () => unknown };
    /** Faixa acima da lista. */
    filtros?: ReactNode;
    /** Separa a lista por grupo, cada um com o seu título. */
    grupos?: {
-      de: (item: T) => number;
-      titulo: (grupo: number) => string;
+      de: (item: T) => G;
+      titulo: (grupo: G) => ReactNode;
       /** Grupos que aparecem mesmo sem item. */
-      todos: number[];
-      vazio: string;
+      todos?: G[];
+      vazio?: string;
    };
    chave: (item: T) => string | number;
    /** Como o item é chamado para leitor de tela. */
    rotulo: (item: T) => string;
+   /** Item que não abre. */
+   fixo?: (item: T) => boolean;
    colunas: ColunaCadastro<T>[];
    /** Conteúdo da linha no celular. */
    linha: (item: T) => ReactNode;
    linhasNoCelular?: 1 | 2;
    /** Texto do botão de cadastrar. */
    novo: string;
-   vazio: { title: string; description: string };
+   vazio: { title: string; description: string; action?: ReactNode };
    /** Janela do cadastro; sem item, um novo. */
    janela: (item: T | null, onClose: () => void) => ReactNode;
    /** Outras janelas da tela. */
@@ -105,12 +118,14 @@ export function ListaCadastro<T>({
          : consulta.data;
    const [aberta, setAberta] = useState<{ item: T | null } | null>(null);
    const abrir = (item: T | null) => setAberta({ item });
-   if (!useIsSystemAdmin()) return <PermDenied />;
+   const sistema = useIsSystemAdmin();
+   if (tone === "system" && !sistema) return <PermDenied />;
 
-   const blocos: { titulo?: string; itens: T[] }[] = grupos
-      ? [...new Set([...grupos.todos, ...(data ?? []).map(grupos.de)])]
-           .sort((a, b) => a - b)
+   const blocos: { grupo?: G; titulo?: ReactNode; itens: T[] }[] = grupos
+      ? [...new Set([...(grupos.todos ?? []), ...(data ?? []).map(grupos.de)])]
+           .sort((a, b) => (a < b ? -1 : 1))
            .map((g) => ({
+              grupo: g,
               titulo: grupos.titulo(g),
               itens: (data ?? []).filter((item) => grupos.de(item) === g),
            }))
@@ -134,9 +149,9 @@ export function ListaCadastro<T>({
             </TableRow>
          </TableHeader>
          {carregada ? (
-            blocos.map(({ titulo, itens }) => (
+            blocos.map(({ grupo, titulo, itens }) => (
                <TableBody
-                  key={titulo ?? ""}
+                  key={grupo ?? ""}
                   className="border-border not-first-of-type:border-t"
                >
                   {titulo && (
@@ -154,7 +169,7 @@ export function ListaCadastro<T>({
                      <LinhaLista
                         key={chave(item)}
                         nome={rotulo(item)}
-                        onOpen={() => abrir(item)}
+                        onOpen={fixo?.(item) ? undefined : () => abrir(item)}
                      >
                         {colunas.map(({ label, className, celula }) => (
                            <TableCell key={label} className={className}>
@@ -191,27 +206,8 @@ export function ListaCadastro<T>({
       </Table>
    );
 
-   return (
-      <div className="space-y-2">
-         <PageHeader
-            tone="system"
-            icon={icon}
-            section="Administração"
-            title={title}
-         >
-            {data && (
-               <span className="text-xs text-slate-600 max-sm:hidden">
-                  {contar(data.length, termo)}
-               </span>
-            )}
-            <HeaderAction
-               icon={FaPlus}
-               label={novo}
-               variant="outline"
-               onClick={() => abrir(null)}
-            />
-         </PageHeader>
-
+   const corpo = (
+      <>
          {isError && data && (
             <StaleNotice onRetry={refetch} retrying={isFetching} />
          )}
@@ -239,8 +235,8 @@ export function ListaCadastro<T>({
                {data ? (
                   <>
                      <ul className="divide-y divide-slate-100 md:hidden">
-                        {blocos.map(({ titulo, itens }) => (
-                           <Fragment key={titulo ?? ""}>
+                        {blocos.map(({ grupo, titulo, itens }) => (
+                           <Fragment key={grupo ?? ""}>
                               {titulo && (
                                  <li className="bg-gray-50 px-3.5 py-2 text-xs font-semibold text-slate-700">
                                     {titulo}
@@ -253,14 +249,20 @@ export function ListaCadastro<T>({
                                  >
                                     {/* O `after` estende o toque à linha inteira; o que
                                   é clicável à direita fica por cima dele. */}
-                                    <button
-                                       type="button"
-                                       aria-haspopup="dialog"
-                                       onClick={() => abrir(item)}
-                                       className="focus-visible:after:outline-primary-600 flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-[2px] focus-visible:after:-outline-offset-2 focus-visible:after:[outline-style:solid]"
-                                    >
-                                       {linha(item)}
-                                    </button>
+                                    {fixo?.(item) ? (
+                                       <div className="flex min-h-8 min-w-0 flex-1 items-center gap-2.5">
+                                          {linha(item)}
+                                       </div>
+                                    ) : (
+                                       <button
+                                          type="button"
+                                          aria-haspopup="dialog"
+                                          onClick={() => abrir(item)}
+                                          className="focus-visible:after:outline-primary-600 flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-[2px] focus-visible:after:-outline-offset-2 focus-visible:after:[outline-style:solid]"
+                                       >
+                                          {linha(item)}
+                                       </button>
+                                    )}
                                     <span className="pointer-events-none relative z-1 flex shrink-0 items-center gap-1 text-xs text-slate-600 [&_button]:pointer-events-auto">
                                        {colunas.map(
                                           ({ label, noCelular, celula }) =>
@@ -273,7 +275,10 @@ export function ListaCadastro<T>({
                                     </span>
                                     <HiChevronRight
                                        aria-hidden
-                                       className="size-4 shrink-0 text-slate-400"
+                                       className={cn(
+                                          "size-4 shrink-0 text-slate-400",
+                                          fixo?.(item) && "invisible"
+                                       )}
                                     />
                                  </li>
                               ))}
@@ -319,6 +324,55 @@ export function ListaCadastro<T>({
                   </div>
                )}
             </div>
+         )}
+      </>
+   );
+
+   return (
+      <div className="space-y-2">
+         <PageHeader
+            tone={tone}
+            icon={icon}
+            section="Administração"
+            title={title}
+         >
+            {(nota || data) && (
+               <span className="text-xs text-slate-600 max-sm:hidden">
+                  {nota ?? contar(data!.length, termo)}
+               </span>
+            )}
+            <HeaderAction
+               icon={FaPlus}
+               label={novo}
+               variant="outline"
+               // A janela usa os dados da lista.
+               disabled={!data}
+               onClick={() => abrir(null)}
+            />
+         </PageHeader>
+
+         {abas ? (
+            <Tabs
+               label={abas.label}
+               value={abas.value}
+               onChange={abas.onChange}
+               tabs={abas.tabs.map(({ key, label, total }) => ({
+                  key,
+                  label: (
+                     <>
+                        {label}{" "}
+                        {total !== undefined && (
+                           <span className="ml-0.5 font-normal text-slate-600">
+                              {total}
+                           </span>
+                        )}
+                     </>
+                  ),
+                  content: <div className="space-y-2 pt-2">{corpo}</div>,
+               }))}
+            />
+         ) : (
+            corpo
          )}
 
          {aberta && janela(aberta.item, () => setAberta(null))}

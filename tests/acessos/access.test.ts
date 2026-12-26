@@ -6,7 +6,6 @@ import {
    groupAccess,
    roleLabel,
    roleOptionsFrom,
-   sameIds,
 } from "@/app/(home)/acessos/helpers/access";
 
 const OPS = { id: 2, name: "ops_avancado", description: "" };
@@ -84,12 +83,5 @@ describe("filtro", () => {
       expect(keys("inteligência")).toEqual(["1-11gt"]);
       expect(keys("ops_av")).toHaveLength(3);
       expect(keys("alves", INTEL.id)).toEqual([]);
-   });
-});
-
-describe("sameIds", () => {
-   it("ignora a ordem", () => {
-      expect(sameIds([1, 2], [2, 1])).toBe(true);
-      expect(sameIds([1], [1, 2])).toBe(false);
    });
 });

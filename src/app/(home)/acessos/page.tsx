@@ -1,125 +1,173 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useUsersRoles, useRoles } from "@/hooks/queries/useRoles";
+import { useMemo } from "react";
+import { FaUserShield } from "react-icons/fa6";
+import { HiSearch } from "react-icons/hi";
+import { ListaCadastro } from "@/components/lista/ListaCadastro";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { juntarConsultas } from "@/hooks/juntarConsultas";
+import { useRoles, useUsersRoles } from "@/hooks/queries/useRoles";
 import { useTenants } from "@/hooks/queries/useTenants";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { AcessosHeader } from "./components/AcessosHeader";
-import { AcessosSkeleton } from "./components/AcessosSkeleton";
-import { UsersTab } from "./components/UsersTab";
-import { UserAccessModal } from "./components/UserAccessModal";
-import { groupAccess } from "./helpers/access";
+import { normalizeOrgTheme } from "@/lib/orgTheme";
+import { AcessoModal } from "./components/AcessoModal";
+import { RoleBadge } from "./components/RoleBadge";
+import { ScopeBadge } from "./components/ScopeBadge";
+import { groupAccess, roleLabel } from "./helpers/access";
 import type { AccessRow } from "./helpers/types";
 import { useUserRoleFilter } from "./hooks/useUserRoleFilter";
 
-export default function AcessosPage() {
-   const {
-      data: userRoles,
-      isPending,
-      isFetching,
-      isError,
-      refetch,
-   } = useUsersRoles();
-   // Queries secundárias: alimentam os selects dos modais (perfis, orgs) e o
-   // rótulo do escopo. Falha delas não derruba a lista, mas é dita — senão o
-   // modal abriria vazio, como se não houvesse perfil nenhum.
-   const {
-      data: rolesData,
-      isError: rolesError,
-      isFetching: rolesFetching,
-      refetch: refetchRoles,
-   } = useRoles();
-   const {
-      data: tenantsData,
-      isError: tenantsError,
-      isFetching: tenantsFetching,
-      refetch: refetchTenants,
-   } = useTenants();
-   const roles = rolesData ?? [];
-   const tenants = tenantsData ?? [];
-
-   /** `row: null` é o fluxo de adicionar */
-   const [editing, setEditing] = useState<{ row: AccessRow | null } | null>(
-      null
+function Usuario({ user }: { user: AccessRow["user"] }) {
+   return (
+      <span className="flex items-center gap-2 text-xs">
+         <span
+            className="truncate font-medium text-slate-800"
+            title={user.nome_completo ?? undefined}
+         >
+            <span className="uppercase">{user.p_g}</span>{" "}
+            <span className="capitalize">{user.nome_guerra}</span>
+         </span>
+         {!user.active && (
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">
+               Inativo
+            </span>
+         )}
+      </span>
    );
+}
 
-   const rows = useMemo(() => groupAccess(userRoles ?? []), [userRoles]);
+function Perfis({ roles }: { roles: AccessRow["roles"] }) {
+   return (
+      <span className="flex flex-wrap gap-1">
+         {roles.map((role) => (
+            <RoleBadge key={role.id} roleName={role.name} />
+         ))}
+      </span>
+   );
+}
 
-   // Filtro aqui (e não no UsersTab): o masthead mostra "3 de 12 usuários"
-   const {
-      filterName,
-      setFilterName,
-      roleFilter,
-      setRoleFilter,
-      roleOptions,
-      clearFilters,
-      filteredRows,
-   } = useUserRoleFilter(rows);
+/** Perfis de cada militar na organização ativa. */
+export default function AcessosPage() {
+   const vinculos = useUsersRoles();
+   const perfis = useRoles();
+   const tenants = useTenants();
 
-   const catalogoErro =
-      (rolesError && !rolesData) || (tenantsError && !tenantsData);
+   const rows = useMemo(
+      () => groupAccess(vinculos.data ?? []),
+      [vinculos.data]
+   );
+   const filtro = useUserRoleFilter(rows);
 
    return (
-      <div className="space-y-2">
-         <AcessosHeader
-            count={userRoles ? filteredRows.length : undefined}
-            total={userRoles ? rows.length : undefined}
-            onAdd={() => setEditing({ row: null })}
-            addDisabled={!rolesData || !tenantsData}
-         />
-
-         {catalogoErro && (
-            <StaleNotice
-               message="Não foi possível carregar perfis e organizações — adicionar e editar acessos ficam indisponíveis"
-               onRetry={() => {
-                  if (rolesError) refetchRoles();
-                  if (tenantsError) refetchTenants();
-               }}
-               retrying={rolesFetching || tenantsFetching}
+      <ListaCadastro
+         tone="brand"
+         icon={FaUserShield}
+         title="Acessos"
+         nome="os acessos"
+         termo={["usuário", "usuários"]}
+         consulta={juntarConsultas(
+            [vinculos, perfis, tenants],
+            () => filtro.filteredRows
+         )}
+         filtros={
+            <div className="flex gap-2">
+               <div className="min-w-0 flex-1 md:max-w-80">
+                  <Input
+                     icon={HiSearch}
+                     type="search"
+                     aria-label="Buscar por nome, posto ou perfil"
+                     placeholder="Buscar nome, posto ou perfil"
+                     value={filtro.filterName}
+                     onChange={(e) => filtro.setFilterName(e.target.value)}
+                  />
+               </div>
+               <div className="w-32 md:w-60">
+                  <NativeSelect
+                     aria-label="Perfil"
+                     value={filtro.roleFilter ?? ""}
+                     onChange={(e) =>
+                        filtro.setRoleFilter(Number(e.target.value) || null)
+                     }
+                  >
+                     <option value="">Todos os perfis</option>
+                     {filtro.roleOptions.map(({ id, name, count }) => (
+                        <option key={id} value={id}>
+                           {roleLabel(name)} ({count})
+                        </option>
+                     ))}
+                  </NativeSelect>
+               </div>
+            </div>
+         }
+         chave={(row) => row.key}
+         rotulo={({ user }) => `${user.p_g} ${user.nome_guerra}`}
+         colunas={[
+            {
+               label: "Usuário",
+               esqueleto: "w-32",
+               celula: ({ user }) => <Usuario user={user} />,
+            },
+            {
+               label: "Perfil",
+               className: "w-1/2 whitespace-normal",
+               esqueleto: "w-40",
+               celula: ({ roles }) => <Perfis roles={roles} />,
+            },
+            {
+               label: "Escopo",
+               esqueleto: "w-16",
+               celula: ({ organizacaoId }) => {
+                  const tenant = tenants.data?.find(
+                     (t) => t.organizacao_id === organizacaoId
+                  );
+                  return (
+                     <ScopeBadge
+                        sigla={tenant?.organizacao.sigla ?? organizacaoId}
+                        tema={
+                           tenant ? normalizeOrgTheme(tenant.tema) : undefined
+                        }
+                     />
+                  );
+               },
+            },
+         ]}
+         linha={({ user, roles }) => (
+            <span className="min-w-0 flex-1 space-y-1">
+               <Usuario user={user} />
+               <Perfis roles={roles} />
+            </span>
+         )}
+         linhasNoCelular={2}
+         novo="Adicionar"
+         vazio={
+            filtro.filterName || filtro.roleFilter
+               ? {
+                    title: "Nenhum usuário encontrado",
+                    description: "Nenhum resultado para o filtro atual.",
+                    action: (
+                       <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={filtro.clearFilters}
+                       >
+                          Limpar filtro
+                       </Button>
+                    ),
+                 }
+               : {
+                    title: "Nenhum usuário com acesso",
+                    description: "Adicione o primeiro acesso.",
+                 }
+         }
+         janela={(row, onClose) => (
+            <AcessoModal
+               row={row}
+               perfis={perfis.data!}
+               tenants={tenants.data!}
+               onClose={onClose}
             />
          )}
-
-         {isPending ? (
-            <AcessosSkeleton />
-         ) : !userRoles ? (
-            // Falha sem lista em tela: o skeleton ficaria preso para sempre
-            <ErrorState
-               title="Não foi possível carregar os acessos"
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : (
-            <>
-               {/* Refetch que falhou com a lista em tela: mantém e avisa */}
-               {isError && (
-                  <StaleNotice onRetry={refetch} retrying={isFetching} />
-               )}
-               <UsersTab
-                  tenants={tenants}
-                  isFetching={isFetching}
-                  filterName={filterName}
-                  setFilterName={setFilterName}
-                  roleFilter={roleFilter}
-                  setRoleFilter={setRoleFilter}
-                  roleOptions={roleOptions}
-                  onClearFilters={clearFilters}
-                  rows={filteredRows}
-                  editDisabled={!rolesData}
-                  onRefresh={() => refetch()}
-                  onEdit={(row) => setEditing({ row })}
-               />
-            </>
-         )}
-
-         {editing && (
-            <UserAccessModal
-               row={editing.row}
-               roles={roles}
-               tenants={tenants}
-               onClose={() => setEditing(null)}
-            />
-         )}
-      </div>
+      />
    );
 }

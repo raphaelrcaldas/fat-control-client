@@ -73,6 +73,7 @@ export function CadastroFooter({
    salvando,
    impedimento,
    textoExcluir = "Excluir",
+   exclusaoTravada,
    onExcluir,
    onClose,
 }: {
@@ -85,6 +86,7 @@ export function CadastroFooter({
    /** Por que ainda não dá para salvar. */
    impedimento?: string;
    textoExcluir?: string;
+   exclusaoTravada?: boolean;
    /** Ausente: nada a excluir, ou sem permissão. */
    onExcluir?: () => void;
    onClose: () => void;
@@ -96,7 +98,7 @@ export function CadastroFooter({
                variant="ghost"
                size="sm"
                className="mr-auto max-md:flex-none"
-               disabled={ocupado}
+               disabled={ocupado || exclusaoTravada}
                onClick={onExcluir}
             >
                <HiTrash />
@@ -147,7 +149,7 @@ export function JanelaCadastro<F extends FieldValues>({
    onClose,
    children,
 }: {
-   titulo: string;
+   titulo: ReactNode;
    form: UseFormReturn<F>;
    novo: boolean;
    /** Nome de cada campo nas mensagens de erro do servidor. */
@@ -166,8 +168,8 @@ export function JanelaCadastro<F extends FieldValues>({
       descricao: ReactNode;
       /** Texto dos botões, quando não é "Excluir". */
       botao?: string;
-      /** Já se sabe que o servidor recusaria. */
-      bloqueada?: boolean;
+      /** Já se sabe que o servidor recusaria: o motivo fica à vista. */
+      impedimento?: ReactNode;
       excluir: () => Promise<unknown>;
       excluido: string;
    };
@@ -189,8 +191,23 @@ export function JanelaCadastro<F extends FieldValues>({
    const [descartando, setDescartando] = useState(false);
    const [perguntando, setPerguntando] = useState(false);
    const [excluindo, setExcluindo] = useState(false);
+   // `isSubmitting` sozinho não basta: volta a `false` se o formulário recomeçar
+   // com a releitura, antes de a gravação terminar.
+   const ocupado = isSubmitting || gravando || excluindo;
+
+   const primeiroCampo = () =>
+      formRef.current?.querySelector<HTMLElement>(
+         "input:enabled:not([readonly]), select:enabled"
+      );
 
    const falhou = (err: unknown, texto: string) => {
+      // Se a recusa trouxe dados novos, o botão que tinha o foco pode desabilitar
+      // ou sumir logo depois, e o foco cairia fora da janela.
+      setTimeout(() => {
+         const foco = document.activeElement;
+         if (!foco || foco === document.body || foco.matches(":disabled"))
+            primeiroCampo()?.focus();
+      }, 100);
       const message = formatSaveError(err, texto, { fields: rotulos });
       push({
          message,
@@ -296,17 +313,13 @@ export function JanelaCadastro<F extends FieldValues>({
       <Dialog
          open
          onOpenChange={fechar}
-         dismissible={!isSubmitting}
+         dismissible={!ocupado}
          closeOnOutsideClick={!alterado}
       >
          <DialogContent
             size={size}
             // O primeiro alvo da janela seria o X.
-            initialFocus={() =>
-               formRef.current?.querySelector<HTMLElement>(
-                  "input:enabled:not([readonly]), select:enabled"
-               ) ?? true
-            }
+            initialFocus={() => primeiroCampo() ?? true}
          >
             <DialogHeader className="px-5 py-3.5">
                <DialogTitle className="sm:text-base">{titulo}</DialogTitle>
@@ -323,14 +336,19 @@ export function JanelaCadastro<F extends FieldValues>({
                >
                   <fieldset disabled={gravando} className="min-w-0 space-y-3.5">
                      {children}
+                     {exclusao?.impedimento && (
+                        <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                           {exclusao.impedimento}
+                        </div>
+                     )}
                   </fieldset>
                </form>
             </DialogBody>
             <CadastroFooter
                form={id}
                readOnly={false}
-               ocupado={isSubmitting}
-               salvando={isSubmitting}
+               ocupado={ocupado}
+               salvando={isSubmitting || gravando}
                impedimento={
                   alterado
                      ? undefined
@@ -339,6 +357,7 @@ export function JanelaCadastro<F extends FieldValues>({
                        : SEM_ALTERACAO
                }
                textoExcluir={exclusao?.botao}
+               exclusaoTravada={!!exclusao?.impedimento}
                onExcluir={exclusao && (() => setPerguntando(true))}
                onClose={fechar}
             />
@@ -349,7 +368,6 @@ export function JanelaCadastro<F extends FieldValues>({
                   description={exclusao.descricao}
                   icon={HiTrash}
                   confirmButtonText={exclusao.botao ?? "Excluir"}
-                  confirmDisabled={exclusao.bloqueada}
                   isLoading={excluindo}
                   onClose={() => setPerguntando(false)}
                   onConfirm={excluir}

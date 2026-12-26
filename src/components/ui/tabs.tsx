@@ -17,7 +17,7 @@ export function Tabs<T extends string>({
    onChange: (value: T) => void;
    tabs: readonly {
       key: T;
-      label: string;
+      label: ReactNode;
       content: ReactNode;
       keepMounted?: boolean;
    }[];

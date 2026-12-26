@@ -8,8 +8,3 @@ export interface AccessRow {
    organizacaoId: string | null;
    roles: Role[];
 }
-
-export interface AccessUser {
-   id: number;
-   label: string;
-}

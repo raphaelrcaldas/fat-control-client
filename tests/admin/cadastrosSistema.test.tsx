@@ -575,20 +575,14 @@ describe("cadastros do Sistema", () => {
    it("projeto: a edição envia só o modelo, e associado não se exclui", async () => {
       render(<ProjetosPage />);
       abrir("KC-390");
-      await clicar("Excluir");
-      const pergunta = screen
-         .getByText("Excluir o projeto KC-390?")
-         .closest('[role="dialog"]') as HTMLElement;
       expect(
-         within(pergunta)
+         screen.getByText(/^Ainda há 1 organização associada/)
+      ).toBeTruthy();
+      expect(
+         screen
             .getByRole("button", { name: "Excluir" })
             .hasAttribute("disabled")
       ).toBe(true);
-      await act(async () => {
-         fireEvent.click(
-            within(pergunta).getByRole("button", { name: "Cancelar" })
-         );
-      });
       digitar(/^Modelo/, "kc-391");
       await clicar("Salvar");
       expect(mocks.gravar).toHaveBeenCalledWith("UpdateProjeto", {
