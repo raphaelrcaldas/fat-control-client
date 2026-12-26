@@ -16,16 +16,9 @@ export interface AuditValueDeltaProps {
 }
 
 /**
- * "antigo → novo" de um campo, na convenção de diff do sistema: o que saiu
- * riscado, o que entrou em verde.
- *
- * Campo de texto livre (observação, ordem especial) chega com parágrafos
- * inteiros. Em linha, o valor ANTIGO — riscado, vermelho, muitas vezes em
- * caixa alta — ocupava quatro linhas de ponta a ponta e enterrava o valor
- * novo, que é o que interessa: o evento passava a gritar o que deixou de
- * valer. Acima do limiar os dois viram blocos empilhados, cada um cortado em
- * três linhas com o texto inteiro no `title`. O diff continua completo para
- * quem precisar; o que sai da tela é a repetição.
+ * "antigo → novo" de um campo: o que saiu, cinza e riscado; o que entrou, em
+ * destaque. Texto longo vira dois blocos empilhados, cortados em três linhas
+ * com o inteiro no `title`: em linha, o antigo enterrava o novo.
  */
 export function AuditValueDelta({
    before,
@@ -35,7 +28,11 @@ export function AuditValueDelta({
    // Campo nascendo (criação, ou opcional preenchido pela primeira vez) não
    // tem "de → para": mostrar "(vazio) → X" é ruído, o valor sozinho basta.
    if (before === undefined || before === null) {
-      return <span className="text-green-700 tabular-nums">{after}</span>;
+      return (
+         <span className="font-medium text-slate-900 tabular-nums">
+            {after}
+         </span>
+      );
    }
 
    const antes = before === "" ? vazio : before;
@@ -46,12 +43,15 @@ export function AuditValueDelta({
          <span className="mt-0.5 block space-y-0.5">
             <span
                title={antes}
-               className="line-clamp-3 text-red-600 line-through"
+               className="line-clamp-3 text-slate-500 line-through"
             >
                {antes}
             </span>
             <span className="sr-only"> para </span>
-            <span title={depois} className="line-clamp-3 text-green-700">
+            <span
+               title={depois}
+               className="line-clamp-3 font-medium text-slate-900"
+            >
                {depois}
             </span>
          </span>
@@ -60,14 +60,16 @@ export function AuditValueDelta({
 
    return (
       <>
-         <span className="text-red-600 tabular-nums line-through">{antes}</span>
-         {/* slate-500 (4,76:1) e não slate-400 (2,63:1): a seta é o único
-             sinal visual da direção da mudança e precisa cumprir AA */}
+         <span className="text-slate-500 tabular-nums line-through">
+            {antes}
+         </span>
          <span aria-hidden className="text-slate-500">
             {" → "}
          </span>
          <span className="sr-only"> para </span>
-         <span className="text-green-700 tabular-nums">{depois}</span>
+         <span className="font-medium text-slate-900 tabular-nums">
+            {depois}
+         </span>
       </>
    );
 }

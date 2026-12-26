@@ -1,61 +1,40 @@
-"use client";
-
 /**
- * Esqueleto das trilhas de auditoria: linha vertical, bolinha por evento e, à
- * direita, carimbo, título e linhas de mudança.
- *
- * As medidas repetem as de `AuditTimeline` e `AuditTimelineItem`: `border-l`
- * na lista, `mb-4 ml-4` por item e a bolinha `h-3 w-3` em `-left-1.5`. **Ao
- * mexer lá, mexa aqui junto** — senão o esqueleto passa a mentir sobre a
- * altura e volta o salto que ele existe para evitar.
- *
- * Alturas: o carimbo real é um `<time>` em linha dentro de um
- * `div` de `line-height` 1,5, ou seja, uma linha de 1,5rem; o título e cada
- * linha de mudança são `text-xs` de 1rem, com `space-y-0.5` entre as
- * mudanças e nenhum respiro entre título e corpo. Cada linha fingida ocupa a
- * altura da linha real e a barra visível fica centrada nela.
- *
- * Mora em `components/audit/` porque as quatro trilhas carregam do mesmo jeito;
- * cada tela só escolhe quantos eventos finge enquanto espera.
+ * Esqueleto das trilhas de auditoria. As medidas repetem as de `AuditTimeline`,
+ * `AuditTimelineItem` e `AuditChanges`: **ao mexer lá, mexa aqui junto**.
  */
-export interface AuditTimelineSkeletonProps {
-   /**
-    * Linhas de mudança por evento fingido. Padrão **fixo**, nunca aleatório:
-    * aleatório causa flicker e divergência de hidratação. O comprimento do
-    * array é o número de eventos.
-    */
-   linhasPorEvento?: number[];
-   /** Anunciado a quem usa leitor de tela. */
-   label?: string;
-}
-
 export function AuditTimelineSkeleton({
    linhasPorEvento = [2, 4, 2],
-   label = "Carregando histórico",
-}: AuditTimelineSkeletonProps) {
+}: {
+   /** Linhas de mudança de cada evento fingido, um por dia. Fixo, nunca
+    *  aleatório: aleatório pisca e diverge na hidratação. */
+   linhasPorEvento?: number[];
+}) {
    return (
       <div role="status" aria-live="polite" className="animate-pulse">
-         <span className="sr-only">{label}…</span>
-         <ol aria-hidden className="relative ml-1.5 border-l border-slate-300">
+         <span className="sr-only">Carregando histórico…</span>
+         <div aria-hidden className="space-y-3">
             {linhasPorEvento.map((linhas, index) => (
-               <li key={index} className="mb-4 ml-4">
-                  <div className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-white bg-slate-200" />
-                  <div className="flex h-6 items-center">
-                     <div className="h-3 w-28 rounded bg-slate-100" />
+               <div key={index}>
+                  <div className="mb-1.5 flex h-4 items-center">
+                     <div className="h-3 w-16 rounded bg-slate-100" />
                   </div>
-                  <div className="flex h-4 items-center">
-                     <div className="h-3 w-44 rounded bg-slate-200" />
+                  <div className="relative ml-1.5 border-l border-slate-300 pl-4">
+                     <div className="absolute top-0.5 -left-1.5 size-3 rounded-full border-2 border-white bg-slate-200" />
+                     <div className="flex h-4 items-center justify-between">
+                        <div className="h-3 w-40 rounded bg-slate-200" />
+                        <div className="h-3 w-8 rounded bg-slate-100" />
+                     </div>
+                     <div className="mt-1 space-y-0.5">
+                        {Array.from({ length: linhas }).map((_, linha) => (
+                           <div key={linha} className="flex h-4 items-center">
+                              <div className="h-3 w-full max-w-sm rounded bg-slate-100" />
+                           </div>
+                        ))}
+                     </div>
                   </div>
-                  <div className="space-y-0.5">
-                     {Array.from({ length: linhas }).map((_, linha) => (
-                        <div key={linha} className="flex h-4 items-center">
-                           <div className="h-3 w-full max-w-sm rounded bg-slate-100" />
-                        </div>
-                     ))}
-                  </div>
-               </li>
+               </div>
             ))}
-         </ol>
+         </div>
       </div>
    );
 }

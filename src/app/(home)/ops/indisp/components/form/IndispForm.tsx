@@ -98,7 +98,6 @@ export function IndispForm({
 
    const {
       logs,
-      isLoading: isLoadingLogs,
       isError: isErrorLogs,
       isFetching: isFetchingLogs,
       refetch: refetchLogs,
@@ -216,7 +215,7 @@ export function IndispForm({
             </form>
             {indisp && podeVerHistorico && (
                <Historico
-                  headingLevel="h3"
+                  title="Histórico"
                   // No celular o corpo do modal já rola; um teto próprio na
                   // trilha criaria duas barras aninhadas.
                   maxHeight="max-h-none sm:max-h-48"
@@ -225,7 +224,6 @@ export function IndispForm({
                   createdBy={indisp.user_created}
                   fieldLabels={fieldLabels}
                   formatFieldValue={formatFieldValue}
-                  isLoading={isLoadingLogs}
                   isError={isErrorLogs}
                   isRetrying={isFetchingLogs}
                   onRetry={refetchLogs}

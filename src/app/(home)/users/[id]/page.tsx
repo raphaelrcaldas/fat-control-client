@@ -85,7 +85,7 @@ export default function UserDetailsPage() {
          key: "historico",
          label: "Histórico",
          content: (
-            <div className="p-2.5">
+            <div className="px-3.5 py-4 sm:px-4.5">
                <UserAudit userId={userId} />
             </div>
          ),

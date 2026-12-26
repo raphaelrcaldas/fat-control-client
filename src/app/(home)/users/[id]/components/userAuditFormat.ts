@@ -1,6 +1,6 @@
 import { cpf as cpfValidator } from "cpf-cnpj-validator";
 import { postoGradRecords } from "@/constants/militar/postos";
-import { formatCpf } from "@/constants/formats";
+import { formatCpf, formatPhone, formatSaram } from "@/constants/formats";
 
 export const USER_AUDIT_ACTION_LABELS: Record<string, string> = {
    "change-pwd": "Senha alterada",
@@ -41,10 +41,16 @@ export function formatUserAuditFieldValue(
    switch (field) {
       case "p_g": {
          const posto = postoGradRecords.find((p) => p.short === str);
-         return posto ? posto.long : str;
+         return posto ? posto.mid : str;
       }
       case "cpf":
          return cpfValidator.isValid(str) ? formatCpf(str) : str;
+      case "organizacao":
+         return str.toUpperCase();
+      case "saram":
+         return formatSaram(str);
+      case "telefone":
+         return formatPhone(str);
       case "active":
          return str === "true" ? "Ativo" : "Inativo";
       case "first_login":

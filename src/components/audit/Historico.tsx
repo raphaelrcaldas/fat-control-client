@@ -1,199 +1,204 @@
 "use client";
 
-import { useMemo } from "react";
-import { formatDateTime } from "utils/dateHandler";
-import { UserActionLog, LogUser } from "services/routes/logs";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import type { UserActionLog, LogUser } from "services/routes/logs";
+import { formatDateFull, formatNaiveDateTime } from "utils/dateHandler";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { HistoricoItem, HistoricoItemType } from "./HistoricoItem";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { cn } from "@/lib/utils";
+import { AuditChange, AuditChanges } from "./AuditChanges";
+import {
+   AuditTimeline,
+   AuditTimelineItem,
+   auditTone,
+} from "./AuditTimelineItem";
 import { AuditTimelineSkeleton } from "./AuditTimelineSkeleton";
-import { AuditTimeline } from "@/components/audit/AuditTimelineItem";
+import { AuditValueDelta } from "./AuditValueDelta";
 
-/**
- * `before`/`after` chegam como texto cru do backend. A maioria é objeto JSON
- * (`{"campo": "valor"}`), mas alguns eventos gravam texto livre — e texto
- * que não é JSON derrubava a aba inteira em `JSON.parse`. Aqui qualquer coisa que não seja objeto (string,
- * array, JSON inválido) vira `{}` em vez de propagar o erro ou virar
- * `Object.keys` de caractere em caractere.
- */
+const ROTULO = { create: "Criado", update: "Alterado", delete: "Removido" };
+
+const DATA_ISO =
+   /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/;
+
+/** Os valores chegam como texto; os que são data viram data legível, sem
+ *  passar por fuso, que moveria o dia. */
+function formatarSeData(valor: string): string {
+   if (!DATA_ISO.test(valor)) return valor;
+   return valor.includes("T")
+      ? formatNaiveDateTime(valor)
+      : formatDateFull(valor);
+}
+
+/** `before`/`after` são JSON em texto, mas alguns eventos gravam texto livre:
+ *  o que não for objeto conta como evento sem detalhe. */
 function parseLogPayload(raw: string | null): Record<string, unknown> {
    if (!raw) return {};
    try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-         return parsed as Record<string, unknown>;
+         return parsed;
       }
    } catch {
-      // texto livre (ex.: motivo de acesso negado) — sem diff, só o evento.
+      // texto livre (ex.: motivo de acesso negado)
    }
    return {};
 }
 
 export interface HistoricoProps {
-   /** Logs de alteração do recurso */
-   logs: UserActionLog[];
-   /** Data de criação do recurso (ISO string) */
+   /** Ausente enquanto não carregou; `[]` é "nunca foi alterado". */
+   logs: UserActionLog[] | undefined;
+   /** Criação do registro, para recursos que não a gravam como log. */
    createdAt?: string | null;
-   /** Usuário que criou o recurso */
    createdBy?: LogUser | null;
-   /** Labels amigáveis para os campos (ex: { date_start: "Data Início" }) */
    fieldLabels?: Record<string, string>;
-   /** Função para formatar valores de campos específicos */
    formatFieldValue?: (field: string, value: string) => string;
-   /** Rótulos específicos por ação (ex: reset-pwd → Senha redefinida). */
+   /** Rótulos específicos por ação (ex.: reset-pwd → Senha redefinida). */
    actionLabels?: Record<string, string>;
-   /** Título da seção (padrão: "Histórico") */
+   /** Título, quando a tela em volta ainda não diz que é o histórico. */
    title?: string;
-   /** Nível do título na hierarquia da página (padrão: h2). */
-   headingLevel?: "h2" | "h3";
-   /** Altura máxima do container (padrão: "max-h-48") */
+   /** Teto de altura, com rolagem própria; sem ele, quem rola é a página. */
    maxHeight?: string;
-   /** Indica se os logs estão carregando */
-   isLoading?: boolean;
-   /** A carga dos logs falhou — a seção diz isso, em vez de sumir */
    isError?: boolean;
-   /** Nova tentativa de carga */
    onRetry: () => void;
-   /** Nova tentativa em curso (`isFetching` da query): desabilita o botão */
    isRetrying?: boolean;
 }
 
+/** Histórico de alterações de um registro, do mais recente ao mais antigo. */
 export function Historico({
    logs,
    createdAt,
-   createdBy,
+   createdBy = null,
    fieldLabels = {},
-   formatFieldValue,
+   formatFieldValue = (_, value) => value,
    actionLabels = {},
-   title = "Histórico",
-   headingLevel: Heading = "h2",
-   maxHeight = "max-h-48",
-   isLoading = false,
+   title,
+   maxHeight,
    isError = false,
    onRetry,
    isRetrying = false,
 }: HistoricoProps) {
-   const hasCreatedAt = Boolean(formatDateTime(createdAt));
-   const hasContent = hasCreatedAt || logs.length > 0;
+   const eventos = (logs ?? [])
+      .map(({ id, action, timestamp, user, before, after }) => ({
+         id,
+         action,
+         timestamp,
+         user: user as LogUser | null,
+         before,
+         after,
+      }))
+      .concat(
+         createdAt
+            ? {
+                 id: 0,
+                 action: "create",
+                 timestamp: createdAt,
+                 user: createdBy,
+                 before: null,
+                 after: null,
+              }
+            : []
+      )
+      .sort(
+         (a, b) =>
+            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime() ||
+            b.id - a.id
+      );
 
-   // Ordena logs por timestamp em ordem cronológica (mais antigo primeiro).
-   // O backend desempata timestamp igual por `id desc`; aqui, ascendente, o
-   // desempate é por `id` também — sem ele, dois eventos no mesmo instante
-   // podiam sair com o mais novo antes do mais antigo.
-   const sortedLogs = useMemo(
-      () =>
-         [...logs].sort((a, b) => {
-            const diff =
-               new Date(a.timestamp).getTime() -
-               new Date(b.timestamp).getTime();
-            return diff !== 0 ? diff : a.id - b.id;
-         }),
-      [logs]
-   );
-
-   // A falha tem de sobreviver a esta guarda: sem `isError` aqui, a seção
-   // sumia inteira e a tela dizia "nunca foi alterado" para o que na verdade
-   // não carregou.
-   if (!hasContent && !isLoading && !isError) return null;
-
-   // Erro com dado em tela (refetch que falhou): a trilha fica e o aviso é
-   // discreto. O bloco `alert` é só para falha sem dado — sem logs, mesmo que
-   // `createdAt` exista, mostrar só a criação diria "nunca foi alterado".
-   const erroSemDado = isError && logs.length === 0;
-   const erroComDado = isError && logs.length > 0;
+   const mudancas = ({ action, before, after }: (typeof eventos)[number]) => {
+      if (action === "delete") return [];
+      const antes = parseLogPayload(before);
+      return Object.entries(parseLogPayload(after))
+         .map(([field, valor]) => ({
+            field,
+            antes: formatFieldValue(field, String(antes[field] ?? "")),
+            depois: formatFieldValue(field, String(valor ?? "")),
+         }))
+         .filter(({ antes, depois }) => antes || depois);
+   };
 
    return (
       <section className="space-y-2">
-         <Heading className="text-xs font-semibold text-slate-700">
-            {title}
-         </Heading>
-         {!isLoading && erroComDado && (
+         {title && (
+            <h3 className="text-xs font-semibold text-slate-700">{title}</h3>
+         )}
+         {isError && logs && (
             <StaleNotice
                message="Não foi possível atualizar o histórico"
                onRetry={onRetry}
                retrying={isRetrying}
             />
          )}
-         {/* Focável: com `overflow-y-auto` o teclado só rola uma região que
-             recebe foco (axe `scrollable-region-focusable`). `ring-inset`
-             porque o anel externo seria cortado pelo overflow. */}
+         {/* Com rolagem própria, precisa receber foco: sem isso o teclado não
+             a rola. `ring-inset` porque o anel externo seria cortado. */}
          <div
             role="region"
             aria-label="Histórico de alterações"
-            tabIndex={0}
-            className={`${maxHeight} focus-visible:ring-primary-500 min-h-20 overflow-y-auto rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-inset`}
+            tabIndex={maxHeight ? 0 : undefined}
+            className={cn(
+               maxHeight &&
+                  "focus-visible:ring-primary-500 overflow-y-auto rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-inset",
+               maxHeight
+            )}
          >
-            {isLoading ? (
-               // Espelha a trilha real (linha, bolinha, carimbo e mudanças)
-               // dentro da mesma moldura, em vez de um spinner que muda de
-               // altura quando os dados chegam. Com as alturas reais, um
-               // evento de duas linhas cabe no `max-h-48` padrão; mais que
-               // isso passaria do teto e faria o esqueleto rolar.
-               <AuditTimelineSkeleton linhasPorEvento={[2]} />
-            ) : erroSemDado ? (
-               <ErrorState
-                  embedded
-                  compact
-                  title="Não foi possível carregar o histórico"
-                  onRetry={onRetry}
-                  retrying={isRetrying}
-               />
+            {!logs ? (
+               isError ? (
+                  <ErrorState
+                     embedded
+                     compact
+                     title="Não foi possível carregar o histórico"
+                     onRetry={onRetry}
+                     retrying={isRetrying}
+                  />
+               ) : (
+                  <AuditTimelineSkeleton
+                     linhasPorEvento={maxHeight ? [2] : undefined}
+                  />
+               )
+            ) : eventos.length === 0 ? (
+               <p className="py-6 text-center text-xs text-slate-500">
+                  Sem registros de alteração. Mudanças anteriores ao início da
+                  auditoria não aparecem aqui.
+               </p>
             ) : (
-               <AuditTimeline>
-                  {/* Item de criação (sempre o mais antigo) */}
-                  {hasCreatedAt && (
-                     <HistoricoItem
-                        type="create"
-                        timestamp={createdAt}
-                        user={createdBy}
-                     />
-                  )}
-
-                  {/* Logs de alteração em ordem cronológica */}
-                  {sortedLogs.map((log) => {
-                     const before = parseLogPayload(log.before);
-                     const after = parseLogPayload(log.after);
-                     const type: HistoricoItemType =
-                        log.action === "create"
-                           ? "create"
-                           : log.action === "delete"
-                             ? "delete"
-                             : "update";
-
-                     // `delete` não tem "para onde foi"; `create` e `update`
-                     // listam os campos de `after` — em `create`, `before`
-                     // fica vazio e cada campo aparece só com o valor novo.
-                     const changes =
-                        type === "delete"
-                           ? undefined
-                           : Object.keys(after).map((field) => {
-                                let oldVal = String(before[field] ?? "");
-                                let newVal = String(after[field] ?? "");
-
-                                if (formatFieldValue) {
-                                   oldVal = formatFieldValue(field, oldVal);
-                                   newVal = formatFieldValue(field, newVal);
-                                }
-
-                                return {
-                                   field,
-                                   label: fieldLabels[field] || field,
-                                   oldValue: oldVal,
-                                   newValue: newVal,
-                                };
-                             });
-
+               <AuditTimeline events={eventos}>
+                  {(evento) => {
+                     const tone = auditTone(evento.action);
+                     const campos = mudancas(evento);
                      return (
-                        <HistoricoItem
-                           key={log.id}
-                           type={type}
-                           label={actionLabels[log.action]}
-                           timestamp={log.timestamp}
-                           user={log.user}
-                           changes={changes}
-                        />
+                        <AuditTimelineItem
+                           key={evento.id}
+                           tone={tone}
+                           label={actionLabels[evento.action] ?? ROTULO[tone]}
+                           timestamp={evento.timestamp}
+                           user={evento.user}
+                        >
+                           {campos.length > 0 && (
+                              <AuditChanges>
+                                 {campos.map(({ field, antes, depois }) => (
+                                    <AuditChange
+                                       key={field}
+                                       label={fieldLabels[field] || field}
+                                    >
+                                       {/* Igual dos dois lados é contexto (a unidade de
+                                           um perfil removido), não mudança. */}
+                                       {antes === depois ? (
+                                          formatarSeData(depois)
+                                       ) : (
+                                          <AuditValueDelta
+                                             before={
+                                                antes
+                                                   ? formatarSeData(antes)
+                                                   : null
+                                             }
+                                             after={formatarSeData(depois)}
+                                          />
+                                       )}
+                                    </AuditChange>
+                                 ))}
+                              </AuditChanges>
+                           )}
+                        </AuditTimelineItem>
                      );
-                  })}
+                  }}
                </AuditTimeline>
             )}
          </div>

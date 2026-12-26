@@ -9,8 +9,14 @@ import { MissionPage } from "../components/MissionPage";
 import { MissionPageSkeleton } from "../components/MissionPageSkeleton";
 import { formatNaiveDate, formatNaiveDateTime } from "@/../utils/dateHandler";
 import {
+   AuditChange,
+   AuditChanges,
+   AuditListDelta,
+} from "@/components/audit/AuditChanges";
+import {
    AuditTimeline,
    AuditTimelineItem,
+   auditTone,
 } from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import { SITUACAO_CONFIG, SituacaoType } from "@/constants/cegep/situacoes";
@@ -26,16 +32,6 @@ const ACTION_LABEL: Record<string, string> = {
    update: "Atualização",
    delete: "Exclusão",
 };
-
-// A COR do evento é compartilhada com as demais trilhas; o rótulo, não. Antes
-// toda ação — inclusive a criação — saía com a mesma bolinha VERMELHA, o que
-// além de não distinguir nada gastava o vermelho que o sistema reserva a
-// perigo e exclusão.
-const ACTION_TONE = {
-   create: "create",
-   update: "update",
-   delete: "delete",
-} as const;
 
 const FIELD_LABELS: Record<keyof MissaoLogSnapshot, string> = {
    tipo_doc: "Tipo de Ordem",
@@ -169,18 +165,15 @@ function MissaoLogEntry({ log }: { log: MissaoLog }) {
 
    return (
       <AuditTimelineItem
-         tone={ACTION_TONE[log.action as keyof typeof ACTION_TONE] ?? "update"}
+         tone={auditTone(log.action)}
          label={action}
          timestamp={log.timestamp}
          user={log.user}
       >
          {(diffs.length > 0 || listDiffs.length > 0) && (
-            <ul className="space-y-0.5 wrap-break-word text-slate-600">
+            <AuditChanges>
                {diffs.map((d) => (
-                  <li key={d.field}>
-                     <span className="font-medium text-slate-700">
-                        {FIELD_LABELS[d.field]}:
-                     </span>{" "}
+                  <AuditChange key={d.field} label={FIELD_LABELS[d.field]}>
                      <AuditValueDelta
                         before={
                            d.before === undefined || d.before === null
@@ -189,34 +182,17 @@ function MissaoLogEntry({ log }: { log: MissaoLog }) {
                         }
                         after={formatFieldValue(d.field, d.after)}
                      />
-                  </li>
+                  </AuditChange>
                ))}
                {listDiffs.map((d) => (
-                  <li key={d.field}>
-                     <span className="font-medium text-gray-700">
-                        {FIELD_LABELS[d.field]}:
-                     </span>
-                     <ul className="ml-2 space-y-0.5">
-                        {d.removidos.map((item, i) => (
-                           <li
-                              key={`${d.field}-rem-${i}`}
-                              className="text-red-600 line-through"
-                           >
-                              − {item}
-                           </li>
-                        ))}
-                        {d.adicionados.map((item, i) => (
-                           <li
-                              key={`${d.field}-add-${i}`}
-                              className="text-green-700"
-                           >
-                              + {item}
-                           </li>
-                        ))}
-                     </ul>
-                  </li>
+                  <AuditChange key={d.field} label={FIELD_LABELS[d.field]}>
+                     <AuditListDelta
+                        added={d.adicionados}
+                        removed={d.removidos}
+                     />
+                  </AuditChange>
                ))}
-            </ul>
+            </AuditChanges>
          )}
       </AuditTimelineItem>
    );
@@ -297,10 +273,8 @@ export default function MissaoDetailPage() {
                      </p>
                   </div>
                   <div className="p-4">
-                     <AuditTimeline>
-                        {logs.map((log) => (
-                           <MissaoLogEntry key={log.id} log={log} />
-                        ))}
+                     <AuditTimeline events={logs}>
+                        {(log) => <MissaoLogEntry key={log.id} log={log} />}
                      </AuditTimeline>
                   </div>
                </div>

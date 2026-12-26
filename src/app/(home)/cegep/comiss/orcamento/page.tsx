@@ -20,7 +20,14 @@ import {
    useCreateOrcamento,
    useUpdateOrcamento,
 } from "@/hooks/queries/useOrcamento";
-import { formatDateTime } from "@/../utils/dateHandler";
+import { AuditChange, AuditChanges } from "@/components/audit/AuditChanges";
+import {
+   AuditTimeline,
+   AuditTimelineItem,
+   auditTone,
+} from "@/components/audit/AuditTimelineItem";
+import { AuditTimelineSkeleton } from "@/components/audit/AuditTimelineSkeleton";
+import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import {
    formatCents,
    parseDigitsToCents,
@@ -505,7 +512,7 @@ export default function OrcamentoAnualPage() {
                </div>
                <div className="p-4">
                   {isLoading ? (
-                     <HistoricoSkeleton />
+                     <AuditTimelineSkeleton linhasPorEvento={[1, 1, 1]} />
                   ) : isError && !orcamento ? (
                      <p className="py-6 text-center text-xs text-gray-500">
                         Histórico indisponível: o orçamento não foi carregado.
@@ -515,7 +522,7 @@ export default function OrcamentoAnualPage() {
                         Nenhum orçamento cadastrado para este ano.
                      </p>
                   ) : isPlaceholderData || logsLoading ? (
-                     <HistoricoSkeleton />
+                     <AuditTimelineSkeleton linhasPorEvento={[1, 1, 1]} />
                   ) : logsError && logs.length === 0 ? (
                      <ErrorState
                         embedded
@@ -529,34 +536,12 @@ export default function OrcamentoAnualPage() {
                         Sem registros de alteração.
                      </p>
                   ) : (
-                     <ol className="relative space-y-4 border-s border-gray-200 ps-5">
-                        {logs.map((log) => (
-                           <OrcamentoLogEntry key={log.id} log={log} />
-                        ))}
-                     </ol>
+                     <AuditTimeline events={logs}>
+                        {(log) => <OrcamentoLogEntry key={log.id} log={log} />}
+                     </AuditTimeline>
                   )}
                </div>
             </div>
-         </div>
-      </div>
-   );
-}
-
-/** Espelha 3 entradas do histórico (título + data, linha de diff). */
-function HistoricoSkeleton() {
-   return (
-      <div role="status">
-         <span className="sr-only">Carregando histórico…</span>
-         <div aria-hidden className="space-y-4 border-s border-gray-200 ps-5">
-            {[0, 1, 2].map((i) => (
-               <div key={i} className="space-y-2">
-                  <div className="flex items-baseline justify-between gap-2">
-                     <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
-                     <div className="h-3 w-28 animate-pulse rounded bg-slate-100" />
-                  </div>
-                  <div className="h-3 w-56 animate-pulse rounded bg-slate-100" />
-               </div>
-            ))}
          </div>
       </div>
    );
@@ -583,49 +568,28 @@ function OrcamentoLogEntry({ log }: { log: OrcamentoLog }) {
    }
 
    return (
-      <li className="relative">
-         <span className="absolute -inset-s-6.5 mt-1.5 flex h-3 w-3 items-center justify-center rounded-full border border-slate-300 bg-slate-100"></span>
-         <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-               <span className="text-xs font-semibold text-gray-800">
-                  {action}
-               </span>
-               {log.user && (
-                  <span className="ml-2 text-xs text-gray-500 uppercase">
-                     por {log.user.p_g} {log.user.nome_guerra}
-                  </span>
-               )}
-            </div>
-            <time className="text-xs text-slate-500">
-               {formatDateTime(log.timestamp) ?? ""}
-            </time>
-         </div>
+      <AuditTimelineItem
+         tone={auditTone(log.action)}
+         label={action}
+         timestamp={log.timestamp}
+         user={log.user}
+      >
          {diffs.length > 0 && (
-            <ul className="mt-2 space-y-0.5 text-xs text-gray-600">
+            <AuditChanges>
                {diffs.map((d) => (
-                  <li key={d.label}>
-                     <span className="font-medium text-gray-700">
-                        {d.label}:
-                     </span>{" "}
-                     {d.before !== undefined ? (
-                        <>
-                           <span className="text-red-600 line-through">
-                              {realCurrency(d.before)}
-                           </span>{" "}
-                           <span className="text-gray-400">→</span>{" "}
-                           <span className="text-green-700">
-                              {realCurrency(d.after ?? 0)}
-                           </span>
-                        </>
-                     ) : (
-                        <span className="text-green-700">
-                           {realCurrency(d.after ?? 0)}
-                        </span>
-                     )}
-                  </li>
+                  <AuditChange key={d.label} label={d.label}>
+                     <AuditValueDelta
+                        before={
+                           d.before === undefined
+                              ? null
+                              : realCurrency(d.before)
+                        }
+                        after={realCurrency(d.after ?? 0)}
+                     />
+                  </AuditChange>
                ))}
-            </ul>
+            </AuditChanges>
          )}
-      </li>
+      </AuditTimelineItem>
    );
 }

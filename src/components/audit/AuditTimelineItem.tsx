@@ -1,14 +1,8 @@
-"use client";
-
 import type { ComponentProps, FC, ReactNode } from "react";
-import clsx from "clsx";
+import { cn } from "@/lib/utils";
 import { formatDateTime } from "utils/dateHandler";
 
-/**
- * Cor da bolinha por tipo de evento — verde nasce, amarelo muda, vermelho
- * morre. É o único elemento que se repete em toda a coluna, então percorrer a
- * trilha de cima a baixo já conta a história sem ler texto.
- */
+/** Cor do ponto por tipo de evento: verde nasce, amarelo muda, vermelho morre. */
 const PONTO_POR_ACAO = {
    create: "bg-emerald-500",
    update: "bg-amber-500",
@@ -17,54 +11,76 @@ const PONTO_POR_ACAO = {
 
 export type AuditTone = keyof typeof PONTO_POR_ACAO;
 
+/** Tom de uma ação da API; o que não cria nem exclui é alteração. */
+export const auditTone = (action: string): AuditTone =>
+   action === "create" || action === "delete" ? action : "update";
+
+/** "25/12/2026 10:10" → "Hoje", "Ontem" ou a data. */
+function rotuloDoDia(dia: string): string {
+   const hoje = new Date();
+   const ontem = new Date(hoje);
+   ontem.setDate(hoje.getDate() - 1);
+   const ehDia = (d: Date) => formatDateTime(d.toISOString())?.startsWith(dia);
+   return ehDia(hoje) ? "Hoje" : ehDia(ontem) ? "Ontem" : dia;
+}
+
 /**
- * A lista das trilhas de auditoria, com a linha que liga os eventos. A margem
- * guarda a metade da bolinha que fica à esquerda da linha: sem ela, o
- * contêiner com rolagem a corta. Medidas repetidas em `AuditTimelineSkeleton`.
+ * Trilha de auditoria agrupada por dia. Os eventos aparecem na ordem recebida,
+ * que na API é do mais recente para o mais antigo; sem data válida, ficam de
+ * fora. Medidas repetidas em `AuditTimelineSkeleton`.
  */
-export function AuditTimeline({ children }: { children: ReactNode }) {
+export function AuditTimeline<T extends { id: number; timestamp: string }>({
+   events,
+   children,
+}: {
+   events: T[];
+   /** Desenha um evento; `anterior` é o que está logo acima dele. */
+   children: (event: T, anterior?: T) => ReactNode;
+}) {
+   const dias: { dia: string; itens: ReactNode[] }[] = [];
+   events.forEach((event, index) => {
+      const dia = formatDateTime(event.timestamp)?.split(" ")[0];
+      if (!dia) return;
+      if (dias.at(-1)?.dia !== dia) dias.push({ dia, itens: [] });
+      dias.at(-1)?.itens.push(children(event, events[index - 1]));
+   });
+
    return (
-      <ol className="relative ml-1.5 border-l border-slate-300">{children}</ol>
+      <div className="space-y-3 text-xs">
+         {dias.map(({ dia, itens }) => (
+            <div key={dia}>
+               <p className="mb-1.5 font-semibold text-slate-500">
+                  {rotuloDoDia(dia)}
+               </p>
+               {/* A margem guarda a metade do ponto que fica à esquerda da
+                   linha: sem ela, o contêiner com rolagem a corta. */}
+               <ol
+                  aria-label={rotuloDoDia(dia)}
+                  className="ml-1.5 space-y-3 border-l border-slate-300"
+               >
+                  {itens}
+               </ol>
+            </div>
+         ))}
+      </div>
    );
 }
 
 export interface AuditTimelineItemProps {
-   /** Tom do evento: define a cor da bolinha (nasce, muda, morre). */
    tone: AuditTone;
-   /**
-    * O que aconteceu, já no gênero e no vocabulário do domínio — "Criada"
-    * (a OM), "Criado" (o registro), "Cartão cadastrado". Por isso o rótulo
-    * vem de fora: só a COR é compartilhada entre as trilhas.
-    */
+   /** O que aconteceu, no gênero e no vocabulário do domínio ("Criada", a OM). */
    label: string;
-   /** ISO do evento; item sem data válida não é renderizado. */
-   timestamp: string | null | undefined;
+   timestamp: string;
    user?: { p_g: string; nome_guerra: string } | null;
-   /**
-    * Ícone opcional ao lado do rótulo. Fica no título, e não na bolinha, que
-    * teria de crescer e engordaria a lista.
-    */
    icon?: FC<ComponentProps<"svg">>;
-   /**
-    * Mesmo autor e mesmo minuto do evento anterior: o cabeçalho sai da tela
-    * mas fica no DOM — cada evento precisa se explicar sozinho para quem lê
-    * por leitor de tela.
-    */
+   /** Mesmo autor e minuto do evento de cima: o cabeçalho some da tela, mas
+    *  continua para o leitor de tela. */
    repeatsHeader?: boolean;
-   /** O diff do domínio: cada trilha monta o seu. */
+   /** O que mudou, em `AuditChanges`. */
    children?: ReactNode;
 }
 
-/**
- * Um evento de uma trilha de auditoria. É a casca comum das quatro trilhas do
- * sistema (indisponibilidade, OM, comissionamento, missão e cartão de saúde):
- * bolinha colorida pelo tom, carimbo, "ação · autor" e o corpo do diff.
- *
- * Existe porque as cinco superfícies tinham a mesma casca copiada, e as cópias
- * já haviam divergido: comissionamento pintava toda ação de cinza, missão
- * pintava toda ação de vermelho — nenhuma distinguia criação de alteração, e o
- * vermelho fixo ainda brigava com a regra de reservar `red-*` a perigo.
- */
+/** Um evento da trilha: "Alterado por 2S FULANO", a hora e o que mudou. */
 export function AuditTimelineItem({
    tone,
    label,
@@ -74,46 +90,43 @@ export function AuditTimelineItem({
    repeatsHeader = false,
    children,
 }: AuditTimelineItemProps) {
-   const formatado = formatDateTime(timestamp);
-   if (!formatado) return null;
-
-   const autor = user ? `${user.p_g} ${user.nome_guerra}` : "Sistema";
-   const titulo = `${label} · ${autor}`;
+   const quando = formatDateTime(timestamp) ?? "";
+   const autor = user
+      ? `${user.p_g} ${user.nome_guerra}`.toUpperCase()
+      : "Sistema";
+   const titulo = `${label} por ${autor}`;
 
    return (
-      <li className="mb-4 ml-4">
-         <div
+      <li className="relative pl-4">
+         <span
             aria-hidden
-            className={clsx(
-               "absolute -left-1.5 mt-1.5 size-3 rounded-full border border-white",
+            className={cn(
+               "absolute top-0.5 -left-1.5 size-3 rounded-full border-2 border-white",
                PONTO_POR_ACAO[tone]
             )}
          />
-         <div className={clsx(repeatsHeader && "sr-only")}>
+         <div
+            className={cn(
+               "flex items-center gap-1.5",
+               repeatsHeader && "sr-only"
+            )}
+         >
+            {Icon && (
+               <Icon aria-hidden className="size-4 shrink-0 text-slate-500" />
+            )}
+            <p className="min-w-0 truncate text-slate-600" title={titulo}>
+               <span className="font-semibold text-slate-900">{label}</span> por{" "}
+               {autor}
+            </p>
             <time
-               dateTime={timestamp ?? undefined}
-               className="text-xs leading-none text-slate-500"
+               dateTime={timestamp}
+               title={quando}
+               className="ml-auto shrink-0 text-slate-500 tabular-nums"
             >
-               {formatado}
+               {quando.split(" ")[1]}
             </time>
-            {/* Truncado com `title`: nome de guerra longo quebrava o
-                cabeçalho em duas linhas e desalinhava a coluna de pontos. */}
-            <h3
-               className="flex items-center gap-1.5 truncate text-xs font-semibold text-slate-800 uppercase"
-               title={titulo}
-            >
-               {Icon && <Icon aria-hidden className="h-4 w-4 shrink-0" />}
-               <span className="truncate">{titulo}</span>
-            </h3>
          </div>
-         {children && (
-            /* `max-w-4xl`: sem limite, o diff atravessa a largura inteira
-               do container e a linha fica longa demais para o olho voltar
-               ao começo. */
-            <div className="max-w-4xl space-y-2 text-xs text-slate-600">
-               {children}
-            </div>
-         )}
+         {children}
       </li>
    );
 }

@@ -53,20 +53,22 @@ describe("auditoria de usuários", () => {
    it("nomeia reset legado sem before/after como senha redefinida", () => {
       renderHistorico([log({ action: "reset-pwd" })]);
 
-      expect(screen.getByText(/Senha redefinida · TC AUDITOR/)).not.toBeNull();
+      expect(
+         screen.getByTitle("Senha redefinida por TC AUDITOR")
+      ).not.toBeNull();
    });
 
    it("reserva senha alterada para a troca feita pelo próprio usuário", () => {
       renderHistorico([log({ action: "change-pwd" })]);
 
-      expect(screen.getByText(/Senha alterada · TC AUDITOR/)).not.toBeNull();
+      expect(screen.getByTitle("Senha alterada por TC AUDITOR")).not.toBeNull();
    });
 
    it("distingue criação de alteração", () => {
       renderHistorico([log({ action: "create" })]);
 
-      expect(screen.getByText(/Criado · TC AUDITOR/)).not.toBeNull();
-      expect(screen.queryByText(/Alterado · TC AUDITOR/)).toBeNull();
+      expect(screen.getByTitle("Criado por TC AUDITOR")).not.toBeNull();
+      expect(screen.queryByTitle("Alterado por TC AUDITOR")).toBeNull();
    });
 
    it("mostra a mudança de status como Ativo/Inativo", () => {
@@ -77,7 +79,7 @@ describe("auditoria de usuários", () => {
          }),
       ]);
 
-      expect(screen.getByText("Status:")).not.toBeNull();
+      expect(screen.getByText("Status")).not.toBeNull();
       expect(screen.getByText("Ativo")).not.toBeNull();
       expect(screen.getByText("Inativo")).not.toBeNull();
    });
@@ -91,11 +93,21 @@ describe("auditoria de usuários", () => {
          }),
       ]);
 
-      expect(screen.getByText(/Senha redefinida · TC AUDITOR/)).not.toBeNull();
-      const fieldLabel = screen.getByText("Troca de senha pendente:");
-      const row = fieldLabel.closest("li");
+      expect(
+         screen.getByTitle("Senha redefinida por TC AUDITOR")
+      ).not.toBeNull();
+      const fieldLabel = screen.getByText("Troca de senha pendente");
+      const row = fieldLabel.nextElementSibling;
       expect(row?.textContent).toContain("Não");
       expect(row?.textContent).toContain("Sim");
+   });
+
+   it("formata telefone, SARAM e posto", () => {
+      expect(formatUserAuditFieldValue("telefone", "21987654321")).toBe(
+         "(21) 98765-4321"
+      );
+      expect(formatUserAuditFieldValue("saram", "1234567")).toBe("123456-7");
+      expect(formatUserAuditFieldValue("p_g", "2s")).toBe("2º Sgt");
    });
 
    it("humaniza o flag de troca obrigatória de senha", () => {
@@ -106,8 +118,7 @@ describe("auditoria de usuários", () => {
    it("com trilha vazia em cache e refetch falho, mostra o aviso e o estado vazio", () => {
       vi.mocked(useUserLogs).mockReturnValue({
          data: [],
-         isLoading: false,
-         error: new Error("falha"),
+         isError: true,
          isFetching: false,
          refetch: vi.fn(),
       } as unknown as ReturnType<typeof useUserLogs>);
@@ -117,6 +128,6 @@ describe("auditoria de usuários", () => {
       expect(
          screen.getByText("Não foi possível atualizar o histórico")
       ).not.toBeNull();
-      expect(screen.getByText("Nenhum histórico encontrado")).not.toBeNull();
+      expect(screen.getByText(/^Sem registros de alteração/)).not.toBeNull();
    });
 });

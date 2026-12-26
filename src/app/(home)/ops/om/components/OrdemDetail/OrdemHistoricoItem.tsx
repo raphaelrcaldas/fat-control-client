@@ -1,5 +1,10 @@
 "use client";
 
+import {
+   AuditChange,
+   AuditChanges,
+   AuditListDelta,
+} from "@/components/audit/AuditChanges";
 import { AuditTimelineItem } from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import type {
@@ -21,61 +26,38 @@ const ACTION_LABEL: Record<OrdemHistoricoAction, string> = {
    delete: "Excluída",
 };
 
-function ChangeLine({ change }: { change: ValueChange }) {
+function Delta({ change }: { change: ValueChange }) {
    return (
-      <li className="text-slate-600">
-         <span className="font-medium text-slate-700">{change.label}:</span>{" "}
-         <AuditValueDelta
-            before={change.before}
-            after={change.after ?? VALOR_VAZIO}
-            vazio={VALOR_VAZIO}
-         />
-      </li>
+      <AuditValueDelta
+         before={change.before}
+         after={change.after ?? VALOR_VAZIO}
+         vazio={VALOR_VAZIO}
+      />
    );
 }
 
-function ListDiffBlock({ diff }: { diff: ListDiff }) {
+function ListDiffChange({ diff }: { diff: ListDiff }) {
    return (
-      <div className="space-y-1">
-         {/* Legenda de bloco, não estrutura do documento: como <p>, não
-             duplica "Etapas"/"Tripulação" (nomes das seções reais da tela)
-             no índice de títulos do leitor de tela nem quebra a ordem h2→h4 */}
-         <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-            {diff.label}
-         </p>
-         <ul aria-label={diff.label} className="space-y-1">
-            {diff.added.map((item) => (
-               <li key={`add-${item.key}`} className="text-green-700">
-                  <span aria-hidden className="font-mono">
-                     +{" "}
-                  </span>
-                  <span className="sr-only">Adicionado: </span>
-                  {item.text}
-               </li>
-            ))}
-            {diff.removed.map((item) => (
-               <li key={`rem-${item.key}`} className="text-red-600">
-                  <span aria-hidden className="font-mono">
-                     −{" "}
-                  </span>
-                  <span className="sr-only">Removido: </span>
-                  {item.text}
-               </li>
-            ))}
-            {diff.changed.map((item) => (
-               <li key={`chg-${item.key}`} className="text-slate-600">
-                  <span className="font-medium text-slate-700">
-                     {item.label}
-                  </span>
-                  <ul className="space-y-0.5 pl-4">
-                     {item.fields.map((field) => (
-                        <ChangeLine key={field.field} change={field} />
-                     ))}
-                  </ul>
-               </li>
-            ))}
-         </ul>
-      </div>
+      <AuditChange label={diff.label} wide>
+         {(diff.added.length > 0 || diff.removed.length > 0) && (
+            <AuditListDelta
+               added={diff.added.map((item) => item.text)}
+               removed={diff.removed.map((item) => item.text)}
+            />
+         )}
+         {diff.changed.map((item) => (
+            <div key={item.key}>
+               <p className="font-medium text-slate-900">{item.label}</p>
+               <ul className="space-y-0.5 pl-3">
+                  {item.fields.map((field) => (
+                     <li key={field.field}>
+                        {field.label}: <Delta change={field} />
+                     </li>
+                  ))}
+               </ul>
+            </div>
+         ))}
+      </AuditChange>
    );
 }
 
@@ -103,27 +85,28 @@ export function OrdemHistoricoItem({
          repeatsHeader={repeatsHeader}
       >
          {event.summary && (
-            <div className="space-y-1">
+            <div className="mt-1">
                <p className="font-mono text-slate-700">
                   {event.summary.identificacao}
                </p>
-               <p className="text-xs text-slate-500">
+               <p className="text-slate-500">
                   {event.summary.counts.join(" · ")}
                </p>
             </div>
          )}
 
-         {event.scalars.length > 0 && (
-            <ul className="space-y-1">
+         {(event.scalars.length > 0 || event.lists.length > 0) && (
+            <AuditChanges>
                {event.scalars.map((change) => (
-                  <ChangeLine key={change.field} change={change} />
+                  <AuditChange key={change.field} label={change.label}>
+                     <Delta change={change} />
+                  </AuditChange>
                ))}
-            </ul>
+               {event.lists.map((diff) => (
+                  <ListDiffChange key={diff.key} diff={diff} />
+               ))}
+            </AuditChanges>
          )}
-
-         {event.lists.map((diff) => (
-            <ListDiffBlock key={diff.key} diff={diff} />
-         ))}
 
          {!event.hasDetail && (
             <p className="text-slate-500">

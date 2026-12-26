@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { AuditChange, AuditChanges } from "@/components/audit/AuditChanges";
 import {
    AuditTimeline,
    AuditTimelineItem,
@@ -144,20 +145,17 @@ function EventoCard({ log }: { log: UserActionLog }) {
          icon={Icon}
       >
          {linhas.length > 0 && (
-            <ul className="space-y-1">
+            <AuditChanges>
                {linhas.map((linha) => (
-                  <li key={linha.field} className="text-slate-600">
-                     <span className="font-medium text-slate-700">
-                        {linha.label}:
-                     </span>{" "}
+                  <AuditChange key={linha.field} label={linha.label}>
                      <AuditValueDelta
                         before={linha.oldValue}
                         after={linha.newValue ?? ""}
                         vazio="—"
                      />
-                  </li>
+                  </AuditChange>
                ))}
-            </ul>
+            </AuditChanges>
          )}
       </AuditTimelineItem>
    );
@@ -228,10 +226,8 @@ export default function HistoricoTab({ userId }: { userId: number }) {
       // lista ficaria inalcançável por teclado depois do 4º evento.
       <div>
          {aviso}
-         <AuditTimeline>
-            {logs.map((log) => (
-               <EventoCard key={log.id} log={log} />
-            ))}
+         <AuditTimeline events={logs}>
+            {(log) => <EventoCard key={log.id} log={log} />}
          </AuditTimeline>
 
          {/* A lista corta no teto do backend: sem dizer isso, os eventos

@@ -77,25 +77,20 @@ export function OrdemHistorico({ ordemId }: OrdemHistoricoProps) {
                   natural resolve, e sem região rolável não há mais parada de Tab
                   a gerenciar. */
                   <div role="region" aria-label="Histórico de alterações">
-                     <AuditTimeline>
-                        {events.map((event, index) => {
-                           const anterior =
-                              index > 0 ? events[index - 1] : null;
-                           const repeatsHeader =
-                              !!anterior &&
-                              anterior.action === event.action &&
-                              anterior.user?.id === event.user?.id &&
-                              anterior.timestamp.slice(0, 16) ===
-                                 event.timestamp.slice(0, 16);
-
-                           return (
-                              <OrdemHistoricoItem
-                                 key={event.id}
-                                 event={event}
-                                 repeatsHeader={repeatsHeader}
-                              />
-                           );
-                        })}
+                     <AuditTimeline events={events}>
+                        {(event, anterior) => (
+                           <OrdemHistoricoItem
+                              key={event.id}
+                              event={event}
+                              repeatsHeader={
+                                 !!anterior &&
+                                 anterior.action === event.action &&
+                                 anterior.user?.id === event.user?.id &&
+                                 anterior.timestamp.slice(0, 16) ===
+                                    event.timestamp.slice(0, 16)
+                              }
+                           />
+                        )}
                      </AuditTimeline>
                   </div>
                )}

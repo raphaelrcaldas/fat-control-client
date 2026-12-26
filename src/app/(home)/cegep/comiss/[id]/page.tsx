@@ -11,9 +11,11 @@ import { ComissPage } from "../components/ComissPage";
 import { ComissPageSkeleton } from "../components/ComissPageSkeleton";
 import { ComissForm } from "../components/ComissForm";
 import { isoDateToString } from "@/../utils/dateHandler";
+import { AuditChange, AuditChanges } from "@/components/audit/AuditChanges";
 import {
    AuditTimeline,
    AuditTimelineItem,
+   auditTone,
 } from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import { realCurrency } from "utils/financeiro";
@@ -29,11 +31,6 @@ const ACTION_LABEL: Record<string, string> = {
    create: "Criação",
    update: "Atualização",
 };
-
-// A COR do evento é compartilhada com as demais trilhas (verde nasce, amarelo
-// muda); o rótulo, não — cada domínio tem o seu vocabulário. Antes toda ação
-// saía com a mesma bolinha cinza: a trilha não dizia o que era criação.
-const ACTION_TONE = { create: "create", update: "update" } as const;
 
 const FIELD_LABELS: Record<keyof ComissLogSnapshot, string> = {
    status: "Status",
@@ -144,10 +141,8 @@ export default function ComissDetailPage() {
                      </p>
                   </div>
                   <div className="p-4">
-                     <AuditTimeline>
-                        {comiss.logs.map((log) => (
-                           <ComissLogEntry key={log.id} log={log} />
-                        ))}
+                     <AuditTimeline events={comiss.logs}>
+                        {(log) => <ComissLogEntry key={log.id} log={log} />}
                      </AuditTimeline>
                   </div>
                </div>
@@ -183,18 +178,15 @@ function ComissLogEntry({ log }: { log: ComissLog }) {
 
    return (
       <AuditTimelineItem
-         tone={ACTION_TONE[log.action as keyof typeof ACTION_TONE] ?? "update"}
+         tone={auditTone(log.action)}
          label={action}
          timestamp={log.timestamp}
          user={log.user}
       >
          {diffs.length > 0 && (
-            <ul className="space-y-0.5 wrap-break-word text-slate-600">
+            <AuditChanges>
                {diffs.map((d) => (
-                  <li key={d.field}>
-                     <span className="font-medium text-slate-700">
-                        {FIELD_LABELS[d.field]}:
-                     </span>{" "}
+                  <AuditChange key={d.field} label={FIELD_LABELS[d.field]}>
                      <AuditValueDelta
                         before={
                            d.before === undefined || d.before === null
@@ -203,9 +195,9 @@ function ComissLogEntry({ log }: { log: ComissLog }) {
                         }
                         after={formatFieldValue(d.field, d.after)}
                      />
-                  </li>
+                  </AuditChange>
                ))}
-            </ul>
+            </AuditChanges>
          )}
       </AuditTimelineItem>
    );
