@@ -225,4 +225,21 @@ describe("DateFilterInput ligado à URL", () => {
       await comitarEAguardar();
       expect(campo().value).toBe("2026-03-15");
    });
+
+   it("min e max não mudam com o foco no campo: o navegador apagaria o que foi teclado", () => {
+      const tela = (min?: string) => (
+         <DateFilterInput
+            id="inicio"
+            value=""
+            min={min}
+            onCommit={() => true}
+         />
+      );
+      const { rerender } = render(tela());
+      fireEvent.focus(campo());
+      rerender(tela("2025-01-10"));
+      expect(campo().min).toBe("");
+      fireEvent.blur(campo());
+      expect(campo().min).toBe("2025-01-10");
+   });
 });

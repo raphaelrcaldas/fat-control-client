@@ -1,190 +1,152 @@
 "use client";
 
+import { LinhaLista } from "@/components/lista/MilitarRow";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
    Table,
    TableBody,
+   TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-} from "flowbite-react";
-import { HiClipboardList } from "react-icons/hi";
-import clsx from "clsx";
-import { UserActionLog } from "services/routes/logs";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { Pagination } from "@/components/ui/pagination";
-import { type OrgTheme } from "@/lib/orgTheme";
-import { LogRow } from "./LogRow";
-import { LogsTableSkeleton } from "./LogsTableSkeleton";
+} from "@/components/ui/table";
+import type { OrgTheme } from "@/lib/orgTheme";
+import type { UserActionLog } from "services/routes/logs";
+import { formatDateTimeFull, formatDateTimeShort } from "utils/dateHandler";
+import {
+   appDoLogin,
+   EtiquetaAcao,
+   Militar,
+   Origem,
+   PontoDeOrigem,
+   Unidade,
+} from "./acoes";
 
-// Padding folgado do tema global engolia a largura útil no mobile: com 6
-// colunas, o px-6 padrão custava ~48px por coluna só de respiro. O px-1.5 é o
-// piso que ainda separa as colunas sem roubar a largura do nome — abaixo dele
-// dot, sigla e hora encostam; acima, o nome começa a ser truncado.
-const LOGS_TABLE_THEME = {
-   root: { base: "text-xs" },
-   // Cabeçalho respira mais que o corpo de propósito: é uma linha só, e o ar
-   // acima dos rótulos é o que separa a faixa de título da lista.
-   head: { cell: { base: "bg-white px-1.5 py-2.5 md:px-5 md:py-2.5" } },
-   // `py-0` no corpo: no dedo quem dita a altura da linha é o alvo de 44px do
-   // botão de excluir, e qualquer padding vertical só empilha em cima dele.
-   body: { cell: { base: "px-1.5 py-0 md:px-5 md:py-2" } },
-};
+const COLUNAS = ["Data/Hora", "Usuário", "Unidade", "Ação", "Origem"];
+const LINHAS_DO_ESQUELETO = Array.from({ length: 10 }, (_, i) => i);
 
-interface LogsTableProps {
-   logs: UserActionLog[];
-   orgTemas: Record<string, OrgTheme>;
-   loading: boolean;
-   isFetching: boolean;
-   /** Falha de carga — nunca deve ser anunciada como "nenhum log encontrado" */
-   isError: boolean;
-   onRetry: () => void;
-   hasSearch: boolean;
-   /** Lista mistura ações — só nesse caso a coluna Ação aparece no mobile */
-   showAction: boolean;
-   onClearSearch: () => void;
-   onDeleteClick: (log: UserActionLog) => void;
-   page: number;
-   totalPages: number;
-   /** Página, tamanho e total da RESPOSTA em tela. */
-   contagem?: { page: number; per_page: number; total: number };
-   onPageChange: (page: number) => void;
-}
-
+/** Em linhas únicas no celular e em tabela a partir de `md`. Sem `logs`, o
+ *  esqueleto das duas. */
 export function LogsTable({
    logs,
-   orgTemas,
-   loading,
-   isFetching,
-   isError,
-   onRetry,
-   hasSearch,
-   showAction,
-   onClearSearch,
-   onDeleteClick,
-   page,
-   totalPages,
-   contagem,
-   onPageChange,
-}: LogsTableProps) {
-   // Falha de carga vem antes do vazio: sem isso a tela afirmaria que não há
-   // log sobre dados que nunca chegaram a ser lidos
-   if (isError && logs.length === 0) {
-      return (
-         <ErrorState
-            title="Não foi possível carregar os logs"
-            onRetry={onRetry}
-            retrying={isFetching}
-         />
-      );
-   }
-
-   // O EmptyState traz moldura própria — dentro do card viraria borda em borda
-   if (!loading && logs.length === 0) {
-      return (
-         <EmptyState
-            icon={HiClipboardList}
-            title={
-               hasSearch
-                  ? "Nenhum log encontrado para essa busca"
-                  : "Nenhum log encontrado"
-            }
-            action={
-               hasSearch ? (
-                  <button
-                     onClick={onClearSearch}
-                     className="text-xs text-slate-700 underline hover:text-slate-900"
-                     type="button"
-                  >
-                     Limpar filtros
-                  </button>
-               ) : undefined
-            }
-         />
-      );
-   }
-
+   temas,
+   onOpen,
+}: {
+   logs?: UserActionLog[];
+   /** Tema de cada organização, pela sigla. */
+   temas: Record<string, OrgTheme>;
+   onOpen: (log: UserActionLog) => void;
+}) {
    return (
-      <div className="rounded border border-slate-200 bg-white shadow-sm">
-         {/* Refetch que falhou com a lista em tela: mantém as linhas e avisa */}
-         {isError && (
-            <StaleNotice
-               className="m-2"
-               message="Não foi possível atualizar os logs"
-               onRetry={onRetry}
-               retrying={isFetching}
-            />
-         )}
-         {/* Rede de segurança: as colunas são dimensionadas para caber, mas se
-             um dado extremo estourar a linha rola em vez de ser cortada.
-             Carregando, o wrapper da tabela é o container válido do
-             `role="status"` (um `<div>` não cabe dentro do `<tbody>`). */}
-         <div role={loading ? "status" : undefined} className="overflow-x-auto">
-            {loading && <span className="sr-only">Carregando logs…</span>}
-            <Table
-               hoverable
-               theme={LOGS_TABLE_THEME}
-               className={clsx(
-                  "transition-opacity",
-                  isFetching && !loading && "opacity-50"
-               )}
-            >
-               <TableHead>
+      <div role={logs ? undefined : "status"}>
+         {!logs && <span className="sr-only">Carregando logs…</span>}
+
+         <ul className="divide-y divide-slate-100 md:hidden">
+            {logs
+               ? logs.map((log) => {
+                    const app = appDoLogin(log);
+                    const { p_g, nome_guerra, unidade } = log.user;
+                    return (
+                       <li key={log.id}>
+                          <button
+                             type="button"
+                             aria-haspopup="dialog"
+                             onClick={() => onOpen(log)}
+                             className="focus-visible:outline-primary-600 flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs leading-4 text-slate-700 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50"
+                          >
+                             <span className="shrink-0 font-mono text-slate-500 tabular-nums">
+                                {formatDateTimeShort(log.timestamp)}
+                             </span>
+                             <span
+                                className="min-w-0 flex-1 truncate font-medium"
+                                title={`${p_g} ${nome_guerra}`.toUpperCase()}
+                             >
+                                <Militar user={log.user} />
+                             </span>
+                             <Unidade sigla={unidade} tema={temas[unidade]} />
+                             <span className="flex w-2 shrink-0">
+                                {app && (
+                                   <>
+                                      <PontoDeOrigem app={app} />
+                                      <span className="sr-only">{app}</span>
+                                   </>
+                                )}
+                             </span>
+                          </button>
+                       </li>
+                    );
+                 })
+               : LINHAS_DO_ESQUELETO.map((i) => (
+                    <li key={i} aria-hidden className="flex gap-2 px-3 py-1.5">
+                       <Skeleton className="h-4 w-20" />
+                       <Skeleton className="h-4 flex-1" />
+                       <Skeleton className="h-4 w-14" />
+                    </li>
+                 ))}
+         </ul>
+
+         <div className="hidden md:block">
+            <Table className="[--cell-px:--spacing(2)] xl:[--cell-px:--spacing(3.5)]">
+               <TableHeader>
                   <TableRow>
-                     <TableHeadCell>Data/Hora</TableHeadCell>
-                     <TableHeadCell>Usuário</TableHeadCell>
-                     <TableHeadCell className="text-center">
-                        Unidade
-                     </TableHeadCell>
-                     {/* Coluna Ação só entra no mobile quando a lista mistura
-                         ações — com filtro fixo ela repetiria o filtro */}
-                     <TableHeadCell
-                        className={clsx(
-                           "text-center",
-                           !showAction && "hidden md:table-cell"
-                        )}
-                     >
-                        Ação
-                     </TableHeadCell>
-                     {/* No mobile o rótulo custa mais largura que o dot que ele
-                         nomeia — some da tela, fica para o leitor de tela */}
-                     <TableHeadCell className="text-center">
-                        <span className="sr-only md:not-sr-only">Origem</span>
-                     </TableHeadCell>
-                     <TableHeadCell>
-                        <span className="sr-only md:not-sr-only">Ações</span>
-                     </TableHeadCell>
+                     {COLUNAS.map((coluna) => (
+                        <TableHead key={coluna}>{coluna}</TableHead>
+                     ))}
+                     <TableHead className="w-12">
+                        <span className="sr-only">Detalhes</span>
+                     </TableHead>
                   </TableRow>
-               </TableHead>
-               <TableBody className="divide-y divide-gray-200">
-                  {loading ? (
-                     <LogsTableSkeleton showAction={showAction} />
-                  ) : (
-                     logs.map((log) => (
-                        <LogRow
-                           key={log.id}
-                           log={log}
-                           tema={orgTemas[log.user.unidade]}
-                           showAction={showAction}
-                           onDeleteClick={onDeleteClick}
-                        />
-                     ))
-                  )}
+               </TableHeader>
+               <TableBody>
+                  {logs
+                     ? logs.map((log) => {
+                          const { p_g, nome_guerra, unidade } = log.user;
+                          const quando = formatDateTimeFull(log.timestamp);
+                          return (
+                             <LinhaLista
+                                key={log.id}
+                                nome={`${p_g} ${nome_guerra} em ${quando}`}
+                                onOpen={() => onOpen(log)}
+                             >
+                                <TableCell className="whitespace-nowrap tabular-nums">
+                                   {quando}
+                                </TableCell>
+                                <TableCell
+                                   className="w-1/4 max-w-0 truncate font-medium text-slate-900"
+                                   title={`${p_g} ${nome_guerra}`.toUpperCase()}
+                                >
+                                   <Militar user={log.user} />
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap text-slate-700">
+                                   <Unidade
+                                      sigla={unidade}
+                                      tema={temas[unidade]}
+                                   />
+                                </TableCell>
+                                <TableCell>
+                                   <EtiquetaAcao acao={log.action} />
+                                </TableCell>
+                                <TableCell className="w-1/4 max-w-0 text-slate-700">
+                                   <Origem log={log} />
+                                </TableCell>
+                             </LinhaLista>
+                          );
+                       })
+                     : LINHAS_DO_ESQUELETO.map((i) => (
+                          <TableRow key={i} aria-hidden>
+                             {COLUNAS.map((coluna) => (
+                                <TableCell key={coluna}>
+                                   <Skeleton className="h-5 w-16" />
+                                </TableCell>
+                             ))}
+                             <TableCell>
+                                <Skeleton className="size-[26px]" />
+                             </TableCell>
+                          </TableRow>
+                       ))}
                </TableBody>
             </Table>
          </div>
-
-         {contagem && contagem.total > 0 && (
-            <Pagination
-               className="border-t border-slate-200 p-3 sm:p-3.5"
-               currentPage={page}
-               totalPages={totalPages}
-               onPageChange={onPageChange}
-               contagem={contagem}
-               atualizando={isFetching}
-            />
-         )}
       </div>
    );
 }

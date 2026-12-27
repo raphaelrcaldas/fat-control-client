@@ -36,6 +36,8 @@ type ListFiltersProps = {
    onClear: () => void;
    /** Botão que fecha o painel do celular: "Ver 23 tripulantes". */
    resultado: string;
+   /** No botão do celular, no lugar de "Filtros": o recorte fora do padrão. */
+   resumo?: string;
 };
 
 /**
@@ -50,6 +52,7 @@ export function ListFilters({
    chips,
    onClear,
    resultado,
+   resumo,
 }: ListFiltersProps) {
    const compacto = useAbaixoDe("md");
    const verRef = useRef<HTMLButtonElement>(null);
@@ -99,7 +102,14 @@ export function ListFilters({
                   onClick={() => setPainelAberto(true)}
                >
                   <HiFilter />
-                  Filtros
+                  {resumo ? (
+                     <>
+                        <span className="sr-only">Filtros: </span>
+                        <span className="max-w-24 truncate">{resumo}</span>
+                     </>
+                  ) : (
+                     "Filtros"
+                  )}
                   {escolhas > 0 && <Badge>{escolhas}</Badge>}
                </Button>
             ) : (

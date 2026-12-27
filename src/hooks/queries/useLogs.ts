@@ -59,8 +59,6 @@ export function useDeleteUserActionLog() {
    const queryClient = useQueryClient();
    return useMutation({
       mutationFn: (id: number) => deleteUserActionLog(id),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: logKeys.all });
-      },
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: logKeys.all }),
    });
 }

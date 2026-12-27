@@ -260,7 +260,6 @@ export function FiltrosOrdemComponent({
                         id="om-data-inicio"
                         value={filtros.dataInicio}
                         max={filtros.dataFim || undefined}
-                        sizing="sm"
                         invalid={intervaloInvalido}
                         onCommit={(valor) => commitData("dataInicio", valor)}
                      />
@@ -278,7 +277,6 @@ export function FiltrosOrdemComponent({
                         id="om-data-fim"
                         value={filtros.dataFim}
                         min={filtros.dataInicio || undefined}
-                        sizing="sm"
                         invalid={intervaloInvalido}
                         onCommit={(valor) => commitData("dataFim", valor)}
                      />

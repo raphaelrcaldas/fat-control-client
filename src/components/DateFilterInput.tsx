@@ -1,7 +1,7 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { TextInput } from "flowbite-react";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 
 /** Pausa na digitação antes de a data ir à URL. */
@@ -13,8 +13,6 @@ interface DateFilterInputProps {
    value: string;
    min?: string;
    max?: string;
-   /** Tamanho do campo; `sm` por padrão. */
-   sizing?: "sm" | "md";
    /** Pinta o campo de erro (ex.: período invertido). */
    invalid?: boolean;
    /** Grava a data; devolve `false` se o valor não foi aceito. */
@@ -35,6 +33,9 @@ interface DateFilterInputProps {
  *   consulta e podia inverter o período por um instante. Quem valida é
  *   `onCommit` (só data completa e válida): recusada, nada é gravado.
  * - No blur, data aceita fica; recusada (ano pela metade) volta ao vigente.
+ * - `min` e `max` não mudam com o foco no campo: a outra data do período chega
+ *   à URL já com esta sendo digitada, e o Chromium descarta os segmentos
+ *   teclados quando um deles muda (15/05 virava 05/05).
  * - Limpeza total (botão "Limpar" do calendário) não esvazia o filtro: o
  *   campo volta ao vigente. Limpar é pelo X do chip.
  */
@@ -43,7 +44,6 @@ export function DateFilterInput({
    value,
    min,
    max,
-   sizing = "sm",
    invalid,
    onCommit,
 }: DateFilterInputProps) {
@@ -53,14 +53,25 @@ export function DateFilterInput({
       COMMIT_DELAY_MS
    );
 
+   const [limitesNoFoco, setLimitesNoFoco] = useState<{
+      min?: string;
+      max?: string;
+   }>();
+   const limites = limitesNoFoco ?? { min, max };
+
    return (
-      <TextInput
+      <Input
          id={id}
          type="date"
          value={draft}
-         min={min}
-         max={max}
-         onBlur={confirmar}
+         min={limites.min}
+         // Sem limite, o campo de data aceita ano com seis dígitos.
+         max={limites.max ?? "9999-12-31"}
+         onFocus={() => setLimitesNoFoco({ min, max })}
+         onBlur={() => {
+            setLimitesNoFoco(undefined);
+            confirmar();
+         }}
          onChange={(e) => {
             // "" sem `badInput` = campo inteiro limpo, não segmento parcial.
             if (e.target.value === "" && !e.target.validity.badInput) {
@@ -69,10 +80,7 @@ export function DateFilterInput({
             }
             digitar(e.target.value);
          }}
-         sizing={sizing}
-         // O `sm` do Flowbite só reduz a fonte a partir de 640px.
-         theme={CAMPO_COMPACTO}
-         color={invalid ? "failure" : "gray"}
+         aria-invalid={invalid || undefined}
       />
    );
 }

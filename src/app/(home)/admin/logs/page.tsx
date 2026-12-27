@@ -1,136 +1,183 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { UserActionLog } from "services/routes/logs";
-import { useToast } from "@/app/context/toast";
-import {
-   useDeleteUserActionLog,
-   useUserActionLogsPage,
-} from "@/hooks/queries/useLogs";
+import { useEffect, useRef, useState } from "react";
+import { HiRefresh } from "react-icons/hi";
+import { HiOutlineListBullet } from "react-icons/hi2";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Pagination } from "@/components/ui/pagination";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { useUserActionLogsPage } from "@/hooks/queries/useLogs";
 import { useTenants } from "@/hooks/queries/useTenants";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { isOrgTheme, type OrgTheme } from "@/lib/orgTheme";
-import { DeleteLogModal } from "./components/DeleteLogModal";
+import { cn } from "@/lib/utils";
+import type { UserActionLog } from "services/routes/logs";
+import { formatHoraLocal } from "utils/dateHandler";
+import { LogDialog } from "./components/LogDialog";
 import { LogsFilters } from "./components/LogsFilters";
-import { LogsHeader } from "./components/LogsHeader";
 import { LogsTable } from "./components/LogsTable";
+import { PER_PAGE_OPTIONS, useLogsFilters } from "./hooks/useLogsFilters";
 
-const PER_PAGE = 25;
+export default function LogsPage() {
+   const filtros = useLogsFilters();
+   const {
+      data,
+      isError,
+      error,
+      isFetching,
+      isPlaceholderData,
+      refetch,
+      dataUpdatedAt,
+   } = useUserActionLogsPage(filtros.queryParams);
+   const tenants = useTenants();
+   const [aberto, setAberto] = useState<UserActionLog | null>(null);
+   const listaRef = useRef<HTMLDivElement>(null);
 
-export default function LogDashboard() {
-   const [searchTerm, setSearchTerm] = useState("");
-   const [actionFilter, setActionFilter] = useState("login");
-   const [dateStart, setDateStart] = useState("");
-   const [dateEnd, setDateEnd] = useState("");
-   const [page, setPage] = useState(1);
-   const [logToDelete, setLogToDelete] = useState<UserActionLog | null>(null);
-   const { push } = useToast();
+   const temas: Record<string, OrgTheme> = {};
+   for (const { organizacao_id, tema } of tenants.data ?? []) {
+      if (isOrgTheme(tema)) temas[organizacao_id] = tema;
+   }
 
-   const debouncedSearch = useDebouncedValue(searchTerm, 350);
-
-   // Filtro novo invalida a página corrente — volta para a primeira
+   const total = data?.total.toLocaleString("pt-BR");
+   const semItens = data?.items.length === 0;
+   // Excluído o último da última página (ou link com página que não existe
+   // mais), a lista volta à última página que há.
+   const alemDoFim = semItens && data.total > 0 && filtros.page > 1;
    useEffect(() => {
-      setPage(1);
-   }, [debouncedSearch, actionFilter, dateStart, dateEnd]);
+      if (alemDoFim && !isPlaceholderData) filtros.setPage(data.pages);
+   }, [alemDoFim, isPlaceholderData]);
 
-   const logsQuery = useUserActionLogsPage({
-      // "" = todas as ações / sem filtro; o fetcher descarta valores vazios
-      action: actionFilter,
-      search: debouncedSearch,
-      start: dateStart,
-      end: dateEnd,
-      page,
-      per_page: PER_PAGE,
-   });
-   const deleteMutation = useDeleteUserActionLog();
-   const tenantsQuery = useTenants();
-
-   const logs = logsQuery.data?.items ?? [];
-   const total = logsQuery.data?.total ?? 0;
-   const totalPages = logsQuery.data?.pages ?? 1;
-
-   // sigla -> tema, para pintar o dot do tenant de cada linha
-   const orgTemas = useMemo(() => {
-      const map: Record<string, OrgTheme> = {};
-      for (const tenant of tenantsQuery.data ?? []) {
-         if (isOrgTheme(tenant.tema)) map[tenant.organizacao_id] = tenant.tema;
-      }
-      return map;
-   }, [tenantsQuery.data]);
-
-   const hasFilters = !!searchTerm || !!dateStart || !!dateEnd;
-
-   const handleClearFilters = () => {
-      setSearchTerm("");
-      setDateStart("");
-      setDateEnd("");
-   };
-
-   const handleDelete = () => {
-      if (!logToDelete) return;
-      return deleteMutation
-         .mutateAsync(logToDelete.id, {
-            onSuccess: () => {
-               setLogToDelete(null);
-               push({ type: "success", message: "Log excluído com sucesso." });
-            },
-            onError: () => {
-               push({
-                  type: "error",
-                  message: "Erro ao excluir log. Tente novamente.",
-               });
-            },
-         })
-         .catch(() => {});
-   };
+   // A lista vazia do filtro anterior não diz nada sobre o filtro novo.
+   const carregando = !data || alemDoFim || (semItens && isPlaceholderData);
 
    return (
       <div className="space-y-2">
-         <LogsHeader
-            count={logsQuery.isError ? null : total}
-            lastUpdated={logsQuery.dataUpdatedAt}
-            isFetching={logsQuery.isFetching}
-            onRefresh={() => logsQuery.refetch()}
-         />
+         <PageHeader
+            tone="system"
+            icon={HiOutlineListBullet}
+            section="Administração"
+            title="Logs"
+         >
+            {data && (
+               <span className="text-xs text-slate-600 tabular-nums max-sm:hidden">
+                  {total} {data.total === 1 ? "registro" : "registros"}
+                  {/* Zero enquanto a lista em tela é a do filtro anterior. */}
+                  {dataUpdatedAt > 0 && ` · ${formatHoraLocal(dataUpdatedAt)}`}
+               </span>
+            )}
+            <HeaderAction
+               icon={HiRefresh}
+               label="Atualizar"
+               variant="outline"
+               onClick={() => refetch()}
+               disabled={isFetching}
+               iconClassName={cn(isFetching && "animate-spin")}
+            />
+         </PageHeader>
 
-         <LogsFilters
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            actionFilter={actionFilter}
-            onActionChange={setActionFilter}
-            dateStart={dateStart}
-            onDateStartChange={setDateStart}
-            dateEnd={dateEnd}
-            onDateEndChange={setDateEnd}
-            onClearFilters={handleClearFilters}
-         />
+         <div
+            ref={listaRef}
+            tabIndex={-1}
+            role="region"
+            aria-label="Registros"
+            className="overflow-clip rounded border border-slate-200 bg-white shadow-sm outline-none"
+         >
+            <LogsFilters
+               filtros={filtros}
+               resultado={
+                  !data || isError || isFetching
+                     ? "Ver registros"
+                     : `Ver ${total} ${data.total === 1 ? "registro" : "registros"}`
+               }
+            />
 
-         <LogsTable
-            logs={logs}
-            orgTemas={orgTemas}
-            loading={logsQuery.isLoading}
-            isFetching={logsQuery.isFetching}
-            isError={logsQuery.isError}
-            onRetry={() => logsQuery.refetch()}
-            hasSearch={hasFilters}
-            // "" = todas as ações: só aí a ação varia por linha e a coluna
-            // paga a largura que custa no mobile
-            showAction={!actionFilter}
-            onClearSearch={handleClearFilters}
-            onDeleteClick={setLogToDelete}
-            page={page}
-            totalPages={totalPages}
-            contagem={logsQuery.data}
-            onPageChange={setPage}
-         />
+            {isError && !data ? (
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar os logs"
+                  error={error}
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
+            ) : (
+               <>
+                  {isError && (
+                     <StaleNotice
+                        className="m-2"
+                        message="Não foi possível atualizar os logs"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
+                  )}
+                  {!carregando && semItens ? (
+                     <EmptyState
+                        embedded
+                        icon={HiOutlineListBullet}
+                        titleAs="h2"
+                        title={
+                           filtros.hasFilters
+                              ? "Nenhum log encontrado"
+                              : "Nenhum acesso registrado"
+                        }
+                        description={
+                           filtros.hasFilters
+                              ? "Nenhum resultado para os filtros aplicados."
+                              : "Os acessos ao sistema aparecem aqui."
+                        }
+                        action={
+                           filtros.hasFilters && (
+                              <Button
+                                 variant="outline"
+                                 size="xs"
+                                 onClick={filtros.limpar}
+                              >
+                                 Limpar filtros
+                              </Button>
+                           )
+                        }
+                     />
+                  ) : (
+                     <div
+                        className={cn(
+                           "transition-opacity",
+                           !carregando && isFetching && "opacity-50"
+                        )}
+                     >
+                        <LogsTable
+                           logs={carregando ? undefined : data.items}
+                           temas={temas}
+                           onOpen={setAberto}
+                        />
+                     </div>
+                  )}
+                  {!carregando && data.total > 0 && (
+                     <Pagination
+                        className="border-t border-slate-200 p-3"
+                        currentPage={filtros.page}
+                        totalPages={data.pages}
+                        onPageChange={filtros.setPage}
+                        contagem={data}
+                        porPagina={{
+                           value: filtros.perPageExibido,
+                           options: PER_PAGE_OPTIONS,
+                           onChange: filtros.setPerPage,
+                        }}
+                        atualizando={isFetching}
+                     />
+                  )}
+               </>
+            )}
+         </div>
 
-         {logToDelete && (
-            <DeleteLogModal
-               log={logToDelete}
-               show
-               isPending={deleteMutation.isPending}
-               onClose={() => setLogToDelete(null)}
-               onConfirm={handleDelete}
+         {aberto && (
+            <LogDialog
+               log={aberto}
+               tema={temas[aberto.user.unidade]}
+               focoSeExcluir={listaRef}
+               onClose={() => setAberto(null)}
             />
          )}
       </div>

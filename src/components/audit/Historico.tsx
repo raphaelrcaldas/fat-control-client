@@ -21,7 +21,7 @@ const DATA_ISO =
 
 /** Os valores chegam como texto; os que são data viram data legível, sem
  *  passar por fuso, que moveria o dia. */
-function formatarSeData(valor: string): string {
+export function formatarSeData(valor: string): string {
    if (!DATA_ISO.test(valor)) return valor;
    return valor.includes("T")
       ? formatNaiveDateTime(valor)
@@ -30,7 +30,7 @@ function formatarSeData(valor: string): string {
 
 /** `before`/`after` são JSON em texto, mas alguns eventos gravam texto livre:
  *  o que não for objeto conta como evento sem detalhe. */
-function parseLogPayload(raw: string | null): Record<string, unknown> {
+export function parseLogPayload(raw: string | null): Record<string, unknown> {
    if (!raw) return {};
    try {
       const parsed = JSON.parse(raw);
