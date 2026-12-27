@@ -21,7 +21,7 @@ import type { MissaoGleResumo } from "services/routes/cegep/gleMissoes";
 import { formatNaiveDate } from "utils/dateHandler";
 import { contar } from "utils/plural";
 
-import { EsqueletoLista } from "../components/EsqueletoLista";
+import { EsqueletoLista } from "@/components/lista/EsqueletoLista";
 
 const COLUNAS = [
    "Descrição",

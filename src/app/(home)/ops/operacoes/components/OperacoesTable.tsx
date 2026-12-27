@@ -1,233 +1,175 @@
-"use client";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { HiChevronRight } from "react-icons/hi";
+
+import { LinhaLista } from "@/components/lista/MilitarRow";
+import { Badge } from "@/components/ui/badge";
 import {
    Table,
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-} from "flowbite-react";
-import { isoDateToShort, minutesToTime } from "@/../utils/dateHandler";
-import type { OperacaoListItem } from "services/routes/ops/operacoes";
-import {
-   STATUS_LABEL,
-   STATUS_SPINE,
-   TIPO_CHIP,
-   TIPO_LABEL,
-} from "./operacaoUi";
+} from "@/components/ui/table";
+import type {
+   OperStatus,
+   OperacaoListItem,
+} from "services/routes/ops/operacoes";
+import { formatNaiveDate, minutesToTime } from "utils/dateHandler";
+import { contar } from "utils/plural";
+import { STATUS_BADGE, STATUS_LABEL, TIPO_LABEL } from "./operacaoUi";
 
-function TipoChip({ op }: { op: OperacaoListItem }) {
-   return (
-      <span
-         className={`inline-block shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ring-1 ring-inset ${TIPO_CHIP[op.tipo]}`}
-      >
-         {TIPO_LABEL[op.tipo]}
-      </span>
-   );
-}
+export const COLUNAS = [
+   "Operação",
+   "Tipo",
+   "Local",
+   "Situação",
+   "Início",
+   "Fim",
+   "Dias",
+   "Horas",
+   "Etapas",
+   "Anv",
+];
+const NUMERICAS = ["Dias", "Horas", "Etapas", "Anv"];
 
-/**
- * Listagem de operações.
- *
- * Duas formas: lista no mobile (a tabela estoura 360px) e tabela de `md:` para
- * cima. O `tipo` tem coluna própria no desktop — como eixo vertical dá para
- * varrer quais são manobra e quais são exercício —, e no mobile, onde não há
- * coluna, volta a ser chip ao lado do nome.
- *
- * A ordem é a do backend (`data_inicio DESC`) e o cabeçalho não a sinaliza: não
- * há parâmetro de ordenação no endpoint, e qualquer seta ali — mesmo decorativa
- * — se lê como controle de sort que a tela não entrega.
- *
- * O alvo focável é o link do nome; o clique na linha é conforto de mouse. Linha
- * com `role="button"` embrulhando outro interativo reprova `nested-interactive`
- * no axe — ver `PropostasList`.
- */
+const local = (op: OperacaoListItem) =>
+   op.cidade ? `${op.cidade.nome} - ${op.cidade.uf}` : "";
+
+const Situacao = ({ status }: { status: OperStatus }) => (
+   <Badge className={STATUS_BADGE[status]}>{STATUS_LABEL[status]}</Badge>
+);
+
+/** Lista no celular, tabela a partir de `md`. A ordem é a da API. */
 export function OperacoesTable({ items }: { items: OperacaoListItem[] }) {
-   const router = useRouter();
-
    return (
       <>
-         {/* ----------------------------- mobile ----------------------------- */}
-         <ul className="flex flex-col divide-y divide-slate-100 md:hidden">
+         <ul className="divide-y divide-slate-100 md:hidden">
             {items.map((op) => (
-               <li key={op.id} className="flex items-stretch">
-                  {/* Espinha: mesma marca de status da tabela, e o rótulo
-                      acessível vive nela desde que o ponto saiu. */}
-                  <span
-                     title={STATUS_LABEL[op.status]}
-                     className={`w-1 shrink-0 ${STATUS_SPINE[op.status]}`}
+               <li key={op.id}>
+                  <Link
+                     href={`/ops/operacoes/${op.id}`}
+                     className="focus-visible:ring-primary flex items-center gap-2 px-3.5 py-2 text-xs text-slate-600 outline-hidden focus-visible:ring-2 focus-visible:ring-inset active:bg-slate-50"
                   >
-                     <span className="sr-only">{STATUS_LABEL[op.status]}</span>
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-2.5">
-                     <div className="flex min-w-0 items-center gap-2">
-                        <Link
-                           href={`/ops/operacoes/${op.id}`}
-                           title={op.nome}
-                           className="focus-visible:ring-primary-500 min-w-0 truncate rounded text-[15px] font-bold tracking-tight text-slate-900 uppercase focus:outline-none focus-visible:ring-2"
+                     <span className="min-w-0 flex-1 space-y-0.5">
+                        <span className="flex items-center gap-2">
+                           <span
+                              className="min-w-0 flex-1 truncate font-bold text-slate-900 uppercase"
+                              title={op.nome}
+                           >
+                              {op.nome}
+                           </span>
+                           <Situacao status={op.status} />
+                        </span>
+                        <span
+                           className="block truncate"
+                           title={local(op) || undefined}
                         >
-                           {op.nome}
-                        </Link>
-                        <TipoChip op={op} />
-                     </div>
-
-                     {/* Sem cidade a linha some: travessão solto no estreito
-                         é ruído, e o card encurta em vez de mostrar nada. */}
-                     {op.cidade && (
-                        <span className="truncate text-xs text-slate-500">
-                           {op.cidade.nome} — {op.cidade.uf}
+                           {[TIPO_LABEL[op.tipo], local(op)]
+                              .filter(Boolean)
+                              .join(" · ")}
                         </span>
-                     )}
-
-                     <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-xs whitespace-nowrap text-slate-600 tabular-nums">
-                           {isoDateToShort(op.data_inicio)} →{" "}
-                           {isoDateToShort(op.data_fim)} · {op.dias}d
+                        <span className="flex flex-wrap justify-between gap-x-2 tabular-nums">
+                           <span>
+                              {formatNaiveDate(op.data_inicio)} –{" "}
+                              {formatNaiveDate(op.data_fim)} ·{" "}
+                              {contar(op.dias, ["dia", "dias"])}
+                           </span>
+                           {op.etapas > 0 ? (
+                              <span className="ml-auto">
+                                 <b className="text-slate-900">
+                                    {minutesToTime(op.horas)}
+                                 </b>{" "}
+                                 · {contar(op.etapas, ["etapa", "etapas"])}
+                              </span>
+                           ) : (
+                              <span className="ml-auto">sem voo lançado</span>
+                           )}
                         </span>
-                        {op.etapas > 0 ? (
-                           <span className="flex shrink-0 items-baseline gap-1.5">
-                              <span className="font-mono text-xs font-bold text-slate-900 tabular-nums">
-                                 {minutesToTime(op.horas)}
-                              </span>
-                              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                                 {op.etapas} et
-                              </span>
-                           </span>
-                        ) : (
-                           <span className="shrink-0 text-xs text-slate-500">
-                              sem voo lançado
-                           </span>
-                        )}
-                     </div>
-                  </div>
+                     </span>
+                     <HiChevronRight
+                        aria-hidden
+                        className="size-4 shrink-0 text-slate-400"
+                     />
+                  </Link>
                </li>
             ))}
          </ul>
-
-         {/* ----------------------------- desktop ---------------------------- */}
-         <div className="hidden overflow-x-auto md:block">
-            <Table hoverable theme={{ root: { base: "text-xs" } }}>
-               <TableHead>
-                  <TableRow>
-                     <TableHeadCell className="w-1 p-0">
-                        <span className="sr-only">Status</span>
-                     </TableHeadCell>
-                     <TableHeadCell className="px-3 normal-case">
-                        Operação
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 normal-case">
-                        Tipo
-                     </TableHeadCell>
-                     <TableHeadCell className="hidden px-3 normal-case lg:table-cell">
-                        Local
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 whitespace-nowrap normal-case">
-                        Início
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 whitespace-nowrap normal-case">
-                        Fim
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 text-right normal-case">
-                        Dias
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 text-right normal-case">
-                        Horas
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 text-right normal-case">
-                        Etapas
-                     </TableHeadCell>
-                     <TableHeadCell className="w-px px-3 text-right normal-case">
-                        Anv
-                     </TableHeadCell>
-                  </TableRow>
-               </TableHead>
-               <TableBody className="divide-y divide-slate-100">
-                  {items.map((op) => (
-                     <TableRow
-                        key={op.id}
-                        className="cursor-pointer bg-white"
-                        onClick={() => router.push(`/ops/operacoes/${op.id}`)}
+         <Table
+            containerClassName="max-md:hidden"
+            className="text-slate-700 [--cell-px:--spacing(2)] xl:[--cell-px:--spacing(3.5)]"
+         >
+            <TableHeader>
+               <TableRow>
+                  {COLUNAS.map((coluna) => (
+                     <TableHead
+                        key={coluna}
+                        className={
+                           coluna === "Local"
+                              ? "max-lg:hidden"
+                              : NUMERICAS.includes(coluna)
+                                ? "text-right"
+                                : undefined
+                        }
                      >
-                        {/* Espinha de status: única marca de status da linha
-                            desde que o ponto saiu, então carrega o rótulo
-                            acessível — pintura sozinha não chega ao leitor. */}
-                        <TableCell
-                           title={STATUS_LABEL[op.status]}
-                           className={`w-1 p-0 ${STATUS_SPINE[op.status]}`}
-                        >
-                           <span className="sr-only">
-                              {STATUS_LABEL[op.status]}
-                           </span>
-                        </TableCell>
-                        {/* `max-w-0` + truncate: em `td` o algoritmo auto ignora
-                            max-width, então o corte tem de vir do bloco interno. */}
-                        <TableCell className="max-w-0 px-3">
-                           <Link
-                              href={`/ops/operacoes/${op.id}`}
-                              title={op.nome}
-                              onClick={(e) => e.stopPropagation()}
-                              className="focus-visible:ring-primary-500 block truncate rounded font-bold tracking-tight text-slate-900 uppercase focus:outline-none focus-visible:ring-2"
-                           >
-                              {op.nome}
-                           </Link>
-                        </TableCell>
-                        <TableCell className="w-px px-3">
-                           <TipoChip op={op} />
-                        </TableCell>
-                        <TableCell className="hidden max-w-0 px-3 text-slate-600 lg:table-cell">
-                           {op.cidade ? (
-                              <span
-                                 className="block truncate"
-                                 title={`${op.cidade.nome} — ${op.cidade.uf}`}
-                              >
-                                 {op.cidade.nome} — {op.cidade.uf}
-                              </span>
-                           ) : (
-                              <span className="text-slate-300">—</span>
-                           )}
-                        </TableCell>
-                        <TableCell className="w-px px-3 font-mono whitespace-nowrap text-slate-700 tabular-nums">
-                           {isoDateToShort(op.data_inicio)}
-                        </TableCell>
-                        <TableCell className="w-px px-3 font-mono whitespace-nowrap text-slate-700 tabular-nums">
-                           {isoDateToShort(op.data_fim)}
-                        </TableCell>
-                        <TableCell className="w-px px-3 text-right font-mono text-slate-500 tabular-nums">
-                           {op.dias}
-                        </TableCell>
-                        {/* Sem etapa associada não há zero: o travessão diz
-                            "nada lançado", que é diferente de "voou 00:00". */}
-                        <TableCell className="w-px px-3 text-right font-mono font-bold text-slate-900 tabular-nums">
-                           {op.etapas > 0 ? (
-                              minutesToTime(op.horas)
-                           ) : (
-                              <span className="font-normal text-slate-300">
-                                 —
-                              </span>
-                           )}
-                        </TableCell>
-                        <TableCell className="w-px px-3 text-right font-mono text-slate-600 tabular-nums">
-                           {op.etapas > 0 ? (
-                              op.etapas
-                           ) : (
-                              <span className="text-slate-300">—</span>
-                           )}
-                        </TableCell>
-                        <TableCell className="w-px px-3 text-right font-mono text-slate-600 tabular-nums">
-                           {op.anv > 0 ? (
-                              op.anv
-                           ) : (
-                              <span className="text-slate-300">—</span>
-                           )}
-                        </TableCell>
-                     </TableRow>
+                        {coluna}
+                     </TableHead>
                   ))}
-               </TableBody>
-            </Table>
-         </div>
+                  <TableHead>
+                     <span className="sr-only">Detalhes</span>
+                  </TableHead>
+               </TableRow>
+            </TableHeader>
+            <TableBody>
+               {items.map((op) => (
+                  <LinhaLista
+                     key={op.id}
+                     nome={op.nome}
+                     href={`/ops/operacoes/${op.id}`}
+                  >
+                     <TableCell className="w-1/3 max-w-0">
+                        <span
+                           className="block truncate font-bold text-slate-900 uppercase"
+                           title={op.nome}
+                        >
+                           {op.nome}
+                        </span>
+                     </TableCell>
+                     <TableCell>{TIPO_LABEL[op.tipo]}</TableCell>
+                     <TableCell className="w-1/4 max-w-0 max-lg:hidden">
+                        <span
+                           className="block truncate"
+                           title={local(op) || undefined}
+                        >
+                           {local(op) || "—"}
+                        </span>
+                     </TableCell>
+                     <TableCell className="whitespace-nowrap">
+                        <Situacao status={op.status} />
+                     </TableCell>
+                     <TableCell className="tabular-nums">
+                        {formatNaiveDate(op.data_inicio)}
+                     </TableCell>
+                     <TableCell className="tabular-nums">
+                        {formatNaiveDate(op.data_fim)}
+                     </TableCell>
+                     <TableCell className="text-right tabular-nums">
+                        {op.dias}
+                     </TableCell>
+                     {/* Sem etapa, travessão: "nada lançado" não é "voou 00:00". */}
+                     <TableCell className="text-right font-bold text-slate-900 tabular-nums">
+                        {op.etapas > 0 ? minutesToTime(op.horas) : "—"}
+                     </TableCell>
+                     <TableCell className="text-right tabular-nums">
+                        {op.etapas > 0 ? op.etapas : "—"}
+                     </TableCell>
+                     <TableCell className="text-right tabular-nums">
+                        {op.etapas > 0 ? op.anv : "—"}
+                     </TableCell>
+                  </LinhaLista>
+               ))}
+            </TableBody>
+         </Table>
       </>
    );
 }

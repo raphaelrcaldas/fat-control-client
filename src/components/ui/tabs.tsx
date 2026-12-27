@@ -52,3 +52,9 @@ export function Tabs<T extends string>({
       </TabsPrimitive.Root>
    );
 }
+
+/** Leva o foco à aba aberta (ou à do seletor) quando quem acionou some da tela:
+ *  sem isto ele cairia no `body`. */
+export function focarAba(seletor = '[role="tab"][aria-selected="true"]') {
+   document.querySelector<HTMLElement>(seletor)?.focus({ preventScroll: true });
+}

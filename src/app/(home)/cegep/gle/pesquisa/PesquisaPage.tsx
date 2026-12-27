@@ -29,8 +29,8 @@ import type {
 import { isoDateToString } from "utils/dateHandler";
 import { contar } from "utils/plural";
 
-import { EsqueletoLista } from "../components/EsqueletoLista";
-import { focarAba } from "../components/foco";
+import { EsqueletoLista } from "@/components/lista/EsqueletoLista";
+import { focarAba } from "@/components/ui/tabs";
 import { GrupoBadge } from "../components/GrupoBadge";
 import type { usePesquisa } from "./usePesquisa";
 

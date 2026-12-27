@@ -24,6 +24,8 @@ import {
    type OperacaoUpdate,
    type OperacaoPessoalIn,
 } from "services/routes/ops/operacoes";
+import { ApiError } from "services/Api";
+import type { ApiResult } from "@/types/api";
 
 export const operacaoKeys = {
    all: ["operacoes"] as const,
@@ -88,33 +90,56 @@ export function usePessoal(id: number) {
 // --------------------------------------------------------------------------- //
 // Mutations
 // --------------------------------------------------------------------------- //
+/** Recusa da API vira erro lançado, com os campos recusados. As mutations de uma
+ *  operação releem também na recusa: ela costuma ser dado velho em tela. */
+async function exigirOk<T>(pedido: Promise<ApiResult<T>>, falha: string) {
+   const result = await pedido;
+   if (!result.ok) {
+      throw new ApiError(result.message || falha, result.errors);
+   }
+   return result;
+}
+
 export function useCreateOperacao() {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (data: OperacaoCreate) => createOperacao(data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() });
-      },
+      mutationFn: (data: OperacaoCreate) =>
+         exigirOk(createOperacao(data), "Erro ao criar operação"),
+      // A promessa segura a janela até a lista nova chegar.
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() }),
    });
 }
 
 export function useUpdateOperacao(id: number) {
    const queryClient = useQueryClient();
+   const reler = () =>
+      Promise.all([
+         queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() }),
+         queryClient.invalidateQueries({ queryKey: operacaoKeys.detail(id) }),
+      ]);
    return useMutation({
-      mutationFn: (data: OperacaoUpdate) => updateOperacao(id, data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: operacaoKeys.detail(id) });
-      },
+      mutationFn: (data: OperacaoUpdate) =>
+         exigirOk(updateOperacao(id, data), "Erro ao atualizar operação"),
+      onSuccess: reler,
+      // Na recusa a janela não espera a releitura.
+      onError: () => void reler(),
    });
 }
 
 export function useDeleteOperacao() {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (id: number) => deleteOperacao(id),
-      onSuccess: () => {
+      mutationFn: (id: number) =>
+         exigirOk(deleteOperacao(id), "Erro ao excluir"),
+      onSettled: (_data, erro, id) => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() });
+         // Excluída, a releitura do detalhe daria "não encontrada".
+         if (erro) {
+            queryClient.invalidateQueries({
+               queryKey: operacaoKeys.detail(id),
+            });
+         }
       },
    });
 }
@@ -122,8 +147,9 @@ export function useDeleteOperacao() {
 export function useAssociarEtapas(id: number) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (etapaIds: number[]) => associarEtapas(id, etapaIds),
-      onSuccess: () => {
+      mutationFn: (etapaIds: number[]) =>
+         exigirOk(associarEtapas(id, etapaIds), "Erro ao associar"),
+      onSettled: () => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.detail(id) });
          queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() });
       },
@@ -133,8 +159,9 @@ export function useAssociarEtapas(id: number) {
 export function useDesassociarEtapa(id: number) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (etapaId: number) => desassociarEtapa(id, etapaId),
-      onSuccess: () => {
+      mutationFn: (etapaId: number) =>
+         exigirOk(desassociarEtapa(id, etapaId), "Erro ao remover"),
+      onSettled: () => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.detail(id) });
          queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() });
       },
@@ -144,8 +171,9 @@ export function useDesassociarEtapa(id: number) {
 export function useAddPessoal(id: number) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (data: OperacaoPessoalIn) => addPessoal(id, data),
-      onSuccess: () => {
+      mutationFn: (data: OperacaoPessoalIn) =>
+         exigirOk(addPessoal(id, data), "Erro ao salvar"),
+      onSettled: () => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.pessoal(id) });
       },
    });
@@ -160,8 +188,8 @@ export function useUpdatePessoal(id: number) {
       }: {
          pessoalId: number;
          data: OperacaoPessoalIn;
-      }) => updatePessoal(id, pessoalId, data),
-      onSuccess: () => {
+      }) => exigirOk(updatePessoal(id, pessoalId, data), "Erro ao salvar"),
+      onSettled: () => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.pessoal(id) });
       },
    });
@@ -170,8 +198,9 @@ export function useUpdatePessoal(id: number) {
 export function useRemovePessoal(id: number) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (pessoalId: number) => removePessoal(id, pessoalId),
-      onSuccess: () => {
+      mutationFn: (pessoalId: number) =>
+         exigirOk(removePessoal(id, pessoalId), "Erro ao remover"),
+      onSettled: () => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.pessoal(id) });
       },
    });

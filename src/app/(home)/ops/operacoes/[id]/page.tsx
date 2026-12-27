@@ -290,11 +290,12 @@ export default function OperacaoDetailPage() {
             esforco={op.esforco}
          />
 
-         <OperacaoFormModal
-            show={showEdit}
-            onClose={() => setShowEdit(false)}
-            editing={op}
-         />
+         {showEdit && (
+            <OperacaoFormModal
+               editing={op}
+               onClose={() => setShowEdit(false)}
+            />
+         )}
          <AssociarEtapasModal
             show={showAssociar}
             onClose={() => setShowAssociar(false)}

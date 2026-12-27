@@ -30,8 +30,8 @@ import {
 } from "services/routes/cegep/gle";
 import { contar } from "utils/plural";
 
-import { EsqueletoLista } from "../components/EsqueletoLista";
-import { focarAba } from "../components/foco";
+import { EsqueletoLista } from "@/components/lista/EsqueletoLista";
+import { focarAba } from "@/components/ui/tabs";
 import { GrupoBadge } from "../components/GrupoBadge";
 
 const COLUNAS = ["Município", "UF", "Grupo", "Fuso", "Aeródromos"];

@@ -7,14 +7,14 @@ import { TbMapPin } from "react-icons/tb";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { HeaderAction } from "@/components/header/HeaderAction";
 import { PageHeader } from "@/components/header/PageHeader";
-import { Tabs } from "@/components/ui/tabs";
+import { focarAba, Tabs } from "@/components/ui/tabs";
 import { useLocalidades, useMissoesGle } from "@/hooks/queries/useGle";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { GRUPO_A, type LocEsp } from "services/routes/cegep/gle";
 import { contar } from "utils/plural";
 
-import { exclusaoDeMissao, focarAba } from "./components/foco";
+import { exclusaoDeMissao } from "./components/foco";
 import { LocEspFormModal } from "./localidades/components/LocEspFormModal";
 import { LocalidadesPage, SEM_FILTRO } from "./localidades/LocalidadesPage";
 import { MissoesPage } from "./missoes/MissoesPage";

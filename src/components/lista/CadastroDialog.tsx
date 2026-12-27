@@ -80,6 +80,7 @@ export function CadastroFooter({
    salvando,
    impedimento,
    textoExcluir = "Excluir",
+   textoSalvar = "Salvar",
    exclusaoTravada,
    onExcluir,
    onClose,
@@ -93,6 +94,7 @@ export function CadastroFooter({
    /** Por que ainda não dá para salvar. */
    impedimento?: string;
    textoExcluir?: string;
+   textoSalvar?: string;
    exclusaoTravada?: boolean;
    /** Ausente: nada a excluir, ou sem permissão. */
    onExcluir?: () => void;
@@ -130,7 +132,7 @@ export function CadastroFooter({
                title={impedimento}
             >
                {salvando && <Spinner />}
-               {salvando ? "Salvando…" : "Salvar"}
+               {salvando ? "Salvando…" : textoSalvar}
             </Button>
          )}
       </DialogFooter>
@@ -156,6 +158,7 @@ export function JanelaCadastro<F extends FieldValues>({
    readOnly = false,
    finalFocus,
    size,
+   textoSalvar,
    onClose,
    children,
 }: {
@@ -189,7 +192,9 @@ export function JanelaCadastro<F extends FieldValues>({
       excluir: () => Promise<unknown>;
       excluido: string;
    };
-   size?: "md" | "2xl";
+   size?: "md" | "xl" | "2xl";
+   /** Texto do botão de gravar, quando não é "Salvar". */
+   textoSalvar?: string;
    onClose: () => void;
    children: ReactNode;
 }) {
@@ -380,6 +385,7 @@ export function JanelaCadastro<F extends FieldValues>({
                        : SEM_ALTERACAO
                }
                textoExcluir={exclusao?.botao}
+               textoSalvar={textoSalvar}
                exclusaoTravada={!!exclusao?.impedimento}
                onExcluir={exclusao && (() => setPerguntando(true))}
                onClose={fechar}

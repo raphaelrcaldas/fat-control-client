@@ -69,6 +69,6 @@ export const defaultOperacaoValues: OperacaoFormData = {
    data_inicio: "",
    data_fim: "",
    status: "planejada",
-   documento_referencia: null,
-   obs: null,
+   documento_referencia: "",
+   obs: "",
 };

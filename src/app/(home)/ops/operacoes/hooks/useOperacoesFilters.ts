@@ -1,98 +1,136 @@
-"use client";
-import { useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { usePersistedState } from "@/hooks/usePersistedState";
+import { startTransition } from "react";
+
+import { useOperacoes } from "@/hooks/queries/useOperacoes";
+import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import type { OperStatus, OperTipo } from "services/routes/ops/operacoes";
-import type { OperacoesFiltersState } from "../components/OperacoesFilters";
+import { isDataIsoValida, todayIso } from "utils/dateHandler";
+import { STATUS, TIPOS } from "../schemas/operacaoSchema";
 
-const STORAGE_KEY = "operacoes.filters";
+/** Aba escolhida: a situação, ou todas. */
+export type Aba = OperStatus | "todas";
 
-const VALID_STATUS: OperStatus[] = [
-   "planejada",
-   "andamento",
-   "encerrada",
-   "cancelada",
-];
-const VALID_TIPO: OperTipo[] = ["operacao", "manobra", "exercicio"];
+/** Filtros (na URL) e resultado da lista de operações. */
+export function useOperacoesFilters() {
+   const { searchParams, setParams } = useSearchParamsUpdater();
 
-function parseFromUrl(
-   sp: URLSearchParams,
-   fallback: OperacoesFiltersState
-): { value: OperacoesFiltersState; hasAny: boolean } {
-   const status = sp.get("status");
-   const tipo = sp.get("tipo");
-   const date_start = sp.get("date_start");
-   const date_end = sp.get("date_end");
-   const q = sp.get("q");
+   // Padrão: o ano corrente.
+   const ano = todayIso().slice(0, 4);
+   const padrao = {
+      tipo: "" as OperTipo | "",
+      date_start: `${ano}-01-01`,
+      date_end: `${ano}-12-31`,
+   };
 
-   const hasAny = Boolean(status || tipo || date_start || date_end || q);
+   const data = (chave: "date_start" | "date_end") => {
+      const valor = searchParams.get(chave) ?? "";
+      return isDataIsoValida(valor) ? valor : padrao[chave];
+   };
+   const inicio = data("date_start");
+   const daUrl = {
+      tipo:
+         TIPOS.find((t) => t.value === searchParams.get("tipo"))?.value ??
+         padrao.tipo,
+      date_start: inicio,
+      date_end: data("date_end") < inicio ? inicio : data("date_end"),
+   };
+   const status = STATUS.find(
+      (s) => s.value === searchParams.get("status")
+   )?.value;
+   const q = searchParams.get("q") ?? "";
+
+   const paraUrl = (valor: typeof padrao) =>
+      Object.fromEntries(
+         Object.entries(valor).map(([chave, v]) => [
+            chave,
+            v === padrao[chave as keyof typeof padrao] ? undefined : v,
+         ])
+      );
+
+   const [exibido, escolher] = useEscolhaDaUrl(daUrl, (valor) =>
+      setParams(paraUrl(valor))
+   );
+   // `push`: trocar de aba é navegação, desfeita pelo voltar.
+   const [aba, setAba] = useEscolhaDaUrl<Aba>(status ?? "todas", (valor) =>
+      setParams(
+         { status: valor === "todas" ? undefined : valor },
+         { push: true }
+      )
+   );
+   const [busca, setBusca, limparBusca] = useCampoDaUrl(
+      q,
+      (valor) => setParams({ q: valor }),
+      400
+   );
+
+   /** A data que inverteria o período arrasta a outra junto. */
+   const gravarData = (chave: "date_start" | "date_end", valor: string) => {
+      if (!isDataIsoValida(valor)) return false;
+      const novo = { ...exibido, [chave]: valor };
+      escolher(
+         novo.date_start > novo.date_end
+            ? { ...novo, date_start: valor, date_end: valor }
+            : novo
+      );
+      return true;
+   };
+
+   /** Tira um filtro; se a data padrão inverteria o período, voltam as duas. */
+   const tirarFiltro = (chave: keyof typeof padrao) => {
+      const novo = { ...exibido, [chave]: padrao[chave] };
+      escolher(
+         novo.date_start > novo.date_end
+            ? {
+                 ...novo,
+                 date_start: padrao.date_start,
+                 date_end: padrao.date_end,
+              }
+            : novo
+      );
+   };
+
+   /** Busca e seletores de volta ao padrão; com `tudo`, a aba também. */
+   const limpar = (tudo = false) => {
+      limparBusca();
+      startTransition(() => {
+         escolher(padrao, { gravar: false });
+         if (tudo) setAba("todas", { gravar: false });
+         setParams({
+            ...paraUrl(padrao),
+            q: undefined,
+            ...(tudo && { status: undefined }),
+         });
+      });
+   };
+
+   const consulta = useOperacoes({
+      status,
+      tipo: daUrl.tipo || undefined,
+      date_start: daUrl.date_start,
+      date_end: daUrl.date_end,
+      q: q.trim() || undefined,
+   });
 
    return {
-      value: {
-         status: VALID_STATUS.includes(status as OperStatus)
-            ? (status as OperStatus)
-            : null,
-         tipo: VALID_TIPO.includes(tipo as OperTipo)
-            ? (tipo as OperTipo)
-            : null,
-         // Datas nunca ficam vazias: caem no padrão (ano corrente).
-         date_start: date_start ?? fallback.date_start,
-         date_end: date_end ?? fallback.date_end,
-         q: q ?? fallback.q,
-      },
-      hasAny,
+      consulta,
+      padrao,
+      daUrl,
+      exibido,
+      escolher,
+      aba,
+      setAba,
+      busca,
+      setBusca,
+      gravarData,
+      tirarFiltro,
+      limpar,
+      // Pela URL: é ela que diz o que a lista (ou a falta dela) representa.
+      temFiltro:
+         !!status ||
+         !!q.trim() ||
+         Object.entries(daUrl).some(
+            ([chave, v]) => v !== padrao[chave as keyof typeof padrao]
+         ),
    };
-}
-
-function toQueryString(filters: OperacoesFiltersState): string {
-   const sp = new URLSearchParams();
-   if (filters.status) sp.set("status", filters.status);
-   if (filters.tipo) sp.set("tipo", filters.tipo);
-   if (filters.date_start) sp.set("date_start", filters.date_start);
-   if (filters.date_end) sp.set("date_end", filters.date_end);
-   if (filters.q.trim()) sp.set("q", filters.q.trim());
-   return sp.toString();
-}
-
-/**
- * Estado dos filtros de operações persistido em localStorage e espelhado
- * na URL (compartilhável). Na montagem, a URL tem prioridade; sem params,
- * o estado persistido é aplicado à URL. Mesmo padrão de `useEscalaFilters`.
- */
-export function useOperacoesFilters(defaults: OperacoesFiltersState) {
-   const router = useRouter();
-   const searchParams = useSearchParams();
-   const [filters, setFilters] = usePersistedState<OperacoesFiltersState>(
-      STORAGE_KEY,
-      defaults
-   );
-   const initialized = useRef(false);
-   const lastApplied = useRef<string>("");
-
-   useEffect(() => {
-      if (initialized.current) return;
-      initialized.current = true;
-
-      const sp = new URLSearchParams(searchParams.toString());
-      const { value, hasAny } = parseFromUrl(sp, filters);
-
-      if (hasAny) {
-         lastApplied.current = toQueryString(value);
-         setFilters(value);
-      } else {
-         const next = toQueryString(filters);
-         lastApplied.current = next;
-         if (next) router.replace(`?${next}`, { scroll: false });
-      }
-   }, []);
-
-   useEffect(() => {
-      if (!initialized.current) return;
-      const next = toQueryString(filters);
-      if (next === lastApplied.current) return;
-      lastApplied.current = next;
-      router.replace(next ? `?${next}` : "?", { scroll: false });
-   }, [filters, router]);
-
-   return [filters, setFilters] as const;
 }

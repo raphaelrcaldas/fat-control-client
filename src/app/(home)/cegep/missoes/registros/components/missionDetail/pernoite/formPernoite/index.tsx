@@ -10,7 +10,6 @@ import {
    TextInput,
 } from "flowbite-react";
 import clsx from "clsx";
-import { IoMdSearch } from "react-icons/io";
 import { HiArrowRight } from "react-icons/hi";
 import { useState, useMemo } from "react";
 import { Cidade } from "services/routes/cities";
@@ -19,7 +18,7 @@ import {
    getCidadesPernoite,
    Pernoite,
 } from "services/routes/cegep/missoes";
-import { SearchLocal } from "@/components/location/SearchLocal";
+import { CampoCidade } from "@/components/location/CampoCidade";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
 import { formatNaiveDate } from "utils/dateHandler";
@@ -50,7 +49,7 @@ export function FormPernoite({
    /** Estado da missão inteira; o editor só orienta, não força a marcação. */
    regraMeiaDiaria: RegraMeiaDiaria;
 }) {
-   const [showSearchLocal, setShowSearchLocal] = useState(false);
+   const [buscandoCidade, setBuscandoCidade] = useState(false);
    const [showDeleteModal, setShowDeleteModal] = useState(false);
    const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
@@ -189,9 +188,7 @@ export function FormPernoite({
          onClose={onClose}
          // Com uma janela por cima, o Esc é dela.
          dismissible={
-            !showSearchLocal &&
-            !showDeleteModal &&
-            validationErrors.length === 0
+            !buscandoCidade && !showDeleteModal && validationErrors.length === 0
          }
       >
          <ModalHeader className="border-b border-slate-200">
@@ -296,42 +293,11 @@ export function FormPernoite({
                      </span>
                      Localidade
                   </h3>
-                  <div className="flex flex-row items-center justify-between gap-3">
-                     {local?.nome ? (
-                        <div className="flex-1 rounded border border-green-300 bg-white px-4 py-3 shadow-sm">
-                           <div className="flex items-center gap-2">
-                              <span className="h-2 w-2 rounded-full bg-green-500"></span>
-                              <span className="text-sm font-semibold text-gray-800">
-                                 {local.nome}, {local.uf}
-                              </span>
-                           </div>
-                        </div>
-                     ) : (
-                        <div className="flex-1 rounded border border-red-300 bg-white px-4 py-3 shadow-sm">
-                           <div className="flex items-center gap-2">
-                              <span className="h-2 w-2 rounded-full bg-red-500"></span>
-                              <span className="text-xs font-medium text-red-600">
-                                 Nenhuma localidade selecionada
-                              </span>
-                           </div>
-                        </div>
-                     )}
-                     <Button
-                        size="sm"
-                        pill
-                        onClick={() => setShowSearchLocal(true)}
-                        color="primary"
-                        className="shadow-sm"
-                        aria-label="Buscar localidade"
-                     >
-                        <IoMdSearch className="size-4" />
-                     </Button>
-                  </div>
-
-                  <SearchLocal
-                     show={showSearchLocal}
-                     setShow={setShowSearchLocal}
-                     setLocal={setLocal}
+                  <CampoCidade
+                     aria-label="Localidade"
+                     value={local}
+                     onChange={setLocal}
+                     onOpenChange={setBuscandoCidade}
                      fetcher={getCidadesPernoite}
                      queryKey={cidadePernoiteKeys.search}
                      allowEmpty

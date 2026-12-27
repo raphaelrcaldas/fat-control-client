@@ -6,13 +6,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { HiPlus, HiX } from "react-icons/hi";
-import { TbMapPin } from "react-icons/tb";
-
-import { cn } from "@/lib/utils";
 
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { JanelaCadastro } from "@/components/lista/CadastroDialog";
-import { SearchLocal } from "@/components/location/SearchLocal";
+import { CampoCidade } from "@/components/location/CampoCidade";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -39,7 +36,6 @@ const schema = z.object({
       .number()
       .nullable()
       .refine((v) => v !== null, "Selecione o município."),
-   cidade: z.string(),
    grupo: z.number(),
    fuso: z.number(),
    // Sem ICAO a localidade não serve à pesquisa: é ele que a liga à etapa.
@@ -82,7 +78,9 @@ export function LocEspFormModal({
    const remover = useDeleteLocalidade();
    const { hasPerm } = usePermBased();
    const readOnly = !!localidade && !hasPerm("cegep.gle", "update");
-   const [buscando, setBuscando] = useState(false);
+   const [cidade, setCidade] = useState(
+      localidade ? { ...localidade.cidade, codigo: localidade.cidade_id } : null
+   );
    const listaRef = useRef<HTMLDivElement>(null);
    const icaoRef = useRef<HTMLInputElement>(null);
 
@@ -90,9 +88,6 @@ export function LocEspFormModal({
       resolver: zodResolver(schema),
       defaultValues: {
          cidade_id: localidade?.cidade_id ?? (null as number | null),
-         cidade: localidade
-            ? `${localidade.cidade.nome} - ${localidade.cidade.uf}`
-            : "",
          grupo: localidade?.grupo ?? GRUPO_A,
          fuso: localidade?.fuso ?? -3,
          icaos: localidade?.icaos ?? [],
@@ -100,7 +95,6 @@ export function LocEspFormModal({
       },
    });
    const { errors, isSubmitted } = form.formState;
-   const cidade = form.watch("cidade");
    const icaos = form.watch("icaos");
    const rascunho = form.watch("rascunho");
    const grava = { shouldDirty: true, shouldValidate: isSubmitted };
@@ -185,34 +179,16 @@ export function LocEspFormModal({
          }
          onClose={onClose}
       >
-         <div className="space-y-2">
-            <p className="text-xs font-semibold">Município</p>
-            <Button
-               variant="outline"
-               aria-describedby={errors.cidade_id ? "loc-erro" : undefined}
-               onClick={() => setBuscando(true)}
-               className={cn(
-                  "h-[34px] w-full justify-start rounded px-2 text-xs font-normal",
-                  errors.cidade_id && "border-red-500"
-               )}
-            >
-               <TbMapPin aria-hidden />
-               <span className="sr-only">Município: </span>
-               <span className="min-w-0 flex-1 truncate text-left">
-                  {cidade || "Nenhum município selecionado"}
-               </span>
-               {!readOnly && (
-                  <span className="text-slate-500">
-                     {cidade ? "Trocar" : "Buscar"}
-                  </span>
-               )}
-            </Button>
-            {errors.cidade_id && (
-               <p id="loc-erro" role="alert" className="text-xs text-red-600">
-                  {errors.cidade_id.message}
-               </p>
-            )}
-         </div>
+         <Field id="loc-cidade" label="Município" error={errors.cidade_id}>
+            <CampoCidade
+               placeholder="Buscar município…"
+               value={cidade}
+               onChange={(escolhida) => {
+                  setCidade(escolhida);
+                  form.setValue("cidade_id", escolhida.codigo, grava);
+               }}
+            />
+         </Field>
 
          <div className="grid grid-cols-2 gap-3">
             <Field id="loc-grupo" label="Grupo" error={errors.grupo}>
@@ -315,15 +291,6 @@ export function LocEspFormModal({
                estão disponíveis apenas para consulta.
             </p>
          )}
-
-         <SearchLocal
-            show={buscando}
-            setShow={setBuscando}
-            setLocal={(local) => {
-               form.setValue("cidade", `${local.nome} - ${local.uf}`, grava);
-               form.setValue("cidade_id", local.codigo, grava);
-            }}
-         />
       </JanelaCadastro>
    );
 }

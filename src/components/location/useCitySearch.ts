@@ -67,5 +67,9 @@ export function useCitySearch(
       isError: query.isError && canSearch,
       refetch: query.refetch,
       canSearch,
+      /** A lista em tela (ou a falta dela) ainda é de outro termo. */
+      desatualizada:
+         enabled &&
+         (term !== search.trim() || (canSearch && query.isPlaceholderData)),
    };
 }

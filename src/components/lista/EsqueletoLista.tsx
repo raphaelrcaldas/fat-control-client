@@ -7,15 +7,19 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
-/** Lista da GLE carregando: linhas no celular, tabela a partir de `md`. */
+/** Lista carregando: linhas no celular, tabela a partir de `md`. */
 export function EsqueletoLista({
    nome,
    colunas,
+   className,
 }: {
    /** Do que é a lista, com artigo: "as missões". */
    nome: string;
    colunas: string[];
+   /** Da tabela, para esconder as colunas que a lista esconde. */
+   className?: string;
 }) {
    return (
       <div
@@ -34,7 +38,7 @@ export function EsqueletoLista({
             </ul>
             <Table
                containerClassName="max-md:hidden"
-               className="[--cell-px:--spacing(3.5)]"
+               className={cn("[--cell-px:--spacing(3.5)]", className)}
             >
                <TableHeader>
                   <TableRow>
@@ -48,7 +52,7 @@ export function EsqueletoLista({
                      <TableRow key={i}>
                         {colunas.map((coluna) => (
                            <TableCell key={coluna}>
-                              <Skeleton className="h-3 w-20" />
+                              <Skeleton className="h-3 w-full max-w-20" />
                            </TableCell>
                         ))}
                      </TableRow>

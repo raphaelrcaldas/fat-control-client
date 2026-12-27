@@ -14,8 +14,12 @@ import {
    Tooltip,
 } from "flowbite-react";
 import { HiInformationCircle, HiLink, HiPlus, HiX } from "react-icons/hi";
-import { Pernoite } from "services/routes/cegep/missoes";
-import { CidadeInlineSearch } from "./CidadeInlineSearch";
+import { CampoCidade } from "@/components/location/CampoCidade";
+import {
+   cidadePernoiteKeys,
+   getCidadesPernoite,
+   Pernoite,
+} from "services/routes/cegep/missoes";
 import { PernoiteRow } from "../hooks/useSimulacao";
 import {
    MSG_MEIA_GRATIFICACAO,
@@ -177,14 +181,18 @@ export function PernoitesCard({
                                  />
                               </TableCell>
                               <TableCell className="px-2 py-1.5">
-                                 <CidadeInlineSearch
-                                    value={pnt.cidade}
-                                    onSelect={(c) =>
+                                 <CampoCidade
+                                    aria-label="Cidade"
+                                    value={pnt.cidade ?? null}
+                                    onChange={(c) =>
                                        updateRow(idx, {
                                           cidade_id: c.codigo,
                                           cidade: c,
                                        })
                                     }
+                                    fetcher={getCidadesPernoite}
+                                    queryKey={cidadePernoiteKeys.search}
+                                    allowEmpty
                                     className="min-w-48"
                                  />
                               </TableCell>
@@ -247,14 +255,18 @@ export function PernoitesCard({
                               <span className="mb-1 block text-xs font-medium text-slate-600">
                                  Cidade
                               </span>
-                              <CidadeInlineSearch
-                                 value={pnt.cidade}
-                                 onSelect={(c) =>
+                              <CampoCidade
+                                 aria-label="Cidade"
+                                 value={pnt.cidade ?? null}
+                                 onChange={(c) =>
                                     updateRow(idx, {
                                        cidade_id: c.codigo,
                                        cidade: c,
                                     })
                                  }
+                                 fetcher={getCidadesPernoite}
+                                 queryKey={cidadePernoiteKeys.search}
+                                 allowEmpty
                               />
                            </div>
 
