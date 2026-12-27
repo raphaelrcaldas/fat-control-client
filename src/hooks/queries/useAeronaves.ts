@@ -63,9 +63,10 @@ export function useCreateAeronave() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: aeronaveKeys.lists() });
-      },
+      // Na recusa também: ela costuma ser dado velho em tela. Devolve a promessa
+      // para a janela só fechar com a lista relida.
+      onSettled: () =>
+         queryClient.invalidateQueries({ queryKey: aeronaveKeys.lists() }),
    });
 }
 
@@ -88,8 +89,9 @@ export function useUpdateAeronave() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: aeronaveKeys.lists() });
-      },
+      // Na recusa também: ela costuma ser dado velho em tela. Devolve a promessa
+      // para a janela só fechar com a lista relida.
+      onSettled: () =>
+         queryClient.invalidateQueries({ queryKey: aeronaveKeys.lists() }),
    });
 }

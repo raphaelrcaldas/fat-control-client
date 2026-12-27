@@ -17,7 +17,7 @@ import {
 import type { AeronavePublic } from "services/routes/aeronaves";
 import clsx from "clsx";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { AeronaveFormModal } from "@/app/(home)/ops/aeronaves/components/AeronaveFormModal";
+import { AeronaveModal } from "@/app/(home)/ops/aeronaves/components/AeronaveModal";
 import { useTimelineDrag } from "@/hooks/useTimelineDrag";
 import {
    cellKey,
@@ -477,11 +477,12 @@ export default function WeekCalendar({
          </div>
 
          {/* Modal Editar Aeronave */}
-         <AeronaveFormModal
-            show={!!editingAeronave}
-            onClose={() => setEditingAeronave(null)}
-            editingAeronave={editingAeronave}
-         />
+         {editingAeronave && (
+            <AeronaveModal
+               aeronave={editingAeronave}
+               onClose={() => setEditingAeronave(null)}
+            />
+         )}
       </div>
    );
 }

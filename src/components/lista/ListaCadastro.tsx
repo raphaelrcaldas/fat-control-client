@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import type { IconType } from "react-icons";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { FaPlus } from "react-icons/fa6";
@@ -43,6 +43,7 @@ export type ColunaCadastro<T> = {
  */
 export function ListaCadastro<T, G extends string | number = number>({
    tone = "system",
+   section = "Administração",
    icon,
    title,
    nota,
@@ -59,15 +60,17 @@ export function ListaCadastro<T, G extends string | number = number>({
    linha,
    linhasNoCelular = 1,
    novo,
+   novoEmDestaque = false,
    vazio,
    janela,
    children,
 }: {
    /** `system`: só o administrador do Sistema abre. */
    tone?: "brand" | "system";
+   section?: string;
    icon: IconType;
    title: string;
-   /** No cabeçalho, no lugar da contagem. */
+   /** No cabeçalho, no lugar da contagem; vazia, tira a contagem. */
    nota?: string;
    /** Listas irmãs na mesma tela. Quem usa troca as demais props pela aba. */
    abas?: {
@@ -102,8 +105,10 @@ export function ListaCadastro<T, G extends string | number = number>({
    /** Conteúdo da linha no celular. */
    linha: (item: T) => ReactNode;
    linhasNoCelular?: 1 | 2;
-   /** Texto do botão de cadastrar. */
-   novo: string;
+   /** Texto do botão de cadastrar; ausente para quem não pode. */
+   novo?: string;
+   /** Botão cheio, nas telas de trabalho da organização. */
+   novoEmDestaque?: boolean;
    vazio: { title: string; description: string; action?: ReactNode };
    /** Janela do cadastro; sem item, um novo. */
    janela: (item: T | null, onClose: () => void) => ReactNode;
@@ -118,6 +123,35 @@ export function ListaCadastro<T, G extends string | number = number>({
          : consulta.data;
    const [aberta, setAberta] = useState<{ item: T | null } | null>(null);
    const abrir = (item: T | null) => setAberta({ item });
+   const raizRef = useRef<HTMLDivElement>(null);
+   const fechar = () => {
+      setAberta(null);
+      // A gravação pode ter mudado a linha de lugar ou tirado ela da lista: sem
+      // quem abriu a janela, o foco cairia no `body`. Vai para a linha ou, sem
+      // ela, para o começo da tela. O que está oculto não aceita o foco.
+      setTimeout(() => {
+         if (document.activeElement !== document.body) return;
+         const alvos = [
+            ...(raizRef.current?.querySelectorAll<HTMLElement>(
+               "button, input, select"
+            ) ?? []),
+         ];
+         const { item } = aberta ?? {};
+         const daLinha = alvos.filter(
+            (alvo) =>
+               item &&
+               alvo.matches("[aria-haspopup=dialog]") &&
+               alvo.closest<HTMLElement>("[data-chave]")?.dataset.chave ===
+                  String(chave(item))
+         );
+         for (const alvo of [...daLinha, ...alvos]) {
+            // Sem a linha, a página fica onde estava: quem exclui vários em
+            // seguida não perde o lugar.
+            alvo.focus({ preventScroll: !daLinha.includes(alvo) });
+            if (document.activeElement === alvo) return;
+         }
+      });
+   };
    const sistema = useIsSystemAdmin();
    if (tone === "system" && !sistema) return <PermDenied />;
 
@@ -168,6 +202,7 @@ export function ListaCadastro<T, G extends string | number = number>({
                   {itens.map((item) => (
                      <LinhaLista
                         key={chave(item)}
+                        chave={chave(item)}
                         nome={rotulo(item)}
                         onOpen={fixo?.(item) ? undefined : () => abrir(item)}
                      >
@@ -245,6 +280,7 @@ export function ListaCadastro<T, G extends string | number = number>({
                               {itens.map((item) => (
                                  <li
                                     key={chave(item)}
+                                    data-chave={chave(item)}
                                     className="relative flex items-center gap-2 px-3.5 py-2 active:bg-slate-50"
                                  >
                                     {/* O `after` estende o toque à linha inteira; o que
@@ -328,27 +364,26 @@ export function ListaCadastro<T, G extends string | number = number>({
       </>
    );
 
+   const contagem = nota ?? (data && contar(data.length, termo));
+
    return (
-      <div className="space-y-2">
-         <PageHeader
-            tone={tone}
-            icon={icon}
-            section="Administração"
-            title={title}
-         >
-            {(nota || data) && (
+      <div ref={raizRef} className="space-y-2">
+         <PageHeader tone={tone} icon={icon} section={section} title={title}>
+            {contagem && (
                <span className="text-xs text-slate-600 max-sm:hidden">
-                  {nota ?? contar(data!.length, termo)}
+                  {contagem}
                </span>
             )}
-            <HeaderAction
-               icon={FaPlus}
-               label={novo}
-               variant="outline"
-               // A janela usa os dados da lista.
-               disabled={!data}
-               onClick={() => abrir(null)}
-            />
+            {novo && (
+               <HeaderAction
+                  icon={FaPlus}
+                  label={novo}
+                  variant={novoEmDestaque ? undefined : "outline"}
+                  // A janela usa os dados da lista.
+                  disabled={!data}
+                  onClick={() => abrir(null)}
+               />
+            )}
          </PageHeader>
 
          {abas ? (
@@ -375,7 +410,7 @@ export function ListaCadastro<T, G extends string | number = number>({
             corpo
          )}
 
-         {aberta && janela(aberta.item, () => setAberta(null))}
+         {aberta && janela(aberta.item, fechar)}
          {children}
       </div>
    );

@@ -26,8 +26,17 @@ vi.mock("services/routes/admin/diarias", async (original) => ({
    ...(await original<object>()),
    updateDiariaValor: api.gravar,
 }));
+vi.mock("services/routes/aeronaves", async (original) => ({
+   ...(await original<object>()),
+   createAeronave: api.gravar,
+   updateAeronave: api.gravar,
+}));
 vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ activeOrg: null }) }));
 
+import {
+   useCreateAeronave,
+   useUpdateAeronave,
+} from "@/hooks/queries/useAeronaves";
 import { useUpdateDiariaValor } from "@/hooks/queries/useDiariaValores";
 import { useUpdateSoldo } from "@/hooks/queries/useSoldos";
 import { useSetFuncaoPosicoes } from "@/hooks/queries/useFuncoes";
@@ -42,6 +51,8 @@ const casos = [
    ["posições", useSetFuncaoPosicoes, { cod: "mc", posicoes: [] }],
    ["organização", useUpdateOrganizacao, { sigla: "x", data: {} }],
    ["tenant", useUpdateTenant, { organizacaoId: "x", data: {} }],
+   ["aeronave nova", useCreateAeronave, {}],
+   ["aeronave", useUpdateAeronave, { matricula: "2857", data: {} }],
 ] as const;
 
 it.each(casos)("%s: a gravação espera a releitura", async (_, hook, dados) => {

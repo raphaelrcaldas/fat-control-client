@@ -1,175 +1,194 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "flowbite-react";
-import { HiPlus } from "react-icons/hi";
 import { MdFlightTakeoff } from "react-icons/md";
-import clsx from "clsx";
+
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { ListaCadastro } from "@/components/lista/ListaCadastro";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
-import { AeronaveTable } from "./components/AeronaveTable";
-import { AeronaveCard } from "./components/AeronaveCard";
-import { AeronaveFormModal } from "./components/AeronaveFormModal";
-import { SituacaoSummary } from "./components/SituacaoSummary";
-import { AeronaveListSkeleton } from "./components/AeronaveListSkeleton";
+import { juntarConsultas } from "@/hooks/juntarConsultas";
+import { cn } from "@/lib/utils";
 import type { AeronavePublic } from "services/routes/aeronaves";
-import type { SituacaoValue } from "./schemas/aeronaveSchema";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { AeronaveModal } from "./components/AeronaveModal";
+import { FAIXA_ID, FaixaSituacao } from "./components/FaixaSituacao";
+import { SITUACOES, type SituacaoValue } from "./schemas/aeronaveSchema";
+
+const Matricula = ({ a }: { a: AeronavePublic }) => (
+   <span
+      className={cn(
+         "text-sm font-bold tabular-nums",
+         a.active ? "text-slate-900" : "text-slate-500"
+      )}
+   >
+      {a.matricula}
+   </span>
+);
+
+const Projeto = ({ a }: { a: AeronavePublic }) => (
+   <span className="text-slate-700">
+      {a.proj.modelo} <span className="text-slate-500">· {a.projeto}</span>
+   </span>
+);
+
+const Simulador = () => (
+   <Badge className="bg-violet-50 text-violet-700">Simulador</Badge>
+);
+
+function Situacao({ sit }: { sit: string }) {
+   const s = SITUACOES.find(({ value }) => value === sit);
+   return (
+      <Badge
+         className={cn("shrink-0", s?.badge ?? "bg-slate-100 text-slate-700")}
+      >
+         {s?.label ?? sit}
+      </Badge>
+   );
+}
 
 export default function AeronavesPage() {
-   const [showFormModal, setShowFormModal] = useState(false);
-   const [editingAeronave, setEditingAeronave] =
-      useState<AeronavePublic | null>(null);
-   const [selectedSituacao, setSelectedSituacao] =
-      useState<SituacaoValue | null>(null);
-   const { data, isLoading, isFetching, isError, refetch } = useAllAeronaves();
+   const consulta = useAllAeronaves();
+   const { hasPerm } = usePermBased();
+   const [sit, setSit] = useState<SituacaoValue | "">("");
 
-   const aeronaves = data ?? [];
-   // Filtro client-side sobre a frota inteira (já carregada por inteiro
-   // via useAllAeronaves). Os cards do resumo não usam esta lista — eles
-   // sempre agregam sobre `aeronaves`, nunca sobre o resultado filtrado.
-   //
-   // O `a.active` não é enfeite: os cards contam situação **entre as ativas**
-   // (ver SituacaoSummary), então sem ele o filtro traria também as inativas
-   // daquela situação e a lista mostraria mais linhas do que o número no card
-   // que foi clicado.
-   const filteredAeronaves = selectedSituacao
-      ? aeronaves.filter((a) => a.active && a.sit === selectedSituacao)
-      : aeronaves;
-   const showSkeleton = isLoading || (isFetching && !data);
-   // Só troca a lista pelo estado de erro quando não há nada em tela. Um
-   // refetch que falha (invalidação pós-mutation) mantém os dados anteriores
-   // em vez de apagar uma lista boa.
-   const showError = isError && !data;
-
-   const handleEdit = (aeronave: AeronavePublic) => {
-      setEditingAeronave(aeronave);
-      setShowFormModal(true);
-   };
-
-   const handleOpenCreate = () => {
-      setEditingAeronave(null);
-      setShowFormModal(true);
-   };
-
-   const handleCloseFormModal = () => {
-      setShowFormModal(false);
-      setEditingAeronave(null);
-   };
+   const frota = consulta.data;
+   // A faixa conta só as ativas: o filtro mostra as mesmas.
+   const lista = sit ? frota?.filter((a) => a.active && a.sit === sit) : frota;
+   const podeCriar = hasPerm("ops.aeronaves", "create");
+   const podeEditar = hasPerm("ops.aeronaves", "update");
 
    return (
-      <div className="space-y-2">
-         <PageHeader
-            icon={MdFlightTakeoff}
-            section="Gestão Operacional"
-            title="Aeronaves"
-         >
-            <PermBased resource={"ops.aeronaves"} requiredPerm={"create"}>
-               <HeaderAction
-                  icon={HiPlus}
-                  label="Nova Aeronave"
-                  onClick={handleOpenCreate}
-               />
-            </PermBased>
-         </PageHeader>
-
-         {isError && data && (
-            <StaleNotice onRetry={refetch} retrying={isFetching} />
-         )}
-
-         {/* Content */}
-         {showSkeleton ? (
-            <AeronaveListSkeleton />
-         ) : showError ? (
-            <ErrorState
-               title="Não foi possível carregar as aeronaves"
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : aeronaves.length === 0 ? (
-            <div className="flex h-56 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
-               <div className="mb-3.5 rounded-full bg-gray-100 p-3.5">
-                  <MdFlightTakeoff className="h-10 w-10 text-gray-400" />
-               </div>
-               <h2 className="mb-2 text-base font-semibold text-gray-900">
-                  Nenhuma aeronave cadastrada
-               </h2>
-               <p className="mb-3.5 text-xs text-gray-500">
-                  Cadastre a primeira aeronave para começar
-               </p>
-
-               <PermBased resource={"ops.aeronaves"} requiredPerm={"create"}>
-                  <Button color="primary" onClick={handleOpenCreate} size="xs">
-                     <HiPlus className="mr-2 h-4 w-4" />
-                     Cadastrar Aeronave
-                  </Button>
-               </PermBased>
-            </div>
-         ) : (
-            <div
-               className={clsx(
-                  "space-y-2 transition-opacity duration-200",
-                  isFetching ? "opacity-50" : "opacity-100"
-               )}
-            >
-               {/* Summary Cards — sempre a frota inteira, funcionam como filtro */}
-               <SituacaoSummary
-                  aeronaves={aeronaves}
-                  selectedSituacao={selectedSituacao}
-                  onSelectSituacao={setSelectedSituacao}
-               />
-
-               {filteredAeronaves.length === 0 ? (
-                  <div className="flex h-56 flex-col items-center justify-center rounded border border-slate-200 bg-white shadow-sm">
-                     <div className="mb-3.5 rounded-full bg-gray-100 p-3.5">
-                        <MdFlightTakeoff className="h-10 w-10 text-gray-400" />
-                     </div>
-                     <h2 className="mb-2 text-base font-semibold text-gray-900">
-                        Nenhuma aeronave nesta situação
-                     </h2>
-                     <p className="mb-3.5 text-xs text-gray-500">
-                        Ajuste o filtro para ver outras aeronaves da frota
-                     </p>
-                     <Button
-                        color="light"
-                        size="xs"
-                        onClick={() => setSelectedSituacao(null)}
+      <ListaCadastro
+         tone="brand"
+         section="Gestão Operacional"
+         icon={MdFlightTakeoff}
+         title="Aeronaves"
+         // A faixa já dá o total.
+         nota=""
+         nome="as aeronaves"
+         termo={["aeronave", "aeronaves"]}
+         consulta={juntarConsultas([consulta], () => lista)}
+         filtros={
+            frota?.length !== 0 &&
+            (frota || !consulta.isError) && (
+               <FaixaSituacao frota={frota} value={sit} onChange={setSit} />
+            )
+         }
+         grupos={{
+            de: (a) => (a.active ? 0 : 1),
+            titulo: (inativas) => (
+               <>
+                  {inativas ? "Inativas" : "Ativas"}{" "}
+                  <span className="font-normal text-slate-600">
+                     {lista?.filter((a) => a.active !== !!inativas).length}
+                  </span>
+               </>
+            ),
+         }}
+         chave={(a) => a.matricula}
+         rotulo={(a) => `aeronave ${a.matricula}`}
+         fixo={() => !podeEditar}
+         colunas={[
+            {
+               label: "Matrícula",
+               esqueleto: "w-10",
+               celula: (a) => <Matricula a={a} />,
+            },
+            {
+               label: "Projeto",
+               className: "whitespace-nowrap",
+               esqueleto: "w-20",
+               celula: (a) => (
+                  <span className="flex items-center gap-2">
+                     <Projeto a={a} />
+                     {a.is_sim && <Simulador />}
+                  </span>
+               ),
+            },
+            {
+               label: "Situação",
+               className: "whitespace-nowrap",
+               esqueleto: "h-5 w-20",
+               celula: (a) => <Situacao sit={a.sit} />,
+            },
+            {
+               label: "Observação",
+               className: "w-full max-w-0",
+               esqueleto: "w-40",
+               celula: ({ obs }) =>
+                  obs ? (
+                     <span
+                        className="block truncate text-slate-600"
+                        title={obs}
                      >
-                        Limpar filtro
-                     </Button>
-                  </div>
-               ) : (
-                  <>
-                     {/* Desktop Table */}
-                     <AeronaveTable
-                        aeronaves={filteredAeronaves}
-                        onEdit={handleEdit}
-                     />
-
-                     {/* Mobile Cards */}
-                     <div className="space-y-2.5 md:hidden">
-                        {filteredAeronaves.map((aeronave) => (
-                           <AeronaveCard
-                              key={aeronave.matricula}
-                              aeronave={aeronave}
-                              onEdit={handleEdit}
-                           />
-                        ))}
-                     </div>
-                  </>
+                        {obs}
+                     </span>
+                  ) : (
+                     <>
+                        <span aria-hidden className="text-slate-500">
+                           —
+                        </span>
+                        <span className="sr-only">sem observação</span>
+                     </>
+                  ),
+            },
+         ]}
+         linha={(a) => (
+            <span className="min-w-0 flex-1 space-y-0.5 text-xs">
+               <span className="flex items-center gap-2">
+                  <Matricula a={a} />
+                  {a.is_sim && <Simulador />}
+                  <span className="ml-auto flex">
+                     <Situacao sit={a.sit} />
+                  </span>
+               </span>
+               <span className="block">
+                  <Projeto a={a} />
+               </span>
+               {a.obs && (
+                  <span className="block wrap-anywhere whitespace-pre-line text-slate-700">
+                     {a.obs}
+                  </span>
                )}
-            </div>
+            </span>
          )}
-
-         {/* Modals */}
-         <AeronaveFormModal
-            show={showFormModal}
-            onClose={handleCloseFormModal}
-            editingAeronave={editingAeronave}
-         />
-      </div>
+         linhasNoCelular={2}
+         novoEmDestaque
+         novo={podeCriar ? "Nova aeronave" : undefined}
+         vazio={
+            sit && frota?.length
+               ? {
+                    title: "Nenhuma aeronave nesta situação",
+                    description: "Só as aeronaves ativas entram no filtro.",
+                    action: (
+                       <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                             // O botão sai da tela: o foco vai para a faixa.
+                             document
+                                .querySelector<HTMLElement>(
+                                   `#${FAIXA_ID} input`
+                                )
+                                ?.focus();
+                             setSit("");
+                          }}
+                       >
+                          Limpar filtro
+                       </Button>
+                    ),
+                 }
+               : {
+                    title: "Nenhuma aeronave cadastrada",
+                    description: podeCriar
+                       ? "Cadastre a primeira aeronave da frota."
+                       : "A frota da organização aparece aqui.",
+                 }
+         }
+         janela={(aeronave, onClose) => (
+            <AeronaveModal aeronave={aeronave} onClose={onClose} />
+         )}
+      />
    );
 }

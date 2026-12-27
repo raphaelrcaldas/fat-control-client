@@ -53,6 +53,7 @@ export function LinhaLista({
    title = `Detalhes de ${nome}`,
    href,
    onOpen,
+   chave,
    className = "hover:bg-gray-50",
    children,
 }: {
@@ -62,6 +63,8 @@ export function LinhaLista({
    href?: string | null;
    /** No lugar do `href`: os detalhes abrem numa janela da própria tela. */
    onOpen?: () => void;
+   /** Para a lista achar a linha de novo depois de gravar. */
+   chave?: string | number;
    className?: string;
    children: ReactNode;
 }) {
@@ -69,6 +72,7 @@ export function LinhaLista({
    const botaoRef = useRef<HTMLButtonElement>(null);
    return (
       <TableRow
+         data-chave={chave}
          onClick={(e) => {
             const alvo = e.target as Element;
             if (alvo.closest("a, button, label")) return;

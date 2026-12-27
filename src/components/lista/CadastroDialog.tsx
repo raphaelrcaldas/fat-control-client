@@ -216,10 +216,21 @@ export function JanelaCadastro<F extends FieldValues>({
    // com a releitura, antes de a gravação terminar.
    const ocupado = isSubmitting || gravando || excluindo;
 
-   const primeiroCampo = () =>
-      formRef.current?.querySelector<HTMLElement>(
-         "input:enabled:not([readonly]), select:enabled"
+   // Num grupo de radios, o foco é do marcado.
+   const primeiroCampo = () => {
+      const campos = [
+         ...(formRef.current?.querySelectorAll<HTMLInputElement>(
+            "input:enabled:not([readonly]), select:enabled"
+         ) ?? []),
+      ];
+      const [primeiro] = campos;
+      return (
+         campos.find(
+            ({ name, checked }) =>
+               primeiro.type === "radio" && name === primeiro.name && checked
+         ) ?? primeiro
       );
+   };
 
    const falhou = (err: unknown, texto: string) => {
       // Se a recusa trouxe dados novos, o botão que tinha o foco pode desabilitar
