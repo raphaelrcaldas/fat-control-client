@@ -1,6 +1,5 @@
 import { parseLogPayload } from "@/components/audit/Historico";
 import { Badge } from "@/components/ui/badge";
-import { THEME_META, type OrgTheme } from "@/lib/orgTheme";
 import { cn } from "@/lib/utils";
 import type { UserActionLog } from "services/routes/logs";
 
@@ -80,30 +79,5 @@ export function Origem({ log }: { log: UserActionLog }) {
          {app && <PontoDeOrigem app={app} />}
          <span className={cn("truncate", !app && "font-mono")}>{texto}</span>
       </span>
-   );
-}
-
-/** Ponto na cor da organização e a sigla, que é quem informa. */
-export function Unidade({ sigla, tema }: { sigla: string; tema?: OrgTheme }) {
-   return (
-      <span className="inline-flex shrink-0 items-center gap-1.5">
-         <span
-            aria-hidden
-            className={cn(
-               "size-2 shrink-0 rounded-full",
-               tema ? THEME_META[tema].swatch : "bg-slate-300"
-            )}
-         />
-         <span className="uppercase">{sigla}</span>
-      </span>
-   );
-}
-
-export function Militar({ user }: { user: UserActionLog["user"] }) {
-   return (
-      <>
-         <span className="uppercase">{user.p_g}</span>{" "}
-         <span className="capitalize">{user.nome_guerra}</span>
-      </>
    );
 }

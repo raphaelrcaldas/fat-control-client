@@ -168,10 +168,8 @@ export function useAvisosNaoLidosDeFeedback(
  * aceso. Mesma semântica do FatBird
  * (`fatbird/src/hooks/queries/useFeedbacks.ts:useMarcarConversaLida`).
  *
- * Chamado pelos dois modais de conversa: o do autor
- * (`(home)/feedback/components/ConversaModal.tsx`, `TIPOS_AVISO_AUTOR`) e
- * o da administração (`admin/feedback/components/TratarFeedbackModal.tsx`,
- * `TIPOS_AVISO_ADMIN`).
+ * Chamado pelas duas janelas de conversa: `ConversaModal` (autor) e
+ * `TratarFeedback` (administração).
  */
 export function useMarcarConversaLida(
    feedbackId: number | null,

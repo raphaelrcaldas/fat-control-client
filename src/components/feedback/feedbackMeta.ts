@@ -71,13 +71,15 @@ export const TIPO_META: Record<FeedbackTipo, TipoMeta> = {
 
 interface StatusMeta {
    label: string;
+   /** Nome da aba na caixa da administração. */
+   plural: string;
    /** Selo do estado. Semântica de status — não acompanha o tema da org. */
    badge: string;
    /** Encerrado: a conversa do autor para de aceitar mensagem nova. */
    terminal: boolean;
 }
 
-/** Ordem do fluxo: é ela que ordena os filtros e o seletor do modal. */
+/** Ordem do fluxo: é ela que ordena as abas e o seletor da janela. */
 export const STATUS_ORDEM: FeedbackStatus[] = [
    "aberto",
    "em_analise",
@@ -89,27 +91,32 @@ export const STATUS_ORDEM: FeedbackStatus[] = [
 export const STATUS_META: Record<FeedbackStatus, StatusMeta> = {
    aberto: {
       label: "Aberto",
-      badge: "border-slate-200 bg-slate-50 text-slate-700",
+      plural: "Abertos",
+      badge: "bg-slate-100 text-slate-700",
       terminal: false,
    },
    em_analise: {
       label: "Em análise",
-      badge: "border-amber-200 bg-amber-50 text-amber-800",
+      plural: "Em análise",
+      badge: "bg-amber-100 text-amber-800",
       terminal: false,
    },
    aceito: {
       label: "Aceito",
-      badge: "border-sky-200 bg-sky-50 text-sky-800",
+      plural: "Aceitos",
+      badge: "bg-sky-100 text-sky-800",
       terminal: false,
    },
    concluido: {
       label: "Concluído",
-      badge: "border-emerald-200 bg-emerald-50 text-emerald-800",
+      plural: "Concluídos",
+      badge: "bg-emerald-100 text-emerald-800",
       terminal: true,
    },
    recusado: {
       label: "Não será feito",
-      badge: "border-rose-200 bg-rose-50 text-rose-800",
+      plural: "Não serão feitos",
+      badge: "bg-rose-100 text-rose-800",
       terminal: true,
    },
 };

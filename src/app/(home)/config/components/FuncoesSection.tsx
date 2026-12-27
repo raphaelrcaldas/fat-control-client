@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Button, Checkbox, Label, Spinner, TextInput } from "flowbite-react";
-import { HiOutlineCheck } from "react-icons/hi";
+import { useRef, useState } from "react";
+import { HiOutlinePencil } from "react-icons/hi";
 import { useToast } from "@/app/context/toast";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { getFuncColors } from "@/constants/tripulantes/funcoes";
 import {
    useFuncoes,
    useFuncoesCatalogo,
    useSetFuncoesOrg,
 } from "@/hooks/queries";
-import { getFuncColors } from "@/constants/tripulantes/funcoes";
-import type { FuncaoOrgItem } from "services/routes/funcs";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { cn } from "@/lib/utils";
 
 /**
  * Funções que a unidade opera.
@@ -22,19 +25,18 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
  * unidade marca o que opera e, se quiser, dá outro nome à função. É esse
  * conjunto que o cadastro de tripulante, a escala e os quadrinhos oferecem —
  * e que o backend valida na escrita.
+ *
+ * Trocar de organização tem de remontar o componente (`key`): o que não foi
+ * salvo é de uma unidade só.
  */
 export function FuncoesSection() {
    const { push } = useToast();
    const {
-      data: catalogoData,
-      isLoading: loadingCatalogo,
+      data: catalogo,
       isError: catalogoErro,
       isFetching: fetchingCatalogo,
       refetch: refetchCatalogo,
    } = useFuncoesCatalogo(false);
-   // Referência estável: um `= []` no destructuring criaria array novo a cada
-   // render enquanto a query carrega, e o efeito abaixo entraria em loop.
-   const catalogo = useMemo(() => catalogoData ?? [], [catalogoData]);
    const {
       funcoes: operadas,
       isLoading: loadingOperadas,
@@ -43,68 +45,64 @@ export function FuncoesSection() {
    } = useFuncoes();
    const salvar = useSetFuncoesOrg();
 
-   const [selecionadas, setSelecionadas] = useState<Set<string>>(new Set());
+   // Só o que o admin mexeu; o resto acompanha o servidor, e uma releitura no
+   // meio da edição não desfaz as marcas.
+   const [marcas, setMarcas] = useState<Record<string, boolean>>({});
    const [nomes, setNomes] = useState<Record<string, string>>({});
-
-   // O estado local espelha o que veio do servidor até o admin mexer; o
-   // efeito re-sincroniza quando a query recarrega (troca de org, por ex.).
-   useEffect(() => {
-      setSelecionadas(new Set(operadas.map((f) => f.cod)));
-      setNomes(
-         Object.fromEntries(
-            operadas
-               .filter((f) => f.nome !== catalogoNome(catalogo, f.cod))
-               .map((f) => [f.cod, f.nome])
-         )
-      );
-   }, [operadas, catalogo]);
-
-   const isLoading = loadingCatalogo || loadingOperadas;
+   const [renomeando, setRenomeando] = useState<string | null>(null);
+   const secaoRef = useRef<HTMLElement>(null);
+   const gravando = useRef(false);
 
    // Falha sem dado: sem o catálogo a lista some, e sem as operadas o form
    // parte de "nenhuma marcada" — salvar assim apagaria as funções da unidade.
-   const semCatalogo = catalogoErro && !catalogoData;
-   const semOperadas = operadasErro && operadas.length === 0;
-   const bloqueado = semCatalogo || semOperadas;
-   const falhaComDado = (catalogoErro || operadasErro) && !bloqueado;
+   const bloqueado = (catalogoErro && !catalogo) || operadasErro;
+   const carregando = !catalogo || loadingOperadas;
    const tentarDeNovo = () => {
       if (catalogoErro) refetchCatalogo();
       if (operadasErro) refetchOperadas();
    };
 
-   const alterado = useMemo(() => {
-      const atuais = new Set(operadas.map((f) => f.cod));
-      if (atuais.size !== selecionadas.size) return true;
-      if ([...atuais].some((cod) => !selecionadas.has(cod))) return true;
-      return operadas.some((f) => (nomes[f.cod] ?? f.nome) !== f.nome);
-   }, [operadas, selecionadas, nomes]);
+   const linhas = (catalogo ?? []).map((func) => {
+      const operada = operadas.find((f) => f.cod === func.cod);
+      const nomeOperado = operada?.nome.trim() ?? "";
+      const gravado = nomeOperado === func.nome ? "" : nomeOperado;
+      const marcada = marcas[func.cod] ?? !!operada;
+      const nome = nomes[func.cod] ?? gravado;
+      const custom = nome.trim() === func.nome ? "" : nome.trim();
+      return {
+         func,
+         marcada,
+         nome,
+         custom,
+         mudou: marcada !== !!operada || (marcada && custom !== gravado),
+      };
+   });
+   const alterado = !bloqueado && !carregando && linhas.some((l) => l.mudou);
 
-   function toggle(cod: string) {
-      setSelecionadas((prev) => {
-         const next = new Set(prev);
-         if (next.has(cod)) {
-            next.delete(cod);
-         } else {
-            next.add(cod);
-         }
-         return next;
-      });
+   /** A barra some: sem isto o foco cairia no `body`. */
+   function descartar() {
+      secaoRef.current?.focus({ preventScroll: true });
+      setMarcas({});
+      setNomes({});
+      setRenomeando(null);
    }
 
    async function handleSalvar() {
-      // A ordem do catálogo é a canônica; a unidade só escolhe o conjunto.
-      const payload: FuncaoOrgItem[] = catalogo
-         .filter((f) => selecionadas.has(f.cod))
-         .map((f, index) => ({
-            cod: f.cod,
-            nome_custom:
-               nomes[f.cod] && nomes[f.cod] !== f.nome ? nomes[f.cod] : null,
-            ordem: index + 1,
-         }));
-
+      if (gravando.current) return;
+      gravando.current = true;
       try {
-         await salvar.mutateAsync(payload);
+         // A ordem do catálogo é a canônica; a unidade só escolhe o conjunto.
+         await salvar.mutateAsync(
+            linhas
+               .filter((l) => l.marcada)
+               .map(({ func, custom }, i) => ({
+                  cod: func.cod,
+                  nome_custom: custom || null,
+                  ordem: i + 1,
+               }))
+         );
          push({ type: "success", message: "Funções da unidade atualizadas" });
+         descartar();
       } catch (err) {
          push({
             type: "error",
@@ -113,48 +111,41 @@ export function FuncoesSection() {
                   ? err.message
                   : "Erro ao salvar as funções da unidade",
          });
+      } finally {
+         gravando.current = false;
       }
    }
 
    return (
-      <section className="space-y-2 rounded border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
-         <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-               <h2 className="text-xs font-semibold text-slate-700">
-                  Funções operadas
-               </h2>
-               <p className="text-xs text-slate-500">
-                  Define o que aparece no cadastro de tripulante, na escala e
-                  nos quadrinhos. Função com tripulante ativo não pode ser
-                  desmarcada.
-               </p>
-            </div>
-
-            <Button
-               size="xs"
-               className="h-7"
-               color="primary"
-               disabled={!alterado || salvar.isPending || bloqueado}
-               aria-busy={salvar.isPending}
-               onClick={handleSalvar}
+      <section
+         ref={secaoRef}
+         tabIndex={-1}
+         aria-labelledby="funcoes-titulo"
+         className="overflow-clip rounded border border-slate-200 bg-white shadow-sm outline-none"
+      >
+         <div className="border-b border-slate-200 px-3.5 py-3">
+            <h2
+               id="funcoes-titulo"
+               className="text-sm font-semibold text-slate-900"
             >
-               {salvar.isPending ? (
-                  <>
-                     <Spinner size="sm" color="white" className="mr-2" />
-                     Salvando…
-                  </>
-               ) : (
-                  <>
-                     <HiOutlineCheck className="mr-1 size-3.5" />
-                     Salvar
-                  </>
-               )}
-            </Button>
+               Funções operadas
+            </h2>
+            <p className="text-xs text-slate-500">
+               Valem no cadastro de tripulante, na escala e nos quadrinhos.
+               Função com tripulante ativo não pode ser desmarcada.
+            </p>
          </div>
 
-         {isLoading ? (
-            <FuncoesSkeleton />
-         ) : bloqueado ? (
+         {(catalogoErro || operadasErro) && !bloqueado && (
+            <StaleNotice
+               className="m-2"
+               message="Não foi possível atualizar as funções"
+               onRetry={tentarDeNovo}
+               retrying={fetchingCatalogo}
+            />
+         )}
+
+         {bloqueado ? (
             <ErrorState
                embedded
                compact
@@ -162,106 +153,166 @@ export function FuncoesSection() {
                onRetry={tentarDeNovo}
                retrying={fetchingCatalogo}
             />
+         ) : carregando ? (
+            <div role="status">
+               <span className="sr-only">Carregando funções…</span>
+               <ul aria-hidden className="divide-y divide-slate-100">
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                     <li key={i} className="flex gap-2.5 px-3.5 py-2.5">
+                        <Skeleton className="size-5" />
+                        <Skeleton className="h-5 w-9" />
+                        <Skeleton className="h-5 w-48" />
+                     </li>
+                  ))}
+               </ul>
+            </div>
          ) : (
-            <>
-               {falhaComDado && (
-                  <StaleNotice
-                     message="Não foi possível atualizar as funções"
-                     onRetry={tentarDeNovo}
-                     retrying={fetchingCatalogo}
-                  />
-               )}
-               <ul className="divide-y divide-slate-100 rounded border border-slate-200">
-                  {catalogo.map((func) => {
-                     const marcada = selecionadas.has(func.cod);
-                     const colors = getFuncColors(func.cor);
-
-                     return (
-                        <li
-                           key={func.cod}
-                           className="flex flex-wrap items-center gap-3 px-3.5 py-2.5"
+            <fieldset disabled={salvar.isPending} className="min-w-0">
+               <ul className="divide-y divide-slate-100">
+                  {linhas.map(({ func, marcada, nome, custom }) => (
+                     <li
+                        key={func.cod}
+                        className="flex min-h-10 flex-wrap items-center gap-x-2.5 gap-y-1.5 px-3.5 py-1.5"
+                     >
+                        <Checkbox
+                           id={`func-${func.cod}`}
+                           checked={marcada}
+                           onCheckedChange={(valor) => {
+                              setMarcas((m) => ({ ...m, [func.cod]: valor }));
+                              setRenomeando(null);
+                           }}
+                        />
+                        <label
+                           htmlFor={`func-${func.cod}`}
+                           className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-xs"
                         >
-                           <Checkbox
-                              id={`func-${func.cod}`}
-                              color="primary"
-                              checked={marcada}
-                              onChange={() => toggle(func.cod)}
-                           />
-
                            <span
-                              className={`grid size-8 shrink-0 place-items-center rounded-md font-mono text-xs font-bold uppercase ${colors.badge}`}
+                              className={cn(
+                                 "w-9 shrink-0 rounded py-0.5 text-center font-mono font-bold uppercase",
+                                 getFuncColors(func.cor).badge
+                              )}
                            >
                               {func.cod}
                            </span>
+                           <span className="min-w-0 sm:flex sm:items-baseline sm:gap-2">
+                              <span
+                                 className={cn(
+                                    "block truncate font-semibold",
+                                    marcada
+                                       ? "text-slate-900"
+                                       : "text-slate-500"
+                                 )}
+                                 title={custom || func.nome}
+                              >
+                                 {custom || func.nome}
+                              </span>
+                              <span className="block text-slate-500">
+                                 {custom && `${func.nome} no catálogo · `}
+                                 {func.posicoes.map((p) => p.cod).join(" · ") ||
+                                    "sem posição a bordo"}
+                              </span>
+                           </span>
+                        </label>
 
-                           <Label
-                              htmlFor={`func-${func.cod}`}
-                              className="min-w-0 flex-1 cursor-pointer"
+                        {!marcada ? null : renomeando === func.cod ? (
+                           <div
+                              // No celular o campo ganha a linha inteira.
+                              className="flex w-full items-center justify-end gap-2 sm:w-auto"
+                              // Sair do campo não o fecha: a linha encolheria
+                              // antes do clique, que cairia fora do alvo.
+                              onKeyDown={(e) => {
+                                 const confirma =
+                                    e.key === "Enter" &&
+                                    e.target instanceof HTMLInputElement;
+                                 if (!confirma && e.key !== "Escape") return;
+                                 e.preventDefault();
+                                 setRenomeando(null);
+                                 requestAnimationFrame(() =>
+                                    document
+                                       .getElementById(`renomear-${func.cod}`)
+                                       ?.focus()
+                                 );
+                              }}
                            >
-                              <span className="block text-xs font-semibold text-slate-800">
-                                 {func.nome}
-                              </span>
-                              <span className="block text-xs text-slate-500">
-                                 {func.posicoes.length > 0
-                                    ? func.posicoes
-                                         .map((p) => p.cod)
-                                         .join(" · ")
-                                    : "sem posição a bordo"}
-                              </span>
-                           </Label>
-
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              className="w-full sm:w-48"
-                              placeholder="Nome nesta unidade (opcional)"
-                              disabled={!marcada}
-                              value={nomes[func.cod] ?? ""}
-                              onChange={(e) =>
-                                 setNomes((prev) => ({
-                                    ...prev,
-                                    [func.cod]: e.target.value,
-                                 }))
-                              }
-                           />
-                        </li>
-                     );
-                  })}
+                              {custom && (
+                                 <Button
+                                    variant="ghost"
+                                    size="xs"
+                                    className="order-2 h-7 px-2 sm:order-none"
+                                    onClick={() => {
+                                       setNomes((n) => ({
+                                          ...n,
+                                          [func.cod]: "",
+                                       }));
+                                       secaoRef.current
+                                          ?.querySelector<HTMLInputElement>(
+                                             "input[type=text]"
+                                          )
+                                          ?.focus();
+                                    }}
+                                 >
+                                    Usar o do catálogo
+                                 </Button>
+                              )}
+                              <Input
+                                 type="text"
+                                 autoFocus
+                                 aria-label={`Nome de ${func.nome} nesta unidade`}
+                                 placeholder={func.nome}
+                                 maxLength={40}
+                                 className="min-w-0 flex-1 py-1 sm:w-52 sm:flex-none"
+                                 value={nome}
+                                 onChange={(e) =>
+                                    setNomes((n) => ({
+                                       ...n,
+                                       [func.cod]: e.target.value,
+                                    }))
+                                 }
+                              />
+                           </div>
+                        ) : (
+                           <Button
+                              id={`renomear-${func.cod}`}
+                              variant="ghost"
+                              size="xs"
+                              className="h-7 max-sm:w-8 max-sm:px-0"
+                              aria-label={`Renomear ${custom || func.nome}`}
+                              onClick={() => setRenomeando(func.cod)}
+                           >
+                              <HiOutlinePencil aria-hidden />
+                              <span className="max-sm:hidden">Renomear</span>
+                           </Button>
+                        )}
+                     </li>
+                  ))}
                </ul>
-            </>
+            </fieldset>
+         )}
+
+         {alterado && (
+            <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-3.5 py-2.5">
+               <p role="status" className="mr-auto text-xs text-slate-700">
+                  Alterações não salvas
+               </p>
+               <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={salvar.isPending}
+                  onClick={descartar}
+               >
+                  Descartar
+               </Button>
+               <Button
+                  size="sm"
+                  disabled={salvar.isPending}
+                  aria-busy={salvar.isPending}
+                  onClick={handleSalvar}
+               >
+                  {salvar.isPending && <Spinner />}
+                  {salvar.isPending ? "Salvando…" : "Salvar"}
+               </Button>
+            </div>
          )}
       </section>
-   );
-}
-
-/** Rótulo do catálogo, para distinguir o que é nome customizado da org. */
-function catalogoNome(
-   catalogo: { cod: string; nome: string }[],
-   cod: string
-): string | undefined {
-   return catalogo.find((f) => f.cod === cod)?.nome;
-}
-
-function FuncoesSkeleton() {
-   return (
-      <div role="status">
-         <span className="sr-only">Carregando funções…</span>
-         <ul
-            aria-hidden
-            className="divide-y divide-slate-100 rounded border border-slate-200"
-         >
-            {Array.from({ length: 6 }).map((_, i) => (
-               <li key={i} className="flex items-center gap-3 px-3.5 py-2.5">
-                  <div className="size-4 shrink-0 animate-pulse rounded bg-slate-200" />
-                  <div className="size-8 shrink-0 animate-pulse rounded-md bg-slate-200" />
-                  <div className="flex-1 space-y-1.5">
-                     <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
-                     <div className="h-3 w-24 animate-pulse rounded bg-slate-100" />
-                  </div>
-                  <div className="h-8 w-48 animate-pulse rounded bg-slate-100" />
-               </li>
-            ))}
-         </ul>
-      </div>
    );
 }

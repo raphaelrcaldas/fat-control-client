@@ -25,7 +25,7 @@ export default function ConfigPage() {
          />
 
          <CargosSection />
-         <FuncoesSection />
+         <FuncoesSection key={activeOrg} />
       </div>
    );
 }

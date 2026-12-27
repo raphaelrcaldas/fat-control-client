@@ -1,6 +1,6 @@
 "use client";
 
-import { LinhaLista } from "@/components/lista/MilitarRow";
+import { LinhaLista, Militar, Unidade } from "@/components/lista/MilitarRow";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
    Table,
@@ -13,14 +13,7 @@ import {
 import type { OrgTheme } from "@/lib/orgTheme";
 import type { UserActionLog } from "services/routes/logs";
 import { formatDateTimeFull, formatDateTimeShort } from "utils/dateHandler";
-import {
-   appDoLogin,
-   EtiquetaAcao,
-   Militar,
-   Origem,
-   PontoDeOrigem,
-   Unidade,
-} from "./acoes";
+import { appDoLogin, EtiquetaAcao, Origem, PontoDeOrigem } from "./acoes";
 
 const COLUNAS = ["Data/Hora", "Usuário", "Unidade", "Ação", "Origem"];
 const LINHAS_DO_ESQUELETO = Array.from({ length: 10 }, (_, i) => i);

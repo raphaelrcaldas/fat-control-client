@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 
-/** Abas de uma página. No celular dividem a largura por igual. O painel
+/** Abas de uma página. No celular dividem a largura por igual, e as que não
+ *  cabem descem para outra linha. O painel
  *  escondido desmonta; `keepMounted` guarda o que está aberto nele. */
 export function Tabs<T extends string>({
    label,
@@ -26,7 +27,7 @@ export function Tabs<T extends string>({
       <TabsPrimitive.Root value={value} onValueChange={onChange}>
          <TabsPrimitive.List
             aria-label={label}
-            className="border-border flex border-b sm:px-3.5"
+            className="border-border flex flex-wrap border-b sm:px-3.5"
          >
             {tabs.map((tab) => (
                <TabsPrimitive.Tab

@@ -1,78 +1,98 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { MdOutlineRateReview, MdReply } from "react-icons/md";
-import clsx from "clsx";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/header/PageHeader";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { useEffect, useRef, useState } from "react";
+import { MdOutlineRateReview } from "react-icons/md";
 import { useToast } from "@/app/context/toast";
-import {
-   TIPOS_AVISO_ADMIN,
-   useAvisosNaoLidosDeFeedback,
-   useDeleteFeedback,
-   useFeedbacks,
-} from "@/hooks/queries";
-import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
-import { useTenants } from "@/hooks/queries/useTenants";
-import { isOrgTheme, type OrgTheme } from "@/lib/orgTheme";
-import type { Feedback, FeedbackStatus } from "services/routes/feedbacks";
-import { FeedbackCard } from "./components/FeedbackCard";
-import { FeedbacksSkeleton } from "./components/FeedbacksSkeleton";
-import { TratarFeedbackModal } from "./components/TratarFeedbackModal";
 import {
    STATUS_META,
    STATUS_ORDEM,
+   TIPO_META,
    aguardandoResposta,
 } from "@/components/feedback/feedbackMeta";
+import {
+   EsqueletoLinhas,
+   EtiquetaStatus,
+   LinhaFeedback,
+} from "@/components/feedback/LinhaFeedback";
+import { PageHeader } from "@/components/header/PageHeader";
+import { LinhaLista, Militar, Unidade } from "@/components/lista/MilitarRow";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import {
+   Table,
+   TableBody,
+   TableCell,
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { Tabs } from "@/components/ui/tabs";
+import {
+   TIPOS_AVISO_ADMIN,
+   useAvisosNaoLidosDeFeedback,
+   useFeedbacks,
+} from "@/hooks/queries";
+import { useTenants } from "@/hooks/queries/useTenants";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { isOrgTheme, type OrgTheme } from "@/lib/orgTheme";
+import type { Feedback, FeedbackStatus } from "services/routes/feedbacks";
+import { formatRelativeTime } from "utils/dateHandler";
+import { TratarFeedback } from "./components/TratarFeedback";
 
-/** Filtro da caixa: um status, ou o recorte de triagem "aguardando". */
-type Filtro = FeedbackStatus | "aguardando" | null;
+type Aba = FeedbackStatus | "aguardando" | "todos";
+
+/** Quem falou por último e o quê; sem mensagem, a abertura. */
+function Previa({
+   feedback: { ultima_mensagem, descricao },
+}: {
+   feedback: Feedback;
+}) {
+   if (!ultima_mensagem) return descricao;
+   const { do_autor, autor, texto } = ultima_mensagem;
+   return (
+      <>
+         <span className="font-semibold text-slate-700">
+            {do_autor ? (
+               "Autor"
+            ) : autor ? (
+               <Militar user={autor} />
+            ) : (
+               "Administração"
+            )}
+            :
+         </span>{" "}
+         {texto}
+      </>
+   );
+}
 
 /**
- * Caixa de feedbacks da administração de sistema. A conversa abre em modal
- * com o `id` na query (`?id=<id>`) — é o deep-link do sino (aviso de
- * feedback novo ou de mensagem do autor, `notificacaoHref.ts`) e sobrevive
- * ao recarregar.
+ * Caixa de feedbacks da administração de sistema. A conversa aberta é a do
+ * `?id=`, que é o link do sino.
  */
 export default function FeedbackPage() {
-   // A caixa inteira vem numa consulta e o filtro é local: são os
-   // contadores por status que orientam o trabalho ("3 abertos"), e eles
-   // exigem o conjunto completo. O endpoint aceita `status`/`tipo`/`uae`
-   // para quem consultar de fora — a tela não precisa deles.
-   const {
-      data: feedbacksData,
-      isLoading,
-      isError,
-      isFetching,
-      refetch,
-   } = useFeedbacks();
-   const feedbacks = feedbacksData ?? [];
-   // Falha SEM caixa em tela é dita como falha; com a caixa já carregada, um
-   // refetch que falha vira aviso e a lista continua
-   const semDado = isError && !feedbacksData;
-   const tenantsQuery = useTenants();
-   const { push } = useToast();
-   const deleteMutation = useDeleteFeedback();
-
+   // A caixa inteira vem numa consulta: as contagens das abas exigem o todo.
+   const { data, isError, isFetching, refetch } = useFeedbacks();
+   const tenants = useTenants();
    const naoLidos = useAvisosNaoLidosDeFeedback(TIPOS_AVISO_ADMIN);
    const { searchParams, setParams } = useSearchParamsUpdater();
+   const { push } = useToast();
+   const [aba, setAba] = useState<Aba>("aguardando");
+   const listaRef = useRef<HTMLDivElement>(null);
+   const excluidos = useRef(new Set<string>());
 
-   const [filtro, setFiltro] = useState<Filtro>("aguardando");
-   const [paraExcluir, setParaExcluir] = useState<Feedback | null>(null);
-
-   // A conversa aberta é a da URL, resolvida na lista (o modal precisa do
-   // resumo para o cabeçalho). Id que a caixa não tem — excluído, ou link
-   // velho — avisa e limpa a URL, em vez de deixar a tela num estado
-   // "aberto" sem modal.
    const idParam = searchParams.get("id");
-   const selecionado = idParam
-      ? (feedbacks.find((f) => String(f.id) === idParam) ?? null)
-      : null;
+   const selecionado = data?.find((f) => String(f.id) === idParam);
+   // Falha de rede não é "não encontrado": a lista em cache pode ser antiga.
+   // Excluído aqui, o id some da lista antes de sair da URL.
    const idInexistente =
-      idParam !== null && !isLoading && !isError && selecionado === null;
+      idParam !== null &&
+      !!data &&
+      !isFetching &&
+      !isError &&
+      !selecionado &&
+      !excluidos.current.has(idParam);
    useEffect(() => {
       if (!idInexistente) return;
       push({
@@ -82,59 +102,155 @@ export default function FeedbackPage() {
       setParams({ id: undefined });
    }, [idInexistente, push, setParams]);
 
-   const handleExcluir = async () => {
-      if (!paraExcluir) return;
-      try {
-         await deleteMutation.mutateAsync(paraExcluir.id);
-         push({ message: "Feedback excluído", type: "success" });
-         setParaExcluir(null);
-         // Excluído com a conversa aberta atrás: não sobra `?id=` órfão.
-         if (idParam === String(paraExcluir.id)) setParams({ id: undefined });
-      } catch (err: unknown) {
-         const message =
-            err instanceof Error ? err.message : "Erro ao excluir feedback";
-         push({ title: "Erro", message, type: "error" });
-      }
-   };
+   const temas: Record<string, OrgTheme> = {};
+   for (const { organizacao_id, tema } of tenants.data ?? []) {
+      if (isOrgTheme(tema)) temas[organizacao_id] = tema;
+   }
 
-   // sigla -> tema, para pintar o dot da unidade de origem de cada cartão
-   const orgTemas = useMemo(() => {
-      const map: Record<string, OrgTheme> = {};
-      for (const tenant of tenantsQuery.data ?? []) {
-         if (isOrgTheme(tenant.tema)) map[tenant.organizacao_id] = tenant.tema;
-      }
-      return map;
-   }, [tenantsQuery.data]);
+   const daAba = (chave: Aba) =>
+      (data ?? []).filter((f) =>
+         chave === "todos"
+            ? true
+            : chave === "aguardando"
+              ? aguardandoResposta(f)
+              : f.status === chave
+      );
+   const abas: [Aba, string][] = [
+      ["aguardando", "Aguardando"],
+      ...STATUS_ORDEM.filter((s) => s === aba || daAba(s).length > 0).map(
+         (s): [Aba, string] => [s, STATUS_META[s].plural]
+      ),
+      ["todos", "Todos"],
+   ];
 
-   const contagem = useMemo(() => {
-      const mapa = {} as Record<FeedbackStatus, number>;
-      for (const f of feedbacks) {
-         mapa[f.status] = (mapa[f.status] ?? 0) + 1;
-      }
-      return mapa;
-   }, [feedbacks]);
-   const totalAguardando = useMemo(
-      () => feedbacks.filter(aguardandoResposta).length,
-      [feedbacks]
-   );
+   const abrir = (f: Feedback) => setParams({ id: String(f.id) });
+   const marca = (f: Feedback) =>
+      naoLidos.has(f.id) && (
+         <>
+            <span
+               aria-hidden
+               className="mr-1.5 inline-block size-2 rounded-full bg-sky-600"
+            />
+            <span className="sr-only">
+               {f.total_mensagens > 0 ? "Nova mensagem: " : "Novo: "}
+            </span>
+         </>
+      );
+   // Na aba Aguardando, todos aguardam: o aviso seria repetição.
+   const aguarda = (f: Feedback) =>
+      aba !== "aguardando" && aguardandoResposta(f) && "Aguarda resposta";
+   const mensagens = ({ total_mensagens: n }: Feedback) =>
+      n > 0 && ` · ${n} ${n === 1 ? "mensagem" : "mensagens"}`;
 
-   const visiveis =
-      filtro === "aguardando"
-         ? feedbacks.filter(aguardandoResposta)
-         : filtro
-           ? feedbacks.filter((f) => f.status === filtro)
-           : feedbacks;
-
-   const chip = (ativo: boolean, cor: string) =>
-      clsx(
-         "min-h-[24px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-         ativo
-            ? cor
-            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+   const lista = (itens: Feedback[]) =>
+      itens.length === 0 ? (
+         <EmptyState
+            embedded
+            icon={MdOutlineRateReview}
+            title={
+               aba === "aguardando"
+                  ? "Nada aguardando resposta"
+                  : "Nenhum feedback aqui"
+            }
+         />
+      ) : (
+         <>
+            <ul className="divide-y divide-slate-100 md:hidden">
+               {itens.map((f) => (
+                  <LinhaFeedback
+                     key={f.id}
+                     feedback={f}
+                     marca={marca(f)}
+                     previa={<Previa feedback={f} />}
+                     rodape={
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                           <Unidade sigla={f.uae} tema={temas[f.uae]} /> ·{" "}
+                           <span>
+                              <Militar user={f.autor} />
+                           </span>{" "}
+                           · {formatRelativeTime(f.ultima_atividade)}
+                           {aguarda(f) && (
+                              <span className="font-semibold text-amber-800">
+                                 {aguarda(f)}
+                              </span>
+                           )}
+                        </span>
+                     }
+                     onOpen={() => abrir(f)}
+                  />
+               ))}
+            </ul>
+            <div className="hidden md:block">
+               <Table className="[--cell-px:--spacing(2)] xl:[--cell-px:--spacing(3.5)]">
+                  <TableHeader>
+                     <TableRow>
+                        <TableHead>Assunto</TableHead>
+                        <TableHead>Autor</TableHead>
+                        <TableHead className="max-xl:hidden">Tipo</TableHead>
+                        <TableHead>Última atividade</TableHead>
+                        <TableHead>Situação</TableHead>
+                        <TableHead className="w-12">
+                           <span className="sr-only">Abrir</span>
+                        </TableHead>
+                     </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                     {itens.map((f) => {
+                        const Icone = TIPO_META[f.tipo].icon;
+                        return (
+                           <LinhaLista
+                              key={f.id}
+                              nome={f.titulo}
+                              onOpen={() => abrir(f)}
+                           >
+                              <TableCell className="w-full max-w-0">
+                                 <span
+                                    className="block truncate font-semibold text-slate-900"
+                                    title={f.titulo}
+                                 >
+                                    {marca(f)}
+                                    {f.titulo}
+                                 </span>
+                                 <span className="block truncate">
+                                    <Previa feedback={f} />
+                                 </span>
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap text-slate-700">
+                                 <span className="block">
+                                    <Militar user={f.autor} />
+                                 </span>
+                                 <Unidade sigla={f.uae} tema={temas[f.uae]} />
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap max-xl:hidden">
+                                 <Icone
+                                    aria-hidden
+                                    className="mr-1.5 inline size-4"
+                                 />
+                                 {TIPO_META[f.tipo].label}
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap tabular-nums">
+                                 {formatRelativeTime(f.ultima_atividade)}
+                                 {mensagens(f)}
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap">
+                                 <EtiquetaStatus status={f.status} />
+                                 {aguarda(f) && (
+                                    <span className="mt-0.5 block text-amber-800">
+                                       {aguarda(f)}
+                                    </span>
+                                 )}
+                              </TableCell>
+                           </LinhaLista>
+                        );
+                     })}
+                  </TableBody>
+               </Table>
+            </div>
+         </>
       );
 
    return (
-      <div className="flex flex-col space-y-2">
+      <div className="space-y-2">
          <PageHeader
             tone="system"
             icon={MdOutlineRateReview}
@@ -142,129 +258,74 @@ export default function FeedbackPage() {
             title="Feedbacks"
          />
 
-         {/* Filtro — os contadores SÃO o filtro. "Aguardando"
-             vem primeiro: é a fila de trabalho; os status vêm depois. */}
-         {!isLoading && feedbacks.length > 0 && (
-            <div className="flex flex-wrap gap-2 rounded border border-slate-200 bg-white p-2 shadow-sm">
-               {(totalAguardando > 0 || filtro === "aguardando") && (
-                  <button
-                     type="button"
-                     onClick={() =>
-                        setFiltro(filtro === "aguardando" ? null : "aguardando")
-                     }
-                     aria-pressed={filtro === "aguardando"}
-                     className={clsx(
-                        chip(
-                           filtro === "aguardando",
-                           "border-slate-800 bg-slate-800 text-white"
-                        ),
-                        "inline-flex items-center gap-1"
-                     )}
-                  >
-                     <MdReply className="size-3.5" aria-hidden />
-                     Aguardando ({totalAguardando})
-                  </button>
-               )}
-               {STATUS_ORDEM.filter((s) => contagem[s]).map((s) => (
-                  <button
-                     key={s}
-                     type="button"
-                     onClick={() => setFiltro(filtro === s ? null : s)}
-                     aria-pressed={filtro === s}
-                     className={chip(filtro === s, STATUS_META[s].badge)}
-                  >
-                     {STATUS_META[s].label} ({contagem[s]})
-                  </button>
-               ))}
-               <button
-                  type="button"
-                  onClick={() => setFiltro(null)}
-                  aria-pressed={filtro === null}
-                  className={chip(
-                     filtro === null,
-                     "border-slate-400 bg-slate-100 text-slate-800"
-                  )}
-               >
-                  Todos ({feedbacks.length})
-               </button>
-            </div>
-         )}
-
-         {isLoading && <FeedbacksSkeleton />}
-
-         {/* Falha de carga não é caixa vazia: dizer "nenhum feedback" quando
-             a consulta quebrou esconde trabalho pendente. */}
-         {semDado && (
-            <ErrorState
-               title="Não foi possível carregar os feedbacks"
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         )}
-
-         {isError && feedbacksData && (
-            <StaleNotice
-               message="Não foi possível atualizar a caixa"
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         )}
-
-         {!isLoading && !isError && feedbacks.length === 0 && (
-            <EmptyState
-               icon={MdOutlineRateReview}
-               title="Nenhum feedback recebido"
-               description="O que for enviado pelo FatBird e pelo client aparece aqui."
-            />
-         )}
-
-         {visiveis.length > 0 && (
-            <div className="space-y-3">
-               {visiveis.map((feedback) => (
-                  <FeedbackCard
-                     key={feedback.id}
-                     feedback={feedback}
-                     tema={orgTemas[feedback.uae]}
-                     naoLido={naoLidos.has(feedback.id)}
-                     onAbrir={(f) => setParams({ id: String(f.id) })}
-                     onExcluir={(f) => setParaExcluir(f)}
+         <div
+            ref={listaRef}
+            tabIndex={-1}
+            role="region"
+            aria-label="Caixa de feedbacks"
+            className="overflow-clip rounded border border-slate-200 bg-white shadow-sm outline-none"
+         >
+            {isError && data && (
+               <StaleNotice
+                  className="m-2"
+                  message="Não foi possível atualizar a caixa"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
+            )}
+            {!data ? (
+               isError ? (
+                  <ErrorState
+                     embedded
+                     title="Não foi possível carregar os feedbacks"
+                     onRetry={refetch}
+                     retrying={isFetching}
                   />
-               ))}
-            </div>
-         )}
-
-         {feedbacks.length > 0 && visiveis.length === 0 && (
-            <EmptyState
-               icon={MdOutlineRateReview}
-               title={
-                  filtro === "aguardando"
-                     ? "Nada aguardando resposta"
-                     : "Nenhum feedback neste status"
-               }
-               description="Troque o filtro para ver os demais."
-            />
-         )}
+               ) : (
+                  <div role="status">
+                     <span className="sr-only">Carregando feedbacks…</span>
+                     <div aria-hidden className="h-10 border-b" />
+                     <EsqueletoLinhas />
+                  </div>
+               )
+            ) : data.length === 0 ? (
+               <EmptyState
+                  embedded
+                  icon={MdOutlineRateReview}
+                  title="Nenhum feedback recebido"
+                  description="O que for enviado pelo FatBird e pelo client aparece aqui."
+               />
+            ) : (
+               <Tabs<Aba>
+                  label="Situação dos feedbacks"
+                  value={aba}
+                  onChange={setAba}
+                  tabs={abas.map(([chave, rotulo]) => ({
+                     key: chave,
+                     label: (
+                        <>
+                           {rotulo}{" "}
+                           <span className="font-normal tabular-nums">
+                              {daAba(chave).length}
+                           </span>
+                        </>
+                     ),
+                     content: lista(daAba(chave)),
+                  }))}
+               />
+            )}
+         </div>
 
          {selecionado && (
-            <TratarFeedbackModal
-               show
+            <TratarFeedback
+               key={selecionado.id}
+               resumo={selecionado}
+               listaRef={listaRef}
+               onExcluido={() => {
+                  excluidos.current.add(idParam!);
+                  setParams({ id: undefined });
+               }}
                onClose={() => setParams({ id: undefined })}
-               feedback={selecionado}
-            />
-         )}
-
-         {/* Exclusão é definitiva (não há soft delete na tabela) e o texto
-             cita o assunto: numa caixa de cartões parecidos, "tem certeza?"
-             sozinho não diz qual está prestes a sumir. */}
-         {paraExcluir && (
-            <ConfirmModal
-               show
-               title="Excluir feedback?"
-               description={`"${paraExcluir.titulo}" será apagado definitivamente, junto com a conversa com o autor.`}
-               isLoading={deleteMutation.isPending}
-               onClose={() => setParaExcluir(null)}
-               onConfirm={handleExcluir}
-               confirmButtonText="Excluir"
             />
          )}
       </div>

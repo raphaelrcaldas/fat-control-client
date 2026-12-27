@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalFooter,
-   ModalHeader,
-} from "flowbite-react";
-import { MdLockOutline, MdSearchOff } from "react-icons/md";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { MdLockOutline, MdSend } from "react-icons/md";
+import { JanelaConversa } from "@/components/feedback/JanelaConversa";
+import { STATUS_META, TIPO_META } from "@/components/feedback/feedbackMeta";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import {
    feedbackKeys,
    TIPOS_AVISO_AUTOR,
@@ -18,292 +15,148 @@ import {
    useMarcarConversaLida,
    useMeuFeedback,
 } from "@/hooks/queries";
-import type { FeedbackDetalhe } from "services/routes/feedbacks";
+import { MENSAGEM_MAX, mensagemSchema } from "services/routes/feedbacks";
 import { isConflictError, isNotFoundError } from "utils/apiErrors";
 import { formatDateTime } from "utils/dateHandler";
-import { STATUS_META, TIPO_META } from "@/components/feedback/feedbackMeta";
-import { Balao, Conversa } from "./Conversa";
-import { CampoMensagem } from "./CampoMensagem";
-import { ConversaSkeleton, SkeletonBaloes } from "./ConversaSkeleton";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
 
-/**
- * Conversa de UM feedback do autor, em modal sobre "Meus feedbacks".
- *
- * Era uma rota própria (`/feedback/[id]`), trocada por modal em
- * 2026-09-26: na largura do client a conversa ocupava uma faixa estreita
- * de uma página inteira. O FatBird mantém a rota — no celular a conversa
- * É a tela. O `id` vive na query (`/feedback?id=<id>`), que é o que o
- * sino usa como deep-link (`notificacaoHref.ts`).
- *
- * Abrir marca como lidos os avisos desta conversa
- * (`useMarcarConversaLida`). O rodapé é o campo — ou, com o feedback
- * encerrado, o aviso de só leitura.
- */
+/** A conversa de um feedback do autor; encerrada, só leitura. */
 export function ConversaModal({
    feedbackId,
+   listaRef,
    onClose,
    onNovoFeedback,
 }: {
-   /** `null` = fechado; id inválido na URL chega como não positivo e abre
-    *  o "não encontrado" sem requisição. */
-   feedbackId: number | null;
+   /** Id inválido na URL chega não positivo: "não encontrado" sem requisição. */
+   feedbackId: number;
+   listaRef: RefObject<HTMLDivElement | null>;
    onClose: () => void;
-   /** Conversa encerrada oferece abrir um feedback novo. */
    onNovoFeedback: () => void;
 }) {
    const queryClient = useQueryClient();
-   const id = feedbackId !== null && feedbackId > 0 ? feedbackId : null;
-   const {
-      data: feedback,
-      isLoading,
-      isError,
-      error,
-      refetch,
-      isFetching,
-      isPlaceholderData,
-   } = useMeuFeedback(id);
+   const id = feedbackId > 0 ? feedbackId : null;
+   const consulta = useMeuFeedback(id);
+   const feedback = consulta.data;
    useMarcarConversaLida(id, TIPOS_AVISO_AUTOR);
-   const envio = useEnviarMensagem(id ?? 0);
-   const { reset: resetEnvio } = envio;
+   const envio = useEnviarMensagem(feedbackId);
+   const [texto, setTexto] = useState("");
 
-   // O balão otimista (e o erro) de um envio pertence à conversa em que
-   // foi feito: trocar de feedback, ou reabrir, começa limpo.
+   // 409 (encerrada enquanto a pessoa escrevia) e 404 (excluído no meio do
+   // caminho): a conversa é relida para assumir o estado atual.
+   const encerrada = envio.isError && isConflictError(envio.error);
+   const excluido = envio.isError && isNotFoundError(envio.error);
    useEffect(() => {
-      resetEnvio();
-   }, [id, resetEnvio]);
-
-   // 409: a administração encerrou enquanto a pessoa escrevia. 404: o
-   // feedback sumiu no meio do caminho (excluído). Os dois recarregam a
-   // conversa para o modal assumir o estado atual; o balão otimista fica
-   // como "não enviada" do jeito apropriado, sem botão de repetir.
-   const encerradaNoEnvio = envio.isError && isConflictError(envio.error);
-   const excluidoNoEnvio = envio.isError && isNotFoundError(envio.error);
-   useEffect(() => {
-      if ((encerradaNoEnvio || excluidoNoEnvio) && id !== null) {
+      if ((encerrada || excluido) && id !== null) {
          queryClient.invalidateQueries({
             queryKey: feedbackKeys.meDetail(id),
          });
       }
-   }, [encerradaNoEnvio, excluidoNoEnvio, id, queryClient]);
+   }, [encerrada, excluido, id, queryClient]);
 
-   // 404 é definitivo mesmo com dado velho em cache: o cabeçalho não pode
-   // continuar mostrando título/selo de um feedback que a API já disse não
-   // existir mais para este usuário.
-   const naoEncontrado = isNotFoundError(error);
-   const visivel = naoEncontrado ? undefined : feedback;
-   const status = visivel ? STATUS_META[visivel.status] : null;
-   const tipo = visivel ? TIPO_META[visivel.tipo] : null;
-   const meta = visivel
-      ? `${tipo?.label} · enviado em ${formatDateTime(visivel.created_at)}` +
-        (visivel.rota ? ` · tela ${visivel.rota}` : "")
-      : "";
+   // Sem os eventos reais, dá para digitar, mas não enviar.
+   const podeEnviar =
+      mensagemSchema.safeParse({ texto }).success &&
+      !envio.isPending &&
+      !consulta.isPlaceholderData;
 
-   const pendente =
-      visivel && (envio.isPending || envio.isError) && envio.variables ? (
-         <Balao
-            evento={{
-               id: -1,
-               tipo: "mensagem",
-               texto: envio.variables,
-               status: null,
-               autor: visivel.autor,
-               do_autor: true,
-               created_at: new Date().toISOString(),
-            }}
-            estado={
-               envio.isPending
-                  ? "enviando"
-                  : excluidoNoEnvio
-                    ? "excluido"
-                    : encerradaNoEnvio
-                      ? "encerrada"
-                      : "falhou"
-            }
-            onRetry={() => envio.mutate(envio.variables!)}
-         />
-      ) : null;
-
-   let corpo: React.ReactNode;
-   if (isLoading) {
-      corpo = <ConversaSkeleton />;
-   } else if (naoEncontrado || (!isError && !feedback)) {
-      // 404 único de propósito: não diz "é de outra pessoa" nem "é de
-      // outro app". A sobra (sem erro e sem dado) é o id inválido na URL.
-      corpo = (
-         <EmptyState
-            icon={MdSearchOff}
-            title="Feedback não encontrado"
-            description="Ele pode ter sido excluído pela administração, ou o link está incorreto."
-         />
-      );
-   } else if (isError && !feedback) {
-      // Falha sem NENHUM dado para mostrar. Nunca vira "não encontrado" —
-      // a rede caiu, não o registro sumiu.
-      corpo = (
-         <ErrorState
-            embedded
-            compact
-            title="Não foi possível carregar este feedback"
-            onRetry={refetch}
-            retrying={isFetching}
-         />
-      );
-   } else {
-      corpo = (
-         <LinhaDoTempo
-            key={feedbackId}
-            feedback={feedback!}
-            pendente={pendente}
-            enviando={envio.isPending}
-            isPlaceholderData={isPlaceholderData}
-            falhaAoAtualizar={isError}
-            atualizando={isFetching}
-            onRetry={() => refetch()}
-         />
-      );
+   function enviar() {
+      if (!podeEnviar) return;
+      // A que não saiu volta ao campo: o balão passa a ser o da nova.
+      const naoEnviada = envio.isError ? envio.variables! : "";
+      envio.mutate(texto.trim());
+      setTexto(naoEnviada);
    }
 
-   let rodape: React.ReactNode = null;
-   if (visivel && status?.terminal) {
-      rodape = (
-         <div className="flex w-full flex-wrap items-center gap-3">
-            <MdLockOutline
-               aria-hidden
-               className="size-4 shrink-0 text-slate-500"
-            />
-            <p className="min-w-0 flex-1 text-xs text-slate-700">
-               Conversa encerrada — este feedback foi marcado como{" "}
-               {status.label}.
-            </p>
-            <Button size="xs" color="light" onClick={onNovoFeedback}>
-               Novo feedback
-            </Button>
-         </div>
-      );
-   } else if (visivel) {
-      rodape = (
-         <CampoMensagem
-            key={feedbackId}
-            onEnviar={(texto) => envio.mutate(texto)}
-            enviando={envio.isPending}
-            desabilitado={isPlaceholderData}
-         />
-      );
-   }
+   const status = feedback && STATUS_META[feedback.status];
 
    return (
-      // `dismissible`: Esc, clique fora e o X (regra de todo modal do
-      // projeto), menos com mensagem em envio, que se perderia na falha.
-      // Ancorado no topo (`items-start`): a conversa cresce ao carregar e ao
-      // enviar, e centralizado o modal inteiro pularia.
-      <Modal
-         show={feedbackId !== null}
-         onClose={envio.isPending ? undefined : onClose}
-         size="2xl"
-         dismissible={!envio.isPending}
-         className="items-start md:py-8"
-      >
-         {/* `min-w-0` no título: sem ele o `<h3>` do Flowbite não encolhe,
-             o truncamento não acontece e o X de fechar é empurrado. */}
-         <ModalHeader
-            className="border-slate-200 p-3.5"
-            theme={{ title: "min-w-0 flex-1" }}
-         >
-            <span className="flex min-w-0 items-center gap-2">
-               <span
-                  className="min-w-0 truncate text-sm font-bold text-slate-900 sm:text-base"
-                  title={visivel?.titulo}
-               >
-                  {visivel?.titulo ?? "Feedback"}
-               </span>
-               {status && (
-                  <span
-                     className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${status.badge}`}
-                  >
-                     {status.label}
-                  </span>
-               )}
-            </span>
-            {meta && (
-               <span
-                  className="block truncate text-xs font-normal text-slate-500"
-                  title={meta}
-               >
-                  {meta}
-               </span>
-            )}
-         </ModalHeader>
-         <ModalBody className="min-h-[40dvh] bg-slate-50 p-3.5">
-            {corpo}
-         </ModalBody>
-         {rodape && (
-            <ModalFooter className="border-t border-slate-200 p-3">
-               {rodape}
-            </ModalFooter>
-         )}
-      </Modal>
-   );
-}
-
-/**
- * Conversa rolável, em componente próprio: o `Modal` do Flowbite monta o
- * conteúdo num `FloatingPortal` um ciclo depois do resto da árvore, e um
- * efeito de rolagem no componente PAI encontraria `fimRef.current ===
- * null` (mesma armadilha de `admin/feedback/.../TratarFeedbackModal.tsx`).
- * Aqui o efeito nasce junto do conteúdo, dentro do portal.
- *
- * Rola até o fim ao chegar o dado REAL (uma vez: rolar sobre o placeholder
- * deixaria a mensagem mais nova abaixo da dobra quando a conversa inteira
- * chegasse) e a cada envio.
- */
-function LinhaDoTempo({
-   feedback,
-   pendente,
-   enviando,
-   isPlaceholderData,
-   falhaAoAtualizar,
-   atualizando,
-   onRetry,
-}: {
-   feedback: FeedbackDetalhe;
-   pendente: React.ReactNode;
-   enviando: boolean;
-   isPlaceholderData: boolean;
-   falhaAoAtualizar: boolean;
-   atualizando: boolean;
-   onRetry: () => void;
-}) {
-   const fimRef = useRef<HTMLDivElement>(null);
-   const rolouInicial = useRef(false);
-   const totalEventos = feedback.eventos.length;
-
-   useEffect(() => {
-      if (isPlaceholderData) return;
-      if (!rolouInicial.current || enviando) {
-         rolouInicial.current = true;
-         fimRef.current?.scrollIntoView({ block: "end" });
-      }
-   }, [isPlaceholderData, enviando, totalEventos]);
-
-   return (
-      <div className="space-y-2">
-         {/* Dado em tela é de uma consulta anterior que falhou agora: a
-             conversa continua montada, só um aviso discreto. */}
-         {falhaAoAtualizar && (
-            <StaleNotice
-               message="Não foi possível atualizar a conversa"
-               onRetry={onRetry}
-               retrying={atualizando}
-            />
-         )}
-         <Conversa feedback={feedback} pendente={pendente} />
-         {/* Placeholder semeado pela lista: só a abertura é dado real.
-             `eventos` ainda é `[]`, e mostrar isso como conversa completa
-             faria a pessoa achar que não há histórico. */}
-         {isPlaceholderData && <SkeletonBaloes />}
-         <div ref={fimRef} />
-      </div>
+      <JanelaConversa
+         souAutor
+         feedback={feedback}
+         parcial={consulta.isPlaceholderData}
+         consulta={consulta}
+         meta={(f) =>
+            `${TIPO_META[f.tipo].label} · enviado em ${formatDateTime(f.created_at)}` +
+            (f.rota ? ` · tela ${f.rota}` : "")
+         }
+         pendente={
+            envio.variables && (envio.isPending || envio.isError)
+               ? {
+                    texto: envio.variables,
+                    estado: envio.isPending
+                       ? "enviando"
+                       : excluido
+                         ? "excluido"
+                         : encerrada
+                           ? "encerrada"
+                           : "falhou",
+                    onRetry: () => envio.mutate(envio.variables!),
+                 }
+               : undefined
+         }
+         ocupado={envio.isPending}
+         temTexto={!!texto.trim() || envio.isError}
+         listaRef={listaRef}
+         onClose={onClose}
+         rodape={
+            status?.terminal ? (
+               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
+                  <MdLockOutline
+                     aria-hidden
+                     className="size-4 shrink-0 text-slate-500"
+                  />
+                  <p className="min-w-0 flex-1">
+                     Conversa encerrada — este feedback foi marcado como{" "}
+                     {status.label}.
+                  </p>
+                  <Button variant="outline" size="xs" onClick={onNovoFeedback}>
+                     Novo feedback
+                  </Button>
+                  {/* Encerrada enquanto a pessoa digitava. */}
+                  {texto.trim() && (
+                     <p className="max-h-24 w-full overflow-auto break-words whitespace-pre-line">
+                        <span className="font-semibold">Não enviado:</span>{" "}
+                        {texto}
+                     </p>
+                  )}
+               </div>
+            ) : (
+               <>
+                  <div className="flex items-end gap-2">
+                     <Textarea
+                        aria-label="Mensagem para a administração"
+                        placeholder="Escreva uma mensagem…"
+                        rows={1}
+                        maxLength={MENSAGEM_MAX}
+                        value={texto}
+                        onChange={(e) => setTexto(e.target.value)}
+                        onKeyDown={(e) => {
+                           if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                              e.preventDefault();
+                              enviar();
+                           }
+                        }}
+                        className="field-sizing-content max-h-32 min-h-9 resize-none"
+                     />
+                     <Button
+                        size="sm"
+                        className="aria-disabled:opacity-50"
+                        disabled={!podeEnviar}
+                        focusableWhenDisabled
+                        aria-busy={envio.isPending}
+                        onClick={enviar}
+                     >
+                        {envio.isPending ? <Spinner /> : <MdSend aria-hidden />}
+                        Enviar
+                     </Button>
+                  </div>
+                  {texto.length >= MENSAGEM_MAX - 200 && (
+                     <p className="mt-1 text-right text-xs text-slate-500 tabular-nums">
+                        {texto.length}/{MENSAGEM_MAX}
+                     </p>
+                  )}
+               </>
+            )
+         }
+      />
    );
 }

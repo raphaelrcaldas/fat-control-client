@@ -62,7 +62,7 @@ function montar() {
 /** Abre a janela, busca pelo nome e devolve o resultado. */
 async function buscar(nome: string) {
    fireEvent.click(
-      (await screen.findAllByRole("button", { name: "Definir" }))[0]
+      await screen.findByRole("button", { name: "Definir Comandante" })
    );
    fireEvent.change(screen.getByPlaceholderText(/nome do militar/), {
       target: { value: nome },
@@ -106,13 +106,17 @@ describe("definir titular", () => {
       fireEvent.click(await buscar("fulano"));
 
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      fireEvent.click(screen.getAllByRole("button", { name: "Definir" })[0]);
+      fireEvent.click(
+         screen.getByRole("button", { name: "Definir Comandante" })
+      );
       expect(
          screen.getByPlaceholderText<HTMLInputElement>(/nome do militar/).value
       ).toBe("");
    });
+});
 
-   it("remoção recusada é avisada como erro", async () => {
+describe("remover titular", () => {
+   const comTitular = () =>
       api.getCargos.mockResolvedValue([
          {
             cargo: "comandante",
@@ -120,20 +124,47 @@ describe("definir titular", () => {
             user: { ...militar("fulano"), nome_completo: "Fulano de Tal" },
          },
       ]);
+   const confirmar = async () => {
+      fireEvent.click(
+         await screen.findByRole("button", { name: "Remover Comandante" })
+      );
+      expect(api.deleteCargo).not.toHaveBeenCalled();
+      screen.getByRole("dialog", { name: "Remover o Comandante?" });
+      // `detail: 0` é teclado; o clique logo após abrir é ignorado
+      fireEvent.click(screen.getByRole("button", { name: "Remover" }), {
+         detail: 0,
+      });
+   };
+
+   it("recusado: avisa o motivo e o titular continua", async () => {
+      comTitular();
       api.deleteCargo.mockResolvedValue({ ok: false, message: "Sem acesso" });
       montar();
-      await screen.findByRole("button", { name: "Trocar" });
-      fireEvent.click(
-         screen
-            .getAllByRole("button")
-            .find((b) => b.textContent === "" && !b.getAttribute("aria-label"))!
-      );
+      await confirmar();
+
       await waitFor(() =>
          expect(api.toast).toHaveBeenCalledWith({
             type: "error",
             message: "Sem acesso",
          })
       );
+      await screen.findByRole("button", { name: "Trocar Comandante" });
+   });
+
+   it("removido: o foco vai para o Definir", async () => {
+      comTitular();
+      api.deleteCargo.mockImplementation(async () => {
+         api.getCargos.mockResolvedValue([]);
+         return { ok: true };
+      });
+      montar();
+      await confirmar();
+
+      const definir = await screen.findByRole("button", {
+         name: "Definir Comandante",
+      });
+      await waitFor(() => expect(document.activeElement).toBe(definir));
+      expect(api.deleteCargo).toHaveBeenCalledOnce();
    });
 });
 

@@ -112,9 +112,13 @@ export function useEnviarMensagemAdmin() {
       // falhar: ninguém mais dispara um refetch dela.
       onError: (_e, { id }) =>
          queryClient.invalidateQueries({ queryKey: feedbackKeys.detail(id) }),
+      // Devolve a promessa: a linha pode sair da aba, e a janela só destrava
+      // com a lista já atualizada (é ela que decide para onde volta o foco).
       onSuccess: (detalhe) => {
          queryClient.setQueryData(feedbackKeys.detail(detalhe.id), detalhe);
-         queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+         return queryClient.invalidateQueries({
+            queryKey: feedbackKeys.lists(),
+         });
       },
    });
 }
@@ -152,7 +156,9 @@ export function useUpdateFeedback() {
                result.data
             );
          }
-         queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+         return queryClient.invalidateQueries({
+            queryKey: feedbackKeys.lists(),
+         });
       },
    });
 }
@@ -168,7 +174,11 @@ export function useDeleteFeedback() {
          }
          return result;
       },
-      onSuccess: () => {
+      onSuccess: (_r, id) => {
+         queryClient.setQueriesData<Feedback[]>(
+            { queryKey: feedbackKeys.lists() },
+            (lista) => lista?.filter((f) => f.id !== id)
+         );
          queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
       },
    });

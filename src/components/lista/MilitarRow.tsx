@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HiChevronRight } from "react-icons/hi";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TableCell, TableHead, TableRow } from "@/components/ui/table";
+import { THEME_META, type OrgTheme } from "@/lib/orgTheme";
 import { cn } from "@/lib/utils";
 
 const SETA =
@@ -233,5 +234,35 @@ export function OffPageNotice({
             </p>
          )}
       </div>
+   );
+}
+
+/** Posto em caixa alta e nome de guerra com iniciais: "2S Fulano". */
+export function Militar({
+   user,
+}: {
+   user: { p_g: string; nome_guerra: string };
+}) {
+   return (
+      <>
+         <span className="uppercase">{user.p_g}</span>{" "}
+         <span className="capitalize">{user.nome_guerra}</span>
+      </>
+   );
+}
+
+/** Ponto na cor da organização e a sigla, que é quem informa. */
+export function Unidade({ sigla, tema }: { sigla: string; tema?: OrgTheme }) {
+   return (
+      <span className="inline-flex shrink-0 items-center gap-1.5">
+         <span
+            aria-hidden
+            className={cn(
+               "size-2 shrink-0 rounded-full",
+               tema ? THEME_META[tema].swatch : "bg-slate-300"
+            )}
+         />
+         <span className="uppercase">{sigla}</span>
+      </span>
    );
 }

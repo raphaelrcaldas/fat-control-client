@@ -24,7 +24,8 @@ import { useDeleteUserActionLog } from "@/hooks/queries/useLogs";
 import type { OrgTheme } from "@/lib/orgTheme";
 import type { UserActionLog } from "services/routes/logs";
 import { formatDateTimeFull } from "utils/dateHandler";
-import { EtiquetaAcao, Militar, Origem, recursoDoLog, Unidade } from "./acoes";
+import { Militar, Unidade } from "@/components/lista/MilitarRow";
+import { EtiquetaAcao, Origem, recursoDoLog } from "./acoes";
 
 function texto(valor: unknown): string {
    if (valor === null || valor === undefined) return "";

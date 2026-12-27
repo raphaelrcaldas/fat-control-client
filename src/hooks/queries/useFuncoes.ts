@@ -125,8 +125,10 @@ export function useSetFuncoesOrg() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({
+      onSuccess: ({ data }) => {
+         // A resposta já é o conjunto gravado: vale mesmo se a releitura falhar
+         if (data) queryClient.setQueryData(funcoesKeys.org(activeOrg), data);
+         return queryClient.invalidateQueries({
             queryKey: funcoesKeys.org(activeOrg),
          });
       },

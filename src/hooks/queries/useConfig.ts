@@ -56,7 +56,7 @@ export function useSetCargo(activeOrg: string | null) {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({
+         return queryClient.invalidateQueries({
             queryKey: configKeys.cargos(activeOrg),
          });
       },
@@ -77,7 +77,7 @@ export function useDeleteCargo(activeOrg: string | null) {
          return result;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({
+         return queryClient.invalidateQueries({
             queryKey: configKeys.cargos(activeOrg),
          });
       },

@@ -1,55 +1,55 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "flowbite-react";
+import { useRef, useState } from "react";
 import { HiPlus } from "react-icons/hi";
 import { MdOutlineRateReview } from "react-icons/md";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { EnviarFeedbackModal } from "@/components/feedback/EnviarFeedbackModal";
+import { TIPO_META } from "@/components/feedback/feedbackMeta";
+import {
+   EsqueletoLinhas,
+   LinhaFeedback,
+} from "@/components/feedback/LinhaFeedback";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { PageHeader } from "@/components/header/PageHeader";
+import { Militar } from "@/components/lista/MilitarRow";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import {
    TIPOS_AVISO_AUTOR,
    useAvisosNaoLidosDeFeedback,
    useMeusFeedbacks,
 } from "@/hooks/queries";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { formatRelativeTime } from "utils/dateHandler";
 import { ConversaModal } from "./components/ConversaModal";
-import { FeedbackCard } from "./components/FeedbackCard";
-import { FeedbackListSkeleton } from "./components/FeedbackListSkeleton";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
- * "Meus feedbacks" — contrapartida do autor no client (o FatBird já tem a
- * mesma tela). Sem item na sidebar (RBAC filtra o menu, e esta rota não é um
- * recurso permissionado): o acesso é pelo link do `EnviarFeedbackModal` e
- * pelo sino. Ver `docs/ai/notes/feedback-conversa.md`.
- *
- * A conversa abre em modal (`ConversaModal`), com o `id` na query
- * (`?id=<id>`): é o deep-link do sino, e recarregar a página reabre a
- * mesma conversa. Abrir e fechar usam `replace` — o modal não é uma
- * página, e voltar não deve reabrir conversas já fechadas.
+ * "Meus feedbacks". Sem item no menu (ele é filtrado por RBAC): o acesso é pelo
+ * link do `EnviarFeedbackModal` e pelo sino. A conversa aberta é a do `?id=`;
+ * abrir e fechar usam `replace`, para o voltar não reabrir conversas.
  */
 export default function MeusFeedbacksPage() {
    const [novoAberto, setNovoAberto] = useState(false);
    const { searchParams, setParams } = useSearchParamsUpdater();
-   const idParam = searchParams.get("id") ?? "";
-   // Só inteiro positivo vira requisição; o resto abre o "não encontrado"
-   // do modal (a query fica desligada e não há dado).
+   const idParam = searchParams.get("id");
+   // Só inteiro positivo vira requisição; o resto abre o "não encontrado".
    const conversaId = idParam
       ? /^[1-9]\d*$/.test(idParam)
          ? Number(idParam)
          : -1
       : null;
    const naoLidas = useAvisosNaoLidosDeFeedback(TIPOS_AVISO_AUTOR);
-   const {
-      data: feedbacks = [],
-      isLoading,
-      isError,
-      isFetching,
-      refetch,
-   } = useMeusFeedbacks();
+   const { data, isError, isFetching, refetch } = useMeusFeedbacks();
+   const listaRef = useRef<HTMLDivElement>(null);
+
+   /** O botão que abre some (da janela ou da lista vazia): o foco fica antes
+    *  na lista, e é para ela que a janela nova o devolve. */
+   const novoDeDentro = () => {
+      listaRef.current?.focus({ preventScroll: true });
+      setNovoAberto(true);
+   };
 
    return (
       <div className="space-y-2">
@@ -65,66 +65,126 @@ export default function MeusFeedbacksPage() {
             />
          </PageHeader>
 
-         {isLoading && <FeedbackListSkeleton />}
+         <div
+            ref={listaRef}
+            tabIndex={-1}
+            role="region"
+            aria-label="Feedbacks enviados"
+            className="overflow-clip rounded border border-slate-200 bg-white shadow-sm outline-none"
+         >
+            {isError && data && (
+               <StaleNotice
+                  className="m-2"
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
+            )}
+            {!data ? (
+               isError ? (
+                  <ErrorState
+                     embedded
+                     title="Não foi possível carregar seus feedbacks"
+                     onRetry={refetch}
+                     retrying={isFetching}
+                  />
+               ) : (
+                  <div role="status">
+                     <span className="sr-only">Carregando feedbacks…</span>
+                     <EsqueletoLinhas />
+                  </div>
+               )
+            ) : data.length === 0 ? (
+               <EmptyState
+                  embedded
+                  icon={MdOutlineRateReview}
+                  title="Você ainda não enviou nada"
+                  description="Achou um problema ou tem uma ideia para o sistema? Conte para a gente."
+                  action={
+                     <Button size="sm" onClick={novoDeDentro}>
+                        <HiPlus aria-hidden />
+                        Enviar feedback
+                     </Button>
+                  }
+               />
+            ) : (
+               <ul className="divide-y divide-slate-100">
+                  {data.map((f) => {
+                     const Icone = TIPO_META[f.tipo].icon;
+                     const ultima = f.ultima_mensagem;
+                     return (
+                        <LinhaFeedback
+                           key={f.id}
+                           feedback={f}
+                           inicio={
+                              <>
+                                 <Icone
+                                    aria-hidden
+                                    className="size-4 shrink-0 text-slate-500"
+                                 />
+                                 <span className="sr-only">
+                                    {TIPO_META[f.tipo].label}
+                                 </span>
+                              </>
+                           }
+                           marca={
+                              naoLidas.has(f.id) && (
+                                 <span
+                                    aria-hidden
+                                    className="bg-primary-600 mr-1.5 inline-block size-2 rounded-full"
+                                 />
+                              )
+                           }
+                           previa={
+                              ultima ? (
+                                 <>
+                                    <span className="font-semibold text-slate-700">
+                                       {ultima.do_autor ? (
+                                          "Você"
+                                       ) : ultima.autor ? (
+                                          <Militar user={ultima.autor} />
+                                       ) : (
+                                          "Administração"
+                                       )}
+                                       :
+                                    </span>{" "}
+                                    {ultima.texto}
+                                 </>
+                              ) : (
+                                 f.descricao
+                              )
+                           }
+                           lateral={
+                              <>
+                                 {naoLidas.has(f.id) && (
+                                    <span className="text-primary-700 shrink-0 font-semibold">
+                                       Nova mensagem
+                                    </span>
+                                 )}
+                                 <span className="shrink-0 tabular-nums">
+                                    {formatRelativeTime(f.ultima_atividade)}
+                                 </span>
+                              </>
+                           }
+                           onOpen={() => setParams({ id: String(f.id) })}
+                        />
+                     );
+                  })}
+               </ul>
+            )}
+         </div>
 
-         {/* Falha de carga SEM nada em tela é dita como falha: "nada
-             enviado" quando a requisição quebrou faria a pessoa mandar tudo
-             de novo. Com dado (stale) já carregado, um refetch que falha
-             (ex.: `refetchOnWindowFocus`) não pode derrubar a lista por
-             cima do que já se sabe — vira aviso discreto, abaixo. */}
-         {isError && feedbacks.length === 0 && (
-            <ErrorState
-               title="Não foi possível carregar seus feedbacks"
-               onRetry={refetch}
-               retrying={isFetching}
+         {conversaId !== null && (
+            <ConversaModal
+               key={conversaId}
+               feedbackId={conversaId}
+               listaRef={listaRef}
+               onClose={() => setParams({ id: undefined })}
+               onNovoFeedback={() => {
+                  setParams({ id: undefined });
+                  novoDeDentro();
+               }}
             />
          )}
-
-         {!isLoading && !isError && feedbacks.length === 0 && (
-            <EmptyState
-               icon={MdOutlineRateReview}
-               title="Você ainda não enviou nada"
-               description="Achou um problema ou tem uma ideia para o sistema? Conte para a gente."
-               action={
-                  <Button
-                     color="primary"
-                     size="sm"
-                     className="text-xs"
-                     onClick={() => setNovoAberto(true)}
-                  >
-                     <HiPlus className="mr-2 h-4 w-4" aria-hidden />
-                     Enviar feedback
-                  </Button>
-               }
-            />
-         )}
-
-         {feedbacks.length > 0 && (
-            <>
-               {isError && (
-                  <StaleNotice onRetry={refetch} retrying={isFetching} />
-               )}
-               <div className="space-y-2.5">
-                  {feedbacks.map((feedback) => (
-                     <FeedbackCard
-                        key={feedback.id}
-                        feedback={feedback}
-                        novaMensagem={naoLidas.has(feedback.id)}
-                        onAbrir={(id) => setParams({ id: String(id) })}
-                     />
-                  ))}
-               </div>
-            </>
-         )}
-
-         <ConversaModal
-            feedbackId={conversaId}
-            onClose={() => setParams({ id: undefined })}
-            onNovoFeedback={() => {
-               setParams({ id: undefined });
-               setNovoAberto(true);
-            }}
-         />
 
          {/* Sem `rota`: aberto daqui, o feedback é sobre o sistema em geral. */}
          <EnviarFeedbackModal
