@@ -188,7 +188,11 @@ export function FormPernoite({
          show={showFormPnt}
          onClose={onClose}
          // Com uma janela por cima, o Esc é dela.
-         dismissible={!showDeleteModal && validationErrors.length === 0}
+         dismissible={
+            !showSearchLocal &&
+            !showDeleteModal &&
+            validationErrors.length === 0
+         }
       >
          <ModalHeader className="border-b border-slate-200">
             <div className="flex items-center gap-2">

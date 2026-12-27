@@ -1,325 +1,264 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useMemo, useState } from "react";
-import { Button, Select, TextInput } from "flowbite-react";
 import clsx from "clsx";
-import { HiPlus, HiSearch, HiX } from "react-icons/hi";
-import { TbMapPin, TbPlaneInflight } from "react-icons/tb";
+import { HiChevronRight } from "react-icons/hi";
+import { TbMapPin } from "react-icons/tb";
 
+import { ListFilters } from "@/components/lista/ListFilters";
+import { LinhaLista } from "@/components/lista/MilitarRow";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { KpiCard } from "@/components/ui/KpiCard";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
-import useDebouncedValue from "@/hooks/useDebouncedValue";
-import { useToast } from "@/app/context/toast";
-import {
-   useCreateLocalidade,
-   useDeleteLocalidade,
-   useLocalidades,
-   useUpdateLocalidade,
-} from "@/hooks/queries/useGle";
-import { GRUPO_A, GRUPO_B, type LocEsp } from "services/routes/cegep/gle";
-
-import { LocEspFormModal } from "./components/LocEspFormModal";
-import { LocEspTable } from "./components/LocEspTable";
-import { LocEspTableSkeleton } from "./components/LocEspTableSkeleton";
-import { formatLocalidadeError } from "./localidadeErrors";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { NativeSelect } from "@/components/ui/native-select";
 import { StaleNotice } from "@/components/ui/StaleNotice";
+import {
+   Table,
+   TableBody,
+   TableCell,
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import type { useLocalidades } from "@/hooks/queries/useGle";
+import { nomeContem } from "@/utils/buscaNome";
+import {
+   fusoLabel,
+   GRUPO_A,
+   GRUPO_B,
+   grupoLetra,
+   type LocEsp,
+} from "services/routes/cegep/gle";
+import { contar } from "utils/plural";
 
-export function LocalidadesPage() {
-   const { push } = useToast();
+import { EsqueletoLista } from "../components/EsqueletoLista";
+import { focarAba } from "../components/foco";
+import { GrupoBadge } from "../components/GrupoBadge";
 
-   const [busca, setBusca] = useState("");
-   const [grupo, setGrupo] = useState<string>("");
-   const [uf, setUf] = useState<string>("");
-   const buscaDebounced = useDebouncedValue(busca, 400);
+const COLUNAS = ["Município", "UF", "Grupo", "Fuso", "Aeródromos"];
+export const SEM_FILTRO = { busca: "", grupo: "", uf: "" };
+const SEM_ICAO = "sem aeródromo";
 
-   const [modalAberto, setModalAberto] = useState(false);
-   const [emEdicao, setEmEdicao] = useState<LocEsp | null>(null);
+export function LocalidadesPage({
+   consulta,
+   filtro,
+   onFiltrar,
+   onAbrir,
+}: {
+   consulta: ReturnType<typeof useLocalidades>;
+   filtro: typeof SEM_FILTRO;
+   onFiltrar: (filtro: typeof SEM_FILTRO) => void;
+   onAbrir: (localidade: LocEsp) => void;
+}) {
+   const { data, isError, isFetching, error, refetch } = consulta;
+   const { busca, grupo, uf } = filtro;
+   const mudar = (parte: Partial<typeof SEM_FILTRO>) =>
+      onFiltrar({ ...filtro, ...parte });
 
-   const filtros = useMemo(
-      () => ({
-         search: buscaDebounced || undefined,
-         grupo: grupo ? Number(grupo) : undefined,
-         uf: uf || undefined,
-      }),
-      [buscaDebounced, grupo, uf]
-   );
-
-   const { data, isLoading, isFetching, isError, error, refetch } =
-      useLocalidades(filtros);
-   const localidades = data ?? [];
-
-   const criar = useCreateLocalidade();
-   const atualizar = useUpdateLocalidade();
-   const remover = useDeleteLocalidade();
-
-   // As UFs da lista completa, não da filtrada: um seletor que perde opções
-   // conforme filtra impede voltar atrás.
-   const {
-      data: todas,
-      isLoading: carregandoTodas,
-      isError: erroTodas,
-   } = useLocalidades(undefined);
-   const ufsDisponiveis = useMemo(() => {
-      const ufs = new Set((todas ?? []).map((l) => l.cidade.uf));
-      return [...ufs].sort();
-   }, [todas]);
-
-   const resumo = useMemo(() => {
-      const base = todas ?? [];
-      return {
-         total: base.length,
-         grupoA: base.filter((l) => l.grupo === GRUPO_A).length,
-         grupoB: base.filter((l) => l.grupo === GRUPO_B).length,
-         icaos: base.reduce((soma, l) => soma + l.icaos.length, 0),
-      };
-   }, [todas]);
-
-   // Falha ao carregar a lista completa não é "0 localidades": o KpiCard rende
-   // "Indisponível" para `null`.
-   const valorResumo = (n: number) => (todas || !erroTodas ? String(n) : null);
-
+   const lista = data
+      ?.filter(
+         (l) =>
+            (!grupo || l.grupo === Number(grupo)) &&
+            (!uf || l.cidade.uf === uf) &&
+            nomeContem(busca, l.cidade.nome, ...l.icaos)
+      )
+      .toSorted((a, b) => a.cidade.nome.localeCompare(b.cidade.nome, "pt-BR"));
+   const ufs = [...new Set(data?.map((l) => l.cidade.uf))].sort();
    const temFiltro = Boolean(busca || grupo || uf);
-
-   function limparFiltros() {
-      setBusca("");
-      setGrupo("");
-      setUf("");
-   }
-
-   function abrirCriacao() {
-      setEmEdicao(null);
-      setModalAberto(true);
-   }
-
-   function abrirEdicao(loc: LocEsp) {
-      setEmEdicao(loc);
-      setModalAberto(true);
-   }
-
-   async function handleSave(payload: Parameters<typeof criar.mutateAsync>[0]) {
-      try {
-         if (emEdicao) {
-            await atualizar.mutateAsync({ id: emEdicao.id, data: payload });
-            push({ message: "Localidade atualizada.", type: "success" });
-         } else {
-            await criar.mutateAsync(payload);
-            push({ message: "Localidade cadastrada.", type: "success" });
-         }
-         setModalAberto(false);
-      } catch (err) {
-         push({
-            title: "Não foi possível salvar",
-            message: formatLocalidadeError(err, "Erro inesperado."),
-            type: "error",
-         });
-      }
-   }
-
-   async function handleDelete(id: number) {
-      try {
-         await remover.mutateAsync(id);
-         push({ message: "Localidade removida.", type: "success" });
-         setModalAberto(false);
-      } catch (err) {
-         push({
-            title: "Não foi possível remover",
-            message: formatLocalidadeError(err, "Erro inesperado."),
-            type: "error",
-         });
-      }
-   }
+   const limpar = () => onFiltrar(SEM_FILTRO);
+   const chips = [
+      grupo && {
+         key: "grupo",
+         label: `Grupo ${grupoLetra(Number(grupo))}`,
+         onRemove: () => mudar({ grupo: "" }),
+      },
+      uf && { key: "uf", label: uf, onRemove: () => mudar({ uf: "" }) },
+   ].filter(Boolean) as { key: string; label: string; onRemove: () => void }[];
 
    return (
-      <div className="space-y-2">
-         {/* Resumo — lido da lista completa, estável sob filtro */}
-         <div role={carregandoTodas ? "status" : undefined}>
-            {carregandoTodas && (
-               <span className="sr-only">
-                  Carregando resumo das localidades…
-               </span>
-            )}
-            <div
-               aria-hidden={carregandoTodas || undefined}
-               className="grid grid-cols-2 gap-2 lg:grid-cols-4"
-            >
-               <KpiCard
-                  icon={<TbMapPin className="h-4 w-4" />}
-                  label="Localidades"
-                  value={valorResumo(resumo.total)}
-                  size="md"
-                  isLoading={carregandoTodas}
-               />
-               <KpiCard
-                  icon={<span className="text-xs font-bold">A</span>}
-                  label="Grupo A"
-                  value={valorResumo(resumo.grupoA)}
-                  size="md"
-                  isLoading={carregandoTodas}
-               />
-               <KpiCard
-                  icon={<span className="text-xs font-bold">B</span>}
-                  label="Grupo B"
-                  value={valorResumo(resumo.grupoB)}
-                  size="md"
-                  isLoading={carregandoTodas}
-               />
-               <KpiCard
-                  icon={<TbPlaneInflight className="h-4 w-4" />}
-                  label="Aeródromos"
-                  value={valorResumo(resumo.icaos)}
-                  size="md"
-                  isLoading={carregandoTodas}
-               />
-            </div>
-         </div>
-
-         {/* Toolbar + tabela na mesma superfície */}
-         <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-2">
-               <TextInput
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  value={busca}
-                  onChange={(e) => setBusca(e.target.value)}
-                  placeholder="Município ou ICAO…"
-                  icon={HiSearch}
-                  className="min-w-[200px] flex-1"
-                  aria-label="Buscar por município ou ICAO"
-               />
-
-               {/* Largura mínima explícita: sem ela o rótulo mais longo passa
-                   por baixo da seta do select e sai cortado. */}
-               <Select
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
+      <div className="space-y-2 pt-2">
+         {isError && data && (
+            <StaleNotice onRetry={refetch} retrying={isFetching} />
+         )}
+         <ListFilters
+            className="border-0 p-0"
+            busca={{
+               label: "Buscar por município ou ICAO",
+               placeholder: "Município ou ICAO",
+               value: busca,
+               onChange: (busca) => mudar({ busca }),
+            }}
+            chips={chips}
+            onClear={limpar}
+            resultado={
+               lista
+                  ? `Ver ${contar(lista.length, ["localidade", "localidades"])}`
+                  : "Ver localidades"
+            }
+         >
+            <div className="md:w-40">
+               <NativeSelect
+                  aria-label="Grupo"
                   value={grupo}
-                  onChange={(e) => setGrupo(e.target.value)}
-                  aria-label="Filtrar por grupo"
-                  className="min-w-[150px]"
+                  onChange={(e) => mudar({ grupo: e.target.value })}
                >
                   <option value="">Todos os grupos</option>
                   <option value={GRUPO_A}>Grupo A</option>
                   <option value={GRUPO_B}>Grupo B</option>
-               </Select>
-
-               <Select
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
+               </NativeSelect>
+            </div>
+            <div className="md:w-36">
+               <NativeSelect
+                  aria-label="UF"
                   value={uf}
-                  onChange={(e) => setUf(e.target.value)}
-                  aria-label="Filtrar por UF"
-                  className="min-w-[130px]"
-                  disabled={carregandoTodas}
+                  onChange={(e) => mudar({ uf: e.target.value })}
                >
                   <option value="">Todas as UFs</option>
-                  {ufsDisponiveis.map((sigla) => (
-                     <option key={sigla} value={sigla}>
-                        {sigla}
-                     </option>
+                  {ufs.map((sigla) => (
+                     <option key={sigla}>{sigla}</option>
                   ))}
-               </Select>
-
-               {temFiltro && (
-                  <Button
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                     onClick={limparFiltros}
-                     aria-label="Limpar filtros"
-                  >
-                     <HiX className="h-4 w-4 sm:mr-2" />
-                     <span className="hidden sm:inline">Limpar</span>
-                  </Button>
-               )}
-
-               <PermBased resource="cegep.gle" requiredPerm="create">
-                  <Button
-                     color="primary"
-                     size="sm"
-                     onClick={abrirCriacao}
-                     className="text-xs font-semibold whitespace-nowrap"
-                  >
-                     <HiPlus className="mr-2 h-4 w-4" />
-                     {/* Rótulo curto no celular em vez de ícone mudo: "+"
-                         sozinho não diz o que cria. */}
-                     <span className="hidden sm:inline">Nova localidade</span>
-                     <span className="sm:hidden">Nova</span>
-                  </Button>
-               </PermBased>
+               </NativeSelect>
             </div>
+         </ListFilters>
 
-            {isLoading ? (
-               <LocEspTableSkeleton />
-            ) : isError && !data ? (
-               <ErrorState
-                  embedded
-                  title="Não foi possível carregar as localidades"
-                  error={error}
-                  onRetry={refetch}
-                  retrying={isFetching}
-               />
-            ) : localidades.length === 0 ? (
-               <div className="p-5">
-                  <EmptyState
-                     icon={TbMapPin}
-                     title={
-                        temFiltro
-                           ? "Nenhuma localidade para este filtro"
-                           : "Nenhuma localidade especial cadastrada"
-                     }
-                     description={
-                        temFiltro
-                           ? "Ajuste a busca, o grupo ou a UF."
-                           : "Cadastre os municípios classificados como localidade especial para que as etapas de voo passem a ser identificadas."
-                     }
-                     action={
-                        temFiltro ? (
-                           <Button
-                              color="light"
-                              size="sm"
-                              className="text-xs"
-                              onClick={limparFiltros}
-                           >
-                              Limpar filtros
-                           </Button>
-                        ) : undefined
-                     }
-                  />
-               </div>
-            ) : (
-               <>
-                  {/* Refetch que falha com a lista em tela: mantém o dado e
-                      avisa, sem trocar a tela pelo erro. */}
-                  {isError && (
-                     <StaleNotice onRetry={refetch} retrying={isFetching} />
-                  )}
-                  <div
-                     className={clsx(
-                        "transition-opacity",
-                        isFetching && "opacity-50"
-                     )}
-                  >
-                     <LocEspTable
-                        localidades={localidades}
-                        onEdit={abrirEdicao}
-                     />
-                  </div>
-               </>
-            )}
-         </div>
-
-         <LocEspFormModal
-            show={modalAberto}
-            localidade={emEdicao}
-            isSaving={criar.isPending || atualizar.isPending}
-            isDeleting={remover.isPending}
-            onClose={() => setModalAberto(false)}
-            onSave={handleSave}
-            onDelete={handleDelete}
-         />
+         {isError && !data ? (
+            <ErrorState
+               title="Não foi possível carregar as localidades"
+               error={error}
+               onRetry={refetch}
+               retrying={isFetching}
+            />
+         ) : !lista ? (
+            <EsqueletoLista nome="as localidades" colunas={COLUNAS} />
+         ) : lista.length === 0 ? (
+            <EmptyState
+               icon={TbMapPin}
+               title={
+                  temFiltro
+                     ? "Nenhuma localidade para este filtro"
+                     : "Nenhuma localidade especial cadastrada"
+               }
+               description={
+                  temFiltro
+                     ? "Ajuste a busca, o grupo ou a UF."
+                     : "Cadastre os municípios classificados como localidade especial para que as etapas de voo passem a ser identificadas."
+               }
+               action={
+                  temFiltro && (
+                     <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => {
+                           limpar();
+                           // O botão some com o filtro.
+                           focarAba();
+                        }}
+                     >
+                        Limpar filtros
+                     </Button>
+                  )
+               }
+            />
+         ) : (
+            <div
+               className={clsx(
+                  "overflow-clip rounded border border-slate-200 bg-white shadow-sm transition-opacity",
+                  isFetching && "opacity-50"
+               )}
+            >
+               <ul className="divide-y divide-slate-100 md:hidden">
+                  {lista.map((l) => (
+                     <li key={l.id}>
+                        <button
+                           type="button"
+                           aria-haspopup="dialog"
+                           onClick={() => onAbrir(l)}
+                           className="focus-visible:ring-primary flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-slate-600 outline-hidden focus-visible:ring-2 focus-visible:ring-inset active:bg-slate-50"
+                        >
+                           <GrupoBadge grupo={l.grupo} />
+                           <span className="min-w-0 flex-1">
+                              <span className="block truncate">
+                                 <span className="font-bold text-slate-900">
+                                    {l.cidade.nome}
+                                 </span>{" "}
+                                 {l.cidade.uf}
+                              </span>
+                              <span className="block">
+                                 {fusoLabel(l.fuso)} ·{" "}
+                                 <span className="font-mono">
+                                    {l.icaos.join(" · ") || SEM_ICAO}
+                                 </span>
+                              </span>
+                           </span>
+                           <HiChevronRight
+                              aria-hidden
+                              className="size-4 shrink-0 text-slate-400"
+                           />
+                        </button>
+                     </li>
+                  ))}
+               </ul>
+               <Table
+                  containerClassName="max-md:hidden"
+                  className="text-slate-700 [--cell-px:--spacing(3.5)]"
+               >
+                  <TableHeader>
+                     <TableRow>
+                        {COLUNAS.map((coluna) => (
+                           <TableHead key={coluna}>{coluna}</TableHead>
+                        ))}
+                        <TableHead className="w-16">
+                           <span className="sr-only">Detalhes</span>
+                        </TableHead>
+                     </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                     {lista.map((l) => (
+                        <LinhaLista
+                           key={l.id}
+                           nome={`${l.cidade.nome} - ${l.cidade.uf}`}
+                           onOpen={() => onAbrir(l)}
+                        >
+                           <TableCell className="w-1/4 max-w-0">
+                              <span
+                                 className="block truncate font-bold text-slate-900"
+                                 title={l.cidade.nome}
+                              >
+                                 {l.cidade.nome}
+                              </span>
+                           </TableCell>
+                           <TableCell>{l.cidade.uf}</TableCell>
+                           <TableCell>
+                              <GrupoBadge grupo={l.grupo} />
+                           </TableCell>
+                           <TableCell className="whitespace-nowrap">
+                              {fusoLabel(l.fuso)}
+                           </TableCell>
+                           <TableCell>
+                              <span className="flex flex-wrap gap-1 font-mono font-semibold">
+                                 {l.icaos.map((icao) => (
+                                    <span
+                                       key={icao}
+                                       className="rounded border border-slate-200 bg-slate-50 px-1.5"
+                                    >
+                                       {icao}
+                                    </span>
+                                 ))}
+                              </span>
+                              {l.icaos.length === 0 && (
+                                 <span
+                                    className="text-amber-700"
+                                    title="Sem ICAO, esta localidade não aparece na pesquisa de etapas"
+                                 >
+                                    {SEM_ICAO}
+                                 </span>
+                              )}
+                           </TableCell>
+                        </LinhaLista>
+                     ))}
+                  </TableBody>
+               </Table>
+            </div>
+         )}
       </div>
    );
 }

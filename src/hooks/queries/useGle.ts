@@ -11,7 +11,6 @@ import {
    deleteLocalidade,
    getLocalidades,
    updateLocalidade,
-   type GetLocEspParams,
    type LocEspCreate,
    type LocEspUpdate,
 } from "services/routes/cegep/gle";
@@ -31,7 +30,6 @@ import {
 export const gleKeys = {
    all: ["gle"] as const,
    lists: () => [...gleKeys.all, "list"] as const,
-   list: (filters?: GetLocEspParams) => [...gleKeys.lists(), filters] as const,
    pesquisas: () => [...gleKeys.all, "pesquisa"] as const,
    missoes: () => [...gleKeys.all, "missao"] as const,
    missaoLista: () => [...gleKeys.missoes(), "list"] as const,
@@ -68,11 +66,10 @@ export function usePesquisaLocEsp(
  * quando alguém edita — e nesse caso a mutation invalida. Refetch a cada
  * foco de janela só gastaria rede.
  */
-export function useLocalidades(params?: GetLocEspParams) {
+export function useLocalidades() {
    return useQuery({
-      queryKey: gleKeys.list(params),
-      queryFn: ({ signal }) => getLocalidades(params, signal),
-      placeholderData: keepPreviousData,
+      queryKey: gleKeys.lists(),
+      queryFn: ({ signal }) => getLocalidades(signal),
       staleTime: 5 * 60 * 1000,
    });
 }
@@ -90,11 +87,10 @@ export function useCreateLocalidade() {
          }
          return result;
       },
-      onSuccess: () => {
-         // Raiz, não `lists()`: `pesquisas()` é chave irmã, não
-         // descendente, e editar ICAO muda quais etapas a pesquisa casa.
-         queryClient.invalidateQueries({ queryKey: gleKeys.all });
-      },
+      // Raiz, não `lists()`: `pesquisas()` é chave irmã, não descendente, e
+      // editar ICAO muda quais etapas a pesquisa casa. A promessa segura a
+      // janela até a lista nova chegar.
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: gleKeys.all }),
    });
 }
 
@@ -111,11 +107,10 @@ export function useUpdateLocalidade() {
          }
          return result;
       },
-      onSuccess: () => {
-         // Raiz, não `lists()`: `pesquisas()` é chave irmã, não
-         // descendente, e editar ICAO muda quais etapas a pesquisa casa.
-         queryClient.invalidateQueries({ queryKey: gleKeys.all });
-      },
+      // Raiz, não `lists()`: `pesquisas()` é chave irmã, não descendente, e
+      // editar ICAO muda quais etapas a pesquisa casa. A promessa segura a
+      // janela até a lista nova chegar.
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: gleKeys.all }),
    });
 }
 
@@ -132,17 +127,17 @@ export function useDeleteLocalidade() {
          }
          return result;
       },
-      onSuccess: () => {
-         // Raiz, não `lists()`: `pesquisas()` é chave irmã, não
-         // descendente, e editar ICAO muda quais etapas a pesquisa casa.
-         queryClient.invalidateQueries({ queryKey: gleKeys.all });
-      },
+      // Raiz, não `lists()`: `pesquisas()` é chave irmã, não descendente, e
+      // editar ICAO muda quais etapas a pesquisa casa. A promessa segura a
+      // janela até a lista nova chegar.
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: gleKeys.all }),
    });
 }
 
 /** Missões de GLE salvas da organização ativa. */
-export function useMissoesGle() {
+export function useMissoesGle(enabled = true) {
    return useQuery({
+      enabled,
       queryKey: gleKeys.missaoLista(),
       queryFn: ({ signal }) => getMissoes(signal),
       staleTime: 30 * 1000,
@@ -201,8 +196,14 @@ export function useUpdateMissaoGle() {
          }
          return result.data!;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: gleKeys.missoes() });
+      onSuccess: async (salva) => {
+         // Uma leitura anterior ao PUT, ainda em voo, chegaria depois e
+         // devolveria a tela ao conteúdo antigo.
+         await queryClient.cancelQueries({
+            queryKey: gleKeys.missao(salva.id),
+         });
+         queryClient.setQueryData(gleKeys.missao(salva.id), salva);
+         queryClient.invalidateQueries({ queryKey: gleKeys.missaoLista() });
       },
    });
 }
@@ -220,8 +221,15 @@ export function useDeleteMissaoGle() {
          }
          return result;
       },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: gleKeys.missoes() });
+      onSuccess: (_, id) => {
+         // A tela da missão excluída ainda está montada: não a releia.
+         queryClient.invalidateQueries({
+            queryKey: gleKeys.missao(id),
+            refetchType: "none",
+         });
+         return queryClient.invalidateQueries({
+            queryKey: gleKeys.missaoLista(),
+         });
       },
    });
 }

@@ -1,5 +1,12 @@
 import { flushSync } from "react-dom";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+   useId,
+   useRef,
+   useState,
+   type ComponentProps,
+   type FormEvent,
+   type ReactNode,
+} from "react";
 import {
    useFormState,
    type FieldValues,
@@ -142,9 +149,12 @@ export function JanelaCadastro<F extends FieldValues>({
    form,
    novo,
    rotulos,
+   itens,
    salvar,
    salvo,
    exclusao,
+   readOnly = false,
+   finalFocus,
    size,
    onClose,
    children,
@@ -154,6 +164,12 @@ export function JanelaCadastro<F extends FieldValues>({
    novo: boolean;
    /** Nome de cada campo nas mensagens de erro do servidor. */
    rotulos: Record<string, string>;
+   /** Nome de cada item dos campos em lista: "ICAO 2". */
+   itens?: Record<string, string>;
+   /** Só consulta: campos travados e sem Salvar. */
+   readOnly?: boolean;
+   /** Para onde vai o foco ao fechar, quando quem abriu a janela sai da tela. */
+   finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
    /** Grava; a falha é lançada e a janela continua aberta. `soAlterados` tira do
     *  pedido os campos em que não se mexeu: a tela pode estar com dado antigo, e
     *  reenviá-lo desfaria a gravação de outra pessoa. */
@@ -208,7 +224,10 @@ export function JanelaCadastro<F extends FieldValues>({
          if (!foco || foco === document.body || foco.matches(":disabled"))
             primeiroCampo()?.focus();
       }, 100);
-      const message = formatSaveError(err, texto, { fields: rotulos });
+      const message = formatSaveError(err, texto, {
+         fields: rotulos,
+         arrays: itens,
+      });
       push({
          message,
          type: "error",
@@ -320,6 +339,7 @@ export function JanelaCadastro<F extends FieldValues>({
             size={size}
             // O primeiro alvo da janela seria o X.
             initialFocus={() => primeiroCampo() ?? true}
+            finalFocus={finalFocus}
          >
             <DialogHeader className="px-5 py-3.5">
                <DialogTitle className="sm:text-base">{titulo}</DialogTitle>
@@ -334,7 +354,10 @@ export function JanelaCadastro<F extends FieldValues>({
                   onChange={conferirDatas}
                   onSubmit={enviar}
                >
-                  <fieldset disabled={gravando} className="min-w-0 space-y-3.5">
+                  <fieldset
+                     disabled={gravando || readOnly}
+                     className="min-w-0 space-y-3.5"
+                  >
                      {children}
                      {exclusao?.impedimento && (
                         <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
@@ -346,7 +369,7 @@ export function JanelaCadastro<F extends FieldValues>({
             </DialogBody>
             <CadastroFooter
                form={id}
-               readOnly={false}
+               readOnly={readOnly}
                ocupado={ocupado}
                salvando={isSubmitting || gravando}
                impedimento={

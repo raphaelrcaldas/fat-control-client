@@ -1,15 +1,22 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Label, TextInput } from "flowbite-react";
-import { HiPlus } from "react-icons/hi";
+import { flushSync } from "react-dom";
+import { HiCheck, HiPlus, HiTrash } from "react-icons/hi";
 
-import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
+import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { SectionWrapper } from "../../components/SectionWrapper";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import {
    useCreateMissaoGle,
    useDeleteMissaoGle,
@@ -17,24 +24,22 @@ import {
    useMissaoGle,
    useUpdateMissaoGle,
 } from "@/hooks/queries/useGle";
-import type { MissaoGle } from "services/routes/cegep/gleMissoes";
-
-import { formatGleSaveError, gleFieldErrors } from "./gleErrors";
-import { MilitaresPicker, type MilitarSel } from "./components/MilitaresPicker";
-import { MissaoGleActionBar } from "./components/MissaoGleActionBar";
-import { ResultadoGle } from "./components/ResultadoGle";
-import { TrechoRow, type TrechoForm } from "./components/TrechoRow";
-import { MissaoEditorSkeleton } from "./components/MissaoEditorSkeleton";
-import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
-import { DetailHeader } from "@/components/header/DetailHeader";
-import { DetailUnavailable } from "@/components/header/DetailUnavailable";
-import { isNotFoundError } from "utils/apiErrors";
 import {
    confirmarSaida,
    useUnsavedChangesGuard,
 } from "@/hooks/useUnsavedChangesGuard";
 import { useVoltar } from "@/hooks/useVoltar";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import type { MissaoGle } from "services/routes/cegep/gleMissoes";
+import { isNotFoundError } from "utils/apiErrors";
+
+import { exclusaoDeMissao } from "../components/foco";
+import { formatGleSaveError, gleFieldErrors } from "./gleErrors";
+import { GerarGleDocxButton } from "./components/GerarGleDocxButton";
+import { MilitaresPicker, type MilitarSel } from "./components/MilitaresPicker";
+import { MissaoEditorSkeleton } from "./components/MissaoEditorSkeleton";
+import { TrechoRow, type TrechoForm } from "./components/TrechoRow";
+
+const CARTAO = "rounded border border-slate-200 bg-white shadow-sm";
 
 function novoTrecho(): TrechoForm {
    return {
@@ -108,7 +113,7 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
       isError: erroLocalidades,
       isFetching: buscandoLocalidades,
       refetch: recarregarLocalidades,
-   } = useLocalidades(undefined);
+   } = useLocalidades();
    const criar = useCreateMissaoGle();
    const atualizar = useUpdateMissaoGle();
    const remover = useDeleteMissaoGle();
@@ -116,7 +121,6 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
    const [descricao, setDescricao] = useState("");
    const [trechos, setTrechos] = useState<TrechoForm[]>([novoTrecho()]);
    const [militares, setMilitares] = useState<MilitarSel[]>([]);
-   const [buscaMilitarAberta, setBuscaMilitarAberta] = useState(false);
    const [erros, setErros] = useState<Record<string, string>>({});
    const [validationErrors, setValidationErrors] = useState<string[]>([]);
    const [showValidationModal, setShowValidationModal] = useState(false);
@@ -129,7 +133,8 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
    // O que veio carregado (ou foi salvo por último), para saber se há mudança.
    const [salvo, setSalvo] = useState(() => assinatura(body));
    const sujo = assinatura(body) !== salvo;
-   useUnsavedChangesGuard({ enabled: sujo });
+   // Excluída por outra pessoa: não há mais o que salvar.
+   useUnsavedChangesGuard({ enabled: sujo && !isNotFoundError(error) });
    const { voltar } = useVoltar("/cegep/gle?tab=missoes");
 
    function handleBack() {
@@ -137,36 +142,40 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
       voltar();
    }
 
+   const trechosRef = useRef<HTMLElement>(null);
+   // O segundo de dois cliques chega antes de o botão desabilitar.
+   const enviando = useRef(false);
+
    // Missão com que o formulário foi sincronizado por último.
    const carregadaRef = useRef<number | null>(null);
 
-   // A missão pode recarregar com a tela aberta: o que foi digitado fica, e os
-   // dados novos só entram se nada tiver sido alterado (ou se for outra missão).
-   useEffect(() => {
-      if (!missao) return;
-      const manter = carregadaRef.current === missao.id && sujo;
-      carregadaRef.current = missao.id;
+   /** Põe na tela o que o servidor tem; `manter` preserva o que foi digitado. */
+   function carregar(gravada: MissaoGle, manter: boolean) {
+      carregadaRef.current = gravada.id;
       // A apuração é do que está salvo: acompanha o servidor sempre.
-      setApurado(missao);
-      const carregados =
-         missao.trechos.length > 0
-            ? missao.trechos.map((t) => ({
-                 uid: crypto.randomUUID(),
-                 loc_esp_id: String(t.loc_esp_id),
-                 chegada: paraInput(t.chegada),
-                 afastamento: paraInput(t.afastamento),
-              }))
-            : [novoTrecho()];
-      const equipe = missao.militares.map((m) => ({
-         id: m.user_id,
-         p_g: m.p_g.toUpperCase(),
-         nome_guerra: m.nome_guerra.toUpperCase(),
+      setApurado(gravada);
+      const carregados: TrechoForm[] = gravada.trechos.map((t, origem) => ({
+         uid: `salvo-${origem}`,
+         loc_esp_id: String(t.loc_esp_id),
+         chegada: paraInput(t.chegada),
+         afastamento: paraInput(t.afastamento),
+         origem,
       }));
-      setSalvo(assinatura(montarBody(missao.descricao, carregados, equipe)));
+      if (carregados.length === 0) carregados.push(novoTrecho());
+      const equipe = gravada.militares.map((m) => ({
+         id: m.user_id,
+         p_g: m.p_g,
+         nome_guerra: m.nome_guerra,
+      }));
+      setSalvo(assinatura(montarBody(gravada.descricao, carregados, equipe)));
       if (manter) return;
-      setDescricao(missao.descricao);
+      setDescricao(gravada.descricao);
       setTrechos(carregados);
       setMilitares(equipe);
+   }
+
+   useEffect(() => {
+      if (missao) carregar(missao, carregadaRef.current === missao.id && sujo);
    }, [missao]);
 
    function validar(): boolean {
@@ -221,8 +230,8 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
    }
 
    async function salvar() {
-      if (!validar()) return;
-
+      if (enviando.current || !validar()) return;
+      enviando.current = true;
       try {
          if (ehNova) {
             const criada = await criar.mutateAsync(body);
@@ -234,12 +243,13 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                id: missaoId,
                data: body,
             });
-            setApurado(salva);
-            setSalvo(assinatura(body));
+            carregar(salva, false);
             pushToast({ type: "success", message: "Missão salva." });
          }
       } catch (e) {
          tratarErroDaMutation(e, "Erro ao salvar.");
+      } finally {
+         enviando.current = false;
       }
    }
 
@@ -249,17 +259,60 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
          await remover.mutateAsync(missaoId);
          setSalvo(assinatura(body));
          pushToast({ type: "success", message: "Missão removida." });
+         exclusaoDeMissao.feita = true;
          router.replace("/cegep/gle?tab=missoes");
       } catch (e) {
+         setConfirmarExclusao(false);
          tratarErroDaMutation(e, "Erro ao remover.");
       }
    }
 
+   function tirarTrecho(uid: string, indice: number) {
+      flushSync(() => setTrechos((ts) => ts.filter((t) => t.uid !== uid)));
+      const botoes =
+         trechosRef.current!.querySelectorAll<HTMLElement>("[data-remover]");
+      (
+         botoes[Math.min(indice, botoes.length - 1)] ??
+         trechosRef.current!.querySelector("button")
+      )?.focus();
+   }
+
+   /**
+    * O trecho salvo que este ainda é: mesma posição de origem e mesmo conteúdo
+    * (a localidade pode repetir em dois trechos).
+    */
+   function apuracaoDe(trecho: TrechoForm) {
+      const salvoEm = apurado?.trechos[trecho.origem ?? -1];
+      return salvoEm &&
+         String(salvoEm.loc_esp_id) === trecho.loc_esp_id &&
+         paraInput(salvoEm.chegada) === trecho.chegada &&
+         paraInput(salvoEm.afastamento) === trecho.afastamento
+         ? salvoEm
+         : undefined;
+   }
+
    const salvando = criar.isPending || atualizar.isPending;
+   const temApuracao = !ehNova && !!apurado;
+
+   // O que veio na missão vale mesmo sem a lista de localidades, e é o grupo
+   // com que o valor foi apurado.
+   const locais = new Map(
+      localidades?.map((l) => [
+         String(l.id),
+         { nome: `${l.cidade.nome} - ${l.cidade.uf}`, grupo: l.grupo },
+      ])
+   );
+   apurado?.trechos.forEach((t) =>
+      locais.set(String(t.loc_esp_id), {
+         nome: `${t.cidade} - ${t.uf}`,
+         grupo: t.grupo,
+      })
+   );
 
    if (!ehNova && isLoading) return <MissaoEditorSkeleton />;
 
-   if (!ehNova && isError && !missao) {
+   // Excluída, pode ainda estar no cache.
+   if (!ehNova && isError && (!missao || isNotFoundError(error))) {
       return (
          <DetailUnavailable
             backHref="/cegep/gle?tab=missoes"
@@ -285,71 +338,145 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
             eyebrow="Missões"
             title={ehNova ? "Nova missão" : descricao.trim() || "Missão"}
          >
-            <MissaoGleActionBar
-               isNew={ehNova}
-               isLoading={salvando}
-               missao={apurado}
-               onSave={salvar}
-               onDelete={() => setConfirmarExclusao(true)}
-            />
+            {/* Sem permissão, o controle some em vez de só falhar no backend. */}
+            {podeSalvar && (
+               <HeaderAction
+                  size="xs"
+                  icon={HiCheck}
+                  label={ehNova ? "Criar missão" : "Salvar"}
+                  busy={salvando}
+                  busyLabel="Salvando…"
+                  onClick={salvar}
+                  disabled={salvando || !sujo}
+                  // Salvo, o botão se desabilita: `disabled` perderia o foco.
+                  focusableWhenDisabled
+                  className="data-disabled:opacity-50"
+               />
+            )}
+            {temApuracao && (
+               <PermBased resource="cegep.gle" requiredPerm="view">
+                  <GerarGleDocxButton missao={apurado} disabled={sujo} />
+               </PermBased>
+            )}
+            {!ehNova && (
+               <PermBased resource="cegep.gle" requiredPerm="delete">
+                  <HeaderAction
+                     size="xs"
+                     variant="outline"
+                     iconClassName="text-red-700"
+                     icon={HiTrash}
+                     label="Excluir"
+                     onClick={() => setConfirmarExclusao(true)}
+                     disabled={salvando}
+                  />
+               </PermBased>
+            )}
          </DetailHeader>
 
+         {!ehNova && isError && (
+            <StaleNotice
+               message="Não foi possível atualizar a missão"
+               onRetry={refetch}
+               retrying={isFetching}
+            />
+         )}
          {!podeSalvar && (
-            <p className="px-1 text-xs text-slate-500">
+            <p className="px-1 text-xs text-slate-600">
                Você não tem permissão para {ehNova ? "criar" : "editar"}{" "}
                missões.
             </p>
+         )}
+         {temApuracao && sujo && (
+            <Alert tone="warning">
+               <strong>Alterações não salvas.</strong> Os valores abaixo são da
+               última apuração salva e serão recalculados ao salvar.
+            </Alert>
+         )}
+
+         {temApuracao && (
+            <dl
+               aria-label="Apuração salva"
+               className={`${CARTAO} flex flex-wrap gap-x-7 gap-y-2 p-3.5 text-xs`}
+            >
+               {[
+                  ["Percentual do soldo", apurado.percentual],
+                  ["Multiplicador", apurado.multiplicador.replace(".", ",")],
+                  [
+                     "Dias contados",
+                     apurado.trechos.reduce((n, t) => n + t.dias_contados, 0),
+                  ],
+               ].map(([rotulo, valor]) => (
+                  <div key={rotulo}>
+                     <dt className="text-slate-600">{rotulo}</dt>
+                     <dd
+                        className={`text-base font-bold tabular-nums ${sujo ? "text-slate-500" : "text-slate-900"}`}
+                     >
+                        {valor}
+                     </dd>
+                  </div>
+               ))}
+            </dl>
          )}
 
          {/* Travado no envio: missão nova troca de tela no sucesso e descartaria
              o que fosse digitado depois do clique. */}
          <fieldset disabled={salvando} className="min-w-0 space-y-2">
-            <SectionWrapper title="Descrição">
-               <Label htmlFor="missao-desc" className="sr-only">
-                  Descrição
-               </Label>
-               <TextInput
+            <div className={`${CARTAO} p-3.5`}>
+               <Field
                   id="missao-desc"
-                  value={descricao}
-                  onChange={(e) => setDescricao(e.target.value)}
-                  placeholder="OS 168-BAGL-26042026"
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  color={erros.descricao ? "failure" : undefined}
-                  disabled={!podeSalvar}
-               />
-               {erros.descricao && (
-                  <p className="mt-1 text-xs text-red-600" role="alert">
-                     {erros.descricao}
-                  </p>
-               )}
-            </SectionWrapper>
+                  label="Descrição"
+                  error={
+                     erros.descricao ? { message: erros.descricao } : undefined
+                  }
+               >
+                  <Input
+                     value={descricao}
+                     onChange={(e) => setDescricao(e.target.value)}
+                     placeholder="OS 168-BAGL-26042026"
+                     disabled={!podeSalvar}
+                  />
+               </Field>
+            </div>
 
-            <SectionWrapper
-               title="Trechos"
-               action={
-                  podeSalvar && (
-                     <button
-                        type="button"
+            <section
+               ref={trechosRef}
+               aria-labelledby="gle-trechos"
+               className={CARTAO}
+            >
+               <div className="flex items-center gap-2 border-b border-slate-200 px-3.5 py-2">
+                  <h2
+                     id="gle-trechos"
+                     className="text-sm font-bold text-slate-900"
+                  >
+                     Trechos
+                  </h2>
+                  {podeSalvar && (
+                     <Button
+                        variant="outline"
+                        size="xs"
+                        className="ml-auto"
+                        aria-label="Adicionar trecho"
                         onClick={() =>
                            setTrechos((ts) => [...ts, novoTrecho()])
                         }
-                        className="group text-primary-600 hover:text-primary-700 flex items-center gap-1.5 text-xs font-semibold transition-all"
                      >
-                        <HiPlus className="h-3.5 w-3.5 transition-transform group-hover:scale-110" />
+                        <HiPlus aria-hidden />
                         Adicionar
-                     </button>
-                  )
-               }
-            >
-               <div className="space-y-2">
-                  {trechos.map((trecho) => (
+                     </Button>
+                  )}
+               </div>
+               <ul className="divide-y divide-slate-200">
+                  {trechos.map((trecho, i) => (
                      <TrechoRow
                         key={trecho.uid}
                         trecho={trecho}
-                        localidades={localidades ?? []}
+                        numero={i + 1}
+                        locais={locais}
+                        carregandoLocais={!localidades && !erroLocalidades}
+                        apurado={apuracaoDe(trecho)}
+                        temApuracao={temApuracao}
                         erro={erros[trecho.uid]}
-                        podeRemover={trechos.length > 1 && podeSalvar}
+                        podeSalvar={podeSalvar}
                         onChange={(patch) =>
                            setTrechos((ts) =>
                               ts.map((t) =>
@@ -357,76 +484,40 @@ export function MissaoEditor({ missaoId }: MissaoEditorProps) {
                               )
                            )
                         }
-                        onRemove={() =>
-                           setTrechos((ts) =>
-                              ts.filter((t) => t.uid !== trecho.uid)
-                           )
+                        onRemove={
+                           trechos.length > 1 && podeSalvar
+                              ? () => tirarTrecho(trecho.uid, i)
+                              : undefined
                         }
                      />
                   ))}
-               </div>
+               </ul>
                {erros.trechos && (
-                  <p className="mt-2 text-xs text-red-600" role="alert">
+                  <p className="px-3.5 py-2 text-xs text-red-600" role="alert">
                      {erros.trechos}
                   </p>
                )}
-               {/* Sem a lista de localidades o seletor do trecho fica vazio:
-                diz por quê, em vez de parecer que nada está cadastrado. */}
+               {/* Sem a lista o seletor do trecho fica vazio: diz por quê, em
+                   vez de parecer que nada está cadastrado. */}
                {erroLocalidades && !localidades && (
                   <StaleNotice
                      role="alert"
-                     className="mt-2"
+                     className="m-2"
                      message="Não foi possível carregar as localidades"
                      onRetry={() => recarregarLocalidades()}
                      retrying={buscandoLocalidades}
                   />
                )}
-            </SectionWrapper>
+            </section>
 
-            <SectionWrapper
-               title="Militares"
-               action={
-                  podeSalvar && (
-                     <Button
-                        type="button"
-                        color="light"
-                        size="xs"
-                        onClick={() => setBuscaMilitarAberta(true)}
-                        disabled={buscaMilitarAberta}
-                        aria-label="Adicionar militar"
-                        aria-expanded={buscaMilitarAberta}
-                        aria-haspopup="dialog"
-                        className="text-primary-600 hover:text-primary-700 h-[24px] px-2"
-                     >
-                        <HiPlus className="h-3.5 w-3.5 sm:mr-1.5" />
-                        <span>Adicionar</span>
-                     </Button>
-                  )
-               }
-            >
-               <MilitaresPicker
-                  selecionados={militares}
-                  onChange={setMilitares}
-                  buscaAberta={buscaMilitarAberta}
-                  onBuscaAbertaChange={setBuscaMilitarAberta}
-                  podeSalvar={podeSalvar}
-               />
-               {erros.militares && (
-                  <p className="mt-1 text-xs text-red-600" role="alert">
-                     {erros.militares}
-                  </p>
-               )}
-            </SectionWrapper>
+            <MilitaresPicker
+               selecionados={militares}
+               apurados={apurado?.militares}
+               onChange={setMilitares}
+               podeSalvar={podeSalvar}
+               erro={erros.militares}
+            />
          </fieldset>
-
-         {apurado && !ehNova && (
-            <>
-               <h2 className="px-1 pt-2 text-xs font-semibold text-slate-700">
-                  Apuração salva
-               </h2>
-               <ResultadoGle calculo={apurado} />
-            </>
-         )}
 
          <ValidationModal
             show={showValidationModal}

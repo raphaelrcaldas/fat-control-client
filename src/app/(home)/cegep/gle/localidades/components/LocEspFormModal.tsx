@@ -1,347 +1,329 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useEffect, useState } from "react";
-import {
-   Button,
-   Label,
-   Modal,
-   ModalBody,
-   ModalFooter,
-   ModalHeader,
-   Select,
-   Spinner,
-} from "flowbite-react";
-import clsx from "clsx";
-import { HiOutlineLocationMarker, HiSearch, HiTrash } from "react-icons/hi";
+import { useRef, useState, type ComponentProps } from "react";
+import { flushSync } from "react-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { HiPlus, HiX } from "react-icons/hi";
+import { TbMapPin } from "react-icons/tb";
 
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { cn } from "@/lib/utils";
+
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { JanelaCadastro } from "@/components/lista/CadastroDialog";
 import { SearchLocal } from "@/components/location/SearchLocal";
-import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { GRUPO_A, GRUPO_B, type LocEsp } from "services/routes/cegep/gle";
-
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
-   createEmptyForm,
-   formFromLocEsp,
-   FUSOS,
-   toPayload,
-   validateForm,
-   type LocEspFormState,
-} from "../helpers/locEspForm";
-import { IcaoInput } from "./IcaoInput";
+   useCreateLocalidade,
+   useDeleteLocalidade,
+   useUpdateLocalidade,
+} from "@/hooks/queries/useGle";
+import {
+   fusoLabel,
+   GRUPO_A,
+   GRUPO_B,
+   grupoLetra,
+   type LocEsp,
+} from "services/routes/cegep/gle";
 
-interface LocEspFormModalProps {
-   show: boolean;
-   /** `null` = criação. */
-   localidade: LocEsp | null;
-   isSaving: boolean;
-   isDeleting: boolean;
-   onClose: () => void;
-   onSave: (payload: ReturnType<typeof toPayload>) => Promise<void>;
-   onDelete: (id: number) => Promise<void>;
+import { LABELS } from "../localidadeErrors";
+
+const FUSOS = [-5, -4, -3, -2];
+
+const schema = z.object({
+   cidade_id: z
+      .number()
+      .nullable()
+      .refine((v) => v !== null, "Selecione o município."),
+   cidade: z.string(),
+   grupo: z.number(),
+   fuso: z.number(),
+   // Sem ICAO a localidade não serve à pesquisa: é ele que a liga à etapa.
+   icaos: z
+      .array(z.string())
+      .min(
+         1,
+         "Cadastre ao menos um ICAO — sem ele a localidade não aparece na pesquisa de etapas."
+      ),
+   // Digitado e não adicionado: salvar assim o perderia em silêncio.
+   rascunho: z
+      .string()
+      .refine(
+         (v) => !v.trim(),
+         "Adicione o ICAO digitado à lista, ou apague o campo."
+      ),
+});
+
+/** O mesmo formato do banco e da API: quatro letras. */
+function erroDoIcao(icao: string, existentes: string[]) {
+   if (!icao) return "Informe o código ICAO.";
+   if (!/^[A-Z]{4}$/.test(icao)) {
+      return "O ICAO tem 4 letras, sem números (ex.: SBEG).";
+   }
+   if (existentes.includes(icao)) return "Este ICAO já está na lista.";
 }
 
 export function LocEspFormModal({
-   show,
    localidade,
-   isSaving,
-   isDeleting,
    onClose,
-   onSave,
-   onDelete,
-}: LocEspFormModalProps) {
-   const [form, setForm] = useState<LocEspFormState>(createEmptyForm);
-   const [errors, setErrors] = useState<Record<string, string>>({});
-   const [showBuscaCidade, setShowBuscaCidade] = useState(false);
-   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
-
-   const isEdicao = localidade !== null;
+   finalFocus,
+}: {
+   /** `null` = criação. */
+   localidade: LocEsp | null;
+   onClose: () => void;
+   finalFocus?: ComponentProps<typeof JanelaCadastro>["finalFocus"];
+}) {
+   const criar = useCreateLocalidade();
+   const atualizar = useUpdateLocalidade();
+   const remover = useDeleteLocalidade();
    const { hasPerm } = usePermBased();
-   const podeSalvar = hasPerm("cegep.gle", isEdicao ? "update" : "create");
+   const readOnly = !!localidade && !hasPerm("cegep.gle", "update");
+   const [buscando, setBuscando] = useState(false);
+   const listaRef = useRef<HTMLDivElement>(null);
+   const icaoRef = useRef<HTMLInputElement>(null);
 
-   // Reidrata ao abrir: o modal é montado uma vez e reaproveitado entre
-   // itens, então sem isto o segundo clique mostraria o primeiro registro.
-   useEffect(() => {
-      if (!show) return;
-      setForm(localidade ? formFromLocEsp(localidade) : createEmptyForm());
-      setErrors({});
-   }, [show, localidade]);
+   const form = useForm({
+      resolver: zodResolver(schema),
+      defaultValues: {
+         cidade_id: localidade?.cidade_id ?? (null as number | null),
+         cidade: localidade
+            ? `${localidade.cidade.nome} - ${localidade.cidade.uf}`
+            : "",
+         grupo: localidade?.grupo ?? GRUPO_A,
+         fuso: localidade?.fuso ?? -3,
+         icaos: localidade?.icaos ?? [],
+         rascunho: "",
+      },
+   });
+   const { errors, isSubmitted } = form.formState;
+   const cidade = form.watch("cidade");
+   const icaos = form.watch("icaos");
+   const rascunho = form.watch("rascunho");
+   const grava = { shouldDirty: true, shouldValidate: isSubmitted };
 
-   function patch(dados: Partial<LocEspFormState>) {
-      setForm((atual) => ({ ...atual, ...dados }));
+   function adicionar() {
+      const icao = rascunho.trim();
+      const problema = erroDoIcao(icao, icaos);
+      if (problema) {
+         form.setError("rascunho", { message: problema });
+         return;
+      }
+      form.setValue("rascunho", "", { shouldDirty: true });
+      form.clearErrors("rascunho");
+      form.setValue("icaos", [...icaos, icao], grava);
    }
 
-   async function handleSubmit() {
-      const problemas = validateForm(form);
-      setErrors(problemas);
-      if (Object.keys(problemas).length > 0) return;
-      await onSave(toPayload(form));
+   function tirar(indice: number) {
+      flushSync(() =>
+         form.setValue(
+            "icaos",
+            icaos.filter((_, i) => i !== indice),
+            grava
+         )
+      );
+      const botoes = listaRef.current!.querySelectorAll("button");
+      (botoes[Math.min(indice, botoes.length - 1)] ?? icaoRef.current)?.focus();
    }
+
+   const payload = ({
+      cidade_id,
+      grupo,
+      fuso,
+      icaos,
+   }: z.infer<typeof schema>) => ({
+      cidade_id: cidade_id!,
+      grupo,
+      fuso,
+      icaos,
+   });
+   // Mensagem do servidor por item vem como `icaos.0`.
+   const erroIcao =
+      errors.rascunho?.message ??
+      errors.icaos?.message ??
+      (errors.icaos as { message?: string }[] | undefined)?.find?.(Boolean)
+         ?.message;
 
    return (
-      <>
-         <Modal
-            show={show}
-            onClose={isSaving || isDeleting ? undefined : onClose}
-            size="md"
-            // com janela por cima, o Esc é dela
-            dismissible={
-               !isSaving &&
-               !isDeleting &&
-               !showBuscaCidade &&
-               !showConfirmDelete
-            }
-         >
-            <ModalHeader>
-               <span className="block text-base sm:text-lg">
-                  {isEdicao ? "Editar localidade" : "Nova localidade especial"}
+      <JanelaCadastro
+         titulo={localidade ? "Editar localidade" : "Nova localidade especial"}
+         form={form}
+         novo={!localidade}
+         rotulos={LABELS.fields}
+         itens={LABELS.arrays}
+         readOnly={readOnly}
+         finalFocus={finalFocus}
+         salvar={(dados) =>
+            localidade
+               ? atualizar.mutateAsync({
+                    id: localidade.id,
+                    data: payload(dados),
+                 })
+               : criar.mutateAsync(payload(dados))
+         }
+         salvo={`Localidade ${localidade ? "atualizada" : "cadastrada"}.`}
+         exclusao={
+            localidade && hasPerm("cegep.gle", "delete")
+               ? {
+                    titulo: "Remover localidade especial",
+                    descricao: (
+                       <>
+                          Remover <strong>{localidade.cidade.nome}</strong> da
+                          lista de localidades especiais? Os aeródromos
+                          vinculados ({localidade.icaos.join(", ") || "nenhum"})
+                          saem junto, e as etapas que passaram por lá deixam de
+                          ser identificadas na pesquisa.
+                       </>
+                    ),
+                    excluir: () => remover.mutateAsync(localidade.id),
+                    excluido: "Localidade removida.",
+                 }
+               : undefined
+         }
+         onClose={onClose}
+      >
+         <div className="space-y-2">
+            <p className="text-xs font-semibold">Município</p>
+            <Button
+               variant="outline"
+               aria-describedby={errors.cidade_id ? "loc-erro" : undefined}
+               onClick={() => setBuscando(true)}
+               className={cn(
+                  "h-[34px] w-full justify-start rounded px-2 text-xs font-normal",
+                  errors.cidade_id && "border-red-500"
+               )}
+            >
+               <TbMapPin aria-hidden />
+               <span className="sr-only">Município: </span>
+               <span className="min-w-0 flex-1 truncate text-left">
+                  {cidade || "Nenhum município selecionado"}
                </span>
-            </ModalHeader>
+               {!readOnly && (
+                  <span className="text-slate-500">
+                     {cidade ? "Trocar" : "Buscar"}
+                  </span>
+               )}
+            </Button>
+            {errors.cidade_id && (
+               <p id="loc-erro" role="alert" className="text-xs text-red-600">
+                  {errors.cidade_id.message}
+               </p>
+            )}
+         </div>
 
-            <ModalBody>
-               <div className="space-y-3.5">
-                  {/* Município */}
-                  <div>
-                     <Label htmlFor="cidade" className="mb-1 block text-xs">
-                        Município
-                     </Label>
-                     {/* Botão, não input readOnly: o campo não recebe
-                         digitação — abre a busca. Um input somente-leitura
-                         ainda recebe foco de digitação e o Flowbite o pinta
-                         como campo em erro. */}
-                     <div className="flex gap-2">
-                        <button
-                           id="cidade"
-                           type="button"
-                           onClick={() => setShowBuscaCidade(true)}
-                           className={clsx(
-                              "flex min-h-[34px] min-w-0 flex-1 items-center gap-2 rounded border bg-white p-2 text-left text-xs transition-colors",
-                              "focus:border-primary-500 focus:ring-primary-500 focus:ring-1 focus:outline-none",
-                              errors.cidade_id
-                                 ? "border-red-500 text-red-900"
-                                 : "border-gray-300 hover:border-slate-400"
-                           )}
-                           aria-invalid={errors.cidade_id ? true : undefined}
-                        >
-                           <HiOutlineLocationMarker className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                           <span
-                              className={clsx(
-                                 "truncate",
-                                 form.cidade_label
-                                    ? "text-slate-900"
-                                    : "text-slate-500"
-                              )}
-                           >
-                              {form.cidade_label ||
-                                 "Nenhum município selecionado"}
-                           </span>
-                        </button>
-                        <Button
-                           size="sm"
-                           className="text-xs"
-                           type="button"
-                           color="light"
-                           onClick={() => setShowBuscaCidade(true)}
-                           aria-label="Buscar município"
-                        >
-                           <HiSearch className="h-4 w-4 sm:mr-2" />
-                           <span className="hidden sm:inline">Buscar</span>
-                        </Button>
-                     </div>
-                     {errors.cidade_id && (
-                        <p className="mt-1 text-xs text-red-600" role="alert">
-                           {errors.cidade_id}
-                        </p>
-                     )}
-                  </div>
+         <div className="grid grid-cols-2 gap-3">
+            <Field id="loc-grupo" label="Grupo" error={errors.grupo}>
+               <NativeSelect
+                  {...form.register("grupo", { valueAsNumber: true })}
+               >
+                  {[GRUPO_A, GRUPO_B].map((g) => (
+                     <option key={g} value={g}>
+                        {grupoLetra(g)}
+                     </option>
+                  ))}
+               </NativeSelect>
+            </Field>
+            <Field id="loc-fuso" label="Fuso horário" error={errors.fuso}>
+               <NativeSelect
+                  {...form.register("fuso", { valueAsNumber: true })}
+               >
+                  {FUSOS.map((f) => (
+                     <option key={f} value={f}>
+                        {fusoLabel(f)}
+                     </option>
+                  ))}
+               </NativeSelect>
+            </Field>
+         </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
-                     {/* Grupo */}
-                     <div>
-                        <Label htmlFor="grupo" className="mb-1 block text-xs">
-                           Grupo
-                        </Label>
-                        <Select
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="grupo"
-                           value={form.grupo}
-                           onChange={(e) =>
-                              patch({ grupo: Number(e.target.value) })
-                           }
-                           color={errors.grupo ? "failure" : undefined}
-                        >
-                           <option value={GRUPO_A}>A</option>
-                           <option value={GRUPO_B}>B</option>
-                        </Select>
-                        {errors.grupo && (
-                           <p
-                              className="mt-1 text-xs text-red-600"
-                              role="alert"
-                           >
-                              {errors.grupo}
-                           </p>
-                        )}
-                     </div>
-
-                     {/* Fuso */}
-                     <div>
-                        <Label htmlFor="fuso" className="mb-1 block text-xs">
-                           Fuso horário
-                        </Label>
-                        <Select
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="fuso"
-                           value={form.fuso}
-                           onChange={(e) =>
-                              patch({ fuso: Number(e.target.value) })
-                           }
-                           color={errors.fuso ? "failure" : undefined}
-                        >
-                           {FUSOS.map((f) => (
-                              <option key={f} value={f}>
-                                 UTC−{Math.abs(f)}
-                              </option>
-                           ))}
-                        </Select>
-                        {errors.fuso && (
-                           <p
-                              className="mt-1 text-xs text-red-600"
-                              role="alert"
-                           >
-                              {errors.fuso}
-                           </p>
-                        )}
-                     </div>
-                  </div>
-
-                  {/* ICAOs */}
-                  <div>
-                     <Label htmlFor="icao" className="mb-1 block text-xs">
-                        Aeródromos (ICAO)
-                     </Label>
-                     <IcaoInput
-                        value={form.icaos}
-                        onChange={(icaos) => {
-                           patch({ icaos });
-                           if (errors.icaos) {
-                              setErrors((e) => {
-                                 const { icaos: _, ...resto } = e;
-                                 return resto;
-                              });
-                           }
+         <div className="space-y-2">
+            {!readOnly && (
+               <div className="flex items-start gap-2">
+                  <Field
+                     id="loc-icao"
+                     label="Aeródromos (ICAO)"
+                     error={erroIcao ? { message: erroIcao } : undefined}
+                     className="flex-1"
+                  >
+                     <Input
+                        ref={icaoRef}
+                        className="font-mono uppercase"
+                        placeholder="SBEG"
+                        maxLength={4}
+                        autoComplete="off"
+                        value={rascunho}
+                        onChange={(e) => {
+                           form.setValue(
+                              "rascunho",
+                              e.target.value.toUpperCase(),
+                              { shouldDirty: true }
+                           );
+                           form.clearErrors("rascunho");
                         }}
-                        error={errors.icaos}
-                        disabled={isSaving}
+                        // Enter pertence ao item da lista, não ao formulário.
+                        onKeyDown={(e) => {
+                           if (e.key !== "Enter") return;
+                           e.preventDefault();
+                           adicionar();
+                        }}
                      />
-                  </div>
-               </div>
-               {!podeSalvar && (
-                  <p className="mt-4 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                     Você não tem permissão para{" "}
-                     {isEdicao ? "editar" : "cadastrar"} localidades. Os dados
-                     acima estão disponíveis apenas para consulta.
-                  </p>
-               )}
-            </ModalBody>
-
-            <ModalFooter className="justify-between">
-               {isEdicao ? (
-                  <PermBased resource="cegep.gle" requiredPerm="delete">
-                     <Button
-                        size="sm"
-                        color="light"
-                        onClick={() => setShowConfirmDelete(true)}
-                        disabled={isSaving || isDeleting}
-                        className="text-xs text-red-600"
-                        aria-label="Excluir localidade"
-                     >
-                        <HiTrash className="h-4 w-4 sm:mr-2" />
-                        <span className="hidden sm:inline">Excluir</span>
-                     </Button>
-                  </PermBased>
-               ) : (
-                  <span />
-               )}
-
-               <div className="flex gap-2">
+                  </Field>
+                  {/* `aria-disabled`: desabilitado de fato, perderia o foco. */}
                   <Button
-                     color="light"
-                     size="sm"
-                     className="text-xs"
-                     onClick={onClose}
-                     disabled={isSaving}
+                     variant="outline"
+                     aria-label="Adicionar ICAO à lista"
+                     aria-disabled={!rascunho}
+                     onClick={() => rascunho && adicionar()}
+                     className="mt-6 h-[34px] gap-1.5 rounded-md px-3 text-xs aria-disabled:opacity-50"
                   >
-                     {podeSalvar ? "Cancelar" : "Fechar"}
+                     <HiPlus aria-hidden />
+                     <span className="max-sm:sr-only">Adicionar</span>
                   </Button>
-                  {/* Gate pelo modo: quem tem `create` e não `update` (ou o
-                      inverso) não deve ver um Salvar que o backend vai
-                      recusar com 403. Escondido, não desabilitado — e o
-                      aviso abaixo diz por quê, em vez de deixar o usuário
-                      preencher tudo para perder o trabalho. */}
-                  <PermBased
-                     resource="cegep.gle"
-                     requiredPerm={isEdicao ? "update" : "create"}
-                  >
-                     <Button
-                        size="sm"
-                        className="text-xs"
-                        color="primary"
-                        onClick={handleSubmit}
-                        disabled={isSaving}
-                        aria-busy={isSaving}
-                     >
-                        {isSaving && (
-                           <Spinner size="sm" color="white" className="mr-2" />
-                        )}
-                        {isSaving
-                           ? "Salvando…"
-                           : isEdicao
-                             ? "Salvar"
-                             : "Cadastrar"}
-                     </Button>
-                  </PermBased>
                </div>
-            </ModalFooter>
-         </Modal>
+            )}
+            {readOnly && <p className="text-xs font-semibold">Aeródromos</p>}
+            <div ref={listaRef} className="flex flex-wrap gap-1.5">
+               {icaos.map((icao, i) => (
+                  <span
+                     key={icao}
+                     className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 py-0.5 pr-0.5 pl-2 font-mono text-xs font-semibold text-slate-700"
+                  >
+                     {icao}
+                     {readOnly ? (
+                        <span className="w-1" />
+                     ) : (
+                        <button
+                           type="button"
+                           aria-label={`Remover ${icao}`}
+                           onClick={() => tirar(i)}
+                           className="focus-visible:ring-primary grid size-6 place-items-center rounded text-slate-500 outline-hidden hover:bg-red-50 hover:text-red-700 focus-visible:ring-2"
+                        >
+                           <HiX aria-hidden className="size-3.5" />
+                        </button>
+                     )}
+                  </span>
+               ))}
+            </div>
+         </div>
+
+         {readOnly && (
+            <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+               Você não tem permissão para editar localidades. Os dados acima
+               estão disponíveis apenas para consulta.
+            </p>
+         )}
 
          <SearchLocal
-            show={showBuscaCidade}
-            setShow={setShowBuscaCidade}
+            show={buscando}
+            setShow={setBuscando}
             setLocal={(local) => {
-               patch({
-                  cidade_id: local.codigo,
-                  cidade_label: `${local.nome} - ${local.uf}`,
-               });
-               setErrors((e) => {
-                  const { cidade_id: _, ...resto } = e;
-                  return resto;
-               });
+               form.setValue("cidade", `${local.nome} - ${local.uf}`, grava);
+               form.setValue("cidade_id", local.codigo, grava);
             }}
          />
-
-         <ConfirmModal
-            show={showConfirmDelete}
-            onClose={() => setShowConfirmDelete(false)}
-            onConfirm={async () => {
-               if (!localidade) return;
-               await onDelete(localidade.id);
-               setShowConfirmDelete(false);
-            }}
-            title="Remover localidade especial"
-            description={
-               <>
-                  Remover <strong>{localidade?.cidade.nome}</strong> da lista de
-                  localidades especiais? Os aeródromos vinculados (
-                  {localidade?.icaos.join(", ") || "nenhum"}) saem junto, e as
-                  etapas que passaram por lá deixam de ser identificadas na
-                  pesquisa.
-               </>
-            }
-            confirmButtonText="Remover"
-            isLoading={isDeleting}
-         />
-      </>
+      </JanelaCadastro>
    );
 }

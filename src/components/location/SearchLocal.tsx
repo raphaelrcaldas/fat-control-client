@@ -1,13 +1,20 @@
 import clsx from "clsx";
-import { Modal, ModalBody, ModalHeader, TextInput } from "flowbite-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { IoMdSearch } from "react-icons/io";
 import { MdLocationCity } from "react-icons/md";
 import { CityResultRow } from "./CityResultRow";
 import { CityResultSkeleton } from "./CityResultSkeleton";
 import { type CityFetcher, useCitySearch } from "./useCitySearch";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Input } from "@/components/ui/input";
 
 interface Local {
    codigo: number;
@@ -35,6 +42,7 @@ export function SearchLocal({
    allowEmpty = false,
 }: SearchLocalProps) {
    const [searchCity, setSearchCity] = useState("");
+   const inputRef = useRef<HTMLInputElement>(null);
 
    const {
       maisUsadas,
@@ -59,34 +67,31 @@ export function SearchLocal({
       }
    }, [show]);
 
-   function onClose() {
+   function onSetLocal(local: Local) {
+      setLocal(local);
       setShow(false);
    }
 
-   function onSetLocal(local: Local) {
-      setLocal(local);
-      onClose();
-   }
-
    return (
-      <Modal size="xl" show={show} onClose={onClose} dismissible>
-         <ModalHeader className="border-b border-slate-200 pb-4">
-            <div className="flex items-center gap-2">
-               <MdLocationCity className="text-primary-600 size-5" />
-               <span className="text-base font-semibold text-gray-800 sm:text-lg">
+      <Dialog open={show} onOpenChange={setShow}>
+         <DialogContent size="2xl" initialFocus={inputRef}>
+            <DialogHeader>
+               <DialogTitle className="flex items-center gap-2">
+                  <MdLocationCity
+                     aria-hidden
+                     className="text-primary-600 size-5"
+                  />
                   Buscar Cidade
-               </span>
-            </div>
-         </ModalHeader>
-         <ModalBody className="p-5">
-            <div className="space-y-3.5">
-               <TextInput
-                  autoFocus
+               </DialogTitle>
+            </DialogHeader>
+            <DialogBody className="space-y-3.5 p-5">
+               <Input
+                  ref={inputRef}
+                  icon={IoMdSearch}
+                  aria-label="Nome da cidade"
                   placeholder="Digite o nome da cidade..."
                   value={searchCity}
                   onChange={(e) => setSearchCity(e.target.value)}
-                  sizing="md"
-                  icon={IoMdSearch}
                />
 
                <div className="overflow-hidden rounded border border-slate-200 shadow-sm">
@@ -146,9 +151,9 @@ export function SearchLocal({
                         : " cidades encontradas"}
                   </p>
                )}
-            </div>
-         </ModalBody>
-      </Modal>
+            </DialogBody>
+         </DialogContent>
+      </Dialog>
    );
 }
 

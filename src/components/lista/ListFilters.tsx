@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type MouseEvent } from "react";
 import { HiFilter, HiSearch, HiX } from "react-icons/hi";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Badge } from "@/components/ui/badge";
@@ -15,14 +15,18 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
+import { cn } from "@/lib/utils";
 
 type ListFiltersProps = {
-   busca: {
+   busca?: {
       label: string;
       placeholder: string;
       value: string;
       onChange: (value: string) => void;
    };
+   /** No lugar da busca, em tela sem ela: o filtro que fica sempre à vista. */
+   antes?: ReactNode;
+   className?: string;
    /** Recorte Ativos/Inativos. */
    situacao?: {
       label: string;
@@ -47,6 +51,8 @@ type ListFiltersProps = {
  */
 export function ListFilters({
    busca,
+   antes,
+   className,
    situacao,
    children,
    chips,
@@ -56,12 +62,32 @@ export function ListFilters({
 }: ListFiltersProps) {
    const compacto = useAbaixoDe("md");
    const verRef = useRef<HTMLButtonElement>(null);
+   const raizRef = useRef<HTMLDivElement>(null);
    const [painelAberto, setPainelAberto] = useState(false);
 
    // O recorte Ativos/Inativos entra na conta: fechado o painel, o número é a
    // única pista de que a lista não está no padrão.
    const escolhas = chips.length + (situacao && !situacao.ativos ? 1 : 0);
-   const temFiltro = escolhas > 0 || busca.value !== "";
+   const temFiltro = escolhas > 0 || !!busca?.value;
+
+   // Pelo teclado (`detail` 0), a etiqueta que some levaria o foco com ela: vai
+   // para a seguinte ou, sem nenhuma, para o primeiro campo. Data não serve: ela
+   // guarda os limites de antes enquanto tem o foco.
+   const passarFoco = (
+      e: MouseEvent<HTMLButtonElement>,
+      somemTodas: boolean
+   ) => {
+      if (e.detail !== 0) return;
+      const campo = raizRef.current?.querySelector<HTMLElement>(
+         "input:not([type=date]), select"
+      );
+      const seguinte = e.currentTarget.nextElementSibling as HTMLElement | null;
+      (somemTodas ? campo : seguinte)?.focus();
+      // A seguinte pode sumir junto (as duas datas de um período).
+      setTimeout(() => {
+         if (document.activeElement === document.body) campo?.focus();
+      });
+   };
 
    const campos = (
       <>
@@ -83,18 +109,25 @@ export function ListFilters({
    );
 
    return (
-      <div className="space-y-3 border-b border-slate-200 p-3">
+      <div
+         ref={raizRef}
+         className={cn("space-y-3 border-b border-slate-200 p-3", className)}
+      >
          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-               <Input
-                  icon={HiSearch}
-                  type="search"
-                  aria-label={busca.label}
-                  placeholder={busca.placeholder}
-                  value={busca.value}
-                  onChange={(e) => busca.onChange(e.target.value)}
-               />
-            </div>
+            {busca ? (
+               <div className="min-w-0 flex-1">
+                  <Input
+                     icon={HiSearch}
+                     type="search"
+                     aria-label={busca.label}
+                     placeholder={busca.placeholder}
+                     value={busca.value}
+                     onChange={(e) => busca.onChange(e.target.value)}
+                  />
+               </div>
+            ) : (
+               <div className="min-w-0 max-md:flex-1">{antes}</div>
+            )}
             {compacto ? (
                <Button
                   variant="outline"
@@ -153,7 +186,10 @@ export function ListFilters({
                   <button
                      key={key}
                      type="button"
-                     onClick={onRemove}
+                     onClick={(e) => {
+                        passarFoco(e, escolhas === 1 && !busca?.value);
+                        onRemove();
+                     }}
                      aria-label={`Remover filtro ${label}`}
                      title={`Remover filtro ${label}`}
                      className="focus-visible:outline-primary-600 group inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 py-1 pr-1.5 pl-2 text-xs leading-5 font-medium text-slate-700 transition-colors outline-none hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
@@ -164,7 +200,10 @@ export function ListFilters({
                ))}
                <button
                   type="button"
-                  onClick={onClear}
+                  onClick={(e) => {
+                     passarFoco(e, true);
+                     onClear();
+                  }}
                   className="focus-visible:outline-primary-600 rounded px-2 py-1 text-xs leading-5 font-medium text-slate-500 underline-offset-2 outline-none hover:text-slate-800 hover:underline focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
                >
                   Limpar filtros

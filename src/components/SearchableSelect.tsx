@@ -43,6 +43,8 @@ type SearchableSelectProps = {
    id?: string;
    /** Borda de erro (campo obrigatorio vazio, por ex.). */
    invalid?: boolean;
+   /** `id` da mensagem de erro. */
+   describedBy?: string;
    /** Opcoes ainda carregando: skeleton no lugar do texto, sem abrir. */
    loading?: boolean;
 };
@@ -57,6 +59,7 @@ export function SearchableSelect({
    clearable = false,
    id,
    invalid = false,
+   describedBy,
    loading = false,
 }: SearchableSelectProps) {
    const [isOpen, setIsOpen] = useState(false);
@@ -376,6 +379,7 @@ export function SearchableSelect({
             id={id}
             type="button"
             aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
             aria-busy={loading || undefined}
             aria-haspopup="listbox"
             aria-expanded={isOpen}

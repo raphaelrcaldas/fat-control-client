@@ -29,6 +29,7 @@ vi.mock("@/app/context/toast", () => ({
 }));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
+   PermBased: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("@/hooks/queries/useGle", () => ({
    useMissaoGle: () => ({ data: m.missao, isLoading: false, isError: false }),
@@ -72,33 +73,25 @@ vi.mock("@/app/(home)/cegep/gle/missoes/components/TrechoRow", () => ({
       </button>
    ),
 }));
-vi.mock("@/app/(home)/cegep/gle/missoes/components/ResultadoGle", () => ({
-   ResultadoGle: () => null,
-}));
-vi.mock("@/app/(home)/cegep/gle/missoes/components/MissaoGleActionBar", () => ({
-   MissaoGleActionBar: (p: { onSave: () => void; onDelete: () => void }) => (
-      <>
-         <button onClick={p.onSave}>Salvar</button>
-         <button onClick={p.onDelete}>Excluir</button>
-      </>
-   ),
-}));
-
 import { MissaoEditor } from "@/app/(home)/cegep/gle/missoes/MissaoEditor";
 
 const gravada = {
    id: 1,
    descricao: "OS 1",
+   multiplicador: "0.1",
+   percentual: "10,00%",
    trechos: [
       {
          loc_esp_id: 3,
          chegada: "2026-03-01T08:00:00",
          afastamento: "2026-03-02T08:00:00",
+         dias_contados: 2,
+         dias: [],
       },
    ],
    militares: [
-      { user_id: 7, p_g: "1s", nome_guerra: "a" },
-      { user_id: 8, p_g: "2s", nome_guerra: "b" },
+      { user_id: 7, p_g: "1s", nome_guerra: "a", soldo: "1", valor: "1" },
+      { user_id: 8, p_g: "2s", nome_guerra: "b", soldo: "1", valor: "1" },
    ],
 };
 
@@ -181,7 +174,7 @@ describe("saída do editor de GLE", () => {
          clicar("Militar");
       }
       expect(fecharAbaBloqueado()).toBe(true);
-      await act(async () => clicar("Salvar"));
+      await act(async () => clicar(id ? "Salvar" : "Criar missão"));
       expect(m.salvar).toHaveBeenCalledTimes(1);
       expect(fecharAbaBloqueado()).toBe(false);
    });

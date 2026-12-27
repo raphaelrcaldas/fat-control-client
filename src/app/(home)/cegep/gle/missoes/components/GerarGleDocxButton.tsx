@@ -12,6 +12,8 @@ import { HeaderAction } from "@/components/header/HeaderAction";
 
 interface GerarGleDocxButtonProps {
    missao: MissaoGle;
+   /** Com alteração por salvar, o documento sairia diferente da tela. */
+   disabled: boolean;
 }
 
 /**
@@ -37,7 +39,10 @@ function nomeDoArquivo(missao: MissaoGle): string {
  * pede já está na apuração salva, inclusive a identificação do documento,
  * que vem da descrição (a OS).
  */
-export function GerarGleDocxButton({ missao }: GerarGleDocxButtonProps) {
+export function GerarGleDocxButton({
+   missao,
+   disabled,
+}: GerarGleDocxButtonProps) {
    const { push: pushToast } = useToast();
    const [gerando, setGerando] = useState(false);
 
@@ -67,7 +72,7 @@ export function GerarGleDocxButton({ missao }: GerarGleDocxButtonProps) {
          busy={gerando}
          busyLabel="Gerando…"
          onClick={gerar}
-         disabled={gerando}
+         disabled={disabled || gerando}
       />
    );
 }

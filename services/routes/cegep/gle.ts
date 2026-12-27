@@ -44,28 +44,8 @@ export interface LocEsp extends LocEspBase {
    icaos: string[];
 }
 
-export interface GetLocEspParams {
-   grupo?: number;
-   uf?: string;
-   search?: string;
-}
-
-export async function getLocalidades(
-   params?: GetLocEspParams,
-   signal?: AbortSignal
-): Promise<LocEsp[]> {
-   const query: Record<string, string | number> = {};
-   if (params?.grupo !== undefined) query.grupo = params.grupo;
-   if (params?.uf) query.uf = params.uf;
-   if (params?.search?.trim()) query.search = params.search.trim();
-
-   const response = await request(
-      "GET",
-      gleRoute,
-      null,
-      Object.keys(query).length > 0 ? query : null,
-      signal
-   );
+export async function getLocalidades(signal?: AbortSignal): Promise<LocEsp[]> {
+   const response = await request("GET", gleRoute, null, null, signal);
    const json = await readApiData<ApiResponse<LocEsp[]>>(response);
    return json.data || [];
 }

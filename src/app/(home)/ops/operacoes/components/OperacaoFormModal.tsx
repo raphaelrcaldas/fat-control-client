@@ -136,7 +136,8 @@ export function OperacaoFormModal({ show, onClose, editing }: Props) {
             show={show}
             size="xl"
             onClose={isSubmitting ? undefined : onClose}
-            dismissible={!isSubmitting}
+            // com a busca de cidade por cima, o Esc e o toque são dela
+            dismissible={!isSubmitting && !showCidade}
          >
             <ModalHeader>
                <span className="block text-base sm:text-lg">

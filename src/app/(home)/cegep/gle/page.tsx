@@ -1,136 +1,153 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { TabItem, Tabs, type TabsRef } from "flowbite-react";
-import { HiSearch } from "react-icons/hi";
-import { TbClipboardList } from "react-icons/tb";
+import { useEffect, useRef, useState } from "react";
+import { FaPlus } from "react-icons/fa6";
 import { TbMapPin } from "react-icons/tb";
 
-import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
-
-import { MissoesPage } from "./missoes/MissoesPage";
-import { LocalidadesPage } from "./localidades/LocalidadesPage";
-import { PesquisaPage } from "./pesquisa/PesquisaPage";
-import { useAbaAtivaVisivel } from "@/hooks/useAbaAtivaVisivel";
+import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { HeaderAction } from "@/components/header/HeaderAction";
 import { PageHeader } from "@/components/header/PageHeader";
+import { Tabs } from "@/components/ui/tabs";
+import { useLocalidades, useMissoesGle } from "@/hooks/queries/useGle";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
+import { GRUPO_A, type LocEsp } from "services/routes/cegep/gle";
+import { contar } from "utils/plural";
 
-const TAB_NAMES = ["pesquisa", "missoes", "localidades"] as const;
+import { exclusaoDeMissao, focarAba } from "./components/foco";
+import { LocEspFormModal } from "./localidades/components/LocEspFormModal";
+import { LocalidadesPage, SEM_FILTRO } from "./localidades/LocalidadesPage";
+import { MissoesPage } from "./missoes/MissoesPage";
+import { PesquisaPage } from "./pesquisa/PesquisaPage";
+import { usePesquisa } from "./pesquisa/usePesquisa";
 
-// Mesmo tema de `cegep/missoes`: trilho ativo na escala primary da org,
-// linha única com scroll no mobile.
-const tabsTheme = {
-   base: "flex flex-col gap-0",
-   tablist: {
-      variant: {
-         default:
-            "flex flex-nowrap gap-1 overflow-x-auto rounded-t border-b border-slate-200 bg-slate-50 p-2 md:flex-wrap md:overflow-x-visible",
-      },
-      tabitem: {
-         base: "flex shrink-0 items-center justify-center whitespace-nowrap text-xs font-semibold transition-colors first:ml-0 focus:outline-none disabled:cursor-not-allowed disabled:text-gray-400",
-         variant: {
-            default: {
-               base: "rounded px-2.5 py-2.5 md:px-5",
-               active: {
-                  on: "bg-primary text-white shadow-sm",
-                  off: "text-slate-600 hover:bg-primary-600/10",
-               },
-            },
-         },
-      },
-   },
-   tabpanel: "p-2 sm:p-3.5",
-};
+const ABAS = ["pesquisa", "missoes", "localidades"] as const;
+type Aba = (typeof ABAS)[number];
 
 export default function GlePage() {
    const { searchParams, setParams } = useSearchParamsUpdater();
-
-   // `?tab=` ausente ou desconhecido cai na primeira aba — URL editada à mão
-   // ou link antigo não deixa a página sem aba ativa.
-   const activeTabName = searchParams.get("tab") ?? "";
-   const activeTabIndex = Math.max(
-      TAB_NAMES.indexOf(activeTabName as (typeof TAB_NAMES)[number]),
-      0
+   const daUrl = ABAS.find((a) => a === searchParams.get("tab")) ?? "pesquisa";
+   // `push`: trocar de aba é navegação, desfeita pelo voltar.
+   const [aba, setAba] = useEscolhaDaUrl<Aba>(daUrl, (valor) =>
+      setParams(
+         { tab: valor === "pesquisa" ? undefined : valor },
+         { push: true }
+      )
    );
 
-   // O `Tabs` do Flowbite lê `active` só no inicializador do `useState`: a
-   // prop não re-sincroniza. Sem isto, voltar no histórico mudaria a URL e
-   // deixaria a aba visível parada. O ref é a via oficial de sincronizar.
-   const tabsRef = useRef<TabsRef>(null);
-   const indiceAplicado = useRef(activeTabIndex);
+   const localidades = useLocalidades();
+   const pesquisa = usePesquisa(daUrl === "pesquisa", localidades.data);
+   const missoes = useMissoesGle(daUrl === "missoes");
+   // Aqui, e não na aba, para sobreviverem à troca de aba.
+   const [filtroLoc, setFiltroLoc] = useState(SEM_FILTRO);
+   const [aberta, setAberta] = useState<{ item: LocEsp | null } | null>(null);
+   const origemRef = useRef<HTMLElement | null>(null);
+
+   const abrirLocalidade = (item: LocEsp | null) => {
+      origemRef.current = document.activeElement as HTMLElement;
+      setAberta({ item });
+   };
 
    useEffect(() => {
-      if (indiceAplicado.current === activeTabIndex) return;
-      indiceAplicado.current = activeTabIndex;
-      tabsRef.current?.setActiveTab(activeTabIndex);
-   }, [activeTabIndex]);
+      if (!exclusaoDeMissao.feita) return;
+      exclusaoDeMissao.feita = false;
+      focarAba();
+   }, []);
 
-   function handleTabChange(index: number) {
-      // `setActiveTab` do ref dispara este mesmo callback: sem a guarda, a
-      // sincronização do voltar empilharia uma entrada nova e prenderia o
-      // usuário no histórico.
-      if (index === activeTabIndex) return;
-      indiceAplicado.current = index;
-      // `push`: trocar de aba é navegação, e o usuário espera desfazer no
-      // botão voltar. A aba default sai da URL para a rota limpa ser a
-      // forma canônica de chegar nela.
-      setParams(
-         {
-            tab: TAB_NAMES[index] === "pesquisa" ? undefined : TAB_NAMES[index],
-         },
-         { push: true }
-      );
-   }
-
-   const trilhoRef = useAbaAtivaVisivel(activeTabIndex);
+   const total = pesquisa.data?.total_missoes;
+   const todas = localidades.data;
+   const noGrupoA = todas?.filter((l) => l.grupo === GRUPO_A).length;
+   const contagem = {
+      pesquisa:
+         total !== undefined &&
+         !pesquisa.isPlaceholderData &&
+         `${contar(total, ["missão", "missões"])} no período`,
+      missoes:
+         missoes.data && contar(missoes.data.length, ["missão", "missões"]),
+      localidades:
+         todas &&
+         `${contar(todas.length, ["localidade", "localidades"])} · ${noGrupoA} no grupo A, ${todas.length - noGrupoA} no B`,
+   }[aba];
 
    return (
       <div className="space-y-2">
          <PageHeader icon={TbMapPin} section="Gestão CEGEP" title="GLE">
-            <p className="hidden max-w-70 text-xs text-slate-500 sm:block">
-               Localidades especiais e as etapas de voo que passaram por elas.
-            </p>
+            {contagem && (
+               <span className="text-xs text-slate-600 max-sm:hidden">
+                  {contagem}
+               </span>
+            )}
+            <PermBased resource="cegep.gle" requiredPerm="create">
+               {aba === "missoes" && (
+                  <HeaderAction
+                     icon={FaPlus}
+                     label="Nova missão"
+                     href="/cegep/gle/missoes/nova"
+                  />
+               )}
+               {aba === "localidades" && (
+                  <HeaderAction
+                     icon={FaPlus}
+                     label="Nova localidade"
+                     onClick={() => abrirLocalidade(null)}
+                  />
+               )}
+            </PermBased>
          </PageHeader>
 
-         <div
-            ref={trilhoRef}
-            className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm"
-         >
-            <Tabs
-               ref={tabsRef}
-               aria-label="Tabs de GLE"
-               onActiveTabChange={handleTabChange}
-               theme={tabsTheme}
-            >
-               <TabItem
-                  active={activeTabIndex === 0}
-                  title="Pesquisa"
-                  icon={HiSearch}
-               >
-                  <div className="animate-fade-in">
-                     <PesquisaPage />
-                  </div>
-               </TabItem>
+         <Tabs<Aba>
+            label="Seções da GLE"
+            value={aba}
+            onChange={setAba}
+            tabs={[
+               {
+                  key: "pesquisa",
+                  label: "Pesquisa",
+                  content: (
+                     <PesquisaPage
+                        pesquisa={pesquisa}
+                        localidades={localidades}
+                        onIrParaLocalidades={() => setAba("localidades")}
+                     />
+                  ),
+               },
+               {
+                  key: "missoes",
+                  label: "Missões",
+                  content: <MissoesPage consulta={missoes} />,
+               },
+               {
+                  key: "localidades",
+                  label: "Localidades",
+                  content: (
+                     <LocalidadesPage
+                        consulta={localidades}
+                        filtro={filtroLoc}
+                        onFiltrar={setFiltroLoc}
+                        onAbrir={abrirLocalidade}
+                     />
+                  ),
+               },
+            ]}
+         />
 
-               <TabItem
-                  active={activeTabIndex === 1}
-                  title="Missões"
-                  icon={TbClipboardList}
-               >
-                  <div className="animate-fade-in">
-                     <MissoesPage />
-                  </div>
-               </TabItem>
-               <TabItem
-                  active={activeTabIndex === 2}
-                  title="Localidades"
-                  icon={TbMapPin}
-               >
-                  <div className="animate-fade-in">
-                     <LocalidadesPage />
-                  </div>
-               </TabItem>
-            </Tabs>
-         </div>
+         {aberta && (
+            <LocEspFormModal
+               localidade={aberta.item}
+               onClose={() => setAberta(null)}
+               // Excluída (ou fora do filtro), a linha que abriu a janela some;
+               // só depois de a lista se redesenhar dá para saber.
+               finalFocus={() => {
+                  const origem = origemRef.current;
+                  setTimeout(() => {
+                     if (origem?.isConnected && origem !== document.body) {
+                        origem.focus({ preventScroll: true });
+                     } else focarAba();
+                  });
+                  return false;
+               }}
+            />
+         )}
       </div>
    );
 }
