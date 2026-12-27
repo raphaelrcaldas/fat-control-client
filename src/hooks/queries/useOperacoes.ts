@@ -71,11 +71,11 @@ export function useOperacaoEtapas(id: number) {
    });
 }
 
-export function useCandidatas(id: number, enabled: boolean) {
+export function useCandidatas(id: number) {
    return useQuery({
       queryKey: operacaoKeys.candidatas(id),
       queryFn: ({ signal }) => getCandidatas(id, signal),
-      enabled: enabled && Number.isFinite(id) && id > 0,
+      enabled: Number.isFinite(id) && id > 0,
    });
 }
 
@@ -134,12 +134,12 @@ export function useDeleteOperacao() {
          exigirOk(deleteOperacao(id), "Erro ao excluir"),
       onSettled: (_data, erro, id) => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.lists() });
-         // Excluída, a releitura do detalhe daria "não encontrada".
-         if (erro) {
-            queryClient.invalidateQueries({
-               queryKey: operacaoKeys.detail(id),
-            });
-         }
+         // Excluída, reler agora daria "não encontrada" antes de sair da
+         // página; fica vencida para quem voltar a ela.
+         queryClient.invalidateQueries({
+            queryKey: operacaoKeys.detail(id),
+            refetchType: erro ? "active" : "none",
+         });
       },
    });
 }

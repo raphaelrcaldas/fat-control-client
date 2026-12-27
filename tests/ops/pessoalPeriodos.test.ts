@@ -132,6 +132,19 @@ describe("faixasPresenca", () => {
       expect(faixa.leftPct + faixa.widthPct).toBeLessThanOrEqual(100);
    });
 
+   it("conta só os dias dentro da operação; inteiro fora, não desenha", () => {
+      const op = ["2026-03-01", "2026-03-10"] as const;
+      const [faixa] = faixasPresenca(
+         [periodo(1, 10, "2026-02-20", "2026-03-03", 12)],
+         ...op
+      );
+      expect(faixa.leftPct).toBe(0);
+      expect(faixa.widthPct).toBeCloseTo(30);
+      expect(
+         faixasPresenca([periodo(1, 10, "2026-02-01", "2026-02-05", 5)], ...op)
+      ).toEqual([]);
+   });
+
    it("mantém visível um período de um só dia", () => {
       const [faixa] = faixasPresenca(
          [periodo(1, 10, "2026-05-20", "2026-05-20", 1)],
@@ -163,13 +176,10 @@ describe("faixasPresenca", () => {
 describe("compararLinhas", () => {
    /** Monta as linhas como o modal monta: uma por período, agrupadas. */
    function linhas(lista: OperacaoPessoalOut[]): LinhaPeriodo[] {
-      return agruparPessoal(lista).flatMap((m) =>
-         m.periodos.map((p, i) => ({
-            periodo: p,
-            militar: m,
-            ordem: i + 1,
-            total: m.periodos.length,
-         }))
+      return numerarPorMilitar(
+         agruparPessoal(lista).flatMap((m) =>
+            m.periodos.map((p) => ({ periodo: p, militar: m }))
+         )
       );
    }
 
@@ -241,6 +251,23 @@ describe("compararLinhas", () => {
       }
    });
 
+   it("ordena pelo primeiro período do recorte, que é o que se vê", () => {
+      // Militar 10 é Apoio e depois Tripulante; o filtro só deixou o segundo.
+      const [a, b] = agruparPessoal([
+         { ...lista[0], func: "Apoio" },
+         lista[1],
+         { ...lista[2], func: "Manutenção" },
+      ]);
+      const ordenadas = numerarPorMilitar([
+         { periodo: a.periodos[1], militar: a },
+         { periodo: b.periodos[0], militar: b },
+      ]).sort((x, y) => compararLinhas(x, y, "func", "asc"));
+      expect(ordenadas.map((l) => l.periodo.func)).toEqual([
+         "Manutenção",
+         "Tripulante",
+      ]);
+   });
+
    it("desempata pela ordem quando a chave e a antiguidade empatam", () => {
       // Dois períodos do mesmo militar, mesma função: a chave "func" empata e
       // a antiguidade também (é a mesma pessoa), então só o desempate por
@@ -253,10 +280,9 @@ describe("compararLinhas", () => {
          periodo(1, 10, "2026-05-01", "2026-05-02", 2, 5),
          periodo(2, 10, "2026-05-10", "2026-05-29", 20, 5),
       ])[0];
-      const invertidas: LinhaPeriodo[] = [
-         { periodo: m.periodos[1], militar: m, ordem: 2, total: 2 },
-         { periodo: m.periodos[0], militar: m, ordem: 1, total: 2 },
-      ];
+      const invertidas = numerarPorMilitar(
+         m.periodos.map((p) => ({ periodo: p, militar: m }))
+      ).reverse();
 
       const ordenadas = invertidas.sort((a, b) =>
          compararLinhas(a, b, "func", "asc")
@@ -350,9 +376,7 @@ describe("contarPorCirculo", () => {
 
    it("omite círculo ausente em vez de criar uma faixa vazia", () => {
       const r = contarPorCirculo([doCirculo(1, "of_sup"), doCirculo(2)]);
-      expect(r).toEqual([
-         { circulo: "of_sup", label: "Of. Superior", total: 1 },
-      ]);
+      expect(r).toEqual([{ circulo: "of_sup", total: 1 }]);
    });
 
    it("conta pessoas, não vínculos", () => {

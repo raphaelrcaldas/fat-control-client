@@ -14,15 +14,10 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientDoApp } from "../helpers/queryClientDoApp";
 
 const api = vi.hoisted(() => ({
-   desassociarEtapa: vi.fn(),
    getQuadById: vi.fn(),
    deleteQuad: vi.fn(),
    addQuad: vi.fn(),
    updateQuad: vi.fn(),
-}));
-vi.mock("services/routes/ops/operacoes", async (original) => ({
-   ...(await original<object>()),
-   desassociarEtapa: api.desassociarEtapa,
 }));
 vi.mock("services/routes/quads", async (original) => ({
    ...(await original<object>()),
@@ -41,7 +36,6 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 
-import { EtapasModal } from "@/app/(home)/ops/operacoes/components/EtapasModal";
 import { QuadsTrip } from "@/app/(home)/ops/quads/components/QuadsTrip";
 import { QuadForm } from "@/app/(home)/ops/quads/components/QuadForm";
 
@@ -57,49 +51,6 @@ const esc = () => fireEvent.keyDown(document.body, { key: "Escape" });
 const semX = () => expect(screen.queryByLabelText("Close")).toBeNull();
 
 describe("lista não fecha com a remoção em andamento", () => {
-   it("etapas da operação", async () => {
-      let falhar!: (erro: Error) => void;
-      api.desassociarEtapa.mockReturnValue(new Promise((_, r) => (falhar = r)));
-      const onClose = vi.fn();
-      montar(
-         <EtapasModal
-            show
-            onClose={onClose}
-            opId={1}
-            opNome="Op"
-            opInicio="2026-01-01"
-            opFim="2026-01-31"
-            etapas={[
-               {
-                  id: 5,
-                  data: "2026-01-02",
-                  origem: "SBGL",
-                  destino: "SBBR",
-                  dep: "10:00",
-                  arr: "11:00",
-                  tvoo: 60,
-                  anv: "2850",
-               } as never,
-            ]}
-            onAssociar={() => {}}
-         />
-      );
-      fireEvent.click(
-         screen.getAllByRole("button", { name: /desassociar/i })[0]
-      );
-      fireEvent.click(screen.getByRole("button", { name: "Desassociar" }));
-      await waitFor(() => expect(api.desassociarEtapa).toHaveBeenCalled());
-
-      esc();
-      expect(onClose).not.toHaveBeenCalled();
-      semX();
-
-      await act(async () => falhar(new Error("falhou")));
-      await screen.findByLabelText("Close");
-      esc();
-      expect(onClose).toHaveBeenCalled();
-   });
-
    it("quadrinhos do tripulante", async () => {
       api.getQuadById.mockResolvedValue([
          { id: 3, value: "2026-01-02", description: "obs", type_id: 1 },

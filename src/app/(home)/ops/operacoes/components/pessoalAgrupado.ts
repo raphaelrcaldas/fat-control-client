@@ -83,7 +83,6 @@ export function diasFora(periodos: OperacaoPessoalOut[]): number[] {
 /** Quantos militares do efetivo há em cada círculo hierárquico. */
 export interface ContagemCirculo {
    circulo: string;
-   label: string;
    total: number;
 }
 
@@ -111,7 +110,6 @@ export function contarPorCirculo(
       .filter((c) => contagem.has(c))
       .map((c) => ({
          circulo: c,
-         label: CIRCULO_LABELS[c],
          total: contagem.get(c) ?? 0,
       }));
 }
@@ -120,6 +118,8 @@ export function contarPorCirculo(
 export interface LinhaPeriodo {
    periodo: OperacaoPessoalOut;
    militar: MilitarAgrupado;
+   /** O primeiro do militar no recorte, comum a todas as linhas dele. */
+   primeiro: OperacaoPessoalOut;
    /** Posição deste período entre os do mesmo militar (1-based). */
    ordem: number;
    total: number;
@@ -140,16 +140,21 @@ export interface LinhaPeriodo {
 export function numerarPorMilitar(
    pares: { periodo: OperacaoPessoalOut; militar: MilitarAgrupado }[]
 ): LinhaPeriodo[] {
-   const total = new Map<number, number>();
-   for (const { militar } of pares) {
-      total.set(militar.userId, (total.get(militar.userId) ?? 0) + 1);
+   const doMilitar = new Map<number, OperacaoPessoalOut[]>();
+   for (const { periodo, militar } of pares) {
+      const vistos = doMilitar.get(militar.userId);
+      if (vistos) vistos.push(periodo);
+      else doMilitar.set(militar.userId, [periodo]);
    }
 
-   const vistos = new Map<number, number>();
    return pares.map((par) => {
-      const ordem = (vistos.get(par.militar.userId) ?? 0) + 1;
-      vistos.set(par.militar.userId, ordem);
-      return { ...par, ordem, total: total.get(par.militar.userId) ?? 1 };
+      const periodos = doMilitar.get(par.militar.userId);
+      return {
+         ...par,
+         primeiro: periodos[0],
+         ordem: periodos.indexOf(par.periodo) + 1,
+         total: periodos.length,
+      };
    });
 }
 
@@ -160,7 +165,8 @@ export type SortKey = "militar" | "periodo" | "func" | "sit" | "dias";
  * Compara duas linhas da lista de efetivo.
  *
  * A regra que sustenta a lista inteira: **os períodos de um militar nunca se
- * intercalam**. Por isso a chave compara sempre o MILITAR, não o período —
+ * intercalam**. Por isso a chave é sempre igual em todas as linhas do militar
+ * (o total dele ou o primeiro período do recorte), nunca a do período da linha:
  * ordenar por "Dias" comparando períodos jogaria o segundo vínculo de alguém
  * para o meio de outra pessoa, e a linha sem nome (que lê como continuação da
  * de cima) passaria a continuar o militar errado.
@@ -187,16 +193,16 @@ export function compararLinhas(
          break;
       case "periodo":
          cmp = compareValues(
-            a.militar.periodos[0].data_ingresso,
-            b.militar.periodos[0].data_ingresso,
+            a.primeiro.data_ingresso,
+            b.primeiro.data_ingresso,
             dir
          );
          break;
       case "func":
-         cmp = compareValues(a.periodo.func, b.periodo.func, dir);
+         cmp = compareValues(a.primeiro.func, b.primeiro.func, dir);
          break;
       case "sit":
-         cmp = compareValues(a.periodo.sit, b.periodo.sit, dir);
+         cmp = compareValues(a.primeiro.sit, b.primeiro.sit, dir);
          break;
    }
    if (cmp !== 0) return cmp;
@@ -220,7 +226,7 @@ export interface FaixaPresenca {
  *
  * Um período que extrapola a operação (ingresso antes do início, ou regresso
  * depois do fim) é recortado nas bordas: a régua é a operação, e uma faixa
- * saindo da caixa leria como erro de layout.
+ * saindo da caixa leria como erro de layout. Inteiro fora, não tem faixa.
  */
 export function faixasPresenca(
    periodos: OperacaoPessoalOut[],
@@ -230,21 +236,18 @@ export function faixasPresenca(
    const total = daysInclusive(opInicio, opFim);
    if (!total || total <= 0) return [];
 
-   return periodos.map((p) => {
-      const offset = daysInclusive(opInicio, p.data_ingresso);
-      const dur = daysInclusive(p.data_ingresso, p.data_regresso);
-
-      // `daysInclusive` conta o próprio dia, então um período que começa no
-      // primeiro dia da operação tem offset 1 — daí o -1.
-      const inicio = Math.max(0, (offset ?? 1) - 1);
-      const duracao = Math.max(1, dur ?? 1);
-
-      const leftPct = Math.min(100, (inicio / total) * 100);
-      const widthPct = Math.min(100 - leftPct, (duracao / total) * 100);
+   return periodos.flatMap((p) => {
+      const inicio = p.data_ingresso > opInicio ? p.data_ingresso : opInicio;
+      const fim = p.data_regresso < opFim ? p.data_regresso : opFim;
+      const dias = daysInclusive(inicio, fim);
+      if (!dias) return [];
 
       return {
-         leftPct,
-         widthPct: Math.max(widthPct, 1.5), // um dia isolado precisa ser visível
+         // `daysInclusive` conta o próprio dia: no primeiro dia da operação dá
+         // 1 — daí o -1.
+         leftPct: ((daysInclusive(opInicio, inicio) - 1) / total) * 100,
+         // Um dia isolado precisa ser visível.
+         widthPct: Math.max((dias / total) * 100, 1.5),
          label: `${p.data_ingresso} a ${p.data_regresso}`,
       };
    });

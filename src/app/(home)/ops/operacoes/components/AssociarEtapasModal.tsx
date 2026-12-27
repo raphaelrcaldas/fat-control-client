@@ -1,371 +1,349 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import clsx from "clsx";
-import {
-   Modal,
-   ModalHeader,
-   ModalBody,
-   Button,
-   Checkbox,
-   Spinner,
-   Alert,
-} from "flowbite-react";
-import {
-   MdLink,
-   MdWarning,
-   MdInfoOutline,
-   MdCalendarToday,
-} from "react-icons/md";
-import {
-   isoDateToString,
-   formatTime,
-   minutesToTime,
-} from "@/../utils/dateHandler";
+import { useRef, useState } from "react";
+
 import { useToast } from "@/app/context/toast";
-import { useCandidatas, useAssociarEtapas } from "@/hooks/queries/useOperacoes";
-import type { OperacaoDetail } from "services/routes/ops/operacoes";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import {
+   Table,
+   TableBody,
+   TableCell,
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { useAssociarEtapas, useCandidatas } from "@/hooks/queries/useOperacoes";
+import type {
+   EtapaCandidata,
+   OperacaoDetail,
+} from "services/routes/ops/operacoes";
+import { formatTime, isoDateToShort, minutesToTime } from "utils/dateHandler";
+import { contar } from "utils/plural";
 
-interface Props {
-   show: boolean;
-   onClose: () => void;
+const COLUNAS = ["Data", "Origem", "Destino", "Dep", "Pso", "T. voo", "Anv"];
+
+const nomeDaEtapa = (e: EtapaCandidata) =>
+   `Selecionar etapa ${isoDateToShort(e.data)} ${e.origem} ${e.destino} ${formatTime(e.dep)}`;
+
+const Bloqueada = () => (
+   <span className="rounded bg-red-50 px-1.5 py-0.5 font-semibold whitespace-nowrap text-red-700">
+      Outra operação
+   </span>
+);
+
+export function AssociarEtapasModal({
+   op,
+   onClose,
+}: {
    op: OperacaoDetail;
-}
-
-export function AssociarEtapasModal({ show, onClose, op }: Props) {
+   onClose: () => void;
+}) {
    const { push } = useToast();
-   const {
-      data: candidatas,
-      isLoading,
-      isError,
-      isFetching,
-      refetch,
-   } = useCandidatas(op.id, show);
-   const associarMutation = useAssociarEtapas(op.id);
-   const [selected, setSelected] = useState<Set<number>>(new Set());
-   const [anvFilter, setAnvFilter] = useState<string | null>(null);
+   const { data, isError, isFetching, error, refetch } = useCandidatas(op.id);
+   const associar = useAssociarEtapas(op.id);
+   const [marcadas, setMarcadas] = useState<Set<number>>(new Set());
+   const [filtroAnv, setFiltroAnv] = useState("");
+   const [descartando, setDescartando] = useState(false);
+   // `isPending` só trava depois do render; dois cliques juntos passariam.
+   const enviando = useRef(false);
 
-   useEffect(() => {
-      if (show) {
-         setSelected(new Set());
-         setAnvFilter(null);
-      }
-   }, [show]);
+   const candidatas = data ?? [];
+   const anvs = Array.from(new Set(candidatas.map((c) => c.anv))).sort();
+   // A releitura pode levar todas da aeronave: sem a opção, o filtro não vale.
+   const anv = anvs.includes(filtroAnv) ? filtroAnv : "";
+   const visiveis = candidatas.filter((c) => !anv || c.anv === anv);
+   const livres = visiveis.filter((c) => !c.bloqueada);
+   // A seleção vale por id e sobrevive ao filtro; o que saiu da lista ou foi
+   // tomado por outra operação numa releitura não conta.
+   const selecao = candidatas.filter((c) => !c.bloqueada && marcadas.has(c.id));
+   const todas = livres.length > 0 && livres.every((c) => marcadas.has(c.id));
+   const horas = minutesToTime(selecao.reduce((s, c) => s + c.tvoo, 0));
+   const gravando = associar.isPending;
 
-   function toggle(id: number) {
-      setSelected((prev) => {
-         const next = new Set(prev);
-         if (next.has(id)) next.delete(id);
-         else next.add(id);
-         return next;
+   const marcar = (ids: number[], marcar: boolean) =>
+      setMarcadas((atual) => {
+         const proximas = new Set(atual);
+         for (const id of ids) {
+            if (marcar) proximas.add(id);
+            else proximas.delete(id);
+         }
+         return proximas;
       });
-   }
 
-   const lista = candidatas ?? [];
+   const fechar = () => (selecao.length > 0 ? setDescartando(true) : onClose());
 
-   const anvs = useMemo(
-      () => Array.from(new Set(lista.map((c) => c.anv))).sort(),
-      [lista]
-   );
-
-   const rows = useMemo(
-      () => (anvFilter ? lista.filter((c) => c.anv === anvFilter) : lista),
-      [lista, anvFilter]
-   );
-
-   const preview = useMemo(() => {
-      const sel = lista.filter((c) => selected.has(c.id));
-      const anv = new Set(sel.map((c) => c.anv));
-      const missoes = new Set(sel.map((c) => c.missao_id));
-      const horas = sel.reduce((sum, c) => sum + c.tvoo, 0);
-      return {
-         etapas: sel.length,
-         horas,
-         anv: anv.size,
-         missoes: missoes.size,
-      };
-   }, [lista, selected]);
-
-   async function handleAssociar() {
-      const ids = Array.from(selected);
-      if (ids.length === 0) return;
+   async function gravar() {
+      if (enviando.current) return;
+      enviando.current = true;
       try {
-         const res = await associarMutation.mutateAsync(ids);
-         const bloq = res.data?.bloqueadas?.length ?? 0;
+         const { data: resultado } = await associar.mutateAsync(
+            selecao.map((c) => c.id)
+         );
+         const n = resultado?.associadas ?? 0;
+         const bloqueadas = resultado?.bloqueadas.length ?? 0;
+         const motivo =
+            bloqueadas > 0
+               ? `. ${contar(bloqueadas, ["ficou bloqueada", "ficaram bloqueadas"])} por já ser de outra operação.`
+               : "";
+         // Nada gravado: a janela fica, com a lista relida.
+         if (n === 0) throw new Error(`Nenhuma etapa associada${motivo}`);
          push({
-            title: res.ok ? "Associadas" : "Erro",
-            message: res.message + (bloq > 0 ? ` · ${bloq} bloqueada(s)` : ""),
-            type: res.ok ? "success" : "error",
+            message:
+               contar(n, ["etapa associada", "etapas associadas"]) + motivo,
+            type: "success",
          });
-         if (res.ok) onClose();
+         onClose();
       } catch (err: unknown) {
          push({
-            title: "Erro",
             message: err instanceof Error ? err.message : "Erro ao associar",
             type: "error",
          });
       }
+      enviando.current = false;
    }
 
+   const caixaDeTodas = (
+      <Checkbox
+         aria-label="Marcar todas as etapas visíveis"
+         checked={todas}
+         indeterminate={!todas && livres.some((c) => marcadas.has(c.id))}
+         disabled={gravando || livres.length === 0}
+         onCheckedChange={(v) =>
+            marcar(
+               livres.map((c) => c.id),
+               v
+            )
+         }
+      />
+   );
+   const caixa = (c: EtapaCandidata) => (
+      <Checkbox
+         aria-label={nomeDaEtapa(c)}
+         checked={!c.bloqueada && marcadas.has(c.id)}
+         disabled={gravando || c.bloqueada}
+         onCheckedChange={(v) => marcar([c.id], v)}
+      />
+   );
+
    return (
-      <Modal
-         show={show}
-         size="xl"
-         onClose={associarMutation.isPending ? undefined : onClose}
-         dismissible={!associarMutation.isPending}
+      <Dialog
+         open
+         onOpenChange={fechar}
+         dismissible={!gravando}
+         closeOnOutsideClick={selecao.length === 0}
       >
-         <ModalHeader>
-            <span className="flex items-center gap-2 text-base sm:text-lg">
-               <MdLink className="text-primary-600 h-5 w-5" />
-               Associar etapas
-            </span>
-         </ModalHeader>
-         <ModalBody>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-               <h3 className="text-base leading-tight font-bold text-slate-800">
-                  {op.nome}
-               </h3>
-               <span className="bg-primary inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-bold text-white tabular-nums">
-                  <MdCalendarToday className="h-4 w-4" />
-                  {isoDateToString(op.data_inicio)} –{" "}
-                  {isoDateToString(op.data_fim)}
-               </span>
-            </div>
-
-            <Alert
-               color="info"
-               icon={MdInfoOutline}
-               className="mb-3 text-xs"
-               rounded
-            >
-               As etapas candidatas são as compreendidas dentro do período da
-               operação. Etapas já vinculadas a outra operação aparecem
-               bloqueadas (cada etapa pertence a no máximo uma operação).
-            </Alert>
-
-            <div className="mb-3 flex min-h-6.5 flex-wrap items-center gap-1.5">
-               {anvs.length > 0 && (
-                  <>
-                     <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-slate-500 uppercase">
-                        Aeronaves
-                     </span>
-                     <button
-                        type="button"
-                        onClick={() => setAnvFilter(null)}
-                        className={clsx(
-                           "rounded-md px-2 py-1.5 text-[11px] font-bold transition-colors",
-                           anvFilter === null
-                              ? "bg-primary text-white"
-                              : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                        )}
-                     >
-                        Todas
-                     </button>
-                     {anvs.map((a) => (
-                        <button
-                           key={a}
-                           type="button"
-                           onClick={() =>
-                              setAnvFilter((cur) => (cur === a ? null : a))
-                           }
-                           className={clsx(
-                              "rounded-md px-2 py-1.5 font-mono text-[11px] font-bold transition-colors",
-                              anvFilter === a
-                                 ? "bg-primary text-white"
-                                 : "bg-primary-50 text-primary-700 hover:bg-primary-100"
-                           )}
-                        >
-                           {a}
-                        </button>
-                     ))}
-                  </>
-               )}
-            </div>
-
-            <div className="h-[38vh]">
-               {isLoading ? (
-                  <div
-                     role="status"
-                     className="h-full overflow-hidden rounded border border-slate-300 shadow"
+         <DialogContent size="3xl">
+            <DialogHeader className="px-5 py-3.5">
+               <DialogTitle className="sm:text-base">
+                  Associar etapas
+               </DialogTitle>
+            </DialogHeader>
+            <div className="flex flex-col gap-2 border-b border-slate-200 px-3.5 py-2.5 md:flex-row md:items-center md:gap-3">
+               <div className="shrink-0 md:w-48">
+                  <NativeSelect
+                     aria-label="Aeronave"
+                     value={anv}
+                     onChange={(e) => setFiltroAnv(e.target.value)}
                   >
-                     <span className="sr-only">Carregando etapas…</span>
-                     <div
-                        aria-hidden
-                        className="animate-pulse divide-y divide-slate-100"
-                     >
-                        {Array.from({ length: 7 }).map((_, i) => (
-                           <div
-                              key={i}
-                              className="grid grid-cols-6 items-center gap-2 px-3 py-2.5"
-                           >
-                              <div className="h-4 w-4 rounded bg-slate-200" />
-                              <div className="mx-auto h-3.5 w-16 rounded bg-slate-100" />
-                              <div className="mx-auto h-3.5 w-20 rounded bg-slate-200" />
-                              <div className="mx-auto h-3.5 w-20 rounded bg-slate-100" />
-                              <div className="mx-auto h-3.5 w-12 rounded bg-slate-200" />
-                              <div className="mx-auto h-3.5 w-14 rounded bg-slate-100" />
-                           </div>
-                        ))}
-                     </div>
-                  </div>
-               ) : isError && !candidatas ? (
-                  <ErrorState
-                     compact
-                     title="Não foi possível carregar as etapas candidatas"
+                     <option value="">Todas as aeronaves</option>
+                     {anvs.map((a) => (
+                        <option key={a} value={a}>
+                           {a} ({candidatas.filter((c) => c.anv === a).length})
+                        </option>
+                     ))}
+                  </NativeSelect>
+               </div>
+               <p className="text-xs text-slate-500">
+                  Voos de {isoDateToShort(op.data_inicio)} a{" "}
+                  {isoDateToShort(op.data_fim)}. Os que já são de outra operação
+                  ficam bloqueados.
+               </p>
+            </div>
+            <DialogBody className="h-[50dvh] p-0">
+               {isError && data && (
+                  <StaleNotice
+                     message="Não foi possível atualizar as etapas"
                      onRetry={refetch}
                      retrying={isFetching}
+                     className="m-2"
                   />
-               ) : lista.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center">
-                     <p className="text-xs font-semibold text-slate-600">
-                        Nenhuma etapa candidata no período
-                     </p>
-                     <p className="mt-1 text-xs text-slate-400">
-                        Só aparecem etapas dentro do intervalo da operação.
-                     </p>
-                  </div>
-               ) : (
-                  <div className="h-full overflow-y-auto rounded border border-slate-300 shadow">
-                     <table className="w-full text-xs">
-                        <thead className="sticky top-0 bg-white shadow-[inset_0_-1px_0_var(--color-slate-200)]">
-                           <tr className="text-center font-mono text-[10px] tracking-[0.15em] text-slate-500 uppercase">
-                              <th className="w-8 px-3 py-2" />
-                              <th className="px-2 py-2 text-center font-bold">
-                                 Data
-                              </th>
-                              <th className="px-2 py-2 text-center font-bold">
-                                 Rota
-                              </th>
-                              <th className="px-2 py-2 text-center font-bold">
-                                 Dep/Pso
-                              </th>
-                              <th className="px-2 py-2 text-center font-bold">
-                                 T. voo
-                              </th>
-                              <th className="px-2 py-2 text-center font-bold">
-                                 Aeronave
-                              </th>
-                              <th className="px-2 py-2 text-center font-bold" />
-                           </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                           {rows.map((c) => {
-                              const checked = selected.has(c.id);
-                              return (
-                                 <tr
-                                    key={c.id}
-                                    className={clsx(
-                                       "text-center",
-                                       c.bloqueada
-                                          ? "bg-slate-50 opacity-60"
-                                          : checked
-                                            ? "bg-primary-50/50"
-                                            : "hover:bg-slate-50"
-                                    )}
-                                 >
-                                    <td className="px-3 py-2">
-                                       <Checkbox
-                                          checked={checked}
-                                          disabled={c.bloqueada}
-                                          onChange={() => toggle(c.id)}
-                                          color="primary"
-                                       />
-                                    </td>
-                                    <td className="px-2 py-2 text-center font-mono text-slate-600 tabular-nums">
-                                       {isoDateToString(c.data)}
-                                    </td>
-                                    <td className="px-2 py-2 text-center font-mono font-semibold text-slate-700">
-                                       {c.origem}{" "}
-                                       <span className="text-slate-500">→</span>{" "}
-                                       {c.destino}
-                                    </td>
-                                    <td className="px-2 py-2 text-center font-mono text-slate-600 tabular-nums">
-                                       {formatTime(c.dep)}{" "}
-                                       <span className="text-slate-500">→</span>{" "}
-                                       {formatTime(c.arr)}
-                                    </td>
-                                    <td className="px-2 py-2 text-center font-mono font-bold text-slate-800 tabular-nums">
-                                       {minutesToTime(c.tvoo)}
-                                    </td>
-                                    <td className="px-2 py-2 text-center font-mono text-slate-700">
-                                       {c.anv}
-                                    </td>
-                                    <td className="px-2 py-2 text-center">
-                                       {c.bloqueada && (
-                                          <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 uppercase">
-                                             <MdWarning className="h-3 w-3" />
-                                             em OP.{" "}
-                                             {String(c.operacao_atual).padStart(
-                                                3,
-                                                "0"
-                                             )}
-                                          </span>
-                                       )}
-                                    </td>
-                                 </tr>
-                              );
-                           })}
-                        </tbody>
-                     </table>
-                  </div>
                )}
-            </div>
-         </ModalBody>
-
-         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-2.5">
-            <div className="flex items-center gap-3 font-mono text-xs text-slate-500 tabular-nums">
-               <span>
-                  <strong className="text-slate-800">{preview.etapas}</strong>{" "}
-                  etapas
-               </span>
-               <span>
-                  <strong className="text-slate-800">
-                     {minutesToTime(preview.horas)}
-                  </strong>{" "}
-                  de voo
-               </span>
-               <span>
-                  <strong className="text-slate-800">{preview.anv}</strong> anv
-               </span>
-               <span>
-                  <strong className="text-slate-800">{preview.missoes}</strong>{" "}
-                  missões
-               </span>
-            </div>
-            <div className="flex gap-2">
+               {!data ? (
+                  isError ? (
+                     <ErrorState
+                        embedded
+                        compact
+                        title="Não foi possível carregar as etapas candidatas"
+                        error={error}
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
+                  ) : (
+                     <div role="status" className="space-y-3 p-3.5">
+                        <span className="sr-only">Carregando etapas…</span>
+                        {Array.from({ length: 6 }, (_, i) => (
+                           <Skeleton key={i} className="h-5 w-full" />
+                        ))}
+                     </div>
+                  )
+               ) : visiveis.length === 0 ? (
+                  <p className="p-6 text-center text-xs text-slate-500">
+                     Nenhuma etapa candidata no período.
+                  </p>
+               ) : (
+                  <>
+                     <div className="md:hidden">
+                        <label className="flex min-h-[24px] items-center gap-3 border-b border-slate-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-slate-700">
+                           {caixaDeTodas}
+                           Marcar todas
+                        </label>
+                        <ul className="divide-y divide-slate-100">
+                           {visiveis.map((c) => (
+                              <li key={c.id}>
+                                 <label className="flex items-center gap-3 px-3.5 py-2 text-xs">
+                                    {caixa(c)}
+                                    <span className="min-w-0 flex-1 space-y-0.5">
+                                       <span className="flex justify-between gap-2 font-bold text-slate-900">
+                                          <span>
+                                             {c.origem} → {c.destino}
+                                          </span>
+                                          <span className="tabular-nums">
+                                             {minutesToTime(c.tvoo)}
+                                          </span>
+                                       </span>
+                                       <span className="flex justify-between gap-2 text-slate-500 tabular-nums">
+                                          <span>
+                                             {isoDateToShort(c.data)} ·{" "}
+                                             {formatTime(c.dep)} –{" "}
+                                             {formatTime(c.arr)}
+                                          </span>
+                                          <span>{c.anv}</span>
+                                       </span>
+                                       {c.bloqueada && <Bloqueada />}
+                                    </span>
+                                 </label>
+                              </li>
+                           ))}
+                        </ul>
+                     </div>
+                     <Table
+                        containerClassName="max-md:hidden overflow-visible"
+                        className="text-slate-700 [--cell-px:--spacing(2.5)]"
+                     >
+                        <TableHeader className="sticky top-0 z-10">
+                           <TableRow>
+                              <TableHead className="w-px">
+                                 {caixaDeTodas}
+                              </TableHead>
+                              {COLUNAS.map((coluna) => (
+                                 <TableHead
+                                    key={coluna}
+                                    className={
+                                       coluna === "T. voo"
+                                          ? "text-right"
+                                          : undefined
+                                    }
+                                 >
+                                    {coluna}
+                                 </TableHead>
+                              ))}
+                              <TableHead>
+                                 <span className="sr-only">Bloqueio</span>
+                              </TableHead>
+                           </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                           {visiveis.map((c) => (
+                              <TableRow key={c.id} className="tabular-nums">
+                                 <TableCell>{caixa(c)}</TableCell>
+                                 <TableCell>{isoDateToShort(c.data)}</TableCell>
+                                 <TableCell className="font-bold text-slate-900">
+                                    {c.origem}
+                                 </TableCell>
+                                 <TableCell className="font-bold text-slate-900">
+                                    {c.destino}
+                                 </TableCell>
+                                 <TableCell>{formatTime(c.dep)}</TableCell>
+                                 <TableCell>{formatTime(c.arr)}</TableCell>
+                                 <TableCell className="text-right font-bold text-slate-900">
+                                    {minutesToTime(c.tvoo)}
+                                 </TableCell>
+                                 <TableCell>{c.anv}</TableCell>
+                                 <TableCell>
+                                    {c.bloqueada && <Bloqueada />}
+                                 </TableCell>
+                              </TableRow>
+                           ))}
+                        </TableBody>
+                     </Table>
+                  </>
+               )}
+            </DialogBody>
+            <DialogFooter className="items-center">
+               <p
+                  role="status"
+                  className="mr-auto text-xs text-slate-600 tabular-nums"
+               >
+                  <b className="text-slate-900">{selecao.length}</b>
+                  <span className="max-md:sr-only">
+                     {" "}
+                     {selecao.length === 1 ? "etapa" : "etapas"}
+                  </span>{" "}
+                  · <b className="text-slate-900">{horas}</b>
+                  <span className="max-md:sr-only"> de voo</span>
+               </p>
                <Button
-                  color="gray"
+                  variant="outline"
                   size="sm"
-                  className="text-xs"
-                  onClick={onClose}
-                  disabled={associarMutation.isPending}
+                  onClick={fechar}
+                  disabled={gravando}
                >
                   Cancelar
                </Button>
                <Button
-                  color="primary"
                   size="sm"
-                  className="text-xs"
-                  disabled={preview.etapas === 0 || associarMutation.isPending}
-                  aria-busy={associarMutation.isPending}
-                  onClick={handleAssociar}
+                  onClick={gravar}
+                  disabled={selecao.length === 0 || gravando}
+                  aria-busy={gravando}
                >
-                  {associarMutation.isPending ? (
-                     <>
-                        <Spinner size="sm" color="white" className="mr-2" />
-                        Associando…
-                     </>
+                  {gravando && <Spinner />}
+                  {gravando ? (
+                     "Associando…"
                   ) : (
-                     <>
-                        <MdLink className="mr-1 h-4 w-4" /> Associar{" "}
-                        {preview.etapas}{" "}
-                        {preview.etapas === 1 ? "etapa" : "etapas"}
-                     </>
+                     <span>
+                        Associar{selecao.length > 0 && ` ${selecao.length}`}{" "}
+                        <span className="max-md:sr-only">
+                           {selecao.length === 1 ? "etapa" : "etapas"}
+                        </span>
+                     </span>
                   )}
                </Button>
-            </div>
-         </div>
-      </Modal>
+            </DialogFooter>
+            <ConfirmModal
+               show={descartando}
+               title="Descartar alterações?"
+               description="A seleção de etapas será perdida."
+               confirmButtonText="Descartar"
+               cancelButtonText="Continuar editando"
+               onClose={() => setDescartando(false)}
+               onConfirm={onClose}
+            />
+         </DialogContent>
+      </Dialog>
    );
 }

@@ -2,52 +2,50 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { HiPencil, HiTrash } from "react-icons/hi";
+
 import { useToast } from "@/app/context/toast";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { DetailHeader } from "@/components/header/DetailHeader";
+import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { ActionMenu, type MenuAction } from "@/components/ui/action-menu";
+import { Badge } from "@/components/ui/badge";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { useSortConfig } from "@/components/ui/SortableTable";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { focarAba, Tabs } from "@/components/ui/tabs";
 import {
    useDeleteOperacao,
    useOperacao,
    useOperacaoEtapas,
    usePessoal,
 } from "@/hooks/queries/useOperacoes";
+import { useAbaixoDe } from "@/hooks/useAbaixoDe";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { OperacaoFetchError } from "services/routes/ops/operacoes";
-import { OperacaoIdentificacao } from "../components/OperacaoIdentificacao";
-import { IndicadoresGrid } from "../components/IndicadoresGrid";
-import { EsforcoResumo } from "../components/EsforcoResumo";
-import { SeboResumo } from "../components/SeboResumo";
-import { EtapasResumo } from "../components/EtapasResumo";
-import { EfetivoResumo } from "../components/EfetivoResumo";
-import { EsforcoModal } from "../components/EsforcoModal";
-import { SeboModal } from "../components/SeboModal";
-import { EtapasModal } from "../components/EtapasModal";
-import { EfetivoModal } from "../components/EfetivoModal";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { OperacaoFormModal } from "../components/OperacaoFormModal";
+import { formatNaiveDate } from "utils/dateHandler";
 import { AssociarEtapasModal } from "../components/AssociarEtapasModal";
+import { EfetivoAba, type FiltrosEfetivo } from "../components/EfetivoAba";
+import { EtapasAba, type FiltrosEtapas } from "../components/EtapasAba";
 import { OperacaoDetailSkeleton } from "../components/OperacaoDetailSkeleton";
+import { OperacaoFormModal } from "../components/OperacaoFormModal";
 import {
-   agruparPessoal,
-   contarPorCirculo,
-} from "../components/pessoalAgrupado";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { DetailUnavailable } from "@/components/header/DetailUnavailable";
+   STATUS_BADGE,
+   STATUS_LABEL,
+   TIPO_LABEL,
+} from "../components/operacaoUi";
+import { agruparPessoal, type SortKey } from "../components/pessoalAgrupado";
+import { ResumoAba } from "../components/ResumoAba";
+import { SeboAba, type FiltrosSebo } from "../components/SeboAba";
 
-/**
- * Detalhe da operação — um dossiê.
- *
- * Coluna única, sem abas: o que estava numa aba não existia enquanto se olhava
- * outra, e o volume de cada lista só aparecia depois de clicar. Aqui cada seção
- * resume, e o rodapé de cada painel abre a lista inteira num modal.
- *
- * A divisão de papéis é o que sustenta o resto: o dossiê é leitura e não tem
- * filtro nenhum; busca, filtro e escrita vivem no modal. Foi assim que os três
- * dialetos de filtro da tela — um por aba — viraram um só.
- */
+const ABAS = ["resumo", "etapas", "efetivo", "sebo"] as const;
+type Aba = (typeof ABAS)[number];
+
 export default function OperacaoDetailPage() {
-   const params = useParams<{ id: string }>();
+   const opId = Number(useParams<{ id: string }>().id);
    const router = useRouter();
-   const opId = Number(params.id);
-
    const {
       data: op,
       isLoading,
@@ -55,64 +53,55 @@ export default function OperacaoDetailPage() {
       error,
       refetch,
    } = useOperacao(opId);
-   const {
-      data: etapas,
-      isLoading: etapasCarregando,
-      isError: etapasErro,
-      isFetching: etapasBuscando,
-      refetch: refetchEtapas,
-   } = useOperacaoEtapas(opId);
-   const {
-      data: pessoal,
-      isLoading: pessoalCarregando,
-      isError: pessoalErro,
-      isFetching: pessoalBuscando,
-      refetch: refetchPessoal,
-   } = usePessoal(opId);
-   const deleteMutation = useDeleteOperacao();
+   const etapas = useOperacaoEtapas(opId);
+   const pessoal = usePessoal(opId);
+   const excluir = useDeleteOperacao();
    const { push } = useToast();
+   const { hasPerm } = usePermBased();
+   const compacto = useAbaixoDe("sm");
 
-   const [showEdit, setShowEdit] = useState(false);
-   const [showAssociar, setShowAssociar] = useState(false);
-   const [showDelete, setShowDelete] = useState(false);
-   const [modal, setModal] = useState<
-      "etapas" | "efetivo" | "sebo" | "esforco" | null
-   >(null);
+   const [janela, setJanela] = useState<"editar" | "excluir" | "etapas" | null>(
+      null
+   );
+   const fechar = () => setJanela(null);
 
-   async function handleDelete() {
-      try {
-         const res = await deleteMutation.mutateAsync(opId);
-         push({
-            title: res.ok ? "Excluída" : "Erro",
-            message: res.message || "Operação excluída",
-            type: res.ok ? "success" : "error",
-         });
-         if (res.ok) {
-            router.push("/ops/operacoes");
-         } else {
-            setShowDelete(false);
-         }
-      } catch (err: unknown) {
-         push({
-            title: "Erro",
-            message: err instanceof Error ? err.message : "Erro ao excluir",
-            type: "error",
-         });
-         setShowDelete(false);
-      }
-   }
+   // Os filtros ficam aqui para sobreviver à troca de aba; `keepMounted`
+   // deixaria um painel aberto sobre outra aba.
+   const [filtrosEtapas, setFiltrosEtapas] = useState<FiltrosEtapas>({
+      busca: "",
+      anv: "",
+   });
+   const [filtrosEfetivo, setFiltrosEfetivo] = useState<FiltrosEfetivo>({
+      busca: "",
+      func: "",
+      sit: "",
+   });
+   const [filtrosSebo, setFiltrosSebo] = useState<FiltrosSebo>({
+      busca: "",
+      func: "",
+   });
+   const { sortConfig, requestSort } = useSortConfig<SortKey>({
+      key: "militar",
+      direction: "asc",
+   });
 
-   if (isLoading) {
-      return <OperacaoDetailSkeleton />;
-   }
+   // `?tab=`: o Resumo é o padrão e fica fora da URL.
+   const { searchParams, setParams } = useSearchParamsUpdater();
+   const daUrl = searchParams.get("tab") as Aba;
+   const [aba, abrirAba] = useEscolhaDaUrl<Aba>(
+      ABAS.includes(daUrl) ? daUrl : "resumo",
+      (key) =>
+         setParams({ tab: key === "resumo" ? undefined : key }, { push: true })
+   );
 
-   // 404 e falha de rede pedem saídas diferentes: recarregar não faz uma
-   // operação excluída voltar a existir, então lá o retry não aparece.
-   // Com a operação em cache, um refetch falho não troca a tela pelo erro: o
-   // dossiê fica e um aviso (abaixo) diz que pode estar defasado.
-   if (!op) {
-      const naoExiste =
-         error instanceof OperacaoFetchError && error.status === 404;
+   if (isLoading) return <OperacaoDetailSkeleton />;
+
+   const naoExiste =
+      error instanceof OperacaoFetchError && error.status === 404;
+
+   // Com a operação em cache, um refetch que falha não troca a tela pelo erro;
+   // só a que foi excluída sai.
+   if (!op || naoExiste) {
       return (
          <DetailUnavailable
             backHref="/ops/operacoes"
@@ -129,10 +118,48 @@ export default function OperacaoDetailPage() {
       );
    }
 
-   const listaEtapas = etapas ?? [];
-   const listaPessoal = pessoal ?? [];
-   const militares = agruparPessoal(listaPessoal);
-   const totalMilitares = militares.length;
+   const militares = pessoal.data && agruparPessoal(pessoal.data).length;
+   const numero = `Nº ${String(op.numero).padStart(3, "0")}`;
+   const podeEditar = hasPerm("ops.operacoes", "create");
+
+   const acoes: MenuAction[] = [];
+   // No celular o Editar não cabe ao lado do nome.
+   if (compacto && podeEditar)
+      acoes.push({
+         label: "Editar",
+         icon: HiPencil,
+         onSelect: () => setJanela("editar"),
+      });
+   if (hasPerm("ops.operacoes", "delete"))
+      acoes.push({
+         label: "Excluir",
+         icon: HiTrash,
+         danger: true,
+         onSelect: () => setJanela("excluir"),
+      });
+
+   async function confirmarExclusao() {
+      try {
+         await excluir.mutateAsync(opId);
+         push({ message: "Operação excluída", type: "success" });
+         router.push("/ops/operacoes");
+      } catch (err: unknown) {
+         push({
+            message: err instanceof Error ? err.message : "Erro ao excluir",
+            type: "error",
+         });
+      }
+      fechar();
+   }
+
+   const comTotal = (label: string, total: number | undefined) => (
+      <>
+         {label}
+         {total !== undefined && (
+            <span className="font-normal tabular-nums"> {total}</span>
+         )}
+      </>
+   );
 
    return (
       <div className="space-y-2">
@@ -143,193 +170,161 @@ export default function OperacaoDetailPage() {
                retrying={isFetching}
             />
          )}
-         {/* Teto de largura: sem ele as tabelas esticam com a janela e a linha
-             do voo se parte em blocos distantes num monitor largo. As seções
-             mantêm o `id` — o link direto para uma delas continua valendo. */}
-         <div className="mx-auto max-w-384">
-            <div className="space-y-4">
-               <section id="identificacao" className="scroll-mt-2">
-                  <OperacaoIdentificacao
-                     op={op}
-                     onEdit={() => setShowEdit(true)}
-                     onDelete={() => setShowDelete(true)}
-                  />
-               </section>
+         <DetailHeader
+            backHref="/ops/operacoes"
+            backLabel="Operações"
+            title={op.nome.toUpperCase()}
+            tituloCurto
+            subtitle={
+               <>
+                  <span className="sm:hidden">
+                     {TIPO_LABEL[op.tipo]} · {numero}
+                  </span>
+                  {/* Abaixo de 360px a etiqueta ao lado tomaria o nome. */}
+                  <span className="min-[360px]:hidden">
+                     {" · "}
+                     {STATUS_LABEL[op.status]}
+                  </span>
+                  <span className="max-sm:hidden">
+                     {[
+                        `${TIPO_LABEL[op.tipo]} ${numero}`,
+                        op.cidade && `${op.cidade.nome} - ${op.cidade.uf}`,
+                        `${formatNaiveDate(op.data_inicio)} – ${formatNaiveDate(op.data_fim)}`,
+                     ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                  </span>
+               </>
+            }
+         >
+            <Badge className={`max-[359px]:hidden ${STATUS_BADGE[op.status]}`}>
+               {STATUS_LABEL[op.status]}
+            </Badge>
+            {podeEditar && !compacto && (
+               <HeaderAction
+                  size="xs"
+                  variant="outline"
+                  icon={HiPencil}
+                  label="Editar"
+                  onClick={() => setJanela("editar")}
+               />
+            )}
+            <ActionMenu actions={acoes} />
+         </DetailHeader>
 
-               <section id="indicadores" className="scroll-mt-2 space-y-2">
-                  <SecaoTitulo>Indicadores</SecaoTitulo>
-                  <IndicadoresGrid
-                     kpis={op.kpis}
-                     efetivoLoading={pessoalCarregando}
-                     efetivo={pessoal ? totalMilitares : undefined}
-                     circulos={
-                        pessoal ? contarPorCirculo(militares) : undefined
-                     }
-                  />
-               </section>
-
-               <section id="distribuicao" className="scroll-mt-2 space-y-2">
-                  <SecaoTitulo apoio="de onde vieram as horas">
-                     Distribuição
-                  </SecaoTitulo>
-                  {/* `items-start`: cada painel tem a altura do seu conteúdo.
-                      Esticar para igualar as alturas parece mais arrumado numa
-                      medição, mas quando um dos dois não tem rodapé (Esforço só
-                      ganha "ver tudo" acima de 4 categorias) o que se iguala é
-                      espaço vazio — 89px de branco sem nada que o justifique. */}
-                  <div className="grid grid-cols-1 items-start gap-2 xl:grid-cols-2">
-                     <EsforcoResumo
-                        esforco={op.esforco}
-                        onVerTudo={() => setModal("esforco")}
-                     />
-                     <SeboResumo
-                        sebo={op.sebo}
-                        onVerTudo={() => setModal("sebo")}
-                     />
-                  </div>
-               </section>
-
-               {/* Etapas e Efetivo lado a lado: são as duas listas do dossiê
-                   e se lêem em paralelo — quem voou e quem foi. Só a partir de
-                   `2xl`: em 1280px as nove colunas de Etapas medem 583px numa
-                   coluna de 512px, e a tabela ficava cortada. Abaixo disso as
-                   duas seções empilham e cada uma usa a largura inteira. */}
-               <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-2">
-                  <section id="etapas" className="scroll-mt-2 space-y-2">
-                     <SecaoTitulo
-                        apoio={
-                           listaEtapas.length > 0
-                              ? `${listaEtapas.length} ${listaEtapas.length === 1 ? "voo" : "voos"}`
-                              : undefined
-                        }
-                     >
-                        Etapas
-                     </SecaoTitulo>
-                     {etapasErro && etapas && (
-                        <StaleNotice
-                           message="Não foi possível atualizar as etapas"
-                           onRetry={refetchEtapas}
-                           retrying={etapasBuscando}
+         <div className="overflow-clip rounded border border-slate-200 bg-white shadow-sm">
+            <Tabs<Aba>
+               label="Seções da operação"
+               value={aba}
+               onChange={abrirAba}
+               tabs={[
+                  {
+                     key: "resumo",
+                     label: "Resumo",
+                     content: (
+                        <>
+                           {pessoal.isError && (
+                              <StaleNotice
+                                 role={pessoal.data ? "status" : "alert"}
+                                 message={
+                                    pessoal.data
+                                       ? "Não foi possível atualizar o efetivo"
+                                       : "Não foi possível carregar o efetivo"
+                                 }
+                                 onRetry={() => {
+                                    focarAba();
+                                    pessoal.refetch();
+                                 }}
+                                 retrying={pessoal.isFetching}
+                                 className="m-2"
+                              />
+                           )}
+                           <ResumoAba
+                              op={op}
+                              efetivo={militares}
+                              efetivoCarregando={pessoal.isLoading}
+                              onVerSebo={() => {
+                                 // O botão sai da tela com a aba.
+                                 focarAba('[role="tab"]:last-of-type');
+                                 abrirAba("sebo");
+                              }}
+                           />
+                        </>
+                     ),
+                  },
+                  {
+                     key: "etapas",
+                     label: comTotal("Etapas", etapas.data?.length),
+                     content: (
+                        <EtapasAba
+                           opId={op.id}
+                           consulta={etapas}
+                           filtros={filtrosEtapas}
+                           onFiltros={setFiltrosEtapas}
+                           podeDesassociar={hasPerm(
+                              "ops.operacoes.etapas",
+                              "delete"
+                           )}
+                           onAssociar={
+                              hasPerm("ops.operacoes.etapas", "create")
+                                 ? () => setJanela("etapas")
+                                 : undefined
+                           }
                         />
-                     )}
-                     {etapasErro && !etapas ? (
-                        <ErrorState
-                           compact
-                           title="Não foi possível carregar as etapas"
-                           onRetry={refetchEtapas}
-                           retrying={etapasBuscando}
+                     ),
+                  },
+                  {
+                     key: "efetivo",
+                     label: comTotal("Efetivo", militares),
+                     content: (
+                        <EfetivoAba
+                           op={op}
+                           consulta={pessoal}
+                           filtros={filtrosEfetivo}
+                           onFiltros={setFiltrosEfetivo}
+                           ordem={sortConfig}
+                           onOrdenar={requestSort}
+                           podeGravar={hasPerm(
+                              "ops.operacoes.militar",
+                              "create"
+                           )}
+                           podeRemover={hasPerm(
+                              "ops.operacoes.militar",
+                              "delete"
+                           )}
                         />
-                     ) : (
-                        <EtapasResumo
-                           etapas={listaEtapas}
-                           carregando={etapasCarregando}
-                           onVerTudo={() => setModal("etapas")}
-                           onAssociar={() => setShowAssociar(true)}
+                     ),
+                  },
+                  {
+                     key: "sebo",
+                     label: comTotal("Pau de sebo", op.sebo.length),
+                     content: (
+                        <SeboAba
+                           sebo={op.sebo}
+                           filtros={filtrosSebo}
+                           onFiltros={setFiltrosSebo}
                         />
-                     )}
-                  </section>
-
-                  <section id="efetivo" className="scroll-mt-2 space-y-2">
-                     <SecaoTitulo
-                        apoio={
-                           totalMilitares > 0
-                              ? `${totalMilitares} ${totalMilitares === 1 ? "militar" : "militares"}`
-                              : undefined
-                        }
-                     >
-                        Efetivo
-                     </SecaoTitulo>
-                     {pessoalErro && pessoal && (
-                        <StaleNotice
-                           message="Não foi possível atualizar o efetivo"
-                           onRetry={() => refetchPessoal()}
-                           retrying={pessoalBuscando}
-                        />
-                     )}
-                     <EfetivoResumo
-                        op={op}
-                        pessoal={listaPessoal}
-                        carregando={pessoalCarregando}
-                        erro={pessoalErro && !pessoal}
-                        recarregando={pessoalBuscando}
-                        onRecarregar={() => refetchPessoal()}
-                        onVerTudo={() => setModal("efetivo")}
-                        onAssociar={() => setModal("efetivo")}
-                     />
-                  </section>
-               </div>
-            </div>
+                     ),
+                  },
+               ]}
+            />
          </div>
 
-         {/* Listas completas — a bancada de trabalho. */}
-         <EtapasModal
-            show={modal === "etapas"}
-            onClose={() => setModal(null)}
-            opId={op.id}
-            opNome={op.nome}
-            opInicio={op.data_inicio}
-            opFim={op.data_fim}
-            etapas={listaEtapas}
-            onAssociar={() => setShowAssociar(true)}
-         />
-         <EfetivoModal
-            show={modal === "efetivo"}
-            onClose={() => setModal(null)}
-            op={op}
-         />
-         <SeboModal
-            show={modal === "sebo"}
-            onClose={() => setModal(null)}
-            opNome={op.nome}
-            sebo={op.sebo}
-         />
-         <EsforcoModal
-            show={modal === "esforco"}
-            onClose={() => setModal(null)}
-            opNome={op.nome}
-            esforco={op.esforco}
-         />
-
-         {showEdit && (
-            <OperacaoFormModal
-               editing={op}
-               onClose={() => setShowEdit(false)}
-            />
+         {janela === "editar" && (
+            <OperacaoFormModal editing={op} onClose={fechar} />
          )}
-         <AssociarEtapasModal
-            show={showAssociar}
-            onClose={() => setShowAssociar(false)}
-            op={op}
-         />
+         {janela === "etapas" && (
+            <AssociarEtapasModal op={op} onClose={fechar} />
+         )}
          <ConfirmModal
-            show={showDelete}
+            show={janela === "excluir"}
             title="Excluir operação"
             description={`A operação "${op.nome}" será excluída. Os registros de voo (etapas) serão preservados.`}
             confirmButtonText="Excluir"
-            isLoading={deleteMutation.isPending}
-            onClose={() => setShowDelete(false)}
-            onConfirm={handleDelete}
+            isLoading={excluir.isPending}
+            onClose={fechar}
+            onConfirm={confirmarExclusao}
          />
       </div>
-   );
-}
-
-function SecaoTitulo({
-   children,
-   apoio,
-}: {
-   children: React.ReactNode;
-   apoio?: string;
-}) {
-   return (
-      <h2 className="flex items-baseline gap-2 font-mono text-[10px] font-bold tracking-[0.2em] text-slate-500 uppercase">
-         {children}
-         {apoio && (
-            <span className="font-sans text-xs font-normal tracking-normal normal-case">
-               {apoio}
-            </span>
-         )}
-         <span aria-hidden className="h-px flex-1 bg-slate-200" />
-      </h2>
    );
 }

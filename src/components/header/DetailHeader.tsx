@@ -16,6 +16,8 @@ export interface DetailHeaderProps {
    eyebrowShort?: string;
    /** Sem título, mostra o lugar dele: serve de skeleton enquanto carrega. */
    title?: string;
+   /** Título numa linha também no celular, quando já há linha de apoio. */
+   tituloCurto?: boolean;
    /** Linha de apoio. `null` reserva o lugar enquanto carrega. */
    subtitle?: ReactNode;
    /** Situação do registro, ao lado da linha pequena (exige `eyebrow`). */
@@ -43,6 +45,7 @@ export function DetailHeader({
    eyebrow,
    eyebrowShort,
    title,
+   tituloCurto = false,
    subtitle,
    badge,
    media,
@@ -89,7 +92,10 @@ export function DetailHeader({
             {title !== undefined ? (
                <h1
                   title={title}
-                  className="line-clamp-2 text-base leading-tight font-extrabold tracking-tight wrap-break-word text-slate-900 sm:line-clamp-1 sm:text-lg"
+                  className={clsx(
+                     "text-base leading-tight font-extrabold tracking-tight wrap-break-word text-slate-900 sm:line-clamp-1 sm:text-lg",
+                     tituloCurto ? "line-clamp-1" : "line-clamp-2"
+                  )}
                >
                   {title || "Sem título"}
                </h1>

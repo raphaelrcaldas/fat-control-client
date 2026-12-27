@@ -33,6 +33,8 @@ type ListFiltersProps = {
       ativos: boolean;
       onChange: (ativos: boolean) => void;
    };
+   /** Botão da lista, depois dos filtros; no celular continua à vista. */
+   acao?: ReactNode;
    /** Seletores da tela. */
    children: ReactNode;
    /** Uma etiqueta por escolha dos seletores. */
@@ -54,6 +56,7 @@ export function ListFilters({
    antes,
    className,
    situacao,
+   acao,
    children,
    chips,
    onClear,
@@ -148,6 +151,7 @@ export function ListFilters({
             ) : (
                campos
             )}
+            {acao}
          </div>
 
          <Dialog open={compacto && painelAberto} onOpenChange={setPainelAberto}>

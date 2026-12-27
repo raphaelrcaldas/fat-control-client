@@ -18,9 +18,6 @@ export const FUNC_VALUES = ["Tripulante", "Apoio", "Manutenção"] as const;
 // Situação financeira — códigos herdados do cegep (d/g/c).
 export const SIT_VALUES = ["d", "g", "c"] as const;
 
-export type FuncOption = (typeof FUNC_VALUES)[number];
-export type SitOption = (typeof SIT_VALUES)[number];
-
 export const operacaoFormSchema = z
    .object({
       nome: z
@@ -51,7 +48,7 @@ export type OperacaoFormData = z.infer<typeof operacaoFormSchema>;
 
 export const pessoalFormSchema = z
    .object({
-      user_id: z.number().int().positive("Selecione a pessoa"),
+      user_id: z.number().int().positive("Selecione o militar"),
       func: z.enum(FUNC_VALUES, { error: "Selecione a função" }),
       sit: z.enum(SIT_VALUES, { error: "Selecione a situação" }),
       data_ingresso: z.string().min(1, "Informe a data de ingresso"),
@@ -61,6 +58,8 @@ export const pessoalFormSchema = z
       message: "O regresso deve ser igual ou posterior ao ingresso",
       path: ["data_regresso"],
    });
+
+export type PessoalFormData = z.infer<typeof pessoalFormSchema>;
 
 export const defaultOperacaoValues: OperacaoFormData = {
    nome: "",
