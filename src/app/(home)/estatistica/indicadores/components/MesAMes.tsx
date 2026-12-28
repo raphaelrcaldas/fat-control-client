@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { minutesToTime } from "@/../utils/dateHandler";
+import { MESES_ABREV, minutesToTime } from "@/../utils/dateHandler";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
    Table,
@@ -16,24 +16,9 @@ import type {
    IndicadoresResponse,
    Metricas,
 } from "services/routes/estatistica/indicadores";
-import { num } from "../utils";
-import { Barras } from "./Barras";
-import { SecaoCard } from "./SecaoCard";
-
-const MESES = [
-   "jan",
-   "fev",
-   "mar",
-   "abr",
-   "mai",
-   "jun",
-   "jul",
-   "ago",
-   "set",
-   "out",
-   "nov",
-   "dez",
-];
+import { Barras } from "../../components/Barras";
+import { SecaoCard } from "../../components/SecaoCard";
+import { num } from "../../utils";
 
 interface Linha {
    key: keyof Metricas;
@@ -106,7 +91,7 @@ export function MesAMes({
          <Barras
             className="gap-y-2 [--nome:--spacing(7)] [--valor:--spacing(16)] md:hidden"
             itens={mensal.map((m, i) => ({
-               nome: MESES[i],
+               nome: MESES_ABREV[i],
                valor: texto(linha, m[linha.key]),
                largura: (m[linha.key] / maior) * 100,
             }))}
@@ -127,7 +112,7 @@ export function MesAMes({
                      <TableHead className="sticky left-0 pl-4 text-left">
                         Indicador
                      </TableHead>
-                     {MESES.map((mes, i) => (
+                     {MESES_ABREV.map((mes, i) => (
                         <TableHead
                            key={mes}
                            className={cn(

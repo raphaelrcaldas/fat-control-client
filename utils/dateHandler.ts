@@ -72,7 +72,7 @@ export function daysInclusive(isoStart: string, isoEnd: string): number | null {
    return diff < 0 ? null : diff + 1;
 }
 
-const MESES_ABREV = [
+export const MESES_ABREV = [
    "jan",
    "fev",
    "mar",

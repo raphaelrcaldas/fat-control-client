@@ -10,9 +10,14 @@ export const horasAnvKeys = {
 };
 
 export function useHorasAnv(anoRef: number) {
-   return useQuery<AnvHorasResponse>({
+   return useQuery<AnvHorasResponse & { ano_ref: number }>({
       queryKey: horasAnvKeys.resumo(anoRef),
-      queryFn: ({ signal }) => getHorasAnv(anoRef, signal),
+      // A resposta não traz o ano: com `keepPreviousData`, é ele que diz de
+      // quando são os dados na tela.
+      queryFn: async ({ signal }) => ({
+         ...(await getHorasAnv(anoRef, signal)),
+         ano_ref: anoRef,
+      }),
       placeholderData: keepPreviousData,
    });
 }

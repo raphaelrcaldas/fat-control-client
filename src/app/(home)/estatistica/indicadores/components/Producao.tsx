@@ -8,9 +8,9 @@ import {
    TableRow,
 } from "@/components/ui/table";
 import type { IndicadoresResponse } from "services/routes/estatistica/indicadores";
-import { num, pct } from "../utils";
-import { type Barra, Barras } from "./Barras";
-import { SecaoCard } from "./SecaoCard";
+import { type Barra, Barras } from "../../components/Barras";
+import { SecaoCard } from "../../components/SecaoCard";
+import { num, pct } from "../../utils";
 
 const REGIMES = { d: "Diurno", n: "Noturno", v: "NVG" };
 

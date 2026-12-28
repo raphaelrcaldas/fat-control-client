@@ -12,10 +12,11 @@ import { useIndicadores } from "@/hooks/queries";
 import { useOrgProjetos } from "@/hooks/queries/useAeronaves";
 import { cn } from "@/lib/utils";
 import { getYearOptions } from "@/../utils/years";
+import { Resumo } from "../components/Resumo";
 import { Esqueleto } from "./components/Esqueleto";
 import { MesAMes } from "./components/MesAMes";
 import { Producao } from "./components/Producao";
-import { Resumo } from "./components/Resumo";
+import { totaisDoAno } from "./components/totais";
 
 export default function IndicadoresPage() {
    const [ano, setAno] = useState(() => new Date().getFullYear());
@@ -123,7 +124,7 @@ export default function IndicadoresPage() {
                   />
                ) : (
                   <>
-                     <Resumo totais={data.totais} />
+                     <Resumo itens={totaisDoAno(data.totais)} />
                      <MesAMes dados={data} />
                      <Producao dados={data} />
                   </>

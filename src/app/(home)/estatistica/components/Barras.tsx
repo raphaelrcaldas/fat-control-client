@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { num } from "../utils";
 
 export interface Barra {
    nome: string;
-   valor: string;
+   valor: ReactNode;
    /** Comprimento da barra, de 0 a 100. */
    largura: number;
    /** Mostra a largura também como percentual. */
