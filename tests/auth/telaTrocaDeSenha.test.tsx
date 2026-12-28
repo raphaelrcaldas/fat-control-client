@@ -100,6 +100,23 @@ describe("tela de troca de senha", () => {
       expect([nova.type, confirma.type]).toEqual(["password", "password"]);
    });
 
+   it("o Caps Lock avisa abaixo do campo em uso e some ao sair ou desligar", () => {
+      render(<ChangePassword />);
+      const teclar = (campo: HTMLElement, key: string, ligado: boolean) =>
+         fireEvent.keyUp(campo, { key, modifierCapsLock: ligado });
+      const avisos = () =>
+         screen.getAllByRole("status").map((aviso) => aviso.textContent);
+      const { nova, confirma } = campos();
+      teclar(nova, "A", true);
+      expect(avisos()).toEqual(["Caps Lock ativado", ""]);
+      teclar(nova, "CapsLock", false);
+      expect(avisos()).toEqual(["", ""]);
+      teclar(confirma, "A", true);
+      expect(avisos()).toEqual(["", "Caps Lock ativado"]);
+      fireEvent.blur(confirma);
+      expect(avisos()).toEqual(["", ""]);
+   });
+
    it("a descrição do campo diz as exigências, sem mudar ao digitar", () => {
       render(<ChangePassword />);
       const { nova } = campos();

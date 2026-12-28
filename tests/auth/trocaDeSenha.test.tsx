@@ -104,10 +104,9 @@ describe("troca de senha: cookie durante o refresh", () => {
          expect(deleteCookie).toHaveBeenCalledWith("token", { path: "/" });
          expect(setCookie).not.toHaveBeenCalled();
          expect(navegar).not.toHaveBeenCalled();
-         expect(container.querySelector("button[type=submit]")).toHaveProperty(
-            "disabled",
-            true
-         );
+         const botao = container.querySelector("button[type=submit]");
+         expect(botao.getAttribute("aria-disabled")).toBe("true");
+         expect(botao.textContent).toBe("Saindo…");
 
          await vi.advanceTimersByTimeAsync(4000);
          expect(location.assign).not.toHaveBeenCalled();

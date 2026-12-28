@@ -1,8 +1,11 @@
 import { changePassword } from "services/routes/users";
 import { refreshToken } from "services/routes/auth";
 import { ApiError } from "services/Api";
-import { Label, TextInput, Button, Spinner } from "flowbite-react";
-import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useToast } from "@/app/context/toast";
 import { useRouter } from "next/navigation";
@@ -31,11 +34,6 @@ const REGRAS = [
 ];
 
 const EXIGENCIAS = REGRAS.map((regra) => regra.rotulo.toLowerCase()).join(", ");
-
-/** `TextInput` md com espaço para o botão do olho. */
-const CAMPO_COM_OLHO = {
-   field: { input: { sizes: { md: "p-2.5 pr-11 text-sm" } } },
-};
 
 interface ChangePwdSchema {
    newPassword: string;
@@ -81,6 +79,16 @@ export function ChangePassword({
    const [visivel, setVisivel] = useState(false);
    const [salvando, setSalvando] = useState(false);
    const [saindo, setSaindo] = useState(false);
+   /** `id` do campo em que se digita com o Caps Lock ligado. */
+   const [capsLock, setCapsLock] = useState("");
+   const lerCapsLock = (e: KeyboardEvent<HTMLFormElement>) =>
+      setCapsLock(
+         e.getModifierState("CapsLock") ? (e.target as HTMLElement).id : ""
+      );
+   const avisoCapsLock = (id: string) =>
+      capsLock === id && (
+         <span className="text-amber-700">Caps Lock ativado</span>
+      );
    const travado = useRef(false);
 
    const route = useRouter();
@@ -214,13 +222,20 @@ export function ChangePassword({
                </p>
             </div>
 
-            <form noValidate onSubmit={handleSubmit(handlePasswordChange)}>
+            <form
+               noValidate
+               onSubmit={handleSubmit(handlePasswordChange)}
+               // No `keydown` da própria tecla o estado ainda é o anterior.
+               onKeyDown={(e) => e.key !== "CapsLock" && lerCapsLock(e)}
+               onKeyUp={lerCapsLock}
+               onBlur={() => setCapsLock("")}
+            >
                <div className="space-y-2">
-                  <Label htmlFor="newPassword" className="block">
+                  <Label htmlFor="newPassword" className="block font-semibold">
                      Nova senha
                   </Label>
                   <div className="relative">
-                     <TextInput
+                     <Input
                         id="newPassword"
                         {...register("newPassword", {
                            required: "Nova senha é obrigatória",
@@ -237,7 +252,7 @@ export function ChangePassword({
                            onChange: () => clearErrors(),
                         })}
                         type={visivel ? "text" : "password"}
-                        theme={CAMPO_COM_OLHO}
+                        className="pr-10"
                         autoComplete="new-password"
                         autoCapitalize="none"
                         autoCorrect="off"
@@ -249,7 +264,6 @@ export function ChangePassword({
                               ? "newPassword-erro newPassword-exigencias"
                               : "newPassword-exigencias"
                         }
-                        color={errors.newPassword ? "failure" : undefined}
                      />
                      <button
                         type="button"
@@ -318,13 +332,20 @@ export function ChangePassword({
                         {errors.newPassword.message}
                      </p>
                   )}
+                  {/* Sempre montado, para o leitor de tela anunciar. */}
+                  <p role="status" className="text-xs">
+                     {!errors.newPassword && avisoCapsLock("newPassword")}
+                  </p>
                </div>
 
                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="block">
+                  <Label
+                     htmlFor="confirmPassword"
+                     className="block font-semibold"
+                  >
                      Confirmar nova senha
                   </Label>
-                  <TextInput
+                  <Input
                      id="confirmPassword"
                      {...register("confirmPassword", {
                         required: "Confirmação de senha é obrigatória",
@@ -349,7 +370,6 @@ export function ChangePassword({
                            ? "confirmPassword-erro"
                            : "confirmPassword-confere"
                      }
-                     color={errors.confirmPassword ? "failure" : undefined}
                   />
                </div>
                <div className="min-h-7 py-1.5">
@@ -362,53 +382,54 @@ export function ChangePassword({
                         {errors.confirmPassword.message}
                      </p>
                   )}
-                  {/* Sempre montado, para o leitor de tela anunciar. */}
                   <p
                      id="confirmPassword-confere"
                      role="status"
                      className="text-xs text-emerald-700"
                   >
-                     {conferem && !errors.confirmPassword && (
-                        <span className="flex items-center gap-1.5">
-                           <HiCheck aria-hidden className="size-4 shrink-0" />
-                           As senhas conferem
-                        </span>
-                     )}
+                     {!errors.confirmPassword &&
+                        (conferem ? (
+                           <span className="flex items-center gap-1.5">
+                              <HiCheck
+                                 aria-hidden
+                                 className="size-4 shrink-0"
+                              />
+                              As senhas conferem
+                           </span>
+                        ) : (
+                           avisoCapsLock("confirmPassword")
+                        ))}
                   </p>
                </div>
 
                <div className="space-y-2 pt-2">
-                  {/* `aria-disabled` + trava: `disabled` jogaria o foco no
-                      `body`. `preventDefault` no `mousedown`: sair do campo
-                      mostraria o erro, que empurra o botão antes do clique. */}
+                  {/* `preventDefault` no `mousedown`: sair do campo mostraria o
+                      erro, que empurra o botão antes do clique. */}
                   <Button
                      type="submit"
-                     color="primary"
                      className="w-full"
                      onMouseDown={(e) => e.preventDefault()}
-                     aria-disabled={salvando}
+                     disabled={salvando}
                      aria-busy={salvando}
-                     disabled={saindo}
                   >
-                     {salvando ? (
-                        <span className="flex items-center gap-2">
-                           <Spinner size="sm" color="white" aria-hidden />
-                           {saindo ? "Saindo…" : "Salvando…"}
-                        </span>
-                     ) : (
-                        "Salvar e entrar"
-                     )}
+                     {salvando && <Spinner />}
+                     {saindo
+                        ? "Saindo…"
+                        : salvando
+                          ? "Salvando…"
+                          : "Salvar e entrar"}
                   </Button>
                   {onCancel && (
-                     <button
-                        type="button"
+                     <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full"
                         disabled={salvando}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={onCancel}
-                        className="focus-visible:ring-primary-600 block min-h-[36px] w-full rounded text-sm text-slate-600 hover:text-gray-900 hover:underline focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
                      >
                         {cancelLabel}
-                     </button>
+                     </Button>
                   )}
                </div>
             </form>
