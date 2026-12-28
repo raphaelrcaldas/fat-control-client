@@ -71,24 +71,24 @@ export function Filtros({
    // O painel do gráfico só existe com a tabela: no carregamento, no vazio e no
    // erro sem dados o botão não aponta para ele.
    const temGrafico = f.mostrarGrafico && !carregando && total > 0;
-   const funcoes = f.catalogo.funcoes.length
-      ? f.catalogo.funcoes
-      : [{ cod: f.seboFunc, nome: f.catalogo.label(f.seboFunc) }];
+   const funcoes = f.catalogo.principais.length
+      ? f.catalogo.principais.map((func) => func.cod)
+      : [f.seboFunc];
 
    return (
       <ListFilters
          className="bg-white max-md:shrink-0 md:rounded md:border md:border-slate-200 md:shadow-sm"
          antes={
-            <div className="md:w-48 xl:w-32">
+            <div className="md:w-20">
                <NativeSelect
                   aria-label="Função"
                   value={f.seboFunc}
                   disabled={f.catalogo.isLoading}
                   onChange={(e) => f.setSeboFunc(e.target.value)}
                >
-                  {funcoes.map((func) => (
-                     <option key={func.cod} value={func.cod}>
-                        {func.nome}
+                  {funcoes.map((cod) => (
+                     <option key={cod} value={cod}>
+                        {cod.toUpperCase()}
                      </option>
                   ))}
                </NativeSelect>

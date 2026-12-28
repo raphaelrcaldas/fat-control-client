@@ -33,13 +33,10 @@ vi.mock("@/hooks/queries/useFuncoes", () => ({ useFuncoes: mocks.funcoes }));
 
 /** Catálogo da organização, como o hook o entrega. */
 function catalogo(cods = ["pil", "mc"], extra = {}) {
-   const nomes: Record<string, string> = { pil: "Piloto", mc: "Mecânico" };
-   const funcoes = cods.map((cod) => ({ cod, nome: nomes[cod] ?? cod }));
+   const funcoes = cods.map((cod) => ({ cod }));
    return {
-      funcoes,
-      codigos: cods,
-      byCod: Object.fromEntries(funcoes.map((f) => [f.cod, f])),
-      label: (cod: string) => cod.toUpperCase(),
+      funcoes: [...funcoes, { cod: "md" }],
+      principais: funcoes,
       isLoading: false,
       isError: false,
       refetch: vi.fn(),
@@ -452,16 +449,13 @@ describe("Sebo — filtros, gráfico e celular", () => {
       escolherFuncao("pil");
       expect(botao("O3").getAttribute("aria-pressed")).toBe("false");
    });
-   it("usa as funções do catálogo e troca a guardada inexistente pela primeira", async () => {
-      localStorage.setItem("estatistica.seboFunc", JSON.stringify("xx"));
+   it("lista só as siglas das não esporádicas e troca a guardada fora delas pela primeira", async () => {
+      localStorage.setItem("estatistica.seboFunc", JSON.stringify("md"));
       mocks.getSebo.mockResolvedValue([trip]);
       renderPage();
       await screen.findByText("Pessoa");
       const funcao = screen.getByLabelText("Função") as HTMLSelectElement;
-      expect([...funcao.options].map((o) => o.text)).toEqual([
-         "Piloto",
-         "Mecânico",
-      ]);
+      expect([...funcao.options].map((o) => o.text)).toEqual(["PIL", "MC"]);
       expect(funcao.value).toBe("pil");
       expect(ultimaConsulta().func).toBe("pil");
       expect(mocks.getSebo).toHaveBeenCalledTimes(1);

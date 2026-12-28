@@ -263,7 +263,7 @@ describe("janela", () => {
       ]);
       await clicar(janela().getByRole("switch", { name: "Aeronave ativa" }));
       await salvar();
-      expect(linhas().at(-1)).toContain("2850");
+      await waitFor(() => expect(linhas().at(-1)).toContain("2850"));
       await waitFor(() =>
          expect(
             document.activeElement.closest<HTMLElement>("[data-chave]")?.dataset

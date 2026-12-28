@@ -28,12 +28,13 @@ export function useSeboFilters() {
    );
    const [ano, setAno] = useState(() => new Date().getFullYear());
 
-   // Função guardada que a organização não opera: vale a primeira do catálogo.
-   // Sem catálogo (falha), a guardada segue valendo.
+   // Função esporádica não entra no Pau de Sebo. Se a guardada não está entre as
+   // principais, vale a primeira; sem catálogo (falha), ela segue valendo.
    const catalogo = useFuncoes();
    const seboFunc =
-      catalogo.funcoes.length && !catalogo.byCod[funcGuardada]
-         ? catalogo.codigos[0]
+      catalogo.principais.length &&
+      !catalogo.principais.some((f) => f.cod === funcGuardada)
+         ? catalogo.principais[0].cod
          : funcGuardada;
    const isPilot = seboFunc === "pil";
    const setSeboFunc = (value: string) => {
