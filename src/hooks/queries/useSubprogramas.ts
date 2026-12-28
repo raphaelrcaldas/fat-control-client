@@ -6,7 +6,10 @@ import {
    deleteSubprograma,
    type SubprogramaUpsert,
 } from "services/routes/instrucao/subprogramas";
+import { exigirOk } from "services/Api";
 import { useAuth } from "@/app/context/auth";
+import type { ApiResult } from "@/types/api";
+import { paopKeys } from "./usePaops";
 
 // A org é implícita (org ativa do token) mas entra na key: o subprograma é
 // escopado por unidade, e trocar no OrgSwitcher tem de trocar a lista.
@@ -28,22 +31,21 @@ export function useSubprogramas() {
 }
 
 function useSubprogramaMutation<TVars>(
-   mutationFn: (vars: TVars) => Promise<{ ok: boolean; message?: string }>,
+   mutationFn: (vars: TVars) => Promise<ApiResult<unknown>>,
    erroPadrao: string
 ) {
    const queryClient = useQueryClient();
 
    return useMutation({
-      mutationFn: async (vars: TVars) => {
-         const result = await mutationFn(vars);
-         if (!result.ok) {
-            throw new Error(result.message || erroPadrao);
-         }
-         return result;
-      },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: subprogramasKeys.all });
-      },
+      mutationFn: (vars: TVars) => exigirOk(mutationFn(vars), erroPadrao),
+      // O PAOP mostra código e nome do subprograma. Devolve a promessa para a
+      // janela só fechar com a lista relida.
+      onSuccess: () =>
+         Promise.all(
+            [subprogramasKeys.all, paopKeys.all].map((queryKey) =>
+               queryClient.invalidateQueries({ queryKey })
+            )
+         ),
    });
 }
 

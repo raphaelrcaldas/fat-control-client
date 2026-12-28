@@ -1,209 +1,262 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { FaBookOpen, FaMagnifyingGlass, FaPlus } from "react-icons/fa6";
-import { Badge } from "flowbite-react";
-import { useToast } from "@/app/context/toast";
+import { useState } from "react";
+import { FaBookOpen } from "react-icons/fa6";
+
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { ListaCadastro } from "@/components/lista/ListaCadastro";
+import { ListFilters } from "@/components/lista/ListFilters";
+import { FuncBadge } from "@/components/lista/FuncBadge";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { useFuncoes } from "@/hooks/queries/useFuncoes";
+import { useSubprogramas } from "@/hooks/queries/useSubprogramas";
+import { juntarConsultas } from "@/hooks/juntarConsultas";
+import { nomeContem } from "@/utils/buscaNome";
 import {
-   useSubprogramas,
-   useCreateSubprograma,
-   useUpdateSubprograma,
-   useDeleteSubprograma,
-} from "@/hooks/queries";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import type {
-   Subprograma,
-   SubprogramaUpsert,
+   TIPOS_SUBPROGRAMA,
+   type Subprograma,
 } from "services/routes/instrucao/subprogramas";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
-import { PermBased } from "../../hooks/usePermBased";
-import {
-   SubprogramasTable,
-   SubprogramasTableSkeleton,
-} from "./components/SubprogramasTable";
-import { SubprogramaFormModal } from "./components/SubprogramaFormModal";
-import {
-   SubprogramasFilters,
-   FILTROS_VAZIOS,
-   type SubprogramasFiltersState,
-} from "./components/SubprogramasFilters";
+import { contar, type Termo } from "utils/plural";
+import { SubprogramaModal } from "./components/SubprogramaModal";
+
+const TERMO: Termo = ["subprograma", "subprogramas"];
+const RECURSO = "instrucao.subprogramas";
+const SEM_FILTRO = { busca: "", tipo: "", func: "" };
+const BUSCA = "Buscar por código ou descrição";
+
+const Codigo = ({ s }: { s: Subprograma }) => (
+   <span className="font-mono font-bold whitespace-nowrap text-slate-900">
+      {s.codigo}
+   </span>
+);
 
 /**
- * Cadastro de subprogramas de instrução da unidade.
- *
- * É o catálogo do qual o PAOP monta a relação anual — por isso subprograma
- * já incluído em algum plano não é removido (409 do backend).
+ * Cadastro de subprogramas de instrução da unidade: o catálogo do qual o PAOP
+ * monta a relação anual.
  */
 export default function SubprogramasPage() {
-   const { push } = useToast();
+   const consulta = useSubprogramas();
+   const { hasPerm } = usePermBased();
+   const { label, ordem } = useFuncoes();
+   const [filtro, setFiltro] = useState(SEM_FILTRO);
+   const { busca, tipo, func } = filtro;
+   const mudar = (parte: Partial<typeof SEM_FILTRO>) =>
+      setFiltro({ ...filtro, ...parte });
+   const limpar = () => setFiltro(SEM_FILTRO);
 
-   const {
-      data: subprogramasData,
-      isLoading,
-      error,
-      isFetching,
-      refetch,
-   } = useSubprogramas();
-   const subprogramas = useMemo(
-      () => subprogramasData ?? [],
-      [subprogramasData]
+   const todos = consulta.data;
+   // A lista vem inteira da unidade: o filtro é no cliente.
+   const lista = todos?.filter(
+      (s) =>
+         (!tipo || s.tipo === tipo) &&
+         (!func || s.func === func) &&
+         nomeContem(busca, s.codigo, s.descricao)
    );
-   const createMutation = useCreateSubprograma();
-   const updateMutation = useUpdateSubprograma();
-   const deleteMutation = useDeleteSubprograma();
+   const temFiltro = Boolean(busca.trim() || tipo || func);
 
-   const [showForm, setShowForm] = useState(false);
-   const [editando, setEditando] = useState<Subprograma | null>(null);
-   const [excluindo, setExcluindo] = useState<Subprograma | null>(null);
-   const [filtros, setFiltros] =
-      useState<SubprogramasFiltersState>(FILTROS_VAZIOS);
+   // Só o que há no cadastro, mais a escolha atual, se ela deixou de existir.
+   const tipos = TIPOS_SUBPROGRAMA.filter(
+      (t) => t === tipo || todos?.some((s) => s.tipo === t)
+   );
+   const funcs = [
+      ...new Set([
+         ...(todos ?? []).map((s) => s.func),
+         ...(func ? [func] : []),
+      ]),
+   ].sort((a, b) => ordem(a) - ordem(b));
+   const chips = [
+      tipo && {
+         key: "tipo",
+         label: `Tipo: ${tipo}`,
+         onRemove: () => mudar({ tipo: "" }),
+      },
+      func && {
+         key: "func",
+         label: `Função: ${label(func)}`,
+         onRemove: () => mudar({ func: "" }),
+      },
+   ].filter(Boolean) as { key: string; label: string; onRemove: () => void }[];
 
-   // Filtro no cliente: a lista já vem inteira e escopada à unidade, então
-   // ida ao servidor a cada tecla só adicionaria latência.
-   const filtrados = useMemo(() => {
-      const busca = filtros.q.trim().toLowerCase();
-      return subprogramas.filter(
-         (s) =>
-            (filtros.tipo === null || s.tipo === filtros.tipo) &&
-            (filtros.func === null || s.func === filtros.func) &&
-            (busca === "" ||
-               s.codigo.toLowerCase().includes(busca) ||
-               s.descricao.toLowerCase().includes(busca))
-      );
-   }, [subprogramas, filtros]);
-
-   const isBusy =
-      createMutation.isPending ||
-      updateMutation.isPending ||
-      deleteMutation.isPending;
-
-   function erro(err: unknown, fallback: string) {
-      push({
-         type: "error",
-         message: err instanceof Error ? err.message : fallback,
-      });
-   }
-
-   async function handleSubmit(data: SubprogramaUpsert) {
-      try {
-         if (editando) {
-            await updateMutation.mutateAsync({ id: editando.id, data });
-            push({ type: "success", message: "Subprograma atualizado" });
-         } else {
-            await createMutation.mutateAsync(data);
-            push({ type: "success", message: "Subprograma cadastrado" });
-         }
-         setShowForm(false);
-         setEditando(null);
-      } catch (err) {
-         erro(err, "Erro ao salvar o subprograma");
-      }
-   }
-
-   async function handleDelete() {
-      if (!excluindo) return;
-      try {
-         await deleteMutation.mutateAsync(excluindo.id);
-         push({ type: "success", message: "Subprograma removido" });
-         setExcluindo(null);
-      } catch (err) {
-         erro(err, "Erro ao remover o subprograma");
-      }
-   }
+   const podeCriar = hasPerm(RECURSO, "create");
+   const podeEditar = hasPerm(RECURSO, "update");
+   const podeExcluir = hasPerm(RECURSO, "delete");
 
    return (
-      <div className="space-y-2">
-         <PageHeader icon={FaBookOpen} section="Instrução" title="Subprogramas">
-            {subprogramasData && (
-               <Badge color="gray" size="sm" className="hidden sm:block">
-                  {subprogramas.length}{" "}
-                  {subprogramas.length === 1 ? "subprograma" : "subprogramas"}
-               </Badge>
-            )}
-            <PermBased resource="instrucao.subprogramas" requiredPerm="create">
-               <HeaderAction
-                  icon={FaPlus}
-                  label="Novo subprograma"
-                  onClick={() => {
-                     setEditando(null);
-                     setShowForm(true);
+      <ListaCadastro
+         tone="brand"
+         section="Instrução"
+         icon={FaBookOpen}
+         title="Subprogramas"
+         nome="os subprogramas"
+         termo={TERMO}
+         nota={
+            todos &&
+            (temFiltro
+               ? `${lista.length} de ${contar(todos.length, TERMO)}`
+               : contar(todos.length, TERMO))
+         }
+         consulta={juntarConsultas([consulta], () => lista)}
+         filtros={
+            todos?.length !== 0 &&
+            (todos || !consulta.isError) && (
+               <ListFilters
+                  className="rounded border border-slate-200 bg-white shadow-sm"
+                  busca={{
+                     label: BUSCA,
+                     placeholder: "Código ou descrição",
+                     value: busca,
+                     onChange: (busca) => mudar({ busca }),
                   }}
-               />
-            </PermBased>
-         </PageHeader>
-
-         {error && subprogramasData && (
-            <StaleNotice onRetry={refetch} retrying={isFetching} />
-         )}
-
-         {isLoading ? (
-            <SubprogramasTableSkeleton />
-         ) : error && !subprogramasData ? (
-            <ErrorState
-               title="Não foi possível carregar os subprogramas"
-               error={error}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : subprogramas.length === 0 ? (
-            <EmptyState
-               icon={FaBookOpen}
-               title="Nenhum subprograma cadastrado"
-               description="Cadastre os subprogramas de instrução que a unidade conduz."
-            />
-         ) : (
-            <>
-               <SubprogramasFilters
-                  value={filtros}
-                  onChange={setFiltros}
-                  subprogramas={subprogramas}
-                  visiveis={filtrados.length}
-               />
-
-               {filtrados.length === 0 ? (
-                  <EmptyState
-                     icon={FaMagnifyingGlass}
-                     title="Nenhum subprograma para esse filtro"
-                     description="Ajuste a busca, o tipo ou a função."
-                  />
-               ) : (
-                  <SubprogramasTable
-                     subprogramas={filtrados}
-                     isBusy={isBusy}
-                     onEdit={(subprograma) => {
-                        setEditando(subprograma);
-                        setShowForm(true);
-                     }}
-                     onDelete={setExcluindo}
-                  />
+                  chips={chips}
+                  onClear={limpar}
+                  resultado={
+                     lista
+                        ? `Ver ${contar(lista.length, TERMO)}`
+                        : "Ver subprogramas"
+                  }
+               >
+                  <div className="md:w-44">
+                     <NativeSelect
+                        aria-label="Tipo"
+                        value={tipo}
+                        onChange={(e) => mudar({ tipo: e.target.value })}
+                     >
+                        <option value="">Todos os tipos</option>
+                        {tipos.map((t) => (
+                           <option key={t}>{t}</option>
+                        ))}
+                     </NativeSelect>
+                  </div>
+                  <div className="md:w-44">
+                     <NativeSelect
+                        aria-label="Função"
+                        value={func}
+                        onChange={(e) => mudar({ func: e.target.value })}
+                     >
+                        <option value="">Todas as funções</option>
+                        {funcs.map((f) => (
+                           <option key={f} value={f}>
+                              {label(f)}
+                           </option>
+                        ))}
+                     </NativeSelect>
+                  </div>
+               </ListFilters>
+            )
+         }
+         grupos={{
+            de: (s) => TIPOS_SUBPROGRAMA.indexOf(s.tipo),
+            titulo: (i) => (
+               <>
+                  {TIPOS_SUBPROGRAMA[i]}{" "}
+                  <span className="font-normal text-slate-600">
+                     {
+                        lista?.filter((s) => s.tipo === TIPOS_SUBPROGRAMA[i])
+                           .length
+                     }
+                  </span>
+               </>
+            ),
+         }}
+         chave={(s) => s.id}
+         rotulo={(s) => `subprograma ${s.codigo}`}
+         fixo={() => !podeEditar && !podeExcluir}
+         colunas={[
+            {
+               label: "Código",
+               className: "whitespace-nowrap",
+               esqueleto: "w-14",
+               celula: (s) => <Codigo s={s} />,
+            },
+            {
+               label: "Descrição",
+               className: "w-full max-w-0",
+               esqueleto: "w-56",
+               celula: ({ descricao, observacoes }) => (
+                  <>
+                     <span
+                        className="block truncate font-medium text-slate-800"
+                        title={descricao}
+                     >
+                        {descricao}
+                     </span>
+                     {observacoes && (
+                        <span
+                           className="block truncate text-slate-500"
+                           title={observacoes}
+                        >
+                           {observacoes}
+                        </span>
+                     )}
+                  </>
+               ),
+            },
+            {
+               label: "Função",
+               className: "whitespace-nowrap",
+               esqueleto: "h-5 w-11",
+               celula: (s) => <FuncBadge func={s.func} />,
+            },
+         ]}
+         linha={(s) => (
+            <span className="min-w-0 flex-1 space-y-0.5 text-xs">
+               <span className="flex items-center gap-2">
+                  <Codigo s={s} />
+                  <span className="ml-auto flex">
+                     <FuncBadge func={s.func} />
+                  </span>
+               </span>
+               <span className="block wrap-anywhere text-slate-700">
+                  {s.descricao}
+               </span>
+               {s.observacoes && (
+                  <span className="block wrap-anywhere whitespace-pre-line text-slate-500">
+                     {s.observacoes}
+                  </span>
                )}
-            </>
+            </span>
          )}
-
-         <SubprogramaFormModal
-            show={showForm}
-            subprograma={editando}
-            isSaving={createMutation.isPending || updateMutation.isPending}
-            onClose={() => {
-               setShowForm(false);
-               setEditando(null);
-            }}
-            onSubmit={handleSubmit}
-         />
-
-         <ConfirmModal
-            show={excluindo !== null}
-            title={`Remover o subprograma ${excluindo?.codigo ?? ""}?`}
-            description="Subprograma já incluído em algum PAOP não é removido."
-            isLoading={deleteMutation.isPending}
-            onClose={() => setExcluindo(null)}
-            onConfirm={handleDelete}
-            confirmButtonText="Remover"
-         />
-      </div>
+         linhasNoCelular={2}
+         novoEmDestaque
+         novo={podeCriar ? "Novo subprograma" : undefined}
+         vazio={
+            temFiltro && todos?.length
+               ? {
+                    title: "Nenhum subprograma para esse filtro",
+                    description: "Ajuste a busca, o tipo ou a função.",
+                    action: (
+                       <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                             // O botão sai da tela: o foco vai para a busca.
+                             document
+                                .querySelector<HTMLElement>(
+                                   `input[aria-label="${BUSCA}"]`
+                                )
+                                ?.focus();
+                             limpar();
+                          }}
+                       >
+                          Limpar filtros
+                       </Button>
+                    ),
+                 }
+               : {
+                    title: "Nenhum subprograma cadastrado",
+                    description:
+                       "Cadastre os subprogramas de instrução que a unidade conduz.",
+                 }
+         }
+         janela={(subprograma, onClose) => (
+            <SubprogramaModal
+               subprograma={subprograma}
+               readOnly={!!subprograma && !podeEditar}
+               podeExcluir={podeExcluir}
+               onClose={onClose}
+            />
+         )}
+      />
    );
 }
