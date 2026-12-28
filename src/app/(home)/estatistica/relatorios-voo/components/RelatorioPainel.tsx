@@ -1,22 +1,29 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useEffect, useRef, useState } from "react";
-import clsx from "clsx";
-import { Badge, Button, TextInput } from "flowbite-react";
-import {
-   HiExternalLink,
-   HiDownload,
-   HiTrash,
-   HiDocumentText,
-} from "react-icons/hi";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { HiDownload, HiExternalLink, HiTrash } from "react-icons/hi";
 import { useToast } from "@/app/context/toast";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Input } from "@/components/ui/input";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import {
    useArquivoRelatorio,
    useAtualizarObservacao,
    useExcluirRelatorio,
 } from "@/hooks/queries/useRelatoriosVoo";
+import { cn } from "@/lib/utils";
 import {
    urlDoArquivo,
    type RelatorioVoo,
@@ -26,36 +33,24 @@ import {
    formatDiaSemana,
    formatTimeUTC,
 } from "utils/dateHandler";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { formatSize } from "@/../utils/formatSize";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { formatSize } from "utils/formatSize";
 
 interface Props {
    relatorio: RelatorioVoo;
-   onExcluido: () => void;
-   /**
-    * No Drawer mobile o pai já rola (`overflow-y-auto`) e não tem altura
-    * própria para repartir entre cabeçalho/prévia/rodapé: aqui a seção não
-    * pode travar `overflow-hidden`/`min-h-0`, senão o rodapé (observação)
-    * fica cortado sem nenhuma forma de alcançá-lo. No desktop (`compacto`
-    * ausente) o painel continua fixo, com `min-h-0 overflow-hidden` e a
-    * lista rolando sozinha ao lado.
-    */
+   /** Abaixo de `lg`: janela no lugar do painel ao lado da lista. */
    compacto?: boolean;
-   /**
-    * Avisa a página quando o modal de confirmação de exclusão abre/fecha,
-    * para o Drawer (que também escuta Escape) ignorar o próprio `onClose`
-    * enquanto a confirmação estiver aberta por cima dele.
-    */
-   onConfirmacaoChange?: (aberta: boolean) => void;
+   onFechar: () => void;
+   onExcluido: () => void;
+   /** Recebe o foco quando o botão que o teria de volta sai da tela. */
+   areaRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function RelatorioPainel({
    relatorio,
-   onExcluido,
    compacto = false,
-   onConfirmacaoChange,
+   onFechar,
+   onExcluido,
+   areaRef,
 }: Props) {
    const { push } = useToast();
    const { hasPerm } = usePermBased();
@@ -67,49 +62,28 @@ export function RelatorioPainel({
    const excluir = useExcluirRelatorio();
    const [obs, setObs] = useState(relatorio.obs ?? "");
    const [confirmar, setConfirmar] = useState(false);
-   // Último valor que `salvar()` já mandou (ou está mandando) para a API —
-   // não basta comparar com `relatorio.obs`, porque ele só atualiza quando a
-   // mutation resolve e a query invalida. Um Enter duplo em rápida sucessão
-   // (ex.: 3ms de intervalo) chama `salvar()` de novo ANTES da resposta
-   // chegar: `salvarObs.isPending` ainda não é `true` no primeiro render
-   // síncrono e `relatorio.obs` ainda é o valor antigo, então as duas
-   // guardas abaixo sozinhas deixavam passar 2 PATCHes do mesmo valor.
-   const ultimoEnviado = useRef<string | null>(relatorio.obs ?? null);
-
-   useEffect(() => setObs(relatorio.obs ?? ""), [relatorio.id, relatorio.obs]);
-   useEffect(() => {
-      ultimoEnviado.current = relatorio.obs ?? null;
-   }, [relatorio.id, relatorio.obs]);
+   const [abriu] = useState(() =>
+      typeof document === "undefined" ? null : document.activeElement
+   );
+   // Último valor mandado à API. `relatorio.obs` e `isPending` chegam tarde:
+   // Enter duplo, ou blur junto do fechamento, gravariam duas vezes.
+   const ultimoEnviado = useRef(relatorio.obs);
 
    useEffect(() => {
-      onConfirmacaoChange?.(confirmar);
-      // Se o painel desmontar (exclusão concluída fecha o Drawer no mesmo
-      // commit de `setConfirmar(false)`), o efeito com `false` nunca chega a
-      // rodar de novo — o cleanup garante que a página seja avisada mesmo
-      // assim, evitando que a flag fique presa em `true`.
-      return () => onConfirmacaoChange?.(false);
-   }, [confirmar, onConfirmacaoChange]);
+      setObs(relatorio.obs ?? "");
+      ultimoEnviado.current = relatorio.obs;
+   }, [relatorio.obs]);
 
-   // Enter na Observação chama `salvar()` e depois derruba o foco (o campo
-   // fica `disabled` enquanto o PATCH está em voo); o `blur` resultante
-   // dispara o `onBlur`, que chamaria `salvar()` de novo. Duas guardas:
-   // ignora se já houver um PATCH em voo (`salvarObs.isPending`), e ignora
-   // se o valor já é o último que foi enviado ou está sendo enviado agora
-   // (`ultimoEnviado`, não `relatorio.obs`: um segundo Enter a poucos
-   // milissegundos do primeiro chega antes da mutation resolver, quando
-   // `isPending` ainda não virou `true` no primeiro render síncrono e
-   // `relatorio.obs` ainda reflete o valor antigo — só a ref, atualizada
-   // antes do `await`, cobre essa corrida).
    const salvar = async () => {
-      if (salvarObs.isPending) return;
       const valor = obs.trim() || null;
+      if (!podeEditar || salvarObs.isPending) return;
       if (valor === ultimoEnviado.current) return;
       ultimoEnviado.current = valor;
       try {
          await salvarObs.mutateAsync({ id: relatorio.id, obs: valor });
          push({ message: "Observação salva", type: "success" });
       } catch (e) {
-         ultimoEnviado.current = relatorio.obs ?? null;
+         ultimoEnviado.current = relatorio.obs;
          push({ title: "Erro", message: (e as Error).message, type: "error" });
       }
    };
@@ -133,244 +107,272 @@ export function RelatorioPainel({
       }
    };
 
+   const focarArea = () => {
+      areaRef?.current?.focus({ preventScroll: true });
+      return false;
+   };
+
+   // Excluído, o botão de volta (linha ou lixeira) ainda está na tela quando a
+   // janela fecha, e sai logo depois.
+   const excluindo = excluir.isPending || excluir.isSuccess;
+
+   const nomeArquivo = relatorio.file_path.split("/").pop();
+   const titulo = `${relatorio.anv} · ${formatDiaSemana(relatorio.data)}`;
+   const doDia = relatorio.seq > 1 && (
+      <Badge className="bg-slate-100 text-slate-700">
+         {relatorio.seq}º do dia
+      </Badge>
+   );
+   const enviadoEm = `${formatDateFull(relatorio.created_at)} ${formatTimeUTC(relatorio.created_at)}Z`;
+   const paginas = relatorio.num_paginas
+      ? ` · ${relatorio.num_paginas} pág.`
+      : "";
+
+   const dado = (rotulo: string, valor: string, classe?: string) => (
+      <div className="min-w-0">
+         <dt className="text-slate-600">{rotulo}</dt>
+         <dd
+            title={valor}
+            className={cn("truncate font-semibold text-slate-900", classe)}
+         >
+            {valor}
+         </dd>
+      </div>
+   );
+   const dados = (
+      <>
+         {dado("Tamanho", formatSize(relatorio.file_size) + paginas)}
+         <div className="min-w-0">
+            <dt className="text-slate-600">Enviado por</dt>
+            <dd
+               title={`${relatorio.uploaded_by_p_g} ${relatorio.uploaded_by_nome_guerra}`}
+               className="truncate font-semibold text-slate-900"
+            >
+               <span className="uppercase">{relatorio.uploaded_by_p_g}</span>{" "}
+               <span className="capitalize">
+                  {relatorio.uploaded_by_nome_guerra}
+               </span>
+            </dd>
+         </div>
+         {dado("Enviado em", enviadoEm)}
+      </>
+   );
+
+   const observacao = (
+      <label className="block min-w-50 flex-1 text-slate-600">
+         <span className="mb-1 block">Observação</span>
+         <Input
+            value={obs}
+            maxLength={500}
+            disabled={!podeEditar}
+            // `readOnly`, e não `disabled`, que tiraria o foco no Enter.
+            readOnly={salvarObs.isPending}
+            onChange={(e) => setObs(e.target.value)}
+            onBlur={salvar}
+            onKeyDown={(e) => e.key === "Enter" && salvar()}
+         />
+      </label>
+   );
+
+   // PDF que já abriu fica em tela; a falha em renovar a URL só avisa.
+   const aviso = arquivo.isError && arquivo.data && (
+      <StaleNotice
+         className="m-2"
+         message="Não foi possível atualizar o PDF"
+         onRetry={arquivo.refetch}
+         retrying={arquivo.isFetching}
+      />
+   );
+   const falha = !arquivo.isLoading && !arquivo.data && (
+      <ErrorState
+         embedded
+         compact
+         title="Não foi possível abrir o PDF"
+         onRetry={arquivo.refetch}
+         retrying={arquivo.isFetching}
+      />
+   );
+
+   const abrirPdf = (rotulo: string, variant: "default" | "outline") => (
+      <a
+         href={arquivo.data}
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-disabled={!arquivo.data}
+         aria-label={rotulo}
+         title={rotulo}
+         className={buttonVariants({
+            variant,
+            size: "sm",
+            className: cn(
+               "h-[34px]",
+               !arquivo.data && "pointer-events-none opacity-50"
+            ),
+         })}
+      >
+         <HiExternalLink aria-hidden />
+         {/* Entre `lg` e `xl` o texto quebraria o cabeçalho do painel. */}
+         <span className={cn(!compacto && "hidden xl:inline")}>{rotulo}</span>
+      </a>
+   );
+   const botaoBaixar = (
+      <Button
+         variant="outline"
+         size="sm"
+         className="h-[34px]"
+         onClick={baixar}
+         title="Baixar"
+      >
+         <HiDownload aria-hidden />
+         <span className={cn(!compacto && "sr-only xl:not-sr-only")}>
+            Baixar
+         </span>
+      </Button>
+   );
+
+   const confirmacao = (
+      <ConfirmModal
+         show={confirmar}
+         title="Excluir relatório"
+         confirmButtonText="Excluir"
+         isLoading={excluir.isPending}
+         onClose={() => setConfirmar(false)}
+         onConfirm={confirmarExclusao}
+         finalFocus={() => (excluindo ? focarArea() : true)}
+         description={
+            <>
+               O relatório da <strong>{relatorio.anv}</strong> de{" "}
+               {formatDiaSemana(relatorio.data)} será apagado do arquivo e do
+               armazenamento. Isso não pode ser desfeito.
+            </>
+         }
+      />
+   );
+
+   if (compacto) {
+      return (
+         <Dialog
+            open
+            onOpenChange={() => {
+               // Fechar tira o campo da tela sem passar pelo blur.
+               salvar();
+               onFechar();
+            }}
+         >
+            <DialogContent
+               finalFocus={() =>
+                  !excluindo &&
+                  abriu instanceof HTMLElement &&
+                  abriu !== document.body &&
+                  abriu.isConnected
+                     ? abriu
+                     : focarArea()
+               }
+            >
+               <DialogHeader className="px-4 py-3">
+                  <DialogTitle className="flex flex-wrap items-center gap-2">
+                     {titulo}
+                     {doDia}
+                  </DialogTitle>
+               </DialogHeader>
+               <DialogBody className="space-y-3 p-4 text-xs">
+                  {aviso}
+                  {falha}
+                  {arquivo.isLoading && (
+                     <p role="status" className="sr-only">
+                        Carregando PDF…
+                     </p>
+                  )}
+                  <dl className="grid grid-cols-2 gap-3">
+                     {dados}
+                     {dado("Arquivo", nomeArquivo, "whitespace-normal")}
+                  </dl>
+                  {observacao}
+               </DialogBody>
+               <DialogFooter className="gap-2 px-4 max-md:*:flex-none">
+                  {podeExcluir && (
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        className="mr-auto h-[34px] text-red-700"
+                        onClick={() => setConfirmar(true)}
+                     >
+                        <HiTrash aria-hidden />
+                        Excluir
+                     </Button>
+                  )}
+                  <div className="flex gap-2">
+                     {botaoBaixar}
+                     {abrirPdf("Abrir PDF", "default")}
+                  </div>
+               </DialogFooter>
+               {confirmacao}
+            </DialogContent>
+         </Dialog>
+      );
+   }
+
    return (
       <section
-         aria-label={compacto ? undefined : "Relatório selecionado"}
-         className={clsx(
-            "flex flex-col rounded border border-slate-200 bg-white shadow-sm",
-            compacto ? "min-h-full" : "min-h-0 overflow-hidden"
-         )}
+         aria-label="Relatório selecionado"
+         className="flex min-h-0 flex-col overflow-hidden rounded border border-slate-200 bg-white text-xs shadow-sm"
       >
-         <div
-            className={clsx(
-               "flex flex-wrap items-center gap-2.5 border-b border-slate-200 px-3.5 py-2.5",
-               // No compacto o título mora na barra do Drawer (h2 lá,
-               // `aria-labelledby`); repeti-lo aqui duplicaria o heading.
-               // A linha de ações permanece, alinhada à direita.
-               compacto ? "justify-end" : "justify-between"
-            )}
-         >
-            {!compacto && (
-               <div className="flex items-baseline gap-2.5">
-                  <h2 className="text-base font-extrabold text-slate-900">
-                     <span className="font-mono">{relatorio.anv}</span> ·{" "}
-                     {formatDiaSemana(relatorio.data)}
-                  </h2>
-                  {relatorio.seq > 1 && (
-                     <Badge color="info">{relatorio.seq}º do dia</Badge>
-                  )}
-               </div>
-            )}
-            <div className="flex items-center gap-1.5">
-               {/* No compacto o cartão abaixo já tem "Abrir PDF" como ação
-                   principal com o mesmo `href` — só "Abrir em nova aba" sai
-                   da barra; "Baixar" continua aqui (não tem equivalente no
-                   cartão). */}
-               {!compacto && (
-                  <Button
-                     as="a"
-                     color="light"
-                     size="xs"
-                     href={arquivo.data}
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     aria-disabled={!arquivo.data}
-                     aria-label="Abrir em nova aba"
-                     title="Abrir em nova aba"
-                     className={
-                        !arquivo.data
-                           ? "pointer-events-none opacity-50"
-                           : undefined
-                     }
-                  >
-                     <HiExternalLink className="h-4 w-4 xl:mr-1.5" />
-                     {/* Entre `lg` e `xl` a prévia ficava espremida com o
-                         cabeçalho quebrando em 2 linhas (86px contra 50 a
-                         partir de 1100) — o texto só some nessa faixa. */}
-                     <span className="hidden xl:inline">Abrir em nova aba</span>
-                  </Button>
-               )}
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={baixar}
-                  aria-label="Baixar"
-                  title="Baixar"
+         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2">
+            <div className="flex items-center gap-2">
+               <h2
+                  title={nomeArquivo}
+                  className="text-base font-semibold text-slate-900"
                >
-                  <HiDownload
-                     className={clsx("h-4 w-4", !compacto && "xl:mr-1.5")}
-                  />
-                  {!compacto && (
-                     <span className="hidden xl:inline">Baixar</span>
-                  )}
-               </Button>
+                  {titulo}
+               </h2>
+               {doDia}
+            </div>
+            <div className="flex items-center gap-1.5">
+               {abrirPdf("Abrir em nova aba", "outline")}
+               {botaoBaixar}
                {podeExcluir && (
-                  <button
-                     type="button"
+                  <Button
+                     variant="ghost"
+                     size="icon"
+                     className="size-[34px] hover:bg-red-50 hover:text-red-700"
                      aria-label="Excluir relatório"
                      title="Excluir relatório"
                      onClick={() => setConfirmar(true)}
-                     className="grid min-h-[24px] min-w-[24px] shrink-0 place-items-center rounded text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
-                     <HiTrash className="h-4 w-4" />
-                  </button>
+                     <HiTrash aria-hidden />
+                  </Button>
                )}
             </div>
          </div>
 
-         {/* Atualização que falhou com o PDF em tela: mantém e avisa */}
-         {arquivo.isError && arquivo.data && (
-            <StaleNotice
-               className="m-2"
-               message="Não foi possível atualizar o PDF"
-               onRetry={arquivo.refetch}
-               retrying={arquivo.isFetching}
-            />
-         )}
+         {aviso}
 
-         <div
-            className={clsx(
-               arquivo.data && "bg-slate-100",
-               compacto
-                  ? "flex min-h-[200px] items-center justify-center"
-                  : "min-h-[240px] flex-1"
-            )}
-         >
+         <div className={cn("min-h-60 flex-1", arquivo.data && "bg-slate-100")}>
             {arquivo.isLoading ? (
-               // Corpo do painel: bloco no lugar do iframe (ou do cartão
-               // compacto), não Spinner centralizado. Mesma altura do estado
-               // carregado para o PDF não empurrar o rodapé.
                <div
                   role="status"
-                  className={clsx(
-                     "w-full animate-pulse bg-slate-200",
-                     compacto ? "h-[200px]" : "h-full min-h-[240px]"
-                  )}
+                  className="h-full min-h-60 w-full animate-pulse bg-slate-200"
                >
                   <span className="sr-only">Carregando PDF…</span>
                </div>
-            ) : !arquivo.data ? (
-               <ErrorState
-                  embedded
-                  compact
-                  title="Não foi possível abrir o PDF"
-                  onRetry={arquivo.refetch}
-                  retrying={arquivo.isFetching}
-               />
-            ) : compacto ? (
-               <div className="flex w-full flex-col items-center gap-2.5 p-5 text-center">
-                  <span className="bg-primary-50 text-primary-600 ring-primary-100 grid h-12 w-12 shrink-0 place-items-center rounded-md ring-1 ring-inset">
-                     <HiDocumentText className="h-6 w-6" />
-                  </span>
-                  <p className="text-xs text-slate-600">
-                     {relatorio.num_paginas
-                        ? `${relatorio.num_paginas} ${relatorio.num_paginas === 1 ? "página" : "páginas"} · `
-                        : ""}
-                     {formatSize(relatorio.file_size)}
-                  </p>
-                  <Button
-                     as="a"
-                     color="primary"
-                     href={arquivo.data}
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     className="w-full max-w-70"
-                  >
-                     <HiExternalLink className="mr-2 h-4 w-4" />
-                     Abrir PDF
-                  </Button>
-               </div>
             ) : (
-               // Sem anel de foco próprio: o foco por Tab entra no
-               // visualizador de PDF do Chrome dentro do iframe e não
-               // borbulha ao documento pai — nem `:focus-within` nem
-               // `focusin` no wrapper chegam a disparar. O indicador visual
-               // é a própria moldura do visualizador do Chrome. Decisão
-               // registrada em `docs/ai/notes/ui-ux.md`.
-               <iframe
-                  title={`Relatório ${relatorio.anv} ${relatorio.data}`}
-                  src={`${arquivo.data}#navpanes=0&view=FitH`}
-                  className="h-full w-full"
-               />
+               falha || (
+                  // O anel de foco não alcança o visualizador do Chrome
+                  // (`docs/ai/notes/ui-ux.md`).
+                  <iframe
+                     title={`Relatório ${relatorio.anv} ${relatorio.data}`}
+                     src={`${arquivo.data}#navpanes=0&view=FitH`}
+                     className="h-full w-full"
+                  />
+               )
             )}
          </div>
 
-         <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-2.5 border-t border-slate-200 px-3.5 py-2.5 text-xs">
-            <span className="flex min-w-0 flex-col">
-               <span className="text-[11px] text-slate-500">Tamanho</span>
-               <span className="truncate font-semibold text-slate-800">
-                  {formatSize(relatorio.file_size)}
-                  {relatorio.num_paginas
-                     ? ` · ${relatorio.num_paginas} pág.`
-                     : ""}
-               </span>
-            </span>
-            <span className="flex min-w-0 flex-col">
-               <span className="text-[11px] text-slate-500">Enviado por</span>
-               <span
-                  title={`${relatorio.uploaded_by_p_g} ${relatorio.uploaded_by_nome_guerra}`}
-                  className="truncate font-semibold text-slate-800 uppercase"
-               >
-                  {relatorio.uploaded_by_p_g}{" "}
-                  {relatorio.uploaded_by_nome_guerra}
-               </span>
-            </span>
-            <span className="flex min-w-0 flex-col">
-               <span className="text-[11px] text-slate-500">Enviado em</span>
-               <span
-                  title={`${formatDateFull(relatorio.created_at)} ${formatTimeUTC(relatorio.created_at)}Z`}
-                  className="truncate font-semibold text-slate-800"
-               >
-                  {formatDateFull(relatorio.created_at)}{" "}
-                  {formatTimeUTC(relatorio.created_at)}Z
-               </span>
-            </span>
-            <span className="flex min-w-0 flex-col">
-               <span className="text-[11px] text-slate-500">Arquivo</span>
-               <span
-                  title={relatorio.file_path}
-                  className="truncate font-mono text-[11px] text-slate-700"
-               >
-                  {relatorio.file_path.split("/").pop()}
-               </span>
-            </span>
-            <label className="flex min-w-0 grow basis-[220px] flex-col gap-0.5 text-[11px] text-slate-500">
-               Observação
-               <TextInput
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  value={obs}
-                  maxLength={500}
-                  disabled={!podeEditar}
-                  // `readOnly` durante o PATCH, não `disabled`: um campo
-                  // `disabled` perde o foco (Enter dispara `salvar()`, o
-                  // campo trava e o foco cai no BODY), e o `blur`
-                  // resultante disparava um segundo PATCH pelo `onBlur`.
-                  // `readOnly` impede a edição sem tirar o foco do campo.
-                  readOnly={salvarObs.isPending}
-                  onChange={(e) => setObs(e.target.value)}
-                  onBlur={salvar}
-                  onKeyDown={(e) => e.key === "Enter" && salvar()}
-               />
-            </label>
+         <div className="flex shrink-0 flex-wrap items-end gap-x-5 gap-y-2.5 border-t border-slate-200 px-3.5 py-2.5">
+            <dl className="flex gap-x-5">{dados}</dl>
+            {observacao}
          </div>
-
-         <ConfirmModal
-            show={confirmar}
-            title="Excluir relatório"
-            confirmButtonText="Excluir"
-            isLoading={excluir.isPending}
-            onClose={() => setConfirmar(false)}
-            onConfirm={confirmarExclusao}
-            description={
-               <>
-                  O relatório da{" "}
-                  <strong className="font-mono">{relatorio.anv}</strong> de{" "}
-                  {formatDiaSemana(relatorio.data)} será apagado do arquivo e do
-                  armazenamento. Isso não pode ser desfeito.
-               </>
-            }
-         />
+         {confirmacao}
       </section>
    );
 }

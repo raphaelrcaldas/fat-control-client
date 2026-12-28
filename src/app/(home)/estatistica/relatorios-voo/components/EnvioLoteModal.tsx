@@ -1,27 +1,36 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useEffect, useRef, useState } from "react";
-import clsx from "clsx";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { HiUpload, HiX } from "react-icons/hi";
+import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalFooter,
-   ModalHeader,
-   Select,
-   Spinner,
-   TextInput,
-} from "flowbite-react";
-import { HiUpload, HiX, HiInformationCircle } from "react-icons/hi";
-import { ApiError } from "services/Api";
-import { formatDiaSemana, todayIso } from "utils/dateHandler";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
 import {
    useEnviarRelatorio,
    useInvalidarRelatoriosVoo,
 } from "@/hooks/queries/useRelatoriosVoo";
+import { cn } from "@/lib/utils";
+import { ApiError } from "services/Api";
+import {
+   formatDiaSemana,
+   formatDateFull,
+   isDataIsoValida,
+   todayIso,
+} from "utils/dateHandler";
+import { formatSize } from "utils/formatSize";
 import { executarComLimite } from "../utils/relatorios";
-import { formatSize } from "@/../utils/formatSize";
 
 const LIMITE_BYTES = 10 * 1024 * 1024;
 const SIMULTANEOS = 2;
@@ -42,7 +51,6 @@ interface Linha {
    data: string;
    estado: Estado;
    mensagem: string;
-   nomeFinal?: string;
 }
 
 function avaliar(l: Linha): Linha {
@@ -56,6 +64,9 @@ function avaliar(l: Linha): Linha {
          estado: "incompleto",
          mensagem: "Falta aeronave ou dia",
       };
+   // "27/12/26" digitado vira o ano 0026, e aeronave e dia não se corrigem depois.
+   if (!isDataIsoValida(l.data))
+      return { ...l, estado: "incompleto", mensagem: "Dia inválido" };
    if (l.data > todayIso())
       return { ...l, estado: "incompleto", mensagem: "Dia no futuro" };
    return { ...l, estado: "pronto", mensagem: "Pronto" };
@@ -65,7 +76,7 @@ const COR: Record<Estado, string> = {
    pronto: "text-green-700",
    incompleto: "text-amber-700",
    invalido: "text-red-700",
-   enviando: "text-slate-500",
+   enviando: "text-slate-600",
    enviado: "text-green-700",
    recusado: "text-red-700",
    falhou: "text-red-700",
@@ -74,23 +85,25 @@ const COR: Record<Estado, string> = {
 interface Props {
    aberto: boolean;
    onFechar: () => void;
-   frota: string[];
+   /** Recebe o foco se o botão que abriu a janela saiu da tela. */
+   areaRef: RefObject<HTMLElement | null>;
 }
 
-export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
+export function EnvioLoteModal({ aberto, onFechar, areaRef }: Props) {
    const [linhas, setLinhas] = useState<Linha[]>([]);
    const [enviando, setEnviando] = useState(false);
+   const [descartando, setDescartando] = useState(false);
    const input = useRef<HTMLInputElement>(null);
    const enviar = useEnviarRelatorio();
    const invalidar = useInvalidarRelatoriosVoo();
+   const frota = useAllAeronaves({ is_sim: false });
+   const abriu = useRef<Element | null>(null);
 
-   // Soltar um PDF fora da área tracejada (linhas, rodapé, fundo escuro)
-   // faria o Chrome abrir o arquivo na própria aba e perder o lote. Enquanto
-   // o modal está aberto, cancela o padrão no `window`. O `onDrop` da área
-   // roda antes, na bolha, e é quem adiciona os arquivos; este só faz
-   // `preventDefault`.
+   // Soltar um PDF fora da área tracejada faria o navegador abri-lo na própria
+   // aba e perder o lote. O `onDrop` da área roda antes, na bolha.
    useEffect(() => {
       if (!aberto) return;
+      abriu.current = document.activeElement;
       const bloquear = (e: DragEvent) => e.preventDefault();
       window.addEventListener("dragover", bloquear);
       window.addEventListener("drop", bloquear);
@@ -144,8 +157,7 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
             });
             atualizar(l.chave, {
                estado: "enviado",
-               mensagem: r.seq > 1 ? `Enviado · ${r.seq}º do dia` : "Enviado",
-               nomeFinal: r.file_path.split("/").pop(),
+               mensagem: `Enviado como ${r.file_path.split("/").pop()}`,
             });
          } catch (e) {
             const erro = e as ApiError;
@@ -153,15 +165,9 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
                anv?: string;
                data?: string;
             } | null;
-            // Transitória (sem status — erro de rede/timeout — ou 5xx): a
-            // máquina da API tem 512 MB e roda Ghostscript por envio, um
-            // 5xx ocasional é esperado. Qualquer outro status é recusa
-            // definitiva do servidor — 400 (PDF inválido, maior que 10 MB,
-            // aeronave fora da frota), 403 (sem permissão), 409 (duplicado),
-            // 422 (dia futuro) — e a linha não pode ser reenviada sem mudar
-            // o arquivo, a aeronave ou o dia.
-            const transitoria = erro.status == null || erro.status >= 500;
-            if (transitoria) {
+            // Sem status (rede) ou 5xx é transitória: a API roda Ghostscript
+            // em 512 MB. O resto é recusa, e só muda mudando a linha.
+            if (erro.status == null || erro.status >= 500) {
                atualizar(l.chave, {
                   estado: "falhou",
                   mensagem: "Falhou — tente de novo",
@@ -181,193 +187,182 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
       invalidar();
    };
 
-   const fechar = () => {
-      if (enviando) return;
+   const descartar = () => {
+      setDescartando(false);
       setLinhas([]);
       onFechar();
    };
 
+   const fechar = () => {
+      const porEnviar = linhas.some((l) =>
+         ["pronto", "incompleto", "falhou"].includes(l.estado)
+      );
+      if (porEnviar) setDescartando(true);
+      else descartar();
+   };
+
    return (
-      <Modal
-         show={aberto}
-         size="5xl"
-         dismissible={linhas.length === 0 && !enviando}
-         onClose={fechar}
+      <Dialog
+         open={aberto}
+         onOpenChange={fechar}
+         dismissible={!enviando}
+         closeOnOutsideClick={linhas.length === 0}
       >
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">
-               Enviar relatórios
-            </span>
-         </ModalHeader>
-         <ModalBody className="space-y-3">
-            <p className="text-xs text-slate-500">
-               Cada arquivo precisa da aeronave e do dia do voo. O nome no
-               arquivo é gerado a partir deles.
-            </p>
-            <input
-               ref={input}
-               type="file"
-               accept="application/pdf,.pdf"
-               multiple
-               className="hidden"
-               aria-label="Escolher PDFs"
-               onChange={(e) => adicionar(e.target.files)}
-            />
-            <button
-               type="button"
-               aria-disabled={enviando}
-               onClick={() => {
-                  if (!enviando) input.current?.click();
-               }}
-               onDragOver={(e) => e.preventDefault()}
-               onDrop={(e) => {
-                  e.preventDefault();
-                  if (!enviando) adicionar(e.dataTransfer.files);
-               }}
-               className="border-primary-300 bg-primary-50 text-primary-700 flex min-h-18 w-full flex-col items-center justify-center gap-1.5 rounded border-2 border-dashed p-3 text-center text-xs aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:flex-row sm:gap-3 sm:p-0 sm:text-left"
-            >
-               <HiUpload className="h-5 w-5 shrink-0" />
-               <span>
+         <DialogContent
+            size="3xl"
+            finalFocus={() => abriu.current?.isConnected || areaRef.current}
+         >
+            <DialogHeader className="px-4 py-3 md:px-5">
+               <DialogTitle>Enviar relatórios</DialogTitle>
+            </DialogHeader>
+            <DialogBody className="space-y-3 p-4 text-xs md:px-5">
+               <input
+                  ref={input}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  multiple
+                  className="hidden"
+                  aria-label="Escolher PDFs"
+                  onChange={(e) => adicionar(e.target.files)}
+               />
+               <button
+                  type="button"
+                  aria-disabled={enviando}
+                  onClick={() => {
+                     if (!enviando) input.current?.click();
+                  }}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                     e.preventDefault();
+                     if (!enviando) adicionar(e.dataTransfer.files);
+                  }}
+                  className="border-primary-300 bg-primary-50 text-primary-800 focus-visible:ring-primary w-full rounded border-2 border-dashed p-4 outline-hidden focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+               >
                   <span className="pointer-coarse:hidden">
-                     <strong>Arraste os PDFs escaneados</strong> ou clique para
-                     escolher · até 10 MB cada
+                     <strong>Arraste os PDFs</strong> ou clique para escolher
                   </span>
-                  <span className="hidden pointer-coarse:inline">
-                     <strong>Toque para escolher os PDFs</strong> escaneados ·
-                     até 10 MB cada
-                  </span>
-               </span>
-            </button>
+                  <strong className="hidden pointer-coarse:inline">
+                     Toque para escolher os PDFs
+                  </strong>{" "}
+                  · até 10 MB cada
+               </button>
+               <p className="text-slate-600">
+                  Confira aeronave e dia: depois de enviados, só excluindo e
+                  enviando de novo.
+               </p>
 
-            {linhas.map((l) => {
-               // Trava a linha durante o lote inteiro, não só a partir do
-               // instante em que um trabalhador a pega: `prontas` é um
-               // retrato tirado no clique de "Enviar", então uma linha ainda
-               // na fila (estado "pronto") não pode ser editada nem removida
-               // enquanto `enviarTodas` roda, ou o envio parte de um valor
-               // diferente do exibido.
-               const bloqueado = enviando || l.estado === "enviado";
-               const invalido = l.estado === "invalido";
-               return (
-                  <div
-                     key={l.chave}
-                     className="space-y-2 border-t border-slate-100 py-2 text-xs lg:grid lg:grid-cols-[minmax(160px,1fr)_110px_150px_minmax(0,160px)_minmax(120px,180px)] lg:items-center lg:gap-2.5 lg:space-y-0"
-                  >
-                     <div className="flex items-center gap-2">
-                        <span className="flex min-w-0 flex-1 flex-col">
-                           <span
-                              title={l.file.name}
-                              className="truncate font-semibold"
-                           >
-                              {l.file.name}
-                           </span>
-                           <span className="text-[11px] text-slate-500">
-                              {formatSize(l.file.size)}
-                           </span>
-                        </span>
-                        <button
-                           type="button"
-                           aria-label="Remover do lote"
-                           disabled={bloqueado}
-                           onClick={() =>
-                              setLinhas((ls) =>
-                                 ls.filter((x) => x.chave !== l.chave)
-                              )
-                           }
-                           className="hidden size-[24px] shrink-0 place-items-center rounded text-slate-500 hover:bg-slate-100 lg:grid"
+               {frota.isError && !frota.data && (
+                  <StaleNotice
+                     message="Não foi possível carregar as aeronaves"
+                     onRetry={frota.refetch}
+                     retrying={frota.isFetching}
+                  />
+               )}
+
+               <ul aria-label="Arquivos do lote">
+                  {linhas.map((l) => {
+                     const nome = l.file.name;
+                     const enviado = l.estado === "enviado";
+                     return (
+                        <li
+                           key={l.chave}
+                           className="grid grid-cols-[minmax(0,1fr)_28px] items-center gap-x-3 gap-y-2 border-t border-slate-200 py-2.5 md:grid-cols-[minmax(0,1fr)_252px_28px]"
                         >
-                           <HiX className="h-4 w-4" />
-                        </button>
-                     </div>
-                     <div className="grid grid-cols-2 gap-2 lg:contents">
-                        <Select
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           aria-label={`Aeronave de ${l.file.name}`}
-                           value={l.anv}
-                           disabled={bloqueado || invalido}
-                           onChange={(e) =>
-                              editar(l.chave, "anv", e.target.value)
-                           }
-                        >
-                           <option value="">Selecione</option>
-                           {frota.map((a) => (
-                              <option key={a} value={a}>
-                                 {a}
-                              </option>
-                           ))}
-                        </Select>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           type="date"
-                           aria-label={`Dia do voo de ${l.file.name}`}
-                           max={todayIso()}
-                           value={l.data}
-                           disabled={bloqueado || invalido}
-                           onChange={(e) =>
-                              editar(l.chave, "data", e.target.value)
-                           }
-                        />
-                     </div>
-                     <span
-                        title={l.nomeFinal}
-                        className={clsx(
-                           "hidden truncate font-mono text-[11.5px] lg:inline",
-                           l.nomeFinal ? "text-slate-700" : "text-slate-400"
-                        )}
-                     >
-                        {l.nomeFinal ?? "definido no envio"}
-                     </span>
-                     <div className="flex items-center justify-between gap-2">
-                        <span
-                           title={`${l.mensagem}${l.nomeFinal ? ` · ${l.nomeFinal}` : ""}`}
-                           className={clsx(
-                              "truncate font-semibold",
-                              COR[l.estado]
-                           )}
-                        >
-                           {l.mensagem}
-                           {l.nomeFinal ? (
-                              <span className="ml-1 font-mono text-[11px] font-normal text-slate-500 lg:hidden">
-                                 · {l.nomeFinal}
+                           <div className="min-w-0">
+                              <p className="flex gap-1.5">
+                                 <span
+                                    title={nome}
+                                    className="truncate font-semibold text-slate-900"
+                                 >
+                                    {nome}
+                                 </span>
+                                 <span className="shrink-0 text-slate-600">
+                                    {formatSize(l.file.size)}
+                                 </span>
+                              </p>
+                              <p
+                                 role="status"
+                                 title={l.mensagem}
+                                 className={cn(
+                                    "truncate font-medium",
+                                    COR[l.estado]
+                                 )}
+                              >
+                                 <span className="sr-only">{nome}: </span>
+                                 {l.mensagem}
+                              </p>
+                           </div>
+                           {enviado ? (
+                              <span className="text-slate-600 max-md:col-span-2">
+                                 {l.anv} · {formatDateFull(l.data)}
                               </span>
-                           ) : null}
-                        </span>
-                        <button
-                           type="button"
-                           aria-label="Remover do lote"
-                           disabled={bloqueado}
-                           onClick={() =>
-                              setLinhas((ls) =>
-                                 ls.filter((x) => x.chave !== l.chave)
+                           ) : (
+                              l.estado !== "invalido" && (
+                                 // Trava o lote inteiro: a fila é um retrato
+                                 // do clique em "Enviar".
+                                 <div className="grid grid-cols-2 gap-2 max-md:col-span-2 max-md:row-start-2 md:grid-cols-[110px_134px]">
+                                    <NativeSelect
+                                       aria-label={`Aeronave de ${nome}`}
+                                       value={l.anv}
+                                       disabled={enviando}
+                                       onChange={(e) =>
+                                          editar(l.chave, "anv", e.target.value)
+                                       }
+                                    >
+                                       <option value="">Selecione</option>
+                                       {frota.data?.map((a) => (
+                                          <option
+                                             key={a.matricula}
+                                             value={a.matricula}
+                                          >
+                                             {a.matricula}
+                                          </option>
+                                       ))}
+                                    </NativeSelect>
+                                    <Input
+                                       type="date"
+                                       aria-label={`Dia do voo de ${nome}`}
+                                       max={todayIso()}
+                                       value={l.data}
+                                       disabled={enviando}
+                                       onChange={(e) =>
+                                          editar(
+                                             l.chave,
+                                             "data",
+                                             e.target.value
+                                          )
+                                       }
+                                    />
+                                 </div>
                               )
-                           }
-                           className="grid size-[24px] shrink-0 place-items-center rounded text-slate-500 hover:bg-slate-100 lg:hidden"
-                        >
-                           <HiX className="h-4 w-4" />
-                        </button>
-                     </div>
-                  </div>
-               );
-            })}
-
-            <div className="bg-primary-50 text-primary-800 flex items-start gap-2 rounded px-3 py-2.5 text-xs">
-               <HiInformationCircle className="mt-0.5 h-4 w-4 shrink-0" />
-               Aeronave e dia não mudam depois de enviados. Se errar, exclua o
-               relatório e envie de novo.
-            </div>
-         </ModalBody>
-         <ModalFooter className="justify-between gap-2 px-3.5 sm:px-5">
-            <span className="text-xs whitespace-nowrap text-slate-600">
-               <strong>{prontas.length}</strong> de {linhas.length} prontos para
-               envio
-            </span>
-            <div className="flex gap-2">
+                           )}
+                           {!enviado && (
+                              <Button
+                                 variant="ghost"
+                                 size="icon"
+                                 className="col-start-2 row-start-1 size-7 md:col-start-3"
+                                 aria-label={`Remover ${nome} do lote`}
+                                 title="Remover do lote"
+                                 disabled={enviando}
+                                 onClick={() =>
+                                    setLinhas((ls) =>
+                                       ls.filter((x) => x.chave !== l.chave)
+                                    )
+                                 }
+                              >
+                                 <HiX aria-hidden />
+                              </Button>
+                           )}
+                        </li>
+                     );
+                  })}
+               </ul>
+            </DialogBody>
+            <DialogFooter className="justify-between px-4 max-md:*:flex-none md:px-5">
                <Button
+                  variant="outline"
                   size="sm"
-                  className="text-xs whitespace-nowrap"
-                  color="light"
+                  className="h-[34px]"
                   onClick={fechar}
                   disabled={enviando}
                >
@@ -375,26 +370,30 @@ export function EnvioLoteModal({ aberto, onFechar, frota }: Props) {
                </Button>
                <Button
                   size="sm"
-                  className="text-xs whitespace-nowrap"
-                  color="primary"
+                  className="h-[34px]"
                   onClick={enviarTodas}
                   disabled={enviando || prontas.length === 0}
                   aria-busy={enviando}
                >
-                  {enviando ? (
-                     <>
-                        <Spinner size="sm" color="white" className="mr-2" />
-                        Enviando…
-                     </>
-                  ) : prontas.length > 0 &&
-                    prontas.every((l) => l.estado === "falhou") ? (
-                     `Reenviar ${prontas.length}`
-                  ) : (
-                     `Enviar ${prontas.length}`
-                  )}
+                  {enviando ? <Spinner /> : <HiUpload aria-hidden />}
+                  {enviando
+                     ? "Enviando…"
+                     : prontas.length > 0 &&
+                         prontas.every((l) => l.estado === "falhou")
+                       ? `Reenviar ${prontas.length}`
+                       : `Enviar ${prontas.length}`}
                </Button>
-            </div>
-         </ModalFooter>
-      </Modal>
+            </DialogFooter>
+            <ConfirmModal
+               show={descartando}
+               title="Descartar arquivos?"
+               description="Os arquivos que ainda não foram enviados sairão do lote."
+               onClose={() => setDescartando(false)}
+               onConfirm={descartar}
+               confirmButtonText="Descartar"
+               cancelButtonText="Continuar"
+            />
+         </DialogContent>
+      </Dialog>
    );
 }

@@ -7,10 +7,20 @@ export function RelatoriosSkeleton() {
          <span className="sr-only">Carregando relatórios de voo…</span>
          <div
             aria-hidden
-            className="animate-pulse space-y-px rounded border border-slate-200 bg-white p-0 shadow-sm"
+            className="animate-pulse overflow-hidden lg:rounded lg:border lg:border-slate-200 lg:bg-white lg:shadow-sm"
          >
-            {Array.from({ length: 8 }).map((_, i) => (
-               <div key={i} className="h-12 bg-slate-50" />
+            <div className="h-7 border-b border-slate-200 bg-slate-50" />
+            {Array.from({ length: 7 }).map((_, i) => (
+               <div
+                  key={i}
+                  className="flex h-13 items-center gap-3 border-b border-slate-100 px-3.5"
+               >
+                  <div className="h-3 w-9 rounded bg-slate-200" />
+                  <div className="flex-1 space-y-1.5">
+                     <div className="h-3 w-2/3 rounded bg-slate-200" />
+                     <div className="h-3 w-1/3 rounded bg-slate-100" />
+                  </div>
+               </div>
             ))}
          </div>
          <div

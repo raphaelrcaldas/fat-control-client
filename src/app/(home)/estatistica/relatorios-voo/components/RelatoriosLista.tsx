@@ -1,7 +1,9 @@
 "use client";
 
-import clsx from "clsx";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { formatDiaSemana } from "utils/dateHandler";
+import { contar } from "utils/plural";
 import type { RelatorioVoo } from "services/routes/estatistica/relatoriosVoo";
 
 interface Props {
@@ -12,76 +14,72 @@ interface Props {
 
 export function RelatoriosLista({ grupos, selecionado, onSelecionar }: Props) {
    return (
-      <div className="min-h-0 overflow-y-auto rounded border border-slate-200 bg-white shadow-sm">
-         {grupos.map((grupo) => (
-            <section key={grupo.data} aria-label={formatDiaSemana(grupo.data)}>
-               <div className="flex items-baseline justify-between border-y border-slate-200 bg-slate-50 px-3.5 py-1.5 first:border-t-0">
-                  <span className="text-xs font-bold text-slate-800">
-                     {formatDiaSemana(grupo.data)}
+      <div className="min-h-0 overflow-y-auto text-xs lg:rounded lg:border lg:border-slate-200 lg:bg-white lg:shadow-sm">
+         {grupos.map(({ data, itens }) => (
+            <section
+               key={data}
+               aria-label={formatDiaSemana(data)}
+               className="group"
+            >
+               <div className="flex justify-between border-y border-slate-200 bg-slate-50 px-3.5 py-1.5 group-first:border-t-0">
+                  <span className="font-semibold text-slate-800">
+                     {formatDiaSemana(data)}
                   </span>
-                  <span className="text-[11px] text-slate-500">
-                     {grupo.itens.length}{" "}
-                     {grupo.itens.length > 1 ? "relatórios" : "relatório"}
-                  </span>
+                  {itens.length > 1 && (
+                     <span className="text-slate-600">
+                        <span aria-hidden>{itens.length}</span>
+                        <span className="sr-only">
+                           {contar(itens.length, ["relatório", "relatórios"])}
+                        </span>
+                     </span>
+                  )}
                </div>
-               {grupo.itens.map((r) => {
-                  const ativo = r.id === selecionado;
-                  const nomeArquivo = r.file_path.split("/").pop();
-                  const quemEnviou =
-                     `${r.uploaded_by_p_g} ${r.uploaded_by_nome_guerra}`.trim();
-                  return (
-                     <button
-                        key={r.id}
-                        type="button"
-                        aria-current={ativo}
-                        aria-label={`${r.anv}, ${nomeArquivo}, ${r.obs || "sem observação"}, enviado por ${quemEnviou}`}
-                        onClick={() => onSelecionar(r.id)}
-                        className={clsx(
-                           "grid min-h-[48px] w-full grid-cols-[58px_minmax(0,1fr)_112px] items-center gap-2.5 border-b border-l-[3px] border-b-slate-100 py-1.5 pr-3.5 pl-[11px] text-left",
-                           ativo
-                              ? "border-l-primary-600 bg-primary-50"
-                              : "border-l-transparent bg-white hover:bg-slate-50"
-                        )}
-                     >
+               {itens.map((r) => (
+                  <button
+                     key={r.id}
+                     type="button"
+                     aria-current={r.id === selecionado || undefined}
+                     onClick={() => onSelecionar(r.id)}
+                     className={cn(
+                        "focus-visible:ring-primary flex w-full items-center gap-3 border-b border-l-[3px] border-b-slate-100 py-2 pr-3.5 pl-[11px] text-left outline-hidden focus-visible:ring-2 focus-visible:ring-inset",
+                        r.id === selecionado
+                           ? "border-l-primary-600 bg-primary-50"
+                           : "border-l-transparent hover:bg-slate-50"
+                     )}
+                  >
+                     <span className="w-9 shrink-0 font-bold text-slate-900">
+                        {r.anv}
+                     </span>
+                     <span className="min-w-0 flex-1">
                         <span
-                           className={clsx(
-                              "justify-self-start rounded px-1.5 py-0.5 font-mono text-xs font-bold",
-                              ativo
-                                 ? "bg-primary text-white"
-                                 : "bg-slate-100 text-slate-700"
+                           title={r.obs ?? undefined}
+                           className={cn(
+                              "block truncate",
+                              r.obs
+                                 ? "font-medium text-slate-900"
+                                 : "text-slate-500"
                            )}
                         >
-                           {r.anv}
+                           {r.obs || "Sem observação"}
                         </span>
-                        <span className="flex min-w-0 flex-col">
-                           <span
-                              title={r.file_path}
-                              className="truncate font-mono text-[11.5px] text-slate-700"
-                           >
-                              {nomeArquivo}
-                           </span>
-                           <span
-                              title={r.obs ?? undefined}
-                              className={clsx(
-                                 "truncate text-[11.5px]",
-                                 ativo ? "text-slate-600" : "text-slate-500"
-                              )}
-                           >
-                              {r.obs || "Sem observação"}
+                        <span className="block truncate text-slate-600">
+                           {r.num_paginas !== null &&
+                              `${contar(r.num_paginas, ["página", "páginas"])} · `}
+                           <span className="uppercase">
+                              {r.uploaded_by_p_g}
+                           </span>{" "}
+                           <span className="capitalize">
+                              {r.uploaded_by_nome_guerra}
                            </span>
                         </span>
-                        <span
-                           title={quemEnviou}
-                           className={clsx(
-                              "truncate text-right text-[11px] uppercase",
-                              ativo ? "text-slate-600" : "text-slate-500"
-                           )}
-                        >
-                           {quemEnviou}
-                        </span>
-                     </button>
-                  );
-               })}
+                     </span>
+                     {r.seq > 1 && (
+                        <Badge className="shrink-0 bg-slate-100 font-medium text-slate-700">
+                           {r.seq}º do dia
+                        </Badge>
+                     )}
+                  </button>
+               ))}
             </section>
          ))}
       </div>

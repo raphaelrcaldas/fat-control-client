@@ -102,6 +102,7 @@ describe("prévia do relatório", () => {
                } as never
             }
             onExcluido={() => {}}
+            onFechar={() => {}}
          />
       );
       await screen.findByTitle("Relatório 2853 2026-03-05");
@@ -135,6 +136,7 @@ describe("prévia do relatório", () => {
                } as never
             }
             onExcluido={() => {}}
+            onFechar={() => {}}
          />
       );
       await screen.findByText("Não foi possível abrir o PDF");
