@@ -1,14 +1,15 @@
 import { RelatorioResumoTripulante } from "./RelatorioResumoTripulante";
-import { DataRelatorio } from "./DataRelatorio";
-import clsx from "clsx";
+import { DataRelatorio, Tempo } from "./DataRelatorio";
+import { SecaoCard } from "../../components/SecaoCard";
 import {
    Table,
-   TableHead,
-   TableHeadCell,
    TableBody,
-   TableRow,
    TableCell,
-} from "flowbite-react";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import type { IconType } from "react-icons";
 import {
    MdOutlineNightsStay,
@@ -60,22 +61,19 @@ function LinhasAeronavesFuncoes({
          tabIndex={0}
          role="region"
          aria-label={`${titulo}: detalhamento por aeronave e função`}
-         className="focus-visible:ring-primary-500 overflow-x-auto focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+         className="focus-visible:outline-primary-600 overflow-x-auto focus-visible:relative focus-visible:z-20 focus-visible:outline-2"
       >
          <Table
-            className="text-xs"
-            theme={{
-               head: { cell: { base: "py-1.5 sm:py-1.75" } },
-               body: { cell: { base: "py-1.5 sm:py-1.75" } },
-            }}
+            containerClassName="overflow-visible"
+            className="whitespace-nowrap text-slate-800 tabular-nums [--cell-px:0] lg:[--cell-px:--spacing(3)]"
          >
-            <TableHead>
+            <TableHeader className="border-b border-slate-200">
                <TableRow>
                   {COLUNAS.map(({ nome, sigla, Icone, largura }) => (
-                     <TableHeadCell
+                     <TableHead
                         key={nome}
-                        className={clsx(
-                           "bg-transparent px-0 text-center font-normal tracking-tighter whitespace-nowrap text-slate-600 lg:w-auto lg:bg-gray-50 lg:px-5 lg:tracking-normal lg:text-gray-700",
+                        className={cn(
+                           "bg-transparent text-center font-normal tracking-tighter text-slate-600 lg:w-auto lg:bg-gray-50 lg:font-semibold lg:tracking-normal",
                            largura
                         )}
                         title={nome}
@@ -88,41 +86,30 @@ function LinhasAeronavesFuncoes({
                            )}
                         </span>
                         <span className="sr-only lg:not-sr-only">{nome}</span>
-                     </TableHeadCell>
+                     </TableHead>
                   ))}
                </TableRow>
-            </TableHead>
-            <TableBody className="divide-y divide-slate-200">
+            </TableHeader>
+            <TableBody className="divide-slate-200 text-center">
                {linhas.map((linha) => (
                   <TableRow key={`${linha.modelo}-${linha.func}`}>
-                     <TableCell className="px-0 text-center whitespace-nowrap text-slate-900 uppercase lg:px-5">
-                        {linha.modelo}
-                     </TableCell>
-                     <TableCell className="px-0 text-center font-semibold text-slate-900 uppercase lg:px-5">
+                     <TableCell className="uppercase">{linha.modelo}</TableCell>
+                     <TableCell className="font-semibold text-slate-900 uppercase">
                         {linha.func}
                      </TableCell>
-                     {[linha.tvoo, linha.diurno, linha.noturno, linha.nvg].map(
+                     <TableCell className="font-bold text-slate-900">
+                        <Tempo minutos={linha.tvoo} />
+                     </TableCell>
+                     {[linha.diurno, linha.noturno, linha.nvg].map(
                         (valor, index) => (
-                           <TableCell
-                              key={index}
-                              className={clsx(
-                                 "px-0 text-center tabular-nums lg:px-5",
-                                 index === 0
-                                    ? "font-semibold text-slate-900"
-                                    : "text-slate-600"
-                              )}
-                           >
-                              {minutesToTime(valor)}
+                           <TableCell key={index}>
+                              <Tempo minutos={valor} />
                            </TableCell>
                         )
                      )}
-                     <TableCell className="px-0 text-center text-slate-600 tabular-nums lg:px-5">
-                        {linha.pousos}
-                     </TableCell>
-                     <TableCell className="px-0 text-center text-slate-600 tabular-nums lg:px-5">
-                        {linha.etapas}
-                     </TableCell>
-                     <TableCell className="px-0 text-center whitespace-nowrap text-slate-600 tabular-nums lg:px-5">
+                     <TableCell>{linha.pousos}</TableCell>
+                     <TableCell>{linha.etapas}</TableCell>
+                     <TableCell>
                         <DataRelatorio data={linha.ultimo_voo} />
                      </TableCell>
                   </TableRow>
@@ -195,23 +182,17 @@ function BlocoAnual({
    dataCadastro: string | null;
 }) {
    return (
-      <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2.5">
-            <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
-            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-               <span className="text-xs text-slate-600">Total</span>
-               <span
-                  className={clsx(
-                     "text-xs font-semibold tabular-nums",
-                     resumo.total.tvoo === 0
-                        ? "text-slate-500"
-                        : "text-slate-700"
-                  )}
-               >
+      <SecaoCard
+         titulo={titulo}
+         controle={
+            <p className="text-xs whitespace-nowrap text-slate-600">
+               Total{" "}
+               <strong className="text-slate-900 tabular-nums">
                   {minutesToTime(resumo.total.tvoo)}
-               </span>
-            </span>
-         </div>
+               </strong>
+            </p>
+         }
+      >
          {resumo.total.etapas === 0 ? (
             <p className="px-3.5 py-2.5 text-xs text-slate-600">
                Nenhuma etapa registrada neste ano.
@@ -231,7 +212,7 @@ function BlocoAnual({
                dataCadastro={dataCadastro}
             />
          )}
-      </section>
+      </SecaoCard>
    );
 }
 

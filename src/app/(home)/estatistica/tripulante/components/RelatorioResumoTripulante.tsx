@@ -1,36 +1,42 @@
-import { DataRelatorio } from "./DataRelatorio";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { cn } from "@/lib/utils";
 import { minutesToTime } from "utils/dateHandler";
-import clsx from "clsx";
 import type {
    RelatorioAnual,
    ResumoAnual,
 } from "services/routes/estatistica/relatorioAnual";
+import { DataRelatorio } from "./DataRelatorio";
 
 export function RelatorioResumoTripulante({
    tripulante: trip,
    aeronaves,
    simuladores,
    periodo = "ano",
-   mostrarUltimoVoo = true,
 }: {
    tripulante: RelatorioAnual["tripulante"];
    aeronaves: Pick<ResumoAnual, "total">;
    simuladores: Pick<ResumoAnual, "total">;
    periodo?: "ano" | "mês";
-   mostrarUltimoVoo?: boolean;
 }) {
+   const anual = periodo === "ano";
    return (
-      <div className="grid gap-2.5 rounded border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="flex flex-col gap-2.5 rounded border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm sm:flex-row sm:items-center sm:gap-3 md:px-4">
+         <PostoInsignia
+            posto={trip.p_g}
+            decorativo
+            className="w-11 max-sm:hidden"
+         />
          <section
-            className="min-w-0 space-y-1"
+            className="min-w-0 flex-1"
             aria-label="Identificação do tripulante"
          >
-            <div className="flex items-baseline gap-3">
+            <div className="flex items-baseline gap-2.5">
                <p
-                  className="min-w-0 truncate text-sm font-semibold text-slate-900 uppercase"
-                  title={`${trip.p_g} ${trip.nome_guerra}`}
+                  className="min-w-0 truncate text-sm font-semibold text-slate-900"
+                  title={`${trip.p_g} ${trip.nome_guerra}`.toUpperCase()}
                >
-                  {trip.p_g} {trip.nome_guerra}
+                  <span className="uppercase">{trip.p_g}</span>{" "}
+                  <span className="capitalize">{trip.nome_guerra}</span>
                </p>
                <span className="shrink-0 text-xs font-semibold text-slate-600 uppercase">
                   {trip.trig}
@@ -47,15 +53,12 @@ export function RelatorioResumoTripulante({
          </section>
          <section
             aria-label={`Resumo do ${periodo}`}
-            className={clsx(
-               "border-t border-slate-200 pt-2.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5",
-               mostrarUltimoVoo ? "lg:min-w-84" : "lg:min-w-56"
-            )}
+            className="border-t border-slate-200 pt-2.5 sm:shrink-0 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5"
          >
             <dl
-               className={clsx(
-                  "grid gap-2.5",
-                  mostrarUltimoVoo ? "grid-cols-3" : "grid-cols-2"
+               className={cn(
+                  "grid gap-2.5 sm:gap-7",
+                  anual ? "grid-cols-3" : "grid-cols-2"
                )}
             >
                {[
@@ -67,7 +70,7 @@ export function RelatorioResumoTripulante({
                      titulo: "Simuladores",
                      valor: minutesToTime(simuladores.total.tvoo),
                   },
-                  ...(mostrarUltimoVoo
+                  ...(anual
                      ? [
                           {
                              titulo: "Último voo (ANV)",

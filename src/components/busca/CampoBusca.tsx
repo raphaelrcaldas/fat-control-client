@@ -104,8 +104,14 @@ export function CampoBusca<T>({
                   e.currentTarget.setSelectionRange(fim, fim);
                }}
                onClick={(e) => {
-                  if (value && e.currentTarget.value === nomeDoItem(value))
-                     e.currentTarget.select();
+                  const campo = e.currentTarget;
+                  const selecionar = () => {
+                     if (value && campo.value === nomeDoItem(value))
+                        campo.select();
+                  };
+                  selecionar();
+                  // No toque, o WebKit põe o cursor no fim depois do `click`.
+                  setTimeout(selecionar);
                }}
                onKeyDown={(e) => {
                   if (e.key === "Escape" && !aberto) {

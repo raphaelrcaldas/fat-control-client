@@ -47,10 +47,6 @@ export interface PaginatedTripsResponse {
    pages: number;
 }
 
-// Campos consumidos na seleção do relatório; a listagem reutiliza CrewMember.
-export type TripSearchItem = Pick<CrewMember, "trig" | "active" | "user"> & {
-   id: number;
-};
 export interface CreateTripData extends TripFuncFields {
    user_id: number;
    active: boolean;

@@ -69,4 +69,24 @@ describe("relatório mensal", () => {
       expect(totais.getByText("500:00")).toBeTruthy();
       expect(totais.getByText("Geral")).toBeTruthy();
    });
+   it("põe os totais antes das etapas e recua só o tempo zerado", () => {
+      render(<RelatorioMensalConteudo relatorio={relatorioMensalFixture} />);
+      const totais = screen.getByRole("region", {
+         name: "Aeronaves: totais por período",
+      });
+      const etapas = screen.getByRole("region", {
+         name: "Aeronaves: etapas do mês",
+      });
+      expect(
+         totais.compareDocumentPosition(etapas) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      expect(within(etapas).getByText("02:00").className).toBe("");
+      const zerados = within(
+         screen.getByRole("region", {
+            name: "Simuladores: totais por período",
+         })
+      ).getAllByText("00:00");
+      expect(zerados[0].className).toContain("text-slate-500");
+   });
 });

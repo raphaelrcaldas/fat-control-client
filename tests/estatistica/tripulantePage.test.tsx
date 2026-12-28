@@ -45,25 +45,52 @@ vi.mock("@/hooks/queries/useRelatorioMensal", () => ({
 vi.mock("@/hooks/queries/useRelatorioAnual", () => ({
    useRelatorioAnual: useAnual,
 }));
-// O modal é testado à parte (tripulanteSearch.test.tsx); aqui só importa se
-// está aberto e o que ele devolve ao selecionar.
+// A busca é testada à parte (tripulanteSearch.test.tsx); aqui importa o que o
+// campo mostra e o que a escolha faz.
 vi.mock(
-   "@/app/(home)/estatistica/tripulante/components/TripulanteSearchModal",
+   "@/app/(home)/estatistica/tripulante/components/BuscaTripulante",
    () => ({
-      TripulanteSearchModal: ({
-         show,
-         onSelect,
+      BuscaTripulante: ({
+         value,
+         onChange,
       }: {
-         show: boolean;
-         onSelect: (trip: { id: number }) => void;
+         value: { nome_guerra: string } | null;
+         onChange: (trip: object) => void;
       }) => (
-         <div data-testid="modal">
-            {show ? "aberto" : "fechado"}
-            <button onClick={() => onSelect({ id: 7 })}>escolher</button>
+         <div>
+            <output data-testid="campo">{value?.nome_guerra ?? ""}</output>
+            <button
+               onClick={() => onChange({ id: 9, nome_guerra: "escolhido" })}
+            >
+               escolher
+            </button>
          </div>
       ),
    })
 );
+// Os relatórios têm testes próprios; aqui só se vê de quem é o que está em tela.
+vi.mock(
+   "@/app/(home)/estatistica/tripulante/components/RelatorioConteudo",
+   () => ({
+      RelatorioConteudo: ({ relatorio }: { relatorio: Relatorio }) => (
+         <p>anual de {relatorio.tripulante.nome_guerra}</p>
+      ),
+   })
+);
+vi.mock(
+   "@/app/(home)/estatistica/tripulante/components/RelatorioMensalConteudo",
+   () => ({
+      RelatorioMensalConteudo: ({ relatorio }: { relatorio: Relatorio }) => (
+         <p>mensal de {relatorio.tripulante.nome_guerra}</p>
+      ),
+   })
+);
+
+type Relatorio = { tripulante: { id: number; nome_guerra: string } };
+const carregado = (id: number, nome_guerra: string) => ({
+   ...semDados,
+   data: { tripulante: { id, nome_guerra } },
+});
 
 // "Hoje" fixo: 15/03/2027. PRIMEIRO_ANO é 2026, então a faixa válida é 2026-2027.
 const ANO_ATUAL = 2027;
@@ -104,6 +131,9 @@ function escreverNaUrl() {
 // síncrono deixaria o render seguinte para depois.
 const agir = (fn: () => void) => act(async () => fn());
 
+const radio = (name: "Mensal" | "Anual") =>
+   screen.getByRole<HTMLInputElement>("radio", { name });
+
 function ultimaChamada(mock: ReturnType<typeof vi.fn>) {
    return mock.mock.calls[mock.mock.calls.length - 1];
 }
@@ -134,7 +164,7 @@ describe("parâmetros da URL", () => {
    it("ano válido é respeitado", () => {
       abrir("ano=2026");
       expect(ultimaChamada(useAnual)[1]).toBe(2026);
-      const select = screen.getByLabelText("Ano do relatório");
+      const select = screen.getByLabelText("Ano");
       expect((select as HTMLSelectElement).value).toBe("2026");
    });
 
@@ -169,39 +199,33 @@ describe("parâmetros da URL", () => {
          expect(ultimaChamada(useAnual)[0]).toBeNull();
          expect(
             screen.getByText(
-               "Selecione um tripulante para consultar suas horas no ano."
+               "Busque pelo nome ou trigrama para ver as horas do ano."
             )
          ).toBeTruthy();
       }
    );
 
-   it("periodo=mensal abre a aba Mensal", () => {
-      abrir("periodo=mensal");
-      expect(
-         screen
-            .getByRole("tab", { name: "Mensal" })
-            .getAttribute("aria-selected")
-      ).toBe("true");
-      expect(useMensal).toHaveBeenCalled();
-      expect(useAnual).not.toHaveBeenCalled();
+   it("periodo=mensal abre o Mensal e só consulta o mensal", () => {
+      abrir("periodo=mensal&trip_id=7");
+      expect(radio("Mensal").checked).toBe(true);
+      expect(ultimaChamada(useMensal)[0]).toBe(7);
+      expect(ultimaChamada(useAnual)[0]).toBeNull();
    });
 
    it.each(["anual", "MENSAL", "xyz", ""])(
-      "periodo=%j abre a aba Anual",
+      "periodo=%j abre o Anual",
       (periodo) => {
-         abrir(`periodo=${periodo}`);
-         expect(
-            screen
-               .getByRole("tab", { name: "Anual" })
-               .getAttribute("aria-selected")
-         ).toBe("true");
+         abrir(`periodo=${periodo}&trip_id=7`);
+         expect(radio("Anual").checked).toBe(true);
          expect(screen.queryByLabelText("Mês do relatório")).toBeNull();
+         expect(ultimaChamada(useAnual)[0]).toBe(7);
+         expect(ultimaChamada(useMensal)[0]).toBeNull();
       }
    );
 
    it("ano e mês escolhidos nos selects gravam na URL sem empilhar histórico", () => {
       abrir("periodo=mensal");
-      fireEvent.change(screen.getByLabelText("Ano do relatório"), {
+      fireEvent.change(screen.getByLabelText("Ano"), {
          target: { value: "2026" },
       });
       expect(setParams).toHaveBeenCalledTimes(1);
@@ -220,8 +244,7 @@ describe("selects de mês e ano controlados pela URL", () => {
    function selectMes() {
       return screen.getByLabelText("Mês do relatório") as HTMLSelectElement;
    }
-   const ano = () =>
-      screen.getByLabelText("Ano do relatório") as HTMLSelectElement;
+   const ano = () => screen.getByLabelText("Ano") as HTMLSelectElement;
    const mudar = (el: HTMLElement, value: string) =>
       agir(() => fireEvent.change(el, { target: { value } }));
 
@@ -282,99 +305,126 @@ describe("selects de mês e ano controlados pela URL", () => {
    });
 });
 
-describe("abas", () => {
-   it("a aba ativa tem tabIndex 0 e a outra -1", () => {
-      abrir("periodo=mensal");
-      expect(screen.getByRole("tab", { name: "Mensal" }).tabIndex).toBe(0);
-      expect(screen.getByRole("tab", { name: "Anual" }).tabIndex).toBe(-1);
-      cleanup();
-      abrir();
-      expect(screen.getByRole("tab", { name: "Mensal" }).tabIndex).toBe(-1);
-      expect(screen.getByRole("tab", { name: "Anual" }).tabIndex).toBe(0);
-   });
+describe("seletor de período", () => {
+   beforeEach(() => escreverNaUrl());
 
-   it("trocar para Mensal grava periodo=mensal empilhando no histórico", () => {
+   it("Mensal grava periodo=mensal empilhando e aparece na hora", async () => {
       abrir();
-      fireEvent.click(screen.getByRole("tab", { name: "Mensal" }));
+      await agir(() => fireEvent.click(radio("Mensal")));
       expect(setParams).toHaveBeenCalledTimes(1);
       expect(setParams).toHaveBeenCalledWith(
          { periodo: "mensal" },
          { push: true }
       );
+      expect(radio("Mensal").checked).toBe(true);
+      expect(screen.getByLabelText("Mês do relatório")).toBeTruthy();
    });
 
-   it("trocar para Anual remove o periodo da URL", () => {
+   it("Anual remove o periodo da URL", async () => {
       abrir("periodo=mensal");
-      fireEvent.click(screen.getByRole("tab", { name: "Anual" }));
-      expect(setParams).toHaveBeenCalledTimes(1);
+      await agir(() => fireEvent.click(radio("Anual")));
       expect(setParams).toHaveBeenCalledWith(
          { periodo: undefined },
          { push: true }
       );
+      expect(screen.queryByLabelText("Mês do relatório")).toBeNull();
    });
 
-   it("clicar na aba já ativa não escreve na URL", () => {
+   it("clicar no período já escolhido não escreve na URL", () => {
       abrir();
-      fireEvent.click(screen.getByRole("tab", { name: "Anual" }));
+      fireEvent.click(radio("Anual"));
       expect(setParams).not.toHaveBeenCalled();
    });
 
-   describe("teclado", () => {
-      function aba(nome: "Mensal" | "Anual") {
-         return screen.getByRole("tab", { name: nome });
-      }
-
-      it.each([
-         ["ArrowLeft", "Anual", "Mensal"],
-         ["ArrowRight", "Mensal", "Anual"],
-         ["ArrowRight", "Anual", "Mensal"],
-         ["ArrowLeft", "Mensal", "Anual"],
-         ["Home", "Anual", "Mensal"],
-         ["End", "Mensal", "Anual"],
-      ] as const)(
-         "%s a partir de %s foca %s e a deixa com tabIndex 0",
-         (tecla, origem, destino) => {
-            abrir(origem === "Mensal" ? "periodo=mensal" : "");
-            aba(origem).focus();
-            const naoCancelado = fireEvent.keyDown(aba(origem), { key: tecla });
-            expect(naoCancelado).toBe(false);
-            expect(document.activeElement).toBe(aba(destino));
-            expect(aba(destino).tabIndex).toBe(0);
-            expect(aba(origem).tabIndex).toBe(-1);
-            // Mover o foco não ativa a aba: só o clique grava na URL.
-            expect(setParams).not.toHaveBeenCalled();
-         }
+   it("período e mês escolhidos em seguida não se perdem", async () => {
+      abrir("trip_id=7");
+      await agir(() => fireEvent.click(radio("Mensal")));
+      await agir(() =>
+         fireEvent.change(screen.getByLabelText("Mês do relatório"), {
+            target: { value: "11" },
+         })
       );
-
-      it("outra tecla não é interceptada", () => {
-         abrir();
-         aba("Anual").focus();
-         const naoCancelado = fireEvent.keyDown(aba("Anual"), { key: "a" });
-         expect(naoCancelado).toBe(true);
-         expect(document.activeElement).toBe(aba("Anual"));
-      });
+      expect(radio("Mensal").checked).toBe(true);
+      await comitarEAguardar();
+      expect(radio("Mensal").checked).toBe(true);
+      expect(ultimaChamada(useMensal).slice(0, 3)).toEqual([7, ANO_ATUAL, 11]);
    });
 
-   it("trocar o periodo na URL com a página montada reaplica a aba sem escrever na URL", async () => {
+   it("voltar/avançar move o seletor sem escrever na URL", async () => {
       abrir();
       await agir(() => irPara("periodo=mensal"));
-      expect(
-         screen
-            .getByRole("tab", { name: "Mensal" })
-            .getAttribute("aria-selected")
-      ).toBe("true");
-      expect(screen.getByRole("tab", { name: "Mensal" }).tabIndex).toBe(0);
-      expect(screen.getByRole("tab", { name: "Anual" }).tabIndex).toBe(-1);
-      expect(screen.getByLabelText("Mês do relatório")).toBeTruthy();
+      expect(radio("Mensal").checked).toBe(true);
       await agir(() => irPara(""));
-      expect(
-         screen
-            .getByRole("tab", { name: "Anual" })
-            .getAttribute("aria-selected")
-      ).toBe("true");
-      expect(screen.getByRole("tab", { name: "Anual" }).tabIndex).toBe(0);
-      expect(screen.queryByLabelText("Mês do relatório")).toBeNull();
+      expect(radio("Anual").checked).toBe(true);
       expect(setParams).not.toHaveBeenCalled();
+   });
+});
+
+describe("tripulante escolhido", () => {
+   beforeEach(() => escreverNaUrl());
+   const campo = () => screen.getByTestId("campo").textContent;
+   const escolher = () =>
+      agir(() => fireEvent.click(screen.getByText("escolher")));
+
+   it("escolher grava trip_id empilhando e mantém ano, mês e período", async () => {
+      abrir("periodo=mensal&ano=2026&mes=5");
+      await escolher();
+      expect(setParams).toHaveBeenCalledWith({ trip_id: "9" }, { push: true });
+      expect(campo()).toBe("escolhido");
+      await comitarEAguardar();
+      expect(ultimaChamada(useMensal).slice(0, 3)).toEqual([9, 2026, 5]);
+   });
+
+   it("antes da URL comitar, não mostra o relatório de quem saiu", async () => {
+      useAnual.mockImplementation((id) =>
+         id === 7 ? carregado(7, "sete") : semDados
+      );
+      abrir("trip_id=7");
+      expect(screen.getByText("anual de sete")).toBeTruthy();
+      await escolher();
+      expect(campo()).toBe("escolhido");
+      expect(screen.queryByText("anual de sete")).toBeNull();
+      expect(screen.getByText("Carregando relatório")).toBeTruthy();
+   });
+
+   it("por link, o nome chega com o relatório e acompanha voltar/avançar", async () => {
+      useAnual.mockImplementation((id) =>
+         id === 7 ? carregado(7, "sete") : semDados
+      );
+      abrir("trip_id=7");
+      expect(campo()).toBe("sete");
+      // Outro id sem dados: nunca o nome de quem saiu.
+      await agir(() => irPara("trip_id=8"));
+      expect(campo()).toBe("");
+      await agir(() => irPara("trip_id=7"));
+      expect(campo()).toBe("sete");
+      await agir(() => irPara(""));
+      expect(campo()).toBe("");
+   });
+
+   it("a releitura do relatório atualiza o nome do campo", () => {
+      useAnual.mockReturnValue(carregado(9, "antigo"));
+      const { rerender } = abrir("trip_id=9");
+      expect(screen.getByTestId("campo").textContent).toBe("antigo");
+      useAnual.mockReturnValue(carregado(9, "novo"));
+      rerender(<TripulantePage />);
+      expect(screen.getByTestId("campo").textContent).toBe("novo");
+   });
+
+   it("escolher quem já está em tela não escreve na URL", () => {
+      useAnual.mockReturnValue(carregado(9, "atual"));
+      abrir("trip_id=9");
+      fireEvent.click(screen.getByRole("button", { name: "escolher" }));
+      expect(setParams).not.toHaveBeenCalled();
+   });
+
+   it("trocar de período mantém o nome enquanto o outro relatório carrega", async () => {
+      useAnual.mockImplementation((id) =>
+         id === 7 ? carregado(7, "sete") : semDados
+      );
+      abrir("trip_id=7");
+      await agir(() => irPara("trip_id=7&periodo=mensal"));
+      expect(campo()).toBe("sete");
    });
 });
 
@@ -384,37 +434,54 @@ describe("estados", () => {
       abrir("trip_id=7");
       expect(hasPerm).toHaveBeenCalledWith("ops.tripulantes", "view");
       expect(screen.getByText("Acesso negado")).toBeTruthy();
-      expect(screen.queryByRole("tab")).toBeNull();
+      expect(screen.queryByRole("radio")).toBeNull();
       expect(useAnual).not.toHaveBeenCalled();
    });
 
    it.each([
-      [
-         "anual",
-         "",
-         "Selecione um tripulante para consultar suas horas no ano.",
-      ],
-      [
-         "mensal",
-         "periodo=mensal",
-         "Selecione um tripulante para consultar suas etapas no mês.",
-      ],
-   ])(
-      "sem trip_id mostra o estado vazio (%s) com o botão de buscar",
-      (_n, q, texto) => {
-         abrir(q);
-         expect(screen.getByText(texto)).toBeTruthy();
-         expect(
-            screen.getAllByRole("button", { name: "Buscar tripulante" })
-         ).toHaveLength(2);
-      }
-   );
+      ["anual", "", "ano"],
+      ["mensal", "periodo=mensal", "mês"],
+   ])("sem trip_id mostra o estado vazio (%s)", (_n, q, texto) => {
+      abrir(q);
+      expect(screen.getByText("Escolha um tripulante")).toBeTruthy();
+      expect(
+         screen.getByText(
+            `Busque pelo nome ou trigrama para ver as horas do ${texto}.`
+         )
+      ).toBeTruthy();
+   });
 
-   it("o botão do cabeçalho vira 'Trocar tripulante' com tripulante", () => {
+   it.each([
+      ["anual", ""],
+      ["mensal", "periodo=mensal"],
+   ])("%s carregado: atualização esmaece e marca aria-busy", (nome, q) => {
+      const atualizando = { ...carregado(7, "sete"), isFetching: true };
+      useAnual.mockReturnValue(nome === "anual" ? atualizando : semDados);
+      useMensal.mockReturnValue(nome === "mensal" ? atualizando : semDados);
+      abrir(`${q}&trip_id=7`);
+      const caixa = screen.getByText(`${nome} de sete`).parentElement!;
+      expect(caixa.getAttribute("aria-busy")).toBe("true");
+      expect(caixa.className).toContain("opacity-50");
+   });
+
+   it("primeira carga mostra o esqueleto", () => {
+      useAnual.mockReturnValue({ ...semDados, isLoading: true });
+      abrir("trip_id=7");
+      expect(screen.getByText("Carregando relatório")).toBeTruthy();
+   });
+
+   it("falha ao atualizar avisa e mantém os dados", () => {
+      const comErro = {
+         ...carregado(7, "sete"),
+         isError: true,
+         error: new ApiError("falha", null, 500),
+      };
+      useAnual.mockReturnValue(comErro);
       abrir("trip_id=7");
       expect(
-         document.getElementById("selecionar-tripulante")?.textContent
-      ).toBe("Trocar tripulante");
+         screen.getByText("Não foi possível atualizar o relatório")
+      ).toBeTruthy();
+      expect(screen.getByText("anual de sete")).toBeTruthy();
    });
 
    it.each([
@@ -461,35 +528,4 @@ describe("estados", () => {
          expect(erro.refetch).toHaveBeenCalledTimes(1);
       }
    );
-});
-
-describe("busca de tripulante", () => {
-   it("o botão do cabeçalho abre o modal", () => {
-      abrir();
-      expect(screen.getByTestId("modal").textContent).toContain("fechado");
-      fireEvent.click(
-         document.getElementById("selecionar-tripulante") as HTMLElement
-      );
-      expect(screen.getByTestId("modal").textContent).toContain("aberto");
-   });
-
-   it("acionar o botão do estado vazio deixa o foco no botão do cabeçalho e abre o modal", () => {
-      abrir();
-      const doPainel = screen
-         .getAllByRole("button", { name: "Buscar tripulante" })
-         .find((b) => b.id !== "selecionar-tripulante") as HTMLElement;
-      doPainel.focus();
-      expect(document.activeElement).toBe(doPainel);
-      fireEvent.click(doPainel);
-      expect(document.activeElement).toBe(
-         document.getElementById("selecionar-tripulante")
-      );
-      expect(screen.getByTestId("modal").textContent).toContain("aberto");
-   });
-
-   it("selecionar um tripulante grava trip_id empilhando no histórico", () => {
-      abrir();
-      fireEvent.click(screen.getByText("escolher"));
-      expect(setParams).toHaveBeenCalledWith({ trip_id: "7" }, { push: true });
-   });
 });
