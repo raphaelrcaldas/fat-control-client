@@ -1,25 +1,23 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
-import clsx from "clsx";
+import { TbChartAreaLine } from "react-icons/tb";
+import { Checkbox } from "@/components/ui/checkbox";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { useEsfAerResumo } from "@/hooks/queries";
-import {
-   getGroupSummaries,
-   parseAnoParam,
-   type FocoDivergencia,
-} from "./utils";
+import { cn } from "@/lib/utils";
+import { PermBased, usePermBased } from "../../hooks/usePermBased";
+import { Divergencias } from "./components/Divergencias";
+import { EsfAerChart } from "./components/EsfAerChart";
 import { EsfAerHeader } from "./components/EsfAerHeader";
 import { EsfAerSkeleton } from "./components/EsfAerSkeleton";
-import { EsfAerGroupCards } from "./components/EsfAerGroupCards";
 import { EsfAerTable } from "./components/EsfAerTable";
-import { EsfAerAlertTable } from "./components/EsfAerAlertTable";
-import { EsfAerChartLine } from "./components/EsfAerChartLine";
-import { EsfAerChartTable } from "./components/EsfAerChartTable";
 import { ImportModal } from "./components/import/ImportModal";
-import { PermBased, usePermBased } from "../../hooks/usePermBased";
+import { parseAnoParam, type FocoDivergencia } from "./utils";
 
 export default function EsfAerPage() {
    const currentYear = new Date().getFullYear();
@@ -34,25 +32,24 @@ export default function EsfAerPage() {
       (value: number) => setParams({ ano: String(value) }),
       [setParams]
    );
-   const setShowSimulador = useCallback(
-      (value: boolean) => setParams({ simulador: value ? "true" : undefined }),
-      [setParams]
+   const [simuladorMarcado, marcarSimulador] = useEscolhaDaUrl(
+      showSimulador,
+      (marcado: boolean) =>
+         setParams({ simulador: marcado ? "true" : undefined })
    );
 
-   const { data, isLoading, isFetching, isError, error, refetch } =
-      useEsfAerResumo(anoRef, showSimulador);
-   const isRefetching = !isLoading && isFetching;
-
-   // O backend ja devolve itens e totais consistentes com a flag do
-   // simulador; o front apenas exibe e deriva o agrupamento por grupo.
+   const {
+      data,
+      isLoading,
+      isFetching,
+      isPlaceholderData,
+      isError,
+      error,
+      refetch,
+   } = useEsfAerResumo(anoRef, showSimulador);
    const items = useMemo(() => data?.items ?? [], [data]);
-   const totalAlocado = data?.total_alocado ?? 0;
-   const totalVoado = data?.total_voado ?? 0;
-   const totalSaldo = data?.total_saldo ?? 0;
-   const totalMesesVoados = data?.total_meses_voados ?? Array(12).fill(0);
-   const groupSummaries = useMemo(() => getGroupSummaries(items), [items]);
 
-   // Célula pedida no painel de divergência. É derivada: some sozinha quando o
+   // Célula pedida na faixa de divergência. É derivada: some sozinha quando o
    // ano ou o simulador mudam, ou quando a célula deixa de divergir (refetch).
    const [focoSolicitado, setFocoSolicitado] = useState<FocoDivergencia | null>(
       null
@@ -70,43 +67,47 @@ export default function EsfAerPage() {
          ? focoSolicitado
          : null;
 
-   // Pedido que deixou de valer (ano/simulador mudou, célula parou de
-   // divergir): descarta durante o render, senão voltar ao estado anterior
-   // (cache) o reabriria sozinho. Ajuste de estado no render, sem useEffect.
+   // Pedido que deixou de valer: descarta no render, senão voltar ao estado
+   // anterior (cache) o reabriria sozinho.
    if (focoSolicitado && !foco) setFocoSolicitado(null);
 
-   // Objeto novo a cada clique: clicar de novo na mesma linha refaz a rolagem
-   // e reabre o popover fechado.
-   const localizarDivergencia = useCallback(
-      (esfaerId: number, mes: number) =>
-         setFocoSolicitado({
-            esfaerId,
-            mes,
-            ano: anoRef,
-            simulador: showSimulador,
-         }),
-      [anoRef, showSimulador]
-   );
+   // Objeto novo a cada clique: clicar de novo refaz a rolagem e reabre.
+   const localizarDivergencia = (esfaerId: number, mes: number) => {
+      // Os dados em tela ainda são do ano ou do simulador anterior.
+      if (isPlaceholderData) return;
+      setFocoSolicitado({
+         esfaerId,
+         mes,
+         ano: anoRef,
+         simulador: showSimulador,
+      });
+   };
 
-   const fecharFoco = useCallback(
-      (devolverFoco: boolean) => {
-         setFocoSolicitado(null);
-         if (!devolverFoco || !foco) return;
-         const { esfaerId, mes } = foco;
-         // O popover sai do DOM e o foco cairia no body. Só no fechamento por
-         // teclado (Esc) devolve ao botão da linha do painel que o abriu: no clique
-         // fora o foco programático faria o Chromium aplicar :focus-visible.
-         setTimeout(() => {
-            const ativo = document.activeElement;
-            if (ativo && ativo !== document.body) return;
-            document
-               .querySelector<HTMLElement>(
-                  `[data-divergencia-linha="${esfaerId}-${mes}"] button`
-               )
-               ?.focus({ preventScroll: true });
-         }, 0);
-      },
-      [foco]
+   const fecharFoco = (devolverFoco: boolean) => {
+      setFocoSolicitado(null);
+      if (!devolverFoco || !foco) return;
+      const alvo = `[data-divergencia-botao="${foco.esfaerId}-${foco.mes}"]`;
+      // O balão sai do DOM e o foco cairia no body. Se o clique o levou a
+      // outro controle (chega como `focus-out`), fica onde está.
+      setTimeout(() => {
+         const ativo = document.activeElement;
+         if (ativo && ativo !== document.body) return;
+         document
+            .querySelector<HTMLElement>(alvo)
+            ?.focus({ preventScroll: true });
+      });
+   };
+
+   const simulador = (
+      <label className="flex min-h-6 cursor-pointer items-center gap-2 text-xs text-slate-700">
+         <Checkbox
+            aria-label="Exibir simulador"
+            checked={simuladorMarcado}
+            onCheckedChange={(marcado) => marcarSimulador(marcado)}
+         />
+         <span className="sm:hidden">Simulador</span>
+         <span className="max-sm:hidden">Exibir simulador</span>
+      </label>
    );
 
    return (
@@ -114,12 +115,11 @@ export default function EsfAerPage() {
          <EsfAerHeader
             anoRef={anoRef}
             onAnoRefChange={setAnoRef}
-            showSimulador={showSimulador}
-            onShowSimuladorChange={setShowSimulador}
             onImport={() => setShowImportModal(true)}
          />
 
-         {isLoading ? (
+         {/* Vazio de outro ano não diz nada sobre o pedido: ainda carregando. */}
+         {isLoading || (isPlaceholderData && items.length === 0) ? (
             <EsfAerSkeleton />
          ) : isError && items.length === 0 ? (
             <ErrorState
@@ -128,12 +128,6 @@ export default function EsfAerPage() {
                onRetry={refetch}
                retrying={isFetching}
             />
-         ) : items.length === 0 ? (
-            <div className="flex items-center justify-center rounded border border-slate-200 bg-white py-16 shadow-sm">
-               <p className="text-xs text-gray-500">
-                  Nenhum esforço aéreo alocado ou voado para {anoRef}.
-               </p>
-            </div>
          ) : (
             <>
                {isError && (
@@ -144,50 +138,52 @@ export default function EsfAerPage() {
                   />
                )}
                <div
-                  className={clsx(
-                     "grid justify-items-center gap-2 overflow-hidden transition-opacity duration-200",
-                     isRefetching && "pointer-events-none opacity-50"
+                  aria-busy={isFetching}
+                  className={cn(
+                     "space-y-2 transition-opacity",
+                     isFetching && "opacity-50"
                   )}
                >
-                  <PermBased
-                     resource="estatistica.esf_aer"
-                     requiredPerm="update"
-                  >
-                     <EsfAerAlertTable
-                        items={items}
-                        foco={foco}
-                        onLocalizar={localizarDivergencia}
+                  {items.length === 0 ? (
+                     // O simulador fica à mão: o ano pode só ter horas dele.
+                     <EmptyState
+                        icon={TbChartAreaLine}
+                        title={`Nenhum esforço aéreo alocado ou voado para ${anoRef}.`}
+                        action={
+                           <div className="flex justify-center">
+                              {simulador}
+                           </div>
+                        }
                      />
-                  </PermBased>
-                  <EsfAerTable
-                     items={items}
-                     totalAlocado={totalAlocado}
-                     totalVoado={totalVoado}
-                     totalSaldo={totalSaldo}
-                     totalMesesVoados={totalMesesVoados}
-                     foco={foco}
-                     onFecharFoco={fecharFoco}
-                     destacarDivergencias={hasPerm(
-                        "estatistica.esf_aer",
-                        "update"
-                     )}
-                  />
-                  <EsfAerGroupCards groups={groupSummaries} />
-
-                  <div className="col-span-full hidden w-full grid-cols-1 gap-4 lg:grid lg:grid-cols-3">
-                     <div className="lg:col-span-2">
-                        <EsfAerChartLine
-                           totalAlocado={totalAlocado}
-                           totalMeses={totalMesesVoados}
+                  ) : (
+                     <>
+                        <PermBased
+                           resource="estatistica.esf_aer"
+                           requiredPerm="update"
+                        >
+                           <Divergencias
+                              key={`${anoRef}-${showSimulador}`}
+                              items={items}
+                              foco={foco}
+                              onLocalizar={localizarDivergencia}
+                           />
+                        </PermBased>
+                        <EsfAerTable
+                           data={data}
+                           controle={simulador}
+                           foco={foco}
+                           onFecharFoco={fecharFoco}
+                           destacarDivergencias={hasPerm(
+                              "estatistica.esf_aer",
+                              "update"
+                           )}
                         />
-                     </div>
-                     <div className="lg:col-span-1">
-                        <EsfAerChartTable
-                           totalAlocado={totalAlocado}
-                           totalMeses={totalMesesVoados}
+                        <EsfAerChart
+                           totalAlocado={data.total_alocado}
+                           totalMeses={data.total_meses_voados}
                         />
-                     </div>
-                  </div>
+                     </>
+                  )}
                </div>
             </>
          )}

@@ -52,31 +52,19 @@ afterEach(() => {
 });
 
 describe("cabeçalho do esforço aéreo", () => {
-   // Pai ligado à URL, como a tela: `ano` e `simulador` vêm de `useSearchParams`
-   // e as escolhas gravam por `router.replace`.
    function EsfAerNaUrl() {
       const router = useRouter();
       const sp = useSearchParams();
-      const ano = Number(sp.get("ano") ?? "2025");
-      const simulador = sp.get("simulador") === "1";
       return (
          <EsfAerHeader
-            anoRef={ano}
-            onAnoRefChange={(a) =>
-               router.replace(`/p?ano=${a}${simulador ? "&simulador=1" : ""}`)
-            }
-            showSimulador={simulador}
-            onShowSimuladorChange={(v) =>
-               router.replace(`/p?ano=${ano}${v ? "&simulador=1" : ""}`)
-            }
+            anoRef={Number(sp.get("ano") ?? "2025")}
+            onAnoRefChange={(a) => router.replace(`/p?ano=${a}`)}
             onImport={vi.fn()}
          />
       );
    }
    const select = () =>
-      screen.getByLabelText("Ano Referência") as HTMLSelectElement;
-   const caixa = () =>
-      screen.getByLabelText("Exibir simulador") as HTMLInputElement;
+      screen.getByLabelText("Ano de referência") as HTMLSelectElement;
 
    it("ano: o select exibe a escolha na hora, depois do commit, e acompanha a URL por fora", async () => {
       render(<EsfAerNaUrl />);
@@ -93,35 +81,6 @@ describe("cabeçalho do esforço aéreo", () => {
 
       await agir(() => irPara("ano=2024"));
       expect(select().value).toBe("2024");
-   });
-
-   it("simulador: a caixa marca na hora, depois do commit, e acompanha a URL por fora", async () => {
-      reiniciar("ano=2026");
-      render(<EsfAerNaUrl />);
-      expect(caixa().checked).toBe(false);
-
-      await agir(() => fireEvent.click(caixa()));
-      expect(caixa().checked).toBe(true);
-      expect(ultimaUrl().searchParams.get("simulador")).toBe("1");
-
-      await comitarEAguardar();
-      expect(caixa().checked).toBe(true);
-
-      // O usuário volta no histórico: realinha.
-      await agir(() => irPara("ano=2026"));
-      expect(caixa().checked).toBe(false);
-   });
-
-   it("simulador marcado e depois a URL volta ao que era: a caixa desmarca", async () => {
-      reiniciar("ano=2026");
-      render(<EsfAerNaUrl />);
-
-      await agir(() => fireEvent.click(caixa()));
-      // Outra escrita devolve a URL ao valor anterior antes do commit.
-      await agir(() => irPara("ano=2026"));
-      await comitarEAguardar();
-
-      expect(caixa().checked).toBe(false);
    });
 });
 

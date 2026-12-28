@@ -1,85 +1,70 @@
+import { memo } from "react";
+import { MESES_ABREV, minutesToTime } from "@/../utils/dateHandler";
 import {
    Table,
-   TableHead,
-   TableHeadCell,
    TableBody,
-   TableRow,
    TableCell,
-} from "flowbite-react";
-import { minutesToTime } from "@/../utils/dateHandler";
-import { MONTH_LABELS } from "../../constants";
-import { formatMinutes, type EsfAerImportRow } from "../../utils";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { partesDaLinha, type EsfAerImportRow } from "../../utils";
 
-interface ImportPreviewTableProps {
+// `memo`: sem ele cada tecla no campo redesenhava até 500 linhas.
+export const ImportPreviewTable = memo(function ImportPreviewTable({
+   rows,
+}: {
    rows: EsfAerImportRow[];
-}
-
-export function ImportPreviewTable({ rows }: ImportPreviewTableProps) {
+}) {
    return (
       <Table
-         striped
-         theme={{
-            root: {
-               base: "text-xs text-center",
-               wrapper:
-                  "relative max-h-84 overflow-auto rounded border border-slate-200",
-            },
-            body: { cell: { base: "px-1.5 py-1" } },
-            head: { cell: { base: "px-1.5 py-1 bg-gray-200" } },
-         }}
+         containerClassName="max-h-84 overflow-auto rounded border border-slate-200"
+         className="text-right whitespace-nowrap text-slate-700 tabular-nums [--cell-px:--spacing(1.25)]"
       >
-         <TableHead>
+         <TableHeader className="sticky top-0 [&_th]:shadow-[inset_0_-1px_0_var(--color-slate-300)]">
             <TableRow>
-               <TableHeadCell>TIPO</TableHeadCell>
-               <TableHeadCell>MODELO</TableHeadCell>
-               <TableHeadCell>GRUPO</TableHeadCell>
-               <TableHeadCell>PROGRAMA</TableHeadCell>
-               <TableHeadCell>SUBPROGRAMA</TableHeadCell>
-               <TableHeadCell>APLICAÇÃO</TableHeadCell>
-               {MONTH_LABELS.map((m) => (
-                  <TableHeadCell key={m}>{m}</TableHeadCell>
+               <TableHead scope="col" className="pl-2.5 text-left">
+                  Esforço
+               </TableHead>
+               {["Alocadas", ...MESES_ABREV].map((coluna) => (
+                  <TableHead key={coluna} scope="col" className="last:pr-2.5">
+                     {coluna}
+                  </TableHead>
                ))}
-               <TableHeadCell>ALOCADAS</TableHeadCell>
-               <TableHeadCell>GASTAS</TableHeadCell>
-               <TableHeadCell>SALDO</TableHeadCell>
             </TableRow>
-         </TableHead>
-         <TableBody className="divide-y">
-            {rows.map((row, idx) => (
-               <TableRow key={idx}>
-                  <TableCell className="whitespace-nowrap">
-                     {row.tipo}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                     {row.modelo}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                     {row.grupo}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                     {row.programa}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                     {row.subprograma}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                     {row.aplicacao}
-                  </TableCell>
-                  {row.meses.map((val, i) => (
-                     <TableCell key={MONTH_LABELS[i]}>
-                        {minutesToTime(val)}
+         </TableHeader>
+         <TableBody>
+            {rows.map((row) => {
+               const { prefixo, destaque } = partesDaLinha(row);
+               return (
+                  <TableRow key={row.linha}>
+                     <th scope="row" className="py-2 pl-2.5 text-left">
+                        <span className="font-normal">{prefixo}</span>{" "}
+                        <span className="font-medium text-slate-900">
+                           {destaque}
+                        </span>
+                     </th>
+                     <TableCell className="font-semibold text-slate-900">
+                        {minutesToTime(row.horasAlocadas)}
                      </TableCell>
-                  ))}
-                  <TableCell className="font-semibold">
-                     {minutesToTime(row.horasAlocadas)}
-                  </TableCell>
-                  <TableCell>{formatMinutes(row.horasGastas)}</TableCell>
-                  <TableCell className="font-semibold">
-                     {formatMinutes(row.saldoHoras)}
-                  </TableCell>
-               </TableRow>
-            ))}
+                     {row.meses.map((min, i) => (
+                        <TableCell key={i} className="last:pr-2.5">
+                           {min ? (
+                              minutesToTime(min)
+                           ) : (
+                              <>
+                                 <span aria-hidden className="text-slate-400">
+                                    –
+                                 </span>
+                                 <span className="sr-only">00:00</span>
+                              </>
+                           )}
+                        </TableCell>
+                     ))}
+                  </TableRow>
+               );
+            })}
          </TableBody>
       </Table>
    );
-}
+});

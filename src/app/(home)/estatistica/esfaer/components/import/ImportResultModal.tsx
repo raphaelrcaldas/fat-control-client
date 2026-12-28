@@ -1,194 +1,191 @@
 import { useMemo, useRef } from "react";
+import { HiOutlineDownload } from "react-icons/hi";
+import { minutesToTime, nowDateTimeBR, todayIso } from "@/../utils/dateHandler";
+import { Button } from "@/components/ui/button";
 import {
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Button,
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+import {
    Table,
-   TableHead,
-   TableHeadCell,
    TableBody,
-   TableRow,
    TableCell,
-   Spinner,
-} from "flowbite-react";
-import clsx from "clsx";
-import { minutesToTime, nowDateTimeBR } from "@/../utils/dateHandler";
-import type { EsfAerImportResponse } from "services/routes/estatistica/esfAer";
-import { formatSignedMinutes, getDescricaoStyles } from "../../utils";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { useDomScreenshot } from "../../hooks/useDomScreenshot";
+import type { ResultadoImportacao } from "../../hooks/useEsfAerImport";
+import { formatSignedMinutes, partesDaLinha } from "../../utils";
 
-interface ImportResultModalProps {
-   result: EsfAerImportResponse | null;
-   onClose: () => void;
+function Variacao({ de, para }: { de: number; para: number }) {
+   return (
+      <TableCell
+         className={cn(
+            "font-semibold whitespace-nowrap",
+            para > de ? "text-green-800" : para < de && "text-red-800"
+         )}
+      >
+         {formatSignedMinutes(para - de)}
+      </TableCell>
+   );
 }
 
-export function ImportResultModal({ result, onClose }: ImportResultModalProps) {
-   const resultRef = useRef<HTMLDivElement>(null);
+export function ImportResultModal({
+   result,
+   onClose,
+}: {
+   result: ResultadoImportacao | null;
+   onClose: () => void;
+}) {
+   const imagemRef = useRef<HTMLDivElement>(null);
    const { capture, isCapturing } = useDomScreenshot();
-
-   // Carimbo "verificado em", congelado por resultado importado.
+   // Carimbo congelado por resultado importado.
    const dateStr = useMemo(() => (result ? nowDateTimeBR() : ""), [result]);
-
-   const handleDownload = () => {
-      if (!result) return;
-      const today = new Date().toISOString().slice(0, 10);
-      capture(
-         resultRef.current,
-         `esfaer-importacao-${result.ano_ref}-${today}.png`
-      );
-   };
+   const mudou = !!result && result.rows.length > 0;
+   // Linha removida não veio na colagem: fica sem destaque.
+   const nomes = new Map(
+      result?.enviados.map((row) => {
+         const partes = partesDaLinha(row);
+         return [`${partes.prefixo} ${partes.destaque}`.trim(), partes];
+      })
+   );
 
    return (
-      <Modal show={!!result} size="2xl" onClose={onClose} dismissible>
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">
-               Resultado da Importação
-            </span>
-         </ModalHeader>
-         <ModalBody>
-            {result && (
-               <div>
-                  <div ref={resultRef} className="bg-white p-2">
-                     <h3 className="mb-2 text-center text-base font-semibold">
-                        Ano Referência: {result.ano_ref}
-                     </h3>
-                     <h3 className="mb-3.5 text-center text-xs text-gray-500">
+      <Dialog open={!!result} onOpenChange={onClose}>
+         <DialogContent size="2xl">
+            <DialogHeader className="px-4 py-3 md:px-5">
+               <DialogTitle>
+                  Resultado da importação · {result?.ano_ref}
+               </DialogTitle>
+            </DialogHeader>
+            <DialogBody className="p-2 text-xs">
+               {result && (
+                  <div ref={imagemRef} className="space-y-2 bg-white p-2">
+                     {/* O título se repete para sair na imagem. */}
+                     <p className="text-slate-600">
+                        <span className="font-semibold text-slate-900">
+                           Esforço aéreo · {result.ano_ref}
+                        </span>
+                        <br />
                         Verificado em {dateStr}
-                     </h3>
-                     <Table
-                        theme={{
-                           root: {
-                              base: "w-full text-left text-xs text-gray-500",
-                              wrapper:
-                                 "relative overflow-x-auto rounded border border-slate-200 shadow-sm",
-                           },
-                        }}
-                     >
-                        <TableHead>
-                           <TableRow className="text-center">
-                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
-                                 Esforço Aéreo
-                              </TableHeadCell>
-                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
-                                 Antes
-                              </TableHeadCell>
-                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
-                                 Depois
-                              </TableHeadCell>
-                              <TableHeadCell className="bg-gray-200 px-2.5 py-1.75">
-                                 Variação
-                              </TableHeadCell>
-                           </TableRow>
-                        </TableHead>
-                        <TableBody className="divide-y">
-                           {result.rows.map((row, i) => {
-                              const antes = row.antes ?? 0;
-                              const depois = row.depois ?? 0;
-                              const diff = depois - antes;
-                              const isNew = row.antes === null;
-                              const isRemoved = row.depois === null;
-                              return (
-                                 <TableRow
-                                    key={i}
-                                    className="bg-gray-50 text-center"
+                     </p>
+                     {!mudou ? (
+                        <p role="status" className="text-slate-700">
+                           As horas alocadas de {result.ano_ref} já estavam
+                           atualizadas. Só os meses voados (SAGEM) foram
+                           atualizados.
+                        </p>
+                     ) : (
+                        <Table
+                           containerClassName="overflow-visible rounded border border-slate-200"
+                           className="text-right text-slate-700 tabular-nums [--cell-px:--spacing(2.5)]"
+                        >
+                           <TableHeader>
+                              <TableRow>
+                                 <TableHead scope="col" className="text-left">
+                                    Esforço
+                                 </TableHead>
+                                 <TableHead scope="col">Antes</TableHead>
+                                 <TableHead scope="col">Depois</TableHead>
+                                 <TableHead scope="col">Variação</TableHead>
+                              </TableRow>
+                           </TableHeader>
+                           <TableBody>
+                              {result.rows.map((row, i) => {
+                                 const partes = nomes.get(row.descricao);
+                                 return (
+                                    <TableRow key={i}>
+                                       <th
+                                          scope="row"
+                                          className="px-2.5 py-2 text-left font-normal"
+                                       >
+                                          {partes ? (
+                                             <>
+                                                {partes.prefixo}{" "}
+                                                <span className="font-medium text-slate-900">
+                                                   {partes.destaque}
+                                                </span>
+                                             </>
+                                          ) : (
+                                             row.descricao
+                                          )}
+                                       </th>
+                                       <TableCell>
+                                          {row.antes === null
+                                             ? "novo"
+                                             : minutesToTime(row.antes)}
+                                       </TableCell>
+                                       <TableCell className="font-semibold">
+                                          {row.depois === null
+                                             ? "removido"
+                                             : minutesToTime(row.depois)}
+                                       </TableCell>
+                                       <Variacao
+                                          de={row.antes ?? 0}
+                                          para={row.depois ?? 0}
+                                       />
+                                    </TableRow>
+                                 );
+                              })}
+                              <TableRow className="bg-slate-200 font-bold text-slate-900">
+                                 <th
+                                    scope="row"
+                                    className="px-2.5 py-2 text-left"
                                  >
-                                    <TableCell
-                                       className={getDescricaoStyles(
-                                          row.descricao
-                                       )}
-                                    >
-                                       {row.descricao}
-                                    </TableCell>
-                                    <TableCell className="px-2.5 py-1.75">
-                                       {isNew ? (
-                                          <span className="text-xs text-gray-400">
-                                             novo
-                                          </span>
-                                       ) : (
-                                          minutesToTime(antes)
-                                       )}
-                                    </TableCell>
-                                    <TableCell className="px-2.5 py-1.75">
-                                       {isRemoved ? (
-                                          <span className="text-xs text-gray-400">
-                                             removido
-                                          </span>
-                                       ) : (
-                                          minutesToTime(depois)
-                                       )}
-                                    </TableCell>
-                                    <TableCell
-                                       className={clsx(
-                                          "px-2.5 py-1.75 font-semibold",
-                                          {
-                                             "text-green-700": diff > 0,
-                                             "text-red-600": diff < 0,
-                                          }
-                                       )}
-                                    >
-                                       {formatSignedMinutes(diff)}
-                                    </TableCell>
-                                 </TableRow>
-                              );
-                           })}
-                           {/* Total */}
-                           <TableRow className="text-center font-semibold text-gray-900">
-                              <TableCell className="bg-gray-100 px-2.5 py-1.75 text-left">
-                                 Total Esquadrão
-                              </TableCell>
-                              <TableCell className="bg-gray-100 px-2.5 py-1.75">
-                                 {minutesToTime(result.total_antes)}
-                              </TableCell>
-                              <TableCell className="bg-gray-100 px-2.5 py-1.75">
-                                 {minutesToTime(result.total_depois)}
-                              </TableCell>
-                              <TableCell
-                                 className={clsx("bg-gray-100 px-2.5 py-1.75", {
-                                    "text-green-700":
-                                       result.total_depois -
-                                          result.total_antes >
-                                       0,
-                                    "text-red-600":
-                                       result.total_depois -
-                                          result.total_antes <
-                                       0,
-                                 })}
-                              >
-                                 {formatSignedMinutes(
-                                    result.total_depois - result.total_antes
-                                 )}
-                              </TableCell>
-                           </TableRow>
-                        </TableBody>
-                     </Table>
+                                    Total
+                                 </th>
+                                 <TableCell>
+                                    {minutesToTime(result.total_antes)}
+                                 </TableCell>
+                                 <TableCell>
+                                    {minutesToTime(result.total_depois)}
+                                 </TableCell>
+                                 <Variacao
+                                    de={result.total_antes}
+                                    para={result.total_depois}
+                                 />
+                              </TableRow>
+                           </TableBody>
+                        </Table>
+                     )}
                   </div>
-                  <div className="mt-3.5 flex justify-center">
-                     <Button
-                        size="sm"
-                        className="text-xs"
-                        color="primary"
-                        onClick={handleDownload}
-                        disabled={isCapturing}
-                        aria-busy={isCapturing}
-                     >
-                        {isCapturing ? (
-                           <>
-                              <Spinner
-                                 size="sm"
-                                 color="white"
-                                 className="mr-2"
-                              />
-                              Gerando imagem...
-                           </>
-                        ) : (
-                           "Baixar como imagem"
-                        )}
-                     </Button>
-                  </div>
-               </div>
-            )}
-         </ModalBody>
-      </Modal>
+               )}
+            </DialogBody>
+            <DialogFooter className="justify-between px-4 max-md:*:flex-none md:px-5">
+               {mudou && (
+                  <Button
+                     variant="outline"
+                     size="sm"
+                     className="h-[34px]"
+                     onClick={() =>
+                        capture(
+                           imagemRef.current,
+                           `esfaer-importacao-${result.ano_ref}-${todayIso()}.png`
+                        )
+                     }
+                     disabled={isCapturing}
+                     aria-busy={isCapturing}
+                  >
+                     {isCapturing ? (
+                        <Spinner />
+                     ) : (
+                        <HiOutlineDownload aria-hidden />
+                     )}
+                     {isCapturing ? "Gerando imagem…" : "Baixar imagem"}
+                  </Button>
+               )}
+               <Button size="sm" className="ml-auto h-[34px]" onClick={onClose}>
+                  Fechar
+               </Button>
+            </DialogFooter>
+         </DialogContent>
+      </Dialog>
    );
 }

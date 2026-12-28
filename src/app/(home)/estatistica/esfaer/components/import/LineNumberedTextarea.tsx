@@ -1,57 +1,35 @@
-"use client";
+import { useRef, type ComponentProps } from "react";
+import { Textarea } from "@/components/ui/textarea";
 
-import { useCallback, useRef } from "react";
-
-interface LineNumberedTextareaProps {
-   value: string;
-   onChange: (value: string) => void;
-   placeholder?: string;
-   rows?: number;
-}
-
-/**
- * Textarea com calha de numeração de linhas sincronizada por scroll.
- * Widget genérico de responsabilidade única.
- */
+/** Textarea com a numeração das linhas, que rola junto. */
 export function LineNumberedTextarea({
    value,
-   onChange,
-   placeholder,
-   rows = 8,
-}: LineNumberedTextareaProps) {
+   ...props
+}: ComponentProps<"textarea"> & { value: string }) {
    const gutterRef = useRef<HTMLDivElement>(null);
-   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-   const lineCount = Math.max(value.split("\n").length, 1);
-
-   const syncScroll = useCallback(() => {
-      if (gutterRef.current && textareaRef.current) {
-         gutterRef.current.scrollTop = textareaRef.current.scrollTop;
-      }
-   }, []);
 
    return (
-      <div className="flex overflow-hidden rounded border border-slate-200">
+      <div className="border-input focus-within:border-primary focus-within:ring-primary flex h-44 max-h-[40dvh] overflow-hidden rounded border focus-within:ring-1">
          <div
             ref={gutterRef}
-            className="overflow-hidden bg-gray-100 pt-2 pb-[calc(--spacing(2)+20px)] text-right font-mono text-xs leading-relaxed text-gray-400 select-none"
+            aria-hidden
+            // O recuo de baixo cobre a barra de rolagem lateral do campo.
+            className="overflow-hidden bg-slate-100 pt-2 pb-7 text-right font-mono text-xs/5 text-slate-500 select-none"
          >
-            {Array.from({ length: lineCount }, (_, i) => (
+            {value.split("\n").map((_, i) => (
                <div key={i} className="px-2">
                   {i + 1}
                </div>
             ))}
          </div>
-         <textarea
-            ref={textareaRef}
-            placeholder={placeholder}
-            aria-label="Dados de esforço aéreo separados por TAB"
+         <Textarea
             wrap="off"
-            rows={rows}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
-            onScroll={syncScroll}
-            className="min-w-0 flex-1 resize-none border-0 py-2 font-mono text-xs leading-relaxed whitespace-pre focus:ring-0"
+            onScroll={(e) => {
+               gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+            }}
+            className="h-full flex-1 resize-none rounded-none border-0 font-mono text-xs/5 focus:ring-0"
+            {...props}
          />
       </div>
    );

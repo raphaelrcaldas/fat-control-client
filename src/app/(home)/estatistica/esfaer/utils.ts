@@ -1,34 +1,4 @@
-import clsx from "clsx";
 import { minutesToTime, timeToMinutes } from "@/../utils/dateHandler";
-import type { EsfAerResumoItem } from "services/routes/estatistica/esfAer";
-import { KNOWN_GRUPOS } from "./historico/constants";
-
-export interface GroupSummary {
-   label: string;
-   alocado: number;
-   voado: number;
-   saldo: number;
-}
-
-export function getGroupSummaries(items: EsfAerResumoItem[]): GroupSummary[] {
-   const groups = [...new Set(items.map((item) => item.grupo))].sort((a, b) => {
-      const aIndex = KNOWN_GRUPOS.indexOf(a);
-      const bIndex = KNOWN_GRUPOS.indexOf(b);
-      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-      if (aIndex !== -1) return -1;
-      if (bIndex !== -1) return 1;
-      return a.localeCompare(b, "pt-BR");
-   });
-   return groups.map((group) => {
-      const groupItems = items.filter((item) => item.grupo === group);
-      return {
-         label: group,
-         alocado: groupItems.reduce((sum, i) => sum + i.alocado, 0),
-         voado: groupItems.reduce((sum, i) => sum + i.voado, 0),
-         saldo: groupItems.reduce((sum, i) => sum + i.saldo, 0),
-      };
-   });
-}
 
 /**
  * Célula (esforço × mês) que o usuário mandou localizar a partir do painel de
@@ -73,8 +43,6 @@ export interface EsfAerImportRow {
    aplicacao: string;
    meses: number[];
    horasAlocadas: number;
-   horasGastas: number;
-   saldoHoras: number;
 }
 
 export interface EsfAerParseError {
@@ -220,8 +188,6 @@ export function parseEsfAerData(raw: string): EsfAerParseResult {
          aplicacao: cols[5],
          meses,
          horasAlocadas: parseTimeCell(cols[18]),
-         horasGastas: parseTimeCell(cols[19]),
-         saldoHoras: parseTimeCell(cols[20]),
       });
    }
 
@@ -236,35 +202,15 @@ export function parseEsfAerData(raw: string): EsfAerParseResult {
    return { rows, errors };
 }
 
-/**
- * Fonte única do tom de um esforço aéreo: cor do texto e cor do marcador
- * (dot, igual ao do histórico). COMAE (azul) prevalece sobre COMPREP
- * (laranja): "COMAE PEO SPMAS COMPREP" é azul. Demais, neutro.
- */
-export function getDescricaoTone(descricao: string): {
-   text: string;
-   dot: string;
-} {
-   if (descricao.includes("COMAE")) {
-      return { text: "text-blue-700", dot: "bg-blue-600" };
-   }
-   if (descricao.includes("COMPREP")) {
-      return { text: "text-orange-700", dot: "bg-orange-600" };
-   }
-   return { text: "text-gray-900", dot: "bg-slate-400" };
-}
-
-/**
- * Returns Tailwind classes for the "Esforco Aereo" description cell
- * based on the description text content.
- */
-export function getDescricaoStyles(descricao: string): string {
-   return clsx(
-      "text-left whitespace-nowrap",
-      getDescricaoTone(descricao).text,
-      {
-         "font-bold": descricao.includes("SESQAE"),
-         "animate-bounce": descricao.includes("COMPREP PRPO SML"),
-      }
-   );
+/** Nome de uma linha da SAGEM separado em prefixo e destaque, como a API faz
+ *  com `nome`: aplicação, senão subprograma, senão programa. */
+export function partesDaLinha(row: EsfAerImportRow) {
+   const partes = [
+      row.grupo,
+      row.programa,
+      row.subprograma,
+      row.aplicacao,
+   ].filter(Boolean);
+   const destaque = partes.pop();
+   return { prefixo: partes.join(" "), destaque };
 }

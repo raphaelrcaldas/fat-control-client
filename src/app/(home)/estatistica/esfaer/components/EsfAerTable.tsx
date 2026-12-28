@@ -1,208 +1,416 @@
-import { useEffect, useRef } from "react";
+import {
+   useEffect,
+   useLayoutEffect,
+   useRef,
+   useState,
+   type ReactNode,
+} from "react";
+import { MESES_ABREV, minutesToTime } from "@/../utils/dateHandler";
 import {
    Popover,
+   PopoverContent,
+   PopoverTitle,
+   PopoverTrigger,
+} from "@/components/ui/popover";
+import {
    Table,
-   TableHead,
-   TableHeadCell,
    TableBody,
-   TableRow,
    TableCell,
-} from "flowbite-react";
-import clsx from "clsx";
-import { minutesToTime } from "@/../utils/dateHandler";
-import type { EsfAerResumoItem } from "services/routes/estatistica/esfAer";
-import { MONTH_LABELS } from "../constants";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import type {
+   EsfAerResumoItem,
+   EsfAerResumoResponse,
+} from "services/routes/estatistica/esfAer";
+import { SecaoCard } from "../../components/SecaoCard";
 import {
    formatMinutes,
-   getDescricaoStyles,
+   formatSignedMinutes,
    type FocoDivergencia,
 } from "../utils";
-import { DivergenciaPopoverContent } from "./DivergenciaPopoverContent";
 
-interface EsfAerTableProps {
-   items: EsfAerResumoItem[];
-   totalAlocado: number;
-   totalVoado: number;
-   totalSaldo: number;
-   totalMesesVoados: number[];
-   foco: FocoDivergencia | null;
-   /**
-    * Chamado ao fechar o popover. `devolverFoco` é true só no fechamento por
-    * teclado (Esc); no clique fora o foco fica onde o usuário clicou.
-    */
-   onFecharFoco: (devolverFoco: boolean) => void;
-   /** Destaca em âmbar claro toda célula de mês que diverge da SAGEM. */
-   destacarDivergencias?: boolean;
+const COR_GRUPO: Record<string, string> = {
+   COMAE: "bg-blue-600",
+   COMPREP: "bg-orange-600",
+};
+
+// Coluna do nome, fixa na rolagem lateral; o fundo vem da linha.
+const NOME = "sticky left-0 z-10 bg-inherit py-1.5 pr-2 pl-3 text-left";
+const SALDO = "border-r border-r-slate-300";
+
+/* A linha do grupo fica sob o cabeçalho (1px por baixo dele, sem fresta) até
+   o grupo seguinte cobri-la. */
+const GRUPO_FIXO =
+   "bg-slate-100 [&>td]:sticky [&>td]:z-20 [&>td]:bg-inherit [&>td]:top-(--topo-grupo) [&>th]:top-(--topo-grupo) [&>th]:z-21";
+
+/* Destaque do mouse: linha e célula por CSS, coluna por `data-coluna`. A tinta
+   é `background-image`, que soma ao fundo (âmbar, grupo, total) sem trocá-lo. */
+const DESTAQUE =
+   "[@media(hover:hover)]:[&_[data-coluna]]:bg-[linear-gradient(rgb(15_23_42/0.05),rgb(15_23_42/0.05))] [@media(hover:hover)]:[&_tr:hover>*]:bg-[linear-gradient(rgb(15_23_42/0.05),rgb(15_23_42/0.05))] [@media(hover:hover)]:[&_tr:hover>td:hover]:bg-[linear-gradient(rgb(15_23_42/0.11),rgb(15_23_42/0.11))] [@media(hover:hover)]:[&_tr:hover>td:hover]:shadow-[inset_0_0_0_1px_var(--color-slate-500)]";
+
+/** Marca a coluna sob o mouse direto no DOM, sem redesenhar a tela. A do nome
+ *  (0) não marca: ali só a linha. */
+function destacarColuna(tabela: HTMLTableElement, coluna: number) {
+   for (const linha of tabela.rows) {
+      for (const celula of linha.cells) {
+         celula.toggleAttribute(
+            "data-coluna",
+            coluna > 0 && celula.cellIndex === coluna
+         );
+      }
+   }
+}
+
+const corSaldo = (saldo: number) =>
+   saldo > 0 ? "text-green-800" : saldo < 0 ? "text-red-800" : "";
+
+/** Minutos da célula; zero vira um traço apagado. */
+function Horas({ min }: { min: number }) {
+   if (min) return formatMinutes(min);
+   return (
+      <>
+         <span aria-hidden className="font-normal text-slate-600">
+            –
+         </span>
+         <span className="sr-only">00:00</span>
+      </>
+   );
+}
+
+/** Descrição sem o grupo, com o nome curto em destaque. */
+function Nome({ item }: { item: EsfAerResumoItem }) {
+   const semGrupo = item.descricao.startsWith(`${item.grupo} `)
+      ? item.descricao.slice(item.grupo.length + 1)
+      : item.descricao;
+   const noFim = ` ${semGrupo}`.endsWith(` ${item.nome}`);
+   const prefixo = noFim ? semGrupo.slice(0, -item.nome.length).trim() : "";
+
+   return (
+      <span className="block w-30 sm:w-auto sm:max-w-[clamp(--spacing(68),100cqw-(--spacing(184)),--spacing(80))] sm:truncate">
+         {prefixo && (
+            <span className="block truncate text-slate-600 sm:inline">
+               {prefixo}{" "}
+            </span>
+         )}
+         <span
+            className={cn(
+               "block truncate text-slate-900 sm:inline",
+               item.descricao.includes("SESQAE") ? "font-bold" : "font-medium"
+            )}
+         >
+            {noFim ? item.nome : semGrupo}
+         </span>
+      </span>
+   );
+}
+
+/** Linha de soma: cabeçalho de um grupo ou o total. */
+function Soma({
+   rotulo,
+   scope,
+   alocado,
+   voado,
+   saldo,
+   meses,
+   className,
+}: {
+   rotulo: ReactNode;
+   scope: "row" | "rowgroup";
+   alocado: number;
+   voado: number;
+   saldo: number;
+   meses: number[];
+   className: string;
+}) {
+   return (
+      <TableRow className={cn("font-bold text-slate-900", className)}>
+         <TableHead scope={scope} className={cn(NOME, "font-bold")}>
+            {rotulo}
+         </TableHead>
+         <TableCell>{minutesToTime(alocado)}</TableCell>
+         <TableCell>
+            <Horas min={voado} />
+         </TableCell>
+         <TableCell className={cn(SALDO, corSaldo(saldo))}>
+            <Horas min={saldo} />
+         </TableCell>
+         {meses.map((min, i) => (
+            <TableCell key={i}>
+               <Horas min={min} />
+            </TableCell>
+         ))}
+      </TableRow>
+   );
 }
 
 export function EsfAerTable({
-   items,
-   totalAlocado,
-   totalVoado,
-   totalSaldo,
-   totalMesesVoados,
+   data,
+   controle,
    foco,
    onFecharFoco,
-   destacarDivergencias = false,
-}: EsfAerTableProps) {
-   // Ref no wrapper externo, nunca no filho do Popover: o Popover clona o filho
-   // com o ref da âncora e um ref nosso o sobrescreveria (ver
-   // docs/ai/notes/frontend-armadilhas.md).
-   const wrapperRef = useRef<HTMLDivElement>(null);
+   destacarDivergencias,
+}: {
+   data: EsfAerResumoResponse;
+   controle: ReactNode;
+   foco: FocoDivergencia | null;
+   /** `devolverFoco`: em todo fechamento que não é clique fora. */
+   onFecharFoco: (devolverFoco: boolean) => void;
+   destacarDivergencias: boolean;
+}) {
+   const areaRef = useRef<HTMLDivElement>(null);
+   // Com rolagem lateral, o contêiner rola nos dois eixos (e é nele que
+   // cabeçalho e grupos se fixam); sem ela, quem rola é a página.
+   const [rola, setRola] = useState(false);
 
-   // `foco` é um objeto novo a cada pedido de localização, então clicar de novo
-   // na mesma linha do painel rola outra vez.
+   useLayoutEffect(() => {
+      const area = areaRef.current;
+      if (!area || typeof ResizeObserver === "undefined") return;
+      const tabela = area.querySelector("table");
+      const medidor = new ResizeObserver(() => {
+         // `offsetWidth`: não desconta a barra vertical, que só existe num dos modos.
+         setRola(tabela.offsetWidth > area.offsetWidth);
+         area.style.setProperty(
+            "--cabecalho",
+            `${tabela.tHead.offsetHeight}px`
+         );
+      });
+      medidor.observe(area);
+      medidor.observe(tabela);
+      return () => medidor.disconnect();
+   }, []);
+
+   // `foco` é um objeto novo a cada pedido, então pedir de novo rola outra vez.
    useEffect(() => {
       if (!foco) return;
-      const celula = wrapperRef.current?.querySelector(
-         `[data-divergencia="${foco.esfaerId}-${foco.mes}"]`
-      );
-      const reduzMovimento = window.matchMedia(
-         "(prefers-reduced-motion: reduce)"
-      ).matches;
-      celula?.scrollIntoView({
-         behavior: reduzMovimento ? "auto" : "smooth",
-         block: "center",
-         inline: "center",
-      });
+      areaRef.current
+         ?.querySelector(`[data-divergencia="${foco.esfaerId}-${foco.mes}"]`)
+         ?.scrollIntoView?.({
+            behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")
+               .matches
+               ? "auto"
+               : "smooth",
+            block: "center",
+            inline: "center",
+         });
    }, [foco]);
 
-   return (
-      <div
-         ref={wrapperRef}
-         className="w-full overflow-x-auto rounded border border-slate-200 bg-white font-mono"
-      >
-         <Table
-            striped
-            theme={{
-               root: {
-                  base: "text-xs text-center tracking-tight 2xl:tracking-normal",
-               },
-               body: { cell: { base: "px-1 py-1.5 2xl:p-2" } },
-               head: {
-                  cell: {
-                     base: "px-1 py-1.5 2xl:p-2 bg-slate-100 border-b border-slate-300 text-xs",
-                  },
-               },
-            }}
-         >
-            <TableHead>
-               <TableRow>
-                  <TableHeadCell>Esforço Aéreo</TableHeadCell>
-                  <TableHeadCell>ALOCADO</TableHeadCell>
-                  <TableHeadCell>VOADO</TableHeadCell>
-                  <TableHeadCell className="border-r border-slate-300">
-                     SALDO
-                  </TableHeadCell>
-                  {MONTH_LABELS.map((m) => (
-                     <TableHeadCell key={m}>{m}</TableHeadCell>
-                  ))}
-               </TableRow>
-            </TableHead>
-            <TableBody className="divide-y">
-               {items.map((item) => (
-                  <TableRow key={item.id} className="hover:bg-slate-200">
-                     <TableCell className={getDescricaoStyles(item.descricao)}>
-                        {item.descricao}
-                     </TableCell>
-                     <TableCell className="font-semibold text-slate-600">
-                        {minutesToTime(item.alocado)}
-                     </TableCell>
-                     <TableCell
-                        className={clsx({
-                           "text-slate-300": item.voado === 0,
-                        })}
-                     >
-                        {minutesToTime(item.voado)}
-                     </TableCell>
-                     <TableCell
-                        className={clsx(
-                           "border-r border-slate-300 font-semibold text-slate-800",
-                           {
-                              "text-green-600": item.saldo > 0,
-                              "text-red-600": item.saldo < 0,
-                              "text-slate-600": item.saldo === 0,
-                           }
-                        )}
-                     >
-                        {formatMinutes(item.saldo)}
-                     </TableCell>
-                     {item.meses_voados.map((val, i) => {
-                        const focada =
-                           foco?.esfaerId === item.id && foco.mes === i;
-                        const diverge =
-                           destacarDivergencias && val !== item.meses_sagem[i];
-                        return (
-                           <TableCell
-                              key={MONTH_LABELS[i]}
-                              data-divergencia={`${item.id}-${i}`}
-                              className={clsx(
-                                 "text-slate-300",
-                                 { "font-bold text-slate-500": val > 0 },
-                                 // Fundo na célula (o twMerge do TableCell vence
-                                 // striped e hover da linha). A focada, mais forte,
-                                 // vem depois e prevalece.
-                                 diverge && "bg-amber-100",
-                                 focada &&
-                                    "bg-amber-200 font-bold text-slate-700 ring-2 ring-amber-500 ring-inset"
-                              )}
-                           >
-                              {focada ? (
-                                 <Popover
-                                    open
-                                    aria-label={`Divergência de ${item.descricao} em ${MONTH_LABELS[i]}`}
-                                    onOpenChange={(
-                                       aberto,
-                                       _evento?: Event,
-                                       motivo?: string
-                                    ) => {
-                                       if (aberto === false)
-                                          onFecharFoco(motivo === "escape-key");
-                                    }}
-                                    trigger="click"
-                                    placement="auto"
-                                    content={
-                                       <DivergenciaPopoverContent
-                                          descricao={item.descricao}
-                                          mes={i}
-                                          sagem={item.meses_sagem[i]}
-                                          voado={val}
-                                       />
-                                    }
-                                 >
-                                    <span className="cursor-pointer">
-                                       {minutesToTime(val)}
-                                    </span>
-                                 </Popover>
-                              ) : (
-                                 minutesToTime(val)
-                              )}
-                           </TableCell>
-                        );
-                     })}
-                  </TableRow>
-               ))}
+   const grupos = [...new Set(data.items.map((item) => item.grupo))];
+   // Sem contêiner rolável, o topo desconta o recuo do `main`.
+   const titulo = cn(
+      "sticky z-30 border-b border-b-slate-300 text-right text-slate-600",
+      rola ? "top-0" : "-top-1 md:-top-2"
+   );
 
-               {/* Footer / Total row */}
-               <TableRow className="font-semibold text-slate-800">
-                  <TableCell className="bg-slate-300">TOTAL</TableCell>
-                  <TableCell className="bg-slate-300">
-                     {minutesToTime(totalAlocado)}
-                  </TableCell>
-                  <TableCell className="bg-slate-300">
-                     {minutesToTime(totalVoado)}
-                  </TableCell>
-                  <TableCell className="border-r border-slate-300 bg-slate-300">
-                     {formatMinutes(totalSaldo)}
-                  </TableCell>
-                  {totalMesesVoados.map((val, i) => (
-                     <TableCell key={MONTH_LABELS[i]} className="bg-slate-300">
-                        {minutesToTime(val)}
-                     </TableCell>
-                  ))}
-               </TableRow>
-            </TableBody>
-         </Table>
-      </div>
+   return (
+      <SecaoCard titulo="Horas por esforço aéreo" controle={controle}>
+         {/* `@container` por fora: a barra vertical da área rolável não pode
+             mudar a largura do nome, senão o modo de rolagem alternaria. */}
+         <div className="@container">
+            <div
+               ref={areaRef}
+               role="region"
+               aria-label="Horas por esforço aéreo e mês"
+               tabIndex={0}
+               // `isolate`: as camadas fixas não passam por cima de nada de fora.
+               className={cn(
+                  "focus-visible:outline-primary-600 isolate rounded-b [--cabecalho:--spacing(8)] focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  rola
+                     ? "max-h-[calc(100dvh-var(--altura-topo)-(--spacing(16)))] overflow-auto [--topo-grupo:calc(var(--cabecalho)-1px)]"
+                     : "[--topo-grupo:calc(var(--cabecalho)-1px-(--spacing(1)))] md:[--topo-grupo:calc(var(--cabecalho)-1px-(--spacing(2)))]"
+               )}
+            >
+               {/* `border-separate`: a borda acompanha a célula fixa. */}
+               <Table
+                  onPointerOver={(e) => {
+                     if (e.pointerType === "touch") return;
+                     const celula = (
+                        e.target as Element
+                     ).closest<HTMLTableCellElement>("td, th");
+                     destacarColuna(e.currentTarget, celula?.cellIndex ?? 0);
+                  }}
+                  onPointerLeave={(e) => destacarColuna(e.currentTarget, 0)}
+                  containerClassName="overflow-visible"
+                  className={cn(
+                     DESTAQUE,
+                     "[&_tbody_td]:scroll-mt-16 md:[&_tbody_td]:scroll-ml-70 [&_tbody_td_button]:scroll-mt-16 md:[&_tbody_td_button]:scroll-ml-70",
+                     "border-separate border-spacing-0 text-right whitespace-nowrap text-slate-700 tabular-nums [--cell-px:--spacing(1.25)] [&_tbody_th]:border-b [&_tbody_th]:border-b-slate-100 [&_td]:border-b [&_td]:border-b-slate-100 [&_td]:py-1.5",
+                     rola &&
+                        "[&_tr>:first-child]:shadow-[4px_0_5px_-4px_rgb(0_0_0/0.25)]"
+                  )}
+               >
+                  <TableHeader>
+                     <TableRow>
+                        <TableHead
+                           scope="col"
+                           className={cn(titulo, "left-0 z-40 pl-3 text-left")}
+                        >
+                           Esforço
+                        </TableHead>
+                        {["Alocado", "Voado", "Saldo", ...MESES_ABREV].map(
+                           (coluna) => (
+                              <TableHead
+                                 key={coluna}
+                                 scope="col"
+                                 className={cn(
+                                    titulo,
+                                    coluna === "Saldo" && SALDO
+                                 )}
+                              >
+                                 {coluna}
+                              </TableHead>
+                           )
+                        )}
+                     </TableRow>
+                  </TableHeader>
+                  {grupos.map((grupo) => {
+                     const lista = data.items.filter((i) => i.grupo === grupo);
+                     const soma = (valor: (item: EsfAerResumoItem) => number) =>
+                        lista.reduce((total, item) => total + valor(item), 0);
+                     return (
+                        <TableBody key={grupo} className="divide-y-0">
+                           <Soma
+                              scope="rowgroup"
+                              className={GRUPO_FIXO}
+                              rotulo={
+                                 <span className="flex items-center gap-1.5">
+                                    <span
+                                       aria-hidden
+                                       className={cn(
+                                          "size-2 shrink-0 rounded-full",
+                                          COR_GRUPO[grupo] ?? "bg-slate-400"
+                                       )}
+                                    />
+                                    {grupo}
+                                 </span>
+                              }
+                              alocado={soma((i) => i.alocado)}
+                              voado={soma((i) => i.voado)}
+                              saldo={soma((i) => i.saldo)}
+                              meses={MESES_ABREV.map((_, mes) =>
+                                 soma((i) => i.meses_voados[mes])
+                              )}
+                           />
+                           {lista.map((item) => (
+                              <TableRow key={item.id}>
+                                 <TableHead
+                                    scope="row"
+                                    title={item.descricao}
+                                    className={cn(NOME, "font-normal")}
+                                 >
+                                    <Nome item={item} />
+                                 </TableHead>
+                                 <TableCell className="font-semibold text-slate-900">
+                                    {minutesToTime(item.alocado)}
+                                 </TableCell>
+                                 <TableCell>
+                                    <Horas min={item.voado} />
+                                 </TableCell>
+                                 <TableCell
+                                    className={cn(
+                                       SALDO,
+                                       "font-semibold",
+                                       corSaldo(item.saldo)
+                                    )}
+                                 >
+                                    <Horas min={item.saldo} />
+                                 </TableCell>
+                                 {item.meses_voados.map((voado, mes) => {
+                                    const sagem = item.meses_sagem[mes];
+                                    const focada =
+                                       foco?.esfaerId === item.id &&
+                                       foco.mes === mes;
+                                    return (
+                                       <TableCell
+                                          key={mes}
+                                          data-divergencia={`${item.id}-${mes}`}
+                                          className={cn(
+                                             destacarDivergencias &&
+                                                voado !== sagem &&
+                                                "bg-amber-100",
+                                             focada &&
+                                                "bg-amber-200 outline-2 -outline-offset-2 outline-amber-600 outline-solid"
+                                          )}
+                                       >
+                                          {focada ? (
+                                             <Popover
+                                                open
+                                                onOpenChange={(
+                                                   aberto,
+                                                   detalhes
+                                                ) => {
+                                                   if (!aberto)
+                                                      onFecharFoco(
+                                                         detalhes.reason !==
+                                                            "outside-press"
+                                                      );
+                                                }}
+                                             >
+                                                <PopoverTrigger className="-my-1 block min-h-6 w-full text-right">
+                                                   <Horas min={voado} />
+                                                </PopoverTrigger>
+                                                <PopoverContent
+                                                   finalFocus={false}
+                                                   className="w-56 px-3 py-2.5 tabular-nums"
+                                                >
+                                                   <PopoverTitle>
+                                                      {item.descricao} ·{" "}
+                                                      {MESES_ABREV[
+                                                         mes
+                                                      ].toUpperCase()}
+                                                   </PopoverTitle>
+                                                   <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+                                                      <dt>SAGEM</dt>
+                                                      <dd className="text-right font-semibold">
+                                                         {minutesToTime(sagem)}
+                                                      </dd>
+                                                      <dt>FATCONTROL</dt>
+                                                      <dd className="text-right font-semibold">
+                                                         {minutesToTime(voado)}
+                                                      </dd>
+                                                      <dt>Diferença</dt>
+                                                      <dd
+                                                         className={cn(
+                                                            "text-right font-semibold",
+                                                            corSaldo(
+                                                               voado - sagem
+                                                            )
+                                                         )}
+                                                      >
+                                                         {formatSignedMinutes(
+                                                            voado - sagem
+                                                         )}
+                                                      </dd>
+                                                   </dl>
+                                                </PopoverContent>
+                                             </Popover>
+                                          ) : (
+                                             <Horas min={voado} />
+                                          )}
+                                       </TableCell>
+                                    );
+                                 })}
+                              </TableRow>
+                           ))}
+                        </TableBody>
+                     );
+                  })}
+                  <tfoot>
+                     <Soma
+                        scope="row"
+                        className="bg-slate-200"
+                        rotulo="Total"
+                        alocado={data.total_alocado}
+                        voado={data.total_voado}
+                        saldo={data.total_saldo}
+                        meses={data.total_meses_voados}
+                     />
+                  </tfoot>
+               </Table>
+            </div>
+         </div>
+      </SecaoCard>
    );
 }

@@ -31,6 +31,8 @@ export async function getEsfAerList(
 export interface EsfAerResumoItem {
    id: number;
    descricao: string;
+   /** Nome curto: aplicação, subprograma ou programa. */
+   nome: string;
    grupo: string;
    alocado: number;
    voado: number;
