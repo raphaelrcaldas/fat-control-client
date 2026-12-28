@@ -6,14 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useToast } from "@/app/context/toast";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { etapaKeys } from "@/hooks/queries/useEtapas";
-import { esfAerKeys } from "@/hooks/queries/useEsfAer";
-import { indicadoresKeys } from "@/hooks/queries/useIndicadores";
-import { seboKeys } from "@/hooks/queries/useSebo";
-import { relatorioAnualKeys } from "@/hooks/queries/useRelatorioAnual";
-import { relatorioMensalKeys } from "@/hooks/queries/useRelatorioMensal";
-import { indispKeys } from "@/hooks/queries/useIndisps";
-import { escalaKeys } from "@/hooks/queries/useEscala";
+import { invalidarEtapas } from "@/hooks/queries/useEtapas";
 import { deleteMissaoComEtapas } from "services/routes/estatistica/etapas";
 import { ApiError } from "services/Api";
 
@@ -72,14 +65,7 @@ export function useMissaoActions({ draft, mode }: UseMissaoActionsArgs) {
          }
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         queryClient.invalidateQueries({ queryKey: indispKeys.all });
-         queryClient.invalidateQueries({ queryKey: escalaKeys.all });
+         invalidarEtapas(queryClient);
          router.push("/estatistica/etapas");
       },
       onError: (err: Error) => {

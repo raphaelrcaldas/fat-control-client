@@ -20,7 +20,10 @@ import {
    type MissaoComEtapasUpdatePayload,
 } from "services/routes/estatistica/etapas";
 import { esfAerKeys } from "./useEsfAer";
+import { gleKeys } from "./useGle";
+import { horasAnvKeys } from "./useHorasAnv";
 import { indicadoresKeys } from "./useIndicadores";
+import { operacaoKeys } from "./useOperacoes";
 import { seboKeys } from "./useSebo";
 import { relatorioAnualKeys } from "@/hooks/queries/useRelatorioAnual";
 import { relatorioMensalKeys } from "@/hooks/queries/useRelatorioMensal";
@@ -58,6 +61,28 @@ export const missaoEtpKeys = {
 function invalidateRestricoesOperacionais(queryClient: QueryClient) {
    queryClient.invalidateQueries({ queryKey: indispKeys.all });
    queryClient.invalidateQueries({ queryKey: escalaKeys.all });
+}
+
+/**
+ * Tudo o que se calcula a partir das etapas: toda gravação de etapa passa por
+ * aqui, e painel novo entra nesta lista. O detalhe da missão fica com quem
+ * chama, porque o da missão excluída não pode ser relido.
+ */
+export function invalidarEtapas(queryClient: QueryClient) {
+   for (const queryKey of [
+      etapaKeys.all,
+      esfAerKeys.all,
+      seboKeys.all,
+      relatorioAnualKeys.all,
+      relatorioMensalKeys.all,
+      indicadoresKeys.all,
+      horasAnvKeys.all,
+      operacaoKeys.all,
+      gleKeys.pesquisas(),
+   ]) {
+      queryClient.invalidateQueries({ queryKey });
+   }
+   invalidateRestricoesOperacionais(queryClient);
 }
 
 // ========================================
@@ -109,14 +134,8 @@ export function useCreateMissaoWithEtapas() {
       mutationFn: (data: MissaoComEtapasCreatePayload) =>
          createMissaoWithEtapas(data),
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
          queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
+         invalidarEtapas(queryClient);
       },
    });
 }
@@ -145,14 +164,8 @@ export function useUpdateMissaoWithEtapas() {
          }
          if (result.data)
             queryClient.setQueryData(missaoEtpKeys.detail(id), result.data);
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
          queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
+         invalidarEtapas(queryClient);
       },
    });
 }
@@ -180,17 +193,11 @@ export function useDeleteMissaoComEtapas() {
          // até o `router.push`, e refazer o GET devolveria 404, piscando
          // "Missão não encontrada" antes da navegação.
          queryClient.cancelQueries({ queryKey: missaoEtpKeys.detail(id) });
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
          queryClient.invalidateQueries({
             queryKey: missaoEtpKeys.all,
             predicate: (query) => query.queryKey[1] !== id,
          });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
+         invalidarEtapas(queryClient);
       },
    });
 }
@@ -204,14 +211,8 @@ export function useBulkUpdateEtapas() {
    return useMutation({
       mutationFn: (payload: BulkUpdatePayload) => bulkUpdateEtapas(payload),
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
          queryClient.invalidateQueries({ queryKey: missaoEtpKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
+         invalidarEtapas(queryClient);
       },
    });
 }
@@ -237,19 +238,13 @@ export function useDeleteEtapa() {
                queryKey: missaoEtpKeys.detail(missaoId),
             });
          }
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
          queryClient.invalidateQueries({
             queryKey: missaoEtpKeys.all,
             predicate: missaoRemovida
                ? (query) => query.queryKey[1] !== missaoId
                : undefined,
          });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
-         queryClient.invalidateQueries({ queryKey: indicadoresKeys.all });
-         invalidateRestricoesOperacionais(queryClient);
+         invalidarEtapas(queryClient);
       },
    });
 }

@@ -3,13 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useToast } from "@/app/context/toast";
-import { etapaKeys } from "@/hooks/queries/useEtapas";
-import { esfAerKeys } from "@/hooks/queries/useEsfAer";
-import { seboKeys } from "@/hooks/queries/useSebo";
-import { indispKeys } from "@/hooks/queries/useIndisps";
-import { escalaKeys } from "@/hooks/queries/useEscala";
-import { relatorioAnualKeys } from "@/hooks/queries/useRelatorioAnual";
-import { relatorioMensalKeys } from "@/hooks/queries/useRelatorioMensal";
+import { invalidarEtapas } from "@/hooks/queries/useEtapas";
 import { ApiError } from "services/Api";
 import {
    createMissaoWithEtapas,
@@ -37,13 +31,7 @@ export function useSaveMissaoDraft() {
          return result.data;
       },
       onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: etapaKeys.all });
-         queryClient.invalidateQueries({ queryKey: esfAerKeys.all });
-         queryClient.invalidateQueries({ queryKey: seboKeys.all });
-         queryClient.invalidateQueries({ queryKey: indispKeys.all });
-         queryClient.invalidateQueries({ queryKey: escalaKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioAnualKeys.all });
-         queryClient.invalidateQueries({ queryKey: relatorioMensalKeys.all });
+         invalidarEtapas(queryClient);
          push({
             type: "success",
             title: "Sucesso",

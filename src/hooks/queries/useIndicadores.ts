@@ -20,9 +20,8 @@ export function useIndicadores(anoRef: number, projeto?: string) {
       // Consulta cara: 7 agregações no backend, 7 round trips até o
       // Supabase. Os 60s do default global fariam a ida-e-volta a outra
       // página recarregar tudo. As edições da própria sessão continuam
-      // imediatas porque as mutations de etapa invalidam `indicadoresKeys`
-      // (useEtapas.ts, useMissaoActions.ts) — os 5 min só limitam o
-      // atraso para edições feitas por OUTRA pessoa.
+      // imediatas por causa do `invalidarEtapas` (useEtapas.ts): os 5 min
+      // só limitam o atraso para edições feitas por OUTRA pessoa.
       staleTime: 5 * 60 * 1000,
       // Precisa ser maior que o staleTime: com o gcTime global de 5 min o
       // cache seria descartado ao desmontar e o staleTime não valeria nada.
