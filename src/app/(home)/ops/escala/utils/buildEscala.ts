@@ -1,96 +1,93 @@
 import {
-   daysSinceLastFlight,
-   filterRestricoesForDate,
-} from "@/app/(home)/ops/indisp/utils/indispStatus";
-import { formatPeriodoSemAno, isoStrToDate } from "utils/dateHandler";
+   DERIVED_BARS,
+   getIndispOption,
+} from "@/constants/ops/indisponibilidades";
+import { daysSinceLastFlight } from "@/app/(home)/ops/indisp/utils/indispStatus";
 import type {
-   EscalaFuncSection,
+   EscalaResponse,
    EscalaTripEntry,
 } from "services/routes/ops/escala";
-import type { BlockReason, SectionBucket, TripStatus } from "../types";
+import {
+   formatPeriodo,
+   formatPeriodoSemAno,
+   isoStrToDate,
+} from "utils/dateHandler";
 
-function buildTripStatus(trip: EscalaTripEntry, dateRef: Date): TripStatus {
-   const ultVoo = trip.data_ult_voo ? isoStrToDate(trip.data_ult_voo) : null;
-   const restricoesDerivadas = filterRestricoesForDate(
-      trip.restricoes_derivadas,
-      dateRef
+export interface Motivo {
+   label: string;
+   /** Fundo e texto, os mesmos da grade de Indisponibilidades. */
+   cor: string;
+   detalhe?: string;
+}
+
+export interface TripEscala {
+   trip: EscalaTripEntry;
+   /** O que impede a escala no período; vazio é disponível. */
+   motivos: Motivo[];
+   desadaptado: boolean;
+   diasSemVoar: number | null;
+}
+
+type Periodo = Pick<EscalaResponse, "date_start" | "date_end">;
+
+function avaliar(trip: EscalaTripEntry, periodo: Periodo): TripEscala {
+   // Vale a que cruza o período, e não só a do último dia: a operação que acaba
+   // no meio dele também impede a escala.
+   const restricoes = trip.restricoes_derivadas.filter(
+      ({ inicio, fim }) =>
+         (!inicio || inicio <= periodo.date_end) &&
+         (!fim || fim >= periodo.date_start)
    );
-   const cemalRestricao = restricoesDerivadas.find(
-      (restricao) => restricao.origem === "cemal"
-   );
-   const bloqueiosDerivados = restricoesDerivadas.filter(
-      (restricao) => restricao.efeito === "bloqueio"
-   );
-   const desadapt = restricoesDerivadas.some(
-      (restricao) => restricao.codigo === "desadaptacao"
-   );
+   const motivos = restricoes
+      .filter((r) => r.efeito === "bloqueio")
+      .map((r): Motivo => {
+         const { label, bar } = DERIVED_BARS[r.codigo];
+         return {
+            label: r.rotulo ? `Operação ${r.rotulo}` : label,
+            cor: bar,
+            detalhe:
+               r.codigo === "cemal_vencido"
+                  ? formatPeriodo(trip.cemal_date!, trip.cemal_date!)
+                  : r.inicio && r.fim
+                    ? formatPeriodoSemAno(r.inicio, r.fim)
+                    : undefined,
+         };
+      });
+   const semCemal = restricoes.some((r) => r.origem === "cemal");
 
-   const reasons: BlockReason[] = [];
-
-   if (cemalRestricao) {
-      const label =
-         cemalRestricao.codigo === "cemal_ausente"
-            ? "CEMAL ausente"
-            : `CEMAL vencido em ${formatPeriodoSemAno(trip.cemal_date!, trip.cemal_date!)}`;
-      reasons.push({ kind: "cemal", label });
-   }
-
-   for (const restricao of bloqueiosDerivados) {
-      if (restricao.origem === "cemal") continue;
-
-      reasons.push({
-         kind: "operacao",
-         label: restricao.rotulo
-            ? `Operação ${restricao.rotulo}`
-            : "Em operação",
-         detail:
-            restricao.inicio && restricao.fim
-               ? formatPeriodoSemAno(restricao.inicio, restricao.fim)
-               : undefined,
+   for (const { mtv, date_start, date_end } of trip.indisps) {
+      // `ins` é a indisponibilidade de CEMAL: vencido, a linha acima já diz.
+      if (mtv === "ins" && semCemal) continue;
+      const opcao = getIndispOption(mtv);
+      motivos.push({
+         label: opcao?.label ?? mtv.toUpperCase(),
+         cor: opcao?.bar ?? "bg-slate-100 text-slate-800",
+         detalhe: formatPeriodoSemAno(date_start, date_end),
       });
    }
-
-   for (const indisp of trip.indisps) {
-      // `ins` É a indisponibilidade de CEMAL. Com o cartão vencido, a linha
-      // acima já diz isso — listar as duas fazia o mesmo impedimento contar
-      // duas vezes no card. Quando o CEMAL está em dia, o `ins` continua
-      // aparecendo: aí ele informa algo novo (afastado para fazer o exame).
-      if (indisp.mtv === "ins" && cemalRestricao) continue;
-
-      reasons.push({
-         kind: "indisp",
-         label: indisp.mtv,
-         detail: formatPeriodoSemAno(indisp.date_start, indisp.date_end),
-      });
-   }
-
-   // Mesma conta de `daysSinceLastFlight` (que este módulo já importava):
-   // a versão de lá normaliza com `startOfDay`, então não erra por uma hora
-   // na virada do horário de verão.
-   const dsvDias = daysSinceLastFlight(ultVoo, dateRef);
 
    return {
       trip,
-      isDesadaptado: desadapt,
-      dsvDias,
-      cemalValid: !cemalRestricao,
-      isAvailable: bloqueiosDerivados.length === 0 && trip.indisps.length === 0,
-      reasons,
+      motivos,
+      desadaptado: restricoes.some((r) => r.codigo === "desadaptacao"),
+      diasSemVoar: daysSinceLastFlight(
+         trip.data_ult_voo ? isoStrToDate(trip.data_ult_voo) : null,
+         isoStrToDate(periodo.date_end)
+      ),
    };
 }
 
-export function buildBuckets(
-   sections: EscalaFuncSection[],
-   dateEnd: string
-): SectionBucket[] {
-   const dateRef = isoStrToDate(dateEnd);
-   return sections.map((section) => {
-      const statuses = section.trips.map((t) => buildTripStatus(t, dateRef));
+/** Cada função com os disponíveis e os indisponíveis, na ordem da API. */
+export function montarEscala({
+   sections,
+   ...periodo
+}: Periodo & Pick<EscalaResponse, "sections">) {
+   return sections.map(({ func, trips }) => {
+      const avaliados = trips.map((trip) => avaliar(trip, periodo));
       return {
-         func: section.func,
-         total: statuses.length,
-         disponiveis: statuses.filter((s) => s.isAvailable),
-         indisponiveis: statuses.filter((s) => !s.isAvailable),
+         func,
+         disponiveis: avaliados.filter((t) => t.motivos.length === 0),
+         indisponiveis: avaliados.filter((t) => t.motivos.length > 0),
       };
    });
 }

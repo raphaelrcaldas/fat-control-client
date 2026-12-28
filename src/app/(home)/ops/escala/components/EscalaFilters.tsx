@@ -1,66 +1,162 @@
-"use client";
-import { useAuth } from "@/app/context/auth";
-import { DateRangeFields } from "./filters/DateRangeFields";
-import { QuadTipoSelect } from "./filters/QuadTipoSelect";
-import { SortToggle } from "./filters/SortToggle";
-import { FuncChips } from "./filters/FuncChips";
-import type { EscalaFiltersState } from "../types";
+import { HiCheck } from "react-icons/hi";
+import { DateFilterInput } from "@/components/DateFilterInput";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Field } from "@/components/ui/field";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { cn } from "@/lib/utils";
+import { todayIso } from "utils/dateHandler";
+import type { useEscalaFilters } from "../hooks/useEscalaFilters";
 
-interface EscalaFiltersProps {
-   value: EscalaFiltersState;
-   onChange: (next: EscalaFiltersState) => void;
-   /** Só na 1ª carga (sem dado); no refetch fica habilitado. */
-   disabled?: boolean;
-}
+const ROTULO = "text-xs font-semibold text-foreground";
 
 export function EscalaFilters({
-   value,
-   onChange,
-   disabled = false,
-}: EscalaFiltersProps) {
-   // A sigla vem da org ativa — estava cravada como "1º/1º GT", que qualquer
-   // outra unidade via no próprio painel de filtro.
-   const { activeOrg } = useAuth();
+   filtros,
+   mudar,
+   gravarData,
+   fecharPeriodo,
+   consultaTipos,
+   tipos,
+   semTipos,
+   funcoes,
+   semFuncoes,
+   tentandoFuncoes,
+   tentarFuncoes,
+}: ReturnType<typeof useEscalaFilters>) {
+   const { date_start, date_end, tipo_quad_id, funcs, sort } = filtros;
 
    return (
-      <div className="rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex items-center gap-3 border-b border-slate-200 px-3.5 py-2">
-            {/* Era `slate-400` (2,63:1) — o tracking largo a 10px já é o pior
-                caso de legibilidade da tela. */}
-            <span className="font-mono text-[10px] font-bold tracking-[0.3em] text-slate-500 uppercase">
-               Briefing
+      <div className="grid gap-3 rounded border border-slate-200 bg-white p-3 shadow-sm md:grid-cols-[18.5rem_minmax(0,1fr)_auto]">
+         <div role="group" aria-label="Período" className="space-y-2">
+            <span aria-hidden className={cn(ROTULO, "block leading-4")}>
+               Período
             </span>
-            <div className="h-px flex-1 bg-slate-200" />
-            <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest text-slate-500 uppercase">
-               <span>
-                  Setor de Escala
-                  {activeOrg && (
-                     <>
-                        <span className="mx-1 text-slate-300">·</span>
-                        {activeOrg.toUpperCase()}
-                     </>
-                  )}
-               </span>
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+               <label className="min-w-0 flex-1" onBlur={fecharPeriodo}>
+                  <span className="sr-only">Início</span>
+                  <DateFilterInput
+                     id="escala-inicio"
+                     value={date_start}
+                     min={todayIso()}
+                     aoConcluir
+                     onCommit={(v) => gravarData("date_start", v)}
+                  />
+               </label>
+               <span aria-hidden>até</span>
+               <label className="min-w-0 flex-1">
+                  <span className="sr-only">Fim</span>
+                  <DateFilterInput
+                     id="escala-fim"
+                     value={date_end}
+                     min={todayIso()}
+                     aoConcluir
+                     onCommit={(v) => gravarData("date_end", v)}
+                  />
+               </label>
             </div>
          </div>
 
-         <div className="grid grid-cols-1 gap-3 px-3.5 py-2.5 md:grid-cols-12">
-            <DateRangeFields
-               value={value}
-               onChange={onChange}
-               disabled={disabled}
+         <Field id="escala-quadrinho" label="Quadrinho">
+            <NativeSelect
+               value={tipo_quad_id ?? ""}
+               disabled={!tipos}
+               onChange={(e) =>
+                  mudar({ tipo_quad_id: Number(e.target.value) || null })
+               }
+            >
+               <option value="">Selecione</option>
+               {tipos?.map(({ id, label }) => (
+                  <option key={id} value={id}>
+                     {label}
+                  </option>
+               ))}
+            </NativeSelect>
+         </Field>
+
+         <div className="space-y-2">
+            <span aria-hidden className={cn(ROTULO, "block leading-4")}>
+               Quem tem menos primeiro
+            </span>
+            <SegmentedControl
+               sizing="sm"
+               ariaLabel="Quem tem menos primeiro"
+               options={[
+                  { label: "Quadrinhos", value: "quads_asc" },
+                  { label: "Horas de voo", value: "horas_voo" },
+               ]}
+               value={sort}
+               onChange={(v) => mudar({ sort: v })}
             />
-            <QuadTipoSelect
-               value={value}
-               onChange={onChange}
-               disabled={disabled}
+         </div>
+
+         {semTipos && (
+            <StaleNotice
+               role="alert"
+               className="md:col-span-full"
+               message="Não foi possível carregar os quadrinhos"
+               onRetry={consultaTipos.refetch}
+               retrying={consultaTipos.isFetching}
             />
-            <SortToggle
-               value={value.sort}
-               onChange={(s) => onChange({ ...value, sort: s })}
-               disabled={disabled}
-            />
-            <FuncChips value={value} onChange={onChange} disabled={disabled} />
+         )}
+
+         <div
+            role="group"
+            aria-label="Funções"
+            className="space-y-2 md:col-span-full"
+         >
+            <span aria-hidden className={cn(ROTULO, "block leading-4")}>
+               Funções
+            </span>
+            {semFuncoes ? (
+               <StaleNotice
+                  role="alert"
+                  message="Não foi possível carregar as funções"
+                  onRetry={tentarFuncoes}
+                  retrying={tentandoFuncoes}
+               />
+            ) : funcoes.isLoading ? (
+               <div role="status" className="flex flex-wrap gap-1.5">
+                  <span className="sr-only">Carregando funções</span>
+                  {Array.from({ length: 5 }, (_, i) => (
+                     <Skeleton key={i} className="h-[30px] w-20" />
+                  ))}
+               </div>
+            ) : (
+               <div className="flex flex-wrap gap-1.5">
+                  {funcoes.principais.map(({ cod, nome_curto }) => {
+                     const escolhida = funcs.includes(cod);
+                     return (
+                        <button
+                           key={cod}
+                           type="button"
+                           aria-pressed={escolhida}
+                           onClick={() =>
+                              mudar({
+                                 // Na ordem do cadastro, e não na dos cliques.
+                                 funcs: funcoes.principais
+                                    .map((f) => f.cod)
+                                    .filter((c) =>
+                                       c === cod
+                                          ? !escolhida
+                                          : funcs.includes(c)
+                                    ),
+                              })
+                           }
+                           className={cn(
+                              "focus-visible:outline-primary-600 inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs leading-5 font-medium outline-none focus-visible:outline-[2px] focus-visible:outline-offset-2 focus-visible:[outline-style:solid]",
+                              escolhida
+                                 ? funcoes.colors(cod).badge
+                                 : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                           )}
+                        >
+                           {escolhida && <HiCheck aria-hidden />}
+                           {nome_curto}
+                        </button>
+                     );
+                  })}
+               </div>
+            )}
          </div>
       </div>
    );

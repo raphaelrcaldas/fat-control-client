@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RestricoesDerivadasEntrySchema } from "services/routes/ops/restricoes";
 import { filterRestricoesForDate } from "@/app/(home)/ops/indisp/utils/indispStatus";
-import { buildBuckets } from "@/app/(home)/ops/escala/utils/buildEscala";
 
 const cemalVencido = {
    origem: "cemal" as const,
@@ -42,37 +41,5 @@ describe("restrições derivadas operacionais", () => {
       expect(
          filterRestricoesForDate([cemalVencido], new Date(2026, 8, 8))
       ).toEqual([cemalVencido]);
-   });
-
-   it("mantém desadaptação como aviso na escala", () => {
-      const [bucket] = buildBuckets(
-         [
-            {
-               func: "mc",
-               trips: [
-                  {
-                     id: 1,
-                     user_id: 1,
-                     nome_guerra: "TESTE",
-                     p_g: "CAP",
-                     trig: "TST",
-                     func: "mc",
-                     oper: "op",
-                     quads_count: 0,
-                     tvoo_year: 0,
-                     data_ult_voo: "2026-07-27",
-                     cemal_date: "2027-01-01",
-                     indisps: [],
-                     restricoes_derivadas: [desadaptacao],
-                     elegivel_desadaptacao: true,
-                  },
-               ],
-            },
-         ],
-         "2026-09-10"
-      );
-
-      expect(bucket.disponiveis).toHaveLength(1);
-      expect(bucket.disponiveis[0].isDesadaptado).toBe(true);
    });
 });

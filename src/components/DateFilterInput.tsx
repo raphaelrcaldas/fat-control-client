@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 
 /** Pausa na digitação antes de a data ir à URL. */
 const COMMIT_DELAY_MS = 400;
+/** Com `aoConcluir`, quem grava é a saída do campo, e não a pausa. */
+const SEM_PAUSA_MS = 24 * 60 * 60 * 1000;
 
 interface DateFilterInputProps {
    id: string;
@@ -17,6 +19,12 @@ interface DateFilterInputProps {
    invalid?: boolean;
    /** Grava a data; devolve `false` se o valor não foi aceito. */
    onCommit: (value: string) => boolean;
+   /**
+    * A data digitada só vale no Enter ou ao sair do campo (a do calendário, na
+    * hora). Para campo que recusa data: 25/12/2026 digitado devagar passa por
+    * 25/12/2027, que ficaria no lugar do recusado.
+    */
+   aoConcluir?: boolean;
 }
 
 /**
@@ -46,12 +54,14 @@ export function DateFilterInput({
    max,
    invalid,
    onCommit,
+   aoConcluir = false,
 }: DateFilterInputProps) {
    const [draft, digitar, , { confirmar, reverter }] = useCampoDaUrl(
       value,
       onCommit,
-      COMMIT_DELAY_MS
+      aoConcluir ? SEM_PAUSA_MS : COMMIT_DELAY_MS
    );
+   const teclando = useRef(false);
 
    const [limitesNoFoco, setLimitesNoFoco] = useState<{
       min?: string;
@@ -72,6 +82,13 @@ export function DateFilterInput({
             setLimitesNoFoco(undefined);
             confirmar();
          }}
+         onPointerDown={() => (teclando.current = false)}
+         onKeyDown={(e) => {
+            if (aoConcluir && e.key === "Enter") confirmar();
+            // As demais teclas (espaço, Alt+seta) abrem o calendário.
+            teclando.current =
+               !e.altKey && /^(\d|Arrow.*|Backspace|Delete)$/.test(e.key);
+         }}
          onChange={(e) => {
             // "" sem `badInput` = campo inteiro limpo, não segmento parcial.
             if (e.target.value === "" && !e.target.validity.badInput) {
@@ -79,6 +96,7 @@ export function DateFilterInput({
                return;
             }
             digitar(e.target.value);
+            if (aoConcluir && !teclando.current) confirmar();
          }}
          aria-invalid={invalid || undefined}
       />
