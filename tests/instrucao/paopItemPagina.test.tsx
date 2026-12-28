@@ -49,6 +49,7 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
 vi.mock("@/hooks/queries/useFuncoes", () => ({
    useFuncoes: () => ({
       label: (f: string) => f,
+      labelShort: (f: string) => f,
       colors: () => ({ badge: "" }),
       funcoes: [],
    }),
@@ -118,8 +119,9 @@ const habilitados = (valor: boolean) =>
       expect(desmatricular()).toHaveProperty("disabled", !valor);
    });
 const marcado = (nome: string) =>
-   (screen.getByRole("checkbox", { name: RegExp(nome) }) as HTMLInputElement)
-      .checked;
+   screen
+      .getByRole("checkbox", { name: RegExp(nome) })
+      .getAttribute("aria-checked") === "true";
 
 describe("PAOP: matrículas partem do plano atual", () => {
    it("a janela mantém as marcações quando o item recarrega", async () => {
@@ -145,6 +147,45 @@ describe("PAOP: matrículas partem do plano atual", () => {
             [7, 9]
          )
       );
+   });
+
+   it("quem saiu do critério fica à vista, com o motivo, e sai ao desmarcar", async () => {
+      // A 7 está matriculada e não vem mais entre os ativos da função.
+      api.getAllTrips.mockResolvedValue([
+         { id: 8, trig: "T8", user: { p_g: "cb", nome_guerra: "bia" } },
+      ]);
+      abrirPagina();
+      await screen.findByTitle("Desmatricular");
+      await habilitados(true);
+      fireEvent.click(matricular());
+      await screen.findByText("Inativo, transferido ou de outra função");
+      expect(marcado("ana")).toBe(true);
+      fireEvent.click(screen.getByRole("checkbox", { name: /ana/ }));
+      // Dois cliques no mesmo instante, antes de o botão desabilitar.
+      const salvar = screen.getByRole("button", { name: "Salvar" });
+      await act(async () => {
+         salvar.click();
+         salvar.click();
+      });
+      expect(api.setItemTripulantes.mock.calls).toEqual([[1, 10, [], [7]]]);
+   });
+
+   it("marcar ou reler não muda a pessoa de grupo", async () => {
+      abrirPagina();
+      await screen.findByTitle("Desmatricular");
+      await habilitados(true);
+      fireEvent.click(matricular());
+      await screen.findByText("T8");
+      const disponiveis = () =>
+         within(
+            screen.getByRole("region", { name: "Disponíveis" })
+         ).getAllByRole("checkbox").length;
+      expect(disponiveis()).toBe(2);
+      fireEvent.click(screen.getByRole("checkbox", { name: /bia/ }));
+      api.getPaop.mockResolvedValue(plano(7, 9));
+      await act(() => client.refetchQueries());
+      await waitFor(() => expect(marcado("caio")).toBe(true));
+      expect(disponiveis()).toBe(2);
    });
 
    it("atualização que falha bloqueia até tentar novamente", async () => {
@@ -191,7 +232,7 @@ describe("PAOP: matrículas partem do plano atual", () => {
          });
       fireEvent.click(confirmar());
 
-      await screen.findByText("caio", { selector: "span.font-semibold" });
+      await screen.findByText("caio", { selector: "span.capitalize" });
       expect(api.setItemTripulantes).toHaveBeenLastCalledWith(1, 10, [], [7]);
       expect(api.push).toHaveBeenCalledWith({
          type: "error",
@@ -218,6 +259,8 @@ describe("PAOP: matrículas partem do plano atual", () => {
       await habilitados(true);
       fireEvent.click(matricular());
       await screen.findByText("T8");
+      // Sem mudança o Salvar fica travado por si: marca alguém para medir.
+      fireEvent.click(screen.getByRole("checkbox", { name: /bia/ }));
       const salvar = () => screen.getByRole("button", { name: "Salvar" });
 
       api.getPaop.mockRejectedValue(new TypeError("Failed to fetch"));

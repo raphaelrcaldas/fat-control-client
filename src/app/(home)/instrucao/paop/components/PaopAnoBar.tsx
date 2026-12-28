@@ -1,117 +1,104 @@
-"use client";
+import { HiPencil } from "react-icons/hi";
+import { FaListCheck } from "react-icons/fa6";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import clsx from "clsx";
-import { Button, Label, Select } from "flowbite-react";
-import { FaPenToSquare, FaTrashCan, FaListCheck } from "react-icons/fa6";
-import { formatDateFull } from "@/../utils/dateHandler";
-import { PermBased } from "../../../hooks/usePermBased";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { cn } from "@/lib/utils";
 import type { PaopResumo } from "services/routes/instrucao/paops";
+import { formatDateFull } from "utils/dateHandler";
+import { contar } from "utils/plural";
 import { STATUS_META } from "./paopUi";
 
-interface PaopAnoBarProps {
-   paops: PaopResumo[];
-   selecionado: PaopResumo;
-   isBusy: boolean;
-   planoAtualizado: boolean;
-   onSelect: (id: number) => void;
-   onEdit: () => void;
-   onDelete: () => void;
-   onGerenciarSubprogramas: () => void;
-}
-
+/** O ano em tela, o que se sabe dele e as ações do plano. */
 export function PaopAnoBar({
    paops,
    selecionado,
-   isBusy,
-   planoAtualizado,
-   onSelect,
-   onEdit,
-   onDelete,
-   onGerenciarSubprogramas,
-}: PaopAnoBarProps) {
+   anoExibido,
+   onAno,
+   onEditar,
+   onMontar,
+   montarTravado,
+}: {
+   paops: PaopResumo[];
+   selecionado: PaopResumo;
+   /** O escolhido, antes de a URL mudar. */
+   anoExibido: number;
+   onAno: (ano: number) => void;
+   /** Ausentes para quem não pode. */
+   onEditar?: () => void;
+   onMontar?: () => void;
+   montarTravado: boolean;
+}) {
    const status = STATUS_META[selecionado.status];
 
    return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-slate-200 bg-white p-2.5 shadow-sm">
-         <div className="flex items-center gap-2">
-            <Label
-               htmlFor="paop-ano-sel"
-               className="font-mono text-[9px] font-bold tracking-[0.2em] text-slate-500 uppercase"
-            >
-               Ano
-            </Label>
-            {/* Largura fixa: em auto-width a seta do Flowbite monta por cima
-                do texto e come as últimas letras da opção. */}
-            <Select
-               id="paop-ano-sel"
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
-               className="w-40"
-               value={selecionado.id}
-               onChange={(e) => onSelect(Number(e.target.value))}
-            >
-               {paops.map((paop) => (
-                  <option key={paop.id} value={paop.id}>
-                     {paop.ano} — {STATUS_META[paop.status].label}
-                  </option>
-               ))}
-            </Select>
-         </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded border border-slate-200 bg-white p-3 text-xs shadow-sm">
+         <label className="flex items-center gap-2 font-semibold text-slate-700">
+            <span className="max-sm:sr-only">Ano</span>
+            <span className="w-24">
+               <NativeSelect
+                  value={anoExibido}
+                  onChange={(e) => onAno(Number(e.target.value))}
+               >
+                  {paops.map((p) => (
+                     <option key={p.id} value={p.ano}>
+                        {p.ano}
+                     </option>
+                  ))}
+               </NativeSelect>
+            </span>
+         </label>
 
          <span
-            className={clsx(
-               "inline-flex items-center rounded border px-2 py-0.5 text-xs font-semibold",
+            className={cn(
+               "inline-flex items-center rounded border px-2 py-0.5 font-semibold",
                status.badge
             )}
          >
             {status.label}
          </span>
 
-         <span className="text-xs text-slate-600 tabular-nums">
-            {formatDateFull(selecionado.data_ini)} —{" "}
-            {formatDateFull(selecionado.data_fim)}
+         <span className="flex flex-wrap gap-x-1.5 text-slate-600 tabular-nums max-sm:order-last max-sm:w-full sm:gap-x-3">
+            <span>
+               {formatDateFull(selecionado.data_ini)} a{" "}
+               {formatDateFull(selecionado.data_fim)}
+            </span>
+            <span aria-hidden className="sm:hidden">
+               ·
+            </span>
+            <span>
+               {contar(selecionado.total_matriculas, [
+                  "matrícula",
+                  "matrículas",
+               ])}
+            </span>
          </span>
 
-         <span className="text-xs text-slate-500">
-            {selecionado.total_subprogramas} subprograma
-            {selecionado.total_subprogramas === 1 ? "" : "s"}
-         </span>
-
-         <div className="ml-auto flex items-center gap-1.5">
-            <PermBased resource="instrucao.paop" requiredPerm="update">
+         <div className="ml-auto flex items-center gap-2">
+            {onEditar && (
                <Button
-                  size="xs"
-                  color="light"
-                  // Salvar substitui a relação inteira: partir de um plano
-                  // ausente ou velho removeria o que já está nele.
-                  disabled={isBusy || !planoAtualizado}
-                  onClick={onGerenciarSubprogramas}
-               >
-                  <FaListCheck className="mr-1.5 size-3.5" />
-                  Subprogramas
-               </Button>
-               <Button
-                  size="xs"
-                  color="light"
-                  disabled={isBusy}
-                  onClick={onEdit}
+                  variant="outline"
+                  size="sm"
                   title="Editar plano"
+                  onClick={onEditar}
                >
-                  <FaPenToSquare className="size-3.5" />
+                  <HiPencil aria-hidden />
+                  <span className="max-sm:sr-only">Editar plano</span>
                </Button>
-            </PermBased>
-            <PermBased resource="instrucao.paop" requiredPerm="delete">
+            )}
+            {onMontar && (
                <Button
-                  size="xs"
-                  color="red"
-                  disabled={isBusy}
-                  onClick={onDelete}
-                  title="Remover plano"
+                  variant="outline"
+                  size="sm"
+                  disabled={montarTravado}
+                  onClick={onMontar}
                >
-                  <FaTrashCan className="size-3.5" />
+                  <FaListCheck aria-hidden />
+                  <span>
+                     Montar <span className="max-sm:sr-only">plano</span>
+                  </span>
                </Button>
-            </PermBased>
+            )}
          </div>
       </div>
    );

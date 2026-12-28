@@ -157,6 +157,7 @@ export function JanelaCadastro<F extends FieldValues>({
    salvo,
    exclusao,
    readOnly = false,
+   pronto = false,
    finalFocus,
    size,
    textoSalvar,
@@ -174,6 +175,8 @@ export function JanelaCadastro<F extends FieldValues>({
    itens?: Record<string, string>;
    /** Só consulta: campos travados e sem Salvar. */
    readOnly?: boolean;
+   /** Os valores iniciais já podem ser gravados, sem mexer em nada. */
+   pronto?: boolean;
    /** Para onde vai o foco ao fechar, quando quem abriu a janela sai da tela. */
    finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
    /** Grava; a falha é lançada e a janela continua aberta. `soAlterados` tira do
@@ -324,7 +327,7 @@ export function JanelaCadastro<F extends FieldValues>({
          return;
       }
       // Enter envia mesmo com o Salvar desabilitado.
-      if (!isDirty || enviando.current) return;
+      if ((!isDirty && !pronto) || enviando.current) return;
       enviando.current = true;
       try {
          await form.handleSubmit(gravar)();
@@ -393,7 +396,7 @@ export function JanelaCadastro<F extends FieldValues>({
                ocupado={ocupado}
                salvando={isSubmitting || gravando}
                impedimento={
-                  alterado
+                  alterado || pronto
                      ? undefined
                      : novo
                        ? "Preencha os dados"

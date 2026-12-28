@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+   cleanup,
+   fireEvent,
+   render,
+   screen,
+   waitFor,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const api = vi.hoisted(() => ({
@@ -17,15 +23,17 @@ vi.mock("services/routes/trips", async (original) => ({
    getAllTrips: api.getAllTrips,
 }));
 vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ activeOrg: "x" }) }));
+vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/queries/useFuncoes", () => ({
    useFuncoes: () => ({
       label: (f: string) => f,
+      labelShort: (f: string) => f,
       colors: () => ({ badge: "" }),
    }),
 }));
 
-import { MatriculaModal } from "@/app/(home)/instrucao/paop/components/MatriculaModal";
-import { PaopSubprogramasModal } from "@/app/(home)/instrucao/paop/components/PaopSubprogramasModal";
+import { MatricularModal } from "@/app/(home)/instrucao/paop/components/MatricularModal";
+import { MontarPlanoModal } from "@/app/(home)/instrucao/paop/components/MontarPlanoModal";
 
 const planoAtual = {
    atualizado: true,
@@ -33,6 +41,17 @@ const planoAtual = {
    buscando: false,
    tentar: () => {},
 };
+
+const paop = { id: 1, ano: 2026, subprogramas: [] } as never;
+const cadastro = [
+   {
+      id: 1,
+      codigo: "SP-1",
+      descricao: "Voo local",
+      tipo: "Formação",
+      func: "pil",
+   },
+];
 
 afterEach(() => {
    cleanup();
@@ -51,28 +70,12 @@ const salvar = () => screen.getByRole("button", { name: "Salvar" });
 
 describe("janelas do PAOP: atualização que falha", () => {
    it("subprogramas continuam em tela, com aviso e Salvar ativo", async () => {
-      api.getSubprogramas.mockResolvedValue([
-         {
-            id: 1,
-            codigo: "SP-1",
-            descricao: "Voo local",
-            tipo: "voo",
-            func: "pil",
-         },
-      ]);
+      api.getSubprogramas.mockResolvedValue(cadastro);
       const client = montar(
-         <PaopSubprogramasModal
-            show
-            ano={2026}
-            selecionadosIniciais={[]}
-            bloqueados={[]}
-            isSaving={false}
-            plano={planoAtual}
-            onClose={() => {}}
-            onSubmit={() => {}}
-         />
+         <MontarPlanoModal paop={paop} plano={planoAtual} onClose={() => {}} />
       );
       await screen.findByText("SP-1");
+      fireEvent.click(screen.getByRole("checkbox", { name: /SP-1/ }));
 
       api.getSubprogramas.mockRejectedValue(new Error("fora"));
       await client.refetchQueries();
@@ -91,21 +94,20 @@ describe("janelas do PAOP: atualização que falha", () => {
          },
       ]);
       const client = montar(
-         <MatriculaModal
-            show
+         <MatricularModal
+            paopId={1}
             item={
                {
                   subprograma: { codigo: "SP-1", func: "pil" },
                   tripulantes: [],
                } as never
             }
-            isSaving={false}
             plano={planoAtual}
             onClose={() => {}}
-            onSubmit={() => {}}
          />
       );
       await screen.findByText("ABC");
+      fireEvent.click(screen.getByRole("checkbox", { name: /ABC/ }));
 
       api.getAllTrips.mockRejectedValue(new Error("fora"));
       await client.refetchQueries();
@@ -117,52 +119,43 @@ describe("janelas do PAOP: atualização que falha", () => {
 });
 
 describe("fechar com marcação não salva", () => {
-   it("Esc e X perguntam; sem alteração fecham direto; Cancelar não pergunta", async () => {
-      api.getSubprogramas.mockResolvedValue([
-         {
-            id: 1,
-            codigo: "SP-1",
-            descricao: "Voo local",
-            tipo: "voo",
-            func: "pil",
-         },
-      ]);
-      const confirmar = vi.fn().mockReturnValue(false);
-      vi.stubGlobal("confirm", confirmar);
+   it("Esc, X e Cancelar perguntam; sem alteração fecham direto", async () => {
+      api.getSubprogramas.mockResolvedValue(cadastro);
       const onClose = vi.fn();
       montar(
-         <PaopSubprogramasModal
-            show
-            ano={2026}
-            selecionadosIniciais={[]}
-            bloqueados={[]}
-            isSaving={false}
-            plano={planoAtual}
-            onClose={onClose}
-            onSubmit={() => {}}
-         />
+         <MontarPlanoModal paop={paop} plano={planoAtual} onClose={onClose} />
       );
       await screen.findByText("SP-1");
       const esc = () => fireEvent.keyDown(document.body, { key: "Escape" });
-      const x = () => fireEvent.click(screen.getByLabelText("Close"));
+      const x = () =>
+         fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+      const cancelar = () =>
+         fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+      const pergunta = () => screen.findByText("Descartar alterações?");
+      const continuar = async () => {
+         fireEvent.click(
+            screen.getByRole("button", { name: "Continuar editando" })
+         );
+         await waitFor(() =>
+            expect(screen.queryByText("Descartar alterações?")).toBeNull()
+         );
+      };
 
       esc();
       expect(onClose).toHaveBeenCalledTimes(1);
-      expect(confirmar).not.toHaveBeenCalled();
+      expect(screen.queryByText("Descartar alterações?")).toBeNull();
 
-      fireEvent.click(screen.getByRole("checkbox"));
-      esc();
-      x();
-      expect(confirmar).toHaveBeenCalledTimes(2);
+      fireEvent.click(screen.getByRole("checkbox", { name: /SP-1/ }));
+      for (const sair of [esc, x, cancelar]) {
+         sair();
+         await pergunta();
+         await continuar();
+      }
       expect(onClose).toHaveBeenCalledTimes(1);
 
-      confirmar.mockReturnValue(true);
       x();
+      await pergunta();
+      fireEvent.click(screen.getByRole("button", { name: "Descartar" }));
       expect(onClose).toHaveBeenCalledTimes(2);
-
-      confirmar.mockClear();
-      fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-      expect(confirmar).not.toHaveBeenCalled();
-      expect(onClose).toHaveBeenCalledTimes(3);
    });
 });

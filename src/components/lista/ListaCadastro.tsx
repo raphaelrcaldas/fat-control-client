@@ -1,5 +1,6 @@
 import { Fragment, useRef, useState, type ReactNode } from "react";
 import type { IconType } from "react-icons";
+import Link from "next/link";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { FaPlus } from "react-icons/fa6";
 import { HiChevronRight } from "react-icons/hi";
@@ -36,9 +37,13 @@ export type ColunaCadastro<T> = {
    noCelular?: boolean;
 };
 
+const TOQUE =
+   "focus-visible:after:outline-primary-600 flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-[2px] focus-visible:after:-outline-offset-2 focus-visible:after:[outline-style:solid]";
+
 /**
  * Página de um cadastro do Sistema: lista em que a linha abre a janela de edição
- * (`JanelaCadastro`). Em linhas no celular e em tabela a partir de `md`.
+ * (`JanelaCadastro`) ou, com `href`, a página do item. Em linhas no celular e em
+ * tabela a partir de `md`.
  * Referência: `admin/tipos-missao`; com filtro e grupos, `admin/diarias`.
  */
 export function ListaCadastro<T, G extends string | number = number>({
@@ -56,11 +61,13 @@ export function ListaCadastro<T, G extends string | number = number>({
    chave,
    rotulo,
    fixo,
+   href,
    colunas,
    linha,
    linhasNoCelular = 1,
    novo,
    novoEmDestaque = false,
+   podeAbrirNovo,
    vazio,
    janela,
    children,
@@ -101,6 +108,8 @@ export function ListaCadastro<T, G extends string | number = number>({
    rotulo: (item: T) => string;
    /** Item que não abre. */
    fixo?: (item: T) => boolean;
+   /** A linha leva a outra página, em vez de abrir a janela. */
+   href?: (item: T) => string;
    colunas: ColunaCadastro<T>[];
    /** Conteúdo da linha no celular. */
    linha: (item: T) => ReactNode;
@@ -109,6 +118,8 @@ export function ListaCadastro<T, G extends string | number = number>({
    novo?: string;
    /** Botão cheio, nas telas de trabalho da organização. */
    novoEmDestaque?: boolean;
+   /** Quando a janela do novo não usa a lista; sem ela, espera a lista. */
+   podeAbrirNovo?: boolean;
    vazio: { title: string; description: string; action?: ReactNode };
    /** Janela do cadastro; sem item, um novo. */
    janela: (item: T | null, onClose: () => void) => ReactNode;
@@ -204,7 +215,10 @@ export function ListaCadastro<T, G extends string | number = number>({
                         key={chave(item)}
                         chave={chave(item)}
                         nome={rotulo(item)}
-                        onOpen={fixo?.(item) ? undefined : () => abrir(item)}
+                        href={fixo?.(item) ? undefined : href?.(item)}
+                        onOpen={
+                           fixo?.(item) || href ? undefined : () => abrir(item)
+                        }
                      >
                         {colunas.map(({ label, className, celula }) => (
                            <TableCell key={label} className={className}>
@@ -289,12 +303,19 @@ export function ListaCadastro<T, G extends string | number = number>({
                                        <div className="flex min-h-8 min-w-0 flex-1 items-center gap-2.5">
                                           {linha(item)}
                                        </div>
+                                    ) : href ? (
+                                       <Link
+                                          href={href(item)}
+                                          className={TOQUE}
+                                       >
+                                          {linha(item)}
+                                       </Link>
                                     ) : (
                                        <button
                                           type="button"
                                           aria-haspopup="dialog"
                                           onClick={() => abrir(item)}
-                                          className="focus-visible:after:outline-primary-600 flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-[2px] focus-visible:after:-outline-offset-2 focus-visible:after:[outline-style:solid]"
+                                          className={TOQUE}
                                        >
                                           {linha(item)}
                                        </button>
@@ -380,7 +401,7 @@ export function ListaCadastro<T, G extends string | number = number>({
                   label={novo}
                   variant={novoEmDestaque ? undefined : "outline"}
                   // A janela usa os dados da lista.
-                  disabled={!data}
+                  disabled={!(podeAbrirNovo ?? data)}
                   onClick={() => abrir(null)}
                />
             )}

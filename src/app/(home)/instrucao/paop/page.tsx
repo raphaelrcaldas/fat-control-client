@@ -1,39 +1,58 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import {
-   FaCalendarCheck,
-   FaListCheck,
-   FaMagnifyingGlass,
-   FaPlus,
-} from "react-icons/fa6";
-import { useToast } from "@/app/context/toast";
-import {
-   usePaops,
-   usePaop,
-   useCreatePaop,
-   useUpdatePaop,
-   useDeletePaop,
-   useSetPaopSubprogramas,
-} from "@/hooks/queries";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import type { PaopResumo, StatusPaop } from "services/routes/instrucao/paops";
-import { PageHeader } from "@/components/header/PageHeader";
-import { HeaderAction } from "@/components/header/HeaderAction";
-import { ErrorState } from "@/components/ui/ErrorState";
+import { useState } from "react";
+import { FaCalendarCheck } from "react-icons/fa6";
+import { HiOutlineUsers } from "react-icons/hi";
+
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { FuncBadge } from "@/components/lista/FuncBadge";
+import { ListaCadastro } from "@/components/lista/ListaCadastro";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { StaleNotice } from "@/components/ui/StaleNotice";
-import { PermBased } from "../../hooks/usePermBased";
-import { PaopAnoBar } from "./components/PaopAnoBar";
-import { PaopItemCard } from "./components/PaopItemCard";
-import { PaopFormModal } from "./components/PaopFormModal";
-import { PaopSubprogramasModal } from "./components/PaopSubprogramasModal";
-import { PaopSkeleton } from "./components/PaopSkeleton";
+import { usePaop, usePaops } from "@/hooks/queries/usePaops";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import {
-   SubprogramasFilters,
-   FILTROS_VAZIOS,
-   type SubprogramasFiltersState,
-} from "../subprogramas/components/SubprogramasFilters";
+   getNumberParam,
+   useSearchParamsUpdater,
+} from "@/hooks/useSearchParamsState";
+import { cn } from "@/lib/utils";
+import type {
+   PaopResumo,
+   PaopSubprogramaItem,
+} from "services/routes/instrucao/paops";
+import { contar } from "utils/plural";
+import {
+   Codigo,
+   Descricao,
+   gruposPorTipo,
+   LinhaSubprograma,
+   TERMO_SUBPROGRAMA as TERMO,
+   useFiltroSubprogramas,
+} from "../subprogramas/components/filtroSubprogramas";
+import { MontarPlanoModal } from "./components/MontarPlanoModal";
+import { PaopAnoBar } from "./components/PaopAnoBar";
+import { PaopModal } from "./components/PaopModal";
+
+const RECURSO = "instrucao.paop";
+const doItem = (item: PaopSubprogramaItem) => item.subprograma;
+
+function Matriculados({ item }: { item: PaopSubprogramaItem }) {
+   const total = item.tripulantes.length;
+   return (
+      <span
+         className={cn(
+            "inline-flex items-center gap-1 tabular-nums",
+            total ? "font-semibold text-slate-900" : "text-slate-500"
+         )}
+      >
+         <HiOutlineUsers aria-hidden className="size-4" />
+         {total}
+         <span className="sr-only">
+            {total === 1 ? " matriculado" : " matriculados"}
+         </span>
+      </span>
+   );
+}
 
 /**
  * PAOP — plano anual de operação e preparo da unidade.
@@ -42,299 +61,214 @@ import {
  * listagem com página de detalhe: escolhe-se o ano e trabalha-se nele.
  */
 export default function PaopPage() {
-   const { push } = useToast();
+   const anos = usePaops();
+   const paops = anos.data ?? [];
+   const { hasPerm } = usePermBased();
+   const podeCriar = hasPerm(RECURSO, "create");
+   const podeEditar = hasPerm(RECURSO, "update");
+   const podeExcluir = hasPerm(RECURSO, "delete");
 
-   const {
-      data: paopsData,
-      isLoading,
-      error,
-      isFetching,
-      refetch,
-   } = usePaops();
-   const paops = useMemo(() => paopsData ?? [], [paopsData]);
-   const [selecionadoId, setSelecionadoId] = useState<number | null>(null);
-   const {
-      data: paop,
-      isLoading: carregandoPlano,
-      isError: erroPlano,
-      error: erroDoPlano,
-      isFetching: buscandoPlano,
-      refetch: refetchPlano,
-   } = usePaop(selecionadoId);
+   // O ano mora na URL, para voltar do subprograma no mesmo plano. Sem ele, ou
+   // com um que não existe: o que já está em tela; na abertura, o corrente, que
+   // é o de trabalho, ou o mais recente.
+   const { searchParams, setParams } = useSearchParamsUpdater();
+   const anoDaUrl = getNumberParam(searchParams, "ano");
+   const [anoExibido, escolherAno] = useEscolhaDaUrl(anoDaUrl, (ano) =>
+      setParams({ ano: String(ano) })
+   );
+   const [emTela, setEmTela] = useState<number | null>(null);
+   const planoDe = (ano: number | undefined): PaopResumo | undefined =>
+      paops.find((p) => p.ano === ano) ??
+      paops.find((p) => p.id === emTela) ??
+      paops.find((p) => p.ano === new Date().getFullYear()) ??
+      paops[0];
+   const selecionado = planoDe(anoDaUrl);
 
-   const createMutation = useCreatePaop();
-   const updateMutation = useUpdatePaop();
-   const deleteMutation = useDeletePaop();
-   const subprogramasMutation = useSetPaopSubprogramas();
-
-   const [showForm, setShowForm] = useState(false);
-   const [editando, setEditando] = useState<PaopResumo | null>(null);
-   // Plano com a janela de subprogramas aberta. É o id, e não um booleano: se a
-   // seleção mudar por baixo, a janela some em vez de gravar no outro plano.
-   const [subprogramasDe, setSubprogramasDe] = useState<number | null>(null);
-   const [excluindo, setExcluindo] = useState<PaopResumo | null>(null);
-   const [filtros, setFiltros] =
-      useState<SubprogramasFiltersState>(FILTROS_VAZIOS);
-
-   // Mesmo deck do cadastro de subprogramas, aplicado aos itens do plano.
-   const itens = paop?.subprogramas ?? [];
-   const itensFiltrados = useMemo(() => {
-      const busca = filtros.q.trim().toLowerCase();
-      return itens.filter(
-         ({ subprograma: s }) =>
-            (filtros.tipo === null || s.tipo === filtros.tipo) &&
-            (filtros.func === null || s.func === filtros.func) &&
-            (busca === "" ||
-               s.codigo.toLowerCase().includes(busca) ||
-               s.descricao.toLowerCase().includes(busca))
-      );
-   }, [itens, filtros]);
-
-   // Abre no plano do ano corrente — é o de trabalho; sem ele, no mais
-   // recente. Plano recém-criado ou removido reposiciona a seleção sem o
-   // usuário ter de escolher de novo.
-   useEffect(() => {
-      if (paops.length === 0) {
-         setSelecionadoId(null);
-         return;
-      }
-      const anoAtual = new Date().getFullYear();
-      setSelecionadoId((atual) =>
-         atual !== null && paops.some((p) => p.id === atual)
-            ? atual
-            : (paops.find((p) => p.ano === anoAtual) ?? paops[0]).id
-      );
-   }, [paops]);
-
-   const selecionado = paops.find((p) => p.id === selecionadoId) ?? null;
+   const plano = usePaop(selecionado?.id ?? null);
+   const paop = selecionado ? plano.data : undefined;
    // Releitura em andamento ou falha: o plano em tela pode estar velho.
-   const planoAtualizado = !!paop && !erroPlano && !buscandoPlano;
+   const planoAtualizado = !!paop && !plano.isError && !plano.isFetching;
 
-   const isBusy =
-      createMutation.isPending ||
-      updateMutation.isPending ||
-      deleteMutation.isPending ||
-      subprogramasMutation.isPending;
+   const semPlanos = anos.data?.length === 0;
+   const itens = semPlanos ? [] : paop?.subprogramas;
+   const fonte = selecionado ? plano : anos;
+   const { lista, temFiltro, barra, semResultado } = useFiltroSubprogramas(
+      itens,
+      doItem,
+      fonte.isError
+   );
 
-   function erro(err: unknown, fallback: string) {
-      push({
-         type: "error",
-         message: err instanceof Error ? err.message : fallback,
-      });
+   const [editando, setEditando] = useState<PaopResumo | null>(null);
+   // É o id, e não um booleano: se a seleção mudar por baixo, a janela some em
+   // vez de gravar no outro plano.
+   const [montando, setMontando] = useState<number | null>(null);
+   // Sem fixar, o plano do ano corrente criado por outra pessoa tomaria a tela
+   // de quem está montando outro.
+   if (selecionado && selecionado.id !== emTela) {
+      setEmTela(selecionado.id);
+      setMontando(null);
    }
 
-   async function handleSubmitPlano(data: {
-      ano: number;
-      data_ini: string;
-      data_fim: string;
-      status: StatusPaop;
-   }) {
-      try {
-         if (editando) {
-            await updateMutation.mutateAsync({
-               id: editando.id,
-               data: {
-                  data_ini: data.data_ini,
-                  data_fim: data.data_fim,
-                  status: data.status,
-               },
-            });
-            push({ type: "success", message: "PAOP atualizado" });
-         } else {
-            const criado = await createMutation.mutateAsync(data);
-            push({ type: "success", message: "PAOP criado" });
-            if (criado.data) setSelecionadoId(criado.data.id);
-         }
-         setShowForm(false);
-         setEditando(null);
-      } catch (err) {
-         erro(err, "Erro ao salvar o PAOP");
-      }
-   }
-
-   async function handleSubprogramas(
-      subprogramaIds: number[],
-      subprogramaIdsAtuais: number[]
-   ) {
-      if (!selecionado) return;
-      try {
-         await subprogramasMutation.mutateAsync({
-            id: selecionado.id,
-            subprogramaIds,
-            subprogramaIdsAtuais,
-         });
-         push({ type: "success", message: "Subprogramas do PAOP atualizados" });
-         setSubprogramasDe(null);
-      } catch (err) {
-         erro(err, "Erro ao salvar os subprogramas");
-      }
-   }
-
-   async function handleDelete() {
-      if (!excluindo) return;
-      try {
-         await deleteMutation.mutateAsync(excluindo.id);
-         push({ type: "success", message: "PAOP removido" });
-         setExcluindo(null);
-      } catch (err) {
-         erro(err, "Erro ao remover o PAOP");
-      }
-   }
-
-   const erroListaComDados = Boolean(error && paopsData);
-   const erroPlanoComDados = Boolean(erroPlano && paop);
+   const anosVelhos = anos.isError && !!anos.data;
+   const planoVelho = plano.isError && !!paop;
 
    return (
-      <div className="space-y-2">
-         <PageHeader icon={FaCalendarCheck} section="Instrução" title="PAOP">
-            <PermBased resource="instrucao.paop" requiredPerm="create">
-               <HeaderAction
-                  icon={FaPlus}
-                  label="Novo PAOP"
-                  onClick={() => {
-                     setEditando(null);
-                     setShowForm(true);
-                  }}
-               />
-            </PermBased>
-         </PageHeader>
-
-         {(erroListaComDados || erroPlanoComDados) && (
-            <StaleNotice
-               message={`${
-                  erroListaComDados && erroPlanoComDados
-                     ? "Não foi possível atualizar a lista de anos e o plano"
-                     : erroListaComDados
-                       ? "Não foi possível atualizar a lista de anos"
-                       : "Não foi possível atualizar o plano"
-               } — mostrando os últimos dados.`}
-               onRetry={() => {
-                  if (erroListaComDados) refetch();
-                  if (erroPlanoComDados) refetchPlano();
-               }}
-               retrying={
-                  (erroListaComDados && isFetching) ||
-                  (erroPlanoComDados && buscandoPlano)
-               }
-            />
-         )}
-
-         {isLoading ? (
-            <PaopSkeleton />
-         ) : error && !paopsData ? (
-            <ErrorState
-               title="Não foi possível carregar os PAOPs"
-               error={error}
-               onRetry={refetch}
-               retrying={isFetching}
-            />
-         ) : !selecionado ? (
-            <EmptyState
-               icon={FaCalendarCheck}
-               title="Nenhum PAOP aberto"
-               description="Abra o plano do ano para montar a relação de subprogramas."
-            />
-         ) : (
+      <ListaCadastro
+         tone="brand"
+         section="Instrução"
+         icon={FaCalendarCheck}
+         title="PAOP"
+         nome={selecionado ? "o plano" : "os PAOPs"}
+         termo={TERMO}
+         nota={
+            !selecionado || !itens
+               ? ""
+               : temFiltro
+                 ? `${lista.length} de ${contar(itens.length, TERMO)}`
+                 : contar(itens.length, TERMO)
+         }
+         // O dado antigo segue em tela, com o aviso daqui, que diz o que falhou.
+         consulta={{
+            data: lista,
+            isError: !itens && fonte.isError,
+            isFetching: fonte.isFetching,
+            isPlaceholderData: false,
+            error: fonte.error,
+            refetch: fonte.refetch,
+         }}
+         filtros={
             <>
-               <PaopAnoBar
-                  paops={paops}
-                  selecionado={selecionado}
-                  isBusy={isBusy}
-                  planoAtualizado={planoAtualizado}
-                  onSelect={setSelecionadoId}
-                  onEdit={() => {
-                     setEditando(selecionado);
-                     setShowForm(true);
-                  }}
-                  onDelete={() => setExcluindo(selecionado)}
-                  onGerenciarSubprogramas={() =>
-                     setSubprogramasDe(selecionado.id)
-                  }
-               />
-
-               {carregandoPlano ? (
-                  <PaopSkeleton />
-               ) : erroPlano && !paop ? (
-                  <ErrorState
-                     title="Não foi possível carregar o plano"
-                     error={erroDoPlano}
-                     onRetry={refetchPlano}
-                     retrying={buscandoPlano}
+               {(anosVelhos || planoVelho) && (
+                  <StaleNotice
+                     message={`${
+                        anosVelhos && planoVelho
+                           ? "Não foi possível atualizar a lista de anos e o plano"
+                           : anosVelhos
+                             ? "Não foi possível atualizar a lista de anos"
+                             : "Não foi possível atualizar o plano"
+                     } — mostrando os últimos dados.`}
+                     onRetry={() => {
+                        if (anosVelhos) anos.refetch();
+                        if (planoVelho) plano.refetch();
+                     }}
+                     retrying={
+                        (anosVelhos && anos.isFetching) ||
+                        (planoVelho && plano.isFetching)
+                     }
                   />
-               ) : itens.length === 0 ? (
-                  <EmptyState
-                     icon={FaListCheck}
-                     title="Plano sem subprogramas"
-                     description="Use “Subprogramas” para montar a relação deste ano."
+               )}
+               {selecionado ? (
+                  <PaopAnoBar
+                     paops={paops}
+                     selecionado={selecionado}
+                     anoExibido={planoDe(anoExibido).ano}
+                     onAno={escolherAno}
+                     onEditar={
+                        podeEditar || podeExcluir
+                           ? () => setEditando(selecionado)
+                           : undefined
+                     }
+                     onMontar={
+                        podeEditar
+                           ? () => setMontando(selecionado.id)
+                           : undefined
+                     }
+                     // Salvar substitui a relação inteira: partir de um plano
+                     // ausente ou velho removeria o que já está nele.
+                     montarTravado={!planoAtualizado}
                   />
                ) : (
-                  <>
-                     <SubprogramasFilters
-                        value={filtros}
-                        onChange={setFiltros}
-                        subprogramas={itens.map((i) => i.subprograma)}
-                        visiveis={itensFiltrados.length}
-                     />
-
-                     {itensFiltrados.length === 0 ? (
-                        <EmptyState
-                           icon={FaMagnifyingGlass}
-                           title="Nenhum subprograma para esse filtro"
-                           description="Ajuste a busca, o tipo ou a função."
-                        />
-                     ) : (
-                        itensFiltrados.map((item) => (
-                           <PaopItemCard
-                              key={item.id}
-                              paopId={selecionado.id}
-                              item={item}
-                           />
-                        ))
-                     )}
-                  </>
+                  !anos.data &&
+                  !anos.isError && <Skeleton className="h-14 w-full" />
                )}
+               {barra}
             </>
+         }
+         grupos={gruposPorTipo(lista, doItem)}
+         chave={(item) => item.id}
+         rotulo={(item) => `subprograma ${item.subprograma.codigo}`}
+         href={(item) => `/instrucao/paop/${selecionado.id}/${item.id}`}
+         colunas={[
+            {
+               label: "Código",
+               className: "whitespace-nowrap",
+               esqueleto: "w-14",
+               celula: (item) => <Codigo s={item.subprograma} />,
+            },
+            {
+               label: "Descrição",
+               className: "w-full max-w-0",
+               esqueleto: "w-56",
+               celula: (item) => <Descricao s={item.subprograma} />,
+            },
+            {
+               label: "Matriculados",
+               className: "whitespace-nowrap",
+               esqueleto: "w-8",
+               celula: (item) => <Matriculados item={item} />,
+            },
+            {
+               label: "Função",
+               className: "whitespace-nowrap",
+               esqueleto: "h-5 w-11",
+               celula: (item) => <FuncBadge func={item.subprograma.func} />,
+            },
+         ]}
+         linha={(item) => (
+            <LinhaSubprograma
+               s={item.subprograma}
+               extra={<Matriculados item={item} />}
+            />
          )}
-
-         <PaopFormModal
-            show={showForm}
-            paop={editando}
-            anosOcupados={paops.map((p) => p.ano)}
-            isSaving={createMutation.isPending || updateMutation.isPending}
-            onClose={() => {
-               setShowForm(false);
-               setEditando(null);
-            }}
-            onSubmit={handleSubmitPlano}
-         />
-
-         <PaopSubprogramasModal
-            show={subprogramasDe !== null && subprogramasDe === selecionadoId}
-            ano={selecionado?.ano ?? 0}
-            selecionadosIniciais={itens.map((i) => i.subprograma.id)}
-            bloqueados={itens
-               .filter((i) => i.tripulantes.length > 0)
-               .map((i) => i.subprograma.id)}
-            isSaving={subprogramasMutation.isPending}
-            plano={{
-               atualizado: planoAtualizado,
-               falhou: erroPlano,
-               buscando: buscandoPlano,
-               tentar: refetchPlano,
-            }}
-            onClose={() => setSubprogramasDe(null)}
-            onSubmit={handleSubprogramas}
-         />
-
-         <ConfirmModal
-            show={excluindo !== null}
-            title={`Remover o PAOP ${excluindo?.ano ?? ""}?`}
-            description="Plano com tripulante matriculado não é removido."
-            isLoading={deleteMutation.isPending}
-            onClose={() => setExcluindo(null)}
-            onConfirm={handleDelete}
-            confirmButtonText="Remover"
-         />
-      </div>
+         linhasNoCelular={2}
+         novoEmDestaque
+         novo={podeCriar ? "Novo PAOP" : undefined}
+         // Criar só depende dos anos, não do plano em tela.
+         podeAbrirNovo={!!anos.data}
+         vazio={
+            semResultado ??
+            (semPlanos
+               ? {
+                    title: "Nenhum PAOP aberto",
+                    description:
+                       "Abra o plano do ano para montar a relação de subprogramas.",
+                 }
+               : {
+                    title: "Plano sem subprogramas",
+                    description: podeEditar
+                       ? "Use “Montar plano” para montar a relação deste ano."
+                       : "A relação deste ano ainda não foi montada.",
+                 })
+         }
+         janela={(_, onClose) => (
+            <PaopModal
+               plano={null}
+               anosOcupados={paops.map((p) => p.ano)}
+               onCriado={escolherAno}
+               onClose={onClose}
+            />
+         )}
+      >
+         {editando && (
+            <PaopModal
+               plano={paops.find((p) => p.id === editando.id) ?? editando}
+               readOnly={!podeEditar}
+               podeExcluir={podeExcluir}
+               onClose={() => setEditando(null)}
+            />
+         )}
+         {paop && montando === paop.id && (
+            <MontarPlanoModal
+               paop={paop}
+               plano={{
+                  atualizado: planoAtualizado,
+                  falhou: plano.isError,
+                  buscando: plano.isFetching,
+                  tentar: plano.refetch,
+               }}
+               onClose={() => setMontando(null)}
+            />
+         )}
+      </ListaCadastro>
    );
 }

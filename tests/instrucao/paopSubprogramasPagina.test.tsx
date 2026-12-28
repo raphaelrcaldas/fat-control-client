@@ -42,19 +42,21 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
 vi.mock("@/hooks/queries/useFuncoes", () => ({
    useFuncoes: () => ({
       label: (f: string) => f,
+      labelShort: (f: string) => f,
+      ordem: () => 0,
       colors: () => ({ badge: "" }),
       funcoes: [],
    }),
 }));
-vi.mock("@/app/(home)/instrucao/paop/components/PaopItemCard", () => ({
-   PaopItemCard: () => null,
+vi.mock("@/app/(home)/hooks/useSystemAdmin", () => ({
+   useIsSystemAdmin: () => false,
 }));
-vi.mock(
-   "@/app/(home)/instrucao/subprogramas/components/SubprogramasFilters",
-   async (original) => ({
-      ...(await original<object>()),
-      SubprogramasFilters: () => null,
-   })
+// Largura de computador: os filtros ficam à vista.
+vi.mock("@/hooks/useAbaixoDe", () => ({ useAbaixoDe: () => false }));
+vi.mock("next/navigation", async () =>
+   (await import("../helpers/navegacaoPendente")).moduloNavegacao(
+      "/instrucao/paop"
+   )
 );
 
 import PaopPage from "@/app/(home)/instrucao/paop/page";
@@ -63,7 +65,7 @@ const sub = (id: number) => ({
    id,
    codigo: `SP-${id}`,
    descricao: `Subprograma ${id}`,
-   tipo: "voo",
+   tipo: "Formação",
    func: "pil",
 });
 const ano = new Date().getFullYear();
@@ -103,7 +105,7 @@ const abrirPagina = () =>
          <PaopPage />
       </QueryClientProvider>
    );
-const botao = () => screen.findByRole("button", { name: "Subprogramas" });
+const botao = () => screen.findByRole("button", { name: "Montar plano" });
 const desabilitado = async (valor: boolean) =>
    waitFor(async () => expect(await botao()).toHaveProperty("disabled", valor));
 async function abrirJanela() {
@@ -113,8 +115,13 @@ async function abrirJanela() {
 }
 const marcar = (id: number) =>
    fireEvent.click(screen.getByRole("checkbox", { name: RegExp(`SP-${id}`) }));
+const botaoDeSalvar = () => screen.getByRole("button", { name: "Salvar" });
 const salvar = () =>
    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+const caixa = (id: number) =>
+   screen.getByRole("checkbox", { name: RegExp(`SP-${id}`) });
+const estaMarcado = (id: number) =>
+   expect(caixa(id).getAttribute("aria-checked")).toBe("true");
 
 describe("PAOP: salvar subprogramas não remove o que está no plano", () => {
    it("sem o plano carregado, o botão fica desabilitado", async () => {
@@ -155,12 +162,7 @@ describe("PAOP: salvar subprogramas não remove o que está no plano", () => {
       marcar(3);
       api.getPaop.mockResolvedValue(plano(1, 2));
       await act(() => client.refetchQueries());
-      await waitFor(() =>
-         expect(screen.getByRole("checkbox", { name: /SP-2/ })).toHaveProperty(
-            "checked",
-            true
-         )
-      );
+      await waitFor(() => estaMarcado(2));
       salvar();
       await waitFor(() =>
          expect(api.setPaopSubprogramas).toHaveBeenCalledWith(
@@ -192,12 +194,7 @@ describe("PAOP: salvar subprogramas não remove o que está no plano", () => {
       marcar(3);
       api.getPaop.mockResolvedValue(plano(1, 2));
       salvar();
-      await waitFor(() =>
-         expect(screen.getByRole("checkbox", { name: /SP-2/ })).toHaveProperty(
-            "checked",
-            true
-         )
-      );
+      await waitFor(() => estaMarcado(2));
       expect(push).toHaveBeenCalledWith({
          type: "error",
          message: "O plano mudou",
@@ -225,15 +222,17 @@ describe("PAOP: salvar subprogramas não remove o que está no plano", () => {
       marcar(3);
       api.getPaop.mockResolvedValue(plano(1, 3));
       await act(() => client.refetchQueries());
-      await waitFor(() =>
-         expect(screen.getByRole("checkbox", { name: /SP-3/ })).toHaveProperty(
-            "checked",
-            true
-         )
-      );
+      await waitFor(() => estaMarcado(3));
+      // Nada mudado por aqui: não há o que gravar.
+      expect(botaoDeSalvar()).toHaveProperty("disabled", true);
+      marcar(2);
       salvar();
       await waitFor(() =>
-         expect(api.setPaopSubprogramas).toHaveBeenCalledWith(1, [1, 3], [1, 3])
+         expect(api.setPaopSubprogramas).toHaveBeenCalledWith(
+            1,
+            [1, 3, 2],
+            [1, 3]
+         )
       );
    });
 
@@ -241,6 +240,7 @@ describe("PAOP: salvar subprogramas não remove o que está no plano", () => {
       abrirPagina();
       await abrirJanela();
       marcar(1);
+      marcar(2);
       api.getPaop.mockResolvedValue({
          ...plano(1),
          subprogramas: [
@@ -248,15 +248,10 @@ describe("PAOP: salvar subprogramas não remove o que está no plano", () => {
          ],
       });
       await act(() => client.refetchQueries());
-      await waitFor(() =>
-         expect(screen.getByRole("checkbox", { name: /SP-1/ })).toHaveProperty(
-            "checked",
-            true
-         )
-      );
+      await waitFor(() => estaMarcado(1));
       salvar();
       await waitFor(() =>
-         expect(api.setPaopSubprogramas).toHaveBeenCalledWith(1, [1], [1])
+         expect(api.setPaopSubprogramas).toHaveBeenCalledWith(1, [1, 2], [1])
       );
    });
 });
@@ -270,6 +265,7 @@ describe("PAOP: sem conexão ou sem releitura", () => {
    it("releitura em andamento trava só o Salvar e avisa se demorar", async () => {
       abrirPagina();
       await abrirJanela();
+      marcar(2);
       let entregar!: (valor: unknown) => void;
       api.getPaop.mockReturnValue(new Promise((r) => (entregar = r)));
       act(() => {
@@ -310,7 +306,6 @@ describe("PAOP: sem conexão ou sem releitura", () => {
    });
 
    it("sem conexão o envio falha, destrava e a janela volta a fechar", async () => {
-      vi.stubGlobal("confirm", () => true);
       abrirPagina();
       await abrirJanela();
       act(() => onlineManager.setOnline(false));
@@ -320,10 +315,10 @@ describe("PAOP: sem conexão ou sem releitura", () => {
       await waitFor(() => expect(push).toHaveBeenCalled());
       await salvarHabilitado(true);
       fireEvent.keyDown(document.body, { key: "Escape" });
+      fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
       await waitFor(() =>
          expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull()
       );
-      vi.unstubAllGlobals();
    });
 
    it("sem conexão e sem cache mostra erro, não plano vazio", async () => {

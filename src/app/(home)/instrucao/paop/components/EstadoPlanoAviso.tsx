@@ -12,7 +12,7 @@ export interface EstadoPlano {
 const ATRASO_MS = 400;
 
 /**
- * Por que o Salvar está desabilitado. Vive no rodapé, ao lado dos botões, em
+ * Por que o Salvar está desabilitado. Vive no rodapé, sob a contagem, em
  * até duas linhas da altura deles: o `StaleNotice` cortaria o texto em 360px e
  * uma faixa no corpo empurraria a lista.
  */
@@ -38,7 +38,7 @@ export function EstadoPlanoAviso({ plano }: { plano: EstadoPlano }) {
          // permanece, em vez de cair no `body`
          tabIndex={-1}
          role="status"
-         className="ml-auto min-w-0 text-right text-xs leading-4 text-slate-500"
+         className="min-w-0 text-xs leading-4 text-slate-500"
       >
          {plano.falhou ? (
             <button
@@ -50,7 +50,7 @@ export function EstadoPlanoAviso({ plano }: { plano: EstadoPlano }) {
                   plano.tentar();
                }}
                aria-disabled={plano.buscando}
-               className="min-h-[24px] text-right aria-disabled:opacity-50"
+               className="min-h-[24px] text-left aria-disabled:opacity-50"
             >
                <span className="block">Plano desatualizado</span>
                <span className="block font-semibold text-slate-900 underline underline-offset-2">

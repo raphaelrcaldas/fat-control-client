@@ -69,10 +69,10 @@ function usePaopMutation<TVars, TData>(
          return result;
       },
       // Mexer no plano muda também os totais da listagem, então sai a
-      // família inteira do cache.
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: paopKeys.all });
-      },
+      // família inteira do cache. Devolve a promessa para a janela só fechar
+      // com o plano relido.
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: paopKeys.all }),
       // 409: o que está na tela já não é o que está gravado.
       onError: (err) => {
          if (isConflictError(err)) {

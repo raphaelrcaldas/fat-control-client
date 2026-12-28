@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 /**
  * Marcações das janelas do PAOP sobre um conjunto que pode mudar com a janela
@@ -30,7 +30,5 @@ export function useMarcacoes(noPlano: number[], fixos: number[] = []) {
       });
    }
 
-   const limpar = useCallback(() => setEscolhas({}), []);
-
-   return { marcados, alterado, alternar, limpar };
+   return { marcados, alterado, alternar };
 }

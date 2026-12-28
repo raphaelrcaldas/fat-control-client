@@ -1,173 +1,137 @@
-"use client";
+import { FaUserMinus } from "react-icons/fa6";
 
+import { Militar } from "@/components/lista/MilitarRow";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
    Table,
-   TableHead,
-   TableHeadCell,
    TableBody,
-   TableRow,
    TableCell,
-   Button,
-} from "flowbite-react";
-import { FaUserMinus } from "react-icons/fa6";
-import { formatDateFull } from "@/../utils/dateHandler";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { PermBased } from "../../../../../hooks/usePermBased";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
 import type { TripulanteMatriculado } from "services/routes/instrucao/paops";
+import { formatDateFull } from "utils/dateHandler";
 
-interface MatriculadosTableProps {
-   tripulantes: TripulanteMatriculado[];
-   isBusy: boolean;
-   onRemover: (tripulante: TripulanteMatriculado) => void;
-}
-
+/**
+ * Matriculados de um subprograma. No celular cada linha vira duas: trigrama,
+ * posto e nome de guerra e, embaixo, desde quando. Sem `tripulantes`, é o
+ * esqueleto.
+ */
 export function MatriculadosTable({
    tripulantes,
    isBusy,
    onRemover,
-}: MatriculadosTableProps) {
-   return (
-      <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table
-            hoverable
-            theme={{
-               root: { base: "text-xs" },
-               head: { cell: { base: "px-1.5 sm:px-4" } },
-               body: { cell: { base: "px-1.5 sm:px-4" } },
-            }}
-         >
-            <TableHead>
-               <TableRow>
-                  <TableHeadCell className="w-8 text-center sm:w-16">
-                     #
-                  </TableHeadCell>
-                  <TableHeadCell className="w-16 text-center sm:w-24">
-                     Trigrama
-                  </TableHeadCell>
-                  <TableHeadCell className="w-14 text-center sm:w-28">
-                     Posto
-                  </TableHeadCell>
-                  <TableHeadCell>Nome</TableHeadCell>
-                  <TableHeadCell className="w-20 text-center sm:w-32">
-                     Inclusão
-                  </TableHeadCell>
-                  <TableHeadCell className="w-12 text-center sm:w-20">
-                     <span className="sr-only">Ações</span>
-                  </TableHeadCell>
-               </TableRow>
-            </TableHead>
-            <TableBody className="divide-y">
-               {tripulantes.map((trip, i) => (
-                  <TableRow key={trip.id} className="bg-white">
-                     <TableCell className="text-center text-slate-500 tabular-nums">
-                        {i + 1}
-                     </TableCell>
-                     <TableCell className="text-center font-mono text-xs font-bold text-slate-800 uppercase">
-                        {trip.trig}
-                     </TableCell>
-                     <TableCell className="text-center text-slate-600 uppercase">
-                        {trip.p_g}
-                     </TableCell>
-                     <TableCell>
-                        <span className="font-semibold text-slate-800 uppercase">
-                           {trip.nome_guerra}
-                        </span>
-                        {trip.nome_completo && (
-                           <span className="mt-0.5 block text-xs text-slate-500 uppercase">
-                              {trip.nome_completo}
-                           </span>
-                        )}
-                     </TableCell>
-                     <TableCell className="text-center text-slate-600 tabular-nums">
-                        {formatDateFull(trip.data_inclusao)}
-                     </TableCell>
-                     <TableCell>
-                        <div className="flex justify-center">
-                           <PermBased
-                              resource="instrucao.paop"
-                              requiredPerm="update"
-                           >
-                              <Button
-                                 size="xs"
-                                 color="red"
-                                 disabled={isBusy}
-                                 onClick={() => onRemover(trip)}
-                                 title="Desmatricular"
-                              >
-                                 <FaUserMinus className="size-3.5" />
-                              </Button>
-                           </PermBased>
-                        </div>
-                     </TableCell>
-                  </TableRow>
-               ))}
-            </TableBody>
-         </Table>
-      </div>
-   );
-}
-
-/** Espelha a tabela: mesmo cabeçalho (estático) e 5 linhas de duas linhas de texto. */
-export function MatriculadosTableSkeleton() {
-   return (
-      <div role="status">
-         <span className="sr-only">Carregando matriculados…</span>
-         <div
-            aria-hidden
-            className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm"
-         >
-            <Table
-               theme={{
-                  root: { base: "text-xs" },
-                  head: { cell: { base: "px-1.5 sm:px-4" } },
-                  body: { cell: { base: "px-1.5 sm:px-4" } },
-               }}
-            >
-               <TableHead>
-                  <TableRow>
-                     <TableHeadCell className="w-8 text-center sm:w-16">
-                        #
-                     </TableHeadCell>
-                     <TableHeadCell className="w-16 text-center sm:w-24">
-                        Trigrama
-                     </TableHeadCell>
-                     <TableHeadCell className="w-14 text-center sm:w-28">
-                        Posto
-                     </TableHeadCell>
-                     <TableHeadCell>Nome</TableHeadCell>
-                     <TableHeadCell className="w-20 text-center sm:w-32">
-                        Inclusão
-                     </TableHeadCell>
-                     <TableHeadCell className="w-12 text-center sm:w-20" />
-                  </TableRow>
+}: {
+   tripulantes?: TripulanteMatriculado[];
+   isBusy: boolean;
+   /** Ausente para quem não pode desmatricular. */
+   onRemover?: (tripulante: TripulanteMatriculado) => void;
+}) {
+   const tabela = (
+      <Table className="[--cell-px:--spacing(3)]">
+         <TableHeader className="max-md:sr-only">
+            <TableRow>
+               <TableHead className="w-px">#</TableHead>
+               <TableHead className="w-px">Trigrama</TableHead>
+               <TableHead className="w-px">Posto</TableHead>
+               <TableHead>Nome</TableHead>
+               <TableHead className="w-px">Inclusão</TableHead>
+               <TableHead className="w-px">
+                  <span className="sr-only">Ações</span>
                </TableHead>
-               <TableBody className="divide-y">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                     <TableRow key={i} className="bg-white">
-                        <TableCell>
-                           <Skeleton className="mx-auto h-4 w-4" />
-                        </TableCell>
-                        <TableCell>
-                           <Skeleton className="mx-auto h-4 w-12" />
-                        </TableCell>
-                        <TableCell>
-                           <Skeleton className="mx-auto h-4 w-12" />
-                        </TableCell>
-                        <TableCell>
-                           <Skeleton className="h-4 w-32" />
-                           <Skeleton className="mt-0.5 h-3 w-48" />
-                        </TableCell>
-                        <TableCell>
-                           <Skeleton className="mx-auto h-4 w-20" />
-                        </TableCell>
-                        <TableCell>
-                           <Skeleton className="mx-auto h-7 w-9" />
-                        </TableCell>
-                     </TableRow>
-                  ))}
-               </TableBody>
-            </Table>
-         </div>
+            </TableRow>
+         </TableHeader>
+         <TableBody>
+            {tripulantes
+               ? tripulantes.map((trip, i) => (
+                    <TableRow key={trip.id}>
+                       <TableCell className="tabular-nums max-md:hidden">
+                          {i + 1}
+                       </TableCell>
+                       <TableCell className="w-px font-mono font-bold text-slate-900 uppercase">
+                          {trip.trig}
+                       </TableCell>
+                       <TableCell className="text-slate-700 uppercase max-md:hidden">
+                          {trip.p_g}
+                       </TableCell>
+                       <TableCell className="w-full max-w-0">
+                          <span className="flex min-w-0 items-baseline gap-2">
+                             {/* A partir de `md` o posto tem coluna própria. */}
+                             <span className="truncate font-semibold text-slate-800 md:[&>span:first-child]:hidden">
+                                <Militar user={trip} />
+                             </span>
+                             {trip.nome_completo && (
+                                <span
+                                   className="min-w-0 flex-1 truncate text-slate-500 capitalize max-md:hidden"
+                                   title={trip.nome_completo}
+                                >
+                                   {trip.nome_completo}
+                                </span>
+                             )}
+                          </span>
+                          <span className="block text-slate-500 tabular-nums md:hidden">
+                             Desde {formatDateFull(trip.data_inclusao)}
+                          </span>
+                       </TableCell>
+                       <TableCell className="text-slate-700 tabular-nums max-md:hidden">
+                          {formatDateFull(trip.data_inclusao)}
+                       </TableCell>
+                       <TableCell>
+                          {onRemover && (
+                             <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-red-700"
+                                disabled={isBusy}
+                                onClick={() => onRemover(trip)}
+                                title="Desmatricular"
+                                aria-label={`Desmatricular ${trip.p_g.toUpperCase()} ${trip.nome_guerra}`}
+                             >
+                                <FaUserMinus aria-hidden />
+                             </Button>
+                          )}
+                       </TableCell>
+                    </TableRow>
+                 ))
+               : Array.from({ length: 5 }, (_, i) => (
+                    <TableRow key={i}>
+                       <TableCell className="max-md:hidden">
+                          <Skeleton className="h-3 w-3" />
+                       </TableCell>
+                       <TableCell>
+                          <Skeleton className="h-3 w-8" />
+                       </TableCell>
+                       <TableCell className="max-md:hidden">
+                          <Skeleton className="h-3 w-6" />
+                       </TableCell>
+                       <TableCell className="w-full">
+                          <Skeleton className="h-3 w-40" />
+                          <Skeleton className="mt-1 h-3 w-24 md:hidden" />
+                       </TableCell>
+                       <TableCell className="max-md:hidden">
+                          <Skeleton className="h-3 w-16" />
+                       </TableCell>
+                       <TableCell>
+                          <Skeleton className="h-8 w-9" />
+                       </TableCell>
+                    </TableRow>
+                 ))}
+         </TableBody>
+      </Table>
+   );
+
+   return (
+      <div className="overflow-clip rounded border border-slate-200 bg-white shadow-sm">
+         {tripulantes ? (
+            tabela
+         ) : (
+            <div role="status">
+               <span className="sr-only">Carregando matriculados…</span>
+               <div inert>{tabela}</div>
+            </div>
+         )}
       </div>
    );
 }

@@ -2,21 +2,26 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { FaUserGroup } from "react-icons/fa6";
+import { FaUserGroup, FaUserPlus } from "react-icons/fa6";
+
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
-import { usePaop, useSetItemTripulantes } from "@/hooks/queries";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { DetailHeader } from "@/components/header/DetailHeader";
 import { DetailUnavailable } from "@/components/header/DetailUnavailable";
-import { isNotFoundError } from "@/../utils/apiErrors";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { FuncBadge } from "@/components/lista/FuncBadge";
+import { Militar } from "@/components/lista/MilitarRow";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { StaleNotice } from "@/components/ui/StaleNotice";
+import { usePaop, useSetItemTripulantes } from "@/hooks/queries/usePaops";
 import type { TripulanteMatriculado } from "services/routes/instrucao/paops";
-import { MatriculaModal } from "../../components/MatriculaModal";
-import { ItemHeader } from "./components/ItemHeader";
-import {
-   MatriculadosTable,
-   MatriculadosTableSkeleton,
-} from "./components/MatriculadosTable";
+import { isNotFoundError } from "utils/apiErrors";
+import { formatDateFull } from "utils/dateHandler";
+import { contar } from "utils/plural";
+import { MatricularModal } from "../../components/MatricularModal";
+import { MatriculadosTable } from "./components/MatriculadosTable";
 
 /**
  * Um subprograma dentro do PAOP: quem está matriculado nele.
@@ -31,6 +36,8 @@ export default function PaopItemPage() {
    const itemId = Number(params.itemId);
 
    const { push } = useToast();
+   const { hasPerm } = usePermBased();
+   const podeEditar = hasPerm("instrucao.paop", "update");
    const {
       data: paop,
       isLoading,
@@ -39,33 +46,36 @@ export default function PaopItemPage() {
       isFetching,
       refetch,
    } = usePaop(paopId);
-   const matriculaMutation = useSetItemTripulantes();
+   const desmatricula = useSetItemTripulantes();
 
-   const [showMatricula, setShowMatricula] = useState(false);
+   const [matriculando, setMatriculando] = useState(false);
    const [removendo, setRemovendo] = useState<TripulanteMatriculado | null>(
       null
    );
 
-   const item = paop?.subprogramas.find((i) => i.id === itemId) ?? null;
+   const item = paop?.subprogramas.find((i) => i.id === itemId);
+   const voltar = paop
+      ? {
+           backHref: `/instrucao/paop?ano=${paop.ano}`,
+           backLabel: `PAOP ${paop.ano}`,
+        }
+      : { backHref: "/instrucao/paop", backLabel: "PAOP" };
 
    // Matricular e desmatricular partem do plano em cache: só com ele atual.
    const planoAtualizado = !isError && !isFetching;
-   const isBusy = matriculaMutation.isPending || !planoAtualizado;
+   const isBusy = desmatricula.isPending || !planoAtualizado;
 
-   async function salvar(
-      tripIds: number[],
-      tripIdsAtuais: number[],
-      mensagem: string
-   ) {
+   async function handleRemover() {
+      const atuais = item.tripulantes.map((t) => t.trip_id);
       try {
-         await matriculaMutation.mutateAsync({
+         await desmatricula.mutateAsync({
             paopId,
             itemId,
-            tripIds,
-            tripIdsAtuais,
+            tripIds: atuais.filter((id) => id !== removendo.trip_id),
+            tripIdsAtuais: atuais,
          });
-         push({ type: "success", message: mensagem });
-         return true;
+         push({ type: "success", message: "Tripulante desmatriculado" });
+         setRemovendo(null);
       } catch (err) {
          push({
             type: "error",
@@ -74,41 +84,13 @@ export default function PaopItemPage() {
                   ? err.message
                   : "Erro ao salvar as matrículas",
          });
-         return false;
       }
    }
 
-   async function handleMatricular(tripIds: number[], atuais: number[]) {
-      if (await salvar(tripIds, atuais, "Matrículas atualizadas")) {
-         setShowMatricula(false);
-      }
-   }
-
-   async function handleRemover() {
-      if (!item || !removendo) return;
-      const atuais = item.tripulantes.map((t) => t.trip_id);
-      const restantes = atuais.filter((id) => id !== removendo.trip_id);
-      if (await salvar(restantes, atuais, "Tripulante desmatriculado")) {
-         setRemovendo(null);
-      }
-   }
-
-   // Masthead fora do gate (como nas telas irmãs): só o que vem do plano
-   // pulsa, e a tabela vira skeleton.
-   if (isLoading) {
-      return (
-         <div className="space-y-2">
-            <ItemHeader isBusy={false} onMatricular={() => {}} />
-            <MatriculadosTableSkeleton />
-         </div>
-      );
-   }
-
-   if (!paop || !item) {
+   if (!isLoading && !item) {
       return (
          <DetailUnavailable
-            backHref="/instrucao/paop"
-            backLabel="PAOP"
+            {...voltar}
             eyebrow="PAOP"
             title="Subprograma"
             // Falha de rede não é "não encontrado": precisa da nova tentativa.
@@ -123,9 +105,11 @@ export default function PaopItemPage() {
       );
    }
 
+   const subprograma = item?.subprograma;
+
    return (
       <div className="space-y-2">
-         {isError && (
+         {isError && item && (
             <StaleNotice
                message="Não foi possível atualizar o plano."
                onRetry={refetch}
@@ -133,46 +117,104 @@ export default function PaopItemPage() {
             />
          )}
 
-         <ItemHeader
-            paop={paop}
-            item={item}
-            isBusy={isBusy}
-            onMatricular={() => setShowMatricula(true)}
-         />
+         {/* Na 1ª carga o cabeçalho já está em tela; só o que vem do plano
+             pulsa. */}
+         <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+            <DetailHeader
+               embedded
+               {...voltar}
+               eyebrow={
+                  subprograma
+                     ? `PAOP ${paop.ano} · ${subprograma.codigo}`
+                     : "PAOP"
+               }
+               title={subprograma?.descricao}
+            >
+               {podeEditar && (
+                  <HeaderAction
+                     icon={FaUserPlus}
+                     label="Matricular"
+                     onClick={() => setMatriculando(true)}
+                     disabled={isBusy || !item}
+                  />
+               )}
+            </DetailHeader>
+            <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 bg-slate-50/70 px-4.5 py-2 text-xs text-slate-600">
+               {subprograma ? (
+                  <>
+                     <FuncBadge func={subprograma.func} />
+                     <span>{subprograma.tipo}</span>
+                     <span className="tabular-nums max-sm:hidden">
+                        {formatDateFull(paop.data_ini)} a{" "}
+                        {formatDateFull(paop.data_fim)}
+                     </span>
+                     {subprograma.observacoes && (
+                        <span className="min-w-0 wrap-anywhere">
+                           {subprograma.observacoes}
+                        </span>
+                     )}
+                     <span className="ml-auto tabular-nums">
+                        {contar(item.tripulantes.length, [
+                           "matriculado",
+                           "matriculados",
+                        ])}
+                     </span>
+                  </>
+               ) : (
+                  <>
+                     <Skeleton className="h-5 w-11" />
+                     <Skeleton className="h-4 w-20" />
+                     <Skeleton className="h-4 w-40 max-sm:hidden" />
+                     <Skeleton className="ml-auto h-4 w-24" />
+                  </>
+               )}
+            </div>
+         </div>
 
-         {item.tripulantes.length === 0 ? (
+         {item?.tripulantes.length === 0 ? (
             <EmptyState
                icon={FaUserGroup}
                title="Nenhum tripulante matriculado"
-               description="Use “Matricular” para cadastrar quem cumpre este subprograma."
+               description={
+                  podeEditar
+                     ? "Use “Matricular” para cadastrar quem cumpre este subprograma."
+                     : "Ninguém foi matriculado neste subprograma ainda."
+               }
             />
          ) : (
             <MatriculadosTable
-               tripulantes={item.tripulantes}
+               tripulantes={item?.tripulantes}
                isBusy={isBusy}
-               onRemover={setRemovendo}
+               onRemover={podeEditar ? setRemovendo : undefined}
             />
          )}
 
-         <MatriculaModal
-            show={showMatricula}
-            item={item}
-            isSaving={matriculaMutation.isPending}
-            plano={{
-               atualizado: planoAtualizado,
-               falhou: isError,
-               buscando: isFetching,
-               tentar: refetch,
-            }}
-            onClose={() => setShowMatricula(false)}
-            onSubmit={handleMatricular}
-         />
+         {matriculando && item && (
+            <MatricularModal
+               paopId={paopId}
+               item={item}
+               plano={{
+                  atualizado: planoAtualizado,
+                  falhou: isError,
+                  buscando: isFetching,
+                  tentar: refetch,
+               }}
+               onClose={() => setMatriculando(false)}
+            />
+         )}
 
          <ConfirmModal
             show={removendo !== null}
-            title={`Desmatricular ${removendo?.nome_guerra?.toUpperCase() ?? ""}?`}
-            description="O tripulante sai deste subprograma do plano."
-            isLoading={matriculaMutation.isPending}
+            title="Desmatricular tripulante?"
+            description={
+               removendo && (
+                  <>
+                     <Militar user={removendo} /> sai deste subprograma do
+                     plano.
+                  </>
+               )
+            }
+            isLoading={desmatricula.isPending}
             confirmDisabled={!planoAtualizado}
             onClose={() => setRemovendo(null)}
             onConfirm={handleRemover}
