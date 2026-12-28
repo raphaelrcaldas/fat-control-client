@@ -1,4 +1,3 @@
-import { CrewQuadRes } from "services/routes/quads";
 import { CrewMember } from "services/routes/trips";
 import { isoStrToDate } from "utils/dateHandler";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
@@ -18,10 +17,10 @@ function dataOpTime(member: CrewMember): number {
  * Ordena a lista de quads por critério operacional (data de operação) ou
  * militar (antiguidade). Não muta o array recebido.
  */
-export function sortQuads(
-   quads: CrewQuadRes[],
+export function sortQuads<T extends { trip: CrewMember }>(
+   quads: T[],
    ordem: QuadOrdem
-): CrewQuadRes[] {
+): T[] {
    return [...quads].sort((a, b) => {
       if (ordem === "opr") {
          return dataOpTime(a.trip) - dataOpTime(b.trip);

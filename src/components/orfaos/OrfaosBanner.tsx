@@ -14,6 +14,8 @@ interface OrfaosBannerProps {
     */
    message: ReactNode;
    onReview: () => void;
+   tone?: "warning" | "info";
+   textoBotao?: string;
    /** Erro da query SEM dado em cache: vira banner de falha com retry. */
    isError?: boolean;
    errorMessage?: string;
@@ -23,14 +25,16 @@ interface OrfaosBannerProps {
 }
 
 /**
- * Banner comum das telas com limpeza de órfãos (registros de militares
- * inativos). Só apresenta: a query, a permissão e o modal ficam na tela.
+ * Banner comum das telas com limpeza de registros: os de militares inativos e a
+ * equalização de quadrinhos. Só apresenta: a query, a permissão e o modal ficam na tela.
  * "Nenhum órfão" e "não deu para verificar" são estados diferentes.
  */
 export default function OrfaosBanner({
    count,
    message,
    onReview,
+   tone = "warning",
+   textoBotao = "Revisar e limpar",
    isError = false,
    errorMessage = "Não foi possível verificar os registros de militares inativos",
    onRetry,
@@ -50,11 +54,11 @@ export default function OrfaosBanner({
    if (count <= 0) return null;
 
    return (
-      <Alert tone="warning" className="items-center py-2">
+      <Alert tone={tone} className="items-center py-2">
          <div className="flex items-center justify-between gap-3">
             <span>{message}</span>
             <Button variant="outline" size="xs" onClick={onReview}>
-               Revisar e limpar
+               {textoBotao}
             </Button>
          </div>
       </Alert>

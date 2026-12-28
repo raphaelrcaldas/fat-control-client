@@ -1,108 +1,100 @@
-"use client";
-
-import clsx from "clsx";
-import { Button } from "flowbite-react";
-import {
-   FaPenToSquare,
-   FaTrashCan,
-   FaPlus,
-   FaUserGroup,
-} from "react-icons/fa6";
+import type { ReactNode } from "react";
+import { FaPlus } from "react-icons/fa6";
+import { HiPencil, HiTrash } from "react-icons/hi";
+import { Button } from "@/components/ui/button";
 import { useFuncoes } from "@/hooks/queries";
+import { cn } from "@/lib/utils";
 import type { QuadType, QuadTypeGroup } from "services/routes/quads";
+import { contar } from "utils/plural";
 
-interface QuadsGroupCardProps {
-   group: QuadTypeGroup;
-   onEditGroup: (group: QuadTypeGroup) => void;
-   onDeleteGroup: (group: QuadTypeGroup) => void;
-   onAddType: (group: QuadTypeGroup) => void;
-   onEditType: (group: QuadTypeGroup, type: QuadType) => void;
-   onDeleteType: (group: QuadTypeGroup, type: QuadType) => void;
-   onEditFuncs: (group: QuadTypeGroup, type: QuadType) => void;
-}
-
+/** Um grupo e seus quadrinhos, cada um numa linha. */
 export function QuadsGroupCard({
-   group,
-   onEditGroup,
-   onDeleteGroup,
-   onAddType,
-   onEditType,
-   onDeleteType,
-   onEditFuncs,
-}: QuadsGroupCardProps) {
+   grupo,
+   onNovo,
+   onEditar,
+   onExcluir,
+}: {
+   grupo: QuadTypeGroup;
+   onNovo: () => void;
+   /** Sem quadrinho: o próprio grupo. */
+   onEditar: (quadrinho?: QuadType) => void;
+   onExcluir: (quadrinho?: QuadType) => void;
+}) {
    const { label, colors, ordem } = useFuncoes();
 
    return (
-      <div className="rounded border border-slate-200 bg-white shadow-sm">
-         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-3.5 py-2.5">
-            <div className="min-w-0">
-               <h2
-                  className="truncate text-base font-semibold text-slate-900 uppercase"
-                  title={group.long}
-               >
-                  {group.long}
-               </h2>
-               <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                  {group.short}
-               </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
+      <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+         <div className="flex items-center gap-2.5 border-b border-slate-200 bg-slate-50 px-3.5 py-1.5">
+            <h2
+               className="truncate text-sm font-semibold text-slate-900 capitalize"
+               title={grupo.long}
+            >
+               {grupo.long}
+            </h2>
+            <span className="truncate text-xs text-slate-600 uppercase">
+               {grupo.short}
+            </span>
+            <span className="shrink-0 text-xs text-slate-600 max-sm:hidden">
+               · {contar(grupo.types.length, ["quadrinho", "quadrinhos"])}
+            </span>
+            <Acoes
+               alvo={`grupo ${grupo.long}`}
+               onEditar={() => onEditar()}
+               onExcluir={() => onExcluir()}
+            >
                <Button
-                  color="light"
+                  variant="outline"
                   size="xs"
-                  onClick={() => onEditGroup(group)}
-                  aria-label={`Editar grupo ${group.short}`}
+                  className="max-sm:w-8 max-sm:px-0"
+                  aria-label={`Novo quadrinho em ${grupo.long}`}
+                  onClick={onNovo}
                >
-                  <FaPenToSquare className="h-4 w-4" />
+                  <FaPlus className="size-3" />
+                  <span className="max-sm:hidden">Novo quadrinho</span>
                </Button>
-               <Button
-                  color="light"
-                  size="xs"
-                  onClick={() => onDeleteGroup(group)}
-                  aria-label={`Excluir grupo ${group.short}`}
-               >
-                  <FaTrashCan className="h-4 w-4 text-red-600" />
-               </Button>
-            </div>
+            </Acoes>
          </div>
 
-         <div className="divide-y divide-slate-200">
-            {group.types.length === 0 ? (
-               <p className="px-3.5 py-2.5 text-xs text-slate-500">
-                  Nenhum tipo cadastrado neste grupo.
-               </p>
-            ) : (
-               group.types.map((type) => (
-                  <div
-                     key={type.id}
-                     className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3"
+         {grupo.types.length === 0 ? (
+            <p className="px-3.5 py-2.5 text-xs text-slate-600">
+               Nenhum quadrinho neste grupo.
+            </p>
+         ) : (
+            <ul className="divide-y divide-slate-200 text-xs">
+               {grupo.types.map((tipo) => (
+                  // A partir de `md`, colunas de largura fixa: alinham entre
+                  // grupos.
+                  <li
+                     key={tipo.id}
+                     className="flex items-center gap-2 px-3.5 py-1.5 md:py-1"
                   >
-                     <div className="min-w-0">
-                        <p
-                           className="truncate text-sm font-medium text-slate-800 uppercase"
-                           title={`${type.long} (${type.short})`}
+                     <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 md:grid-cols-[13rem_7rem_minmax(0,1fr)] md:gap-x-4">
+                        <span
+                           className="truncate font-medium text-slate-900 uppercase"
+                           title={tipo.long}
                         >
-                           {type.long}
-                           <span className="ml-2 text-xs font-normal text-slate-500">
-                              {type.short}
-                           </span>
-                        </p>
-                        <div className="mt-1 flex flex-wrap items-center gap-0.5 sm:gap-1">
-                           {type.funcs_list.length === 0 ? (
-                              <span className="text-xs text-slate-500">
-                                 Nenhuma função associada
+                           {tipo.long}
+                        </span>
+                        <span
+                           className="truncate text-slate-600 uppercase"
+                           title={tipo.short}
+                        >
+                           {tipo.short}
+                        </span>
+                        <span className="flex flex-wrap gap-1 max-md:col-span-2">
+                           {tipo.funcs_list.length === 0 ? (
+                              <span className="text-amber-700">
+                                 Sem função: não aparece no quadro
                               </span>
                            ) : (
-                              // O GET não ordena as funções; a ordem canônica é a
-                              // do catálogo, a mesma que o modal envia.
-                              [...type.funcs_list]
+                              [...tipo.funcs_list]
                                  .sort((a, b) => ordem(a) - ordem(b))
                                  .map((func) => (
                                     <span
                                        key={func}
                                        title={label(func)}
-                                       className={clsx(
-                                          "inline-flex items-center rounded border px-1 py-0.5 font-mono text-xs font-semibold uppercase",
+                                       className={cn(
+                                          "rounded border px-1 py-0.5 font-mono text-[11px] leading-4 font-semibold uppercase",
                                           colors(func).badge
                                        )}
                                     >
@@ -110,55 +102,53 @@ export function QuadsGroupCard({
                                     </span>
                                  ))
                            )}
-                        </div>
+                        </span>
                      </div>
-                     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={() => onEditFuncs(group, type)}
-                           aria-label={`Editar funções de ${type.short}`}
-                        >
-                           {/* No celular só o ícone, para as ações caberem
-                               ao lado do nome em vez de descerem de linha. */}
-                           <FaUserGroup className="h-3 w-3 sm:mr-1" />
-                           <span className="sr-only sm:not-sr-only">
-                              Funções
-                           </span>
-                        </Button>
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={() => onEditType(group, type)}
-                           aria-label={`Editar tipo ${type.short}`}
-                        >
-                           <FaPenToSquare className="h-3 w-3" />
-                        </Button>
-                        <Button
-                           color="light"
-                           size="xs"
-                           onClick={() => onDeleteType(group, type)}
-                           aria-label={`Excluir tipo ${type.short}`}
-                        >
-                           <FaTrashCan className="h-3 w-3 text-red-600" />
-                        </Button>
-                     </div>
-                  </div>
-               ))
-            )}
-         </div>
+                     <Acoes
+                        alvo={`quadrinho ${tipo.long}`}
+                        onEditar={() => onEditar(tipo)}
+                        onExcluir={() => onExcluir(tipo)}
+                     />
+                  </li>
+               ))}
+            </ul>
+         )}
+      </section>
+   );
+}
 
-         <div className="border-t border-slate-200 px-3.5 py-2.5">
-            <Button
-               color="light"
-               size="xs"
-               onClick={() => onAddType(group)}
-               aria-label={`Novo tipo no grupo ${group.short}`}
-            >
-               <FaPlus className="mr-2 h-3 w-3" />
-               Novo tipo
-            </Button>
-         </div>
+function Acoes({
+   alvo,
+   onEditar,
+   onExcluir,
+   children,
+}: {
+   alvo: string;
+   onEditar: () => void;
+   onExcluir: () => void;
+   children?: ReactNode;
+}) {
+   return (
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+         {children}
+         <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            aria-label={`Editar ${alvo}`}
+            onClick={onEditar}
+         >
+            <HiPencil />
+         </Button>
+         <Button
+            variant="ghost"
+            size="icon"
+            className="text-destructive hover:text-destructive size-8"
+            aria-label={`Excluir ${alvo}`}
+            onClick={onExcluir}
+         >
+            <HiTrash />
+         </Button>
       </div>
    );
 }

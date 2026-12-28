@@ -1,14 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import OrfaosBanner from "@/components/orfaos/OrfaosBanner";
 import OrfaosCleanupModal from "@/components/orfaos/OrfaosCleanupModal";
+import type { QuadParams } from "services/routes/quads";
 import { contar, plural } from "utils/plural";
 import { useQuadsOrfaos, useDeleteQuadsOrfaos } from "@/hooks/queries";
 
-export function QuadsOrfaosAlert() {
-   const { data: orfaos, isError, isFetching, refetch } = useQuadsOrfaos();
-   const deleteMutation = useDeleteQuadsOrfaos();
+/** Só os inativos da função que têm o quadrinho aberto na tela. */
+export function QuadsOrfaosAlert({
+   params,
+   contexto,
+}: {
+   params: QuadParams;
+   /** Função e quadrinho, no topo da janela. */
+   contexto: ReactNode;
+}) {
+   const {
+      data: orfaos,
+      isError,
+      isFetching,
+      refetch,
+   } = useQuadsOrfaos(params);
+   const deleteMutation = useDeleteQuadsOrfaos(params.tipo_quad);
    const [showModal, setShowModal] = useState(false);
 
    const itens = orfaos ?? [];
@@ -24,7 +38,7 @@ export function QuadsOrfaosAlert() {
                      "tripulante inativo",
                      "tripulantes inativos",
                   ])}{" "}
-                  com quadrinhos registrados.
+                  com este quadrinho.
                </>
             }
             onReview={() => setShowModal(true)}
@@ -58,7 +72,12 @@ export function QuadsOrfaosAlert() {
                )}`
             }
             title="Limpar quadrinhos de tripulantes inativos"
-            description="Selecione os tripulantes cujos quadrinhos deseja remover. Estes estão atualmente inativos."
+            description={
+               <>
+                  <p className="text-foreground font-semibold">{contexto}</p>
+                  Só saem os quadrinhos deste tipo.
+               </>
+            }
             onDelete={deleteMutation.mutateAsync}
             isDeleting={deleteMutation.isPending}
             resultMessage={(r) => {
@@ -69,7 +88,7 @@ export function QuadsOrfaosAlert() {
                   message: `${contar(deleted, ["quadrinho", "quadrinhos"])} de ${contar(trips, ["tripulante", "tripulantes"])} ${deleted === 1 ? "removido" : "removidos"}`,
                };
             }}
-            errorFallback="Erro ao limpar quadrinhos órfãos"
+            errorFallback="Erro ao limpar quadrinhos de inativos"
          />
       </>
    );

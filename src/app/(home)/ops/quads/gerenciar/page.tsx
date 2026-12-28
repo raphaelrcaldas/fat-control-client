@@ -1,192 +1,64 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { FaPlus, FaLayerGroup } from "react-icons/fa6";
-import { useToast } from "@/app/context/toast";
+import { useState } from "react";
+import { FaLayerGroup, FaPlus } from "react-icons/fa6";
+import { HiTrash } from "react-icons/hi";
 import PermDenied from "@/app/components/permDenied";
-import { usePermBased } from "../../../hooks/usePermBased";
-import {
-   useQuadsTypes,
-   useCreateQuadsGroup,
-   useUpdateQuadsGroup,
-   useDeleteQuadsGroup,
-   useCreateQuadsType,
-   useUpdateQuadsType,
-   useDeleteQuadsType,
-   useSetQuadsTypeFuncs,
-} from "@/hooks/queries";
-import type { QuadType, QuadTypeGroup } from "services/routes/quads";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { QuadsGroupCard } from "./components/QuadsGroupCard";
-import { QuadsGerenciarSkeleton } from "./components/QuadsGerenciarSkeleton";
-import {
-   ShortLongFormModal,
-   type ShortLongData,
-} from "./components/ShortLongFormModal";
-import { TypeFuncsModal } from "./components/TypeFuncsModal";
+import { useToast } from "@/app/context/toast";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { HeaderAction } from "@/components/header/HeaderAction";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import {
+   useDeleteQuadsGroup,
+   useDeleteQuadsType,
+   useQuadsTypes,
+} from "@/hooks/queries";
+import type { QuadType, QuadTypeGroup } from "services/routes/quads";
+import { usePermBased } from "../../../hooks/usePermBased";
+import { GrupoModal } from "./components/GrupoModal";
+import { QuadrinhoModal } from "./components/QuadrinhoModal";
+import { QuadsGerenciarSkeleton } from "./components/QuadsGerenciarSkeleton";
+import { QuadsGroupCard } from "./components/QuadsGroupCard";
+
+type Janela =
+   | { tipo: "grupo"; grupo?: QuadTypeGroup }
+   | { tipo: "quadrinho"; grupo: QuadTypeGroup; quadrinho?: QuadType };
 
 export default function GerenciarQuadsPage() {
    const { push } = useToast();
    const { hasPerm } = usePermBased();
-   const canManage = hasPerm("ops.quadrinhos", "create");
+   const { data, isLoading, isFetching, isError, refetch } = useQuadsTypes();
+   const excluirGrupo = useDeleteQuadsGroup();
+   const excluirQuadrinho = useDeleteQuadsType();
+   const [janela, setJanela] = useState<Janela | null>(null);
+   const [excluindo, setExcluindo] = useState<Janela | null>(null);
 
-   const {
-      data: groups = [],
-      isLoading,
-      isFetching,
-      error,
-      refetch,
-   } = useQuadsTypes();
+   if (!hasPerm("ops.quadrinhos", "create")) return <PermDenied />;
 
-   const createGroup = useCreateQuadsGroup();
-   const updateGroup = useUpdateQuadsGroup();
-   const deleteGroup = useDeleteQuadsGroup();
-   const createType = useCreateQuadsType();
-   const updateType = useUpdateQuadsType();
-   const deleteType = useDeleteQuadsType();
-   const setFuncs = useSetQuadsTypeFuncs();
+   const grupos = data ?? [];
+   const alvo =
+      excluindo?.tipo === "quadrinho" ? excluindo.quadrinho : excluindo?.grupo;
+   const ehGrupo = excluindo?.tipo === "grupo";
 
-   // Estado dos modais
-   const [groupModal, setGroupModal] = useState<{
-      open: boolean;
-      editing: QuadTypeGroup | null;
-   }>({ open: false, editing: null });
-   const [typeModal, setTypeModal] = useState<{
-      open: boolean;
-      group: QuadTypeGroup | null;
-      editing: QuadType | null;
-   }>({ open: false, group: null, editing: null });
-   const [funcsModal, setFuncsModal] = useState<{
-      open: boolean;
-      type: QuadType | null;
-   }>({ open: false, type: null });
-   const [deletingGroup, setDeletingGroup] = useState<QuadTypeGroup | null>(
-      null
-   );
-   const [deletingType, setDeletingType] = useState<QuadType | null>(null);
-
-   // Referência estável: o modal re-sincroniza o formulário quando `initial`
-   // muda, e um objeto novo a cada render apagaria a edição em curso (o
-   // `isPending` do salvar re-renderiza a página).
-   const groupInitial = useMemo<ShortLongData | null>(
-      () =>
-         groupModal.editing
-            ? { short: groupModal.editing.short, long: groupModal.editing.long }
-            : null,
-      [groupModal.editing]
-   );
-   const typeInitial = useMemo<ShortLongData | null>(
-      () =>
-         typeModal.editing
-            ? { short: typeModal.editing.short, long: typeModal.editing.long }
-            : null,
-      [typeModal.editing]
-   );
-
-   const notify = (
-      ok: boolean,
-      message: string | undefined,
-      fallback: string
-   ) => push({ type: ok ? "success" : "error", message: message || fallback });
-
-   // ---- Grupo ----
-   const handleSubmitGroup = async (data: ShortLongData) => {
+   async function excluir() {
       try {
-         if (groupModal.editing) {
-            const res = await updateGroup.mutateAsync({
-               groupId: groupModal.editing.id,
-               data,
-            });
-            notify(res.ok, res.message, "Grupo atualizado com sucesso!");
-            if (res.ok) setGroupModal({ open: false, editing: null });
-         } else {
-            const res = await createGroup.mutateAsync(data);
-            notify(res.ok, res.message, "Grupo criado com sucesso!");
-            if (res.ok) setGroupModal({ open: false, editing: null });
-         }
-      } catch (e) {
-         console.error("submitGroup failed", e);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      }
-   };
-
-   const handleDeleteGroup = async () => {
-      if (!deletingGroup) return;
-      try {
-         const res = await deleteGroup.mutateAsync(deletingGroup.id);
-         notify(res.ok, res.message, "Grupo excluído com sucesso!");
-         if (res.ok) setDeletingGroup(null);
-      } catch (e) {
-         console.error("deleteGroup failed", e);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      }
-   };
-
-   // ---- Tipo ----
-   const handleSubmitType = async (data: ShortLongData) => {
-      if (!typeModal.group) return;
-      try {
-         if (typeModal.editing) {
-            const res = await updateType.mutateAsync({
-               typeId: typeModal.editing.id,
-               data,
-            });
-            notify(res.ok, res.message, "Tipo atualizado com sucesso!");
-            if (res.ok)
-               setTypeModal({ open: false, group: null, editing: null });
-         } else {
-            const res = await createType.mutateAsync({
-               groupId: typeModal.group.id,
-               data,
-            });
-            notify(res.ok, res.message, "Tipo criado com sucesso!");
-            if (res.ok)
-               setTypeModal({ open: false, group: null, editing: null });
-         }
-      } catch (e) {
-         console.error("submitType failed", e);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      }
-   };
-
-   const handleDeleteType = async () => {
-      if (!deletingType) return;
-      try {
-         const res = await deleteType.mutateAsync(deletingType.id);
-         notify(res.ok, res.message, "Tipo excluído com sucesso!");
-         if (res.ok) setDeletingType(null);
-      } catch (e) {
-         console.error("deleteType failed", e);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
-      }
-   };
-
-   // ---- Funções ----
-   const handleSubmitFuncs = async (funcs: string[]) => {
-      if (!funcsModal.type) return;
-      try {
-         const res = await setFuncs.mutateAsync({
-            typeId: funcsModal.type.id,
-            funcs,
+         await (ehGrupo ? excluirGrupo : excluirQuadrinho).mutateAsync(
+            alvo!.id
+         );
+         push({
+            type: "success",
+            message: `${ehGrupo ? "Grupo" : "Quadrinho"} excluído`,
          });
-         notify(res.ok, res.message, "Funções atualizadas com sucesso!");
-         if (res.ok) setFuncsModal({ open: false, type: null });
-      } catch (e) {
-         console.error("submitFuncs failed", e);
-         push({ type: "error", message: "Ocorreu um erro inesperado" });
+      } catch (err: unknown) {
+         push({
+            type: "error",
+            message: err instanceof Error ? err.message : "Erro ao excluir",
+         });
       }
-   };
-
-   if (!canManage) {
-      return <PermDenied />;
+      setExcluindo(null);
    }
-
-   const isSavingGroup = createGroup.isPending || updateGroup.isPending;
-   const isSavingType = createType.isPending || updateType.isPending;
 
    return (
       <div className="space-y-2">
@@ -200,123 +72,89 @@ export default function GerenciarQuadsPage() {
                size="xs"
                icon={FaPlus}
                label="Novo grupo"
-               onClick={() => setGroupModal({ open: true, editing: null })}
+               onClick={() => setJanela({ tipo: "grupo" })}
             />
          </DetailHeader>
 
          {isLoading ? (
             <QuadsGerenciarSkeleton />
-         ) : error && groups.length === 0 ? (
+         ) : isError && !data ? (
             <ErrorState
                title="Não foi possível carregar os quadrinhos"
                onRetry={refetch}
                retrying={isFetching}
             />
-         ) : groups.length === 0 ? (
+         ) : grupos.length === 0 ? (
             <EmptyState
                icon={FaLayerGroup}
                title="Nenhum grupo cadastrado"
                description="Cadastre um grupo para começar a estruturar os quadrinhos."
             />
          ) : (
-            <div className="space-y-2">
-               {groups.map((group) => (
-                  <QuadsGroupCard
-                     key={group.id}
-                     group={group}
-                     onEditGroup={(g) =>
-                        setGroupModal({ open: true, editing: g })
-                     }
-                     onDeleteGroup={(g) => {
-                        // O backend recusa (409) grupo com tipos; avisar já
-                        // poupa o usuário de confirmar para então falhar.
-                        if (g.types.length > 0) {
-                           push({
-                              type: "error",
-                              message: `Remova os ${g.types.length} tipo(s) do grupo antes de excluí-lo.`,
-                           });
-                           return;
-                        }
-                        setDeletingGroup(g);
-                     }}
-                     onAddType={(g) =>
-                        setTypeModal({ open: true, group: g, editing: null })
-                     }
-                     onEditType={(g, t) =>
-                        setTypeModal({ open: true, group: g, editing: t })
-                     }
-                     onDeleteType={(_g, t) => setDeletingType(t)}
-                     onEditFuncs={(_g, t) =>
-                        setFuncsModal({ open: true, type: t })
-                     }
-                  />
-               ))}
-            </div>
+            grupos.map((grupo) => (
+               <QuadsGroupCard
+                  key={grupo.id}
+                  grupo={grupo}
+                  onNovo={() => setJanela({ tipo: "quadrinho", grupo })}
+                  onEditar={(quadrinho) =>
+                     setJanela(
+                        quadrinho
+                           ? { tipo: "quadrinho", grupo, quadrinho }
+                           : { tipo: "grupo", grupo }
+                     )
+                  }
+                  onExcluir={(quadrinho) => {
+                     // A API recusaria: avisar antes poupa a pergunta.
+                     if (!quadrinho && grupo.types.length > 0)
+                        return push({
+                           type: "error",
+                           message:
+                              "Exclua os quadrinhos do grupo antes de excluí-lo",
+                        });
+                     setExcluindo(
+                        quadrinho
+                           ? { tipo: "quadrinho", grupo, quadrinho }
+                           : { tipo: "grupo", grupo }
+                     );
+                  }}
+               />
+            ))
          )}
 
-         <ShortLongFormModal
-            show={groupModal.open}
-            title={groupModal.editing ? "Editar grupo" : "Novo grupo"}
-            shortLabel="Sigla"
-            longLabel="Nome"
-            shortPlaceholder="Ex: SOBR"
-            longPlaceholder="Ex: Sobreaviso"
-            initial={groupInitial}
-            isSaving={isSavingGroup}
-            onClose={() => setGroupModal({ open: false, editing: null })}
-            onSubmit={handleSubmitGroup}
-         />
-
-         <ShortLongFormModal
-            show={typeModal.open}
-            title={typeModal.editing ? "Editar tipo" : "Novo tipo"}
-            shortLabel="Sigla"
-            longLabel="Nome"
-            shortPlaceholder="Ex: PTO"
-            longPlaceholder="Ex: Sobreaviso preto"
-            initial={typeInitial}
-            isSaving={isSavingType}
-            onClose={() =>
-               setTypeModal({ open: false, group: null, editing: null })
-            }
-            onSubmit={handleSubmitType}
-         />
-
-         <TypeFuncsModal
-            show={funcsModal.open}
-            typeName={funcsModal.type?.long || ""}
-            initialFuncs={funcsModal.type?.funcs_list || []}
-            isSaving={setFuncs.isPending}
-            onClose={() => setFuncsModal({ open: false, type: null })}
-            onSubmit={handleSubmitFuncs}
-         />
+         {janela?.tipo === "grupo" && (
+            <GrupoModal grupo={janela.grupo} onClose={() => setJanela(null)} />
+         )}
+         {janela?.tipo === "quadrinho" && (
+            <QuadrinhoModal
+               grupo={janela.grupo}
+               quadrinho={janela.quadrinho}
+               onClose={() => setJanela(null)}
+            />
+         )}
 
          <ConfirmModal
-            show={!!deletingGroup}
-            title="Excluir grupo?"
+            show={!!excluindo}
+            title={ehGrupo ? "Excluir grupo" : "Excluir quadrinho"}
             description={
-               deletingGroup
-                  ? `O grupo "${deletingGroup.long}" será removido permanentemente.`
-                  : undefined
+               <>
+                  <strong className="uppercase">{alvo?.long}</strong>
+                  {!ehGrupo && (
+                     <>
+                        , do grupo{" "}
+                        <span className="capitalize">
+                           {excluindo?.grupo?.long}
+                        </span>
+                        ,
+                     </>
+                  )}{" "}
+                  será excluído.
+               </>
             }
-            isLoading={deleteGroup.isPending}
-            onClose={() => setDeletingGroup(null)}
-            onConfirm={handleDeleteGroup}
-            confirmButtonText="Sim, excluir"
-         />
-
-         <ConfirmModal
-            show={!!deletingType}
-            title="Excluir tipo?"
-            description={
-               deletingType
-                  ? `O tipo "${deletingType.long}" será removido permanentemente.`
-                  : undefined
-            }
-            isLoading={deleteType.isPending}
-            onClose={() => setDeletingType(null)}
-            onConfirm={handleDeleteType}
-            confirmButtonText="Sim, excluir"
+            icon={HiTrash}
+            confirmButtonText="Excluir"
+            isLoading={excluirGrupo.isPending || excluirQuadrinho.isPending}
+            onClose={() => setExcluindo(null)}
+            onConfirm={excluir}
          />
       </div>
    );

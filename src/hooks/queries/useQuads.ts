@@ -19,12 +19,15 @@ import {
    createQuadsType,
    updateQuadsType,
    deleteQuadsType,
-   setQuadsTypeFuncs,
+   getEqualizacao,
+   equalizarQuads,
    QuadParams,
    Quad,
    QuadGroupPayload,
    QuadTypePayload,
 } from "services/routes/quads";
+import { exigirOk } from "services/Api";
+import type { ApiResult } from "@/types/api";
 
 // ========================================
 // Query Keys - Centralizadas
@@ -38,7 +41,9 @@ export const quadKeys = {
    details: () => [...quadKeys.all, "detail"] as const,
    detail: (tripId: number, typeId: number) =>
       [...quadKeys.details(), tripId, typeId] as const,
-   orfaos: () => [...quadKeys.all, "orfaos"] as const,
+   orfaos: (params: QuadParams) => [...quadKeys.all, "orfaos", params] as const,
+   equalizacao: (params: QuadParams) =>
+      [...quadKeys.all, "equalizacao", params] as const,
 };
 
 // ========================================
@@ -85,15 +90,20 @@ export function useQuadsTypes() {
    });
 }
 
-/**
- * Lista de quadrinhos órfãos (de tripulantes desativados da org ativa).
- * A query roda sempre que o componente monta — o componente só deve ser
- * montado para quem tem permissão de gerenciamento (quad_ops.create).
- */
-export function useQuadsOrfaos() {
+/** Quadrinhos deste tipo que ficaram com tripulantes inativos da função. */
+export function useQuadsOrfaos(params: QuadParams) {
    return useQuery({
-      queryKey: quadKeys.orfaos(),
-      queryFn: ({ signal }) => getQuadsOrfaos(signal),
+      queryKey: quadKeys.orfaos(params),
+      queryFn: ({ signal }) => getQuadsOrfaos(params, signal),
+      staleTime: 0,
+   });
+}
+
+/** O que pode sair de cada tripulante sem mudar a diferença entre eles. */
+export function useEqualizacao(params: QuadParams) {
+   return useQuery({
+      queryKey: quadKeys.equalizacao(params),
+      queryFn: ({ signal }) => getEqualizacao(params, signal),
       staleTime: 0,
    });
 }
@@ -102,161 +112,80 @@ export function useQuadsOrfaos() {
 // Mutations
 // ========================================
 
-/**
- * Criar novo(s) quad(s)
- */
-export function useCreateQuad() {
+/** Grava e relê tudo de quadrinhos: um lançamento muda a grade, a lista do
+ *  tripulante e os dois avisos. Na recusa também, porque ela costuma ser dado
+ *  velho em tela. A janela só fecha com os dados relidos. */
+function useGravarQuads<V, T>(
+   gravar: (dados: V) => Promise<ApiResult<T>>,
+   falha: string
+) {
    const queryClient = useQueryClient();
-
    return useMutation({
-      mutationFn: (data: Quad[]) => addQuad(data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: quadKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: quadKeys.details() });
-      },
+      mutationFn: (dados: V) => exigirOk(gravar(dados), falha),
+      onSettled: () =>
+         queryClient.invalidateQueries({ queryKey: quadKeys.all }),
    });
 }
 
-/**
- * Atualizar quad existente
- */
-export function useUpdateQuad() {
-   const queryClient = useQueryClient();
+export const useCreateQuad = () =>
+   useGravarQuads((quads: Quad[]) => addQuad(quads), "Erro ao adicionar");
 
-   return useMutation({
-      mutationFn: (data: Quad) => updateQuad(data),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: quadKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: quadKeys.details() });
-      },
-   });
-}
+export const useUpdateQuad = () =>
+   useGravarQuads((quad: Quad) => updateQuad(quad), "Erro ao salvar");
 
-/**
- * Deletar quad(s) - aceita array de IDs para delete em lote
- */
-export function useDeleteQuad() {
-   const queryClient = useQueryClient();
+export const useDeleteQuad = () =>
+   useGravarQuads((ids: number[]) => deleteQuad(ids), "Erro ao excluir");
 
-   return useMutation({
-      mutationFn: (ids: number[]) => deleteQuad(ids),
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: quadKeys.lists() });
-         queryClient.invalidateQueries({ queryKey: quadKeys.details() });
-      },
-   });
-}
+/** Recebe os tripulantes a limpar. */
+export const useDeleteQuadsOrfaos = (tipoQuad: number) =>
+   useGravarQuads(
+      (tripIds: number[]) => deleteQuadsOrfaos(tipoQuad, tripIds),
+      "Erro ao limpar quadrinhos de inativos"
+   );
 
-/**
- * Limpar quadrinhos órfãos (de tripulantes desativados) por seleção parcial.
- * Recebe os IDs dos tripulantes a serem limpos.
- */
-export function useDeleteQuadsOrfaos() {
-   const queryClient = useQueryClient();
+export const useEqualizarQuads = (params: QuadParams) =>
+   useGravarQuads(
+      (ids: number[]) => equalizarQuads(params, ids),
+      "Erro ao equalizar"
+   );
 
-   return useMutation({
-      mutationFn: async (trip_ids: number[]) => {
-         const result = await deleteQuadsOrfaos(trip_ids);
-         if (!result.ok) {
-            throw new Error(
-               result.message || "Erro ao limpar quadrinhos órfãos"
-            );
-         }
-         return result;
-      },
-      onSuccess: () => {
-         queryClient.invalidateQueries({ queryKey: quadKeys.orfaos() });
-         queryClient.invalidateQueries({ queryKey: quadKeys.lists() });
-      },
-   });
-}
+// Estrutura: grupos e quadrinhos
 
-// ========================================
-// Mutations - Gerenciamento da estrutura (Grupo / Tipo / Função)
-// ========================================
+export const useCreateQuadsGroup = () =>
+   useGravarQuads(
+      (data: QuadGroupPayload) => createQuadsGroup(data),
+      "Erro ao criar grupo"
+   );
 
-/**
- * Invalida a estrutura de quadrinhos (tipos) e as listas que dependem dela.
- */
-function useInvalidateQuadsStructure() {
-   const queryClient = useQueryClient();
-   return () => {
-      queryClient.invalidateQueries({ queryKey: quadKeys.types() });
-      queryClient.invalidateQueries({ queryKey: quadKeys.lists() });
-   };
-}
+export const useUpdateQuadsGroup = () =>
+   useGravarQuads(
+      ({ id, data }: { id: number; data: Partial<QuadGroupPayload> }) =>
+         updateQuadsGroup(id, data),
+      "Erro ao salvar grupo"
+   );
 
-export function useCreateQuadsGroup() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: (data: QuadGroupPayload) => createQuadsGroup(data),
-      onSuccess: invalidate,
-   });
-}
+export const useDeleteQuadsGroup = () =>
+   useGravarQuads(
+      (id: number) => deleteQuadsGroup(id),
+      "Erro ao excluir grupo"
+   );
 
-export function useUpdateQuadsGroup() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: ({
-         groupId,
-         data,
-      }: {
-         groupId: number;
-         data: Partial<QuadGroupPayload>;
-      }) => updateQuadsGroup(groupId, data),
-      onSuccess: invalidate,
-   });
-}
+export const useCreateQuadsType = () =>
+   useGravarQuads(
+      ({ groupId, data }: { groupId: number; data: QuadTypePayload }) =>
+         createQuadsType(groupId, data),
+      "Erro ao criar quadrinho"
+   );
 
-export function useDeleteQuadsGroup() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: (groupId: number) => deleteQuadsGroup(groupId),
-      onSuccess: invalidate,
-   });
-}
+export const useUpdateQuadsType = () =>
+   useGravarQuads(
+      ({ id, data }: { id: number; data: Partial<QuadTypePayload> }) =>
+         updateQuadsType(id, data),
+      "Erro ao salvar quadrinho"
+   );
 
-export function useCreateQuadsType() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: ({
-         groupId,
-         data,
-      }: {
-         groupId: number;
-         data: QuadTypePayload;
-      }) => createQuadsType(groupId, data),
-      onSuccess: invalidate,
-   });
-}
-
-export function useUpdateQuadsType() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: ({
-         typeId,
-         data,
-      }: {
-         typeId: number;
-         data: Partial<QuadTypePayload>;
-      }) => updateQuadsType(typeId, data),
-      onSuccess: invalidate,
-   });
-}
-
-export function useDeleteQuadsType() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: (typeId: number) => deleteQuadsType(typeId),
-      onSuccess: invalidate,
-   });
-}
-
-export function useSetQuadsTypeFuncs() {
-   const invalidate = useInvalidateQuadsStructure();
-   return useMutation({
-      mutationFn: ({ typeId, funcs }: { typeId: number; funcs: string[] }) =>
-         setQuadsTypeFuncs(typeId, funcs),
-      onSuccess: invalidate,
-   });
-}
+export const useDeleteQuadsType = () =>
+   useGravarQuads(
+      (id: number) => deleteQuadsType(id),
+      "Erro ao excluir quadrinho"
+   );

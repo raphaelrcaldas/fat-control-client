@@ -24,8 +24,7 @@ import {
    type OperacaoUpdate,
    type OperacaoPessoalIn,
 } from "services/routes/ops/operacoes";
-import { ApiError } from "services/Api";
-import type { ApiResult } from "@/types/api";
+import { exigirOk } from "services/Api";
 
 export const operacaoKeys = {
    all: ["operacoes"] as const,
@@ -90,16 +89,6 @@ export function usePessoal(id: number) {
 // --------------------------------------------------------------------------- //
 // Mutations
 // --------------------------------------------------------------------------- //
-/** Recusa da API vira erro lançado, com os campos recusados. As mutations de uma
- *  operação releem também na recusa: ela costuma ser dado velho em tela. */
-async function exigirOk<T>(pedido: Promise<ApiResult<T>>, falha: string) {
-   const result = await pedido;
-   if (!result.ok) {
-      throw new ApiError(result.message || falha, result.errors);
-   }
-   return result;
-}
-
 export function useCreateOperacao() {
    const queryClient = useQueryClient();
    return useMutation({

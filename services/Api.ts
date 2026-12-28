@@ -325,3 +325,15 @@ export class ApiError extends Error {
       this.status = status;
    }
 }
+
+/** Recusa da API vira erro lançado, com os campos recusados. */
+export async function exigirOk<T>(
+   pedido: Promise<ApiResult<T>>,
+   falha: string
+) {
+   const result = await pedido;
+   if (!result.ok) {
+      throw new ApiError(result.message || falha, result.errors);
+   }
+   return result;
+}

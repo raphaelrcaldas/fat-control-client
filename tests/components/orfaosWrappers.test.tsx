@@ -140,7 +140,12 @@ describe("quads", () => {
 
    it("identifica o tripulante com o trigrama", () => {
       mocks.quads.data = [orfao];
-      render(<QuadsOrfaosAlert />);
+      render(
+         <QuadsOrfaosAlert
+            params={{ funcao: "mc", tipo_quad: 1 }}
+            contexto="Mecânico"
+         />
+      );
       expect(modalProps().getMilitar(orfao)).toEqual({
          pg: "2S",
          nome: "Nome",
@@ -150,7 +155,12 @@ describe("quads", () => {
 
    it("resultMessage concorda no singular e no plural", () => {
       mocks.quads.data = [orfao];
-      render(<QuadsOrfaosAlert />);
+      render(
+         <QuadsOrfaosAlert
+            params={{ funcao: "mc", tipo_quad: 1 }}
+            contexto="Mecânico"
+         />
+      );
       const { resultMessage } = modalProps();
       expect(resultMessage({ data: { deleted: 1, trips: 1 } })).toEqual({
          count: 1,

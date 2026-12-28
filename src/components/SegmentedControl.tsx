@@ -36,11 +36,10 @@ type SegmentedControlProps<T extends string> = {
  * `<select>` escondia atrás de um clique a informação de qual metade da lista
  * está na tela. O trilho mostra as opções e a escolhida ao mesmo tempo.
  *
- * São RADIOS num `fieldset`, não botões com `aria-pressed`: a decisão está
- * registrada em `QuadsToolbar` — botão de alternância finge escolha única, nada
- * no markup diz que as opções são faces da MESMA pergunta, e o teclado trata
- * cada uma como parada de Tab. Com radios o grupo vira uma parada só e as setas
- * passeiam entre as opções, de graça.
+ * São RADIOS num `fieldset`, não botões com `aria-pressed`: botão de
+ * alternância finge escolha única, nada no markup diz que as opções são faces
+ * da MESMA pergunta, e o teclado trata cada uma como parada de Tab. Com radios
+ * o grupo vira uma parada só e as setas passeiam entre as opções, de graça.
  *
  * A altura sai do `py`, do `p-0.5` e da borda do trilho: 42px no `md` e 34px no
  * `sm`, as mesmas dos inputs Flowbite que costumam ficar ao lado.

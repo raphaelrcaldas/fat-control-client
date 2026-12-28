@@ -36,7 +36,7 @@ interface OrfaosCleanupModalProps<T, R> {
    /** Colunas extras, depois da do militar. */
    columns?: OrfaosColumn<T>[];
    title: string;
-   description: string;
+   description: ReactNode;
    /** Normalmente `mutation.mutateAsync`; rejeita em caso de erro. */
    onDelete: (ids: number[]) => Promise<R>;
    isDeleting: boolean;

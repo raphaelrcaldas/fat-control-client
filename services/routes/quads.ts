@@ -77,7 +77,7 @@ export async function deleteQuad(ids: number[]): Promise<ApiResult<null>> {
 
 // Espelha QuadOrfaoTripInfo do backend: id é sempre presente na resposta
 // de órfãos (diferente de CrewMember.id, que é opcional) e não há campos
-// de função (tripulante desativado).
+// de função.
 export interface QuadOrfaoTrip {
    id: number;
    trig: string;
@@ -95,18 +95,70 @@ export interface QuadsOrfaosDeleteResponse {
 }
 
 export async function getQuadsOrfaos(
+   params: QuadParams,
    signal?: AbortSignal
 ): Promise<QuadsOrfaoEntry[]> {
-   const res = await request("GET", `${quadsRoute}orfaos`, null, null, signal);
+   const res = await request(
+      "GET",
+      `${quadsRoute}orfaos`,
+      null,
+      params,
+      signal
+   );
    const json = await readApiData<ApiResponse<QuadsOrfaoEntry[]>>(res);
    return json.data || [];
 }
 
+/** Só os quadrinhos daquele tipo. */
 export async function deleteQuadsOrfaos(
+   tipo_quad: number,
    trip_ids: number[]
 ): Promise<ApiResult<QuadsOrfaosDeleteResponse>> {
    return parseApiResponse<QuadsOrfaosDeleteResponse>(
-      await request("DELETE", `${quadsRoute}orfaos`, { trip_ids })
+      await request("DELETE", `${quadsRoute}orfaos`, { tipo_quad, trip_ids })
+   );
+}
+
+// ===========================================================================
+// Equalização: a sobra em comum, a mesma quantidade de cada tripulante
+// ===========================================================================
+
+export interface QuadsEqualizacao {
+   /** 0: nada a sugerir. */
+   por_tripulante: number;
+   ids: number[];
+   itens: {
+      trip: CrewMember;
+      total: number;
+      lastros: number;
+      datas: number;
+      /** Última data que sai. */
+      ate: string | null;
+   }[];
+}
+
+export async function getEqualizacao(
+   params: QuadParams,
+   signal?: AbortSignal
+): Promise<QuadsEqualizacao> {
+   const res = await request(
+      "GET",
+      `${quadsRoute}equalizacao`,
+      null,
+      params,
+      signal
+   );
+   const json = await readApiData<ApiResponse<QuadsEqualizacao>>(res);
+   return json.data!;
+}
+
+/** `ids` é o que a pessoa conferiu: se já não for o que sairia, a API recusa. */
+export async function equalizarQuads(
+   params: QuadParams,
+   ids: number[]
+): Promise<ApiResult<null>> {
+   return parseApiResponse<null>(
+      await request("DELETE", `${quadsRoute}equalizacao`, { ...params, ids })
    );
 }
 
@@ -134,6 +186,8 @@ export interface QuadGroupPayload {
 export interface QuadTypePayload {
    short: string;
    long: string;
+   /** Funções que concorrem; substitui o conjunto inteiro. */
+   funcs: string[];
 }
 
 export interface QuadGroupOut {
@@ -198,14 +252,5 @@ export async function deleteQuadsType(
 ): Promise<ApiResult<null>> {
    return parseApiResponse<null>(
       await request("DELETE", `${quadsRoute}types/${typeId}`)
-   );
-}
-
-export async function setQuadsTypeFuncs(
-   typeId: number,
-   funcs: string[]
-): Promise<ApiResult<QuadTypeOut>> {
-   return parseApiResponse<QuadTypeOut>(
-      await request("PUT", `${quadsRoute}types/${typeId}/funcs`, { funcs })
    );
 }

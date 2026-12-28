@@ -1,7 +1,6 @@
 "use client";
 import clsx from "clsx";
 import Link from "next/link";
-import { Button } from "flowbite-react";
 import { FaSliders } from "react-icons/fa6";
 import { HiOutlineClipboardList } from "react-icons/hi";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
@@ -9,6 +8,7 @@ import { CrewQuadRes } from "services/routes/quads";
 import { DragScrollProps } from "../hooks/useDragScroll";
 import { CrewRow } from "./CrewRow";
 import { QuadsBoardSkeleton } from "./QuadsBoardSkeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 
@@ -185,16 +185,17 @@ function EmptyBoard({ hasTypes }: { hasTypes: boolean }) {
          </p>
          {!hasTypes && (
             <PermBased resource="ops.quadrinhos" requiredPerm="create">
-               <Button
-                  as={Link}
+               <Link
                   href="/ops/quads/gerenciar"
-                  color="light"
-                  size="xs"
-                  className="mt-1 font-semibold"
+                  className={buttonVariants({
+                     variant: "outline",
+                     size: "xs",
+                     className: "mt-1",
+                  })}
                >
-                  <FaSliders className="mr-2 h-4 w-4" />
+                  <FaSliders />
                   Gerenciar quadrinhos
-               </Button>
+               </Link>
             </PermBased>
          )}
       </div>

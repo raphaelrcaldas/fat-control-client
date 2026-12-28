@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { useQuadsContext } from "@/app/(home)/context/quads";
+import { NomeQuadrinho, NomeTripulante } from "./NomeQuadrinho";
 import { QuadsTrip } from "./QuadsTrip";
 import { QuadForm } from "./QuadForm";
 import { QuadPopover } from "./QuadPopover";
@@ -21,6 +23,7 @@ export function CrewRow({
    groupName,
    typeName,
 }: CrewRowProps) {
+   const { quadType } = useQuadsContext();
    const [showForm, setShowForm] = useState(false);
 
    return (
@@ -67,11 +70,19 @@ export function CrewRow({
             </button>
          </PermBased>
 
-         <QuadForm
-            show={showForm}
-            setShow={setShowForm}
-            trip={tripQuadRes.trip}
-         />
+         {showForm && (
+            <QuadForm
+               tripId={tripQuadRes.trip.id!}
+               tipoId={quadType}
+               descricao={
+                  <>
+                     <NomeTripulante trip={tripQuadRes.trip} /> ·{" "}
+                     <NomeQuadrinho grupo={groupName} tipo={typeName} />
+                  </>
+               }
+               onClose={() => setShowForm(false)}
+            />
+         )}
       </div>
    );
 }

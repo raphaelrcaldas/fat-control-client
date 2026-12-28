@@ -1,11 +1,11 @@
 "use client";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { FaSliders } from "react-icons/fa6";
 import { HiOutlineClipboardList } from "react-icons/hi";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { useQuadsContext } from "../../context/quads";
 import { PermBased } from "../../hooks/usePermBased";
-import { useQuads, useQuadsTypes } from "@/hooks/queries";
+import { useFuncoes, useQuads, useQuadsTypes } from "@/hooks/queries";
 import { useDragScroll } from "./hooks/useDragScroll";
 import { useEnsureValidQuadType } from "./hooks/useEnsureValidQuadType";
 import { resolveQuadNames } from "./utils/resolveQuadNames";
@@ -13,8 +13,11 @@ import { sortQuads, QuadOrdem } from "./utils/sortQuads";
 import { QuadsToolbar } from "./components/QuadsToolbar";
 import { QuadsBoard } from "./components/QuadsBoard";
 import { QuadsOrfaosAlert } from "./components/QuadsOrfaosAlert";
+import { QuadsEqualizarAlert } from "./components/QuadsEqualizarAlert";
+import { NomeQuadrinho } from "./components/NomeQuadrinho";
 import { HeaderAction } from "@/components/header/HeaderAction";
 import { PageHeader } from "@/components/header/PageHeader";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 
 export default function QuadPage() {
    const [ordem, setOrdem] = usePersistedState<QuadOrdem>("quads.ordem", "opr");
@@ -55,6 +58,17 @@ export default function QuadPage() {
       [quadsType, quadType]
    );
 
+   const {
+      label,
+      isError: funcoesError,
+      refetch: refetchFuncoes,
+   } = useFuncoes();
+   const contexto = (
+      <>
+         {label(quadFunc)} · <NomeQuadrinho grupo={groupName} tipo={typeName} />
+      </>
+   );
+
    const orderedQuads = useMemo(() => sortQuads(quads, ordem), [quads, ordem]);
 
    const dragProps = useDragScroll();
@@ -92,8 +106,25 @@ export default function QuadPage() {
             loadingTypes={loadingTypes}
          />
 
-         <PermBased resource="ops.quadrinhos" requiredPerm="create">
-            <QuadsOrfaosAlert />
+         {funcoesError && (
+            <StaleNotice
+               role="alert"
+               message="Não foi possível carregar as funções da unidade"
+               onRetry={refetchFuncoes}
+            />
+         )}
+
+         {/* Os dois falam só da função e do quadrinho abertos; a `key` impede
+             que a janela de um passe para o outro. */}
+         <PermBased resource="ops.quadrinhos" requiredPerm="delete">
+            <Fragment key={`${quadFunc}-${quadType}`}>
+               <QuadsOrfaosAlert params={params} contexto={contexto} />
+               <QuadsEqualizarAlert
+                  params={params}
+                  ordem={ordem}
+                  contexto={contexto}
+               />
+            </Fragment>
          </PermBased>
 
          <QuadsBoard

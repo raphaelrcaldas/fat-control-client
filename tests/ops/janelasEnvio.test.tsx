@@ -8,7 +8,6 @@ import {
    render,
    screen,
    waitFor,
-   within,
 } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientDoApp } from "../helpers/queryClientDoApp";
@@ -48,7 +47,7 @@ const montar = (janela: React.ReactNode) =>
       </QueryClientProvider>
    );
 const esc = () => fireEvent.keyDown(document.body, { key: "Escape" });
-const semX = () => expect(screen.queryByLabelText("Close")).toBeNull();
+const semX = () => expect(screen.queryByLabelText("Fechar")).toBeNull();
 
 describe("lista não fecha com a remoção em andamento", () => {
    it("quadrinhos do tripulante", async () => {
@@ -76,16 +75,18 @@ describe("lista não fecha com a remoção em andamento", () => {
       fireEvent.click(
          screen.getByRole("checkbox", { name: /Selecionar todos/ })
       );
-      fireEvent.click(screen.getByRole("button", { name: "Deletar (1)" }));
-      fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
-      await screen.findByText("Deletando…");
+      fireEvent.click(screen.getByRole("button", { name: "Excluir (1)" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Excluir" }), {
+         detail: 0,
+      });
+      await screen.findByText("Processando…");
 
       esc();
       semX();
-      within(screen.getByRole("dialog")).getByText("obs");
+      screen.getByText("obs");
 
       await act(async () => falhar(new Error("falhou")));
-      await screen.findByLabelText("Close");
+      await screen.findAllByLabelText("Fechar");
       esc();
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
    });
@@ -112,7 +113,7 @@ describe("edição de quadrinho aberta sobre a lista", () => {
             typeName="Tipo"
          />
       );
-      const formulario = () => screen.queryByText("Atualizar Quadrinho");
+      const formulario = () => screen.queryByText("Editar quadrinho");
       fireEvent.click(screen.getByRole("button", { name: /ver lista/ }));
       await screen.findByText("obs");
       fireEvent.click(screen.getByRole("button", { name: /^Editar quadr/ }));
@@ -120,53 +121,44 @@ describe("edição de quadrinho aberta sobre a lista", () => {
       fireEvent.change(screen.getByDisplayValue("obs"), {
          target: { value: "outra" },
       });
-      fireEvent.click(screen.getByRole("button", { name: /^Atualizar$/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
       await waitFor(() => expect(api.updateQuad).toHaveBeenCalled());
       esc();
       expect(formulario()).not.toBeNull();
       expect(document.body.textContent).toContain("Observações");
 
       await act(async () => falhar(new Error("falhou")));
-      await waitFor(() =>
-         expect(screen.getByRole("button", { name: "Fechar" })).toHaveProperty(
-            "disabled",
-            false
-         )
-      );
+      await screen.findByRole("button", { name: "Salvar" });
       esc();
+      fireEvent.click(
+         await screen.findByRole("button", { name: "Descartar" }),
+         { detail: 0 }
+      );
       await waitFor(() => expect(formulario()).toBeNull());
       await screen.findByText("obs");
-      await screen.findByLabelText("Close");
+      await screen.findAllByLabelText("Fechar");
    });
 });
 
 describe("formulário de quadrinho", () => {
-   it("o X próprio trava no envio e volta depois da falha", async () => {
+   it("trava no envio e volta depois da falha", async () => {
       let falhar!: (erro: Error) => void;
       api.addQuad.mockReturnValue(new Promise((_, r) => (falhar = r)));
-      const setShow = vi.fn();
+      const onClose = vi.fn();
       montar(
-         <QuadForm
-            show
-            setShow={setShow}
-            trip={
-               { id: 1, user: { p_g: "cb", nome_guerra: "fulano" } } as never
-            }
-         />
+         <QuadForm tripId={1} tipoId={1} descricao="cb" onClose={onClose} />
       );
-      fireEvent.change(document.querySelector('input[type="date"]')!, {
+      fireEvent.change(screen.getByLabelText(/^Início/), {
          target: { value: "2026-01-02" },
       });
-      fireEvent.click(screen.getByRole("button", { name: /Adicionar$/ }));
-      const x = () => screen.getByRole("button", { name: "Fechar" });
-      await waitFor(() => expect(x()).toHaveProperty("disabled", true));
-      fireEvent.click(x());
+      fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
+      await screen.findByText("Salvando…");
+      semX();
       esc();
-      expect(setShow).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
 
       await act(async () => falhar(new Error("falhou")));
-      await waitFor(() => expect(x()).toHaveProperty("disabled", false));
-      fireEvent.click(x());
-      expect(setShow).toHaveBeenCalledWith(false);
+      await screen.findByLabelText("Fechar");
+      expect(onClose).not.toHaveBeenCalled();
    });
 });

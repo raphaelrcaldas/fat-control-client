@@ -148,6 +148,7 @@ export const SEM_ALTERACAO = "Nenhuma alteração para salvar";
  */
 export function JanelaCadastro<F extends FieldValues>({
    titulo,
+   descricao,
    form,
    novo,
    rotulos,
@@ -163,6 +164,8 @@ export function JanelaCadastro<F extends FieldValues>({
    children,
 }: {
    titulo: ReactNode;
+   /** Embaixo do título: de quem ou de onde é o registro. */
+   descricao?: ReactNode;
    form: UseFormReturn<F>;
    novo: boolean;
    /** Nome de cada campo nas mensagens de erro do servidor. */
@@ -359,6 +362,7 @@ export function JanelaCadastro<F extends FieldValues>({
          >
             <DialogHeader className="px-5 py-3.5">
                <DialogTitle className="sm:text-base">{titulo}</DialogTitle>
+               {descricao && <DialogDescription>{descricao}</DialogDescription>}
             </DialogHeader>
             <DialogBody className="px-5 py-4">
                <form
