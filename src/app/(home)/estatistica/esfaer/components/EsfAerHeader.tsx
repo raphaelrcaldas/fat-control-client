@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { HiOutlineUpload } from "react-icons/hi";
 import { TbChartAreaLine, TbHistory } from "react-icons/tb";
 import { getYearOptions } from "@/../utils/years";
-import { HeaderAction } from "@/components/header/HeaderAction";
 import { PageHeader } from "@/components/header/PageHeader";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import { PermBased } from "../../../hooks/usePermBased";
 
@@ -41,21 +43,31 @@ export function EsfAerHeader({
          </div>
 
          {/* No celular só o Ano, para o cabeçalho caber numa linha. */}
-         <HeaderAction
-            href={`/estatistica/esfaer/historico?ano=${anoRef}`}
-            icon={TbHistory}
-            label="Histórico"
-            variant="outline"
-            className="h-[34px] max-sm:hidden"
-         />
+         <Tooltip content="Histórico">
+            <Link
+               href={`/estatistica/esfaer/historico?ano=${anoRef}`}
+               aria-label="Histórico"
+               className={buttonVariants({
+                  variant: "outline",
+                  size: "icon",
+                  className: "size-[34px] max-sm:hidden",
+               })}
+            >
+               <TbHistory aria-hidden />
+            </Link>
+         </Tooltip>
 
          <PermBased resource="estatistica.esf_aer" requiredPerm="update">
-            <HeaderAction
-               icon={HiOutlineUpload}
-               label="Importar"
-               onClick={onImport}
-               className="h-[34px] max-sm:hidden"
-            />
+            <Tooltip content="Importar">
+               <Button
+                  size="icon"
+                  className="size-[34px] max-sm:hidden"
+                  aria-label="Importar"
+                  onClick={onImport}
+               >
+                  <HiOutlineUpload aria-hidden />
+               </Button>
+            </Tooltip>
          </PermBased>
       </PageHeader>
    );

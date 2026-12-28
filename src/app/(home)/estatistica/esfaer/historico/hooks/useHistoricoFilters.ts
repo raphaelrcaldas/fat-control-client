@@ -3,8 +3,8 @@
 /**
  * Estado dos filtros da view de histórico espelhado na URL (compartilhável):
  * `ano` (ano de referência, SEMPRE explícito — gravado até no primeiro acesso)
- * e `search` (busca do rail de programas). Só a ESCRITA na URL é debounced: o
- * `query` devolvido é o valor cru do input, e o rail filtra com ele a cada
+ * e `search` (busca da lista de esforços). Só a ESCRITA na URL é debounced: o
+ * `query` devolvido é o valor cru do input, e a lista filtra com ele a cada
  * tecla — filtro em array na memória não precisa de debounce, e adiá-lo só
  * atrasaria o feedback. A escrita adiada é de `useCampoDaUrl`.
  */

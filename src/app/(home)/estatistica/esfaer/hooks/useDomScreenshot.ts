@@ -18,6 +18,10 @@ export function useDomScreenshot() {
             const dataUrl = await domToPng(node, {
                backgroundColor: "#ffffff",
                scale: 2,
+               // O que é controle da tela fica fora da imagem.
+               filter: (n) =>
+                  !(n instanceof Element) ||
+                  !n.hasAttribute("data-fora-da-imagem"),
             });
             const link = document.createElement("a");
             link.download = filename;

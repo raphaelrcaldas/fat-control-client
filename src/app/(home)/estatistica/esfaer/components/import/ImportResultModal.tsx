@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { HiOutlineDownload } from "react-icons/hi";
+import { TbPhotoDown } from "react-icons/tb";
 import { minutesToTime, nowDateTimeBR, todayIso } from "@/../utils/dateHandler";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useDomScreenshot } from "../../hooks/useDomScreenshot";
 import type { ResultadoImportacao } from "../../hooks/useEsfAerImport";
@@ -160,26 +161,32 @@ export function ImportResultModal({
             </DialogBody>
             <DialogFooter className="justify-between px-4 max-md:*:flex-none md:px-5">
                {mudou && (
-                  <Button
-                     variant="outline"
-                     size="sm"
-                     className="h-[34px]"
-                     onClick={() =>
-                        capture(
-                           imagemRef.current,
-                           `esfaer-importacao-${result.ano_ref}-${todayIso()}.png`
-                        )
-                     }
-                     disabled={isCapturing}
-                     aria-busy={isCapturing}
+                  <Tooltip
+                     content={isCapturing ? "Gerando imagem" : "Baixar imagem"}
                   >
-                     {isCapturing ? (
-                        <Spinner />
-                     ) : (
-                        <HiOutlineDownload aria-hidden />
-                     )}
-                     {isCapturing ? "Gerando imagem…" : "Baixar imagem"}
-                  </Button>
+                     <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-[34px]"
+                        aria-label={
+                           isCapturing ? "Gerando imagem" : "Baixar imagem"
+                        }
+                        onClick={() =>
+                           capture(
+                              imagemRef.current,
+                              `esfaer-importacao-${result.ano_ref}-${todayIso()}.png`
+                           )
+                        }
+                        disabled={isCapturing}
+                        aria-busy={isCapturing}
+                     >
+                        {isCapturing ? (
+                           <Spinner />
+                        ) : (
+                           <TbPhotoDown aria-hidden />
+                        )}
+                     </Button>
+                  </Tooltip>
                )}
                <Button size="sm" className="ml-auto h-[34px]" onClick={onClose}>
                   Fechar

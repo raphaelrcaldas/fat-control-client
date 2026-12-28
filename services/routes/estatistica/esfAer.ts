@@ -103,9 +103,8 @@ export async function updateEsfAer(
  * Tipos do endpoint `GET estatistica/esfaer/historico?ano_ref=`.
  * Unidade de tempo SEMPRE em minutos (formatar com `minutesToTime`).
  *
- * `grupo` é string livre (coluna real do backend) — a lista de grupos é
- * DERIVADA dos dados (ver `deriveGrupos` em `historico/utils.ts`) e grupos
- * desconhecidos recebem cor/paleta de fallback (`historico/constants.ts`).
+ * `grupo` é string livre (coluna real do backend): a tela deriva os grupos dos
+ * dados.
  */
 
 export interface HistPoint {

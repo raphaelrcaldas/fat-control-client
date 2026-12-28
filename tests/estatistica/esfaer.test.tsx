@@ -521,6 +521,17 @@ describe("importação", () => {
 
    it("confere sozinha e só habilita o envio sem erro", async () => {
       await abrirImportacao();
+      // No cabeçalho, só os ícones; o Histórico é link e leva o ano.
+      expect(
+         document.querySelector('header [aria-label="Importar"]').textContent
+      ).toBe("");
+      const historico = document.querySelector(
+         'header a[aria-label="Histórico"]'
+      );
+      expect(historico.textContent).toBe("");
+      expect(historico.getAttribute("href")).toBe(
+         "/estatistica/esfaer/historico?ano=2026"
+      );
 
       await colar(`${linha("SAR")}\n${linha("TÁPIO")}`);
       expect(screen.getByText("2 linhas prontas para importar")).toBeTruthy();
@@ -577,9 +588,11 @@ describe("importação", () => {
       expect(within(janela).getByText("novo")).toBeTruthy();
       expect(within(janela).getByText("removido")).toBeTruthy();
       expect(within(janela).getByText("-01:00")).toBeTruthy();
+      // Só ícone: o nome vem do rótulo acessível.
       expect(
          within(janela).getByRole("button", { name: "Baixar imagem" })
-      ).toBeTruthy();
+            .textContent
+      ).toBe("");
       expect(screen.queryByLabelText("Dados copiados da SAGEM")).toBeNull();
    });
 
