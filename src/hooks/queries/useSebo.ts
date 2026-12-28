@@ -10,7 +10,12 @@ export const seboKeys = {
 export function useSebo(params: GetSeboParams, enabled = true) {
    return useQuery({
       queryKey: seboKeys.list(params),
-      queryFn: ({ signal }) => getSebo(params, signal),
+      // A resposta não traz o ano: com `keepPreviousData`, é ele que diz de
+      // quando é a lista na tela.
+      queryFn: async ({ signal }) => ({
+         itens: await getSebo(params, signal),
+         ano: params.ano,
+      }),
       placeholderData: keepPreviousData,
       enabled,
    });

@@ -1,38 +1,68 @@
 "use client";
-import clsx from "clsx";
-import { Table, TableBody, TableRow, TableCell, Tooltip } from "flowbite-react";
-import { isoDateToString, minutesToTime } from "@/../utils/dateHandler";
-import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
-import type { SeboTripItem } from "services/routes/estatistica/sebo";
-import { INFO_COLUMNS_CONFIG } from "../constants";
-import type { InfoColumn } from "../types";
+import type { KeyboardEvent } from "react";
 import {
+   Table,
+   TableBody,
+   TableCell,
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
+import { Tooltip } from "@/components/ui/tooltip";
+import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
+import { cn } from "@/lib/utils";
+import { isoDateToString, minutesToTime } from "@/../utils/dateHandler";
+import type { SeboTripItem } from "services/routes/estatistica/sebo";
+import { colunasDaFuncao, type InfoColumn } from "../constants";
+import {
+   corOper,
+   getDateBadgeClasses,
+   getDateTooltip,
    getDsvBadgeClasses,
-   getDsvTooltip,
-   getOperBadgeClasses,
 } from "../utils";
-import { SeboTableHeader } from "./SeboTableHeader";
-import { CardDateCell } from "./CardDateCell";
 
-interface SeboTableProps {
-   trips: SeboTripItem[];
-   activeTripId: number | null;
-   onSelect: (tripId: number) => void;
-   infoCols: Record<InfoColumn, boolean>;
-   isPilot: boolean;
-   /** Ano anterior: último voo no lugar do DSV e nenhum cartão. */
-   anoAnterior: boolean;
+/* Colunas fixas da rolagem lateral: quem é à esquerda, Horas à direita. O fundo
+   vem da linha, opaco em todos os estados; no celular, onde a rolagem é a regra,
+   a sombra separa do miolo que passa por baixo. */
+const FIXA_ESQUERDA =
+   "sticky left-0 bg-inherit max-md:shadow-[6px_0_6px_-6px_rgb(0_0_0/0.3)]";
+const FIXA_DIREITA =
+   "sticky right-0 bg-inherit max-md:shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.3)]";
+/* O contorno do foco vai nas células: as fixas, opacas, cobririam o da linha. */
+const FOCO =
+   "outline-hidden focus-visible:[&>td]:shadow-[inset_0_2px_0_var(--primary-600),inset_0_-2px_0_var(--primary-600)] focus-visible:[&>td:first-child]:shadow-[inset_4px_0_0_var(--primary-600),inset_0_2px_0_var(--primary-600),inset_0_-2px_0_var(--primary-600)] focus-visible:[&>td:last-child]:shadow-[inset_-2px_0_0_var(--primary-600),inset_0_2px_0_var(--primary-600),inset_0_-2px_0_var(--primary-600)]";
+const TITULO =
+   "border-b border-slate-200 text-center max-md:sticky max-md:top-0 max-md:z-20";
+
+/** Badge com dica: o mesmo texto vai, oculto, para o leitor de tela. */
+function ComDica({
+   dica,
+   className,
+   children,
+}: {
+   dica: string;
+   className: string;
+   children: React.ReactNode;
+}) {
+   return (
+      <>
+         <Tooltip content={dica}>
+            <span aria-hidden className={className}>
+               {children}
+            </span>
+         </Tooltip>
+         <span className="sr-only">
+            {children}. {dica}
+         </span>
+      </>
+   );
 }
 
-/**
- * Selo do tripulante inativo que voltou ao ranking pelas horas do ano. Só no
- * ano corrente, ao lado das datas que ele explica; num ano anterior a lista
- * já é só de quem voou, e o selo não acrescenta.
- */
-function InativoTag() {
+/** Tripulante inativo que voltou ao ranking pelas horas do ano. */
+function Inativo() {
    return (
-      <span className="ml-1.5 inline-block rounded bg-slate-100 px-1 py-0.5 align-middle text-[10px] leading-none font-semibold text-slate-600">
-         INATIVO
+      <span className="block text-xs font-medium text-slate-600 normal-case lg:ml-1.5 lg:inline-block lg:rounded lg:bg-slate-100 lg:px-1">
+         inativo
       </span>
    );
 }
@@ -44,127 +74,221 @@ export function SeboTable({
    infoCols,
    isPilot,
    anoAnterior,
-}: SeboTableProps) {
-   // Colunas de cartões visíveis: ligadas no toggle e, se exclusivas de
-   // piloto, só quando a função é Piloto. Fonte única para header e corpo.
-   // Validade é estado atual: num ano anterior nenhuma aparece.
-   const visibleCols = anoAnterior
+}: {
+   trips: SeboTripItem[];
+   activeTripId: number | null;
+   /** Sem ele (não há gráfico), a linha não é interativa. */
+   onSelect?: (tripId: number) => void;
+   infoCols: Record<InfoColumn, boolean>;
+   isPilot: boolean;
+   /** Ano anterior: último voo no lugar do DSV e nenhum cartão. */
+   anoAnterior: boolean;
+}) {
+   const colunas = anoAnterior
       ? []
-      : INFO_COLUMNS_CONFIG.filter(
-           (c) => infoCols[c.key] && (isPilot || !c.pilotOnly)
-        );
+      : colunasDaFuncao(isPilot).filter((col) => infoCols[col.key]);
+
+   // Roving tabindex: só a linha ativa entra no Tab; as setas movem a seleção.
+   const teclado = (e: KeyboardEvent<HTMLTableRowElement>, index: number) => {
+      if (e.target !== e.currentTarget) return;
+      const passo = { ArrowDown: 1, ArrowUp: -1, Enter: 0, " ": 0 }[e.key];
+      if (passo === undefined) return;
+      const destino = trips[index + passo];
+      if (!destino) return;
+      e.preventDefault();
+      onSelect(destino.trip_id);
+      const linha = e.currentTarget;
+      const vizinha =
+         passo > 0
+            ? linha.nextElementSibling
+            : passo < 0
+              ? linha.previousElementSibling
+              : linha;
+      (vizinha as HTMLElement | null)?.focus();
+   };
 
    return (
-      <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
+      // Região rolável: nos dois eixos no celular (com os títulos fixos), só de
+      // lado dali para cima. Sem linha focável, ela própria recebe o teclado.
+      <div
+         role="region"
+         aria-label="Tabela do Pau de Sebo"
+         tabIndex={onSelect ? undefined : 0}
+         className="focus-visible:outline-primary-600 min-h-0 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
+         {/* `border-separate`: com borda colapsada o WebKit não leva a borda
+             junto da célula fixa. */}
          <Table
-            hoverable
-            className="text-xs"
-            theme={{ head: { cell: { base: "bg-white" } } }}
+            containerClassName="overflow-visible"
+            className="border-separate border-spacing-0 whitespace-nowrap tabular-nums [--cell-px:--spacing(2)]"
          >
-            <SeboTableHeader
-               visibleCols={visibleCols}
-               anoAnterior={anoAnterior}
-            />
-            <TableBody className="divide-y">
-               {trips.map((trip, index) => (
-                  <TableRow
-                     key={trip.trip_id}
-                     onClick={() => onSelect(trip.trip_id)}
-                     // Roving tabindex: só a linha ativa entra no Tab (senão o
-                     // teclado atravessa dezenas de linhas até o gráfico); as
-                     // setas movem a seleção. `aria-current` porque
-                     // `aria-selected` não é anunciado fora de `role="grid"`.
-                     tabIndex={trip.trip_id === activeTripId ? 0 : -1}
-                     aria-current={trip.trip_id === activeTripId || undefined}
-                     onKeyDown={(event) => {
-                        if (event.target !== event.currentTarget) return;
-                        if (event.key === "Enter" || event.key === " ") {
-                           event.preventDefault();
-                           onSelect(trip.trip_id);
-                           return;
-                        }
-                        const step =
-                           event.key === "ArrowDown"
-                              ? 1
-                              : event.key === "ArrowUp"
-                                ? -1
-                                : 0;
-                        const next = trips[index + step];
-                        if (!step || !next) return;
-                        event.preventDefault();
-                        onSelect(next.trip_id);
-                        const sibling =
-                           step > 0
-                              ? event.currentTarget.nextElementSibling
-                              : event.currentTarget.previousElementSibling;
-                        (sibling as HTMLElement | null)?.focus();
-                     }}
-                     className={clsx(
-                        "group focus-visible:outline-primary-600 cursor-pointer border-l-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2",
-                        trip.trip_id === activeTripId
-                           ? "border-l-primary-500 bg-primary-50! hover:bg-primary-100!"
-                           : "border-l-transparent"
+            <TableHeader>
+               <TableRow>
+                  <TableHead
+                     className={cn(
+                        TITULO,
+                        FIXA_ESQUERDA,
+                        "z-10 w-11 min-w-11 bg-gray-50 text-left max-lg:hidden"
                      )}
                   >
-                     <TableCell className="hidden px-0.5 text-center font-semibold text-slate-700 uppercase lg:table-cell">
-                        {trip.p_g}
-                     </TableCell>
-                     <TableCell className="hidden px-0.5 text-center font-semibold text-nowrap text-slate-800 uppercase lg:table-cell">
-                        {trip.nome_guerra}
-                        {!trip.active && !anoAnterior && <InativoTag />}
-                     </TableCell>
-                     <TableCell
-                        className={clsx(
-                           "sticky left-0 z-10 px-2 text-center font-bold text-nowrap text-slate-900 uppercase transition-colors lg:hidden",
-                           trip.trip_id === activeTripId
-                              ? "bg-primary-50 group-hover:bg-primary-100"
-                              : "bg-white group-hover:bg-gray-50"
+                     PG
+                  </TableHead>
+                  <TableHead
+                     className={cn(
+                        TITULO,
+                        FIXA_ESQUERDA,
+                        "left-11 z-10 bg-gray-50 text-left max-lg:hidden"
+                     )}
+                  >
+                     Nome de guerra
+                  </TableHead>
+                  <TableHead
+                     className={cn(
+                        TITULO,
+                        FIXA_ESQUERDA,
+                        "z-10 bg-gray-50 text-left max-md:z-30 lg:hidden"
+                     )}
+                  >
+                     TRIG
+                  </TableHead>
+                  <TableHead className={TITULO}>OP</TableHead>
+                  <TableHead className={TITULO}>
+                     {anoAnterior ? "ÚLT. VOO" : "DSV"}
+                  </TableHead>
+                  {colunas.map((col) => (
+                     <TableHead key={col.key} className={TITULO}>
+                        {col.label}
+                     </TableHead>
+                  ))}
+                  <TableHead
+                     className={cn(
+                        TITULO,
+                        FIXA_DIREITA,
+                        "z-10 bg-gray-50 text-right max-md:z-30"
+                     )}
+                  >
+                     Horas
+                  </TableHead>
+               </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y-0 text-slate-700 [&_td]:border-b [&_td]:border-slate-200 [&_tr:last-child_td]:border-b-0">
+               {trips.map((trip, index) => {
+                  const ativa = !!onSelect && trip.trip_id === activeTripId;
+                  const selo = !trip.active && !anoAnterior && <Inativo />;
+                  return (
+                     <TableRow
+                        key={trip.trip_id}
+                        data-trip={trip.trip_id}
+                        {...(onSelect && {
+                           onClick: () => onSelect(trip.trip_id),
+                           onKeyDown: (e) => teclado(e, index),
+                           tabIndex: ativa ? 0 : -1,
+                        })}
+                        aria-current={ativa || undefined}
+                        className={cn(
+                           "hover:bg-gray-50",
+                           onSelect && ["cursor-pointer", FOCO],
+                           ativa &&
+                              "bg-primary-50 hover:bg-primary-100 [&>td:first-child]:shadow-[inset_4px_0_0_var(--primary-500)]"
                         )}
                      >
-                        {trip.trig}
-                        {!trip.active && !anoAnterior && <InativoTag />}
-                     </TableCell>
-                     <TableCell className="px-0.5 text-center">
-                        <span className={getOperBadgeClasses(trip.oper)}>
-                           {getOperSigla(trip.oper, isPilot)}
-                        </span>
-                     </TableCell>
-                     <TableCell className="px-0.5 text-center">
-                        {anoAnterior ? (
-                           <span className="font-mono text-xs font-semibold text-slate-700">
-                              {trip.voo.data_ult_voo
-                                 ? isoDateToString(trip.voo.data_ult_voo)
-                                 : "—"}
-                           </span>
-                        ) : (
-                           <Tooltip
-                              content={getDsvTooltip(trip.voo.data_ult_voo)}
-                              theme={{ target: "mx-auto w-fit" }}
+                        <TableCell
+                           className={cn(
+                              FIXA_ESQUERDA,
+                              "z-10 font-semibold uppercase max-lg:hidden"
+                           )}
+                        >
+                           {trip.p_g}
+                        </TableCell>
+                        <TableCell
+                           className={cn(
+                              FIXA_ESQUERDA,
+                              "left-11 z-10 font-semibold text-slate-900 capitalize max-lg:hidden"
+                           )}
+                        >
+                           {trip.nome_guerra}
+                           {selo}
+                        </TableCell>
+                        <TableCell
+                           className={cn(
+                              FIXA_ESQUERDA,
+                              "z-10 font-bold text-slate-900 uppercase lg:hidden"
+                           )}
+                        >
+                           {trip.trig}
+                           {selo}
+                        </TableCell>
+                        <TableCell className="text-center">
+                           <span
+                              className={cn(
+                                 "inline-block rounded px-2 py-0.5 font-bold",
+                                 corOper(trip.oper)
+                              )}
                            >
-                              <span
+                              {getOperSigla(trip.oper, isPilot)}
+                           </span>
+                        </TableCell>
+                        <TableCell className="text-center">
+                           {anoAnterior ? (
+                              trip.voo.data_ult_voo ? (
+                                 isoDateToString(trip.voo.data_ult_voo)
+                              ) : (
+                                 "—"
+                              )
+                           ) : (
+                              <ComDica
+                                 dica={
+                                    trip.voo.data_ult_voo
+                                       ? `Último voo em ${isoDateToString(trip.voo.data_ult_voo)}`
+                                       : "Sem dados de voo"
+                                 }
                                  className={getDsvBadgeClasses(
                                     trip.voo.dsv,
                                     !trip.active || !trip.elegivel_desadaptacao
                                  )}
                               >
-                                 {trip.voo.dsv !== null ? trip.voo.dsv : "—"}
-                              </span>
-                           </Tooltip>
-                        )}
-                     </TableCell>
-                     {visibleCols.map((col) => (
-                        <CardDateCell
-                           key={col.key}
-                           iso={trip.cartoes[col.key]}
-                           label={col.tooltipLabel}
-                           neutro={!trip.active}
-                        />
-                     ))}
-                     <TableCell className="text-primary-700 px-0.5 text-center font-bold">
-                        {minutesToTime(trip.voo.h_ano)}
-                     </TableCell>
-                  </TableRow>
-               ))}
+                                 {trip.voo.dsv ?? "—"}
+                              </ComDica>
+                           )}
+                        </TableCell>
+                        {colunas.map((col) => {
+                           const iso = trip.cartoes[col.key];
+                           const data = iso ? isoDateToString(iso) : "NIL";
+                           const classe = getDateBadgeClasses(
+                              iso,
+                              !trip.active
+                           );
+                           return (
+                              <TableCell key={col.key} className="text-center">
+                                 {/* Inativo: sem "vence em N dias", que só faz
+                                     sentido sob acompanhamento. */}
+                                 {trip.active ? (
+                                    <ComDica
+                                       dica={getDateTooltip(
+                                          iso,
+                                          col.tooltipLabel
+                                       )}
+                                       className={classe}
+                                    >
+                                       {data}
+                                    </ComDica>
+                                 ) : (
+                                    <span className={classe}>{data}</span>
+                                 )}
+                              </TableCell>
+                           );
+                        })}
+                        <TableCell
+                           className={cn(
+                              FIXA_DIREITA,
+                              "z-10 text-right font-bold text-slate-900"
+                           )}
+                        >
+                           {minutesToTime(trip.voo.h_ano)}
+                        </TableCell>
+                     </TableRow>
+                  );
+               })}
             </TableBody>
          </Table>
       </div>

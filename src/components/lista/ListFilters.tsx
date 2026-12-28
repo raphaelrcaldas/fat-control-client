@@ -14,7 +14,7 @@ import {
    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useAbaixoDe } from "@/hooks/useAbaixoDe";
+import { useAbaixoDe, type Breakpoint } from "@/hooks/useAbaixoDe";
 import { cn } from "@/lib/utils";
 
 type ListFiltersProps = {
@@ -44,6 +44,11 @@ type ListFiltersProps = {
    resultado: string;
    /** No botão do celular, no lugar de "Filtros": o recorte fora do padrão. */
    resumo?: string;
+   /** Habilita o "Limpar" do painel em tela sem busca nem etiquetas, quando o
+    *  recorte está fora do padrão. */
+   podeLimpar?: boolean;
+   /** Largura abaixo da qual os seletores vão para o painel. */
+   painelAbaixoDe?: Breakpoint;
 };
 
 /**
@@ -62,8 +67,10 @@ export function ListFilters({
    onClear,
    resultado,
    resumo,
+   podeLimpar,
+   painelAbaixoDe = "md",
 }: ListFiltersProps) {
-   const compacto = useAbaixoDe("md");
+   const compacto = useAbaixoDe(painelAbaixoDe);
    const verRef = useRef<HTMLButtonElement>(null);
    const raizRef = useRef<HTMLDivElement>(null);
    const [painelAberto, setPainelAberto] = useState(false);
@@ -169,7 +176,7 @@ export function ListFilters({
                         // O botão se desabilita: sem isto o foco cairia fora.
                         verRef.current?.focus();
                      }}
-                     disabled={!temFiltro}
+                     disabled={!(podeLimpar ?? temFiltro)}
                   >
                      Limpar
                   </Button>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
    act,
    cleanup,
@@ -13,10 +13,11 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
+   compararComMedia,
+   eixoHoras,
    getDateBadgeClasses,
    getDateTooltip,
    getDsvBadgeClasses,
-   renderSeboTooltip,
 } from "@/app/(home)/estatistica/sebo/utils";
 import { useSeboFilters } from "@/app/(home)/estatistica/sebo/hooks/useSeboFilters";
 import SeboPage from "@/app/(home)/estatistica/sebo/page";
@@ -25,12 +26,39 @@ import type { SeboTripItem } from "services/routes/estatistica/sebo";
 
 const mocks = vi.hoisted(() => ({
    getSebo: vi.fn(),
+   funcoes: vi.fn(),
 }));
 vi.mock("services/routes/estatistica/sebo", () => ({ getSebo: mocks.getSebo }));
-vi.mock("next/dynamic", () => ({ default: () => () => null }));
-vi.mock("@/app/(home)/estatistica/sebo/hooks/useSeboDesktop", () => ({
-   useSeboDesktop: () => false,
-}));
+vi.mock("@/hooks/queries/useFuncoes", () => ({ useFuncoes: mocks.funcoes }));
+
+/** Catálogo da organização, como o hook o entrega. */
+function catalogo(cods = ["pil", "mc"], extra = {}) {
+   const nomes: Record<string, string> = { pil: "Piloto", mc: "Mecânico" };
+   const funcoes = cods.map((cod) => ({ cod, nome: nomes[cod] ?? cod }));
+   return {
+      funcoes,
+      codigos: cods,
+      byCod: Object.fromEntries(funcoes.map((f) => [f.cod, f])),
+      label: (cod: string) => cod.toUpperCase(),
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      ...extra,
+   };
+}
+
+/** Largura da janela, em rem, que o `matchMedia` de teste enxerga. */
+let larguraRem = 90;
+
+beforeEach(() => {
+   larguraRem = 90;
+   mocks.funcoes.mockReturnValue(catalogo());
+   vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: larguraRem >= Number(/\d+/.exec(query)![0]),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }));
+});
 
 const trip: SeboTripItem = {
    trip_id: 1,
@@ -58,7 +86,8 @@ afterEach(() => {
    cleanup();
    localStorage.clear();
    vi.useRealTimers();
-   vi.clearAllMocks();
+   vi.unstubAllGlobals();
+   vi.resetAllMocks();
 });
 
 describe("Sebo — validade e conteúdo externo", () => {
@@ -73,7 +102,7 @@ describe("Sebo — validade e conteúdo externo", () => {
       expect(getDateBadgeClasses("2026-09-24")).toContain("bg-red");
    });
    it("dá ao inativo a mesma caixa do badge, sem cor nem cursor de tooltip", () => {
-      const caixa = ["inline-block", "rounded", "px-1.5", "py-1", "font-mono"];
+      const caixa = ["inline-block", "rounded", "px-1.5", "py-0.5"];
       const neutro = getDateBadgeClasses("2020-01-01", true).split(" ");
       expect(neutro).toEqual(expect.arrayContaining(caixa));
       expect(neutro).not.toContain("cursor-help");
@@ -92,19 +121,18 @@ describe("Sebo — validade e conteúdo externo", () => {
       expect(getDsvBadgeClasses(31)).toContain("bg-yellow");
       expect(getDsvBadgeClasses(46)).toContain("bg-red");
    });
-   it("renderiza os campos do tooltip como texto sem criar elementos injetados", () => {
-      const payload = '<img src=x onerror="alert(1)"> & \"teste\"';
-      const container = document.createElement("div");
-      container.innerHTML = renderSeboTooltip(
-         { ...trip, trig: payload, nome_guerra: payload, oper: payload },
-         "",
-         "01:00"
-      );
-      expect(container.querySelector("img")).toBeNull();
-      expect(container.textContent).toContain(payload.toUpperCase());
-      container.innerHTML = renderSeboTooltip(undefined, payload, payload);
-      expect(container.querySelector("img")).toBeNull();
-      expect(container.textContent).toContain(payload);
+   it("compara as horas com a média, sem dividir por zero", () => {
+      expect(compararComMedia(211, 100)).toBe("111% acima da média");
+      expect(compararComMedia(40, 100)).toBe("60% abaixo da média");
+      expect(compararComMedia(100, 100)).toBe("na média");
+      expect(compararComMedia(0, 0)).toBe("na média");
+   });
+   it("marca o eixo em horas cheias, cobrindo barras e tolerância", () => {
+      expect(eixoHoras([15035], 7113, 25)).toEqual({
+         max: 18000,
+         passo: 3000,
+      });
+      expect(eixoHoras([0], 0, 25)).toEqual({ max: 60, passo: 60 });
    });
 });
 
@@ -124,13 +152,13 @@ describe("Sebo — filtros e falhas", () => {
       const { result } = renderFilters();
       await waitFor(() => expect(result.current.trips).toHaveLength(1));
       act(() => {
-         result.current.setOpIn(false);
-         result.current.setOpOp(false);
-         result.current.setOpBa(false);
-         result.current.setOpAl(false);
+         result.current.opers[0].set(false);
+         result.current.opers[1].set(false);
+         result.current.opers[2].set(false);
+         result.current.opers[3].set(false);
       });
       await waitFor(() => expect(result.current.trips).toHaveLength(0));
-      act(() => result.current.setOpOp(true));
+      act(() => result.current.opers[1].set(true));
       await waitFor(() => expect(result.current.trips).toHaveLength(1));
    });
    it("expõe a falha inicial para diferenciá-la de resultado vazio", async () => {
@@ -245,7 +273,7 @@ describe("Sebo — comportamento da página", () => {
       ).not.toBeNull();
       expect(await screen.findByText("20/11/26")).not.toBeNull();
       // Num ano anterior a lista já é só de quem voou: sem selo de inativo.
-      expect(screen.queryByText("INATIVO")).toBeNull();
+      expect(screen.queryByText("inativo")).toBeNull();
       expect(screen.queryByRole("columnheader", { name: "DSV" })).toBeNull();
       expect(screen.queryByRole("columnheader", { name: "CEMAL" })).toBeNull();
       expect(screen.queryByRole("group", { name: "Cartões" })).toBeNull();
@@ -306,32 +334,28 @@ describe("Sebo — comportamento da página", () => {
    it("sem o gráfico na página, o botão não aponta para ele", async () => {
       mocks.getSebo.mockReturnValue(new Promise(() => {}));
       renderPage();
-      const botao = within(
-         screen.getByRole("group", { name: "Gráfico" })
-      ).getByRole("button", { name: "Ocultar" });
+      const botao = screen.getByRole("button", { name: "Gráfico" });
       expect(botao.getAttribute("aria-controls")).toBeNull();
-      expect(botao.getAttribute("aria-expanded")).toBeNull();
       expect(document.getElementById("sebo-grafico")).toBeNull();
    });
-   it("alterna o gráfico pelo painel e guarda a preferência", async () => {
+   it("alterna o gráfico pelo botão e guarda a preferência", async () => {
       mocks.getSebo.mockResolvedValue([trip]);
       renderPage();
       await screen.findByText("Pessoa");
-      const grafico = document.getElementById("sebo-grafico")!;
-      const botao = within(
-         screen.getByRole("group", { name: "Gráfico" })
-      ).getByRole("button", { name: "Ocultar" });
+      const botao = screen.getByRole("button", { name: "Gráfico" });
       expect(botao.getAttribute("aria-controls")).toBe("sebo-grafico");
-      expect(botao.getAttribute("aria-expanded")).toBe("true");
-      expect(grafico.className).toContain("xl:block");
+      expect(botao.getAttribute("aria-pressed")).toBe("true");
+      expect(document.getElementById("sebo-grafico")).not.toBeNull();
 
       fireEvent.click(botao);
-      expect(
-         screen
-            .getByRole("button", { name: "Exibir" })
-            .getAttribute("aria-expanded")
-      ).toBe("false");
-      expect(grafico.className).not.toContain("xl:block");
+      expect(botao.getAttribute("aria-pressed")).toBe("false");
+      expect(botao.getAttribute("aria-controls")).toBeNull();
+      expect(document.getElementById("sebo-grafico")).toBeNull();
+      // As médias continuam à vista, e a linha deixa de ser interativa.
+      expect(screen.getByText("Média")).not.toBeNull();
+      const linha = screen.getByText("Pessoa").closest("tr")!;
+      expect(linha.getAttribute("tabindex")).toBeNull();
+      expect(linha.getAttribute("aria-current")).toBeNull();
       expect(localStorage.getItem("estatistica.seboMostrarGrafico")).toBe(
          "false"
       );
@@ -354,14 +378,14 @@ describe("Sebo — comportamento da página", () => {
       // O cartão do inativo perde o tooltip de vencimento; o do DSV (data do
       // último voo) fica.
       expect(row.textContent).not.toMatch(/vencido há|não informado/);
-      const tooltips = within(row).getAllByTestId("flowbite-tooltip");
-      expect(tooltips).toHaveLength(1);
-      expect(tooltips[0].textContent).toContain("20/09/26");
-      expect(row.textContent).toContain("INATIVO");
+      const dicas = row.querySelectorAll(".sr-only");
+      expect(dicas).toHaveLength(1);
+      expect(dicas[0].textContent).toContain("20/09/26");
+      expect(row.textContent).toContain("inativo");
       // O acompanhamento acabou: DSV alto e cartão vencido ficam sem cor.
-      expect(row.innerHTML).not.toMatch(/bg-(red-600|yellow-400|slate-600)/);
+      expect(row.innerHTML).not.toMatch(/bg-(red-600|yellow-400|slate-200)/);
       const ativa = screen.getByText("Pessoa").closest("tr")!;
-      expect(ativa.textContent).not.toContain("INATIVO");
+      expect(ativa.textContent).not.toContain("inativo");
       expect(ativa.innerHTML).toMatch(/bg-yellow-400/);
       expect(ativa.innerHTML).toMatch(/bg-red-600/);
       expect(ativa.textContent).toMatch(/vencido há/);
@@ -391,7 +415,7 @@ describe("Sebo — comportamento da página", () => {
       renderPage();
       const row = (await screen.findByText("Aluna")).closest("tr")!;
       // Ativa: não é o selo de inativo que tira a cor.
-      expect(row.textContent).not.toContain("INATIVO");
+      expect(row.textContent).not.toContain("inativo");
       expect(within(row).getByText("81").className).not.toMatch(/bg-/);
       // Nem o cinza de "nunca voou": decisão do usuário em 2026-12-12.
       const novata = screen.getByText("Novata").closest("tr")!;
@@ -400,5 +424,152 @@ describe("Sebo — comportamento da página", () => {
       expect(row.innerHTML).toMatch(/bg-red-600/);
       const ativa = screen.getByText("Pessoa").closest("tr")!;
       expect(within(ativa).getByText("80").className).toMatch(/bg-red-600/);
+   });
+});
+
+describe("Sebo — filtros, gráfico e celular", () => {
+   const botao = (nome: string) => screen.getByRole("button", { name: nome });
+   const ultimaConsulta = () => mocks.getSebo.mock.lastCall![0];
+   const escolherFuncao = (value: string) =>
+      fireEvent.change(screen.getByLabelText("Função"), {
+         target: { value },
+      });
+
+   it("oferece O3 só ao piloto, envia a posição e desliga ao trocar de função", async () => {
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      expect(screen.queryByRole("group", { name: "OE" })).toBeNull();
+
+      escolherFuncao("pil");
+      fireEvent.click(botao("O3"));
+      await waitFor(() => expect(ultimaConsulta().pos).toEqual(["O3"]));
+      expect(botao("O3").getAttribute("aria-pressed")).toBe("true");
+
+      escolherFuncao("mc");
+      await waitFor(() => expect(ultimaConsulta().func).toBe("mc"));
+      expect(ultimaConsulta().pos).toBeUndefined();
+      escolherFuncao("pil");
+      expect(botao("O3").getAttribute("aria-pressed")).toBe("false");
+   });
+   it("usa as funções do catálogo e troca a guardada inexistente pela primeira", async () => {
+      localStorage.setItem("estatistica.seboFunc", JSON.stringify("xx"));
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      const funcao = screen.getByLabelText("Função") as HTMLSelectElement;
+      expect([...funcao.options].map((o) => o.text)).toEqual([
+         "Piloto",
+         "Mecânico",
+      ]);
+      expect(funcao.value).toBe("pil");
+      expect(ultimaConsulta().func).toBe("pil");
+      expect(mocks.getSebo).toHaveBeenCalledTimes(1);
+   });
+   it("segue com a função guardada e avisa quando o catálogo falha", async () => {
+      const refetch = vi.fn();
+      mocks.funcoes.mockReturnValue(catalogo([], { isError: true, refetch }));
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      expect(ultimaConsulta().func).toBe("mc");
+      expect(
+         screen.getByText("Não foi possível carregar as funções")
+      ).not.toBeNull();
+      fireEvent.click(botao("Tentar novamente"));
+      expect(refetch).toHaveBeenCalled();
+      // Relendo o catálogo, a lista carregada continua na tela.
+      mocks.funcoes.mockReturnValue(catalogo([], { isLoading: true }));
+      fireEvent.click(botao("Gráfico"));
+      expect(screen.getByText("Pessoa")).not.toBeNull();
+      expect(screen.queryByRole("status")).toBeNull();
+   });
+   it("espera o catálogo antes da primeira consulta", () => {
+      mocks.funcoes.mockReturnValue(catalogo([], { isLoading: true }));
+      renderPage();
+      expect(screen.getByRole("status")).not.toBeNull();
+      expect(mocks.getSebo).not.toHaveBeenCalled();
+   });
+   it("no tablet leva os filtros para o painel e mantém as médias", async () => {
+      larguraRem = 64;
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      expect(screen.getByText("Média")).not.toBeNull();
+      expect(screen.queryByRole("group", { name: "Cartões" })).toBeNull();
+      fireEvent.click(
+         screen.getByRole("button", { name: /^Filtros:\s*IN, OP, BA$/ })
+      );
+      expect(
+         within(await screen.findByRole("dialog")).getByRole("group", {
+            name: "Cartões",
+         })
+      ).not.toBeNull();
+   });
+   it("no celular mostra só a tabela, com o resumo, o painel e o Limpar", async () => {
+      larguraRem = 22;
+      localStorage.setItem("estatistica.seboFunc", JSON.stringify("pil"));
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      expect(screen.queryByText("Média")).toBeNull();
+      expect(document.getElementById("sebo-grafico")).toBeNull();
+      expect(
+         screen.getByText("Pessoa").closest("tr")!.getAttribute("tabindex")
+      ).toBeNull();
+      expect(screen.queryByRole("group", { name: "Cartões" })).toBeNull();
+
+      fireEvent.click(
+         screen.getByRole("button", { name: /^Filtros:\s*IN, PO, PB$/ })
+      );
+      const painel = within(await screen.findByRole("dialog"));
+      const limpar = painel.getByRole("button", { name: "Limpar" });
+      expect(limpar.hasAttribute("disabled")).toBe(true);
+      expect(
+         painel.getByRole("button", { name: "Ver 1 tripulante" })
+      ).not.toBeNull();
+      for (const nome of ["O3", "AL", "IN", "PASS"])
+         fireEvent.click(painel.getByRole("button", { name: nome }));
+      // Com o painel aberto, o botão atrás dele sai da árvore acessível.
+      expect(document.body.textContent).toContain("PO, PB, AL, O3");
+
+      fireEvent.click(limpar);
+      expect(document.body.textContent).toContain("IN, PO, PB");
+      for (const [nome, ligado] of [
+         ["IN", "true"],
+         ["AL", "false"],
+         ["O3", "false"],
+         ["PASS", "false"],
+         ["CEMAL", "true"],
+      ])
+         expect(
+            painel
+               .getByRole("button", { name: nome })
+               .getAttribute("aria-pressed")
+         ).toBe(ligado);
+   });
+   it("diz onde o selecionado está na média e seleciona pelo clique na barra", async () => {
+      mocks.getSebo.mockResolvedValue([
+         trip,
+         {
+            ...trip,
+            trip_id: 2,
+            trig: "DEF",
+            nome_guerra: "Segunda",
+            voo: { ...trip.voo, h_ano: 20 },
+         },
+      ]);
+      renderPage();
+      await screen.findByText("Pessoa");
+      const grafico = document.getElementById("sebo-grafico")!;
+      expect(grafico.textContent).toContain("ABC 01:00, 50% acima da média");
+
+      fireEvent.click(grafico.querySelector('[data-barra="2"]')!);
+      expect(grafico.textContent).toContain("DEF 00:20, 50% abaixo da média");
+      expect(
+         screen.getByText("Segunda").closest("tr")!.getAttribute("aria-current")
+      ).toBe("true");
+      // O desenho não cria paradas de Tab.
+      expect(grafico.querySelectorAll("[tabindex], button")).toHaveLength(0);
    });
 });

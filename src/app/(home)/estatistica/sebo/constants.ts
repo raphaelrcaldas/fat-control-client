@@ -1,7 +1,18 @@
-import type { InfoColumn, InfoColumnConfig } from "./types";
+import type { SeboCartoes } from "services/routes/estatistica/sebo";
 
-/** Configuração data-driven das colunas de cartões (cabeçalho, tooltip, visibilidade). */
-export const INFO_COLUMNS_CONFIG: InfoColumnConfig[] = [
+export type InfoColumn = keyof SeboCartoes;
+
+interface InfoColumnConfig {
+   key: InfoColumn;
+   /** Rótulo curto no cabeçalho e no botão do filtro. */
+   label: string;
+   /** Nome usado na dica de vencimento. */
+   tooltipLabel: string;
+   /** Só existe quando a função é piloto. */
+   pilotOnly?: boolean;
+}
+
+const INFO_COLUMNS: InfoColumnConfig[] = [
    { key: "cemal", label: "CEMAL", tooltipLabel: "CEMAL" },
    { key: "tovn", label: "TOVN", tooltipLabel: "TOVN" },
    { key: "imae", label: "IMAE", tooltipLabel: "IMAE" },
@@ -11,6 +22,14 @@ export const INFO_COLUMNS_CONFIG: InfoColumnConfig[] = [
    { key: "cvi", label: "CVI", tooltipLabel: "CVI", pilotOnly: true },
    { key: "ptai", label: "PTAI", tooltipLabel: "PTAI", pilotOnly: true },
 ];
+
+/** Moldura dos blocos da tela. */
+export const CARTAO =
+   "min-w-0 rounded border border-slate-200 bg-white shadow-sm";
+
+/** Cartões que a função pode exibir. */
+export const colunasDaFuncao = (isPilot: boolean) =>
+   INFO_COLUMNS.filter((col) => isPilot || !col.pilotOnly);
 
 export const defaultInfoCols: Record<InfoColumn, boolean> = {
    cemal: true,
@@ -22,13 +41,3 @@ export const defaultInfoCols: Record<InfoColumn, boolean> = {
    cvi: false,
    ptai: false,
 };
-
-/** Funções de tripulante disponíveis no seletor. */
-export const FUNC_OPTIONS: { value: string; label: string }[] = [
-   { value: "pil", label: "Piloto" },
-   { value: "mc", label: "Mecânico" },
-   { value: "lm", label: "LoadMaster" },
-   { value: "tf", label: "Comissário" },
-   { value: "os", label: "Obs SAR" },
-   { value: "oe", label: "OE" },
-];
