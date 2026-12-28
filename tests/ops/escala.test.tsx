@@ -231,7 +231,9 @@ describe("tela", () => {
       await waitFor(() => expect(screen.queryByText(/^Carregando/)).toBeNull());
    };
    const quadrinho = () =>
-      screen.getByLabelText<HTMLSelectElement>("Quadrinho");
+      screen.getByLabelText<HTMLSelectElement>(/^Quadrinho/, {
+         selector: "select",
+      });
    const clicar = (nome: string | RegExp) =>
       act(async () => {
          fireEvent.click(screen.getByRole("button", { name: nome }));
@@ -242,14 +244,20 @@ describe("tela", () => {
    it("só consulta com quadrinho e função, e a ordem é a do cadastro", async () => {
       await abrir();
       screen.getByText("Escolha o quadrinho e as funções");
-      expect([...quadrinho().options].map((o) => o.text)).toEqual([
-         "Selecione",
-         "Sobreaviso · PRETO",
-         "Nacional · PRETO",
+      expect(
+         [...quadrinho().options].map((o) => [
+            o.closest("optgroup")?.label,
+            o.text,
+         ])
+      ).toEqual([
+         [undefined, "Selecione"],
+         ["SOBREAVISO", "PRETO"],
+         ["NACIONAL", "PRETO"],
       ]);
       await act(async () => {
          fireEvent.change(quadrinho(), { target: { value: "25" } });
       });
+      screen.getByLabelText("Quadrinho · nacional");
       expect(m.escala).not.toHaveBeenCalled();
       await clicar("Loadmaster");
       await clicar("Piloto");

@@ -17,7 +17,8 @@ export function EscalaFilters({
    gravarData,
    fecharPeriodo,
    consultaTipos,
-   tipos,
+   grupos,
+   grupo,
    semTipos,
    funcoes,
    semFuncoes,
@@ -27,7 +28,7 @@ export function EscalaFilters({
    const { date_start, date_end, tipo_quad_id, funcs, sort } = filtros;
 
    return (
-      <div className="grid gap-3 rounded border border-slate-200 bg-white p-3 shadow-sm md:grid-cols-[18.5rem_minmax(0,1fr)_auto]">
+      <div className="grid gap-3 rounded border border-slate-200 bg-white p-3 shadow-sm md:grid-cols-[18.5rem_10rem_minmax(0,1fr)]">
          <div role="group" aria-label="Período" className="space-y-2">
             <span aria-hidden className={cn(ROTULO, "block leading-4")}>
                Período
@@ -57,30 +58,49 @@ export function EscalaFilters({
             </div>
          </div>
 
-         <Field id="escala-quadrinho" label="Quadrinho">
+         <Field
+            id="escala-quadrinho"
+            // O campo fechado mostra só o tipo, e "PRETO" existe em mais de um
+            // grupo.
+            label={
+               <>
+                  Quadrinho
+                  {grupo && (
+                     <span className="font-normal text-slate-600 capitalize">
+                        {" "}
+                        · {grupo.long}
+                     </span>
+                  )}
+               </>
+            }
+         >
             <NativeSelect
                value={tipo_quad_id ?? ""}
-               disabled={!tipos}
+               disabled={!grupos}
                onChange={(e) =>
                   mudar({ tipo_quad_id: Number(e.target.value) || null })
                }
             >
                <option value="">Selecione</option>
-               {tipos?.map(({ id, label }) => (
-                  <option key={id} value={id}>
-                     {label}
-                  </option>
+               {grupos?.map(({ short, long, types }) => (
+                  <optgroup key={short} label={long.toUpperCase()}>
+                     {types.map((tipo) => (
+                        <option key={tipo.id} value={tipo.id}>
+                           {tipo.long.toUpperCase()}
+                        </option>
+                     ))}
+                  </optgroup>
                ))}
             </NativeSelect>
          </Field>
 
-         <div className="space-y-2">
+         <div className="space-y-2 md:justify-self-end">
             <span aria-hidden className={cn(ROTULO, "block leading-4")}>
-               Quem tem menos primeiro
+               Ordem
             </span>
             <SegmentedControl
                sizing="sm"
-               ariaLabel="Quem tem menos primeiro"
+               ariaLabel="Ordem"
                options={[
                   { label: "Quadrinhos", value: "quads_asc" },
                   { label: "Horas de voo", value: "horas_voo" },

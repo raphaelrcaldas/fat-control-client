@@ -170,18 +170,12 @@ export function useEscalaFilters() {
 
    const funcoes = useFuncoes();
    const consultaTipos = useQuadsTypes();
-   const tipos = useMemo(
-      () =>
-         consultaTipos.data
-            ?.filter((grupo) => GRUPOS.has(grupo.short))
-            .flatMap((grupo) =>
-               grupo.types.map((tipo) => ({
-                  id: tipo.id,
-                  // Com o grupo: "preto" existe em mais de um.
-                  label: `${grupo.long.charAt(0).toUpperCase()}${grupo.long.slice(1)} · ${tipo.long.toUpperCase()}`,
-               }))
-            ),
+   const grupos = useMemo(
+      () => consultaTipos.data?.filter((grupo) => GRUPOS.has(grupo.short)),
       [consultaTipos.data]
+   );
+   const grupo = grupos?.find(({ types }) =>
+      types.some(({ id }) => id === filters.tipo_quad_id)
    );
 
    // Só vale o que ainda é opção: o salvo pode ser de outra organização, ou de
@@ -189,15 +183,12 @@ export function useEscalaFilters() {
    const [tentandoFuncoes, setTentandoFuncoes] = useState(false);
    const semFuncoes = funcoes.isError || tentandoFuncoes;
    // Não `isError`: sem dado, ele volta a `false` durante a nova tentativa.
-   const semTipos = !tipos && consultaTipos.errorUpdateCount > 0;
+   const semTipos = !grupos && consultaTipos.errorUpdateCount > 0;
    const filtros: EscalaFiltersState = {
       // De novo aqui: a tela pode atravessar a meia-noite aberta, e o início
       // escolhido pode passar do fim.
       ...clampToToday(filters),
-      tipo_quad_id:
-         !tipos || tipos.some((t) => t.id === filters.tipo_quad_id)
-            ? filters.tipo_quad_id
-            : null,
+      tipo_quad_id: !grupos || grupo ? filters.tipo_quad_id : null,
       funcs:
          semFuncoes || funcoes.isLoading
             ? filters.funcs
@@ -215,10 +206,12 @@ export function useEscalaFilters() {
        *  com um valor que não vale mais. */
       pronto:
          iniciado &&
-         (!!tipos || semTipos) &&
+         (!!grupos || semTipos) &&
          (semFuncoes || !funcoes.isLoading),
       consultaTipos,
-      tipos,
+      grupos,
+      /** Grupo do quadrinho escolhido. */
+      grupo,
       semTipos,
       funcoes,
       semFuncoes,
