@@ -1,5 +1,5 @@
 const USAGE = `
-Auditoria de UI/UX — abre a rota num Chromium real e mede o que foi renderizado.
+Auditoria de UI/UX — abre a rota num navegador real e mede o que foi renderizado.
 
   node tests/audit/audit.mjs --url <url> [opcoes]
 
@@ -9,7 +9,7 @@ Opcoes:
   --token <jwt>          Token de sessao (default: AUDIT_TOKEN ou client/.e2e_token)
   --token-file <path>    Arquivo com o token
   --no-auth              Nao injeta cookie de sessao (telas publicas, ex: login)
-  --breakpoints a,b      Subconjunto de: mobile, tablet, desktop, wide
+  --breakpoints a,b      Subconjunto de: mobile, iphone, tablet, desktop, wide
   --wait <selector>      Espera o seletor antes de medir
   --settle <ms>          Espera adicional apos carregar (default: 1200)
   --actions <json>       Passos ate o estado alvo. Ex: '[{"click":"button"},{"wait":"[role=dialog]"}]'

@@ -28,8 +28,6 @@ export async function runAudit({
       breakpoints: [],
    };
 
-   await session.start();
-
    try {
       for (const breakpoint of breakpoints) {
          const measurement = await measure({
@@ -123,7 +121,12 @@ async function measure({ session, breakpoint, collectors, outDir, logger }) {
       await handle.page.evaluate((eraModal) => {
          const el = document.activeElement;
          if (el instanceof HTMLElement) el.blur();
-         if (!eraModal) window.scrollTo(0, 0);
+         if (eraModal) return;
+         window.scrollTo(0, 0);
+         // O passeio de Tab rola tambem as areas de rolagem internas.
+         for (const area of document.querySelectorAll("*")) {
+            if (area.scrollTop) area.scrollTop = 0;
+         }
       }, alvoEraModal);
       // Um frame para a saida da animacao de fechamento terminar.
       await handle.page.waitForTimeout(250);

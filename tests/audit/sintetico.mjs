@@ -3,7 +3,7 @@
  * Screenshot com dados sinteticos: so o front no ar, sem API.
  *
  *   node tests/audit/sintetico.mjs --url <url> --out <arquivo.png>
- *      [--viewport mobile|tablet|desktop|wide] [--scheme light|dark]
+ *      [--viewport mobile|iphone|tablet|desktop|wide] [--scheme light|dark]
  *      [--mocks <arquivo.json>] [--actions <json>]
  *
  * `--mocks`: { "/fim/da/rota": <conteudo de data> }; rota sem mock devolve [].
@@ -77,7 +77,6 @@ const session = new BrowserSession({
    },
 });
 
-await session.start();
 try {
    const { page } = await session.open(selectBreakpoints([args.viewport])[0]);
    await page.screenshot({ path: args.out });

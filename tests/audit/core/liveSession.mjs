@@ -5,9 +5,9 @@ import { installDomUtils } from "../browser/domUtils.mjs";
  * Adapter do Playwright para o ciclo de refino: em vez de subir um browser,
  * ANEXA num Chromium ja aberto (CDP) e reusa a aba que estiver la.
  *
- * Cumpre o mesmo contrato do `BrowserSession` (`start`/`stop`/`open`), entao o
- * orquestrador nao sabe a diferenca — mas as trocas sao outras, e e por isso
- * que sao duas classes e nao uma com flag:
+ * Cumpre o mesmo contrato do `BrowserSession` (`open`/`stop`), com um
+ * `start` a mais para anexar. As trocas sao outras, e por isso sao duas classes
+ * e nao uma com flag:
  *
  * | | `BrowserSession` (auditoria) | `LiveSession` (refino) |
  * |-|-|-|

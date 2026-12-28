@@ -30,6 +30,7 @@ export const HEURISTICS = {
       bandMinPx: 20,
       bandWidthFactor: 3,
       checkboxMinPx: 20,
+      campoMinPx: 16,
    },
 
    /**

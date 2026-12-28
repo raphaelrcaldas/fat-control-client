@@ -12,6 +12,7 @@ Opcoes:
   --viewport <v>       Nome (mobile|tablet|desktop|wide) ou WxH. Default: desktop
                        Nome = aparelho inteiro (mobile = Galaxy S25, dedo e dpr 3);
                        WxH = so o retangulo, com ponteiro de mouse
+                       iPhone: use o audit.mjs (--breakpoints iphone), no WebKit
   --only <a,b>         So estes coletores. Default: movimento, estouro, espacamento,
                        raios, alvos e paleta
   --all                Todos os coletores disponiveis no peek
@@ -50,6 +51,12 @@ const NAMED_VIEWPORTS = Object.fromEntries(
 
 function parseViewport(value) {
    const named = NAMED_VIEWPORTS[value];
+   // O peek anexa por CDP, que so o Chromium tem.
+   if (named?.motor) {
+      throw new Error(
+         `${value} roda no WebKit: npm run audit:ui -- --url <url> --breakpoints ${value}`
+      );
+   }
    if (named) return { ...named };
 
    const match = /^(\d+)x(\d+)$/.exec(value);

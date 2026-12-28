@@ -1,15 +1,18 @@
 import { chromium } from "@playwright/test";
 import { installDomUtils } from "../browser/domUtils.mjs";
+import { abrirWebkit } from "./webkit.mjs";
 
 /**
  * Adapter do Playwright: e o unico modulo que sabe como um browser e dirigido.
  * O orquestrador (`auditor.mjs`) fala com esta interface — `open(breakpoint)`
  * devolve uma pagina ja no estado a medir.
  *
- * Chromium (nao o firefox do e2e) porque `layout-shift` (CLS) so existe la.
+ * Chromium (nao o firefox do e2e) porque `layout-shift` (CLS) so existe la. O
+ * breakpoint com `motor: "webkit"` abre no motor do Safari. Cada um sobe na
+ * primeira vez em que e pedido.
  */
 export class BrowserSession {
-   #browser = null;
+   #browsers = {};
 
    constructor({
       url,
@@ -29,23 +32,28 @@ export class BrowserSession {
       this.prepare = prepare;
    }
 
-   async start() {
-      this.#browser = await chromium.launch();
-   }
-
    async stop() {
-      await this.#browser?.close();
-      this.#browser = null;
+      const abertos = Object.values(this.#browsers);
+      this.#browsers = {};
+      for (const browser of abertos) await browser.close();
    }
 
    /** Contexto novo por breakpoint: viewport e estado de sessao nao vazam entre medicoes. */
    async open(breakpoint) {
-      const context = await this.#browser.newContext({
+      const { motor = "chromium" } = breakpoint;
+      this.#browsers[motor] ??= await (motor === "webkit"
+         ? abrirWebkit()
+         : chromium.launch());
+      const context = await this.#browsers[motor].newContext({
          viewport: { width: breakpoint.width, height: breakpoint.height },
          // Ponteiro grosso: faz `pointer: coarse` valer, como num tablet real.
          hasTouch: Boolean(breakpoint.touch),
          isMobile: Boolean(breakpoint.touch),
          deviceScaleFactor: breakpoint.dpr ?? 1,
+         userAgent: breakpoint.userAgent,
+         // Os do conteiner do WebKit sao ingles e UTC.
+         locale: "pt-BR",
+         timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
 
       if (this.token) {

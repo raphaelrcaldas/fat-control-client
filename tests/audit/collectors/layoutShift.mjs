@@ -4,6 +4,7 @@
  * E a metrica que prova (ou desmente) a regra de skeleton do projeto: um
  * skeleton "fiel" que ainda produz CLS alto nao esta espelhando o layout real.
  * O observer precisa existir antes do primeiro paint — dai o `initScript`.
+ * So o Chromium mede isto; nos demais `cls` sai `null`, e nao um zero falso.
  */
 export function createLayoutShiftCollector({ goodClsThreshold }) {
    return {
@@ -32,7 +33,11 @@ export function createLayoutShiftCollector({ goodClsThreshold }) {
 
       collect: ({ page }) =>
          page.evaluate(() => ({
-            cls: Math.round((window.__audit_cls ?? 0) * 10000) / 10000,
+            cls: PerformanceObserver.supportedEntryTypes.includes(
+               "layout-shift"
+            )
+               ? Math.round((window.__audit_cls ?? 0) * 10000) / 10000
+               : null,
             shifts: window.__audit_shifts ?? [],
          })),
 
@@ -40,7 +45,9 @@ export function createLayoutShiftCollector({ goodClsThreshold }) {
          rows: [
             [
                "CLS",
-               `${data.cls}${data.cls > goodClsThreshold ? ` (acima de ${goodClsThreshold})` : ""}`,
+               data.cls === null
+                  ? "nao medido (so no Chromium)"
+                  : `${data.cls}${data.cls > goodClsThreshold ? ` (acima de ${goodClsThreshold})` : ""}`,
             ],
          ],
          sections: data.shifts.length

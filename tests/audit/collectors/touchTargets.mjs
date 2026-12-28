@@ -10,12 +10,17 @@
  * sem engordar o layout introduziram bug — halo de pseudo-elemento sobre
  * chips numa lista que quebra linha se sobrepunha ao vizinho e roteava o
  * toque para o item ERRADO. Densidade uniforme vale mais que o alvo maior.
+ *
+ * No toque, mede tambem a LETRA do campo: abaixo de `campoMinPx` o Safari do
+ * iPhone da zoom ao focar. Vem da regra, e nao do efeito, porque o zoom e do
+ * iOS: nem o WebKit do Playwright o reproduz.
  */
 export function createTouchTargetsCollector({
    minPx,
    bandMinPx,
    bandWidthFactor,
    checkboxMinPx,
+   campoMinPx,
 }) {
    const INTERACTIVE =
       "a[href], button, input, select, textarea, [role=button], [role=link], [role=tab], [role=checkbox], [tabindex]:not([tabindex='-1'])";
@@ -23,7 +28,7 @@ export function createTouchTargetsCollector({
    return {
       name: "touchTargets",
 
-      collect: ({ page }) =>
+      collect: ({ page, breakpoint }) =>
          page.evaluate(
             ({
                selector,
@@ -31,14 +36,30 @@ export function createTouchTargetsCollector({
                bandMinPx,
                bandWidthFactor,
                checkboxMinPx,
+               campoMinPx,
             }) => {
                const { selectorOf, visibleElements } = window.__audit;
                const small = [];
+               const camposComZoom = [];
                const bandWidthPx = minPx * bandWidthFactor;
 
                for (const el of visibleElements()) {
                   if (!el.matches(selector)) continue;
                   if (el.matches("input[type=hidden]")) continue;
+
+                  if (
+                     campoMinPx &&
+                     !el.matches(":disabled") &&
+                     el.matches(
+                        "textarea, select, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=file], [type=range], [type=color])"
+                     )
+                  ) {
+                     const letra = parseFloat(getComputedStyle(el).fontSize);
+                     if (letra < campoMinPx)
+                        camposComZoom.push(
+                           `\`${selectorOf(el)}\` — ${letra}px`
+                        );
+                  }
 
                   const rect = el.getBoundingClientRect();
                   const minSide = Math.min(rect.width, rect.height);
@@ -87,6 +108,7 @@ export function createTouchTargetsCollector({
                   minPx,
                   bandMinPx,
                   checkboxMinPx,
+                  camposComZoom,
                   total: small.length,
                   items: small.slice(0, 20),
                };
@@ -97,6 +119,7 @@ export function createTouchTargetsCollector({
                bandMinPx,
                bandWidthFactor,
                checkboxMinPx,
+               campoMinPx: breakpoint.touch ? campoMinPx : 0,
             }
          ),
 
@@ -107,21 +130,32 @@ export function createTouchTargetsCollector({
                `${data.minPx}px (faixa: ${data.bandMinPx}px alt.; checkbox: ${data.checkboxMinPx}px)`,
             ],
             ["Alvos abaixo da regua", data.total],
+            ["Campos que dao zoom no iPhone", data.camposComZoom.length],
          ],
-         sections: data.items.length
-            ? [
-                 {
-                    // A regua vem escrita em cada item: sem isso o achado era
-                    // lido como "faltam 44px" e a correcao virava altura de
-                    // linha inflada. Faixa deve ser corrigida na ALTURA.
-                    title: `Alvos abaixo do minimo (compacto ${data.minPx}px; faixa ${data.bandMinPx}px de altura)`,
-                    items: data.items.map(
-                       (t) =>
-                          `\`${t.selector}\` — ${t.width}x${t.height}px — minimo ${t.floor}px${t.band ? " (faixa: so a altura conta)" : ""} — "${t.label}"`
-                    ),
-                 },
-              ]
-            : [],
+         sections: [
+            ...(data.camposComZoom.length
+               ? [
+                    {
+                       title: `Letra de campo abaixo de ${campoMinPx}px no toque (zoom ao focar)`,
+                       items: data.camposComZoom.slice(0, 20),
+                    },
+                 ]
+               : []),
+            ...(data.items.length
+               ? [
+                    {
+                       // A regua vem escrita em cada item: sem isso o achado era
+                       // lido como "faltam 44px" e a correcao virava altura de
+                       // linha inflada. Faixa deve ser corrigida na ALTURA.
+                       title: `Alvos abaixo do minimo (compacto ${data.minPx}px; faixa ${data.bandMinPx}px de altura)`,
+                       items: data.items.map(
+                          (t) =>
+                             `\`${t.selector}\` — ${t.width}x${t.height}px — minimo ${t.floor}px${t.band ? " (faixa: so a altura conta)" : ""} — "${t.label}"`
+                       ),
+                    },
+                 ]
+               : []),
+         ],
       }),
    };
 }

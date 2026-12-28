@@ -3,7 +3,7 @@
  * Peek — ciclo curto de refino de UI. Composition root.
  *
  * O `audit.mjs` responde "esta tela esta pronta?": sobe um browser limpo, mede
- * quatro breakpoints, grava relatorio. E caro e e para ser — auditoria se faz
+ * cinco breakpoints, grava relatorio. E caro e e para ser — auditoria se faz
  * uma vez, no fim.
  *
  * Este responde "e agora, ficou melhor?", que e a pergunta que se faz vinte

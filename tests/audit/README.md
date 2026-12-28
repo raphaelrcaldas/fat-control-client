@@ -1,9 +1,9 @@
 # Auditoria de UI/UX
 
-Abre uma rota num Chromium real, em vários breakpoints, e mede **o que foi
+Abre uma rota num navegador real, em vários aparelhos, e mede **o que foi
 renderizado** — não o que o código pretendia. O breakpoint `mobile` é o
-**Galaxy S25** (360x780 CSS, dpr 3, dedo), o aparelho de referência do projeto:
-ajuste de mobile se confere nele. Nasceu para dar evidência ao
+**Galaxy S25** (360x780 CSS, dpr 3, dedo) e o `iphone` é o **iPhone 16** no
+WebKit, o motor do Safari: ajuste de mobile se confere nos dois. Nasceu para dar evidência ao
 agente `ui-ux-auditor`, mas roda sozinho.
 
 Serve os três frontends: o alvo é só a URL (`client:4000`, `fatbird:5000`,
@@ -27,6 +27,23 @@ node tests/audit/audit.mjs --help
 Rota protegida precisa de sessão: o token sai de `--token`, de `AUDIT_TOKEN` ou
 de `client/.e2e_token` (o mesmo cookie `token` que os e2e usam para pular o
 login).
+
+### iPhone: o motor do Safari
+
+```bash
+npm run audit:ui -- --url http://localhost:4000/<rota> --breakpoints mobile,iphone
+```
+
+O WebKit roda num contêiner do Podman, com a imagem oficial do Playwright
+(`core/webkit.mjs`): sobe quando o `iphone` é pedido e termina junto com a
+auditoria. Sem a imagem, o erro mostra o `podman pull` a rodar; ao atualizar o
+Playwright, é preciso baixar a da versão nova. O `peek` não tem `iphone`: ele
+anexa por CDP, que só o Chromium oferece.
+
+O deslocamento de layout (CLS) só o Chromium mede. É o motor do Safari, não o
+iOS. Só em aparelho real: zoom ao focar um campo (a
+auditoria acusa a causa, letra abaixo de 16px), teclado virtual, seletor nativo
+de data e a fonte do sistema.
 
 ### O escopo ativo muda a tela — confira ANTES de medir
 
@@ -136,7 +153,7 @@ Um coletor que quebra é registrado como erro e não derruba os demais.
 ## Ciclo curto: `peek.mjs`
 
 `audit.mjs` responde _"esta tela está pronta?"_ — sobe um browser limpo, mede
-quatro breakpoints, grava relatório. É caro porque auditoria se faz uma vez, no
+cinco breakpoints, grava relatório. É caro porque auditoria se faz uma vez, no
 fim.
 
 `peek.mjs` responde _"e agora, ficou melhor?"_ — a pergunta que se faz vinte
@@ -154,7 +171,7 @@ node tests/audit/peek.mjs --help
 | Browser        | sobe e descarta a cada execução | um Chromium persistente (CDP) |
 | Sessão         | cookie de `.e2e_token`          | o login que já está na aba    |
 | Estado da tela | recomeça do zero                | **sobrevive entre execuções** |
-| Viewports      | 4                               | 1, a que você pedir           |
+| Viewports      | 5                               | 1, menos `iphone`             |
 | Saída          | `report.md` + `report.json`     | resumo no terminal + PNG      |
 | Custo típico   | dezenas de segundos             | ~1s                           |
 

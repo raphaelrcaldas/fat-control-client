@@ -1,3 +1,5 @@
+import { devices } from "@playwright/test";
+
 /**
  * `touch` nao e so o tamanho da tela: liga a emulacao de ponteiro grosso (dedo),
  * o que faz `@media (pointer: coarse)` valer na pagina. Ele NAO muda mais a
@@ -6,8 +8,9 @@
  * renderizacao que queremos medir.
  *
  * `mobile` nao e um retangulo generico: e o **Galaxy S25** (360x780 CSS, dpr 3),
- * o aparelho de referencia do projeto. Ajuste de mobile se confere nele — outro
- * tamanho responde outra pergunta.
+ * o aparelho de referencia do projeto. O par dele e o `iphone`, no WebKit (motor
+ * do Safari), com a area que sobra entre as barras do Safari. Ajuste de mobile
+ * se confere nos dois — outro tamanho responde outra pergunta.
  *
  * `dpr` importa alem da nitidez do screenshot: em dpr fracionario a borda de 1px
  * cai em meio pixel fisico e o browser a esmaece, entao contraste de hairline
@@ -20,6 +23,16 @@ export const BREAKPOINTS = [
       width: 360,
       height: 780,
       dpr: 3,
+      touch: true,
+   },
+   {
+      name: "iphone",
+      device: "iPhone 16",
+      motor: "webkit",
+      // Tamanho, dpr e toque vem daqui; o `userAgent` e o do Safari do iPhone.
+      userAgent: devices["iPhone 16"].userAgent,
+      ...devices["iPhone 16"].viewport,
+      dpr: devices["iPhone 16"].deviceScaleFactor,
       touch: true,
    },
    { name: "tablet", width: 768, height: 1024, dpr: 2, touch: true },

@@ -2,7 +2,7 @@
 /**
  * Auditoria de UI/UX — composition root.
  *
- * Abre uma rota num Chromium real, em varios breakpoints, e mede o que foi
+ * Abre uma rota num navegador real, em varios aparelhos, e mede o que foi
  * de fato renderizado: escala tipografica, paleta, ritmo de espacamento, raios,
  * medida de linha, alvos de toque, estouro horizontal, hierarquia de titulos,
  * foco por teclado, layout shift e WCAG 2.2 AA (axe-core).
@@ -107,7 +107,7 @@ async function main() {
       initScripts: collectors.map((c) => c.initScript).filter(Boolean),
    });
 
-   await runAudit({
+   const { breakpoints } = await runAudit({
       session,
       breakpoints: selectBreakpoints(args.breakpoints),
       collectors,
@@ -123,6 +123,7 @@ async function main() {
          actions: args.actions,
       },
    });
+   if (breakpoints.every(({ error }) => error)) process.exitCode = 1;
 }
 
 main().catch((error) => {

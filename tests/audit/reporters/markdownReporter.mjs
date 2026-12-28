@@ -16,7 +16,7 @@ export function createMarkdownReporter() {
          push(`# Auditoria de UI — ${report.url}`);
          push();
          push(
-            `${report.timestamp} · Chromium · sessao autenticada: ${report.authenticated ? "sim" : "nao"}`
+            `${report.timestamp} · sessao autenticada: ${report.authenticated ? "sim" : "nao"}`
          );
          if (report.actions?.length)
             push(
