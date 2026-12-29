@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import { HiPlus, HiSearch } from "react-icons/hi";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -7,28 +9,38 @@ import type { FuncType } from "@/constants/tripulantes/funcoes";
 import { tripListOptions } from "@/hooks/queries/useTrips";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { cn } from "@/lib/utils";
+import type { CrewMember, GetTripsParams } from "services/routes/trips";
 
 import { HighlightMatch } from "./HighlightMatch";
 
-export interface SearchTrip {
-   id?: number;
-   trig: string;
-   user: { nome_guerra: string; p_g: string; id_fab?: string | null };
-}
-
-// Botão "Adicionar" que vira campo de busca, com a lista fora do fluxo do card
+// Botão "Adicionar" que vira campo de busca, com a lista fora do fluxo do card.
+// Usado pela etapa de voo e pela tripulação da Ordem de Missão.
 export function InlineTripSearch({
    func,
    funcLabel,
    trigClass,
    assignedIds,
    onAdd,
+   filtros = { per_page: 5, active: true },
+   onde = "nesta etapa",
+   dica = "Digite pelo menos 2 caracteres para buscar",
+   className,
+   botaoClassName,
 }: {
    func: FuncType;
    funcLabel: string;
    trigClass: string;
    assignedIds: Set<number>;
-   onAdd: (trip: SearchTrip) => void;
+   onAdd: (trip: CrewMember) => void;
+   /** O que vai na consulta além do termo. */
+   filtros?: GetTripsParams;
+   /** Completa "Já atribuído …". */
+   onde?: string;
+   /** Texto da lista antes do mínimo de letras. */
+   dica?: string;
+   /** Vai na caixa do campo de busca. */
+   className?: string;
+   botaoClassName?: string;
 }) {
    const [query, setQuery] = useState("");
    const [showSearch, setShowSearch] = useState(false);
@@ -42,17 +54,17 @@ export function InlineTripSearch({
    const buscado = useDebouncedValue(digitado, 300);
    const canSearch = showSearch && digitado.length >= 2 && buscado.length >= 2;
    const { data, isFetching, isError, isPlaceholderData, refetch } = useQuery({
-      ...tripListOptions({ search: buscado, per_page: 5, active: true }),
+      ...tripListOptions({ ...filtros, search: buscado }),
       enabled: canSearch,
       // Sem a lista anterior entre termos, o Base UI perde o destaque e o Enter
       // fecha sem escolher
       placeholderData: keepPreviousData,
    });
-   const jaEsta = (trip: SearchTrip) =>
+   const jaEsta = (trip: CrewMember) =>
       trip.id == null || assignedIds.has(trip.id);
    // Quem já está vai para o fim: o Enter escolhe o primeiro da lista, mesmo
    // desabilitado
-   const results: SearchTrip[] = canSearch
+   const results: CrewMember[] = canSearch
       ? [...(data?.items ?? [])].sort(
            (a, b) => Number(jaEsta(a)) - Number(jaEsta(b))
         )
@@ -80,7 +92,10 @@ export function InlineTripSearch({
             type="button"
             onClick={() => setShowSearch(true)}
             aria-label={`Adicionar tripulante como ${funcLabel}`}
-            className="flex min-h-[26px] w-full items-center justify-center gap-1 border border-dashed border-gray-300 bg-white/50 py-1 text-xs font-medium text-gray-500 transition-colors hover:border-gray-400 hover:bg-white hover:text-gray-600"
+            className={cn(
+               "flex min-h-[26px] w-full items-center justify-center gap-1 border border-dashed border-gray-300 bg-white/50 py-1 text-xs font-medium text-gray-500 transition-colors hover:border-gray-400 hover:bg-white hover:text-gray-600",
+               botaoClassName
+            )}
          >
             <HiPlus className="h-3.5 w-3.5" />
             Adicionar
@@ -89,13 +104,12 @@ export function InlineTripSearch({
    }
 
    return (
-      <CampoBusca<SearchTrip>
+      <CampoBusca<CrewMember>
          id={campoId}
          aria-label={`Buscar tripulante por trigrama, nome ou identidade para ${funcLabel}`}
          placeholder="Trig., nome ou ID"
          icon={HiSearch}
-         // em quatro colunas o cartão é estreito demais para a lupa e o texto
-         className="xl:max-2xl:[&_input]:pl-2 xl:max-2xl:[&_svg]:hidden"
+         className={className}
          value={null}
          onChange={(trip) => {
             onAdd(trip);
@@ -126,11 +140,7 @@ export function InlineTripSearch({
          onRetry={refetch}
          textoFalha="Não foi possível buscar os tripulantes"
          textoDesatualizado="Não foi possível atualizar a busca"
-         textoVazio={
-            canSearch
-               ? "Nenhum tripulante encontrado"
-               : "Digite pelo menos 2 caracteres para buscar"
-         }
+         textoVazio={canSearch ? "Nenhum tripulante encontrado" : dica}
          renderItem={(trip) => (
             <>
                <span
@@ -145,7 +155,7 @@ export function InlineTripSearch({
                   className="min-w-0 flex-1"
                   title={
                      jaEsta(trip)
-                        ? "Já atribuído nesta etapa"
+                        ? `Já atribuído ${onde}`
                         : `Adicionar ${trip.trig} como ${funcLabel}`
                   }
                >

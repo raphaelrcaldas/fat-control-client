@@ -1,7 +1,18 @@
 "use client";
 
-import { memo, useState, useEffect, useCallback, useMemo } from "react";
+import {
+   memo,
+   useState,
+   useEffect,
+   useCallback,
+   useMemo,
+   type ComponentProps,
+} from "react";
 import clsx from "clsx";
+import { DataList } from "@/components/detalhe/DetailSection";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { OrdemMissaoOut } from "services/routes/om/ordens";
 import type { AeronavePublic } from "services/routes/aeronaves";
 import { minutesToTime, timeToMinutes } from "utils/dateHandler";
@@ -14,21 +25,15 @@ import {
  * Componente de input para tempo no formato HH:MM
  * Usa estado local durante edição para evitar "saltos" de cursor
  */
-interface TimeInputProps {
+type TimeInputProps = Omit<
+   ComponentProps<typeof Input>,
+   "value" | "onChange"
+> & {
    value: number; // minutos
    onChange: (minutes: number) => void;
-   disabled?: boolean;
-   placeholder?: string;
-   className?: string;
-}
+};
 
-function TimeInput({
-   value,
-   onChange,
-   disabled,
-   placeholder = "00:00",
-   className,
-}: TimeInputProps) {
+function TimeInput({ value, onChange, ...props }: TimeInputProps) {
    const [displayValue, setDisplayValue] = useState(() => minutesToTime(value));
    const [isFocused, setIsFocused] = useState(false);
 
@@ -89,17 +94,85 @@ function TimeInput({
    };
 
    return (
-      <input
+      <Input
+         {...props}
          type="text"
          inputMode="numeric"
          value={displayValue}
          onChange={handleChange}
          onFocus={handleFocus}
          onBlur={handleBlur}
-         disabled={disabled}
-         placeholder={placeholder}
          maxLength={5}
-         className={className}
+      />
+   );
+}
+
+// Disposição comum à leitura e à edição. Celular: grade de 4 colunas — Nº OM
+// (curto) divide a linha com o documento de referência; descrição na largura
+// toda; aeronave e esforço aéreo meio a meio. No tablet a linha única cortava
+// a descrição; ela só volta no desktop (xl:flex)
+const GRADE = "grid grid-cols-4 gap-x-3 gap-y-3 xl:flex";
+const COLUNAS = {
+   numero: "col-span-1 xl:w-24",
+   docRef: "col-span-3 min-w-0 xl:flex-2",
+   tipo: "col-span-4 min-w-0 xl:flex-3",
+   aeronave: "col-span-2 xl:w-32",
+   esfAer: "col-span-2 xl:w-24",
+};
+
+/** Informações da OM em consulta: texto, não campo travado. Sem `formData`,
+ *  os rótulos esperam os valores (skeleton). */
+export function OrdemInfoLista({
+   formData,
+   erroEsfAer,
+}: {
+   formData?: OrdemMissaoOut;
+   erroEsfAer?: string | null;
+}) {
+   const numero = formData?.numero === "auto" ? "" : formData?.numero;
+   return (
+      <DataList
+         loading={!formData}
+         className={clsx(
+            GRADE,
+            "[&_dd]:text-sm [&_dd]:uppercase [&_dt]:font-semibold [&_dt]:tracking-wide [&_dt]:uppercase"
+         )}
+         items={[
+            {
+               label: "Nº OM",
+               value: numero || "—",
+               className: COLUNAS.numero,
+            },
+            {
+               label: "Documento Referência",
+               value: formData?.doc_ref || "—",
+               className: COLUNAS.docRef,
+            },
+            {
+               label: "Descrição da Missão",
+               value: formData?.tipo || "—",
+               className: COLUNAS.tipo,
+            },
+            {
+               label: "Aeronave",
+               value: formData?.matricula_anv || "—",
+               className: COLUNAS.aeronave,
+            },
+            {
+               label: "Esf. Aéreo",
+               value: (
+                  <>
+                     {minutesToTime(formData?.esf_aer || 0)}
+                     {erroEsfAer && (
+                        <span className="block text-xs font-normal text-red-600 normal-case">
+                           {erroEsfAer}
+                        </span>
+                     )}
+                  </>
+               ),
+               className: COLUNAS.esfAer,
+            },
+         ]}
       />
    );
 }
@@ -144,21 +217,23 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
     */
    const isNumeroEditable = isEditable && formData.status === "aprovada";
 
-   // Celular: grade de 4 colunas — Nº OM (curto) divide a linha com o
-   // documento de referência; descrição na largura toda; aeronave e esforço
-   // aéreo meio a meio. No tablet a linha única cortava
-   // a descrição; ela só volta no desktop (xl:flex)
+   if (!isEditable) {
+      return <OrdemInfoLista formData={formData} erroEsfAer={erroEsfAer} />;
+   }
+
+   const docRefLength = formData.doc_ref?.length ?? 0;
+   const tipoLength = formData.tipo?.length ?? 0;
+   const obrigatorio = { message: "Campo obrigatório" };
+
    return (
-      <div className="grid grid-cols-4 gap-x-3 gap-y-3 xl:flex">
-         <div className="col-span-1 xl:w-24">
-            <label
-               htmlFor="numero-om"
-               className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase"
-            >
-               Nº OM
-            </label>
-            <input
-               id="numero-om"
+      <div
+         className={clsx(
+            GRADE,
+            "[&_label]:tracking-wide [&_label]:text-gray-600 [&_label]:uppercase"
+         )}
+      >
+         <Field id="numero-om" label="Nº OM" className={COLUNAS.numero}>
+            <Input
                type="text"
                value={formData.numero === "auto" ? "" : formData.numero || ""}
                onChange={(e) =>
@@ -173,100 +248,86 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                placeholder="AUTO"
                maxLength={10}
                aria-label="Número da Ordem de Missão"
-               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border-2 border-gray-200 bg-white px-1 py-2 text-center font-mono text-sm text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+               className="px-1 text-center font-mono uppercase"
             />
-         </div>
-         <div className="col-span-3 min-w-0 xl:flex-2">
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
-               Documento Referência
-            </label>
-            <input
+         </Field>
+         <Field
+            id="om-doc-ref"
+            label="Documento Referência"
+            className={COLUNAS.docRef}
+            hint={
+               docRefLength >= 80 && (
+                  <span
+                     className={clsx(
+                        "block text-right",
+                        docRefLength >= 95 ? "text-red-500" : "text-yellow-600"
+                     )}
+                  >
+                     {docRefLength}/100
+                  </span>
+               )
+            }
+         >
+            <Input
                type="text"
                value={formData.doc_ref || ""}
                onChange={(e) =>
-                  onUpdate({
-                     doc_ref: e.target.value.toUpperCase(),
-                  })
+                  onUpdate({ doc_ref: e.target.value.toUpperCase() })
                }
-               disabled={!isEditable}
                placeholder="FIEX-001/2025"
                maxLength={100}
-               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border-2 border-gray-200 bg-white px-2.5 py-2 text-sm text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+               className="uppercase"
             />
-            {isEditable && (formData.doc_ref?.length ?? 0) >= 80 && (
-               <p
-                  className={clsx(
-                     "mt-1 text-right text-xs",
-                     (formData.doc_ref?.length ?? 0) >= 95
-                        ? "text-red-500"
-                        : "text-yellow-600"
-                  )}
-               >
-                  {formData.doc_ref?.length ?? 0}/100
-               </p>
-            )}
-         </div>
-         <div className="col-span-4 min-w-0 xl:flex-3">
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
-               Descrição da Missão
-               <span className="text-red-500">*</span>
-            </label>
-            <input
+         </Field>
+         <Field
+            id="om-descricao"
+            label="Descrição da Missão"
+            required
+            className={COLUNAS.tipo}
+            error={validationErrors?.tipo ? obrigatorio : undefined}
+            hint={
+               tipoLength >= 80 && (
+                  <span
+                     className={clsx(
+                        "block text-right",
+                        tipoLength >= 95 ? "text-red-500" : "text-yellow-600"
+                     )}
+                  >
+                     {tipoLength}/100
+                  </span>
+               )
+            }
+         >
+            <Input
                type="text"
                value={formData.tipo || ""}
                onChange={(e) =>
                   onUpdate({ tipo: e.target.value.toUpperCase() })
                }
-               disabled={!isEditable}
                placeholder="EX: TRANSPORTE DE AUTORIDADE"
                maxLength={100}
-               className={clsx(
-                  "w-full rounded border-2 bg-white px-2.5 py-2 text-sm text-gray-900 uppercase transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
-                  validationErrors?.tipo
-                     ? "border-red-300 focus:border-red-400 focus:ring-red-400"
-                     : "focus:border-primary-400 focus:ring-primary-400 border-gray-200"
-               )}
+               className="uppercase"
             />
-            {isEditable && (formData.tipo?.length ?? 0) >= 80 && (
-               <p
-                  className={clsx(
-                     "mt-1 text-right text-xs",
-                     (formData.tipo?.length ?? 0) >= 95
-                        ? "text-red-500"
-                        : "text-yellow-600"
-                  )}
-               >
-                  {formData.tipo?.length ?? 0}/100
-               </p>
-            )}
-         </div>
-         <div className="col-span-2 xl:w-32">
-            <label
-               htmlFor="om-aeronave"
-               className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase"
-            >
-               Aeronave
-               <span className="text-red-500">*</span>
-            </label>
-            <select
-               id="om-aeronave"
+         </Field>
+         <Field
+            id="om-aeronave"
+            label="Aeronave"
+            required
+            className={COLUNAS.aeronave}
+            error={
+               validationErrors?.matriculaAeronave ? obrigatorio : undefined
+            }
+         >
+            <NativeSelect
                value={formData.matricula_anv || ""}
                onChange={(e) =>
-                  onUpdate({
-                     matricula_anv: e.target.value || "",
-                  })
+                  onUpdate({ matricula_anv: e.target.value || "" })
                }
                disabled={
-                  !isEditable ||
-                  (aeronaves.length === 0 &&
-                     (aeronavesCarregando || aeronavesErro))
+                  aeronaves.length === 0 &&
+                  (aeronavesCarregando || aeronavesErro)
                }
-               className={clsx(
-                  "w-full rounded border-2 bg-white px-2.5 py-2 text-center text-sm text-gray-900 transition-all focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
-                  validationErrors?.matriculaAeronave
-                     ? "border-red-300 focus:border-red-400 focus:ring-red-400"
-                     : "focus:border-primary-400 focus:ring-primary-400 border-gray-200"
-               )}
+               className="text-center"
             >
                <option value="" disabled>
                   {aeronaves.length === 0 && aeronavesCarregando
@@ -280,28 +341,21 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                      {anv.matricula}
                   </option>
                ))}
-            </select>
-         </div>
-         <div className="col-span-2 xl:w-fit">
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-600 uppercase">
-               Esf. Aéreo
-            </label>
+            </NativeSelect>
+         </Field>
+         <Field
+            id="om-esf-aer"
+            label="Esf. Aéreo"
+            className={COLUNAS.esfAer}
+            error={erroEsfAer ? { message: erroEsfAer } : undefined}
+         >
             <TimeInput
                value={formData.esf_aer || 0}
                onChange={(minutes) => onUpdate({ esf_aer: minutes })}
-               disabled={!isEditable}
                placeholder="00:00"
-               className={clsx(
-                  "w-full rounded border-2 bg-white px-2.5 py-2 text-center font-mono text-sm text-gray-900 transition-all placeholder:text-gray-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 xl:w-24",
-                  erroEsfAer
-                     ? "border-red-300 focus:border-red-400 focus:ring-red-400"
-                     : "focus:border-primary-400 focus:ring-primary-400 border-gray-200"
-               )}
+               className="text-center font-mono"
             />
-            {erroEsfAer && (
-               <p className="mt-1 text-xs text-red-500">{erroEsfAer}</p>
-            )}
-         </div>
+         </Field>
       </div>
    );
 });

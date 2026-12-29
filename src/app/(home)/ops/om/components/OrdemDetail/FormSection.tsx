@@ -24,7 +24,7 @@ export function FormSection({
    return (
       <div className="rounded border border-slate-200 bg-white shadow-sm">
          {title && (
-            <div className="border-b border-slate-200 p-4">
+            <div className="border-b border-slate-200 px-4 py-2.5">
                <div className="flex items-center gap-4">
                   <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
                      <div

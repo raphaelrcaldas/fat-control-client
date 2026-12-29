@@ -95,6 +95,10 @@ export const useOrdemForm = ({
       []
    );
 
+   // Os obrigatórios só ficam vermelhos depois de uma aprovação recusada: o
+   // rascunho não os exige
+   const [tentativaFalhou, setTentativaFalhou] = useState(false);
+
    // Estado de modo somente leitura (separado da editabilidade)
    const [modoLeitura, setModoLeitura] = useState(false);
    // OM existente só abre em edição para quem pode gravar (PUT /ops/om/{id});
@@ -179,6 +183,8 @@ export const useOrdemForm = ({
 
       // Atualizar dados originais para detecção de mudanças
       setOriginalData(next);
+      setTentativaFalhou(false);
+      setFormValidationErrors([]);
 
       if (!ordem || isCloning) {
          setModoLeitura(false);
@@ -316,6 +322,7 @@ export const useOrdemForm = ({
       setServerChanged(false);
       setError(null);
       setFormValidationErrors([]);
+      setTentativaFalhou(false);
    };
 
    const updateCamposEspeciais = (campos: CampoEspecial[]) => {
@@ -459,6 +466,7 @@ export const useOrdemForm = ({
 
       // Valida campos obrigatorios das etapas
       const draftValidation = validateDraft();
+      setTentativaFalhou(false);
       if (!draftValidation.isValid) {
          setFormValidationErrors(draftValidation.errors);
          return { success: false };
@@ -497,12 +505,14 @@ export const useOrdemForm = ({
    const validateForApproval = (): boolean => {
       const validation = validateForm();
       setFormValidationErrors(validation.errors);
+      setTentativaFalhou(!validation.isValid);
       return validation.isValid;
    };
 
    // Elaborar (aprovar) ordem
    const handleElaborar = async (): Promise<{ success: boolean }> => {
       const validation = validateForm();
+      setTentativaFalhou(!validation.isValid);
 
       if (!validation.isValid) {
          setFormValidationErrors(validation.errors);
@@ -602,6 +612,7 @@ export const useOrdemForm = ({
       applyServerChange,
       error,
       validationErrors,
+      errosVisiveis: tentativaFalhou ? validationErrors : undefined,
       formValidationErrors,
       hasChanges,
       handleRemoveEtapa,

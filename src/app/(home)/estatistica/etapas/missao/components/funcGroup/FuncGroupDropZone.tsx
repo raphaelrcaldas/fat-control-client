@@ -7,7 +7,7 @@ import { useFuncoes } from "@/hooks/queries";
 import type { DraftAssignedTrip } from "../../context/types";
 import { FuncBordoSelect } from "./FuncBordoSelect";
 import { colorMap, headerColorMap, trigColorMap } from "./funcGroupColors";
-import { InlineTripSearch } from "./InlineTripSearch";
+import { InlineTripSearch } from "@/components/busca/InlineTripSearch";
 
 export function FuncGroupDropZone({
    func,
@@ -149,6 +149,8 @@ export function FuncGroupDropZone({
 
             {!foraDoCatalogo && (
                <InlineTripSearch
+                  // em quatro colunas o cartão é estreito demais para a lupa e o texto
+                  className="xl:max-2xl:[&_input]:pl-2 xl:max-2xl:[&_svg]:hidden"
                   func={func}
                   funcLabel={funcLabel}
                   trigClass={trigColorMap[color] ?? "text-gray-600"}

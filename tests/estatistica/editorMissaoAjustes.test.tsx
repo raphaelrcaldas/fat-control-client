@@ -66,7 +66,7 @@ vi.mock(
 
 import { MissaoEditor } from "@/app/(home)/estatistica/etapas/missao/components/MissaoEditor";
 import { TripulantesSection } from "@/app/(home)/estatistica/etapas/missao/components/TripulantesSection";
-import { InlineTripSearch } from "@/app/(home)/estatistica/etapas/missao/components/funcGroup/InlineTripSearch";
+import { InlineTripSearch } from "@/components/busca/InlineTripSearch";
 import {
    MissaoDraftProvider,
    useMissaoDraft,

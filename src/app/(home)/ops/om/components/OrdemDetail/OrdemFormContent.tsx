@@ -1,16 +1,20 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { Button, Spinner, Alert } from "flowbite-react";
 import {
-   HiExclamationCircle,
    HiDocumentText,
    HiShoppingBag,
    HiTag,
    HiCheckCircle,
 } from "react-icons/hi";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import clsx from "clsx";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import {
+   liberarSaida,
+   useUnsavedChangesGuard,
+} from "@/hooks/useUnsavedChangesGuard";
 import type { OrdemMissaoOut, EtapaOut } from "services/routes/om/ordens";
 import { OrdemBasicInfo } from "./OrdemBasicInfo";
 import { OrdemTripulacao } from "./OrdemTripulacao";
@@ -73,7 +77,7 @@ export function OrdemFormContent({
       serverChanged,
       applyServerChange,
       error,
-      validationErrors,
+      errosVisiveis,
       formValidationErrors,
       handleRemoveEtapa,
       updateEtapa,
@@ -92,7 +96,18 @@ export function OrdemFormContent({
       clearError,
       clearValidationErrors,
       hasChanges,
-   } = useOrdemForm({ ordem, isNew, isCloning, onSave, onDraftCreated });
+   } = useOrdemForm({
+      ordem,
+      isNew,
+      isCloning,
+      // Já gravou: se a volta recarregar a página (depois de um F5), o
+      // navegador não pergunta por alterações pendentes
+      onSave: () => {
+         liberarSaida();
+         onSave();
+      },
+      onDraftCreated,
+   });
 
    const {
       isExporting,
@@ -125,6 +140,21 @@ export function OrdemFormContent({
       null
    );
    const errorContainerRef = useRef<HTMLDivElement>(null);
+   const conteudoRef = useRef<HTMLDivElement>(null);
+   // O "Descartar" some junto com a edição: a janela devolve o foco ao conteúdo
+   const fecharNoConteudo = useRef(false);
+
+   // Sair por link, F5 ou voltar do navegador também pergunta
+   useUnsavedChangesGuard({ enabled: hasChanges });
+
+   // Editar, Cancelar e Recarregar saem da tela com o foco: em vez de cair no
+   // <body>, ele vai para o conteúdo, já redesenhado.
+   const focarConteudoSePerdido = useCallback(() => {
+      setTimeout(() => {
+         if (document.activeElement === document.body)
+            conteudoRef.current?.focus({ preventScroll: true });
+      });
+   }, []);
 
    const doClose = useCallback(() => {
       resetForm();
@@ -145,7 +175,14 @@ export function OrdemFormContent({
       if (isReadOnlyMode === false && !isNew) {
          toggleReadOnlyMode();
       }
-   }, [resetForm, isReadOnlyMode, isNew, toggleReadOnlyMode]);
+      focarConteudoSePerdido();
+   }, [
+      resetForm,
+      isReadOnlyMode,
+      isNew,
+      toggleReadOnlyMode,
+      focarConteudoSePerdido,
+   ]);
 
    const handleCancel = useCallback(() => {
       if (hasChanges) {
@@ -242,6 +279,7 @@ export function OrdemFormContent({
             if (confirmAction === "discard-close") {
                doClose();
             } else {
+               fecharNoConteudo.current = true;
                doCancelEdit();
             }
          },
@@ -333,14 +371,21 @@ export function OrdemFormContent({
             isApproving={isApproving}
             isCancelling={isCancelling}
             onClose={handleClose}
-            onToggleReadOnly={toggleReadOnlyMode}
+            onToggleReadOnly={() => {
+               toggleReadOnlyMode();
+               focarConteudoSePerdido();
+            }}
             onCancelEdit={handleCancel}
             onApprove={handleApproveSubmit}
             onCancelOm={handleCancelSubmit}
          />
 
          {/* Conteudo Scrollavel */}
-         <div className="flex-1 overflow-y-auto">
+         <div
+            ref={conteudoRef}
+            tabIndex={-1}
+            className="flex-1 overflow-y-auto outline-none"
+         >
             <div className="mx-auto p-4">
                <form
                   onSubmit={handleSaveSubmit}
@@ -351,27 +396,28 @@ export function OrdemFormContent({
                       edição local não salva. Fora do bloco de erros porque
                       pode aparecer sozinho, sem erro de API nem de validação. */}
                   {serverChanged && (
-                     <Alert
-                        color="warning"
-                        icon={HiExclamationCircle}
-                        withBorderAccent
-                     >
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                           <span className="text-xs">
-                              {/* No clone, a `ordem` monitorada é a de origem */}
-                              {isCloning
-                                 ? "A OM de origem foi alterada por outro usuário."
-                                 : "Esta OM foi alterada por outro usuário."}
-                           </span>
-                           <Button
-                              color="light"
-                              size="xs"
-                              onClick={applyServerChange}
-                           >
-                              Recarregar
-                           </Button>
-                        </div>
-                     </Alert>
+                     <div role="alert">
+                        <Alert tone="warning">
+                           <div className="flex flex-wrap items-center justify-between gap-3">
+                              <span>
+                                 {/* No clone, a `ordem` monitorada é a de origem */}
+                                 {isCloning
+                                    ? "A OM de origem foi alterada por outro usuário."
+                                    : "Esta OM foi alterada por outro usuário."}
+                              </span>
+                              <Button
+                                 variant="outline"
+                                 size="xs"
+                                 onClick={() => {
+                                    applyServerChange();
+                                    focarConteudoSePerdido();
+                                 }}
+                              >
+                                 Recarregar
+                              </Button>
+                           </div>
+                        </Alert>
+                     </div>
                   )}
 
                   {/* Container de Erros com scroll automatico */}
@@ -386,117 +432,38 @@ export function OrdemFormContent({
                         {/* Erro da API */}
                         {error && (
                            <Alert
-                              color="red"
-                              icon={HiExclamationCircle}
-                              withBorderAccent
+                              tone="danger"
                               onDismiss={clearError}
-                              className={clsx(
-                                 "animate-shake",
-                                 "shadow-lg shadow-red-100"
-                              )}
+                              className="animate-shake shadow-lg shadow-red-100"
                            >
-                              <div className="flex flex-col gap-2">
-                                 <span className="text-xs font-semibold">
-                                    Erro ao processar a operacao
-                                 </span>
-                                 <span className="text-xs whitespace-pre-line">
-                                    {error}
-                                 </span>
-                              </div>
+                              <p className="font-semibold">
+                                 Erro ao processar a operação
+                              </p>
+                              <p className="mt-2 whitespace-pre-line">
+                                 {error}
+                              </p>
                            </Alert>
                         )}
 
                         {/* Erros de validacao */}
                         {formValidationErrors.length > 0 && (
                            <Alert
-                              color="yellow"
-                              icon={HiExclamationCircle}
-                              withBorderAccent
+                              tone="warning"
                               onDismiss={clearValidationErrors}
-                              className={clsx(
-                                 "animate-shake",
-                                 "shadow-lg shadow-yellow-100"
-                              )}
+                              className="animate-shake shadow-lg shadow-yellow-100"
                            >
-                              <div className="flex flex-col gap-3">
-                                 <span className="text-xs font-semibold">
-                                    Corrija os seguintes campos obrigatorios:
-                                 </span>
-                                 <ul
-                                    className={clsx(
-                                       "ml-4 space-y-1.5 text-xs",
-                                       "list-disc marker:text-yellow-600"
-                                    )}
-                                 >
-                                    {formValidationErrors.map((err, idx) => (
-                                       <li key={idx} className="pl-1">
-                                          {err}
-                                       </li>
-                                    ))}
-                                 </ul>
-                              </div>
+                              <p className="font-semibold">
+                                 Corrija os seguintes campos obrigatórios:
+                              </p>
+                              <ul className="mt-3 ml-4 list-disc space-y-1.5 marker:text-yellow-600">
+                                 {formValidationErrors.map((err, idx) => (
+                                    <li key={idx} className="pl-1">
+                                       {err}
+                                    </li>
+                                 ))}
+                              </ul>
                            </Alert>
                         )}
-                     </div>
-                  )}
-
-                  {/* Exportações indisponíveis em rascunho: o documento só
-                      faz sentido após a ordem ser aprovada */}
-                  {isReadOnlyMode && formData.status !== "rascunho" && (
-                     <div className="flex justify-center gap-2 sm:gap-3">
-                        <Button
-                           color="light"
-                           size="sm"
-                           className="px-3 text-xs whitespace-nowrap sm:px-4"
-                           onClick={handleExportDocx}
-                           disabled={isExporting || isSaving || isApproving}
-                           aria-busy={isExporting}
-                        >
-                           {isExporting ? (
-                              <Spinner
-                                 color="primary"
-                                 size="sm"
-                                 className="mr-2"
-                              />
-                           ) : (
-                              <HiDocumentText
-                                 className="mr-2 text-blue-600"
-                                 size={16}
-                              />
-                           )}
-                           {isExporting ? "Gerando…" : "Documento"}
-                        </Button>
-                        <PermBased
-                           resource={"ops.ordem_missao"}
-                           requiredPerm={"create"}
-                        >
-                           <Button
-                              color="light"
-                              size="sm"
-                              className="px-3 text-xs whitespace-nowrap sm:px-4"
-                              onClick={handlePedidoLanche}
-                              disabled={
-                                 isGeneratingLanche || isSaving || isApproving
-                              }
-                              aria-busy={isGeneratingLanche}
-                           >
-                              {isGeneratingLanche ? (
-                                 <Spinner
-                                    color="primary"
-                                    size="sm"
-                                    className="mr-2"
-                                 />
-                              ) : (
-                                 <HiShoppingBag
-                                    className="mr-2 text-yellow-500"
-                                    size={16}
-                                 />
-                              )}
-                              {isGeneratingLanche
-                                 ? "Gerando…"
-                                 : "Pedido de Lanche"}
-                           </Button>
-                        </PermBased>
                      </div>
                   )}
 
@@ -504,12 +471,58 @@ export function OrdemFormContent({
                      title="Informações"
                      accentClass="bg-blue-500"
                      contentClassName="p-4"
+                     action={
+                        // Sempre presente, para a linha do título ter a mesma
+                        // altura na leitura e na edição
+                        <div className="-my-px ml-auto flex h-8 items-center gap-2">
+                           {/* Exportações indisponíveis em rascunho: o documento
+                               só faz sentido após a ordem ser aprovada */}
+                           {isReadOnlyMode &&
+                              formData.status !== "rascunho" && (
+                                 <>
+                                    <HeaderAction
+                                       size="xs"
+                                       variant="outline"
+                                       icon={HiDocumentText}
+                                       iconClassName="text-blue-600"
+                                       label="Documento"
+                                       busy={isExporting}
+                                       busyLabel="Gerando…"
+                                       onClick={handleExportDocx}
+                                       disabled={
+                                          isExporting || isSaving || isApproving
+                                       }
+                                    />
+                                    <PermBased
+                                       resource={"ops.ordem_missao"}
+                                       requiredPerm={"create"}
+                                    >
+                                       <HeaderAction
+                                          size="xs"
+                                          variant="outline"
+                                          icon={HiShoppingBag}
+                                          iconClassName="text-yellow-500"
+                                          label="Pedido de Lanche"
+                                          busy={isGeneratingLanche}
+                                          busyLabel="Gerando…"
+                                          onClick={handlePedidoLanche}
+                                          disabled={
+                                             isGeneratingLanche ||
+                                             isSaving ||
+                                             isApproving
+                                          }
+                                       />
+                                    </PermBased>
+                                 </>
+                              )}
+                        </div>
+                     }
                   >
                      <OrdemBasicInfo
                         formData={formData}
                         isEditable={isEditable}
                         onUpdate={updateFormData}
-                        validationErrors={validationErrors}
+                        validationErrors={errosVisiveis}
                         aeronaves={aeronaves}
                         aeronavesCarregando={aeronavesCarregando}
                         aeronavesErro={aeronavesErro}
@@ -522,7 +535,7 @@ export function OrdemFormContent({
                         onAdd={addTripulante}
                         onRemove={removeTripulante}
                         isEditable={isEditable}
-                        validationErrors={validationErrors}
+                        validationErrors={errosVisiveis}
                      />
                   </FormSection>
 
@@ -580,7 +593,7 @@ export function OrdemFormContent({
                            <button
                               type="button"
                               onClick={() => setIsLabelManagerOpen(true)}
-                              className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-bold tracking-wider uppercase transition-colors"
+                              className="group text-primary-600 hover:text-primary-700 -my-1 flex min-h-[24px] items-center gap-1.5 text-xs font-bold tracking-wider uppercase transition-colors"
                            >
                               <HiTag className="h-4 w-4 transition-transform group-hover:scale-110" />
                               Gerenciar
@@ -686,6 +699,13 @@ export function OrdemFormContent({
             cancelButtonText="Voltar"
             tone={confirmDialog?.tone}
             icon={confirmDialog?.icon}
+            finalFocus={() => {
+               if (!fecharNoConteudo.current) return true;
+               fecharNoConteudo.current = false;
+               // Devolver o elemento focaria o primeiro botão dentro dele
+               conteudoRef.current?.focus({ preventScroll: true });
+               return false;
+            }}
          />
       </div>
    );

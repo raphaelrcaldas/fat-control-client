@@ -8,7 +8,7 @@ import { CampoBusca } from "@/components/busca/CampoBusca";
 import { tripListOptions } from "@/hooks/queries/useTrips";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { cn } from "@/lib/utils";
-import { HighlightMatch } from "@/app/(home)/estatistica/etapas/missao/components/funcGroup/HighlightMatch";
+import { HighlightMatch } from "@/components/busca/HighlightMatch";
 import type { CrewMember } from "services/routes/trips";
 import { sortPilotos } from "../helpers/sessoes";
 import { MAX_PILOTOS, type CrewSearchResult, type DuplaPilot } from "../types";

@@ -68,7 +68,7 @@ export const buildInitialState = (
       // Garantir que esf_aer tenha valor padrão
       const baseOrdem = { ...ordem, esf_aer: ordem.esf_aer ?? 0 };
       formData = isCloning
-         ? { ...baseOrdem, id: 0, status: "rascunho" }
+         ? { ...baseOrdem, id: 0, numero: "auto", status: "rascunho" }
          : baseOrdem;
    }
 

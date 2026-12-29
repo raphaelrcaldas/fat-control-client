@@ -37,6 +37,8 @@ export interface DataItem {
    value: ReactNode;
    /** Ocupa duas colunas (nome completo, e-mail). */
    wide?: boolean;
+   /** Largura própria na grade de quem usa. */
+   className?: string;
 }
 
 /** Dados de um registro em colunas, só leitura. Com `loading`, os rótulos já
@@ -58,8 +60,11 @@ export function DataList({
             className
          )}
       >
-         {items.map(({ label, value, wide }) => (
-            <div key={label} className={cn("min-w-0", wide && "col-span-2")}>
+         {items.map(({ label, value, wide, className }) => (
+            <div
+               key={label}
+               className={cn("min-w-0", wide && "col-span-2", className)}
+            >
                <dt className="text-slate-500">{label}</dt>
                <dd className="mt-0.5 font-semibold wrap-anywhere text-slate-900">
                   {loading ? (

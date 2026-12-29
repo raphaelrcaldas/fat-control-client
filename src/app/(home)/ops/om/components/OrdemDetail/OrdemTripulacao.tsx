@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
+import clsx from "clsx";
 import { type CrewMember } from "services/routes/trips";
 import { type FuncType } from "@/constants/tripulantes";
 import { TripulanteSelect } from "./TripulanteSelect";
@@ -51,7 +52,14 @@ export const OrdemTripulacao = memo(function OrdemTripulacao({
    // somem, então o número de cards varia (4, 5, 6…) e uma grade fixa de 3
    // deixava buraco. Os cards preenchem a linha e só quebram sem 170px.
    return (
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] items-start gap-3">
+      <div
+         className={clsx(
+            "grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] items-start gap-3",
+            isEditable
+               ? "max-sm:grid-cols-1"
+               : "max-sm:grid-cols-2 max-sm:gap-2"
+         )}
+      >
          {funcoes.map((funcao) => {
             const errorKey = REQUIRED_FUNCOES[funcao];
             const isRequired = errorKey !== undefined;

@@ -67,6 +67,10 @@ export function OrdemFormHeader({
    const faltaCampo = hasCamposEspeciaisVazios
       ? "Preencha as ordens especiais vazias"
       : undefined;
+   const mostraAprovar =
+      (isReadOnlyMode || (isEditable && !isCloning)) &&
+      podeMudarStatus &&
+      transicoesStatus.includes("aprovar");
 
    return (
       <DetailHeader
@@ -129,7 +133,8 @@ export function OrdemFormHeader({
          {isEditable && (
             <HeaderAction
                size="xs"
-               variant="outline"
+               // O destaque é de "Aprovar OM"; sem ele, do Salvar
+               variant={mostraAprovar ? "outline" : "default"}
                type="submit"
                form="ordem-form"
                icon={HiSave}
@@ -145,28 +150,28 @@ export function OrdemFormHeader({
             />
          )}
          {/* Ciclo de vida: transições derivadas do status */}
-         {(isReadOnlyMode || (isEditable && !isCloning)) &&
-            podeMudarStatus &&
-            transicoesStatus.includes("aprovar") && (
-               <HeaderAction
-                  size="xs"
-                  icon={HiCheckCircle}
-                  label="Aprovar OM"
-                  busy={isApproving}
-                  busyLabel="Aprovando…"
-                  onClick={onApprove}
-                  disabled={
-                     isApproving ||
-                     (isEditable && (hasCamposEspeciaisVazios || isSaving))
-                  }
-                  title={isEditable ? faltaCampo : undefined}
-               />
-            )}
+         {mostraAprovar && (
+            <HeaderAction
+               size="xs"
+               icon={HiCheckCircle}
+               label="Aprovar OM"
+               busy={isApproving}
+               busyLabel="Aprovando…"
+               onClick={onApprove}
+               disabled={
+                  isApproving ||
+                  (isEditable && (hasCamposEspeciaisVazios || isSaving))
+               }
+               title={isEditable ? faltaCampo : undefined}
+            />
+         )}
          {isReadOnlyMode &&
             podeMudarStatus &&
             transicoesStatus.includes("cancelar") && (
                <HeaderAction
                   size="xs"
+                  variant="outline"
+                  className="border-red-300 text-red-700 hover:bg-red-50"
                   icon={HiBan}
                   label="Cancelar OM"
                   busy={isCancelling}
