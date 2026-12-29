@@ -3,7 +3,7 @@ import type { RelatorioMensal } from "services/routes/estatistica/relatorioMensa
 export const metricasMensais = {
    tvoo: 120,
    diurno: 60,
-   noturno: 30,
+   noturno: 60,
    nvg: 30,
    sem_regime: 0,
    pousos: 2,
@@ -52,7 +52,7 @@ export const relatorioMensalFixture: RelatorioMensal = {
             arr: "12:00:00",
             tvoo: 120,
             diurno: 60,
-            noturno: 30,
+            noturno: 60,
             nvg: 30,
             sem_regime: 0,
             pousos: 2,

@@ -41,13 +41,13 @@ const wrapper = ({ children }: { children: ReactNode }) => (
    </QueryClientProvider>
 );
 describe("dados do mensal", () => {
-   it("preserva todas as funções e os regimes independentes do contrato", () => {
+   it("preserva todas as funções e o NVG como parcela do noturno", () => {
       const data = relatorioMensalSchema.parse(relatorioMensalFixture);
       expect(data.aeronaves.etapas[0].funcoes.map((f) => f.func)).toEqual([
          "lm",
          "ml",
       ]);
-      expect(data.aeronaves.total.noturno).toBe(30);
+      expect(data.aeronaves.total.noturno).toBe(60);
       expect(data.aeronaves.total.nvg).toBe(30);
       expect(data.aeronaves.etapas[0].missao).toBeNull();
       expect(() =>

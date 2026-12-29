@@ -9,7 +9,7 @@ import {
 
 afterEach(cleanup);
 describe("relatório mensal", () => {
-   it("mostra uma etapa com suas funções e mantém NVG separado do noturno", () => {
+   it("mostra uma etapa com suas funções e o NVG como parcela do noturno", () => {
       render(<RelatorioMensalConteudo relatorio={relatorioMensalFixture} />);
       const etapas = within(
          screen.getByRole("region", { name: "Aeronaves: etapas do mês" })
@@ -38,7 +38,7 @@ describe("relatório mensal", () => {
       expect(value("DEP")).toBe("10:00");
       expect(value("PSO")).toBe("12:00");
       expect(value("Função")).toBe("AC, IN");
-      expect(value("Noturno")).toBe("00:30");
+      expect(value("Noturno")).toBe("01:00");
       expect(value("NVG")).toBe("00:30");
       const resumo = screen.getByRole("region", { name: "Resumo do mês" });
       expect(within(resumo).queryByText("Último voo (ANV)")).toBeNull();

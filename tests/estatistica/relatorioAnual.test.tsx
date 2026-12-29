@@ -10,7 +10,7 @@ afterEach(cleanup);
 const metricas = {
    tvoo: 120,
    diurno: 60,
-   noturno: 30,
+   noturno: 60,
    nvg: 30,
    sem_regime: 0,
    pousos: 2,
@@ -45,7 +45,7 @@ const relatorio = {
          ...metricas,
          tvoo: 360,
          diurno: 180,
-         noturno: 90,
+         noturno: 180,
          nvg: 90,
          pousos: 6,
          etapas: 3,
