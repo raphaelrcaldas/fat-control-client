@@ -13,7 +13,8 @@ const MINIMO_PARA_BUSCA = 9;
 
 type SeletorProps<T extends string> = AriaAttributes & {
    id?: string;
-   options: { value: T; label: string }[];
+   /** `cor`: bolinha antes do nome, na lista aberta. */
+   options: { value: T; label: string; cor?: string }[];
    /** Nome do campo: texto quando vazio e nome acessível. */
    label: string;
    /** Texto do campo vazio, quando o nome inteiro não cabe. */
@@ -169,6 +170,13 @@ function Seletor<T extends string>({
                                     <HiCheck className="size-4" />
                                  </SelectPrimitive.ItemIndicator>
                               </span>
+                              {o.cor && (
+                                 <span
+                                    aria-hidden
+                                    className="size-2 shrink-0 rounded-full"
+                                    style={{ backgroundColor: o.cor }}
+                                 />
+                              )}
                               <SelectPrimitive.ItemText>
                                  {o.label}
                               </SelectPrimitive.ItemText>

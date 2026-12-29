@@ -1,6 +1,11 @@
-import { memo, useMemo, useCallback } from "react";
+import { memo, useMemo } from "react";
 import Link from "next/link";
-import { HiDocumentDuplicate, HiTrash } from "react-icons/hi";
+import {
+   HiDocumentDuplicate,
+   HiOutlineClipboardList,
+   HiPlus,
+   HiTrash,
+} from "react-icons/hi";
 import clsx from "clsx";
 import type { OrdemMissaoList, EtapaListItem } from "services/routes/om/ordens";
 import { extractDate } from "utils/dateHandler";
@@ -10,23 +15,21 @@ import {
 } from "@/constants/ops/ordens-missao/status";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Tooltip } from "@/components/ui/tooltip";
 
 interface ListaOrdensProps {
    ordens: OrdemMissaoList[];
-   onCloneOrdem: (ordem: OrdemMissaoList) => void;
-   onDeleteOrdem?: (ordem: OrdemMissaoList) => void;
-   // Empty state contextual: com filtros ativos oferece limpá-los;
-   // sem filtros oferece criar uma nova ordem
+   onDeleteOrdem: (ordem: OrdemMissaoList) => void;
    emptyTitle?: string;
-   hasActiveFilters?: boolean;
+   /** Só com filtros ativos: o vazio passa a oferecer limpá-los. */
    onClearFiltros?: () => void;
-   onCreateOrdem?: () => void;
 }
 
 interface OrdemItemProps {
    ordem: OrdemMissaoList;
-   onCloneOrdem: (ordem: OrdemMissaoList) => void;
-   onDeleteOrdem?: (ordem: OrdemMissaoList) => void;
+   onDeleteOrdem: (ordem: OrdemMissaoList) => void;
 }
 
 function gerarResumoRota(
@@ -59,13 +62,15 @@ function CampoTruncado({
    ordemId,
    valor,
    vazio,
+   className = "w-48",
 }: {
    ordemId: number;
    valor?: string | null;
-   vazio: string;
+   vazio?: string;
+   className?: string;
 }) {
    return (
-      <p className="w-48 truncate text-xs">
+      <p className={clsx("truncate text-xs", className)}>
          {valor ? (
             <Link
                href={`/ops/om/${ordemId}`}
@@ -85,20 +90,11 @@ function CampoTruncado({
 // Componente memoizado para cada item da lista
 const OrdemItem = memo(function OrdemItem({
    ordem,
-   onCloneOrdem,
    onDeleteOrdem,
 }: OrdemItemProps) {
    const resumoRota = useMemo(() => gerarResumoRota(ordem), [ordem]);
 
    const status = statusConfig[ordem.status as StatusType];
-
-   const handleClone = useCallback(() => {
-      onCloneOrdem(ordem);
-   }, [onCloneOrdem, ordem]);
-
-   const handleDelete = useCallback(() => {
-      onDeleteOrdem?.(ordem);
-   }, [onDeleteOrdem, ordem]);
 
    return (
       <div className="focus-within:border-primary-400 hover:border-primary-300 relative overflow-hidden rounded border-y border-r border-gray-200 bg-white py-2.5 pr-3 pl-4 shadow transition-all focus-within:shadow-md hover:shadow-md">
@@ -221,89 +217,103 @@ const OrdemItem = memo(function OrdemItem({
             </div>
             <div className="relative z-10 flex shrink-0 items-center gap-1">
                <PermBased resource={"ops.ordem_missao"} requiredPerm={"create"}>
-                  <button
-                     type="button"
-                     onClick={handleClone}
-                     className="rounded p-1.5 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-500"
-                     title="Clonar missão"
-                     aria-label={`Clonar ordem ${ordem.numero}`}
-                  >
-                     <HiDocumentDuplicate size={20} />
-                  </button>
+                  <Tooltip content="Clonar missão">
+                     {/* Link real: prefetch do Next e abrir em nova aba */}
+                     <Link
+                        href={`/ops/om/${ordem.id}/clonar`}
+                        aria-label={`Clonar ordem ${ordem.numero}`}
+                        className={buttonVariants({
+                           variant: "ghost",
+                           size: "icon",
+                           // 32px: com os 36px do `icon` a rota quebrava
+                           className:
+                              "size-8 text-gray-400 hover:bg-blue-50 hover:text-blue-500",
+                        })}
+                     >
+                        <HiDocumentDuplicate aria-hidden className="size-5" />
+                     </Link>
+                  </Tooltip>
                </PermBased>
-               {onDeleteOrdem && ordem.status === "rascunho" && (
+               {ordem.status === "rascunho" && (
                   <PermBased
                      resource={"ops.ordem_missao"}
                      requiredPerm={"delete"}
                   >
-                     <button
-                        type="button"
-                        onClick={handleDelete}
-                        className="rounded p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
-                        title="Excluir rascunho"
-                        aria-label={`Excluir rascunho ${ordem.numero}`}
-                     >
-                        <HiTrash size={20} />
-                     </button>
+                     <Tooltip content="Excluir rascunho">
+                        <Button
+                           variant="ghost"
+                           size="icon"
+                           className="size-8 text-gray-400 hover:bg-red-50 hover:text-red-500"
+                           onClick={() => onDeleteOrdem(ordem)}
+                           aria-label={`Excluir rascunho ${ordem.numero}`}
+                        >
+                           <HiTrash aria-hidden className="size-5" />
+                        </Button>
+                     </Tooltip>
                   </PermBased>
                )}
             </div>
          </div>
+         {/* No celular as colunas somem: descrição e etiquetas descem */}
+         {(ordem.tipo || ordem.etiquetas?.length > 0) && (
+            <div className="mt-1.5 flex items-center gap-1.5 md:hidden">
+               {ordem.tipo && (
+                  <CampoTruncado
+                     ordemId={ordem.id}
+                     valor={ordem.tipo}
+                     className="min-w-24 flex-1"
+                  />
+               )}
+               <div className="ml-auto flex min-w-0 flex-wrap justify-end gap-1">
+                  {ordem.etiquetas?.map((et) => (
+                     <EtiquetaChip key={et.id} etiqueta={et} size="sm" />
+                  ))}
+               </div>
+            </div>
+         )}
       </div>
    );
 });
 
 export const ListaOrdens = memo(function ListaOrdens({
    ordens,
-   onCloneOrdem,
    onDeleteOrdem,
    emptyTitle = "Nenhuma ordem de missão encontrada",
-   hasActiveFilters = false,
    onClearFiltros,
-   onCreateOrdem,
 }: ListaOrdensProps) {
    // A ordem vem do servidor (`ordem` em `OrdemFilters`): reordenar aqui
    // acertaria a ordem dentro da página e erraria quais OMs caem em cada
    // uma, já que o recorte do `per_page` é feito no banco.
    if (ordens.length === 0) {
       return (
-         <div className="rounded border border-gray-200 bg-white py-16 text-center text-gray-400">
-            <p className="mb-4 text-4xl">✈</p>
-            {hasActiveFilters ? (
-               <>
-                  <p className="text-base text-gray-600">
-                     Nenhum resultado para os filtros aplicados
-                  </p>
-                  {onClearFiltros && (
-                     <button
-                        type="button"
-                        onClick={onClearFiltros}
-                        className="text-primary-600 mt-3 py-1 text-xs font-medium hover:underline"
+         <EmptyState
+            icon={HiOutlineClipboardList}
+            title={
+               onClearFiltros
+                  ? "Nenhum resultado para os filtros aplicados"
+                  : emptyTitle
+            }
+            action={
+               onClearFiltros ? (
+                  <Button variant="outline" size="sm" onClick={onClearFiltros}>
+                     Limpar filtros
+                  </Button>
+               ) : (
+                  <PermBased
+                     resource={"ops.ordem_missao"}
+                     requiredPerm={"create"}
+                  >
+                     <Link
+                        href="/ops/om/nova"
+                        className={buttonVariants({ size: "sm" })}
                      >
-                        Limpar filtros
-                     </button>
-                  )}
-               </>
-            ) : (
-               <>
-                  <p className="text-base text-gray-600">{emptyTitle}</p>
-                  {onCreateOrdem && (
-                     <PermBased
-                        resource={"ops.ordem_missao"}
-                        requiredPerm={"create"}
-                     >
-                        <button
-                           type="button"
-                           onClick={onCreateOrdem}
-                           className="text-primary-600 mt-3 py-1 text-xs font-medium hover:underline"
-                        >
-                           + Criar nova Ordem de Missão
-                        </button>
-                     </PermBased>
-                  )}
-               </>
-            )}
-         </div>
+                        <HiPlus aria-hidden />
+                        Nova Ordem de Missão
+                     </Link>
+                  </PermBased>
+               )
+            }
+         />
       );
    }
 
@@ -313,7 +323,6 @@ export const ListaOrdens = memo(function ListaOrdens({
             <OrdemItem
                key={ordem.id}
                ordem={ordem}
-               onCloneOrdem={onCloneOrdem}
                onDeleteOrdem={onDeleteOrdem}
             />
          ))}

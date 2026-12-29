@@ -79,6 +79,12 @@ export function ListFilters({
    const verRef = useRef<HTMLButtonElement>(null);
    const raizRef = useRef<HTMLDivElement>(null);
    const [painelAberto, setPainelAberto] = useState(false);
+   const mudarPainel = (aberto: boolean) => {
+      // Desmontado sem `blur`, o campo perderia a data ainda em pausa.
+      const foco = document.activeElement as HTMLInputElement | null;
+      if (!aberto && foco?.type === "date") foco.blur();
+      setPainelAberto(aberto);
+   };
 
    // O recorte Ativos/Inativos entra na conta: fechado o painel, o número é a
    // única pista de que a lista não está no padrão.
@@ -169,7 +175,7 @@ export function ListFilters({
 
          <Dialog
             open={comPainel && painelAberto}
-            onOpenChange={setPainelAberto}
+            onOpenChange={(aberto) => mudarPainel(aberto)}
          >
             <DialogContent>
                <DialogHeader>
@@ -195,7 +201,7 @@ export function ListFilters({
                   <Button
                      ref={verRef}
                      size="sm"
-                     onClick={() => setPainelAberto(false)}
+                     onClick={() => mudarPainel(false)}
                   >
                      {resultado}
                   </Button>

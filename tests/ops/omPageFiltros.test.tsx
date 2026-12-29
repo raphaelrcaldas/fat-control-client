@@ -7,6 +7,7 @@ import {
    fireEvent,
    render,
    screen,
+   within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -20,7 +21,7 @@ vi.mock("next/navigation", async () =>
    (await import("../helpers/navegacaoPendente")).moduloNavegacao("/ops/om")
 );
 const { etiquetas, aprovadas } = vi.hoisted(() => ({
-   aprovadas: { placeholder: false },
+   aprovadas: { placeholder: false, total: 0 },
    etiquetas: {
       data: [] as { id: number; nome: string; cor: string }[],
    },
@@ -29,7 +30,11 @@ vi.mock("@/hooks/queries", () => ({
    useEtiquetas: () => etiquetas,
    // A consulta das aprovadas segue `aprovadas`; a dos rascunhos, não.
    useOrdens: (params: { status?: string[] }) => ({
-      data: { items: [], total: 0, pages: 0 },
+      data: {
+         items: [],
+         total: params.status?.[0] === "rascunho" ? 0 : aprovadas.total,
+         pages: 0,
+      },
       isLoading: false,
       isError: false,
       isPlaceholderData:
@@ -48,6 +53,9 @@ vi.mock("@/app/(home)/ops/om/components/ListaOrdens", () => ({
 
 import OrdensMissao from "@/app/(home)/ops/om/page";
 
+/** Largura da janela: `false` é abaixo de `lg`, com os filtros em painel. */
+let largo = true;
+
 // `act` assíncrono: o consumidor da URL suspende enquanto a transição está
 // pendente e o `act` síncrono deixaria o render seguinte para depois.
 const mudar = (el: HTMLElement, value: string) =>
@@ -60,6 +68,13 @@ const consulta = (url: string) => new URLSearchParams(url.split("?")[1] ?? "");
 beforeEach(() => {
    etiquetas.data = [];
    aprovadas.placeholder = false;
+   aprovadas.total = 0;
+   largo = true;
+   vi.stubGlobal("matchMedia", () => ({
+      matches: largo,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }));
    // Só os timers do debounce: o `act` assíncrono precisa do resto vivo.
    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
    reiniciar();
@@ -68,19 +83,46 @@ beforeEach(() => {
 afterEach(() => {
    cleanup();
    vi.useRealTimers();
+   vi.unstubAllGlobals();
 });
 
-function abrir() {
+function montar() {
    render(
       <QueryClientProvider client={new QueryClient()}>
          <OrdensMissao />
       </QueryClientProvider>
    );
-   fireEvent.click(screen.getByRole("button", { name: "Expandir filtros" }));
 }
 
-const inicio = () => screen.getByLabelText("Data Início") as HTMLInputElement;
-const fim = () => screen.getByLabelText("Data Fim") as HTMLInputElement;
+const clicar = (el: HTMLElement) =>
+   act(async () => {
+      fireEvent.click(el);
+   });
+const passar = (ms: number) =>
+   act(async () => {
+      vi.advanceTimersByTime(ms);
+   });
+const botao = (name: string | RegExp) => screen.getByRole("button", { name });
+const periodo = () => botao(/^Período/);
+const busca = () => screen.getByRole("searchbox") as HTMLInputElement;
+const campo = (nome: "Status" | "Etiquetas") =>
+   screen.getByRole("combobox", { name: new RegExp(`^${nome}`) });
+/** O item do seletor só aceita o clique que começou nele. */
+const marcar = (nome: string) =>
+   act(async () => {
+      const item = screen.getByRole("option", { name: nome });
+      fireEvent.pointerDown(item, { pointerType: "mouse" });
+      fireEvent.click(item);
+   });
+
+/** Janela larga, com o balão do período aberto. */
+function abrir() {
+   montar();
+   fireEvent.click(periodo());
+}
+
+const inicio = () => screen.getByLabelText("De") as HTMLInputElement;
+const fim = () => screen.getByLabelText("Até") as HTMLInputElement;
 
 describe("ops/om — datas na URL com a navegação pendente", () => {
    it("a data digitada aparece na hora e só vai à URL quando completa", async () => {
@@ -126,7 +168,7 @@ describe("ops/om — datas na URL com a navegação pendente", () => {
    it("a data entregue pelo campo já vale na tela: selo, 'Limpar' e min do outro campo, antes do commit", async () => {
       abrir();
       expect(screen.queryByText(/^Início:/)).toBeNull();
-      expect(screen.queryByText("Limpar")).toBeNull();
+      expect(screen.queryByText("Limpar filtros")).toBeNull();
 
       await mudar(inicio(), "2026-03-15");
       await act(async () => {
@@ -136,7 +178,7 @@ describe("ops/om — datas na URL com a navegação pendente", () => {
       // A navegação não comitou: a URL comitada ainda é a vazia.
       expect(escritas).toHaveLength(1);
       expect(screen.getByText("Início: 15/03/2026")).toBeTruthy();
-      expect(screen.getByText("Limpar")).toBeTruthy();
+      expect(screen.getByText("Limpar filtros")).toBeTruthy();
       expect(fim().min).toBe("2026-03-15");
    });
 
@@ -149,35 +191,29 @@ describe("ops/om — datas na URL com a navegação pendente", () => {
 });
 
 describe("ops/om — desfazer e acumular antes do commit", () => {
-   const clicar = (el: HTMLElement) =>
-      act(async () => {
-         fireEvent.click(el);
-      });
-
    it("marcar e desmarcar um status antes do commit deixa a URL sem status", async () => {
-      abrir();
+      montar();
 
-      fireEvent.click(screen.getByRole("button", { name: "Status" }));
-      await clicar(screen.getByRole("option", { name: "Aprovada" }));
+      await clicar(campo("Status"));
+      await marcar("Aprovada");
       expect(consulta(escritas.at(-1)!).get("status")).toBe("aprovada");
 
       // Desfaz: a lista volta a `[]`, igual à URL comitada — e mesmo assim
       // precisa ser gravada, senão `status=aprovada` pendente prevalece.
-      await clicar(screen.getByRole("option", { name: "Aprovada" }));
+      await marcar("Aprovada");
       await comitarEAguardar();
 
       expect(consulta(escritas.at(-1)!).has("status")).toBe(false);
    });
 
    it("mudar a data não regrava o status ainda pendente", async () => {
-      abrir();
+      montar();
 
-      fireEvent.click(screen.getByRole("button", { name: "Status" }));
-      await clicar(screen.getByRole("option", { name: "Aprovada" }));
+      await clicar(campo("Status"));
+      await marcar("Aprovada");
+      await clicar(periodo());
       await mudar(inicio(), "2026-03-15");
-      await act(async () => {
-         vi.advanceTimersByTime(500);
-      });
+      await passar(500);
 
       const ultima = consulta(escritas.at(-1)!);
       expect(ultima.get("status")).toBe("aprovada");
@@ -189,13 +225,10 @@ describe("ops/om — desfazer e acumular antes do commit", () => {
          { id: 1, nome: "Alfa", cor: "#ff0000" },
          { id: 2, nome: "Bravo", cor: "#00ff00" },
       ];
-      abrir();
-      // O cabeçalho dos filtros também lista as etiquetas marcadas: só o chip
-      // do painel tem `aria-pressed`.
-      const chip = (nome: string) =>
-         screen
-            .getAllByRole("button", { name: new RegExp(nome) })
-            .find((el) => el.hasAttribute("aria-pressed"))!;
+      largo = false;
+      montar();
+      await clicar(botao("Filtros"));
+      const chip = (nome: string) => botao(nome);
 
       await clicar(chip("Alfa"));
       await clicar(chip("Bravo"));
@@ -210,16 +243,6 @@ describe("ops/om — desfazer e acumular antes do commit", () => {
 });
 
 describe("ops/om — busca de texto e Limpar com a navegação pendente", () => {
-   const clicar = (el: HTMLElement) =>
-      act(async () => {
-         fireEvent.click(el);
-      });
-   const passar = (ms: number) =>
-      act(async () => {
-         vi.advanceTimersByTime(ms);
-      });
-   const busca = () => document.getElementById("om-busca") as HTMLInputElement;
-
    it("digitar, esperar gravar e apagar antes do commit não ressuscita o valor apagado", async () => {
       abrir();
 
@@ -240,7 +263,7 @@ describe("ops/om — busca de texto e Limpar com a navegação pendente", () => 
       abrir();
 
       await mudar(busca(), "ab");
-      await clicar(screen.getByRole("button", { name: "Limpar" }));
+      await clicar(botao("Limpar filtros"));
       expect(busca().value).toBe("");
 
       await passar(1000);
@@ -257,18 +280,24 @@ describe("ops/om — busca de texto e Limpar com a navegação pendente", () => 
       expect(screen.getByText("Início: 15/03/2026")).toBeTruthy();
       expect(screen.getAllByText("Aprovada").length).toBeGreaterThan(0);
 
-      await clicar(screen.getByRole("button", { name: "Limpar" }));
+      await clicar(botao("Limpar filtros"));
 
       // A navegação não comitou: o painel já mostra o estado limpo.
-      expect(screen.queryByRole("button", { name: "Limpar" })).toBeNull();
+      expect(
+         screen.queryByRole("button", { name: "Limpar filtros" })
+      ).toBeNull();
       expect(screen.queryByText("Início: 15/03/2026")).toBeNull();
       expect(screen.queryByText("Aprovada")).toBeNull();
+      // O clique fora fechou o balão.
+      await clicar(periodo());
       expect(inicio().value).toBe(`${new Date().getFullYear()}-01-01`);
       expect(fim().value).not.toBe("2026-11-20");
       expect(escritas).toEqual(["/ops/om"]);
 
       await comitarEAguardar();
-      expect(screen.queryByRole("button", { name: "Limpar" })).toBeNull();
+      expect(
+         screen.queryByRole("button", { name: "Limpar filtros" })
+      ).toBeNull();
       expect(inicio().value).not.toBe("2026-03-15");
    });
 });
@@ -300,5 +329,154 @@ describe("ops/om — estado vazio depois do commit do 'Limpar'", () => {
          </QueryClientProvider>
       );
       expect(screen.queryByText("Carregando ordens de missão…")).toBeNull();
+   });
+});
+
+describe("ops/om — período e etiquetas removíveis na janela larga", () => {
+   it("o botão diz o período e a data pendente vale ao fechar por Esc", async () => {
+      reiniciar("inicio=2026-01-01&fim=2027-01-28");
+      montar();
+      expect(periodo().textContent).toBe("01/01/2026 a 28/01/2027");
+      expect(screen.queryByLabelText("De")).toBeNull();
+
+      await clicar(periodo());
+      act(() => inicio().focus());
+      await mudar(inicio(), "2026-03-15");
+      await act(async () => {
+         fireEvent.keyDown(inicio(), { key: "Escape" });
+      });
+
+      expect(screen.queryByLabelText("De")).toBeNull();
+      expect(consulta(escritas.at(-1)!).get("inicio")).toBe("2026-03-15");
+      expect(periodo().textContent).toBe("15/03/2026 a 28/01/2027");
+   });
+
+   it("período invertido avisa no botão e no campo", async () => {
+      reiniciar("inicio=2026-08-01&fim=2026-02-01");
+      abrir();
+      expect(periodo().title).toBe("Data fim anterior à data início");
+      expect(screen.getByText("Data fim anterior à data início")).toBeTruthy();
+      expect(inicio().getAttribute("aria-invalid")).toBe("true");
+   });
+
+   it("cada etiqueta removível tira só o seu filtro", async () => {
+      etiquetas.data = [
+         { id: 1, nome: "Alfa", cor: "#ff0000" },
+         { id: 2, nome: "Bravo", cor: "#00ff00" },
+      ];
+      reiniciar(
+         "status=aprovada,cancelada&etiquetas=1,2&inicio=2026-03-15&fim=2026-11-20"
+      );
+      montar();
+
+      for (const [nome, chave, resta] of [
+         ["Aprovada", "status", "cancelada"],
+         ["Alfa", "etiquetas", "2"],
+         ["Início: 15/03/2026", "inicio", null],
+         ["Fim: 20/11/2026", "fim", null],
+      ] as const) {
+         await clicar(botao(`Remover filtro ${nome}`));
+         expect(consulta(escritas.at(-1)!).get(chave)).toBe(resta);
+      }
+      expect(botao("Remover filtro Cancelada")).toBeTruthy();
+      expect(botao("Remover filtro Bravo")).toBeTruthy();
+   });
+
+   it("o seletor de etiquetas grava os ids", async () => {
+      etiquetas.data = [{ id: 7, nome: "Alfa", cor: "#ff0000" }];
+      montar();
+      await clicar(campo("Etiquetas"));
+      await marcar("Alfa");
+      expect(consulta(escritas.at(-1)!).get("etiquetas")).toBe("7");
+   });
+});
+
+describe("ops/om — filtros em painel abaixo de lg", () => {
+   it("o botão conta as escolhas e o painel tem datas, status, etiquetas, Limpar e o total", async () => {
+      largo = false;
+      aprovadas.total = 41;
+      etiquetas.data = [{ id: 1, nome: "Alfa", cor: "#ff0000" }];
+      reiniciar("status=aprovada&etiquetas=1");
+      montar();
+      expect(screen.queryByRole("button", { name: /^Período/ })).toBeNull();
+      expect(screen.queryByText("Limpar filtros")).toBeNull();
+
+      await clicar(botao("Filtros2"));
+      const painel = within(screen.getByRole("dialog"));
+      expect(painel.getByLabelText("De")).toBeTruthy();
+      expect(painel.getByLabelText("Até")).toBeTruthy();
+      expect(painel.getByRole("combobox", { name: /^Status/ })).toBeTruthy();
+      expect(
+         painel
+            .getByRole("button", { name: "Alfa" })
+            .getAttribute("aria-pressed")
+      ).toBe("true");
+      expect(
+         painel.getByRole("button", { name: "Ver 41 ordens" })
+      ).toBeTruthy();
+
+      await clicar(painel.getByRole("button", { name: "Limpar" }));
+      expect(escritas).toEqual(["/ops/om"]);
+   });
+
+   it("a data pendente vale ao fechar o painel por Esc", async () => {
+      largo = false;
+      montar();
+      await clicar(botao("Filtros"));
+      act(() => inicio().focus());
+      await mudar(inicio(), "2026-03-15");
+      await act(async () => {
+         fireEvent.keyDown(inicio(), { key: "Escape" });
+      });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(consulta(escritas.at(-1)!).get("inicio")).toBe("2026-03-15");
+   });
+});
+
+describe("ops/om — abas pela URL", () => {
+   const aba = (nome: string) =>
+      screen.getByRole("tab", { name: new RegExp(`^${nome}`) });
+
+   it("trocar de aba preserva os filtros e zera a página; voltar/avançar acompanham", async () => {
+      reiniciar("status=aprovada&page=3");
+      aprovadas.total = 1;
+      montar();
+      expect(aba("Aprovadas").getAttribute("aria-selected")).toBe("true");
+      expect(screen.getByText("1 missão encontrada").getAttribute("role")).toBe(
+         "status"
+      );
+      // A página além do fim (a consulta diz 0 páginas) já foi corrigida.
+      await comitarEAguardar();
+      await act(async () => irPara("status=aprovada&page=3"));
+      escritas.length = 0;
+
+      await clicar(aba("Rascunhos"));
+      const url = consulta(escritas.at(-1)!);
+      expect(url.get("tab")).toBe("rascunho");
+      expect(url.get("status")).toBe("aprovada");
+      expect(url.has("page")).toBe(false);
+      await comitarEAguardar();
+      expect(aba("Rascunhos").getAttribute("aria-selected")).toBe("true");
+      // Os filtros só valem em Aprovadas.
+      expect(screen.queryByRole("searchbox")).toBeNull();
+      expect(screen.getByText("0 rascunhos encontrados")).toBeTruthy();
+
+      await act(async () => irPara("status=aprovada"));
+      expect(aba("Aprovadas").getAttribute("aria-selected")).toBe("true");
+      expect(busca()).toBeTruthy();
+      await act(async () => irPara("tab=rascunho"));
+      expect(aba("Rascunhos").getAttribute("aria-selected")).toBe("true");
+   });
+
+   it("a aba muda no clique, e dá para desistir antes do commit", async () => {
+      montar();
+      await clicar(aba("Rascunhos"));
+      expect(aba("Rascunhos").getAttribute("aria-selected")).toBe("true");
+
+      await clicar(aba("Aprovadas"));
+      expect(aba("Aprovadas").getAttribute("aria-selected")).toBe("true");
+      await comitarEAguardar();
+      expect(aba("Aprovadas").getAttribute("aria-selected")).toBe("true");
+      expect(consulta(escritas.at(-1)!).has("tab")).toBe(false);
    });
 });

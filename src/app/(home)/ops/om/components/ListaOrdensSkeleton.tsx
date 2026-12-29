@@ -18,7 +18,7 @@ export function ListaOrdensSkeleton({ rows = 5 }: { rows?: number }) {
                   <div className="flex items-center justify-between gap-2">
                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="flex flex-col items-center gap-1">
-                           <div className="hidden h-3 w-12 self-start rounded bg-slate-100 md:block" />
+                           <div className="hidden h-4 w-12 self-start rounded bg-slate-100 md:block" />
                            <div className="h-6 w-16 rounded bg-slate-200" />
                         </div>
                         <div className="hidden h-9 w-px bg-slate-200 md:block" />
@@ -44,7 +44,11 @@ export function ListaOrdensSkeleton({ rows = 5 }: { rows?: number }) {
                         <div className="hidden h-9 w-px bg-slate-200 md:block" />
                         <div className="h-5 w-40 rounded bg-slate-100" />
                      </div>
-                     <div className="h-8 w-8 shrink-0 rounded bg-slate-100" />
+                     <div className="size-8 shrink-0 rounded bg-slate-100" />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between md:hidden">
+                     <div className="h-4 w-32 rounded bg-slate-200" />
+                     <div className="h-[23px] w-12 rounded-full bg-slate-200" />
                   </div>
                </div>
             ))}

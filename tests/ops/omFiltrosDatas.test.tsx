@@ -37,6 +37,12 @@ const base: FiltrosOrdem = {
 let onFiltrosChange: Mock<(filtros: FiltrosOrdem) => void>;
 
 beforeEach(() => {
+   // Janela larga: as datas moram no balão do período.
+   vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }));
    vi.useFakeTimers();
    onFiltrosChange = vi.fn();
 });
@@ -44,6 +50,7 @@ beforeEach(() => {
 afterEach(() => {
    cleanup();
    vi.useRealTimers();
+   vi.unstubAllGlobals();
 });
 
 function abrir(filtros: FiltrosOrdem = base) {
@@ -54,16 +61,17 @@ function abrir(filtros: FiltrosOrdem = base) {
             onFiltrosChange={onFiltrosChange}
             onClearFiltros={() => {}}
             defaultDates={DEFAULTS}
+            resultado="Ver 0 ordens"
          />
       </QueryClientProvider>
    );
    const view = render(ui(filtros));
-   fireEvent.click(screen.getByRole("button", { name: "Expandir filtros" }));
+   fireEvent.click(screen.getByRole("button", { name: /^Período/ }));
    return { rerender: (f: FiltrosOrdem) => view.rerender(ui(f)) };
 }
 
-const inicio = () => screen.getByLabelText("Data Início") as HTMLInputElement;
-const fim = () => screen.getByLabelText("Data Fim") as HTMLInputElement;
+const inicio = () => screen.getByLabelText("De") as HTMLInputElement;
+const fim = () => screen.getByLabelText("Até") as HTMLInputElement;
 
 describe("ops/om — datas do filtro", () => {
    it("apagar um segmento não vai à URL e o campo não volta ao default", () => {

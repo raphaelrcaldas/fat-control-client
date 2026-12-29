@@ -1,8 +1,6 @@
 "use client";
 
 import { startTransition, useState, useEffect, useMemo, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { Tabs, TabItem, type TabsRef } from "flowbite-react";
 import { HiPlus, HiOutlineClipboardList } from "react-icons/hi";
 import clsx from "clsx";
 import {
@@ -18,12 +16,13 @@ import { FiltrosOrdem } from "./types";
 import { FiltrosOrdemComponent } from "./components/FiltrosOrdem";
 import { ListaOrdens } from "./components/ListaOrdens";
 import { ListaOrdensSkeleton } from "./components/ListaOrdensSkeleton";
-import { DeleteOrdemModal } from "./components/DeleteOrdemModal";
 import { useOrdens, useDeleteOrdem } from "@/hooks/queries";
 import { type OrdemMissaoList } from "services/routes/om/ordens";
 import { useAuth } from "@/app/context/auth";
 import { useToast } from "@/app/context/toast";
-import { dateToIso } from "utils/dateHandler";
+import { dateToIso, formatDateForDisplay } from "utils/dateHandler";
+import { formatSaveError } from "utils/apiErrors";
+import { contar } from "utils/plural";
 import { saveOmListUrl } from "./utils/omListUrl";
 import { PermBased } from "../../hooks/usePermBased";
 import { Pagination } from "@/components/ui/pagination";
@@ -33,23 +32,8 @@ import { HeaderAction } from "@/components/header/HeaderAction";
 import { PageHeader } from "@/components/header/PageHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
-
-const tabsTheme = {
-   tablist: {
-      tabitem: {
-         base: "flex items-center justify-center rounded-t px-4 py-3 text-xs font-medium first:ml-0 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-400",
-         variant: {
-            underline: {
-               base: "rounded-t",
-               active: {
-                  on: "active border-primary-600 text-primary-600 rounded-t border-b-2",
-                  off: "border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-600",
-               },
-            },
-         },
-      },
-   },
-};
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { focarAba, Tabs } from "@/components/ui/tabs";
 
 // Datas default em fuso local: 1º de janeiro do ano corrente até hoje + 30 dias
 const getDefaultDates = () => {
@@ -65,25 +49,18 @@ const getDefaultDates = () => {
 };
 
 type TabKey = "aprovadas" | "rascunho";
-const TAB_INDEX: Record<TabKey, number> = { aprovadas: 0, rascunho: 1 };
-const TAB_KEY: Record<number, TabKey> = { 0: "aprovadas", 1: "rascunho" };
 
 export default function OrdensMissao() {
-   const router = useRouter();
    const { activeOrg } = useAuth();
    const { push: pushToast } = useToast();
    const { searchParams, setParams } = useSearchParamsUpdater();
-
-   // Ref imperativa do Tabs (não-controlado no Flowbite): permite ressincronizar
-   // com a URL sem remontar o componente inteiro via key={tabParam}
-   const tabsRef = useRef<TabsRef>(null);
 
    // Calculado por mount (não no load do módulo) para não envelhecer numa SPA aberta
    const [defaultDates] = useState(getDefaultDates);
 
    // URL search params como fonte de verdade (tab, página e filtros)
-   const tabParam = (searchParams.get("tab") as TabKey) || "aprovadas";
-   const activeTab = TAB_INDEX[tabParam] ?? 0;
+   const tabParam: TabKey =
+      searchParams.get("tab") === "rascunho" ? "rascunho" : "aprovadas";
    const currentPage = Number(searchParams.get("page")) || 1;
 
    // Filtros derivados da URL — voltar da página de detalhe ou compartilhar
@@ -181,13 +158,6 @@ export default function OrdensMissao() {
       etiquetas_ids: etiquetasSel,
    };
 
-   // Ressincroniza a tab quando a URL muda por fora (voltar/avançar).
-   // setActiveTab dispara onActiveTabChange, mas o guard de handleTabChange
-   // ignora a chamada quando a tab já corresponde à URL (sem loop).
-   useEffect(() => {
-      tabsRef.current?.setActiveTab(activeTab);
-   }, [activeTab]);
-
    // Memoriza a URL atual da lista (tab/página/filtros) para os botões
    // "voltar" das telas de detalhe/clonagem/nova (ver utils/omListUrl)
    useEffect(() => {
@@ -198,11 +168,11 @@ export default function OrdensMissao() {
    const pageAprovadas = tabParam === "aprovadas" ? currentPage : 1;
    const pageRascunho = tabParam === "rascunho" ? currentPage : 1;
 
-   // Modal de exclusao
-   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
    const [ordemToDelete, setOrdemToDelete] = useState<OrdemMissaoList | null>(
       null
    );
+   // A linha que tinha o foco vai sumir: ele volta para a aba.
+   const excluiu = useRef(false);
 
    // ========================================
    // TanStack Query - Queries
@@ -281,47 +251,32 @@ export default function OrdensMissao() {
    // Handlers
    // ========================================
 
-   const handleCloneOrdem = (ordem: OrdemMissaoList) => {
-      router.push(`/ops/om/${ordem.id}/clonar`);
-   };
-
-   // Abre modal de confirmacao de exclusao
    const handleDeleteOrdem = (ordem: OrdemMissaoList) => {
+      excluiu.current = false;
       setOrdemToDelete(ordem);
-      setDeleteModalOpen(true);
    };
 
-   // Confirma exclusao (usa mutation)
-   const confirmDeleteOrdem = () => {
-      if (!ordemToDelete) return;
-
-      return deleteOrdemMutation
-         .mutateAsync(ordemToDelete.id, {
-            onSuccess: () => {
-               setDeleteModalOpen(false);
-               setOrdemToDelete(null);
-               pushToast({
-                  type: "success",
-                  title: "Sucesso",
-                  message: "Rascunho excluído",
-               });
-            },
-            onError: (err) => {
-               console.error("Erro ao excluir ordem:", err);
-               pushToast({
-                  type: "error",
-                  title: "Erro",
-                  message: "Erro ao excluir a ordem. Tente novamente.",
-               });
-            },
-         })
-         .catch(() => {});
-   };
-
-   // Cancela exclusao
-   const cancelDeleteOrdem = () => {
-      setDeleteModalOpen(false);
-      setOrdemToDelete(null);
+   const confirmDeleteOrdem = async () => {
+      try {
+         await deleteOrdemMutation.mutateAsync(ordemToDelete.id);
+         excluiu.current = true;
+         setOrdemToDelete(null);
+         pushToast({
+            type: "success",
+            title: "Sucesso",
+            message: "Rascunho excluído",
+         });
+      } catch (err) {
+         pushToast({
+            type: "error",
+            title: "Erro",
+            message: formatSaveError(
+               err,
+               "Erro ao excluir a ordem. Tente novamente.",
+               { fields: {} }
+            ),
+         });
+      }
    };
 
    // Cada controle emite só o que mudou (`patch`).
@@ -362,16 +317,12 @@ export default function OrdensMissao() {
    };
 
    // Troca de tab preserva todos os filtros (eles só se aplicam à tab Aprovadas)
-   const handleTabChange = (tab: number) => {
-      const key = TAB_KEY[tab] ?? "aprovadas";
-      // Também dispara quando a ressincronização via ref chama setActiveTab:
-      // se a tab já é a da URL, não há nada a atualizar
-      if (key === tabParam) return;
+   const [aba, escolherAba] = useEscolhaDaUrl<TabKey>(tabParam, (key) =>
       setParams({
          tab: key === "aprovadas" ? undefined : key,
          page: undefined,
-      });
-   };
+      })
+   );
 
    // Paginador compartilhado (`@/components/ui/pagination`, o das demais
    // listagens): compacto no celular — o do Flowbite estourava 13px a 360px e
@@ -382,67 +333,71 @@ export default function OrdensMissao() {
    };
 
    return (
-      <div className="text-gray-900">
-         <div className="mx-auto space-y-2">
-            <PageHeader
-               icon={HiOutlineClipboardList}
-               section="Gestão Operacional"
-               title="Ordens de Missão"
-            >
-               <PermBased resource={"ops.ordem_missao"} requiredPerm={"create"}>
-                  {/* Link real: prefetch do Next e abrir em nova aba */}
-                  <HeaderAction
-                     href="/ops/om/nova"
-                     icon={HiPlus}
-                     label="Nova Ordem de Missão"
-                  />
-               </PermBased>
-            </PageHeader>
-
-            {/* Sem nada na aba aberta é erro; o resto é lista desatualizada */}
-            {activeQuery.isError && !activeQuery.data ? (
-               <ErrorState
-                  title="Não foi possível carregar as ordens"
-                  error={activeQuery.error}
-                  onRetry={activeQuery.refetch}
-                  retrying={activeQuery.isFetching}
+      <div className="space-y-2 text-gray-900">
+         {/* O total só é anunciado: na tela ele está no título da aba */}
+         <p role="status" className="sr-only">
+            {activeQuery.data &&
+               contar(
+                  activeQuery.data.total,
+                  tabParam === "rascunho"
+                     ? ["rascunho encontrado", "rascunhos encontrados"]
+                     : ["missão encontrada", "missões encontradas"]
+               )}
+         </p>
+         <PageHeader
+            icon={HiOutlineClipboardList}
+            section="Gestão Operacional"
+            title="Ordens de Missão"
+         >
+            <PermBased resource={"ops.ordem_missao"} requiredPerm={"create"}>
+               {/* Link real: prefetch do Next e abrir em nova aba */}
+               <HeaderAction
+                  href="/ops/om/nova"
+                  icon={HiPlus}
+                  label="Nova Ordem de Missão"
                />
-            ) : (
-               (ordensAprovadasQuery.isError ||
-                  ordensRascunhoQuery.isError) && (
-                  <StaleNotice
-                     message={
-                        activeQuery.isError
-                           ? undefined
-                           : "Não foi possível atualizar a outra aba"
-                     }
-                     onRetry={() => {
-                        if (ordensAprovadasQuery.isError)
-                           ordensAprovadasQuery.refetch();
-                        if (ordensRascunhoQuery.isError)
-                           ordensRascunhoQuery.refetch();
-                     }}
-                     retrying={
-                        ordensAprovadasQuery.isFetching ||
-                        ordensRascunhoQuery.isFetching
-                     }
-                  />
-               )
-            )}
+            </PermBased>
+         </PageHeader>
 
-            {/* Tabs não-controlado do Flowbite: ressincronização com a URL
-                (voltar/avançar) via tabsRef.setActiveTab no effect acima —
-                sem remontar filtros e listas a cada troca */}
-            <Tabs
-               ref={tabsRef}
-               onActiveTabChange={handleTabChange}
-               variant="underline"
-               theme={tabsTheme}
-            >
-               <TabItem
-                  active={activeTab === 0}
-                  title={
-                     <span className="flex items-center gap-2">
+         {/* Sem nada na aba aberta é erro; o resto é lista desatualizada */}
+         {activeQuery.isError && !activeQuery.data ? (
+            <ErrorState
+               title="Não foi possível carregar as ordens"
+               error={activeQuery.error}
+               onRetry={activeQuery.refetch}
+               retrying={activeQuery.isFetching}
+            />
+         ) : (
+            (ordensAprovadasQuery.isError || ordensRascunhoQuery.isError) && (
+               <StaleNotice
+                  message={
+                     activeQuery.isError
+                        ? undefined
+                        : "Não foi possível atualizar a outra aba"
+                  }
+                  onRetry={() => {
+                     if (ordensAprovadasQuery.isError)
+                        ordensAprovadasQuery.refetch();
+                     if (ordensRascunhoQuery.isError)
+                        ordensRascunhoQuery.refetch();
+                  }}
+                  retrying={
+                     ordensAprovadasQuery.isFetching ||
+                     ordensRascunhoQuery.isFetching
+                  }
+               />
+            )
+         )}
+
+         <Tabs
+            label="Situação das ordens"
+            value={aba}
+            onChange={(key) => escolherAba(key)}
+            tabs={[
+               {
+                  key: "aprovadas",
+                  label: (
+                     <span className="flex items-center justify-center gap-2">
                         Aprovadas
                         <span className="bg-primary-100 text-primary-700 rounded-full px-2 py-0.5 text-xs font-medium">
                            {ordensAprovadasQuery.isLoading
@@ -450,63 +405,64 @@ export default function OrdensMissao() {
                               : paginationAprovadas.total}
                         </span>
                      </span>
-                  }
-               >
-                  <div className="space-y-2">
-                     <FiltrosOrdemComponent
-                        filtros={filtrosExibidos}
-                        onFiltrosChange={handleFiltrosChange}
-                        onClearFiltros={clearFiltros}
-                        defaultDates={defaultDates}
-                     />
-                     {!aprovadasSemDado && (
-                        <p className="text-xs text-gray-500">
-                           {ordensAprovadasQuery.isLoading
-                              ? "Carregando missões..."
-                              : `${paginationAprovadas.total} ${
-                                   paginationAprovadas.total === 1
-                                      ? "missão encontrada"
-                                      : "missões encontradas"
-                                }`}
-                        </p>
-                     )}
-                     {aprovadasSemDado ? null : ordensAprovadasQuery.isLoading ||
-                       (ordensAprovadasQuery.isPlaceholderData &&
-                          ordensAprovadas.length === 0) ? (
-                        // Lista vazia que é a da consulta ANTERIOR
-                        // (keepPreviousData): depois do "Limpar" ela ainda é a
-                        // do filtro antigo, e o texto do vazio só vale quando
-                        // a resposta nova chegar.
-                        <ListaOrdensSkeleton />
-                     ) : (
-                        <div
-                           className={clsx(
-                              "space-y-2 transition-opacity",
-                              ordensAprovadasQuery.isPlaceholderData &&
-                                 "pointer-events-none opacity-50"
-                           )}
-                        >
-                           <ListaOrdens
-                              ordens={ordensAprovadas}
-                              onCloneOrdem={handleCloneOrdem}
-                              onDeleteOrdem={handleDeleteOrdem}
-                              hasActiveFilters={hasActiveFilters}
-                              onClearFiltros={clearFiltros}
-                              onCreateOrdem={() => router.push("/ops/om/nova")}
-                           />
-                           <Pagination
-                              currentPage={pageAprovadas}
-                              totalPages={paginationAprovadas.pages}
-                              onPageChange={handlePageChange}
-                           />
-                        </div>
-                     )}
-                  </div>
-               </TabItem>
-               <TabItem
-                  active={activeTab === 1}
-                  title={
-                     <span className="flex items-center gap-2">
+                  ),
+                  content: (
+                     <div className="space-y-2 pt-2">
+                        <FiltrosOrdemComponent
+                           filtros={filtrosExibidos}
+                           onFiltrosChange={handleFiltrosChange}
+                           onClearFiltros={clearFiltros}
+                           defaultDates={defaultDates}
+                           resultado={
+                              ordensAprovadasQuery.isError ||
+                              ordensAprovadasQuery.isFetching
+                                 ? "Ver ordens"
+                                 : `Ver ${contar(paginationAprovadas.total, ["ordem", "ordens"])}`
+                           }
+                        />
+                        {aprovadasSemDado ? null : ordensAprovadasQuery.isLoading ||
+                          (ordensAprovadasQuery.isPlaceholderData &&
+                             ordensAprovadas.length === 0) ? (
+                           // Lista vazia que é a da consulta ANTERIOR
+                           // (keepPreviousData): depois do "Limpar" ela ainda é
+                           // a do filtro antigo, e o texto do vazio só vale
+                           // quando a resposta nova chegar.
+                           <ListaOrdensSkeleton />
+                        ) : (
+                           <div
+                              className={clsx(
+                                 "space-y-2 transition-opacity",
+                                 ordensAprovadasQuery.isPlaceholderData &&
+                                    "pointer-events-none opacity-50"
+                              )}
+                           >
+                              <ListaOrdens
+                                 ordens={ordensAprovadas}
+                                 onDeleteOrdem={handleDeleteOrdem}
+                                 onClearFiltros={
+                                    hasActiveFilters
+                                       ? () => {
+                                            clearFiltros();
+                                            // O botão some com o vazio.
+                                            focarAba();
+                                         }
+                                       : undefined
+                                 }
+                              />
+                              <Pagination
+                                 currentPage={pageAprovadas}
+                                 totalPages={paginationAprovadas.pages}
+                                 onPageChange={handlePageChange}
+                              />
+                           </div>
+                        )}
+                     </div>
+                  ),
+               },
+               {
+                  key: "rascunho",
+                  label: (
+                     <span className="flex items-center justify-center gap-2">
                         Rascunhos
                         <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
                            {ordensRascunhoQuery.isLoading
@@ -514,59 +470,74 @@ export default function OrdensMissao() {
                               : paginationRascunho.total}
                         </span>
                      </span>
-                  }
-               >
-                  <div className="space-y-2">
-                     {!rascunhoSemDado && (
-                        <p className="text-xs text-gray-500">
-                           {ordensRascunhoQuery.isLoading
-                              ? "Carregando rascunhos..."
-                              : `${paginationRascunho.total} ${
-                                   paginationRascunho.total === 1
-                                      ? "rascunho encontrado"
-                                      : "rascunhos encontrados"
-                                }`}
-                        </p>
-                     )}
-                     {rascunhoSemDado ? null : ordensRascunhoQuery.isLoading ? (
-                        <ListaOrdensSkeleton />
-                     ) : (
-                        <div
-                           className={clsx(
-                              "space-y-2 transition-opacity",
-                              ordensRascunhoQuery.isPlaceholderData &&
-                                 "pointer-events-none opacity-50"
-                           )}
-                        >
-                           <ListaOrdens
-                              ordens={ordensRascunho}
-                              onCloneOrdem={handleCloneOrdem}
-                              onDeleteOrdem={handleDeleteOrdem}
-                              emptyTitle="Nenhum rascunho encontrado"
-                              onCreateOrdem={() => router.push("/ops/om/nova")}
-                           />
-                           <Pagination
-                              currentPage={pageRascunho}
-                              totalPages={paginationRascunho.pages}
-                              onPageChange={handlePageChange}
-                           />
-                        </div>
-                     )}
-                  </div>
-               </TabItem>
-            </Tabs>
-         </div>
+                  ),
+                  content: (
+                     <div className="space-y-2 pt-2">
+                        {rascunhoSemDado ? null : ordensRascunhoQuery.isLoading ? (
+                           <ListaOrdensSkeleton />
+                        ) : (
+                           <div
+                              className={clsx(
+                                 "space-y-2 transition-opacity",
+                                 ordensRascunhoQuery.isPlaceholderData &&
+                                    "pointer-events-none opacity-50"
+                              )}
+                           >
+                              <ListaOrdens
+                                 ordens={ordensRascunho}
+                                 onDeleteOrdem={handleDeleteOrdem}
+                                 emptyTitle="Nenhum rascunho encontrado"
+                              />
+                              <Pagination
+                                 currentPage={pageRascunho}
+                                 totalPages={paginationRascunho.pages}
+                                 onPageChange={handlePageChange}
+                              />
+                           </div>
+                        )}
+                     </div>
+                  ),
+               },
+            ]}
+         />
 
-         {/* Modal de exclusao */}
-         <DeleteOrdemModal
-            isOpen={deleteModalOpen}
-            ordemNumero={ordemToDelete?.numero || ""}
-            ordemUae={activeOrg ?? ""}
-            ordemDataSaida={ordemToDelete?.data_saida || ""}
-            ordemStatus={ordemToDelete?.status}
+         <ConfirmModal
+            show={ordemToDelete !== null}
+            title="Excluir Rascunho"
+            description={
+               ordemToDelete && (
+                  <>
+                     <p className="mb-3">
+                        Tem certeza que deseja excluir o rascunho{" "}
+                        <span className="font-mono text-lg font-bold text-gray-900 uppercase">
+                           {/* Rascunho pode não ter data: sem barra sobrando */}
+                           {[
+                              ordemToDelete.numero,
+                              activeOrg,
+                              formatDateForDisplay(ordemToDelete.data_saida),
+                           ]
+                              .filter(Boolean)
+                              .join("/")}
+                        </span>
+                        ?
+                     </p>
+                     <p className="text-red-700">
+                        Esta ação não pode ser desfeita.
+                     </p>
+                  </>
+               )
+            }
+            confirmButtonText="Sim, excluir"
+            isLoading={deleteOrdemMutation.isPending}
             onConfirm={confirmDeleteOrdem}
-            onCancel={cancelDeleteOrdem}
-            isDeleting={deleteOrdemMutation.isPending}
+            onClose={() => setOrdemToDelete(null)}
+            finalFocus={() =>
+               excluiu.current
+                  ? document.querySelector<HTMLElement>(
+                       '[role="tab"][aria-selected="true"]'
+                    )
+                  : true
+            }
          />
       </div>
    );
