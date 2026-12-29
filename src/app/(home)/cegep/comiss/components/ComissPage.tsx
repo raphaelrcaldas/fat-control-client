@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Alert, Button } from "flowbite-react";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { Missao } from "services/routes/cegep/missoes";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
 import { MdOutlineEdit, MdDeleteOutline } from "react-icons/md";
-import { HiDocumentText, HiExclamation } from "react-icons/hi";
+import { HiDocumentText } from "react-icons/hi";
 import { RiFileExcel2Fill } from "react-icons/ri";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { UserMissionDetailModal } from "../../components/UserMissionDetailModal";
 import { ComissMilitarCard } from "./detail/ComissMilitarCard";
@@ -31,8 +31,6 @@ interface ComissPageProps {
 
 export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
    const comiss = detail;
-   const router = useRouter();
-
    const [showMissionModal, setShowMissionModal] = useState(false);
    const [selectedMission, setSelectedMission] =
       useState<PagamentoRecord | null>(null);
@@ -63,7 +61,6 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                   backHref="/cegep/comiss"
                   backLabel="Comissionamentos"
                   onBack={onClose}
-                  eyebrow="Comissionamentos"
                   title="Comissionamento"
                >
                   <PermBased resource="cegep.comiss" requiredPerm="export">
@@ -114,16 +111,13 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                    (mesma convenção do SituacaoCustoAviso); o resto é âmbar. */}
                {comiss.cache_inconsistente && (
                   <Alert
-                     className="p-3.5 text-xs"
-                     color={
+                     tone={
                         comiss.missoes?.some(
                            (m) => m.situacao_custo === "estrutura_invalida"
                         )
-                           ? "failure"
+                           ? "danger"
                            : "warning"
                      }
-                     icon={HiExclamation}
-                     role="status"
                   >
                      Os valores deste comissionamento podem estar
                      desatualizados.
@@ -149,9 +143,6 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                <ComissMissoesList
                   comiss={comiss}
                   onShowDetail={handleShowDetail}
-                  onNavigate={(missaoId) =>
-                     router.push(`/cegep/missoes/${missaoId}`)
-                  }
                />
 
                {/* Exclusão fora da barra de comandos: ao lado de Editar, e só
@@ -169,17 +160,15 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                         </p>
                      </div>
                      <Button
-                        color="light"
+                        variant="outline"
                         size="xs"
                         aria-label="Excluir comissionamento"
                         onClick={del.open}
                         disabled={del.isDeleting}
-                        className="shrink-0"
+                        className="text-red-600 hover:text-red-700"
                      >
-                        <span className="flex items-center gap-2 text-red-600">
-                           <MdDeleteOutline className="size-4" />
-                           Excluir
-                        </span>
+                        <MdDeleteOutline aria-hidden />
+                        Excluir
                      </Button>
                   </section>
                </PermBased>

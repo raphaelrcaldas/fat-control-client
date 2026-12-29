@@ -1,6 +1,6 @@
 import clsx from "clsx";
-import { Alert } from "flowbite-react";
 import { HiExclamation } from "react-icons/hi";
+import { Alert } from "@/components/ui/alert";
 import type { SituacaoCusto } from "services/routes/cegep/missoes";
 
 /**
@@ -84,15 +84,10 @@ export function SituacaoCustoAviso({
       );
    }
 
-   // Alert do Flowbite: `warning` (âmbar) para o que se resolve sozinho,
-   // `failure` (vermelho) só para a estrutura inválida.
+   // `warning` (âmbar) para o que se resolve sozinho, `danger` (vermelho) só
+   // para a estrutura inválida.
    return (
-      <Alert
-         color={grave ? "failure" : "warning"}
-         icon={HiExclamation}
-         role="status"
-         className={clsx("p-3.5 text-xs", className)}
-      >
+      <Alert tone={grave ? "danger" : "warning"} className={className}>
          {texto}
       </Alert>
    );

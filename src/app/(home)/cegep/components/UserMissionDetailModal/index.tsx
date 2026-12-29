@@ -1,16 +1,43 @@
 "use client";
-import { Modal, ModalBody, Badge } from "flowbite-react";
-import { HiX, HiCalendar } from "react-icons/hi";
-import { MisPntsTable } from "./MisPntsTable";
+
+import Link from "next/link";
+import clsx from "clsx";
+import { HiExternalLink } from "react-icons/hi";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
-import { SituacaoCustoAviso } from "../SituacaoCustoAviso";
 import { formatNaiveDateTime } from "utils/dateHandler";
+import { realCurrency, umaCasa } from "utils/financeiro";
+import { buttonVariants } from "@/components/ui/button";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { SituacaoCustoAviso } from "../SituacaoCustoAviso";
+import { MisPntsTable } from "./MisPntsTable";
 
 interface UserMissionDetailModalProps {
    show: boolean;
    onClose: () => void;
    record: PagamentoRecord | null;
 }
+
+const SITUACOES = {
+   g: {
+      label: "Grat. Representação",
+      className: "border-amber-200 bg-amber-50 text-amber-800",
+   },
+   d: {
+      label: "Diária",
+      className: "border-emerald-200 bg-emerald-50 text-emerald-800",
+   },
+   c: {
+      label: "Comissionado",
+      className: "border-cyan-200 bg-cyan-50 text-cyan-800",
+   },
+};
 
 export function UserMissionDetailModal({
    show,
@@ -21,103 +48,126 @@ export function UserMissionDetailModal({
 
    const { user_mis, missao } = record;
    const pnts = missao.pernoites || [];
+   const situacao = SITUACOES[user_mis.sit] || SITUACOES.g;
+   const semCusto = missao.situacao_custo === "estrutura_invalida";
 
-   const afast = formatNaiveDateTime(missao.afast);
-   const regres = formatNaiveDateTime(missao.regres);
+   // A API não manda o acréscimo da sede: é o que sobra do total, em
+   // centavos. Só vale se os pernoites listados somam os dias do total.
+   const fecha =
+      !semCusto &&
+      pnts.every((p) => p.custo) &&
+      pnts.reduce((soma, p) => soma + p.custo.dias, 0) === missao.dias;
+   const sede = fecha
+      ? pnts.reduce(
+           (resto, p) => resto - Math.round(p.custo.subtotal * 100),
+           Math.round(missao.valor_total * 100)
+        ) / 100
+      : NaN;
 
-   const getStatusConfig = (sit: string) => {
-      const configs = {
-         g: { label: "Grat. Representação", color: "warning" },
-         d: { label: "Diária", color: "success" },
-         c: { label: "Comissionado", color: "info" },
-      };
-      return configs[sit] || configs.g;
-   };
-
-   const statusConfig = getStatusConfig(user_mis.sit);
+   const valor = (v: number, formatar: (v: number) => string) =>
+      !semCusto && Number.isFinite(v) ? formatar(v) : "–";
+   const totais = [
+      ["Dias", valor(missao.dias, String)],
+      ["Diárias", valor(missao.diarias, umaCasa)],
+      ["Desloc. da sede", sede >= 0 ? realCurrency(sede) : "–"],
+   ];
 
    return (
-      <Modal show={show} size="6xl" onClose={onClose} dismissible popup>
-         {/* overflow-hidden + rounded: recorta o header no mesmo raio do
-             ModalContent (tema define `rounded`), senão sobra branco nos cantos */}
-         <div className="relative flex max-h-[90vh] flex-col overflow-hidden rounded">
-            {/* Header */}
-            <div className="from-primary to-primary-800 shrink-0 bg-linear-to-r p-3.5 text-white">
-               <button
-                  onClick={onClose}
-                  className="absolute top-3 right-3 z-10 rounded p-1.5 transition-colors hover:bg-black/15"
-                  aria-label="Fechar"
-               >
-                  <HiX className="h-5 w-5" />
-               </button>
-
-               <div className="flex flex-wrap items-start justify-between gap-3 sm:mr-10 sm:gap-4">
-                  {/* Documento e Militar */}
-                  <div className="mr-7 flex min-w-0 flex-1 items-center gap-3 sm:mr-0">
-                     <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md border-2 border-white/30 bg-black/15">
-                        <span className="text-[10px] font-medium uppercase">
-                           {missao.tipo_doc}
-                        </span>
-                        <span className="text-base font-bold">
-                           {missao.n_doc}
-                        </span>
-                     </div>
-
-                     <div className="min-w-0">
-                        <div className="mb-1 flex min-w-0 flex-wrap items-center justify-start gap-x-2 gap-y-1">
-                           <h2 className="min-w-0 text-base font-bold uppercase sm:text-lg">
-                              {user_mis.p_g} {user_mis.user.nome_guerra}
-                           </h2>
-                           <Badge
-                              color={statusConfig.color}
-                              className="text-xs"
-                           >
-                              {statusConfig.label}
-                           </Badge>
-                        </div>
-                        {missao.desc && (
-                           <p
-                              className="text-primary-100 truncate text-xs font-semibold"
-                              title={missao.desc}
-                           >
-                              {missao.desc}
-                           </p>
-                        )}
-                     </div>
+      <Dialog open={show} onOpenChange={(aberto) => !aberto && onClose()}>
+         <DialogContent size="4xl" className="overflow-hidden">
+            <DialogHeader className="items-center p-3">
+               <div className="flex items-center gap-2.5">
+                  <div className="bg-primary flex size-11 shrink-0 flex-col items-center justify-center rounded-md text-xs leading-tight text-white uppercase">
+                     {missao.tipo_doc}
+                     <span className="text-sm font-bold">{missao.n_doc}</span>
                   </div>
-
-                  {/* Datas */}
-                  <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:gap-3">
-                     <div className="flex items-center gap-2 rounded bg-black/15 px-2 py-1.5 text-xs sm:px-3">
-                        <HiCalendar className="h-4 w-4 shrink-0" />
-                        <div className="flex flex-col">
-                           <span className="text-[10px]">Afastamento</span>
-                           <span className="font-mono">{afast}</span>
-                        </div>
+                  <div className="min-w-0">
+                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <DialogTitle className="text-sm font-bold uppercase sm:text-sm">
+                           <span className="md:hidden">
+                              {user_mis.user.posto?.short ?? user_mis.p_g}
+                           </span>
+                           <span className="hidden md:inline">
+                              {user_mis.p_g}
+                           </span>{" "}
+                           {user_mis.user.nome_guerra}
+                        </DialogTitle>
+                        <span
+                           className={clsx(
+                              "rounded border px-2 text-xs font-semibold",
+                              situacao.className
+                           )}
+                        >
+                           {situacao.label}
+                        </span>
                      </div>
-                     <div className="flex items-center gap-2 rounded bg-black/15 px-2 py-1.5 text-xs sm:px-3">
-                        <HiCalendar className="h-4 w-4 shrink-0" />
-                        <div className="flex flex-col">
-                           <span className="text-[10px]">Regresso</span>
-                           <span className="font-mono">{regres}</span>
-                        </div>
-                     </div>
+                     {missao.desc && (
+                        <p
+                           className="truncate text-xs text-slate-500 uppercase"
+                           title={missao.desc}
+                        >
+                           {missao.desc}
+                        </p>
+                     )}
                   </div>
                </div>
+            </DialogHeader>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 px-3 py-2 text-xs md:gap-x-6">
+               {[
+                  ["Afastamento", missao.afast],
+                  ["Regresso", missao.regres],
+               ].map(([rotulo, data]) => (
+                  <div key={rotulo}>
+                     <span className="block text-slate-500">{rotulo}</span>
+                     <span className="text-slate-900 tabular-nums">
+                        {formatNaiveDateTime(data)}
+                     </span>
+                  </div>
+               ))}
+               <PermBased resource="cegep.missoes" requiredPerm="view">
+                  <Link
+                     href={`/cegep/missoes/${missao.id}`}
+                     className={buttonVariants({
+                        variant: "outline",
+                        size: "xs",
+                        className: "ml-auto",
+                     })}
+                  >
+                     <HiExternalLink aria-hidden />
+                     Abrir missão
+                  </Link>
+               </PermBased>
             </div>
 
-            <ModalBody className="flex-1 overflow-y-auto p-3.5">
+            <DialogBody className="p-0">
                <SituacaoCustoAviso
                   situacao={missao.situacao_custo}
-                  className="mb-3"
+                  className="m-3"
                />
-               <MisPntsTable
-                  pernoites={pnts}
-                  acDeslocSede={missao.acrec_desloc}
-                  total={missao.valor_total}
-               />
-            </ModalBody>
-         </div>
-      </Modal>
+               <MisPntsTable pernoites={pnts} semCusto={semCusto} />
+            </DialogBody>
+
+            <dl className="grid shrink-0 grid-cols-[auto_auto_auto_1fr] border-t border-slate-300 bg-slate-50 text-xs whitespace-nowrap tabular-nums md:grid-cols-4">
+               {totais.map(([rotulo, total]) => (
+                  <div
+                     key={rotulo}
+                     className="border-r border-slate-200 px-3 py-2"
+                  >
+                     <dt className="text-slate-600">{rotulo}</dt>
+                     <dd className="text-sm font-bold text-slate-900">
+                        {total}
+                     </dd>
+                  </div>
+               ))}
+               <div className="bg-primary px-3 py-2 text-right text-white">
+                  <dt>Valor total</dt>
+                  <dd className="text-sm font-bold">
+                     {valor(missao.valor_total, realCurrency)}
+                  </dd>
+               </div>
+            </dl>
+         </DialogContent>
+      </Dialog>
    );
 }

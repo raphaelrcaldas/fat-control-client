@@ -33,7 +33,9 @@ export function ComissMilitarCard({ comiss }: { comiss: ComissWithMiss }) {
                className="truncate text-sm font-bold tracking-wide text-slate-900 uppercase sm:text-base"
                title={`${user.posto.mid} ${user.nome_guerra}`.toUpperCase()}
             >
-               {user.posto.mid} {user.nome_guerra}
+               <span className="sm:hidden">{user.posto.short}</span>
+               <span className="hidden sm:inline">{user.posto.mid}</span>{" "}
+               {user.nome_guerra}
             </h2>
             <p
                className="truncate text-xs text-slate-600 capitalize"

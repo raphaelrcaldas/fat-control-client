@@ -1,40 +1,62 @@
-import { Progress } from "flowbite-react";
-import { IoMdInformationCircleOutline } from "react-icons/io";
-import { realCurrency } from "utils/financeiro";
+import clsx from "clsx";
+import { VALOR_DIARIA, realCurrency, umaCasa } from "utils/financeiro";
+import { plural } from "utils/plural";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
-import { DIARIA_MINIMA, buildMetricas } from "./metricas";
-import { MetricaCard } from "./MetricaCard";
+import { Alert } from "@/components/ui/alert";
+import { Progress } from "@/components/ui/progress";
+import { buildMetricas } from "./metricas";
 import { SectionWrapper } from "../../../components/SectionWrapper";
-import { progressColor } from "../../comissDerivacoes";
+import { COR_BARRA, progressColor } from "../../comissDerivacoes";
 
-/** buildMetricas devolve sempre Previsto, Computado e Restante nesta ordem. */
-const PESO_POR_POSICAO = ["referencia", "cumprido", "acao"] as const;
+/**
+ * Peso de Previsto, Computado e Restante, o mesmo da listagem: referência,
+ * cumprido e o dado de ação em destaque.
+ */
+const PESO = [
+   "font-medium text-slate-500",
+   "font-semibold text-slate-700",
+   "font-bold text-slate-900",
+];
 
 export function ComissMetricas({ comiss }: { comiss: ComissWithMiss }) {
-   const metricas = buildMetricas(comiss);
+   const completude = `${comiss.completude.toLocaleString("pt-BR")}%`;
 
    return (
       <SectionWrapper title="Métricas">
          <div className="space-y-3">
             {!comiss.dias_cumprir && (
-               <div className="flex items-center gap-2 rounded border border-blue-200 bg-blue-50 p-2 text-xs text-blue-800">
-                  <IoMdInformationCircleOutline className="size-4 shrink-0 text-blue-600" />
-                  <span>
-                     Calculo baseado na menor diaria (
-                     {realCurrency(DIARIA_MINIMA)})
-                  </span>
-               </div>
+               <Alert tone="info" className="p-2">
+                  Cálculo baseado na menor diária ({realCurrency(VALOR_DIARIA)})
+               </Alert>
             )}
 
-            {/* Mesma hierarquia da listagem: referencia, cumprido e o
-                restante em destaque. */}
             <div className="grid grid-cols-3 gap-2 sm:gap-4">
-               {metricas.map((m, i) => (
-                  <MetricaCard
-                     key={m.label}
-                     config={m}
-                     peso={PESO_POR_POSICAO[i] ?? "acao"}
-                  />
+               {buildMetricas(comiss).map(({ label, valor, dias }, i) => (
+                  <div key={label} className="text-center">
+                     <div
+                        className={clsx(
+                           "text-sm tabular-nums sm:text-base",
+                           (valor ?? dias) < 0
+                              ? "font-bold text-red-600"
+                              : PESO[i]
+                        )}
+                     >
+                        {valor === undefined ? dias : realCurrency(valor)}
+                        <span
+                           className={clsx(
+                              "text-xs font-normal text-gray-500",
+                              valor === undefined ? "ml-1" : "block"
+                           )}
+                        >
+                           {valor === undefined
+                              ? plural(dias, ["dia", "dias"])
+                              : `≈ ${umaCasa(valor / VALOR_DIARIA)} dias`}
+                        </span>
+                     </div>
+                     <div className="mt-1 text-xs text-gray-500 uppercase sm:tracking-wide">
+                        {label}
+                     </div>
+                  </div>
                ))}
             </div>
 
@@ -42,14 +64,14 @@ export function ComissMetricas({ comiss }: { comiss: ComissWithMiss }) {
                <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-600">Completude</span>
                   <span className="font-semibold text-gray-900 tabular-nums">
-                     {`${comiss.completude}%`}
+                     {completude}
                   </span>
                </div>
                <Progress
-                  progress={comiss.completude}
-                  size="lg"
-                  textLabel={`Completude ${comiss.completude}%`}
-                  color={progressColor(comiss)}
+                  value={comiss.completude}
+                  label={`Completude ${completude}`}
+                  barClassName={COR_BARRA[progressColor(comiss)]}
+                  className="h-4"
                />
             </div>
          </div>

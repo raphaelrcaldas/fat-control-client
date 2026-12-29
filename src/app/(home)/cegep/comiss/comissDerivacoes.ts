@@ -1,5 +1,5 @@
 import { ComissList } from "services/routes/cegep/comiss";
-import { DIARIA_MINIMA } from "./components/detail/metricas";
+import { VALOR_DIARIA } from "utils/financeiro";
 
 export interface ComissDiasNumericos {
    previsto: number;
@@ -34,8 +34,8 @@ export function comissDiasNumericos(comiss: ComissList): ComissDiasNumericos {
       };
    }
 
-   const previsto = (comiss.valor_aj_ab + comiss.valor_aj_fc) / DIARIA_MINIMA;
-   const computado = comiss.vals_comp / DIARIA_MINIMA;
+   const previsto = (comiss.valor_aj_ab + comiss.valor_aj_fc) / VALOR_DIARIA;
+   const computado = comiss.vals_comp / VALOR_DIARIA;
    return { previsto, computado, restante: previsto - computado };
 }
 

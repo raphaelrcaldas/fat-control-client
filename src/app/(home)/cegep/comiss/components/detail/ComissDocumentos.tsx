@@ -20,7 +20,11 @@ export function ComissDocumentos({
          <div className="grid grid-cols-2 gap-2 min-[22.5rem]:grid-cols-3 sm:gap-3">
             <DadoCell valor={docProp} label="Proposta" />
             <DadoCell valor={docAut} label="Autorização" />
-            <DadoCell valor={docEnc || "ND"} label="Encerramento" />
+            <DadoCell
+               valor={docEnc || "ND"}
+               label="Encerramento"
+               className={docEnc ? undefined : "font-medium text-slate-500"}
+            />
          </div>
       </SectionWrapper>
    );

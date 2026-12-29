@@ -3,6 +3,10 @@
  * comissionamento comparativo (que conta valor, não dias): dividir o valor
  * por ela responde "isso equivale a mais ou menos quantas diárias?". Nunca
  * usar para calcular dinheiro — o valor real vem do backend, por P/G.
+ *
+ * Espelho na API: `DIARIA_MINIMA` em
+ * `api/fcontrol_api/services/comiss_listagem.py`, usado na ordenação. Mudar um
+ * exige mudar o outro.
  */
 export const VALOR_DIARIA = 335;
 
@@ -18,6 +22,15 @@ export function realCurrency(valor: number) {
    return Number(valor).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
+   });
+}
+
+/** Quantidade com uma casa e vírgula ("0,5"), sem "-0,0". */
+export function umaCasa(valor: number) {
+   return Number(valor).toLocaleString("pt-BR", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+      signDisplay: "negative",
    });
 }
 

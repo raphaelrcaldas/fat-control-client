@@ -1,20 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
 import { isoDateToString } from "utils/dateHandler";
-import { realCurrency } from "utils/financeiro";
+import { realCurrency, umaCasa } from "utils/financeiro";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
 export function ComissDatasValores({ comiss }: { comiss: ComissWithMiss }) {
-   const { dataAbertura, dataFechamento } = useMemo(
-      () => ({
-         dataAbertura: isoDateToString(comiss.data_ab),
-         dataFechamento: isoDateToString(comiss.data_fc),
-      }),
-      [comiss.data_ab, comiss.data_fc]
-   );
-
    return (
       <SectionWrapper title="Datas e Valores">
          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -22,7 +13,7 @@ export function ComissDatasValores({ comiss }: { comiss: ComissWithMiss }) {
                dotClass="bg-emerald-500"
                titleClass="text-emerald-800"
                titulo="Abertura"
-               data={dataAbertura}
+               data={isoDateToString(comiss.data_ab)}
                dataLabel="Data"
                qtd={comiss.qtd_aj_ab}
                valor={comiss.valor_aj_ab}
@@ -31,8 +22,8 @@ export function ComissDatasValores({ comiss }: { comiss: ComissWithMiss }) {
                dotClass="bg-orange-500"
                titleClass="text-orange-800"
                titulo="Fechamento"
-               data={dataFechamento}
-               dataLabel="Data Prevista"
+               data={isoDateToString(comiss.data_fc)}
+               dataLabel={comiss.status === "aberto" ? "Data prevista" : "Data"}
                qtd={comiss.qtd_aj_fc}
                valor={comiss.valor_aj_fc}
             />
@@ -72,7 +63,7 @@ function PeriodoCard({
              "R$ 113.413,20" passava da caixa. */}
          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-3 sm:gap-4">
             <Stat valor={data} label={dataLabel} />
-            <Stat valor={Number(qtd).toFixed(1)} label="Ajuda de Custo" />
+            <Stat valor={umaCasa(qtd)} label="Ajuda de custo" />
             <Stat valor={realCurrency(valor)} label="Valor" />
          </div>
       </div>

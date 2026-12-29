@@ -22,7 +22,7 @@ function StatCell() {
 /** Célula "valor + rótulo" em fundo suave, usada em Documentos e Classificação. */
 function FieldCell() {
    return (
-      <div className="flex flex-col items-center gap-2 rounded bg-slate-50 p-3">
+      <div className="flex h-14 flex-col items-center justify-center gap-1.5 rounded bg-slate-50 px-1">
          <Bar className="h-5 w-24 max-w-full" />
          <FaintBar className="h-3 w-16 max-w-full" />
       </div>
@@ -30,11 +30,21 @@ function FieldCell() {
 }
 
 /** Casca de uma seção (`SectionWrapper`): espinha + título e conteúdo. */
-function Section({ children }: { children: React.ReactNode }) {
+function Section({
+   semRecuo = false,
+   children,
+}: {
+   semRecuo?: boolean;
+   children: React.ReactNode;
+}) {
    return (
-      <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-         <div className="mb-3 flex items-center gap-2">
-            <div className="h-3.5 w-1 rounded-full bg-slate-200" />
+      <div
+         className={`rounded border border-slate-200 bg-white shadow-sm ${semRecuo ? "" : "p-3.5"}`}
+      >
+         <div
+            className={`mb-3 flex items-center gap-2 ${semRecuo ? "px-3 pt-3 md:px-3.5 md:pt-3.5" : ""}`}
+         >
+            <div className="my-px h-3.5 w-1 rounded-full bg-slate-200" />
             <Bar className="h-3.5 w-44" />
          </div>
          {children}
@@ -51,11 +61,7 @@ export function ComissPageSkeleton() {
    return (
       <div className="flex w-full justify-center">
          <div className="flex w-full max-w-7xl flex-col gap-2">
-            <DetailHeader
-               backHref="/cegep/comiss"
-               backLabel="Comissionamentos"
-               eyebrow="Comissionamentos"
-            >
+            <DetailHeader backHref="/cegep/comiss" backLabel="Comissionamentos">
                <Skeleton className="h-8 w-9 sm:w-24" />
                <Skeleton className="h-8 w-9 sm:w-24" />
                <Skeleton className="h-8 w-9 sm:w-20" />
@@ -131,20 +137,18 @@ export function ComissPageSkeleton() {
                </Section>
 
                {/* Missões Relacionadas */}
-               <Section>
-                  <div className="divide-y divide-slate-200 overflow-hidden rounded border border-slate-200">
+               <Section semRecuo>
+                  <div className="divide-y divide-slate-200 border-t border-slate-200">
+                     <div className="hidden h-8 bg-gray-50 md:block" />
                      {Array.from({ length: 3 }).map((_, i) => (
                         <div
                            key={i}
-                           className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:gap-4"
+                           className="flex flex-col gap-1 px-3 py-2.5 md:flex-row md:items-center md:gap-4 md:px-3.5"
                         >
-                           <Bar className="h-5 w-20 shrink-0" />
-                           <FaintBar className="h-4 min-w-0 flex-1" />
-                           <div className="flex shrink-0 gap-2">
-                              <Bar className="h-7 w-14" />
-                              <Bar className="h-7 w-14" />
-                           </div>
-                           <Bar className="h-5 w-20 shrink-0 sm:w-24" />
+                           <Bar className="h-4 w-16 shrink-0" />
+                           <FaintBar className="h-4 w-full md:flex-1" />
+                           <Bar className="hidden h-4 w-40 md:block" />
+                           <Bar className="hidden h-4 w-20 md:block" />
                         </div>
                      ))}
                   </div>
