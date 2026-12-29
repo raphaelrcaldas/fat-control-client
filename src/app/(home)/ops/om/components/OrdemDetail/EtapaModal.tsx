@@ -131,13 +131,6 @@ export function EtapaModal({
    const horaPouso = extractTime(formData.dt_arr || "");
    const tempoVooAlternativa = minutesToTime(formData.tvoo_alt || 0);
 
-   // Tempo de voo calculado
-   const tempoVoo = useMemo(() => {
-      if (!formData.dt_dep || !formData.dt_arr) return "00:00";
-      const minutes = calcularTempoVooMinutos(formData.dt_dep, formData.dt_arr);
-      return minutesToTime(minutes);
-   }, [formData.dt_dep, formData.dt_arr]);
-
    // Sugestão de rota baseada em missões anteriores, com auto-preenchimento
    // (lógica no hook useRouteSuggestionAutofill)
    const origem = formData.origem || "";
@@ -150,40 +143,44 @@ export function EtapaModal({
          setFormData,
       });
 
-   // Pouso e data anterior lidos por ref: o ajuste reage só à decolagem, para
-   // não brigar com a digitação do pouso.
-   const pousoRef = useRef(formData.dt_arr);
-   useEffect(() => {
-      pousoRef.current = formData.dt_arr;
+   // Mudou a data da decolagem: o pouso anda os mesmos dias, com a mesma hora.
+   // `base` é a data da decolagem a que o pouso atual se refere. O campo do
+   // pouso só anda ao sair da data ("30/12" é passagem de "30/11"), mas a
+   // validação e o Salvar já usam o pouso ajustado.
+   const [base, setBase] = useState({
+      pouso: formData.dt_arr,
+      data: dataDecolagem,
    });
-   const dataDepRef = useRef(dataDecolagem);
+   if (base.pouso !== formData.dt_arr)
+      setBase({ pouso: formData.dt_arr, data: dataDecolagem });
+   const ajustada = useMemo(() => {
+      if (!dataPouso || !dataDecolagem || !base.data) return formData;
+      const minutos =
+         (Date.parse(dataDecolagem) - Date.parse(base.data)) / 60000;
+      if (!minutos) return formData;
+      return {
+         ...formData,
+         dt_arr: addMinutesToIsoDatetime(
+            toIsoDatetime(dataPouso, horaPouso),
+            minutos
+         ),
+      };
+   }, [formData, dataDecolagem, dataPouso, horaPouso, base.data]);
 
-   // Auto-ajuste: o pouso que ficou antes da decolagem vai para depois dela.
-   // Mudou a data: mantém a hora do pouso, no mesmo dia ou no seguinte (voo da
-   // madrugada). Mudou só a hora: decolagem + 5 min.
-   useEffect(() => {
-      const dep = formData.dt_dep;
-      const arr = pousoRef.current;
-      const mudouData = dataDepRef.current !== dataDecolagem;
-      dataDepRef.current = dataDecolagem;
-      if (!dep || !arr || dep.slice(0, 16) < arr.slice(0, 16)) return;
-
-      let novo = addMinutesToIsoDatetime(dep, 5);
-      if (mudouData) {
-         novo = toIsoDatetime(dataDecolagem, extractTime(arr));
-         if (novo.slice(0, 16) <= dep.slice(0, 16))
-            novo = addMinutesToIsoDatetime(novo, 24 * 60);
-      }
-      setFormData((prev) => ({ ...prev, dt_arr: novo }));
-   }, [formData.dt_dep, dataDecolagem]);
+   // Tempo de voo calculado
+   const tempoVoo = useMemo(() => {
+      if (!ajustada.dt_dep || !ajustada.dt_arr) return "00:00";
+      const minutes = calcularTempoVooMinutos(ajustada.dt_dep, ajustada.dt_arr);
+      return minutesToTime(minutes);
+   }, [ajustada.dt_dep, ajustada.dt_arr]);
 
    // Validações (regras compartilhadas em utils/ordemValidation —
    // mesma fonte usada pelo useOrdemForm na validação agregada)
-   const erroDataHora = useMemo(() => getErroDataHora(formData), [formData]);
+   const erroDataHora = useMemo(() => getErroDataHora(ajustada), [ajustada]);
 
    const erroTempoVooEtapa = useMemo(
-      () => getErroTempoVooMinimo(formData),
-      [formData]
+      () => getErroTempoVooMinimo(ajustada),
+      [ajustada]
    );
 
    const erroTempoVooAlternativa = useMemo(
@@ -223,7 +220,7 @@ export function EtapaModal({
       e.stopPropagation();
       if (cannotSave || semAlteracao) return;
       onSave({
-         ...formData,
+         ...ajustada,
          esf_aer: normalizeEtapaEsforcoAereo(formData.esf_aer),
       } as EtapaOut);
       onClose();
@@ -306,10 +303,41 @@ export function EtapaModal({
                                  time={horaDecolagem}
                                  focusClass="focus:border-sky-500 focus:ring-sky-500"
                                  dateMissing={!!obrigatorio("dt_dep")}
-                                 onChange={(date, time) =>
-                                    updateDateTime("dt_dep", date, time)
-                                 }
-                                 onDateBlur={() => markTouched("dt_dep")}
+                                 onChange={(date, time) => {
+                                    updateDateTime("dt_dep", date, time);
+                                    // Mudou só a hora e passou do pouso
+                                    const pouso = toIsoDatetime(
+                                       dataPouso,
+                                       horaPouso
+                                    );
+                                    const dep = toIsoDatetime(date, time);
+                                    if (
+                                       date === dataDecolagem &&
+                                       time !== horaDecolagem &&
+                                       pouso &&
+                                       dep >= pouso
+                                    )
+                                       setFormData((prev) => ({
+                                          ...prev,
+                                          dt_arr: addMinutesToIsoDatetime(
+                                             dep,
+                                             5
+                                          ),
+                                       }));
+                                 }}
+                                 onDateBlur={(date) => {
+                                    markTouched("dt_dep");
+                                    // Data apagada: o pouso espera a próxima
+                                    if (!date) return;
+                                    // Pouso informado antes da decolagem
+                                    if (!base.data)
+                                       setBase({ ...base, data: date });
+                                    if (ajustada !== formData)
+                                       setFormData((prev) => ({
+                                          ...prev,
+                                          dt_arr: ajustada.dt_arr,
+                                       }));
+                                 }}
                               />
                            </div>
                         </div>

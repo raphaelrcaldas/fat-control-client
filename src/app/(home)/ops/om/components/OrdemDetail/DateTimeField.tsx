@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ interface DateTimeFieldProps {
    // Erro de obrigatório da data (exibido após blur)
    dateMissing?: boolean;
    onChange: (date: string, time: string) => void;
-   onDateBlur?: () => void;
+   onDateBlur?: (date: string) => void;
 }
 
 // Par Data + Hora (Z) do EtapaModal, usado em Decolagem e Pouso. Devolve os
@@ -31,8 +31,16 @@ export function DateTimeField({
    onChange,
    onDateBlur,
 }: DateTimeFieldProps) {
-   // Digitar "05" no dia esvazia a data por um instante, e a hora vai junto:
-   // guarda a última para devolver quando a data se completa
+   // Data ainda em digitação: vazia ("05" esvazia o campo por um instante) ou
+   // com o ano pela metade ("0002"). Quem chama só recebe a data completa.
+   const [parcial, setParcial] = useState<string | null>(null);
+   const sairDaData = () => {
+      setParcial(null);
+      // Apagada de vez; com o ano incompleto, volta a última completa
+      if (parcial === "") onChange("", time);
+      onDateBlur?.(parcial === "" ? "" : date);
+   };
+   // Apagar a data leva a hora junto: guarda a última para quando ela voltar
    const horaRef = useRef(time);
    if (time) horaRef.current = time;
 
@@ -54,12 +62,19 @@ export function DateTimeField({
          >
             <Input
                type="date"
-               value={date}
+               value={parcial ?? date}
                min={minDate}
-               onChange={(e) =>
-                  onChange(e.target.value, horaRef.current || "00:00")
-               }
-               onBlur={onDateBlur}
+               onChange={(e) => {
+                  const valor = e.target.value;
+                  if (valor < "1900") return setParcial(valor);
+                  setParcial(null);
+                  onChange(valor, horaRef.current || "00:00");
+               }}
+               onBlur={sairDaData}
+               // Enter envia sem blur
+               onKeyDown={(e) => {
+                  if (e.key === "Enter") sairDaData();
+               }}
                className={classe}
             />
          </Field>

@@ -49,17 +49,18 @@ const sugestao = (dest: string, extra: Partial<RouteSuggestion> = {}) =>
    }) as RouteSuggestion;
 
 function montar(etapa: EtapaOut | null = null) {
+   const onSave = vi.fn();
    const tela = () => (
       <EtapaModal
          onClose={vi.fn()}
-         onSave={vi.fn()}
+         onSave={onSave}
          etapa={etapa}
          etapaIndex={etapa && 0}
          referenceEtapa={anterior}
       />
    );
    const r = render(tela());
-   return { atualizar: () => r.rerender(tela()) };
+   return { onSave, atualizar: () => r.rerender(tela()) };
 }
 
 const campo = (id: string) => document.getElementById(id) as HTMLInputElement;
@@ -182,6 +183,7 @@ describe("sugestão de rota que chega tarde", () => {
    it("adiar um voo do mesmo dia mantém a hora do pouso", () => {
       montar(anterior);
       digitar("dt_dep_date", "2026-10-03");
+      fireEvent.blur(campo("dt_dep_date"));
       expect(campo("dt_arr_date").value).toBe("2026-10-03");
       expect(campo("dt_arr_time").value).toBe("11:00");
    });
@@ -203,7 +205,8 @@ describe("sugestão de rota que chega tarde", () => {
    });
 
    it.each([
-      ["2026-12-20", "2026-12-22"],
+      ["2026-11-30", "2026-12-01"],
+      ["2026-12-20", "2026-12-21"],
       ["2026-12-22", "2026-12-23"],
       ["2026-12-23", "2026-12-24"],
       ["2026-12-24", "2026-12-25"],
@@ -214,8 +217,128 @@ describe("sugestão de rota que chega tarde", () => {
          dt_arr: "2026-12-22T01:00:00Z",
       });
       digitar("dt_dep_date", dep);
+      fireEvent.blur(campo("dt_dep_date"));
       expect(campo("dt_arr_date").value).toBe(arr);
       expect(campo("dt_arr_time").value).toBe("01:00");
+   });
+
+   it.each(["blur", "Enter"])(
+      "as datas parciais da digitação não mexem no pouso (%s)",
+      (saida) => {
+         montar(anterior);
+         for (const parcial of ["", "0002-10-30", "2026-12-30", "2026-09-30"])
+            digitar("dt_dep_date", parcial);
+         expect(campo("dt_arr_date").value).toBe("2026-10-02");
+         if (saida === "blur") fireEvent.blur(campo("dt_dep_date"));
+         else fireEvent.keyDown(campo("dt_dep_date"), { key: "Enter" });
+         expect(campo("dt_arr_date").value).toBe("2026-09-30");
+         expect(campo("dt_arr_time").value).toBe("11:00");
+         // Sair de novo não anda outra vez
+         fireEvent.blur(campo("dt_dep_date"));
+         expect(campo("dt_arr_date").value).toBe("2026-09-30");
+      }
+   );
+
+   it("ano incompleto volta à última data completa e não leva o pouso", () => {
+      montar(anterior);
+      digitar("dt_dep_date", "2026-10-05");
+      digitar("dt_dep_date", "0026-10-05");
+      expect(campo("dt_dep_date").value).toBe("0026-10-05");
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(campo("dt_dep_date").value).toBe("2026-10-05");
+      expect(campo("dt_arr_date").value).toBe("2026-10-05");
+      digitar("dt_arr_date", "2026-10-06");
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(campo("dt_arr_date").value).toBe("2026-10-06");
+   });
+
+   it("data digitada dígito a dígito mantém a hora do pouso", () => {
+      montar(anterior);
+      for (const passo of [
+         "2026-10-24",
+         "2026-01-24",
+         "2026-12-24",
+         "0002-12-24",
+         "0020-12-24",
+         "0202-12-24",
+         "2026-12-24",
+      ])
+         digitar("dt_dep_date", passo);
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(campo("dt_arr_date").value).toBe("2026-12-24");
+      expect(campo("dt_arr_time").value).toBe("11:00");
+   });
+
+   it("pouso alterado sem data de decolagem volta a acompanhar a próxima", () => {
+      montar(anterior);
+      const decolar = (data: string) => {
+         digitar("dt_dep_date", data);
+         fireEvent.blur(campo("dt_dep_date"));
+      };
+      decolar("");
+      digitar("dt_arr_time", "14:00");
+      decolar("2026-10-02");
+      expect(campo("dt_arr_date").value).toBe("2026-10-02");
+      for (const data of ["2026-10-05", "2026-09-30"]) {
+         decolar(data);
+         expect(campo("dt_arr_date").value).toBe(data);
+         expect(campo("dt_arr_time").value).toBe("14:00");
+      }
+   });
+
+   it("apagar a data da decolagem a exige; refeita, o pouso acompanha", () => {
+      montar(anterior);
+      digitar("dt_dep_date", "2026-12-30");
+      digitar("dt_dep_date", "");
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(screen.getByText("Obrigatório")).toBeTruthy();
+      digitar("dt_dep_date", "2026-10-04");
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(campo("dt_dep_time").value).toBe("10:00");
+      expect(campo("dt_arr_date").value).toBe("2026-10-04");
+   });
+
+   it.each([
+      ["2026-10-01", "2026-10-01T11:00:00Z"],
+      ["2026-10-03", "2026-10-03T11:00:00Z"],
+   ])("salvar sem sair da data %s já leva o pouso ajustado", (dep, arr) => {
+      const { onSave } = montar(anterior);
+      digitar("dt_dep_date", dep);
+      expect(campo("dt_arr_date").value).toBe("2026-10-02");
+      expect(screen.queryByText(/deve ser anterior/)).toBeNull();
+      const salvar = screen.getByRole<HTMLButtonElement>("button", {
+         name: "Salvar",
+      });
+      expect(salvar.disabled).toBe(false);
+      fireEvent.submit(campo("dt_dep_date").form!);
+      expect(onSave.mock.calls[0][0]).toMatchObject({
+         dt_dep: `${dep}T10:00:00Z`,
+         dt_arr: arr,
+      });
+   });
+
+   it("sugestão que chega com o ano pela metade não apaga o pouso", () => {
+      const { atualizar } = montar();
+      digitar("dest", "SBBR");
+      digitar("dt_dep_date", "2026-12-24");
+      digitar("dt_dep_date", "0002-12-24");
+      mocks.sugestoes["SBGL-SBBR"] = sugestao("SBBR");
+      atualizar();
+      digitar("dt_dep_date", "2027-12-24");
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(campo("dt_arr_date").value).toBe("2027-12-24");
+      expect(campo("dt_arr_time").value).toBe("14:30");
+   });
+
+   it("sugestão que chega com a data em edição não anda duas vezes", () => {
+      const { atualizar } = montar();
+      digitar("dest", "SBBR");
+      digitar("dt_dep_date", "2026-10-05");
+      mocks.sugestoes["SBGL-SBBR"] = sugestao("SBBR");
+      atualizar();
+      fireEvent.blur(campo("dt_dep_date"));
+      expect(campo("dt_arr_date").value).toBe("2026-10-05");
+      expect(campo("dt_arr_time").value).toBe("14:30");
    });
 
    it("releitura da consulta não repete a sugestão já resolvida", () => {
