@@ -402,7 +402,9 @@ function Balao({
                      >
                         {/* Sem o protocolo, o endereço cabe numa linha no celular. */}
                         {parte.replace(/^https?:\/\//i, "")}
-                        <span className="sr-only"> (em outra aba)</span>
+                        <span className="sr-only select-none">
+                           {" (em outra aba)"}
+                        </span>
                      </a>
                   ) : (
                      parte
