@@ -26,10 +26,10 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                   key={i}
                   className="border-l-4 border-l-slate-200 px-2 py-2.5"
                >
-                  <div className="flex items-center gap-2">
+                  <div className="flex h-5 items-center gap-2">
                      <Bar className="h-4 flex-1" />
-                     <Bar className="h-5.5 w-7 shrink-0" />
-                     <Bar className="h-5.5 w-10 shrink-0" />
+                     <Bar className="h-4 w-4 shrink-0" />
+                     <Bar className="h-4 w-11 shrink-0" />
                      <Bar className="h-4 w-4 shrink-0" />
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -58,7 +58,7 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                      <TableRow key={i} className="even:bg-gray-50">
                         {/* Militar — única coluna elástica, com a espinha */}
                         <TableCell className="border-l-4 border-l-slate-200">
-                           <Bar className="h-4 w-33 lg:w-40" />
+                           <Bar className="h-4.25 w-33 lg:w-40" />
                         </TableCell>
                         {/* Abertura */}
                         <TableCell className="w-px">
@@ -70,7 +70,7 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                         </TableCell>
                         {/* Tipo */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-5.75 w-7" />
+                           <Bar className="mx-auto h-4 w-4" />
                         </TableCell>
                         {/* Progresso — barra e percentual lado a lado */}
                         <TableCell className="w-px">
@@ -81,7 +81,7 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
                         </TableCell>
                         {/* Módulo */}
                         <TableCell className="w-px">
-                           <Bar className="mx-auto h-5 w-7 xl:w-12" />
+                           <Bar className="mx-auto h-4 w-3 xl:w-6" />
                         </TableCell>
                         {/* Previsto */}
                         <TableCell className="w-px">

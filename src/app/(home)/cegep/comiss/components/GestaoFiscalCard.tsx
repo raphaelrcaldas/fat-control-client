@@ -55,55 +55,64 @@ export function GestaoFiscalCard({
       });
    }
 
+   // Célula da grade. No celular, ícone, rótulo e valor numa linha; a partir de
+   // `md`, `order` leva o ícone para a direita e o valor para baixo.
    return (
-      <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
-         <div className="mb-2 flex items-start justify-between">
-            <span className="block text-xs font-bold tracking-wider text-slate-500 uppercase">
-               {label}
-            </span>
-            <span className="text-slate-400">{icon}</span>
-         </div>
+      <div className="flex min-w-0 flex-wrap content-start items-center gap-x-2 p-3 md:px-4 md:py-3.5">
+         <span className="text-sm text-slate-400 md:order-2 md:text-base">
+            {icon}
+         </span>
+         <span className="text-xs font-bold text-slate-500 uppercase md:order-1 md:flex-1 md:tracking-wider">
+            {label}
+         </span>
 
          {/* Sem teto o número grande passa a ser o comprometido: exibir o teto
              zerado como destaque seria dizer que o exercício não tem nada. */}
-         <div className="mb-4 text-2xl font-bold text-slate-900">
+         <span className="ml-auto text-lg leading-6 font-bold text-slate-900 md:order-3 md:mt-2 md:mb-2.5 md:ml-0 md:basis-full md:text-[22px] md:leading-7">
             {realCurrency(semTeto ? comprometido : orcamento)}
-         </div>
+         </span>
 
-         <div className="mb-1 flex justify-between text-xs text-slate-500">
-            <span>
-               {semTeto
-                  ? "Comprometido"
-                  : temPrevisao
-                    ? "Consumido / Previsto"
-                    : "Consumido"}
-            </span>
-            {!semTeto && (
-               <div className="flex gap-1 font-semibold text-slate-700 tabular-nums">
-                  <span className="text-green-700">{pct(soma)}%</span>
-                  {temPrevisao && (
-                     <span className="text-yellow-600">{pct(previsao)}%</span>
-                  )}
-               </div>
-            )}
-         </div>
+         {/* O último filho do `BudgetBar` é a legenda. */}
+         <div className="order-4 mt-1.5 basis-full md:mt-0 [&>div:last-child>div:last-child]:mt-2 md:[&>div:last-child>div:last-child]:mt-2.5">
+            <div className="mb-1 flex justify-between text-xs text-slate-500">
+               <span>
+                  {semTeto
+                     ? "Comprometido"
+                     : temPrevisao
+                       ? "Consumido / Previsto"
+                       : "Consumido"}
+               </span>
+               {!semTeto && (
+                  <div className="flex gap-1 font-semibold text-slate-700 tabular-nums">
+                     <span className="text-green-700">{pct(soma)}%</span>
+                     {temPrevisao && (
+                        <span className="text-yellow-700">
+                           {pct(previsao)}%
+                        </span>
+                     )}
+                  </div>
+               )}
+            </div>
 
-         {/* Sem teto a escala da barra é o próprio comprometido: ela mostra a
+            {/* Sem teto a escala da barra é o próprio comprometido: ela mostra a
              COMPOSIÇÃO (pago × previsto), não consumo de uma cota. */}
-         <BudgetBar
-            total={semTeto ? comprometido : orcamento}
-            segments={segments}
-            remainder={
-               semTeto
-                  ? undefined
-                  : {
-                       label: excedido ? "Excedido" : "Disponível",
-                       value: disponivel,
-                       dotClass: excedido ? "bg-red-500" : "bg-blue-500",
-                       textClass: excedido ? "text-red-700" : "text-blue-700",
-                    }
-            }
-         />
+            <BudgetBar
+               total={semTeto ? comprometido : orcamento}
+               segments={segments}
+               remainder={
+                  semTeto
+                     ? undefined
+                     : {
+                          label: excedido ? "Excedido" : "Disponível",
+                          value: disponivel,
+                          dotClass: excedido ? "bg-red-500" : "bg-blue-500",
+                          textClass: excedido
+                             ? "text-red-700"
+                             : "text-blue-700",
+                       }
+               }
+            />
+         </div>
       </div>
    );
 }

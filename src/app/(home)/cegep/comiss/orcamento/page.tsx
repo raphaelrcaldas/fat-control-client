@@ -1,16 +1,7 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import {
-   Button,
-   Label,
-   Progress,
-   Select,
-   Spinner,
-   TextInput,
-} from "flowbite-react";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { FaSave } from "react-icons/fa";
 import { useToast } from "@/app/context/toast";
@@ -28,11 +19,13 @@ import {
 } from "@/components/audit/AuditTimelineItem";
 import { AuditTimelineSkeleton } from "@/components/audit/AuditTimelineSkeleton";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
-import {
-   formatCents,
-   parseDigitsToCents,
-   realCurrency,
-} from "utils/financeiro";
+import { realCurrency } from "utils/financeiro";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { MoneyInput } from "@/components/ui/money-input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Progress } from "@/components/ui/progress";
+import { Spinner } from "@/components/ui/spinner";
 import type { OrcamentoLog } from "services/routes/cegep/orcamento";
 import { OrcamentoFormSkeleton } from "./OrcamentoFormSkeleton";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
@@ -51,7 +44,6 @@ const ACTION_LABEL: Record<string, string> = {
 };
 
 export default function OrcamentoAnualPage() {
-   const router = useRouter();
    const searchParams = useSearchParams();
    const { push } = useToast();
    const { hasPerm } = usePermBased();
@@ -77,7 +69,8 @@ export default function OrcamentoAnualPage() {
       aberturaCents !== base.abertura ||
       fechamentoCents !== base.fechamento;
    useUnsavedChangesGuard({ enabled: isDirty });
-   const { voltar } = useVoltar("/cegep/comiss?tab=gestao_fiscal");
+   const urlGestaoFiscal = `/cegep/comiss?tab=gestao_fiscal&ano=${ano}`;
+   const { voltar } = useVoltar(urlGestaoFiscal);
 
    const {
       data: orcamento,
@@ -122,40 +115,21 @@ export default function OrcamentoAnualPage() {
    const aberturaNum = aberturaCents / 100;
    const fechamentoNum = fechamentoCents / 100;
    const distribuidoCents = aberturaCents + fechamentoCents;
-   const distribuido = distribuidoCents / 100;
    const diffCents = totalCents - distribuidoCents;
-   const diff = diffCents / 100;
    const isBalanced = diffCents === 0 && totalCents > 0;
-   const pctAb = totalNum > 0 ? (aberturaNum / totalNum) * 100 : 0;
-   const pctFc = totalNum > 0 ? (fechamentoNum / totalNum) * 100 : 0;
-   const pctAlocado =
-      totalNum > 0
-         ? Math.min(100, Math.round((distribuido / totalNum) * 100))
-         : 0;
+   const pct = (cents: number) =>
+      totalCents > 0 ? (cents / totalCents) * 100 : 0;
+   const [corTexto, corBarra] = isBalanced
+      ? ["text-green-700", "bg-green-600"]
+      : diffCents < 0
+        ? ["text-red-700", "bg-red-600"]
+        : ["text-yellow-700", "bg-yellow-500"];
 
    // O exercício pode já ter teto (editar) ou não (cadastrar)
    const canSave = orcamento ? canUpdate : canCreate;
    const isSaving = createMutation.isPending || updateMutation.isPending;
 
    async function handleSave() {
-      if (totalNum <= 0) {
-         push({
-            title: "Valor inválido",
-            message: "O orçamento total deve ser maior que zero.",
-            type: "warning",
-         });
-         return;
-      }
-      if (!isBalanced) {
-         push({
-            title: "Distribuição inválida",
-            message:
-               "A soma das cotas de abertura e fechamento deve ser igual ao orçamento total.",
-            type: "warning",
-         });
-         return;
-      }
-
       const payload = {
          ano_ref: ano,
          total: totalNum,
@@ -204,10 +178,6 @@ export default function OrcamentoAnualPage() {
       setAno(newYear);
    }
 
-   function handleMoneyChange(setter: (n: number) => void, raw: string) {
-      setter(parseDigitsToCents(raw));
-   }
-
    function handleBack() {
       if (!confirmarSaida()) return;
       voltar();
@@ -215,7 +185,7 @@ export default function OrcamentoAnualPage() {
 
    const cabecalho = (
       <DetailHeader
-         backHref="/cegep/comiss?tab=gestao_fiscal"
+         backHref={urlGestaoFiscal}
          backLabel="Comissionamentos"
          onBack={handleBack}
          eyebrow="Gestão Fiscal"
@@ -226,7 +196,7 @@ export default function OrcamentoAnualPage() {
    if (!canCreate && !canUpdate) {
       return (
          <div className="flex w-full justify-center">
-            <div className="flex w-full max-w-7xl flex-col gap-4">
+            <div className="flex w-full max-w-7xl flex-col gap-2">
                {cabecalho}
                <div className="rounded border border-slate-200 bg-white p-10 text-center shadow-sm">
                   <p className="text-xs font-medium text-gray-700">
@@ -240,11 +210,11 @@ export default function OrcamentoAnualPage() {
 
    return (
       <div className="flex w-full justify-center">
-         <div className="flex w-full max-w-7xl flex-col gap-4">
+         <div className="flex w-full max-w-7xl flex-col gap-2">
             {cabecalho}
 
             {/* CARD DE EDIÇÃO */}
-            <div className="rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div className="rounded border border-slate-200 bg-white shadow-sm">
                {isLoading ? (
                   <OrcamentoFormSkeleton />
                ) : isError && !orcamento ? (
@@ -259,24 +229,13 @@ export default function OrcamentoAnualPage() {
                ) : (
                   <div
                      className={clsx(
-                        "space-y-4 transition-opacity",
+                        "divide-y divide-slate-200 transition-opacity",
                         isPlaceholderData && "opacity-50"
                      )}
                   >
-                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        {/* ANO */}
-                        <div>
-                           <Label
-                              htmlFor="ano"
-                              className="text-xs font-bold tracking-wider text-gray-500 uppercase"
-                           >
-                              Exercício Fiscal
-                           </Label>
-                           <Select
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="ano"
-                              className="mt-1"
+                     <div className="grid grid-cols-2 gap-x-4 p-3.5">
+                        <Field id="ano" label="Exercício">
+                           <NativeSelect
                               value={ano}
                               onChange={(e) =>
                                  handleYearChange(Number(e.target.value))
@@ -287,214 +246,112 @@ export default function OrcamentoAnualPage() {
                                     {y}
                                  </option>
                               ))}
-                           </Select>
-                           <p className="mt-1 text-xs text-slate-500">
-                              Selecione o ano de referência do orçamento.
-                           </p>
-                        </div>
+                           </NativeSelect>
+                        </Field>
+                        <Field id="total" label="Orçamento total" required>
+                           <MoneyInput
+                              value={totalCents || null}
+                              onChange={(c) => setTotalCents(c ?? 0)}
+                              disabled={isPlaceholderData || !canSave}
+                           />
+                        </Field>
+                     </div>
 
-                        {/* TOTAL */}
-                        <div>
-                           <Label
-                              htmlFor="total"
-                              className="text-xs font-bold tracking-wider text-gray-500 uppercase"
+                     <div className="p-3.5">
+                        <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-700 uppercase">
+                           Distribuição de cotas
+                        </h2>
+                        <div className="grid grid-cols-2 gap-x-4">
+                           <Field
+                              id="abertura"
+                              label="Aberturas"
+                              hint={`${Math.round(pct(aberturaCents))}% do total`}
                            >
-                              Orçamento Total (Global)
-                           </Label>
-                           <div className="relative mt-1">
-                              <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500">
-                                 R$
-                              </span>
-                              <TextInput
-                                 sizing="sm"
-                                 theme={CAMPO_COMPACTO}
-                                 id="total"
-                                 inputMode="numeric"
-                                 value={formatCents(totalCents)}
-                                 onChange={(e) =>
-                                    handleMoneyChange(
-                                       setTotalCents,
-                                       e.target.value
-                                    )
-                                 }
-                                 className="[&_input]:pl-10 [&_input]:text-right"
-                                 placeholder="0,00"
+                              <MoneyInput
+                                 value={aberturaCents || null}
+                                 onChange={(c) => setAberturaCents(c ?? 0)}
                                  disabled={isPlaceholderData || !canSave}
                               />
-                           </div>
-                           <p className="mt-1 text-xs text-slate-500">
-                              Valor limite para todas as operações do ano.
-                           </p>
-                        </div>
-                     </div>
-
-                     <hr className="border-gray-100" />
-
-                     <div>
-                        <h3 className="mb-3 text-xs font-semibold text-gray-800">
-                           Distribuição de Cotas
-                        </h3>
-
-                        <div className="rounded bg-slate-50 p-3.5">
-                           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                              <div>
-                                 <Label
-                                    htmlFor="abertura"
-                                    className="text-xs font-bold tracking-wider text-gray-500 uppercase"
-                                 >
-                                    Cota para Aberturas
-                                 </Label>
-                                 <div className="relative mt-1">
-                                    <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500">
-                                       R$
-                                    </span>
-                                    <TextInput
-                                       sizing="sm"
-                                       theme={CAMPO_COMPACTO}
-                                       id="abertura"
-                                       inputMode="numeric"
-                                       value={formatCents(aberturaCents)}
-                                       onChange={(e) =>
-                                          handleMoneyChange(
-                                             setAberturaCents,
-                                             e.target.value
-                                          )
-                                       }
-                                       className="[&_input]:pl-10 [&_input]:text-right"
-                                       placeholder="0,00"
-                                       disabled={isPlaceholderData || !canSave}
-                                    />
-                                 </div>
-                                 <p className="mt-1 text-xs text-gray-500">
-                                    Alocação sugerida: {Math.round(pctAb)}%
-                                 </p>
-                              </div>
-
-                              <div>
-                                 <Label
-                                    htmlFor="fechamento"
-                                    className="text-xs font-bold tracking-wider text-gray-500 uppercase"
-                                 >
-                                    Cota para Fechamentos
-                                 </Label>
-                                 <div className="relative mt-1">
-                                    <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500">
-                                       R$
-                                    </span>
-                                    <TextInput
-                                       sizing="sm"
-                                       theme={CAMPO_COMPACTO}
-                                       id="fechamento"
-                                       inputMode="numeric"
-                                       value={formatCents(fechamentoCents)}
-                                       onChange={(e) =>
-                                          handleMoneyChange(
-                                             setFechamentoCents,
-                                             e.target.value
-                                          )
-                                       }
-                                       className="[&_input]:pl-10 [&_input]:text-right"
-                                       placeholder="0,00"
-                                       disabled={isPlaceholderData || !canSave}
-                                    />
-                                 </div>
-                                 <p className="mt-1 text-xs text-gray-500">
-                                    Alocação sugerida: {Math.round(pctFc)}%
-                                 </p>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-
-                     {/* BARRA DE ALOCAÇÃO */}
-                     <div className="space-y-2">
-                        <div className="flex justify-between text-xs">
-                           <span className="text-gray-600">
-                              Total Distribuído: {realCurrency(distribuido)}
-                           </span>
-                           <span
-                              className={clsx(
-                                 "font-semibold",
-                                 isBalanced
-                                    ? "text-green-700"
-                                    : distribuido > totalNum
-                                      ? "text-red-600"
-                                      : "text-yellow-600"
-                              )}
+                           </Field>
+                           <Field
+                              id="fechamento"
+                              label="Fechamentos"
+                              hint={`${Math.round(pct(fechamentoCents))}% do total`}
                            >
-                              {pctAlocado}% Alocado
-                           </span>
+                              <MoneyInput
+                                 value={fechamentoCents || null}
+                                 onChange={(c) => setFechamentoCents(c ?? 0)}
+                                 disabled={isPlaceholderData || !canSave}
+                              />
+                           </Field>
                         </div>
+                        <div className="mt-3.5 mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs">
+                           <span className="text-slate-600">
+                              Distribuído{" "}
+                              <span className="font-semibold text-slate-900">
+                                 {realCurrency(distribuidoCents / 100)}
+                              </span>
+                           </span>
+                           {(totalCents > 0 || distribuidoCents > 0) && (
+                              <span className={clsx("font-semibold", corTexto)}>
+                                 {isBalanced
+                                    ? "100% alocado"
+                                    : diffCents > 0
+                                      ? `Faltam ${realCurrency(diffCents / 100)}`
+                                      : `Excede ${realCurrency(-diffCents / 100)}`}
+                              </span>
+                           )}
+                        </div>
+                        {/* `floor`: 99,9% não enche a barra. */}
                         <Progress
-                           progress={pctAlocado}
-                           size="lg"
-                           color={
-                              isBalanced
-                                 ? "green"
-                                 : distribuido > totalNum
-                                   ? "red"
-                                   : "yellow"
-                           }
+                           value={Math.floor(pct(distribuidoCents))}
+                           label="Cotas distribuídas"
+                           barClassName={corBarra}
+                           className="h-2.5"
                         />
-                        {!isBalanced && totalNum > 0 && (
-                           <p className="text-xs font-medium text-red-600">
-                              {diff > 0
-                                 ? `Faltam ${realCurrency(diff)} para atingir o teto.`
-                                 : `Excedeu o teto em ${realCurrency(-diff)}.`}
+                     </div>
+
+                     <div className="space-y-2 px-3.5 py-3">
+                        {!canSave && !isPlaceholderData && (
+                           <p className="text-xs text-slate-600">
+                              {orcamento
+                                 ? "Seu perfil não permite alterar o teto deste exercício."
+                                 : "Seu perfil não permite cadastrar o teto deste exercício."}
                            </p>
                         )}
-                     </div>
-
-                     {!canSave && !isPlaceholderData && (
-                        <p className="text-xs text-slate-600">
-                           {orcamento
-                              ? "Seu perfil não permite alterar o teto deste exercício."
-                              : "Seu perfil não permite cadastrar o teto deste exercício."}
-                        </p>
-                     )}
-
-                     {/* AÇÕES */}
-                     <div className="flex justify-end gap-2">
-                        <Button
-                           size="sm"
-                           className="text-xs"
-                           color="gray"
-                           onClick={() =>
-                              router.push("/cegep/comiss?tab=gestao_fiscal")
-                           }
-                           disabled={isSaving}
-                        >
-                           Cancelar
-                        </Button>
-                        <Button
-                           size="sm"
-                           className="text-xs"
-                           color="primary"
-                           onClick={handleSave}
-                           disabled={
-                              isSaving ||
-                              !isBalanced ||
-                              isPlaceholderData ||
-                              !canSave
-                           }
-                           aria-busy={isSaving}
-                        >
-                           {isSaving ? (
-                              <>
-                                 <Spinner
-                                    size="sm"
-                                    color="white"
-                                    className="mr-2"
-                                 />
-                                 Salvando…
-                              </>
-                           ) : (
-                              <>
-                                 <FaSave className="mr-2 h-4 w-4" />
-                                 Salvar Alterações
-                              </>
-                           )}
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                           <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={handleBack}
+                              disabled={isSaving}
+                           >
+                              Cancelar
+                           </Button>
+                           <Button
+                              size="sm"
+                              onClick={handleSave}
+                              disabled={
+                                 isSaving ||
+                                 !isBalanced ||
+                                 isPlaceholderData ||
+                                 !canSave
+                              }
+                              aria-busy={isSaving}
+                           >
+                              {isSaving ? (
+                                 <>
+                                    <Spinner />
+                                    Salvando…
+                                 </>
+                              ) : (
+                                 <>
+                                    <FaSave aria-hidden />
+                                    Salvar
+                                 </>
+                              )}
+                           </Button>
+                        </div>
                      </div>
                   </div>
                )}
@@ -502,15 +359,10 @@ export default function OrcamentoAnualPage() {
 
             {/* HISTÓRICO */}
             <div className="rounded border border-slate-200 bg-white shadow-sm">
-               <div className="border-b border-gray-100 bg-gray-50/50 px-4 py-2.5">
-                  <h3 className="text-sm font-semibold text-gray-800">
-                     Histórico de Alterações
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                     Mudanças de teto e cotas deste exercício fiscal.
-                  </p>
-               </div>
-               <div className="p-4">
+               <h2 className="px-3.5 pt-3.5 text-xs font-semibold tracking-wide text-slate-700 uppercase">
+                  Histórico de alterações
+               </h2>
+               <div className="px-3.5 pt-2.5 pb-3.5">
                   {isLoading ? (
                      <AuditTimelineSkeleton linhasPorEvento={[1, 1, 1]} />
                   ) : isError && !orcamento ? (

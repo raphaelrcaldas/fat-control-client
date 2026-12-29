@@ -72,12 +72,12 @@ async function salvarAlterado(existente: boolean) {
          <Pagina />
       </QueryClientProvider>
    );
-   await screen.findByLabelText(/Total \(Global\)/);
-   digitar(/Total \(Global\)/, "20000");
-   digitar("Cota para Aberturas", "20000");
-   digitar("Cota para Fechamentos", "0");
+   await screen.findByLabelText(/Orçamento total/);
+   digitar(/Orçamento total/, "20000");
+   digitar(/^Aberturas/, "20000");
+   digitar(/^Fechamentos/, "0");
    await act(async () =>
-      fireEvent.click(screen.getByRole("button", { name: /Salvar Alterações/ }))
+      fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }))
    );
 }
 
@@ -94,7 +94,7 @@ describe.each([
          expect(m.push).toHaveBeenCalledWith(
             expect.objectContaining({ type: "error", message })
          );
-         expect(campo(/Total \(Global\)/).value).toBe("200,00");
+         expect(campo(/Orçamento total/).value).toBe("200,00");
          expect(fecharAbaBloqueado()).toBe(true);
       }
    );

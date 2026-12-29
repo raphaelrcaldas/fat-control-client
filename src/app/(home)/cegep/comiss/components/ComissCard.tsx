@@ -10,7 +10,7 @@ import {
    progressColor,
    spineColor,
 } from "../comissDerivacoes";
-import { TipoComissChip, ModuloComissChip } from "./comissChips";
+import { TipoComissChip, ModuloComiss } from "./comissChips";
 
 interface ComissCardProps {
    comiss: ComissList;
@@ -54,8 +54,8 @@ export function ComissCard({ comiss }: ComissCardProps) {
                periodo={!!comiss.dias_cumprir}
                className="shrink-0"
             />
-            <ModuloComissChip
-               sigla
+            <ModuloComiss
+               porExtenso
                modulo={comiss.modulo}
                className="shrink-0"
             />

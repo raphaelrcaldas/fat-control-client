@@ -91,11 +91,7 @@ export default function ComissPage() {
                           {
                              key: "gestao_fiscal" as const,
                              label: "Gestão Fiscal",
-                             content: (
-                                <div className="bg-slate-50 p-3">
-                                   <GestaoFiscalPage />
-                                </div>
-                             ),
+                             content: <GestaoFiscalPage />,
                           },
                        ]
                      : []),

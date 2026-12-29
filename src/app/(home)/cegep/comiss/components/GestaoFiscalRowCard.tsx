@@ -1,12 +1,12 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { Progress } from "flowbite-react";
 import { HiChevronRight } from "react-icons/hi";
 import { isoDateToString, isoStrToDate } from "@/../utils/dateHandler";
 import { realCurrency } from "utils/financeiro";
 import type { ComissList } from "services/routes/cegep/comiss";
-import { StatusComissChip } from "./comissChips";
-import { progressColor } from "../comissDerivacoes";
+import { Progress } from "@/components/ui/progress";
+import { COR_BARRA, progressColor } from "../comissDerivacoes";
+import { StatusComiss } from "./comissChips";
 
 interface GestaoFiscalRowCardProps {
    comiss: ComissList;
@@ -40,7 +40,7 @@ export function GestaoFiscalRowCard({
          /* Espinha da linha, como na aba Registros: aqui ela marca se o
             comissionamento ainda está aberto no exercício. */
          className={clsx(
-            "focus-visible:outline-primary-600 block border-l-4 px-3 py-3 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50",
+            "focus-visible:outline-primary-600 block border-l-4 px-2 py-2.5 outline-none focus-visible:outline-[2px] focus-visible:-outline-offset-2 focus-visible:[outline-style:solid] active:bg-slate-50",
             comiss.status === "aberto"
                ? "border-l-emerald-500"
                : "border-l-slate-300"
@@ -53,7 +53,7 @@ export function GestaoFiscalRowCard({
             >
                {nome}
             </span>
-            <StatusComissChip status={comiss.status} />
+            <StatusComiss status={comiss.status} className="shrink-0" />
             <HiChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
          </div>
 
@@ -64,10 +64,9 @@ export function GestaoFiscalRowCard({
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5">
                <Progress
-                  progress={comiss.completude}
-                  size="sm"
-                  color={progressColor(comiss)}
-                  textLabel={`Completude ${comiss.completude}%`}
+                  value={comiss.completude}
+                  label={`Completude ${comiss.completude}%`}
+                  barClassName={COR_BARRA[progressColor(comiss)]}
                   className="w-16"
                />
                <span className="w-9 text-right text-xs font-medium text-slate-600 tabular-nums">

@@ -66,11 +66,11 @@ function fecharAbaBloqueado() {
 const voltar = () =>
    fireEvent.click(screen.getByRole("button", { name: /^Voltar/ }));
 function alterar() {
-   for (const rotulo of [/Total \(Global\)/, "Cota para Aberturas"])
+   for (const rotulo of [/Orçamento total/, /^Aberturas/])
       fireEvent.change(screen.getByLabelText(rotulo), {
          target: { value: "20000" },
       });
-   fireEvent.change(screen.getByLabelText("Cota para Fechamentos"), {
+   fireEvent.change(screen.getByLabelText(/^Fechamentos/), {
       target: { value: "0" },
    });
 }
@@ -84,6 +84,24 @@ describe("saída do teto orçamentário", () => {
       expect(m.voltar).toHaveBeenCalledTimes(1);
    });
 
+   const cancelar = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+   it("Cancelar sem alteração sai direto", () => {
+      render(<Pagina />);
+      cancelar();
+      expect(confirmar).not.toHaveBeenCalled();
+      expect(m.voltar).toHaveBeenCalledTimes(1);
+   });
+
+   it("Cancelar com alteração pergunta e, recusado, não sai", () => {
+      render(<Pagina />);
+      alterar();
+      cancelar();
+      expect(confirmar).toHaveBeenCalledTimes(1);
+      expect(m.voltar).not.toHaveBeenCalled();
+   });
+
    it("com alteração pergunta; depois de salvar, não", async () => {
       m.salvar.mockResolvedValue({});
       render(<Pagina />);
@@ -93,9 +111,7 @@ describe("saída do teto orçamentário", () => {
       expect(confirmar).toHaveBeenCalledTimes(1);
       expect(m.voltar).not.toHaveBeenCalled();
       await act(async () =>
-         fireEvent.click(
-            screen.getByRole("button", { name: /Salvar Alterações/ })
-         )
+         fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }))
       );
       expect(fecharAbaBloqueado()).toBe(false);
    });
@@ -105,7 +121,7 @@ describe("recarga do teto orçamentário", () => {
    const original = { ...m.orcamento };
    const nova = { ...original, total: 300, abertura: 150, fechamento: 150 };
    const total = () =>
-      screen.getByLabelText<HTMLInputElement>(/Total \(Global\)/).value;
+      screen.getByLabelText<HTMLInputElement>(/Orçamento total/).value;
    function montar() {
       m.orcamento = original;
       m.provisorio = false;
@@ -145,9 +161,7 @@ describe("recarga do teto orçamentário", () => {
       const recarregar = montar();
       alterar();
       await act(async () =>
-         fireEvent.click(
-            screen.getByRole("button", { name: /Salvar Alterações/ })
-         )
+         fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }))
       );
       recarregar(nova);
       expect(total()).toBe("300,00");
@@ -159,10 +173,8 @@ describe("recarga do teto orçamentário", () => {
       m.salvar.mockReturnValue(new Promise((r) => (concluir = r)));
       montar();
       alterar();
-      fireEvent.click(
-         screen.getByRole("button", { name: /Salvar Alterações/ })
-      );
-      fireEvent.change(screen.getByLabelText(/Total \(Global\)/), {
+      fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }));
+      fireEvent.change(screen.getByLabelText(/Orçamento total/), {
          target: { value: "99900" },
       });
       await act(async () => concluir({}));
@@ -187,11 +199,11 @@ describe("alterar e desfazer no teto", () => {
 
    it("deixa de contar como alteração e libera o exercício", () => {
       render(<Pagina />);
-      digitar(/Total \(Global\)/, "20000");
+      digitar(/Orçamento total/, "20000");
       expect(fecharAbaBloqueado()).toBe(true);
-      digitar(/Total \(Global\)/, "10000");
+      digitar(/Orçamento total/, "10000");
       expect(fecharAbaBloqueado()).toBe(false);
-      const ano = screen.getByLabelText<HTMLSelectElement>("Exercício Fiscal");
+      const ano = screen.getByLabelText<HTMLSelectElement>("Exercício");
       const outro = [...ano.options].find((o) => !o.selected)!.value;
       fireEvent.change(ano, { target: { value: outro } });
       expect(ano.value).toBe(outro);

@@ -3,7 +3,7 @@ import { formatSaram } from "@/constants";
 import { PostoInsignia } from "@/components/posto/PostoInsignia";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { spineColor } from "../../comissDerivacoes";
-import { StatusComissChip, TipoComissChip } from "../comissChips";
+import { StatusComiss, TipoComissChip } from "../comissChips";
 
 /**
  * Identidade do militar do comissionamento — card independente, exibido logo
@@ -50,9 +50,9 @@ export function ComissMilitarCard({ comiss }: { comiss: ComissWithMiss }) {
 
          <div className="flex shrink-0 flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-2">
             <TipoComissChip periodo={!!comiss.dias_cumprir} />
-            <StatusComissChip
+            <StatusComiss
                status={comiss.status}
-               className="max-sm:w-full"
+               className="max-sm:text-center"
             />
          </div>
       </div>

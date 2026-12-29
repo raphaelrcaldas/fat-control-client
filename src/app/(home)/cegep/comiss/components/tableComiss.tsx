@@ -12,7 +12,7 @@ import {
    spineColor,
 } from "../comissDerivacoes";
 import { ComissCard } from "./ComissCard";
-import { TipoComissChip, ModuloComissChip } from "./comissChips";
+import { TipoComissChip, ModuloComiss } from "./comissChips";
 import { Progress } from "@/components/ui/progress";
 import type { SortConfig } from "@/components/ui/SortableTable";
 import {
@@ -29,9 +29,6 @@ interface TableComissProps {
    sortConfig: SortConfig<ComissOrderBy>;
    onSort: (key: ComissOrderBy) => void;
 }
-
-/** Folga para a seta de ordenação não encostar no título vizinho. */
-export const FOLGA_SETA = "px-3";
 
 /** Título curto abaixo de `xl`, para as nove colunas caberem. */
 export function TituloCurto({
@@ -164,7 +161,7 @@ const TableComissRow = memo(function TableComissRow({
 
    const nomeMilitar = `${user?.p_g ?? ""} ${user?.nome_guerra ?? ""}`.trim();
 
-   // Os chips ficam acima do link que cobre a linha, para o `title` deles
+   // Tipo e módulo ficam acima do link que cobre a linha, para o `title` deles
    // aparecer; o clique neles é repassado, com o Ctrl de abrir em nova aba.
    const abrir = (e: CliqueReact) =>
       linkRef.current?.dispatchEvent(new MouseEvent("click", e.nativeEvent));
@@ -248,8 +245,7 @@ const TableComissRow = memo(function TableComissRow({
             className="w-px text-center whitespace-nowrap"
             onClick={abrir}
          >
-            <ModuloComissChip
-               curto
+            <ModuloComiss
                modulo={comiss.modulo}
                className="relative z-10 cursor-pointer"
             />

@@ -80,7 +80,7 @@ export function ComissPageSkeleton() {
                   </div>
                   <div className="flex shrink-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
                      <Bar className="h-5 w-22" />
-                     <Bar className="h-5 w-22 sm:w-20" />
+                     <Bar className="h-4 w-11 max-sm:mx-auto" />
                   </div>
                </div>
 

@@ -3,7 +3,7 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import {
-   ModuloComissChip,
+   ModuloComiss,
    TipoComissChip,
 } from "@/app/(home)/cegep/comiss/components/comissChips";
 import { MultiSelect } from "@/components/MultiSelect";
@@ -22,8 +22,18 @@ it("tipo só com ícone continua com nome", () => {
 });
 
 it("módulo curto mantém a palavra inteira para a tela grande", () => {
-   render(<ModuloComissChip curto modulo={false} />);
-   expect(screen.getByLabelText("Sem módulo").textContent).toBe("Não");
+   render(<ModuloComiss modulo={false} />);
+   const [visivel, lido] = screen.getByTitle("Sem módulo").children;
+   expect(visivel.getAttribute("aria-hidden")).toBe("true");
+   expect(visivel.textContent).toBe("Não");
+   expect(lido.textContent).toBe("Sem módulo");
+});
+
+it("módulo por extenso diz na leitura se tem", () => {
+   render(<ModuloComiss porExtenso modulo />);
+   const [visivel, lido] = screen.getByTitle("Com módulo").children;
+   expect(visivel.textContent).toBe("Módulo");
+   expect(lido.textContent).toBe("Com módulo");
 });
 
 it("seletor resumido mostra o rótulo e a contagem", () => {

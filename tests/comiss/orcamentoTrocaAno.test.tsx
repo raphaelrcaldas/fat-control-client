@@ -43,20 +43,20 @@ describe("teto orçamentário", () => {
       render(<Pagina />);
       const campo = (rotulo: RegExp) =>
          screen.getByLabelText<HTMLInputElement>(rotulo);
-      fireEvent.change(campo(/Orçamento Total/), {
+      fireEvent.change(campo(/Orçamento total/), {
          target: { value: "100" },
       });
-      fireEvent.change(campo(/Cota para Aberturas/), {
+      fireEvent.change(campo(/^Aberturas/), {
          target: { value: "100" },
       });
       await act(async () => {
-         fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
+         fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }));
       });
-      const ano = campo(/Exercício Fiscal/);
+      const ano = campo(/^Exercício/);
       const outro = [...ano.querySelectorAll("option")].find(
          (o) => o.value !== ano.value
       )!.value;
       fireEvent.change(ano, { target: { value: outro } });
-      expect(campo(/Orçamento Total/).value).toBe("0,00");
+      expect(campo(/Orçamento total/).value).toBe("");
    });
 });
