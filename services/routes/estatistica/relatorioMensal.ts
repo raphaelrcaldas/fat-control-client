@@ -13,7 +13,7 @@ export const funcaoEtapaMensalSchema = z.object({
    func_bordo: z.string(),
 });
 
-// Uma linha por etapa. Tempos em minutos; diurno, noturno e NVG independentes.
+// Uma linha por etapa. Tempos em minutos; o noturno inclui o NVG.
 export const etapaMensalSchema = z.object({
    id: z.number().int(),
    data: z.iso.date(),

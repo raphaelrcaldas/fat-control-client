@@ -3,7 +3,7 @@ import request, { readApiData } from "../../Api";
 import type { ApiResponse } from "@/types/api";
 
 // Espelha schemas/estatistica/relatorio_anual.py. Tempos em minutos;
-// Diurno, noturno e NVG sao regimes independentes.
+// o noturno inclui o NVG; `nvg` é parcela dele.
 export const metricasAnuaisSchema = z.object({
    tvoo: z.number().int().nonnegative(),
    diurno: z.number().int().nonnegative(),

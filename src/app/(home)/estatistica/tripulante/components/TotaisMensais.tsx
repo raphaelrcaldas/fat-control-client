@@ -37,7 +37,16 @@ export function TotaisMensais({
                      "NVG",
                      "Pousos",
                   ].map((nome) => (
-                     <TableHead key={nome}>{nome}</TableHead>
+                     <TableHead
+                        key={nome}
+                        title={
+                           nome === "Noturno"
+                              ? "Noturno (inclui NVG)"
+                              : undefined
+                        }
+                     >
+                        {nome}
+                     </TableHead>
                   ))}
                </TableRow>
             </TableHeader>

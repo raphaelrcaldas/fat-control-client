@@ -34,6 +34,7 @@ import type {
 // sigla ou ícone, também no `title`.
 const COLUNAS: {
    nome: string;
+   title?: string;
    sigla?: string;
    Icone?: IconType;
    largura: string;
@@ -42,7 +43,12 @@ const COLUNAS: {
    { nome: "Função", sigla: "FUNC", largura: "w-[8%]" },
    { nome: "Horas", Icone: MdOutlineSchedule, largura: "w-[13%]" },
    { nome: "Diurno", Icone: MdOutlineWbSunny, largura: "w-[12%]" },
-   { nome: "Noturno", Icone: MdOutlineNightsStay, largura: "w-[11%]" },
+   {
+      nome: "Noturno",
+      title: "Noturno (inclui NVG)",
+      Icone: MdOutlineNightsStay,
+      largura: "w-[11%]",
+   },
    { nome: "NVG", Icone: GiOwl, largura: "w-[11%]" },
    { nome: "Pousos", sigla: "POU", largura: "w-[7%]" },
    { nome: "Etapas", sigla: "ETP", largura: "w-[7%]" },
@@ -69,14 +75,14 @@ function LinhasAeronavesFuncoes({
          >
             <TableHeader className="border-b border-slate-200">
                <TableRow>
-                  {COLUNAS.map(({ nome, sigla, Icone, largura }) => (
+                  {COLUNAS.map(({ nome, title, sigla, Icone, largura }) => (
                      <TableHead
                         key={nome}
                         className={cn(
                            "bg-transparent text-center font-normal tracking-tighter text-slate-600 lg:w-auto lg:bg-gray-50 lg:font-semibold lg:tracking-normal",
                            largura
                         )}
-                        title={nome}
+                        title={title ?? nome}
                      >
                         <span aria-hidden className="lg:hidden">
                            {Icone ? (

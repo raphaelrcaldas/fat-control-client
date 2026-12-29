@@ -60,6 +60,11 @@ export function EtapasMensais({
                   {COLUNAS.map((coluna) => (
                      <TableHead
                         key={coluna}
+                        title={
+                           coluna === "Noturno"
+                              ? "Noturno (inclui NVG)"
+                              : undefined
+                        }
                         className={cn(
                            "border-b border-slate-200",
                            FIXAS[coluna]
