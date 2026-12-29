@@ -18,6 +18,7 @@ export const comissKeys = {
    list: (filters?: ComissFilters) => [...comissKeys.lists(), filters] as const,
    details: () => [...comissKeys.all, "detail"] as const,
    detail: (id: number) => [...comissKeys.details(), id] as const,
+   aberto: (userId: number) => [...comissKeys.all, "aberto", userId] as const,
 };
 
 /**

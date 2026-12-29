@@ -157,6 +157,28 @@ export async function getCmtoById(
    return json.data as ComissWithMiss;
 }
 
+/** `id` e `data_ab` nulos: o aberto é de outra organização. */
+export interface ComissAberto {
+   id: number | null;
+   data_ab: string | null;
+}
+
+/** Comissionamento aberto do militar, em qualquer organização; null se livre. */
+export async function getComissAberto(
+   userId: number,
+   signal?: AbortSignal
+): Promise<ComissAberto | null> {
+   const response = await request(
+      "GET",
+      `${comissRoute}aberto`,
+      null,
+      { user_id: userId },
+      signal
+   );
+   const json = await readApiData<ApiResponse<ComissAberto | null>>(response);
+   return json.data ?? null;
+}
+
 export async function createCmto(comiss: Comiss): Promise<ApiResult<null>> {
    return parseApiResponse<null>(await request("POST", comissRoute, comiss));
 }

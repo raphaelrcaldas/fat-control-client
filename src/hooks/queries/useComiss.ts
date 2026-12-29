@@ -12,6 +12,7 @@ import {
    updateCmto,
    deleteCmto,
    getComissSummary,
+   getComissAberto,
    ComissFilters,
    Comiss,
 } from "services/routes/cegep/comiss";
@@ -62,6 +63,35 @@ export function useComissDetail(id: number | null | undefined) {
       enabled: !!id,
       gcTime: 0,
    });
+}
+
+/**
+ * Comissionamento aberto do militar escolhido no cadastro. Sem cache e sem
+ * `keepPreviousData`: a resposta é sempre nova e nunca a de outro militar.
+ * Relê ao voltar à aba, onde o aberto pode ter sido resolvido.
+ *
+ * `falhou`: a última consulta falhou; aí o dado anterior não vale (`aberto`
+ * fica indefinido) e não bloqueia o cadastro.
+ */
+export function useComissAberto(userId: number | undefined) {
+   const consulta = useQuery({
+      queryKey: comissKeys.aberto(userId!),
+      queryFn: ({ signal }) => getComissAberto(userId!, signal),
+      enabled: !!userId,
+      staleTime: 0,
+      gcTime: 0,
+      refetchOnWindowFocus: true,
+   });
+   // Na nova tentativa o estado de falha continua até o sucesso: com dado, o
+   // `isError` persiste; sem dado, o TanStack o zera e restam as datas.
+   const falhou =
+      consulta.isError || consulta.errorUpdatedAt > consulta.dataUpdatedAt;
+   return {
+      aberto: falhou ? undefined : consulta.data,
+      falhou,
+      isFetching: consulta.isFetching,
+      refetch: consulta.refetch,
+   };
 }
 
 // ========================================

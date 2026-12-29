@@ -16,6 +16,7 @@ const m = vi.hoisted(() => ({ salvar: vi.fn(), push: vi.fn() }));
 vi.mock("@/hooks/queries", () => ({
    useCreateComiss: () => ({ mutate: m.salvar, isPending: false }),
    useUpdateComiss: () => ({ mutate: m.salvar, isPending: false }),
+   useComissAberto: () => ({ refetch: vi.fn() }),
    useUserSearch: (termo: string) => ({
       data: termo
          ? {

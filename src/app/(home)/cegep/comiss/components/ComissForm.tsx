@@ -5,7 +5,6 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FaSave } from "react-icons/fa";
 import { useToast } from "@/app/context/toast";
-import { CampoMilitar } from "@/components/busca/CampoMilitar";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { HeaderAction } from "@/components/header/HeaderAction";
 import { PostoInsignia } from "@/components/posto/PostoInsignia";
@@ -16,7 +15,11 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useCreateComiss, useUpdateComiss } from "@/hooks/queries";
+import {
+   useComissAberto,
+   useCreateComiss,
+   useUpdateComiss,
+} from "@/hooks/queries";
 import {
    confirmarSaida,
    useUnsavedChangesGuard,
@@ -33,6 +36,7 @@ import {
    valoresIniciais,
    type ComissFormData,
 } from "./comissFormSchema";
+import { CampoMilitarComiss } from "./CampoMilitarComiss";
 
 interface ComissFormProps {
    comiss?: ComissList | ComissWithMiss;
@@ -102,6 +106,11 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
    const valores = useWatch({ control: form.control }) as ComissFormData;
    const travado = estaTravado(original, valores.status);
    const periodo = valores.tipo === "periodo";
+   // Só no cadastro, e até criar: depois, o aberto é o próprio.
+   const consultaAberto = useComissAberto(
+      original || createMutation.isSuccess ? undefined : valores.militar?.id
+   );
+   const bloqueado = !!consultaAberto.aberto;
 
    const atual = JSON.stringify(paraPedido(valores, original));
    const [salvo, setSalvo] = useState(atual);
@@ -157,6 +166,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                "Erro ao salvar o comissionamento"
             );
             push({ title, message, type: "error", duration: 12000 });
+            // Alguém pode ter aberto um depois da consulta.
+            if (!original) consultaAberto.refetch();
 
             for (const [chave, detalhe] of Object.entries(
                fieldErrorsFrom(err) ?? {}
@@ -196,11 +207,17 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                label={comiss ? "Salvar" : "Adicionar"}
                busy={busy}
                busyLabel="Salvando…"
-               disabled={busy || (!!original && !sujo)}
+               disabled={busy || bloqueado || (!!original && !sujo)}
             />
          </DetailHeader>
 
-         <form id="comiss-form" noValidate onSubmit={form.handleSubmit(salvar)}>
+         <form
+            id="comiss-form"
+            noValidate
+            onSubmit={
+               bloqueado ? (e) => e.preventDefault() : form.handleSubmit(salvar)
+            }
+         >
             {/* Travado no envio: o sucesso fecha o formulário e descartaria o
                 que fosse digitado depois do clique. */}
             <fieldset disabled={busy} className="min-w-0 space-y-2">
@@ -245,7 +262,8 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                         error={errors.militar}
                         className="md:max-w-115"
                      >
-                        <CampoMilitar
+                        <CampoMilitarComiss
+                           consulta={consultaAberto}
                            value={valores.militar}
                            onChange={(user) =>
                               form.setValue("militar", user, {

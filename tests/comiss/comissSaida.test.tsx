@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({ salvar: vi.fn(), enviando: false }));
 vi.mock("@/hooks/queries", () => ({
    useCreateComiss: () => ({ mutate: m.salvar, isPending: false }),
    useUpdateComiss: () => ({ mutate: m.salvar, isPending: m.enviando }),
+   useComissAberto: () => ({ refetch: vi.fn() }),
    useUserSearch: () => ({ data: undefined, refetch: vi.fn() }),
 }));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
