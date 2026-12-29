@@ -4,7 +4,6 @@ import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
 import { isoStrToDate } from "./dateHandler";
-import { periodosPagos } from "./periodosPagos";
 
 export async function gerarRelatorioDocx(
    comiss: ComissWithMiss
@@ -50,25 +49,27 @@ export async function gerarRelatorioDocx(
             )
             .join(", ");
 
-         const data = (iso: string) => isoStrToDate(iso).toLocaleDateString();
-         const afast = new Date(mis.afast).toLocaleDateString();
-         const regres = new Date(mis.regres).toLocaleDateString();
-         let quando = `de ${afast} a ${regres}`;
-
-         const periodos = periodosPagos(mis);
-         // dia pago duas vezes no cadastro abre outro período sem haver intervalo
-         const semRepetir = periodos.every(
-            (p, i) => !i || p.inicio > periodos[i - 1].fim
-         );
-         if (periodos.length > 1 && semRepetir) {
-            const trechos = periodos.map((p, i) => {
-               const inicio = data(p.inicio);
-               // o último termina no regresso, mesmo com o dia da volta sem pagar
-               const fim = i === periodos.length - 1 ? regres : data(p.fim);
-               return inicio === fim ? `em ${inicio}` : `de ${inicio} a ${fim}`;
-            });
-            quando = `${trechos.slice(0, -1).join(", ")} e ${trechos.at(-1)}`;
+         // um trecho por sequência de pernoites encadeados, com as datas deles
+         const trechos: { ini: string; fim: string }[] = [];
+         for (const { data_ini, data_fim } of [...mis.pernoites].sort((a, b) =>
+            a.data_ini.localeCompare(b.data_ini)
+         )) {
+            const ultimo = trechos.at(-1);
+            if (!ultimo || data_ini > ultimo.fim) {
+               trechos.push({ ini: data_ini, fim: data_fim });
+            } else if (data_fim > ultimo.fim) {
+               ultimo.fim = data_fim;
+            }
          }
+         const data = (iso: string) => isoStrToDate(iso).toLocaleDateString();
+         const periodos = trechos.map(({ ini, fim }) =>
+            trechos.length > 1 && ini === fim
+               ? `em ${data(ini)}`
+               : `de ${data(ini)} a ${data(fim)}`
+         );
+         const quando = [periodos.slice(0, -1).join(", "), periodos.at(-1)]
+            .filter(Boolean)
+            .join(" e ");
 
          const d = mis.dias > 1 ? "dias" : "dia";
          return `\t${romano} - ${om_os}${obs ? ` - ${obs}` : ""}, ${tipo}, ${localidades}, ${quando} (${mis.dias} ${d});`;

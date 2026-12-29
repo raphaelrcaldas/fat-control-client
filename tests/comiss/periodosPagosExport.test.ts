@@ -1,4 +1,5 @@
-// Planilha e apostila do comissionamento: uma linha/trecho por período pago.
+// Planilha (uma linha por período pago) e apostila (um trecho por sequência de
+// pernoites encadeados) do comissionamento.
 // Os arquivos gerados são lidos de volta. Rodar também com TZ=UTC.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -414,7 +415,7 @@ describe("apostila do comissionamento", () => {
       [
          "dois períodos",
          comIntervalo(),
-         "de 04/03/2026 a 05/03/2026 e em 10/03/2026 (3 dias);",
+         "de 04/03/2026 a 06/03/2026 e em 10/03/2026 (3 dias);",
       ],
       [
          "três períodos",
@@ -423,7 +424,7 @@ describe("apostila do comissionamento", () => {
             pnt("Natal", "2026-03-05", "2026-03-06"),
             pnt("Belém", "2026-03-10", "2026-03-12"),
          ]),
-         "de 01/03/2026 a 02/03/2026, em 05/03/2026 e de 10/03/2026 a 12/03/2026 (5 dias);",
+         "de 01/03/2026 a 03/03/2026, de 05/03/2026 a 06/03/2026 e de 10/03/2026 a 12/03/2026 (5 dias);",
       ],
       [
          "um dia só",
@@ -445,7 +446,7 @@ describe("apostila do comissionamento", () => {
             pnt("Recife", "2026-11-13", "2026-11-14"),
             pnt("Natal", "2026-11-21", "2026-11-22"),
          ]),
-         "em 13/11/2026 e de 21/11/2026 a 22/11/2026 (2 dias);",
+         "de 13/11/2026 a 14/11/2026 e de 21/11/2026 a 22/11/2026 (2 dias);",
       ],
       [
          "dia pago duas vezes não repete a data",
@@ -456,9 +457,19 @@ describe("apostila do comissionamento", () => {
          "de 28/08/2025 a 29/08/2025 (3 dias);",
       ],
       [
-         "dados inconsistentes mantêm afastamento e regresso",
-         { ...comIntervalo(), dias: 6 },
+         "pernoites encadeados fora de ordem são um período só",
+         missao("2026-03-04", "2026-03-10", [
+            pnt("Natal", "2026-03-07", "2026-03-10"),
+            pnt("Recife", "2026-03-04", "2026-03-07"),
+         ]),
          "de 04/03/2026 a 10/03/2026 (6 dias);",
+      ],
+      [
+         "pernoite nacional só no início termina no pernoite, não no regresso",
+         missao("2026-09-27", "2026-10-03", [
+            pnt("Recife", "2026-09-27", "2026-09-28"),
+         ]),
+         "de 27/09/2026 a 28/09/2026 (1 dia);",
       ],
    ])("%s", async (_, m, esperado) => {
       expect(await texto(m)).toContain(esperado);
