@@ -404,7 +404,9 @@ describe("edição", () => {
       digitar(campo(/Documento Referência/)!, "x");
       fireEvent.click(botao("Salvar")!);
       await screen.findByText("Erro ao processar a operação");
-      expect(document.activeElement!.getAttribute("role")).toBe("alert");
+      await waitFor(() =>
+         expect(document.activeElement!.getAttribute("role")).toBe("alert")
+      );
    });
 });
 
@@ -437,6 +439,7 @@ describe("obrigatórios só depois de tentar", () => {
    it("rascunho incompleto salva sem nada vermelho", async () => {
       montar(NovaPage);
       digitar(campo(/Documento Referência/)!, "x");
+      fireEvent.change(aeronave()!, { target: { value: "2850" } });
       fireEvent.click(botao("Salvar")!);
       await waitFor(() => expect(mocks.createOrdem).toHaveBeenCalled());
       expect(invalido(descricao())).toBeNull();
@@ -444,7 +447,7 @@ describe("obrigatórios só depois de tentar", () => {
       expect(mocks.createOrdem.mock.calls[0][0]).toEqual({
          numero: undefined,
          doc_ref: "X",
-         matricula_anv: "",
+         matricula_anv: "2850",
          projeto: "KC-390",
          tipo: "",
          status: "rascunho",
@@ -454,6 +457,91 @@ describe("obrigatórios só depois de tentar", () => {
          campos_especiais: [],
          etiquetas_ids: [],
       });
+   });
+
+   it("rascunho sem aeronave é recusado e só ela fica vermelha", () => {
+      montar(NovaPage);
+      digitar(campo(/Documento Referência/)!, "x");
+      fireEvent.click(botao("Salvar")!);
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Aeronave é obrigatória"
+      );
+      expect(invalido(aeronave())).toBe("true");
+      expect(invalido(descricao())).toBeNull();
+      expect(cartao("Piloto").className).not.toContain("border-red-300");
+      expect(mocks.createOrdem).not.toHaveBeenCalled();
+   });
+
+   it("OM aprovada não é salva sem o número", () => {
+      montar();
+      fireEvent.click(botao("Editar")!);
+      const numero = () => campo(/Número da Ordem/)!;
+      digitar(numero(), "");
+      fireEvent.click(botao("Salvar")!);
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Número da OM é obrigatório"
+      );
+      expect(invalido(numero())).toBe("true");
+      expect(invalido(descricao())).toBeNull();
+      expect(mocks.updateOrdem).not.toHaveBeenCalled();
+   });
+
+   it("OM aprovada gravada como AUTO também exige o número", () => {
+      mocks.ordem = { ...(mocks.ordem as object), numero: "auto" };
+      montar();
+      fireEvent.click(botao("Editar")!);
+      digitar(campo(/Documento Referência/)!, "x");
+      fireEvent.click(botao("Salvar")!);
+      expect(invalido(campo(/Número da Ordem/)!)).toBe("true");
+      expect(mocks.updateOrdem).not.toHaveBeenCalled();
+   });
+
+   it("salvar OM aprovada usa a validação completa", () => {
+      montar();
+      fireEvent.click(botao("Editar")!);
+      digitar(descricao()!, "");
+      fireEvent.click(botao("Salvar")!);
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Descrição da missão é obrigatória"
+      );
+      expect(invalido(descricao())).toBe("true");
+      expect(mocks.updateOrdem).not.toHaveBeenCalled();
+   });
+
+   it("Enter no esforço aéreo salva o que foi digitado", async () => {
+      montar();
+      fireEvent.click(botao("Editar")!);
+      const esforco = campo(/Esf\. Aéreo/) as HTMLInputElement;
+      fireEvent.focus(esforco);
+      digitar(esforco, "230");
+      fireEvent.keyDown(esforco, { key: "Enter" });
+      fireEvent.submit(esforco.form!);
+      await waitFor(() =>
+         expect(mocks.updateOrdem).toHaveBeenCalledWith({
+            id: 10,
+            data: { ...payload, esf_aer: 150 },
+         })
+      );
+   });
+
+   it.each([
+      ["3", "03:00"],
+      ["12", "12:00"],
+      ["335", "03:35"],
+      ["0335", "03:35"],
+      ["1230", "12:30"],
+      ["3:35", "03:35"],
+      ["1275", "12:59"],
+      ["", "00:00"],
+   ])("esforço aéreo %j vira %s ao sair do campo", (digitado, esperado) => {
+      montar(NovaPage);
+      const esforco = campo(/Esf\. Aéreo/) as HTMLInputElement;
+      fireEvent.focus(esforco);
+      digitar(esforco, digitado);
+      // Sem reformatar durante a digitação
+      expect(esforco.value).toBe(digitado);
+      fireEvent.blur(esforco);
+      expect(esforco.value).toBe(esperado);
    });
 
    it("rascunho recusado pela etapa não cobra os outros campos", () => {

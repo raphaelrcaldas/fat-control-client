@@ -539,22 +539,20 @@ export function OrdemFormContent({
                      />
                   </FormSection>
 
-                  <FormSection>
-                     <EtapasTable
-                        etapas={formData.etapas}
-                        isEditable={isEditable}
-                        canRemoveEtapa={formData.etapas.length > 1}
-                        onAddEtapa={() => {
-                           setEditingEtapaIndex(null);
-                           setIsEtapaModalOpen(true);
-                        }}
-                        onEditEtapa={(index) => {
-                           setEditingEtapaIndex(index);
-                           setIsEtapaModalOpen(true);
-                        }}
-                        onRemoveEtapa={handleRemoveEtapa}
-                     />
-                  </FormSection>
+                  <EtapasTable
+                     etapas={formData.etapas}
+                     isEditable={isEditable}
+                     canRemoveEtapa={formData.etapas.length > 1}
+                     onAddEtapa={() => {
+                        setEditingEtapaIndex(null);
+                        setIsEtapaModalOpen(true);
+                     }}
+                     onEditEtapa={(index) => {
+                        setEditingEtapaIndex(index);
+                        setIsEtapaModalOpen(true);
+                     }}
+                     onRemoveEtapa={handleRemoveEtapa}
+                  />
 
                   {hasCamposEspeciaisVazios && (
                      <p className="text-xs text-amber-700">
@@ -563,26 +561,24 @@ export function OrdemFormContent({
                      </p>
                   )}
 
-                  <FormSection contentClassName="px-4 py-5">
-                     <OrdemEspeciaisDisplay
-                        campos={camposEspeciais}
-                        isEditable={isEditable}
-                        onAddCampo={() => {
-                           setEditingCampoIndex(null);
-                           setIsOrdemEspecialModalOpen(true);
-                        }}
-                        onEditCampo={(index) => {
-                           setEditingCampoIndex(index);
-                           setIsOrdemEspecialModalOpen(true);
-                        }}
-                        onRemoveCampo={(index) => {
-                           updateCamposEspeciais(
-                              camposEspeciais.filter((_, i) => i !== index)
-                           );
-                        }}
-                        onReorder={updateCamposEspeciais}
-                     />
-                  </FormSection>
+                  <OrdemEspeciaisDisplay
+                     campos={camposEspeciais}
+                     isEditable={isEditable}
+                     onAddCampo={() => {
+                        setEditingCampoIndex(null);
+                        setIsOrdemEspecialModalOpen(true);
+                     }}
+                     onEditCampo={(index) => {
+                        setEditingCampoIndex(index);
+                        setIsOrdemEspecialModalOpen(true);
+                     }}
+                     onRemoveCampo={(index) => {
+                        updateCamposEspeciais(
+                           camposEspeciais.filter((_, i) => i !== index)
+                        );
+                     }}
+                     onReorder={updateCamposEspeciais}
+                  />
 
                   <FormSection
                      title="Classificação"
@@ -620,71 +616,86 @@ export function OrdemFormContent({
             </div>
          </div>
 
-         <LabelManager
-            isOpen={isLabelManagerOpen}
-            onClose={() => setIsLabelManagerOpen(false)}
-            labels={allLabels}
-            labelsLoading={etiquetasQuery.isLoading}
-            labelsError={etiquetasQuery.isError}
-            onRetry={() => etiquetasQuery.refetch()}
-            onLabelDeleted={(id) => {
-               const updatedLabels = (formData.etiquetas || []).filter(
-                  (et) => et.id !== id
-               );
-               updateEtiquetas(updatedLabels);
-            }}
-         />
+         {/* As janelas ficam fora do <form> da OM e só montam abertas */}
+         {isLabelManagerOpen && (
+            <LabelManager
+               onClose={() => setIsLabelManagerOpen(false)}
+               labels={allLabels}
+               labelsLoading={etiquetasQuery.isLoading}
+               labelsError={etiquetasQuery.isError}
+               onRetry={() => etiquetasQuery.refetch()}
+               onLabelDeleted={(id) => {
+                  const updatedLabels = (formData.etiquetas || []).filter(
+                     (et) => et.id !== id
+                  );
+                  updateEtiquetas(updatedLabels);
+               }}
+            />
+         )}
 
-         <EtapaModal
-            isOpen={isEtapaModalOpen}
-            onClose={() => {
-               setIsEtapaModalOpen(false);
-               setEditingEtapaIndex(null);
-            }}
-            onSave={(etapa: EtapaOut) => {
-               if (editingEtapaIndex !== null) {
-                  updateEtapa(editingEtapaIndex, etapa);
-               } else {
-                  addEtapa(etapa);
+         {isEtapaModalOpen && (
+            <EtapaModal
+               onClose={() => {
+                  setIsEtapaModalOpen(false);
+                  setEditingEtapaIndex(null);
+               }}
+               onSave={(etapa: EtapaOut) => {
+                  if (editingEtapaIndex !== null) {
+                     updateEtapa(editingEtapaIndex, etapa);
+                  } else {
+                     addEtapa(etapa);
+                  }
+               }}
+               etapa={
+                  editingEtapaIndex !== null
+                     ? formData.etapas[editingEtapaIndex]
+                     : null
                }
-               setIsEtapaModalOpen(false);
-               setEditingEtapaIndex(null);
-            }}
-            etapa={
-               editingEtapaIndex !== null
-                  ? formData.etapas[editingEtapaIndex]
-                  : null
-            }
-            etapaIndex={editingEtapaIndex}
-            referenceEtapa={formData.etapas[formData.etapas.length - 1]}
-         />
+               etapaIndex={editingEtapaIndex}
+               referenceEtapa={formData.etapas[formData.etapas.length - 1]}
+            />
+         )}
 
-         <OrdemEspecialModal
-            isOpen={isOrdemEspecialModalOpen}
-            onClose={() => {
-               setIsOrdemEspecialModalOpen(false);
-               setEditingCampoIndex(null);
-            }}
-            onSave={(campo) => {
-               if (editingCampoIndex !== null) {
-                  // Editar existente
-                  const newCampos = [...camposEspeciais];
-                  newCampos[editingCampoIndex] = campo;
-                  updateCamposEspeciais(newCampos);
-               } else {
-                  // Adicionar novo
-                  updateCamposEspeciais([...camposEspeciais, campo]);
+         {isOrdemEspecialModalOpen && (
+            <OrdemEspecialModal
+               onClose={() => {
+                  setIsOrdemEspecialModalOpen(false);
+                  setEditingCampoIndex(null);
+               }}
+               onSave={(campo) => {
+                  if (editingCampoIndex !== null) {
+                     // Editar existente
+                     const newCampos = [...camposEspeciais];
+                     newCampos[editingCampoIndex] = campo;
+                     updateCamposEspeciais(newCampos);
+                  } else {
+                     // Adicionar novo
+                     updateCamposEspeciais([...camposEspeciais, campo]);
+                  }
+               }}
+               campo={
+                  editingCampoIndex !== null
+                     ? camposEspeciais[editingCampoIndex]
+                     : null
                }
-               setIsOrdemEspecialModalOpen(false);
-               setEditingCampoIndex(null);
-            }}
-            campo={
-               editingCampoIndex !== null
-                  ? camposEspeciais[editingCampoIndex]
-                  : null
-            }
-            campoIndex={editingCampoIndex}
-         />
+               finalFocus={
+                  editingCampoIndex === null
+                     ? undefined
+                     : () => {
+                          // A janela desmonta antes de o cartão salvo (outro
+                          // nó) entrar na tela: espera o desenho
+                          setTimeout(() =>
+                             document
+                                .querySelector<HTMLElement>(
+                                   `[aria-label="Editar ordem especial ${editingCampoIndex + 1}"]`
+                                )
+                                ?.focus()
+                          );
+                          return false;
+                       }
+               }
+            />
+         )}
 
          {/* Modal único de confirmação (descartar alterações / cancelar OM /
              aprovar OM) — conteúdo derivado do ConfirmAction pendente. Só

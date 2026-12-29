@@ -1,18 +1,8 @@
-import { Label } from "flowbite-react";
-import clsx from "clsx";
+import { useRef } from "react";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { roundTimeToFiveMinutes } from "utils/dateHandler";
-
-// Classe base dos inputs do EtapaModal (compartilhada com os demais campos)
-export const inputBaseClass =
-   "w-full min-w-0 rounded border bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-transparent focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-
-export function FieldError({
-   children = "Obrigatório",
-}: {
-   children?: string;
-}) {
-   return <span className="mt-1 block text-xs text-red-500">{children}</span>;
-}
 
 interface DateTimeFieldProps {
    // Prefixo dos ids dos inputs (ex: "dt_dep" -> dt_dep_date / dt_dep_time)
@@ -20,78 +10,74 @@ interface DateTimeFieldProps {
    date: string;
    time: string;
    minDate?: string;
-   // Anel de foco por seção (ex: "focus:ring-sky-500" / "focus:ring-emerald-500")
-   focusRingClass: string;
+   // Cor do foco por seção (decolagem azul, pouso verde)
+   focusClass: string;
    // Erro de obrigatório da data (exibido após blur)
    dateMissing?: boolean;
    onChange: (date: string, time: string) => void;
    onDateBlur?: () => void;
 }
 
-// Par Data + Hora (Z) do EtapaModal, usado em Decolagem e Pouso.
-// A hora é arredondada para múltiplos de 5 minutos no blur.
+// Par Data + Hora (Z) do EtapaModal, usado em Decolagem e Pouso. Devolve os
+// dois campos soltos: quem chama é a grade, que no celular os põe na mesma
+// linha do ICAO. A hora é arredondada para múltiplos de 5 minutos.
 export function DateTimeField({
    idPrefix,
    date,
    time,
    minDate,
-   focusRingClass,
+   focusClass,
    dateMissing = false,
    onChange,
    onDateBlur,
 }: DateTimeFieldProps) {
+   // Digitar "05" no dia esvazia a data por um instante, e a hora vai junto:
+   // guarda a última para devolver quando a data se completa
+   const horaRef = useRef(time);
+   if (time) horaRef.current = time;
+
+   const arredondar = (valor: string) => {
+      if (!valor) return;
+      const rounded = roundTimeToFiveMinutes(valor);
+      if (rounded !== valor) onChange(date, rounded);
+   };
+   const classe = cn("h-[34px] max-sm:pr-1 max-sm:pl-1.5", focusClass);
+
    return (
-      <div className="grid grid-cols-2 gap-3">
-         <div>
-            <Label
-               htmlFor={`${idPrefix}_date`}
-               className="mb-1.5 block text-xs font-medium text-slate-500"
-            >
-               Data <span className="text-red-500">*</span>
-            </Label>
-            <input
+      <>
+         <Field
+            id={`${idPrefix}_date`}
+            label="Data"
+            required
+            className="gap-1"
+            error={dateMissing ? { message: "Obrigatório" } : undefined}
+         >
+            <Input
                type="date"
-               id={`${idPrefix}_date`}
                value={date}
                min={minDate}
-               onChange={(e) => onChange(e.target.value, time || "00:00")}
+               onChange={(e) =>
+                  onChange(e.target.value, horaRef.current || "00:00")
+               }
                onBlur={onDateBlur}
-               className={clsx(
-                  inputBaseClass,
-                  dateMissing
-                     ? "border-red-300 focus:ring-red-500"
-                     : clsx("border-slate-300", focusRingClass)
-               )}
+               className={classe}
             />
-            {dateMissing && <FieldError />}
-         </div>
-         <div>
-            <Label
-               htmlFor={`${idPrefix}_time`}
-               className="mb-1.5 block text-xs font-medium text-slate-500"
-            >
-               Hora (Z)
-            </Label>
-            <input
+         </Field>
+         <Field id={`${idPrefix}_time`} label="Hora (Z)" className="gap-1">
+            <Input
                type="time"
-               id={`${idPrefix}_time`}
                value={time}
-               onChange={(e) => onChange(date, e.target.value)}
-               onBlur={(e) => {
-                  if (!e.target.value) return;
-                  const rounded = roundTimeToFiveMinutes(e.target.value);
-                  if (rounded !== e.target.value) {
-                     onChange(date, rounded);
-                  }
+               // Sem data a hora se perderia: assume a mínima (a da decolagem)
+               onChange={(e) => onChange(date || minDate || "", e.target.value)}
+               onBlur={(e) => arredondar(e.target.value)}
+               // Enter envia sem blur: arredonda antes do envio
+               onKeyDown={(e) => {
+                  if (e.key === "Enter") arredondar(e.currentTarget.value);
                }}
                step="300"
-               className={clsx(
-                  inputBaseClass,
-                  "border-slate-300",
-                  focusRingClass
-               )}
+               className={classe}
             />
-         </div>
-      </div>
+         </Field>
+      </>
    );
 }

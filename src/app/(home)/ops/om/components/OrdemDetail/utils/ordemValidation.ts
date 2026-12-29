@@ -12,6 +12,8 @@ export const TVOO_MINIMO_MINUTOS = 5;
 // pelo useOrdemForm e consumidas por OrdemBasicInfo/OrdemTripulacao para o
 // feedback visual em tempo real (fonte única do shape — não redeclarar)
 export interface OrdemValidationFlags {
+   // Só cobrado de OM já aprovada: o rascunho espera o número da aprovação
+   numero: boolean;
    tipo: boolean;
    matriculaAeronave: boolean;
    etapas: boolean;

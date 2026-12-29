@@ -11,6 +11,7 @@ import {
 import clsx from "clsx";
 import type { CampoEspecial } from "services/routes/om/ordens";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { FormSection } from "./FormSection";
 
 interface OrdemEspeciaisDisplayProps {
    campos: CampoEspecial[];
@@ -113,8 +114,26 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
       setDeleteConfirmIndex(index);
    };
 
+   // Depois de excluir, o foco vai à lixeira vizinha; sem nenhuma, ao Adicionar
+   const adicionarRef = useRef<HTMLButtonElement>(null);
+   const excluidoRef = useRef<number | null>(null);
+   const focoAposExcluir = () => {
+      const index = excluidoRef.current;
+      excluidoRef.current = null;
+      if (index === null) return true;
+      const lixeiras = listRef.current?.querySelectorAll<HTMLElement>(
+         '[aria-label^="Excluir"]'
+      );
+      return (
+         lixeiras?.[Math.min(index, lixeiras.length - 1)] ??
+         adicionarRef.current ??
+         true
+      );
+   };
+
    const handleConfirmDelete = () => {
       if (deleteConfirmIndex !== null) {
+         excluidoRef.current = deleteConfirmIndex;
          onRemoveCampo(deleteConfirmIndex);
          setDeleteConfirmIndex(null);
       }
@@ -187,28 +206,33 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
 
    return (
       <>
-         <div className="space-y-3">
-            {/* Header com link adicionar */}
-            <div className="flex items-center justify-between">
-               <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
-                  <div className="h-4 w-1 rounded-full bg-purple-500"></div>
+         <FormSection
+            accentClass="bg-purple-500"
+            title={
+               <>
                   Ordens Especiais
                   <span className="ml-2 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
                      {campos.length}
                   </span>
-               </h3>
-               {isEditable && (
-                  <button
-                     type="button"
-                     onClick={onAddCampo}
-                     className="group flex min-h-[24px] items-center gap-1.5 text-xs font-semibold text-purple-600 transition-colors hover:text-purple-700"
-                  >
-                     <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
-                     Adicionar
-                  </button>
-               )}
-            </div>
-
+               </>
+            }
+            action={
+               <div className="-my-px ml-auto flex h-8 items-center">
+                  {isEditable && (
+                     <button
+                        ref={adicionarRef}
+                        type="button"
+                        onClick={onAddCampo}
+                        className="group flex min-h-[24px] min-w-[24px] items-center justify-center gap-1.5 text-xs font-semibold text-purple-600 transition-colors hover:text-purple-700"
+                     >
+                        <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+                        {/* A 320px o título não cabia numa linha */}
+                        <span className="max-[359px]:sr-only">Adicionar</span>
+                     </button>
+                  )}
+               </div>
+            }
+         >
             {/* Lista de campos em cards */}
             {campos.length === 0 ? (
                <div className="rounded border border-gray-200 bg-gray-50 py-8 text-center">
@@ -347,7 +371,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
                   })}
                </div>
             )}
-         </div>
+         </FormSection>
 
          {/* Modal de confirmação de exclusão */}
          <ConfirmModal
@@ -356,6 +380,7 @@ export const OrdemEspeciaisDisplay = memo(function OrdemEspeciaisDisplay({
             onConfirm={handleConfirmDelete}
             title="Excluir Ordem Especial"
             confirmButtonText="Sim, excluir"
+            finalFocus={focoAposExcluir}
             description={
                <>
                   {/* Detalhes do campo */}

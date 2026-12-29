@@ -34,6 +34,7 @@ import {
    formatSaveError,
    translatePydanticMessage,
 } from "utils/apiErrors";
+import { cn } from "@/lib/utils";
 import { toastSucesso } from "utils/toastSucesso";
 
 /** Cabeçalho da janela de um militar: "MJ Bastos" e, embaixo, quem é. */
@@ -84,6 +85,7 @@ export function CadastroFooter({
    exclusaoTravada,
    onExcluir,
    onClose,
+   className,
 }: {
    /** `id` do formulário, quando o rodapé fica fora dele. */
    form?: string;
@@ -99,9 +101,10 @@ export function CadastroFooter({
    /** Ausente: nada a excluir, ou sem permissão. */
    onExcluir?: () => void;
    onClose: () => void;
+   className?: string;
 }) {
    return (
-      <DialogFooter className="gap-2">
+      <DialogFooter className={cn("gap-2", className)}>
          {onExcluir && (
             <Button
                variant="ghost"

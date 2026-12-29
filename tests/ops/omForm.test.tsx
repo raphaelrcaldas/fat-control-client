@@ -254,3 +254,59 @@ describe("useOrdemForm — permissão de edição", () => {
       ).toBe(false);
    });
 });
+
+describe("useOrdemForm — trava de salvamento", () => {
+   const enviar = async (
+      ordem: OrdemMissaoOut | null,
+      props: { isNew?: boolean } = {}
+   ) => {
+      mocks.principais = [{ cod: "pil" }, { cod: "mc" }];
+      const { result } = renderHook(() =>
+         useOrdemForm({
+            ordem,
+            isNew: props.isNew ?? false,
+            onSave: vi.fn(),
+         })
+      );
+      await act(async () => {
+         await result.current.handleSubmit({
+            preventDefault: () => {},
+         } as React.FormEvent);
+      });
+      return result.current;
+   };
+
+   it("OM aprovada é salva só com a validação completa", async () => {
+      const form = await enviar(makeOrdem({ status: "aprovada", tipo: "" }));
+      expect(mocks.updateOrdem).not.toHaveBeenCalled();
+      expect(form.formValidationErrors).toContain(
+         "Descrição da missão é obrigatória"
+      );
+      expect(form.errosVisiveis?.tipo).toBe(true);
+      expect(form.errosVisiveis?.piloto).toBe(true);
+   });
+
+   it.each([true, false])(
+      "rascunho (novo: %s) exige a aeronave e só ela fica marcada",
+      async (isNew) => {
+         const form = await enviar(
+            isNew
+               ? null
+               : makeOrdem({ matricula_anv: "", tipo: "", etapas: [] }),
+            { isNew }
+         );
+         expect(mocks.createOrdem).not.toHaveBeenCalled();
+         expect(mocks.updateOrdem).not.toHaveBeenCalled();
+         expect(form.formValidationErrors).toEqual(["Aeronave é obrigatória"]);
+         expect(form.errosVisiveis).toEqual({
+            numero: false,
+            tipo: false,
+            matriculaAeronave: true,
+            etapas: false,
+            piloto: false,
+            mecanico: false,
+            loadmaster: false,
+         });
+      }
+   );
+});

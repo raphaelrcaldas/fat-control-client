@@ -1,13 +1,6 @@
 "use client";
 
-import {
-   memo,
-   useState,
-   useEffect,
-   useCallback,
-   useMemo,
-   type ComponentProps,
-} from "react";
+import { memo, useState, useEffect, useMemo, type ComponentProps } from "react";
 import clsx from "clsx";
 import { DataList } from "@/components/detalhe/DetailSection";
 import { Field } from "@/components/ui/field";
@@ -15,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { OrdemMissaoOut } from "services/routes/om/ordens";
 import type { AeronavePublic } from "services/routes/aeronaves";
-import { minutesToTime, timeToMinutes } from "utils/dateHandler";
+import { minutesToTime } from "utils/dateHandler";
 import {
    getEsfAerMinimoViolado,
    type OrdemValidationFlags,
@@ -44,53 +37,30 @@ function TimeInput({ value, onChange, ...props }: TimeInputProps) {
       }
    }, [value, isFocused]);
 
-   const formatTimeInput = useCallback((input: string): string => {
-      // Remove tudo que não é dígito
-      const digits = input.replace(/\D/g, "");
-
-      if (digits.length === 0) return "";
-      if (digits.length <= 2) return digits;
-      if (digits.length <= 4) {
-         return `${digits.slice(0, 2)}:${digits.slice(2)}`;
-      }
-      // Limita a 4 dígitos (HH:MM)
-      return `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
-   }, []);
-
+   // Durante a digitação só filtra: os dois pontos entram ao sair do campo,
+   // sem o cursor saltar
    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const formatted = formatTimeInput(e.target.value);
-      setDisplayValue(formatted);
+      setDisplayValue(e.target.value.replace(/[^\d:]/g, ""));
    };
 
    const handleFocus = () => {
       setIsFocused(true);
    };
 
-   const handleBlur = () => {
-      setIsFocused(false);
-
-      // Normaliza e valida o valor
-      let finalValue = displayValue;
-
-      // Se estiver incompleto, completa com zeros
-      const digits = displayValue.replace(/\D/g, "");
-      if (digits.length === 0) {
-         finalValue = "00:00";
-      } else if (digits.length <= 2) {
-         finalValue = `${digits.padStart(2, "0")}:00`;
-      } else if (digits.length <= 4) {
-         const hours = digits.slice(0, 2).padStart(2, "0");
-         const mins = digits.slice(2).padEnd(2, "0");
-         finalValue = `${hours}:${mins}`;
+   const aplicar = () => {
+      // Sem dois pontos: até 2 dígitos são horas ("12"); com 3 ou 4, os dois
+      // últimos são os minutos ("335" é 03:35)
+      let [horas, mins = ""] = displayValue.split(":");
+      if (!displayValue.includes(":") && horas.length > 2) {
+         const digits = horas.slice(0, 4);
+         [horas, mins] = [digits.slice(0, -2), digits.slice(-2)];
       }
+      const total =
+         Number(horas) * 60 +
+         Math.min(Number(mins.slice(0, 2).padEnd(2, "0")), 59);
 
-      // Valida minutos (máx 59)
-      const [h, m] = finalValue.split(":").map(Number);
-      const validMins = Math.min(m || 0, 59);
-      finalValue = `${(h || 0).toString().padStart(2, "0")}:${validMins.toString().padStart(2, "0")}`;
-
-      setDisplayValue(finalValue);
-      onChange(timeToMinutes(finalValue));
+      setDisplayValue(minutesToTime(total));
+      onChange(total);
    };
 
    return (
@@ -101,7 +71,14 @@ function TimeInput({ value, onChange, ...props }: TimeInputProps) {
          value={displayValue}
          onChange={handleChange}
          onFocus={handleFocus}
-         onBlur={handleBlur}
+         onBlur={() => {
+            setIsFocused(false);
+            aplicar();
+         }}
+         // Enter envia o formulário sem blur: grava antes do envio
+         onKeyDown={(e) => {
+            if (e.key === "Enter") aplicar();
+         }}
          maxLength={5}
       />
    );
@@ -232,7 +209,13 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
             "[&_label]:tracking-wide [&_label]:text-gray-600 [&_label]:uppercase"
          )}
       >
-         <Field id="numero-om" label="Nº OM" className={COLUNAS.numero}>
+         <Field
+            id="numero-om"
+            label="Nº OM"
+            required={formData.status === "aprovada"}
+            className={COLUNAS.numero}
+            error={validationErrors?.numero ? obrigatorio : undefined}
+         >
             <Input
                type="text"
                value={formData.numero === "auto" ? "" : formData.numero || ""}
@@ -245,7 +228,8 @@ export const OrdemBasicInfo = memo(function OrdemBasicInfo({
                   })
                }
                disabled={!isNumeroEditable}
-               placeholder="AUTO"
+               // Na aprovada o número não é automático: "AUTO" pareceria preenchido
+               placeholder={formData.status === "aprovada" ? undefined : "AUTO"}
                maxLength={10}
                aria-label="Número da Ordem de Missão"
                className="px-1 text-center font-mono uppercase"

@@ -6,8 +6,10 @@ import { addMinutesToIsoDatetime } from "utils/dateHandler";
 
 export type SuggestionType = "none" | "full" | "partial";
 
+// Campos que a sugestão preenche; `dt_arr` vale para data e hora do pouso
+type CampoSugerido = "alternativa" | "tvoo_alt" | "qtd_comb" | "dt_arr";
+
 interface UseRouteSuggestionAutofillProps {
-   isOpen: boolean;
    isEditing: boolean;
    origem: string;
    dest: string;
@@ -16,10 +18,11 @@ interface UseRouteSuggestionAutofillProps {
 
 // Sugestão de rota do EtapaModal: busca dados de missões anteriores para a
 // rota digitada e auto-preenche alternativa/tvoo_alt/combustível/dt_arr.
-// Em modo edição, só aplica depois que o usuário mudar a rota manualmente
-// (markUserChangedRoute), para não sobrescrever os dados ao abrir o modal.
+// Aplica só quando a rota difere da dona dos valores atuais: em edição, abrir,
+// redigitar a mesma rota ou corrigir uma letra errada não troca o gravado.
+// Só preenche o que a pessoa não digitou desde a última mudança de rota
+// (markTyped): a sugestão pode chegar depois da digitação.
 export function useRouteSuggestionAutofill({
-   isOpen,
    isEditing,
    origem,
    dest,
@@ -31,30 +34,35 @@ export function useRouteSuggestionAutofill({
    // Tipo de sugestão aplicada: 'none', 'full' (rota completa) ou 'partial' (apenas destino)
    const [suggestionType, setSuggestionType] = useState<SuggestionType>("none");
 
-   // Flag para rastrear se o usuário mudou a rota manualmente
-   const userChangedRouteRef = useRef(false);
-   const markUserChangedRoute = () => {
-      userChangedRouteRef.current = true;
+   const digitadosRef = useRef(new Set<CampoSugerido>());
+   const markTyped = (campo: CampoSugerido) => {
+      digitadosRef.current.add(campo);
    };
 
-   // Resetar estado quando origem ou dest mudam
-   const prevRouteRef = useRef<string>("");
-   useEffect(() => {
-      const routeKey = `${origem}-${dest}`;
-      if (prevRouteRef.current !== routeKey) {
-         prevRouteRef.current = routeKey;
-         setSuggestionType("none");
-      }
-   }, [origem, dest]);
+   // Última rota completa e a rota dona dos valores que estão no formulário
+   // (em edição, a gravada)
+   const rotaRef = useRef(isEditing ? `${origem}-${dest}` : "");
+   const aplicadaRef = useRef<{ rota: string; tipo: SuggestionType }>({
+      rota: rotaRef.current,
+      tipo: "none",
+   });
 
    // Auto-preencher quando encontrar sugestão de rota
    useEffect(() => {
       if (origem.length !== 4 || dest.length !== 4) return;
 
-      // Em modo edição, só aplicar sugestão se usuário mudou a rota manualmente
-      if (isEditing && !userChangedRouteRef.current) {
-         return;
+      const rota = `${origem}-${dest}`;
+      if (rotaRef.current !== rota) {
+         // Antes da primeira rota, o que foi digitado já é desta etapa
+         if (rotaRef.current) digitadosRef.current.clear();
+         rotaRef.current = rota;
+         setSuggestionType(
+            aplicadaRef.current.rota === rota
+               ? aplicadaRef.current.tipo
+               : "none"
+         );
       }
+      if (aplicadaRef.current.rota === rota) return;
 
       // Se não há sugestão, manter suggestionType como 'none'
       if (!routeSuggestion) {
@@ -70,25 +78,19 @@ export function useRouteSuggestionAutofill({
          return;
       }
 
-      // Determinar tipo de sugestão baseado nas flags
-      if (
-         routeSuggestion.has_route_data &&
-         routeSuggestion.has_destination_data
-      ) {
-         setSuggestionType("full");
-      } else if (routeSuggestion.has_destination_data) {
-         setSuggestionType("partial");
-      } else {
-         setSuggestionType("none");
-         return;
-      }
+      if (!routeSuggestion.has_destination_data) return;
 
       // Aplicar sugestão
+      const tipo = routeSuggestion.has_route_data ? "full" : "partial";
+      setSuggestionType(tipo);
+      aplicadaRef.current = { rota, tipo };
       setFormData((prev) => {
+         const digitados = digitadosRef.current;
          let newDtArr = prev.dt_arr;
 
          // Calcular dt_arr apenas se temos dados da rota completa
          if (
+            !digitados.has("dt_arr") &&
             prev.dt_dep &&
             routeSuggestion.tvoo_etp &&
             routeSuggestion.tvoo_etp > 0
@@ -105,28 +107,25 @@ export function useRouteSuggestionAutofill({
          return {
             ...prev,
             // Sempre aplicar dados do destino se disponíveis
-            alternativa: routeSuggestion.alternativa ?? prev.alternativa,
-            tvoo_alt: routeSuggestion.tvoo_alt ?? prev.tvoo_alt,
+            alternativa: digitados.has("alternativa")
+               ? prev.alternativa
+               : (routeSuggestion.alternativa ?? prev.alternativa),
+            tvoo_alt: digitados.has("tvoo_alt")
+               ? prev.tvoo_alt
+               : (routeSuggestion.tvoo_alt ?? prev.tvoo_alt),
             // Apenas aplicar dados da rota se disponíveis
-            qtd_comb: routeSuggestion.qtd_comb ?? prev.qtd_comb,
+            qtd_comb: digitados.has("qtd_comb")
+               ? prev.qtd_comb
+               : (routeSuggestion.qtd_comb ?? prev.qtd_comb),
             dt_arr: newDtArr,
          };
       });
-   }, [routeSuggestion, isEditing, origem, dest, setFormData]);
-
-   // Resetar refs e flags quando modal fecha
-   useEffect(() => {
-      if (!isOpen) {
-         prevRouteRef.current = "";
-         setSuggestionType("none");
-         userChangedRouteRef.current = false;
-      }
-   }, [isOpen]);
+   }, [routeSuggestion, origem, dest, setFormData]);
 
    return {
       routeSuggestion,
       isLoadingRoute,
       suggestionType,
-      markUserChangedRoute,
+      markTyped,
    };
 }

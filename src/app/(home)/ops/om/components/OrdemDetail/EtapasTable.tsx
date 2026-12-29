@@ -1,17 +1,17 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import {
    Table,
-   TableHead,
    TableBody,
-   TableRow,
    TableCell,
-   TableHeadCell,
-   Tooltip,
-} from "flowbite-react";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
 import { HiPencil, HiTrash, HiPlus } from "react-icons/hi";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { cn } from "@/lib/utils";
 import type { EtapaOut } from "services/routes/om/ordens";
 import {
    extractTime,
@@ -20,6 +20,7 @@ import {
    isoDateToString,
    isoDateToShort,
 } from "utils/dateHandler";
+import { FormSection } from "./FormSection";
 
 interface EtapasTableProps {
    etapas: EtapaOut[];
@@ -30,13 +31,12 @@ interface EtapasTableProps {
    onRemoveEtapa: (index: number) => void;
 }
 
-// Só o que muda no tema: 13 colunas em nowrap com o px-6 padrão não cabiam a
-// 1280px com a sidebar aberta, e a rolagem lateral escondia o esforço aéreo e
-// as ações da linha. O `theme` do Flowbite soma e resolve por twMerge
-const ETAPAS_TABLE_THEME = {
-   head: { cell: { base: "px-3" } },
-   body: { cell: { base: "px-3" } },
-};
+// "#" e ações ficam à vista na rolagem lateral, com fundo opaco por cima do
+// que passa por baixo
+const FIXA_ESQUERDA =
+   "sticky left-0 z-[1] w-10 shadow-[1px_0_0_var(--color-slate-200)] max-sm:px-2";
+const FIXA_DIREITA =
+   "sticky right-0 z-[3] w-px px-1 shadow-[-1px_0_0_var(--color-slate-200)]";
 
 const formatDateTime = (dt: string | undefined) => {
    if (!dt) return { date: "—", dateShort: "—", time: "—" };
@@ -76,12 +76,27 @@ export const EtapasTable = memo(function EtapasTable({
       null
    );
 
-   const handleDeleteClick = (index: number) => {
-      setDeleteConfirmIndex(index);
+   // Depois de excluir, o foco vai à lixeira que tomou o lugar (ou à anterior)
+   const regiaoRef = useRef<HTMLDivElement>(null);
+   const excluidaRef = useRef<number | null>(null);
+   const focoAposExcluir = () => {
+      const index = excluidaRef.current;
+      excluidaRef.current = null;
+      if (index === null) return true;
+      const botoes = (rotulo: string) =>
+         regiaoRef.current!.querySelectorAll<HTMLElement>(
+            `[aria-label^="${rotulo}"]`
+         );
+      // Sobrando uma só etapa não há lixeira: vai à própria linha
+      const alvos = botoes("Excluir").length
+         ? botoes("Excluir")
+         : botoes("Abrir");
+      return alvos[Math.min(index, alvos.length - 1)] ?? true;
    };
 
    const handleConfirmDelete = () => {
       if (deleteConfirmIndex !== null) {
+         excluidaRef.current = deleteConfirmIndex;
          onRemoveEtapa(deleteConfirmIndex);
          setDeleteConfirmIndex(null);
       }
@@ -93,78 +108,83 @@ export const EtapasTable = memo(function EtapasTable({
 
    return (
       <>
-         <div className="space-y-3">
-            {/* Header com link adicionar */}
-            <div className="flex items-center justify-between">
-               <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
-                  <div className="h-4 w-1 rounded-full bg-amber-500"></div>
+         <FormSection
+            accentClass="bg-amber-500"
+            title={
+               <>
                   Etapas
-                  <span className="text-red-500">*</span>
+                  {isEditable && <span className="text-red-500">*</span>}
                   <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
                      {etapas.length}
                   </span>
-               </h3>
-               {isEditable && (
-                  <button
-                     type="button"
-                     onClick={onAddEtapa}
-                     className="group flex min-h-[24px] items-center gap-1.5 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700"
-                  >
-                     <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
-                     Adicionar
-                  </button>
-               )}
-            </div>
-
+               </>
+            }
+            action={
+               // Fora da consulta ou nela, a linha do título tem a mesma altura
+               <div className="-my-px ml-auto flex h-8 items-center">
+                  {isEditable && (
+                     <button
+                        type="button"
+                        onClick={onAddEtapa}
+                        className="group flex min-h-[24px] items-center gap-1.5 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700"
+                     >
+                        <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+                        Adicionar
+                     </button>
+                  )}
+               </div>
+            }
+         >
             <div
+               ref={regiaoRef}
                role="region"
                aria-label="Tabela de etapas"
                tabIndex={0}
-               className="overflow-x-auto border border-gray-200 shadow-xs"
+               className="overflow-x-auto rounded border border-gray-200 shadow-xs"
             >
                {/* nowrap na tabela inteira (white-space herda para th/td): o
                    cabeçalho "Hora (Z)" e as datas quebravam em duas linhas no
-                   celular. A largura sobra para a rolagem lateral da região */}
+                   celular. A largura sobra para a rolagem lateral da região.
+                   px-2.5: 13 colunas com o px-6 padrão não cabiam a 1280px com
+                   a sidebar aberta */}
                <Table
-                  hoverable
-                  className="text-center text-xs whitespace-nowrap"
-                  theme={ETAPAS_TABLE_THEME}
+                  containerClassName="overflow-visible"
+                  className="text-center whitespace-nowrap [--cell-px:--spacing(2.5)]"
                >
-                  <TableHead>
+                  <TableHeader>
                      <TableRow>
-                        <TableHeadCell className="w-10">#</TableHeadCell>
-                        <TableHeadCell>Data Dep</TableHeadCell>
-                        <TableHeadCell>Hora (Z)</TableHeadCell>
-                        <TableHeadCell>Origem</TableHeadCell>
-                        <TableHeadCell className="">T. Voo</TableHeadCell>
-                        <TableHeadCell>Data Arr</TableHeadCell>
-                        <TableHeadCell>Hora (Z)</TableHeadCell>
-                        <TableHeadCell>Destino</TableHeadCell>
-                        <TableHeadCell>Alt</TableHeadCell>
-                        <TableHeadCell>T. Alt</TableHeadCell>
-                        <TableHeadCell className="">Comb (T)</TableHeadCell>
-                        <TableHeadCell className="text-center">
-                           Esforço Aéreo
-                        </TableHeadCell>
+                        <TableHead className={cn(FIXA_ESQUERDA, "bg-gray-50")}>
+                           #
+                        </TableHead>
+                        <TableHead>Data Dep</TableHead>
+                        <TableHead>Hora (Z)</TableHead>
+                        <TableHead>Origem</TableHead>
+                        <TableHead>T. Voo</TableHead>
+                        <TableHead>Data Arr</TableHead>
+                        <TableHead>Hora (Z)</TableHead>
+                        <TableHead>Destino</TableHead>
+                        <TableHead>Alt</TableHead>
+                        <TableHead>T. Alt</TableHead>
+                        <TableHead>Comb (T)</TableHead>
+                        <TableHead>Esforço Aéreo</TableHead>
                         {isEditable && (
-                           <TableHeadCell className="w-20">
+                           <TableHead className={FIXA_DIREITA}>
                               <span className="sr-only">Ações</span>
-                           </TableHeadCell>
+                           </TableHead>
                         )}
                      </TableRow>
-                  </TableHead>
-                  <TableBody className="divide-y">
+                  </TableHeader>
+                  <TableBody>
                      {etapas.length === 0 ? (
                         <TableRow>
                            <TableCell
                               colSpan={isEditable ? 13 : 12}
                               className="py-8 text-center text-gray-500"
                            >
-                              <div className="flex flex-col items-center gap-2">
-                                 <span className="text-xs">
-                                    Nenhuma etapa cadastrada
-                                 </span>
-                              </div>
+                              {/* Presa à parte visível da rolagem lateral */}
+                              <span className="sticky inset-x-4 inline-block">
+                                 Nenhuma etapa cadastrada
+                              </span>
                            </TableCell>
                         </TableRow>
                      ) : (
@@ -176,17 +196,43 @@ export const EtapasTable = memo(function EtapasTable({
                               etapa.dt_arr
                            );
                            const tempoAlt = minutesToTime(etapa.tvoo_alt || 0);
+                           const celulaFixa = "bg-white group-hover:bg-gray-50";
 
                            return (
                               <TableRow
                                  key={index}
-                                 className="bg-white font-mono hover:bg-gray-50"
+                                 className="group relative font-mono hover:bg-gray-50"
                               >
-                                 <TableCell className="text-center font-medium">
+                                 <TableCell
+                                    className={cn(
+                                       FIXA_ESQUERDA,
+                                       celulaFixa,
+                                       "font-medium"
+                                    )}
+                                 >
                                     {index + 1}
                                  </TableCell>
                                  <TableCell className="text-blue-600">
-                                    <DataCelula {...dep} />
+                                    {isEditable ? (
+                                       // Cobre a linha inteira; o title leva o
+                                       // esforço, que fica por baixo dele
+                                       <button
+                                          type="button"
+                                          onClick={() => onEditEtapa(index)}
+                                          aria-label={`Abrir etapa ${index + 1}`}
+                                          title={[
+                                             `Abrir etapa ${index + 1}`,
+                                             etapa.esf_aer,
+                                          ]
+                                             .filter(Boolean)
+                                             .join(" · ")}
+                                          className="focus-visible:after:ring-primary cursor-pointer outline-none after:absolute after:inset-0 after:z-[2] focus-visible:after:ring-2 focus-visible:after:ring-inset"
+                                       >
+                                          <DataCelula {...dep} />
+                                       </button>
+                                    ) : (
+                                       <DataCelula {...dep} />
+                                    )}
                                  </TableCell>
                                  <TableCell className="text-blue-600">
                                     {dep.time}
@@ -194,7 +240,7 @@ export const EtapasTable = memo(function EtapasTable({
                                  <TableCell className="font-bold text-blue-600 uppercase">
                                     {etapa.origem || "—"}
                                  </TableCell>
-                                 <TableCell className="text-center">
+                                 <TableCell>
                                     <span className="rounded bg-gray-100 px-2 py-0.5 text-gray-700">
                                        {tempoVoo}
                                     </span>
@@ -211,13 +257,11 @@ export const EtapasTable = memo(function EtapasTable({
                                  <TableCell className="uppercase">
                                     {etapa.alternativa || "—"}
                                  </TableCell>
-                                 <TableCell className="">{tempoAlt}</TableCell>
-                                 <TableCell className="text-center font-mono">
-                                    {etapa.qtd_comb || "—"}
-                                 </TableCell>
+                                 <TableCell>{tempoAlt}</TableCell>
+                                 <TableCell>{etapa.qtd_comb || "—"}</TableCell>
                                  {/* Texto livre e longo: trunca com o valor
                                      completo no title, em vez de quebrar */}
-                                 <TableCell className="text-center font-medium uppercase">
+                                 <TableCell className="font-medium uppercase">
                                     <span
                                        className="mx-auto block max-w-[180px] truncate"
                                        title={etapa.esf_aer || undefined}
@@ -226,33 +270,33 @@ export const EtapasTable = memo(function EtapasTable({
                                     </span>
                                  </TableCell>
                                  {isEditable && (
-                                    <TableCell>
-                                       <div className="flex items-center justify-center gap-1">
-                                          <Tooltip content="Editar">
+                                    <TableCell
+                                       className={cn(FIXA_DIREITA, celulaFixa)}
+                                    >
+                                       {/* -my: os alvos de 28px não engordam a linha */}
+                                       <div className="-my-1.5 flex items-center justify-center gap-1">
+                                          {/* No celular a linha já abre a etapa */}
+                                          <button
+                                             type="button"
+                                             onClick={() => onEditEtapa(index)}
+                                             className="rounded p-1.5 text-gray-500 transition-colors hover:bg-blue-100 hover:text-blue-600 max-sm:hidden"
+                                             title="Editar"
+                                             aria-label={`Editar etapa ${index + 1}`}
+                                          >
+                                             <HiPencil className="h-4 w-4" />
+                                          </button>
+                                          {canRemoveEtapa && (
                                              <button
                                                 type="button"
                                                 onClick={() =>
-                                                   onEditEtapa(index)
+                                                   setDeleteConfirmIndex(index)
                                                 }
-                                                className="rounded p-1.5 text-gray-500 transition-colors hover:bg-blue-100 hover:text-blue-600"
-                                                aria-label={`Editar etapa ${index + 1}`}
+                                                className="rounded p-1.5 text-gray-500 transition-colors hover:bg-red-100 hover:text-red-600"
+                                                title="Excluir"
+                                                aria-label={`Excluir etapa ${index + 1}`}
                                              >
-                                                <HiPencil className="h-4 w-4" />
+                                                <HiTrash className="h-4 w-4" />
                                              </button>
-                                          </Tooltip>
-                                          {canRemoveEtapa && (
-                                             <Tooltip content="Excluir">
-                                                <button
-                                                   type="button"
-                                                   onClick={() =>
-                                                      handleDeleteClick(index)
-                                                   }
-                                                   className="rounded p-1.5 text-gray-500 transition-colors hover:bg-red-100 hover:text-red-600"
-                                                   aria-label={`Excluir etapa ${index + 1}`}
-                                                >
-                                                   <HiTrash className="h-4 w-4" />
-                                                </button>
-                                             </Tooltip>
                                           )}
                                        </div>
                                     </TableCell>
@@ -264,7 +308,7 @@ export const EtapasTable = memo(function EtapasTable({
                   </TableBody>
                </Table>
             </div>
-         </div>
+         </FormSection>
 
          {/* Modal de confirmação de exclusão */}
          <ConfirmModal
@@ -275,6 +319,7 @@ export const EtapasTable = memo(function EtapasTable({
                deleteConfirmIndex !== null ? deleteConfirmIndex + 1 : ""
             }`}
             confirmButtonText="Sim, excluir"
+            finalFocus={focoAposExcluir}
             description={
                <>
                   {/* Detalhes da etapa */}

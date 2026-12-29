@@ -95,9 +95,9 @@ export const useOrdemForm = ({
       []
    );
 
-   // Os obrigatórios só ficam vermelhos depois de uma aprovação recusada: o
-   // rascunho não os exige
-   const [tentativaFalhou, setTentativaFalhou] = useState(false);
+   // Os obrigatórios só ficam vermelhos depois de uma recusa: aprovar (e salvar
+   // OM aprovada) marca todos; o rascunho só exige a aeronave
+   const [recusa, setRecusa] = useState<"" | "completa" | "rascunho">("");
 
    // Estado de modo somente leitura (separado da editabilidade)
    const [modoLeitura, setModoLeitura] = useState(false);
@@ -183,7 +183,7 @@ export const useOrdemForm = ({
 
       // Atualizar dados originais para detecção de mudanças
       setOriginalData(next);
-      setTentativaFalhou(false);
+      setRecusa("");
       setFormValidationErrors([]);
 
       if (!ordem || isCloning) {
@@ -322,7 +322,7 @@ export const useOrdemForm = ({
       setServerChanged(false);
       setError(null);
       setFormValidationErrors([]);
-      setTentativaFalhou(false);
+      setRecusa("");
    };
 
    const updateCamposEspeciais = (campos: CampoEspecial[]) => {
@@ -351,6 +351,10 @@ export const useOrdemForm = ({
    // catálogo de `useFuncoes()` pode chegar vazio no primeiro render).
    const getValidationErrors = (): OrdemValidationFlags => {
       return {
+         // Apagar o número de uma OM aprovada perderia o que foi emitido
+         numero:
+            formData.status === "aprovada" &&
+            ["", "auto"].includes(formData.numero?.trim() ?? ""),
          tipo: !formData.tipo?.trim(),
          matriculaAeronave: !formData.matricula_anv,
          etapas: formData.etapas.length === 0,
@@ -388,6 +392,9 @@ export const useOrdemForm = ({
    const validateForm = (): { isValid: boolean; errors: string[] } => {
       const errors: string[] = [];
 
+      if (validationErrors.numero) {
+         errors.push("Número da OM é obrigatório");
+      }
       if (validationErrors.tipo) {
          errors.push("Descrição da missão é obrigatória");
       }
@@ -438,6 +445,10 @@ export const useOrdemForm = ({
    // Validacao minima para salvar rascunho
    const validateDraft = (): { isValid: boolean; errors: string[] } => {
       const errors: string[] = [
+         // O banco não aceita ordem sem aeronave
+         ...(validationErrors.matriculaAeronave
+            ? ["Aeronave é obrigatória"]
+            : []),
          ...collectEtapaRequiredErrors(formData.etapas),
          ...getOverlapErrors(formData.etapas),
          ...collectEsfAerError(),
@@ -464,11 +475,12 @@ export const useOrdemForm = ({
    ): Promise<{ success: boolean }> => {
       e.preventDefault();
 
-      // Valida campos obrigatorios das etapas
-      const draftValidation = validateDraft();
-      setTentativaFalhou(false);
-      if (!draftValidation.isValid) {
-         setFormValidationErrors(draftValidation.errors);
+      // OM aprovada continua completa depois de salva
+      const aprovada = !isNew && !isCloning && formData.status === "aprovada";
+      const salvamento = aprovada ? validateForm() : validateDraft();
+      setRecusa(salvamento.isValid ? "" : aprovada ? "completa" : "rascunho");
+      if (!salvamento.isValid) {
+         setFormValidationErrors(salvamento.errors);
          return { success: false };
       }
 
@@ -505,14 +517,14 @@ export const useOrdemForm = ({
    const validateForApproval = (): boolean => {
       const validation = validateForm();
       setFormValidationErrors(validation.errors);
-      setTentativaFalhou(!validation.isValid);
+      setRecusa(validation.isValid ? "" : "completa");
       return validation.isValid;
    };
 
    // Elaborar (aprovar) ordem
    const handleElaborar = async (): Promise<{ success: boolean }> => {
       const validation = validateForm();
-      setTentativaFalhou(!validation.isValid);
+      setRecusa(validation.isValid ? "" : "completa");
 
       if (!validation.isValid) {
          setFormValidationErrors(validation.errors);
@@ -612,7 +624,20 @@ export const useOrdemForm = ({
       applyServerChange,
       error,
       validationErrors,
-      errosVisiveis: tentativaFalhou ? validationErrors : undefined,
+      errosVisiveis:
+         recusa === "completa"
+            ? validationErrors
+            : recusa === "rascunho"
+              ? {
+                   numero: false,
+                   tipo: false,
+                   matriculaAeronave: validationErrors.matriculaAeronave,
+                   etapas: false,
+                   piloto: false,
+                   mecanico: false,
+                   loadmaster: false,
+                }
+              : undefined,
       formValidationErrors,
       hasChanges,
       handleRemoveEtapa,

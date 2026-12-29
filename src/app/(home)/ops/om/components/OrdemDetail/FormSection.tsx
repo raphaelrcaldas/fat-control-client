@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 
 interface FormSectionProps {
-   // Sem título, o cartão renderiza só o corpo (ex: Etapas, Ordens Especiais)
-   title?: string;
+   // Sem título, o cartão renderiza só o corpo
+   title?: ReactNode;
    // Cor da barrinha de destaque ao lado do título (ex: "bg-blue-500")
    accentClass?: string;
    // Conteúdo extra no cabeçalho, ao lado do título (ex: botão "Gerenciar")

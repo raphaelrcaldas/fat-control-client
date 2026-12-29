@@ -9,17 +9,15 @@ import { OrdemInfoLista } from "./OrdemBasicInfo";
 // Skeleton que espelha a consulta do OrdemFormContent: header fixo + seções
 // Informações, Tripulação, Etapas, Ordens Especiais e Classificação
 
-// As seções Etapas e Ordens Especiais usam `FormSection` sem `title`: o
-// cabeçalho vai no corpo, espelhando o interno dessas tabelas/listas
-function InlineHeaderSkeleton() {
-   return (
-      <div className="mb-3 flex items-center gap-2">
-         <div className="h-4 w-1 rounded-full bg-slate-200" />
-         <div className="h-3.5 w-20 rounded bg-slate-200" />
-         <div className="h-4 w-6 rounded-full bg-slate-100" />
-      </div>
-   );
-}
+// Título e contagem das seções Etapas e Ordens Especiais; a ação vazia dá à
+// linha a mesma altura da tela
+const tituloComContagem = (
+   <>
+      <span className="h-3.5 w-20 rounded bg-slate-200" />
+      <span className="ml-2 h-4 w-6 rounded-full bg-slate-100" />
+   </>
+);
+const alturaDaAcao = <div className="-my-px h-8" />;
 
 export function OrdemDetailSkeleton() {
    return (
@@ -68,8 +66,11 @@ export function OrdemDetailSkeleton() {
                   </div>
                </FormSection>
 
-               <FormSection>
-                  <InlineHeaderSkeleton />
+               <FormSection
+                  title={tituloComContagem}
+                  accentClass="bg-slate-200"
+                  action={alturaDaAcao}
+               >
                   <div className="space-y-px">
                      <Skeleton className="h-8" />
                      <Skeleton className="h-8 bg-slate-100" />
@@ -77,8 +78,11 @@ export function OrdemDetailSkeleton() {
                   </div>
                </FormSection>
 
-               <FormSection contentClassName="px-4 py-5">
-                  <InlineHeaderSkeleton />
+               <FormSection
+                  title={tituloComContagem}
+                  accentClass="bg-slate-200"
+                  action={alturaDaAcao}
+               >
                   <div className="space-y-3">
                      <Skeleton className="h-15.5 bg-slate-100" />
                      <Skeleton className="h-15.5 bg-slate-100" />

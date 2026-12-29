@@ -1,71 +1,62 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import {
-   Modal,
-   ModalHeader,
-   ModalBody,
-   ModalFooter,
-   Button,
-   Label,
-} from "flowbite-react";
+import { useId, useRef, useState, type ComponentProps } from "react";
 import { HiDocumentText } from "react-icons/hi";
-import clsx from "clsx";
+import { CadastroFooter } from "@/components/lista/CadastroDialog";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import type { CampoEspecial } from "services/routes/om/ordens";
 
 interface OrdemEspecialModalProps {
-   isOpen: boolean;
    onClose: () => void;
    onSave: (campo: CampoEspecial) => void;
    campo: CampoEspecial | null; // null = novo campo
-   campoIndex: number | null; // null = adicionar, >= 0 = editar
+   /** Para onde o foco volta: o cartão salvo é outro nó. */
+   finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
 }
 
+const focoRoxo = "focus:border-purple-500 focus:ring-purple-500";
+
+// Montado só enquanto aberto: o estado nasce do campo e morre ao fechar
 export function OrdemEspecialModal({
-   isOpen,
    onClose,
    onSave,
    campo,
-   campoIndex,
+   finalFocus,
 }: OrdemEspecialModalProps) {
-   const isEditing = campoIndex !== null && campo !== null;
-   const modalTitle = isEditing
-      ? `Editar Ordem Especial`
-      : "Nova Ordem Especial";
-
-   // Foco inicial via prop oficial do Modal — autoFocus nativo quebra a
-   // devolução de foco ao fechar (ver notas de armadilhas do Flowbite)
+   const isEditing = campo !== null;
+   const formId = useId();
    const labelInputRef = useRef<HTMLInputElement>(null);
 
-   // Estado local do formulário
-   const [formData, setFormData] = useState<CampoEspecial>({
-      label: "",
-      valor: "",
-   });
+   const [inicial] = useState<CampoEspecial>(() =>
+      campo ? { ...campo } : { label: "", valor: "" }
+   );
+   const [formData, setFormData] = useState(inicial);
+   const alterado =
+      formData.label !== inicial.label || formData.valor !== inicial.valor;
+   const [descartando, setDescartando] = useState(false);
+   const fechar = () => (alterado ? setDescartando(true) : onClose());
 
    // Erro de obrigatório só aparece após o campo ser visitado (blur),
    // para o formulário não "nascer" vermelho — mesmo padrão do EtapaModal
    const [valorTouched, setValorTouched] = useState(false);
 
-   // Inicializar formulário quando modal abre
-   useEffect(() => {
-      if (!isOpen) return;
-
-      setValorTouched(false);
-
-      if (isEditing && campo) {
-         setFormData({ ...campo });
-      } else {
-         setFormData({ label: "", valor: "" });
-      }
-   }, [isOpen, isEditing, campo]);
-
-   // Validação
    const isValorEmpty = !formData.valor.trim();
-   const showValorError = valorTouched && isValorEmpty;
-   const cannotSave = isValorEmpty;
+   const cannotSave = isValorEmpty || (isEditing && !alterado);
 
-   const handleSave = () => {
+   const handleSave = (e: React.FormEvent) => {
+      e.preventDefault();
+      // O portal propaga o submit pela árvore do React: não é o da OM
+      e.stopPropagation();
       if (cannotSave) return;
       onSave({
          label: formData.label.trim(),
@@ -74,111 +65,99 @@ export function OrdemEspecialModal({
       onClose();
    };
 
-   const inputBaseClass =
-      "w-full rounded border bg-white px-3 py-2 text-xs text-gray-900 focus:border-transparent focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-
    return (
-      <Modal
-         show={isOpen}
-         onClose={onClose}
-         dismissible
-         size="md"
-         initialFocus={labelInputRef}
-      >
-         <ModalHeader>
-            <div className="flex items-center gap-2 text-base sm:text-lg">
-               <HiDocumentText className="h-5 w-5 text-purple-500" />
-               {modalTitle}
-            </div>
-         </ModalHeader>
-
-         <ModalBody>
-            <div className="space-y-3.5">
-               {/* Campo: Label */}
-               <div>
-                  <Label
-                     htmlFor="campo_label"
-                     className="mb-1.5 block text-xs font-medium text-gray-700"
-                  >
-                     Nome do Campo
-                  </Label>
-                  <input
-                     ref={labelInputRef}
-                     type="text"
-                     id="campo_label"
-                     value={formData.label}
-                     onChange={(e) =>
-                        setFormData((prev) => ({
-                           ...prev,
-                           label: e.target.value,
-                        }))
-                     }
-                     placeholder="Ex: Observação, Autorização, etc."
-                     className={clsx(
-                        inputBaseClass,
-                        "border-gray-300 focus:ring-purple-500"
-                     )}
+      <Dialog open onOpenChange={fechar} closeOnOutsideClick={!alterado}>
+         <DialogContent initialFocus={labelInputRef} finalFocus={finalFocus}>
+            <DialogHeader className="px-4 py-3">
+               <DialogTitle className="flex items-center gap-2">
+                  <HiDocumentText
+                     aria-hidden
+                     className="h-5 w-5 text-purple-500"
                   />
-               </div>
+                  {isEditing ? "Editar Ordem Especial" : "Nova Ordem Especial"}
+               </DialogTitle>
+            </DialogHeader>
 
-               {/* Campo: Valor */}
-               <div>
-                  <Label
-                     htmlFor="campo_valor"
-                     className="mb-1.5 block text-xs font-medium text-gray-700"
-                  >
-                     Valor <span className="text-red-500">*</span>
-                  </Label>
-                  <textarea
+            <DialogBody className="p-4">
+               <form
+                  id={formId}
+                  noValidate
+                  onSubmit={handleSave}
+                  className="space-y-3.5"
+               >
+                  <Field id="campo_label" label="Nome do Campo">
+                     <Input
+                        ref={labelInputRef}
+                        type="text"
+                        value={formData.label}
+                        onChange={(e) =>
+                           setFormData((prev) => ({
+                              ...prev,
+                              label: e.target.value,
+                           }))
+                        }
+                        placeholder="Ex: Observação, Autorização, etc."
+                        className={focoRoxo}
+                     />
+                  </Field>
+                  <Field
                      id="campo_valor"
-                     value={formData.valor}
-                     onChange={(e) =>
-                        setFormData((prev) => ({
-                           ...prev,
-                           valor: e.target.value,
-                        }))
+                     label="Valor"
+                     required
+                     error={
+                        valorTouched && isValorEmpty
+                           ? { message: "Obrigatório" }
+                           : undefined
                      }
-                     placeholder="Digite o valor do campo..."
-                     rows={4}
-                     onBlur={() => setValorTouched(true)}
-                     className={clsx(
-                        inputBaseClass,
-                        "resize-none",
-                        showValorError
-                           ? "border-red-300 focus:ring-red-500"
-                           : "border-gray-300 focus:ring-purple-500"
-                     )}
-                  />
-                  {showValorError && (
-                     <span className="mt-1 block text-xs text-red-500">
-                        Obrigatório
-                     </span>
-                  )}
-               </div>
-            </div>
-         </ModalBody>
+                  >
+                     <Textarea
+                        value={formData.valor}
+                        onChange={(e) =>
+                           setFormData((prev) => ({
+                              ...prev,
+                              valor: e.target.value,
+                           }))
+                        }
+                        placeholder="Digite o valor do campo..."
+                        rows={4}
+                        onBlur={() => setValorTouched(true)}
+                        className={`resize-none ${focoRoxo}`}
+                     />
+                  </Field>
+               </form>
+            </DialogBody>
 
-         <ModalFooter>
-            <div className="flex w-full justify-end gap-3">
-               <Button
-                  size="sm"
-                  className="text-xs"
-                  color="gray"
-                  onClick={onClose}
-               >
-                  Cancelar
-               </Button>
-               <Button
-                  size="sm"
-                  className="text-xs"
-                  color="purple"
-                  onClick={handleSave}
-                  disabled={cannotSave}
-               >
-                  {isEditing ? "Salvar Alterações" : "Adicionar"}
-               </Button>
-            </div>
-         </ModalFooter>
-      </Modal>
+            <CadastroFooter
+               className="justify-between px-4 max-md:*:flex-none"
+               form={formId}
+               readOnly={false}
+               ocupado={false}
+               salvando={false}
+               impedimento={
+                  !cannotSave
+                     ? undefined
+                     : isValorEmpty
+                       ? "Preencha o valor"
+                       : "Nenhuma alteração para salvar"
+               }
+               textoSalvar={isEditing ? "Salvar" : "Adicionar"}
+               onClose={fechar}
+            />
+
+            <ConfirmModal
+               show={descartando}
+               title="Descartar alterações?"
+               description={
+                  isEditing
+                     ? "O que você mudou será perdido."
+                     : "O que você preencheu será perdido."
+               }
+               onClose={() => setDescartando(false)}
+               onConfirm={onClose}
+               confirmButtonText="Descartar"
+               cancelButtonText="Continuar editando"
+            />
+         </DialogContent>
+      </Dialog>
    );
 }

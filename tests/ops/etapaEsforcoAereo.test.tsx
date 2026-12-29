@@ -21,6 +21,7 @@ vi.mock(
          isLoadingRoute: false,
          suggestionType: "none",
          markUserChangedRoute: vi.fn(),
+         markTyped: vi.fn(),
       }),
    })
 );
@@ -45,7 +46,6 @@ function mount() {
    const onSave = vi.fn();
    render(
       <EtapaModal
-         isOpen
          onClose={vi.fn()}
          onSave={onSave}
          etapa={etapa}
@@ -76,9 +76,7 @@ describe("esforço aéreo da etapa", () => {
       const onSave = mount();
       const input = await screen.findByLabelText<HTMLInputElement>(/Descrição/);
       fireEvent.change(input, { target: { value: "  PEO  APOIO \u00a0" } });
-      fireEvent.click(
-         screen.getByRole("button", { name: "Salvar Alterações" })
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
       expect(onSave).toHaveBeenCalledWith(
          expect.objectContaining({ esf_aer: "PEO APOIO" })
       );
@@ -92,7 +90,7 @@ describe("esforço aéreo da etapa", () => {
             await screen.findByLabelText<HTMLInputElement>(/Descrição/);
          fireEvent.change(input, { target: { value } });
          const save = screen.getByRole<HTMLButtonElement>("button", {
-            name: "Salvar Alterações",
+            name: "Salvar",
          });
          expect(save.disabled).toBe(true);
          fireEvent.click(save);

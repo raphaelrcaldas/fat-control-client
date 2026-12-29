@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import {
-   Modal,
-   ModalHeader,
-   ModalBody,
-   ModalFooter,
-   Button,
-   TextInput,
-   Label,
-   Spinner,
-} from "flowbite-react";
 import { HiPlus, HiTrash, HiPencil, HiCheck } from "react-icons/hi";
 import clsx from "clsx";
+import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import type { Etiqueta } from "services/routes/om/ordens";
 import {
    useCreateEtiqueta,
@@ -27,7 +29,6 @@ import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 type LabelManagerProps = {
-   isOpen: boolean;
    onClose: () => void;
    labels: Etiqueta[];
    /** Estado da consulta do catálogo: sem ele, "0 etiquetas" é mentira. */
@@ -44,8 +45,8 @@ const FORM_VAZIO = { nome: "", cor: COR_PADRAO, descricao: "" };
 // administra as etiquetas dela, cada ação com a sua permissão
 const RECURSO = "ops.ordem_missao";
 
+// Montado só enquanto aberto: o formulário morre ao fechar
 export function LabelManager({
-   isOpen,
    onClose,
    labels,
    labelsLoading = false,
@@ -82,17 +83,25 @@ export function LabelManager({
          l.id !== editingId &&
          l.nome.trim().toLowerCase() === nome.toLowerCase()
    );
-   const podeSalvar = !!nome && !nomeDuplicado && !isLoading;
    const mostraForm = editing ? podeEditar : podeCriar;
+   const inicial = editing
+      ? {
+           nome: editing.nome,
+           cor: editing.cor,
+           descricao: editing.descricao || "",
+        }
+      : FORM_VAZIO;
+   const alterado =
+      mostraForm && JSON.stringify(formData) !== JSON.stringify(inicial);
+   const podeSalvar =
+      !!nome && !nomeDuplicado && !isLoading && (!editing || alterado);
+   // O que fazer se a pessoa aceitar descartar: fechar ou editar outra
+   const [descarte, setDescarte] = useState<{ alvo?: Etiqueta } | null>(null);
+   const fechar = () => (alterado ? setDescarte({}) : onClose());
 
    const resetForm = () => {
       setFormData(FORM_VAZIO);
       setEditingId(null);
-   };
-
-   const handleClose = () => {
-      resetForm();
-      onClose();
    };
 
    const handleSave = async () => {
@@ -116,6 +125,7 @@ export function LabelManager({
             message: editingId ? "Etiqueta atualizada" : "Etiqueta criada",
          });
          resetForm();
+         nomeRef.current?.focus();
       } catch (error) {
          console.error("Erro ao salvar etiqueta:", error);
          pushToast({
@@ -148,12 +158,32 @@ export function LabelManager({
       nomeRef.current?.focus({ preventScroll: true });
    }, [editingId]);
 
+   // A linha excluída some com o botão que abriu a pergunta: o foco vai à
+   // vizinha, ou ao nome quando não sobra nenhuma
+   const listRef = useRef<HTMLUListElement>(null);
+   const vizinhaRef = useRef<number>(undefined);
+   const excluiuRef = useRef(false);
+   const focoAposExcluir = () => {
+      if (!excluiuRef.current) return true;
+      excluiuRef.current = false;
+      return (
+         listRef.current?.querySelector<HTMLElement>(
+            `[data-etiqueta="${vizinhaRef.current}"] button:enabled`
+         ) ??
+         nomeRef.current ??
+         true
+      );
+   };
+
    const handleConfirmDelete = async () => {
       if (!deleting) return;
       const id = deleting.id;
+      const posicao = labels.findIndex((l) => l.id === id);
 
       try {
          await deleteMutation.mutateAsync(id);
+         vizinhaRef.current = (labels[posicao + 1] ?? labels[posicao - 1])?.id;
+         excluiuRef.current = true;
          onLabelDeleted?.(id);
          // Etiqueta excluída era a que estava em edição: o form ficaria
          // editando um id que não existe mais e salvar daria erro
@@ -168,7 +198,10 @@ export function LabelManager({
          pushToast({
             type: "error",
             title: "Erro",
-            message: "Erro ao excluir etiqueta. Tente novamente.",
+            message:
+               error instanceof Error
+                  ? error.message
+                  : "Erro ao excluir etiqueta. Tente novamente.",
          });
       } finally {
          setDeleting(null);
@@ -176,28 +209,30 @@ export function LabelManager({
    };
 
    return (
-      <>
-         <Modal
-            show={isOpen}
-            onClose={handleClose}
-            size="md"
-            dismissible={!isLoading && !deleting}
-         >
-            <ModalHeader>
-               <span className="block text-base sm:text-lg">
-                  Gerenciar etiquetas
-               </span>
-            </ModalHeader>
-            {/* Uma rolagem só — a do próprio ModalBody. A lista tinha altura
+      <Dialog
+         open
+         onOpenChange={fechar}
+         dismissible={!isLoading}
+         closeOnOutsideClick={!alterado}
+      >
+         {/* Sem formulário (só exclusão), vale o foco padrão */}
+         <DialogContent initialFocus={() => nomeRef.current ?? true}>
+            <DialogHeader className="px-4 py-3">
+               <DialogTitle>Gerenciar etiquetas</DialogTitle>
+            </DialogHeader>
+            {/* Uma rolagem só — a do próprio DialogBody. A lista tinha altura
                 travada e rolagem própria, mostrando 4 etiquetas por vez */}
-            <ModalBody>
+            <DialogBody className="p-4">
                <div className="space-y-4">
                   {mostraForm && (
                      <form
                         ref={formRef}
                         className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3.5"
+                        noValidate
                         onSubmit={(e) => {
                            e.preventDefault();
+                           // O portal propaga o submit pela árvore do React
+                           e.stopPropagation();
                            handleSave();
                         }}
                      >
@@ -217,23 +252,25 @@ export function LabelManager({
                            />
                         </div>
 
-                        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                           <div>
-                              <Label
-                                 htmlFor="etiqueta-nome"
-                                 className="text-xs"
-                              >
-                                 Nome
-                              </Label>
-                              <TextInput
-                                 id="etiqueta-nome"
-                                 sizing="sm"
-                                 theme={CAMPO_COMPACTO}
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                           <Field
+                              id="etiqueta-nome"
+                              label="Nome"
+                              className="gap-1"
+                              error={
+                                 nomeDuplicado
+                                    ? {
+                                         message:
+                                            "Já existe uma etiqueta com esse nome.",
+                                      }
+                                    : undefined
+                              }
+                           >
+                              <Input
                                  ref={nomeRef}
                                  placeholder="LOCAL, NACIONAL, REVO…"
                                  value={formData.nome}
                                  maxLength={100}
-                                 color={nomeDuplicado ? "failure" : "gray"}
                                  onChange={(e) =>
                                     setFormData({
                                        ...formData,
@@ -241,24 +278,22 @@ export function LabelManager({
                                     })
                                  }
                               />
-                              {nomeDuplicado && (
-                                 <p className="mt-1 text-xs text-red-600">
-                                    Já existe uma etiqueta com esse nome.
-                                 </p>
-                              )}
-                           </div>
-                           <div>
-                              <Label htmlFor="etiqueta-cor" className="text-xs">
+                           </Field>
+                           <div className="flex flex-col gap-1">
+                              <Label
+                                 htmlFor="etiqueta-cor"
+                                 className="font-semibold"
+                              >
                                  Cor
                               </Label>
                               {/* Cor livre, como antes (decisão do usuário):
                                   o nome sai sempre escuro no chip, então a
                                   cor não compromete a leitura. Caixa com o
-                                  mesmo p-2 + borda do TextInput ao lado,
-                                  para as duas alturas baterem; o seletor
-                                  tem 24px (régua de alvo) e o -my devolve a
-                                  sobra ao padding, sem engordar a caixa */}
-                              <label className="focus-within:ring-primary-500 flex cursor-pointer items-center gap-2 rounded border border-gray-300 bg-white p-2 focus-within:ring-1">
+                                  mesmo p-2 + borda do Input ao lado, para as
+                                  duas alturas baterem; o seletor tem 24px
+                                  (régua de alvo) e o -my devolve a sobra ao
+                                  padding, sem engordar a caixa */}
+                              <label className="focus-within:ring-primary border-input bg-background flex cursor-pointer items-center gap-2 rounded border p-2 focus-within:ring-1">
                                  <input
                                     type="color"
                                     id="etiqueta-cor"
@@ -278,20 +313,19 @@ export function LabelManager({
                            </div>
                         </div>
 
-                        <div>
-                           <Label
-                              htmlFor="etiqueta-descricao"
-                              className="text-xs"
-                           >
-                              Descrição{" "}
-                              <span className="font-normal text-slate-500">
-                                 (opcional)
-                              </span>
-                           </Label>
-                           <TextInput
-                              id="etiqueta-descricao"
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
+                        <Field
+                           id="etiqueta-descricao"
+                           className="gap-1"
+                           label={
+                              <>
+                                 Descrição{" "}
+                                 <span className="font-normal text-slate-500">
+                                    (opcional)
+                                 </span>
+                              </>
+                           }
+                        >
+                           <Input
                               placeholder="Aparece ao passar o mouse na etiqueta"
                               value={formData.descricao}
                               maxLength={255}
@@ -302,14 +336,17 @@ export function LabelManager({
                                  })
                               }
                            />
-                        </div>
+                        </Field>
 
                         <div className="flex justify-end gap-2">
                            {editing && (
                               <Button
-                                 color="light"
+                                 variant="outline"
                                  size="xs"
-                                 onClick={resetForm}
+                                 onClick={() => {
+                                    resetForm();
+                                    nomeRef.current?.focus();
+                                 }}
                                  disabled={isSaving}
                               >
                                  Cancelar edição
@@ -317,21 +354,16 @@ export function LabelManager({
                            )}
                            <Button
                               type="submit"
-                              color="primary"
                               size="xs"
                               disabled={!podeSalvar}
                               aria-busy={isSaving}
                            >
                               {isSaving ? (
-                                 <Spinner
-                                    size="xs"
-                                    color="white"
-                                    className="mr-2"
-                                 />
+                                 <Spinner />
                               ) : editing ? (
-                                 <HiCheck className="mr-1.5 h-4 w-4" />
+                                 <HiCheck />
                               ) : (
-                                 <HiPlus className="mr-1.5 h-4 w-4" />
+                                 <HiPlus />
                               )}
                               {isSaving
                                  ? "Salvando…"
@@ -387,12 +419,16 @@ export function LabelManager({
                         </p>
                      ) : (
                         // Lista densa: linhas com divisória, não cartões
-                        <ul className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
+                        <ul
+                           ref={listRef}
+                           className="divide-y divide-slate-200 rounded border border-slate-200 bg-white"
+                        >
                            {labels.map((label) => {
                               const isEditing = label.id === editingId;
                               return (
                                  <li
                                     key={label.id}
+                                    data-etiqueta={label.id}
                                     className={clsx(
                                        "flex items-center gap-3 px-3 py-2",
                                        isEditing && "bg-primary-50"
@@ -419,7 +455,11 @@ export function LabelManager({
                                     {podeEditar && (
                                        <button
                                           type="button"
-                                          onClick={() => handleEdit(label)}
+                                          onClick={() =>
+                                             alterado
+                                                ? setDescarte({ alvo: label })
+                                                : handleEdit(label)
+                                          }
                                           disabled={isEditing}
                                           className="hover:text-primary-600 grid size-[28px] place-items-center rounded text-slate-500 transition-colors hover:bg-slate-100 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
                                           title="Editar"
@@ -446,37 +486,56 @@ export function LabelManager({
                      )}
                   </div>
                </div>
-            </ModalBody>
-            <ModalFooter className="justify-end">
+            </DialogBody>
+            <DialogFooter className="px-4 max-md:*:flex-none">
                <Button
+                  variant="outline"
                   size="sm"
-                  className="text-xs"
-                  color="light"
-                  onClick={handleClose}
+                  disabled={isLoading}
+                  onClick={fechar}
                >
                   Fechar
                </Button>
-            </ModalFooter>
-         </Modal>
+            </DialogFooter>
 
-         <ConfirmModal
-            show={deleting !== null}
-            onClose={() => setDeleting(null)}
-            onConfirm={handleConfirmDelete}
-            title="Excluir etiqueta"
-            confirmButtonText="Sim, excluir"
-            isLoading={deleteMutation.isPending}
-            description={
-               <>
-                  {deleting && (
-                     <span className="mb-3 flex">
-                        <EtiquetaChip etiqueta={deleting} />
-                     </span>
-                  )}
-                  Ela será removida de todas as Ordens de Missão que a usam.
-               </>
-            }
-         />
-      </>
+            <ConfirmModal
+               show={deleting !== null}
+               onClose={() => setDeleting(null)}
+               onConfirm={handleConfirmDelete}
+               title="Excluir etiqueta"
+               confirmButtonText="Sim, excluir"
+               isLoading={deleteMutation.isPending}
+               finalFocus={focoAposExcluir}
+               description={
+                  <>
+                     {deleting && (
+                        <span className="mb-3 flex">
+                           <EtiquetaChip etiqueta={deleting} />
+                        </span>
+                     )}
+                     Ela será removida de todas as Ordens de Missão que a usam.
+                  </>
+               }
+            />
+            <ConfirmModal
+               show={descarte !== null}
+               title="Descartar alterações?"
+               description={
+                  editing
+                     ? "O que você mudou será perdido."
+                     : "O que você preencheu será perdido."
+               }
+               onClose={() => setDescarte(null)}
+               onConfirm={() => {
+                  if (!descarte?.alvo) return onClose();
+                  handleEdit(descarte.alvo);
+                  setDescarte(null);
+               }}
+               finalFocus={nomeRef}
+               confirmButtonText="Descartar"
+               cancelButtonText="Continuar editando"
+            />
+         </DialogContent>
+      </Dialog>
    );
 }

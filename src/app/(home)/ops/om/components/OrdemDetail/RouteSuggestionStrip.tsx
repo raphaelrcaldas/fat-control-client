@@ -1,6 +1,6 @@
-import { Spinner } from "flowbite-react";
 import { HiLightningBolt } from "react-icons/hi";
 import clsx from "clsx";
+import { Spinner } from "@/components/ui/spinner";
 import type { RouteSuggestion } from "services/routes/om/ordens";
 import { minutesToTime } from "utils/dateHandler";
 import type { SuggestionType } from "./hooks/useRouteSuggestionAutofill";
@@ -45,7 +45,7 @@ export function RouteSuggestionStrip({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5">
          {isLoading ? (
             <>
-               <Spinner size="sm" color="info" />
+               <Spinner className="text-sky-500" />
                <span className="text-xs text-slate-500">
                   Buscando dados da rota...
                </span>
