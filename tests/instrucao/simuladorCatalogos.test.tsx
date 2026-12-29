@@ -42,7 +42,7 @@ vi.mock("@/hooks/queries/useTiposMissao", () => ({
 
 function FormCatalogos() {
    const form = useSessaoForm({ anoRef: 2026 });
-   return <SessaoOrdemInstrucaoFields form={form} />;
+   return <SessaoOrdemInstrucaoFields form={form} erros={[]} />;
 }
 
 beforeEach(() => {

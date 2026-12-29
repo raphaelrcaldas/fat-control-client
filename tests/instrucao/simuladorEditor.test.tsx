@@ -17,12 +17,21 @@ import type {
    MissaoComEtapasDetail,
 } from "services/routes/estatistica/etapas";
 import { etapa } from "./fixtures";
+import {
+   ComQuery,
+   campoPiloto,
+   digitarPiloto,
+   janelaLarga,
+   salvar,
+   semAlteracao,
+} from "../helpers/simulador";
 
 const mocks = vi.hoisted(() => ({
    replace: vi.fn(),
    push: vi.fn(),
    toast: vi.fn(),
    update: vi.fn(),
+   create: vi.fn(),
    delete: vi.fn(),
    deleteMissao: vi.fn(),
    esfAer: [{ id: 1, descricao: "SML" }],
@@ -46,7 +55,7 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
       isPending: false,
    }),
    useCreateMissaoWithEtapas: () => ({
-      mutateAsync: vi.fn(),
+      mutateAsync: mocks.create,
       isPending: false,
    }),
    useDeleteEtapa: () => ({ mutateAsync: mocks.delete, isPending: false }),
@@ -56,22 +65,17 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
    }),
 }));
 vi.mock("@/hooks/queries/useTrips", () => ({
-   useTrips: () => ({
-      data: {
+   tripListOptions: (params: object) => ({
+      queryKey: ["trips", params],
+      queryFn: async () => ({
          items: [
             {
                id: 1,
                trig: "ABC",
                user: { nome_guerra: "Piloto", p_g: "CAP", posto: { ant: 2 } },
             },
-            {
-               id: 2,
-               trig: "DEF",
-               user: { nome_guerra: "Segundo", p_g: "TEN", posto: { ant: 3 } },
-            },
          ],
-      },
-      isLoading: false,
+      }),
    }),
 }));
 
@@ -93,7 +97,9 @@ function setup(
       ...permissions,
       isFetching: false,
    });
-   const view = render(<SimuladorMissaoEditor {...props()} />);
+   const view = render(<SimuladorMissaoEditor {...props()} />, {
+      wrapper: ComQuery,
+   });
    mocks.update.mockImplementation(async ({ data }) => {
       const hydrate = (item: EtapaItem) => ({
          ...item,
@@ -147,8 +153,6 @@ function setup(
          ),
    };
 }
-const saveButton = () =>
-   screen.getByRole<HTMLButtonElement>("button", { name: "Salvar alterações" });
 const sidebar = () =>
    within(
       screen.getByRole("complementary", {
@@ -162,10 +166,12 @@ beforeEach(() => {
    vi.clearAllMocks();
    HTMLElement.prototype.scrollTo = vi.fn();
    HTMLElement.prototype.scrollIntoView = vi.fn();
+   janelaLarga();
 });
 afterEach(() => {
    cleanup();
    vi.restoreAllMocks();
+   vi.unstubAllGlobals();
 });
 
 const cards = () => sidebar().getAllByRole("button", { name: /→/ });
@@ -177,13 +183,40 @@ const fillNew = (date: string, dep = "12:00", arr = "13:00") => {
    for (const [label, value] of [
       ["Origem", "SBGL"],
       ["Destino", "SBBR"],
-      ["DEP", dep],
-      ["ARR", arr],
+      ["Decolagem", dep],
+      ["Pouso", arr],
    ])
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
 const currentCard = () =>
    cards().find((button) => button.hasAttribute("aria-current"))!;
+/** Salvar com pendência: nada é enviado e o aviso diz o motivo. */
+const recusa = (motivo: string) => {
+   fireEvent.click(salvar());
+   expect(mocks.toast).toHaveBeenLastCalledWith({
+      type: "warning",
+      title: "Atenção",
+      message: motivo,
+   });
+   expect(mocks.update).not.toHaveBeenCalled();
+};
+const confirmarExclusaoDaSessao = async () => {
+   fireEvent.click(screen.getByRole("button", { name: "Excluir sessão" }));
+   fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+         name: "Excluir sessão",
+      })
+   );
+};
+const invalido = (rotulo: string) =>
+   screen.getByLabelText(rotulo).getAttribute("aria-invalid") === "true";
+const botao = (name: string | RegExp) =>
+   screen.getByRole<HTMLButtonElement>("button", { name });
+const desfazer = () => {
+   fireEvent.click(botao("Desfazer alterações"));
+   const dialog = within(screen.getByRole("dialog"));
+   fireEvent.click(dialog.getByRole("button", { name: "Desfazer" }));
+};
 
 describe("rascunhos da missão de simulador", () => {
    it("exclui a missão inteira pelo rodapé após confirmar a perda dos rascunhos", async () => {
@@ -205,29 +238,24 @@ describe("rascunhos da missão de simulador", () => {
       expect(mocks.push).toHaveBeenCalledWith("/instrucao/simulador");
    });
 
-   it("com a confirmação por cima, Esc não fecha a gaveta de sessões", async () => {
+   it("abre o painel de sessões e o fecha ao pedir a exclusão da missão", async () => {
+      vi.stubGlobal("matchMedia", () => ({
+         matches: false,
+         addEventListener: () => {},
+         removeEventListener: () => {},
+      }));
       setup();
-      const esc = () => fireEvent.keyDown(document.body, { key: "Escape" });
-      const fechada = () =>
-         document
-            .getElementById("simulador-sidebar-drawer")!
-            .hasAttribute("inert");
-      fireEvent.click(
-         screen.getByRole("button", { name: "Abrir painel de sessões" })
+      fireEvent.click(botao("Abrir painel de sessões"));
+      const painel = within(
+         screen.getByRole("dialog", { name: "Sessões da missão" })
       );
-      expect(fechada()).toBe(false);
-      const gaveta = document.getElementById("simulador-sidebar-drawer")!;
-      fireEvent.click(
-         within(gaveta).getByRole("button", { name: "Excluir missão" })
-      );
+      fireEvent.click(painel.getByRole("button", { name: "Excluir missão" }));
       await screen.findByText("Excluir missão?");
-      esc();
       await waitFor(() =>
-         expect(screen.queryByText("Excluir missão?")).toBeNull()
+         expect(
+            screen.queryByRole("dialog", { name: "Sessões da missão" })
+         ).toBeNull()
       );
-      expect(fechada()).toBe(false);
-      esc();
-      expect(fechada()).toBe(true);
    });
 
    it("preserva rascunhos e seleção se a exclusão da missão falhar", async () => {
@@ -285,11 +313,11 @@ describe("rascunhos da missão de simulador", () => {
       expect(screen.getByLabelText("Data").getAttribute("min")).toBe(
          "2026-01-01"
       );
-      fireEvent.change(screen.getByLabelText("Pousos"), {
+      fireEvent.change(screen.getByLabelText("Qtd. Pousos"), {
          target: { value: "2" },
       });
-      expect(saveButton().disabled).toBe(false);
-      fireEvent.click(saveButton());
+      expect(semAlteracao()).toBe(false);
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.update).toEqual(
          expect.arrayContaining([
@@ -302,7 +330,7 @@ describe("rascunhos da missão de simulador", () => {
             expect.objectContaining({ id: 2, data: "2026-09-19", pousos: 2 }),
          ])
       );
-      await waitFor(() => expect(saveButton().disabled).toBe(true));
+      await waitFor(() => expect(semAlteracao()).toBe(true));
       selectCard(0);
       expect(within(currentCard()).queryByText("Verificar")).toBeNull();
       expect(
@@ -315,19 +343,21 @@ describe("rascunhos da missão de simulador", () => {
       selectCard(0);
       changeDate("2026-09-19");
       expect(screen.getByText("Fora do ano de referência")).not.toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      recusa("Sessão 1 incompleta: ano da data");
    });
 
    it("bloqueia o lote com pousos acima do limite em uma sessão fora da seleção", () => {
       setup();
-      fireEvent.change(screen.getByLabelText("Pousos"), {
+      fireEvent.change(screen.getByLabelText("Qtd. Pousos"), {
          target: { value: "21" },
       });
       selectCard(1);
       expect(sidebar().getByText("Verificar")).not.toBeNull();
-      expect(saveButton().disabled).toBe(true);
-      fireEvent.click(saveButton());
-      expect(mocks.update).not.toHaveBeenCalled();
+      expect(invalido("Qtd. Pousos")).toBe(false);
+      recusa("Sessão 1 incompleta: pousos");
+      // volta à sessão com o problema e aponta o campo
+      expect(currentCard()).toBe(cards()[0]);
+      expect(invalido("Qtd. Pousos")).toBe(true);
    });
 
    it("mantém a edição de outra sessão ao excluir uma sessão salva", async () => {
@@ -348,7 +378,7 @@ describe("rascunhos da missão de simulador", () => {
          "2026-09-22"
       );
       expect(sidebar().getByText("Modificado")).not.toBeNull();
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data).toMatchObject({
          delete_ids: [],
@@ -377,7 +407,8 @@ describe("rascunhos da missão de simulador", () => {
             canCreate
             canDelete
             isFetching={false}
-         />
+         />,
+         { wrapper: ComQuery }
       );
 
    it("avisa e sai da missão ao excluir a última sessão salva", async () => {
@@ -417,16 +448,14 @@ describe("rascunhos da missão de simulador", () => {
          data: { missao_removida: true },
       });
       changeDate("2026-09-22");
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       await confirmarExclusao("Excluir a dupla");
       await waitFor(() =>
          expect(mocks.push).toHaveBeenCalledWith("/instrucao/simulador")
       );
-      // travado como ocupado: o botão vira "Salvando..." e fica desabilitado
-      const salvando = screen.getByRole<HTMLButtonElement>("button", {
-         name: "Salvando...",
-      });
-      expect(salvando.disabled).toBe(true);
+      // travado como ocupado: o botão vira "Salvando..." e ignora o clique
+      const salvando = botao(/Salvando\.\.\./);
+      expect(salvando.getAttribute("aria-disabled")).toBe("true");
       expect(
          screen.getByRole<HTMLButtonElement>("button", {
             name: /^Nova sessão$/,
@@ -466,13 +495,13 @@ describe("rascunhos da missão de simulador", () => {
          "2026-09-20"
       );
       expect(confirm).not.toHaveBeenCalled();
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.update).toEqual([
          expect.objectContaining({ id: 1, data: "2026-09-20" }),
          expect.objectContaining({ id: 2, data: "2026-09-22" }),
       ]);
-      await waitFor(() => expect(saveButton().disabled).toBe(true));
+      await waitFor(() => expect(semAlteracao()).toBe(true));
       expect(sidebar().queryByText("Modificado")).toBeNull();
       selectCard(1);
       expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
@@ -494,7 +523,7 @@ describe("rascunhos da missão de simulador", () => {
          "2026-09-20"
       );
       expect(confirm).not.toHaveBeenCalled();
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       const payload = mocks.update.mock.calls[0][0].data;
       expect(payload.update).toEqual([
@@ -513,9 +542,7 @@ describe("rascunhos da missão de simulador", () => {
 
    it("não permite adicionar piloto quando a sessão já tem um 1P", () => {
       setup();
-      expect(
-         screen.queryByRole("textbox", { name: "Buscar piloto" })
-      ).toBeNull();
+      expect(campoPiloto()).toBeNull();
       expect(screen.getByText("1P")).not.toBeNull();
    });
 
@@ -525,8 +552,8 @@ describe("rascunhos da missão de simulador", () => {
       setup(legacy);
 
       expect(screen.getByText("1P")).not.toBeNull();
-      expect(saveButton().disabled).toBe(false);
-      fireEvent.click(saveButton());
+      expect(semAlteracao()).toBe(false);
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.update[0].tripulantes).toEqual([
          { trip_id: 1, func: "pil", func_bordo: "1P" },
@@ -545,12 +572,20 @@ describe("rascunhos da missão de simulador", () => {
       });
       setup(legacy);
 
-      expect(saveButton().disabled).toBe(true);
+      // o aviso de duas tripulações só aparece depois de um salvar recusado
+      fireEvent.change(screen.getByLabelText("Observações da missão"), {
+         target: { value: "x" },
+      });
+      fireEvent.change(screen.getByLabelText("Qtd. Pousos"), {
+         target: { value: "3" },
+      });
+      recusa("Sessão 1 incompleta: pilotos");
+      expect(screen.getByText("A sessão admite um piloto só")).not.toBeNull();
       fireEvent.click(
          screen.getByRole("button", { name: "Remover TEN SEGUNDO" })
       );
-      expect(saveButton().disabled).toBe(false);
-      fireEvent.click(saveButton());
+      expect(semAlteracao()).toBe(false);
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.update[0].tripulantes).toEqual([
          { trip_id: 1, func: "pil", func_bordo: "1P" },
@@ -565,7 +600,7 @@ describe("rascunhos da missão de simulador", () => {
       selectCard(1);
       selectCard(0);
       expect(screen.queryByText("1P")).toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      recusa("Sessão 1 incompleta: pilotos");
    });
 
    it("remover e re-adicionar o mesmo piloto não deixa a sessão modificada", async () => {
@@ -574,12 +609,10 @@ describe("rascunhos da missão de simulador", () => {
          screen.getByRole("button", { name: "Remover CAP PILOTO" })
       );
       expect(sidebar().getByText("Modificado")).not.toBeNull();
-      fireEvent.change(screen.getByRole("textbox", { name: "Buscar piloto" }), {
-         target: { value: "Piloto" },
-      });
-      fireEvent.click(await screen.findByRole("button", { name: /Piloto/ }));
+      digitarPiloto("Piloto");
+      fireEvent.click(await screen.findByRole("option", { name: /Piloto/ }));
       expect(sidebar().queryByText("Modificado")).toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
    });
 
    it("mantém SAGEM e Parte 1 ao navegar e grava as marcações", async () => {
@@ -599,13 +632,13 @@ describe("rascunhos da missão de simulador", () => {
             .getByRole("switch", { name: "Registrado no SAGEM" })
             .getAttribute("aria-checked")
       ).toBe("true");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.update[0]).toMatchObject({
          sagem: true,
          parte1: true,
       });
-      await waitFor(() => expect(saveButton().disabled).toBe(true));
+      await waitFor(() => expect(semAlteracao()).toBe(true));
       expect(
          within(currentCard()).getByLabelText("OK, SAGEM e Ficha verificados")
       ).not.toBeNull();
@@ -619,7 +652,7 @@ describe("rascunhos da missão de simulador", () => {
          screen.getByRole("switch", { name: "Registrado no SAGEM" })
       );
       fireEvent.click(screen.getByRole("switch", { name: "Ficha recolhida" }));
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.create[0]).toMatchObject({
          sagem: true,
@@ -633,10 +666,8 @@ describe("rascunhos da missão de simulador", () => {
       changeDate("2026-09-20");
       selectCard(0);
       changeDate("2026-09-21");
-      expect(saveButton().disabled).toBe(true);
-      fireEvent.click(saveButton());
-      expect(mocks.update).not.toHaveBeenCalled();
       expect(sidebar().getByText("Rascunho")).not.toBeNull();
+      recusa("Sessão 3 incompleta: origem e destino");
    });
 
    it("preserva todos os rascunhos quando o salvamento falha", async () => {
@@ -645,11 +676,11 @@ describe("rascunhos da missão de simulador", () => {
       changeDate("2026-09-20");
       newSession();
       fillNew("2026-09-21");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(sidebar().getByText("Modificado")).not.toBeNull();
       expect(sidebar().getByText("Nova")).not.toBeNull();
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       selectCard(0);
       expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
          "2026-09-20"
@@ -660,11 +691,11 @@ describe("rascunhos da missão de simulador", () => {
       setup(etapa(), { canCreate: true, canDelete: true }, false);
       newSession();
       fillNew("2026-09-20");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       await waitFor(() => expect(sidebar().queryByText("Nova")).toBeNull());
       changeDate("2026-09-21");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
       expect(mocks.update.mock.calls[1][0].data.create).toEqual([]);
       expect(mocks.update.mock.calls[1][0].data.update).toEqual([
@@ -675,9 +706,9 @@ describe("rascunhos da missão de simulador", () => {
    it("não perde a edição seguinte quando o refetch posterior ao save traz o dado gravado", async () => {
       const { refetch } = setup();
       changeDate("2026-09-20");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
-      await waitFor(() => expect(saveButton().disabled).toBe(true));
+      await waitFor(() => expect(semAlteracao()).toBe(true));
       selectCard(1);
       changeDate("2026-09-22");
       refetch();
@@ -698,12 +729,12 @@ describe("rascunhos da missão de simulador", () => {
             })
       );
       changeDate("2026-09-20");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       // Leitura do servidor anterior ao PUT, entregue com o save em curso.
       act(() => deliver(structuredClone(inicial)));
       await act(async () => liberar());
-      await waitFor(() => expect(saveButton().disabled).toBe(true));
+      await waitFor(() => expect(semAlteracao()).toBe(true));
       expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
          "2026-09-20"
       );
@@ -713,35 +744,33 @@ describe("rascunhos da missão de simulador", () => {
    it("salvar grava uma única vez e limpa o estado modificado", async () => {
       setup();
       changeDate("2026-09-20");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
-      await waitFor(() => expect(saveButton().disabled).toBe(true));
+      await waitFor(() => expect(semAlteracao()).toBe(true));
       expect(mocks.update).toHaveBeenCalledOnce();
    });
 
-   it("avisa ao sair quando há edição em outra sessão", () => {
+   it("pede confirmação ao sair quando há edição em outra sessão", () => {
       setup();
       changeDate("2026-09-20");
       selectCard(1);
-      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-      fireEvent.click(
-         screen.getByRole("button", { name: "Voltar para Simulador" })
+      fireEvent.click(botao("Voltar para Simulador"));
+      const dialog = within(
+         screen.getByRole("dialog", { name: "Sair sem salvar?" })
       );
-      expect(confirm).toHaveBeenCalledOnce();
       expect(mocks.push).not.toHaveBeenCalled();
+      fireEvent.click(dialog.getByRole("button", { name: "Sair sem salvar" }));
+      expect(mocks.push).toHaveBeenCalledWith("/instrucao/simulador");
    });
 
    it("não pede confirmação ao sair sem alterações e limpa a marcação após desfazer", () => {
       setup();
       changeDate("2026-09-20");
       changeDate("2026-09-19");
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       expect(sidebar().queryByText("Modificado")).toBeNull();
-      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-      fireEvent.click(
-         screen.getByRole("button", { name: "Voltar para Simulador" })
-      );
-      expect(confirm).not.toHaveBeenCalled();
+      fireEvent.click(botao("Voltar para Simulador"));
+      expect(screen.queryByRole("dialog")).toBeNull();
       expect(mocks.push).toHaveBeenCalledWith("/instrucao/simulador");
    });
 
@@ -750,7 +779,7 @@ describe("rascunhos da missão de simulador", () => {
       fireEvent.change(screen.getByLabelText("Observações da missão"), {
          target: { value: "Observação" },
       });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data).toMatchObject({
          obs: "Observação",
@@ -770,7 +799,7 @@ describe("rascunhos da missão de simulador", () => {
          parte1: true,
       });
       changeDate("2026-09-20");
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.update[0]).toMatchObject({
          obs: "Não apagar",
@@ -783,7 +812,7 @@ describe("rascunhos da missão de simulador", () => {
 
    it("não trata o tipo padrão de uma etapa legada como alteração", () => {
       setup({ ...etapa(), oi_etapas: [] });
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       expect(sidebar().queryByText("Modificado")).toBeNull();
    });
 
@@ -798,19 +827,213 @@ describe("rascunhos da missão de simulador", () => {
       );
       expect(mocks.delete).not.toHaveBeenCalled();
       expect(cards()).toHaveLength(2);
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
    });
 
    it("a nova dupla mantém proteção de saída", () => {
-      render(<NovaMissaoSimulador anoRef={2026} />);
-      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-      fireEvent.change(screen.getByLabelText("Regime"), {
-         target: { value: "n" },
-      });
-      fireEvent.click(
-         screen.getByRole("button", { name: "Voltar para Simulador" })
-      );
-      expect(confirm).toHaveBeenCalledOnce();
+      render(<NovaMissaoSimulador anoRef={2026} />, { wrapper: ComQuery });
+      fireEvent.click(botao("Noturno"));
+      fireEvent.click(botao("Voltar para Simulador"));
+      expect(
+         screen.getByRole("dialog", { name: "Sair sem salvar?" })
+      ).not.toBeNull();
       expect(mocks.push).not.toHaveBeenCalled();
+   });
+});
+
+describe("desfazer", () => {
+   it("volta os campos e a observação e tira a sessão nova selecionada", () => {
+      setup();
+      expect(
+         screen.queryByRole("button", { name: "Desfazer alterações" })
+      ).toBeNull();
+      changeDate("2026-09-20");
+      fireEvent.change(screen.getByLabelText("Observações da missão"), {
+         target: { value: "rascunho" },
+      });
+      newSession();
+      expect(cards()).toHaveLength(3);
+      desfazer();
+      expect(cards()).toHaveLength(2);
+      expect(currentCard()).toBe(cards()[0]);
+      expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
+         "2026-09-19"
+      );
+      expect(
+         screen.getByLabelText<HTMLTextAreaElement>("Observações da missão")
+            .value
+      ).toBe("");
+      expect(semAlteracao()).toBe(true);
+      expect(mocks.replace).toHaveBeenLastCalledWith(
+         "/instrucao/simulador/missao/1?etapa=1",
+         { scroll: false }
+      );
+   });
+
+   it("mantém a sessão selecionada e cancelar não descarta nada", async () => {
+      setup();
+      selectCard(1);
+      changeDate("2026-09-22");
+      fireEvent.click(botao("Desfazer alterações"));
+      fireEvent.click(
+         within(screen.getByRole("dialog")).getByRole("button", {
+            name: "Cancelar",
+         })
+      );
+      expect(semAlteracao()).toBe(false);
+      desfazer();
+      expect(currentCard()).toBe(cards()[1]);
+      // o botão Desfazer sumiu: o foco não pode ficar perdido no <body>
+      await waitFor(() =>
+         expect(
+            document.activeElement?.contains(screen.getByLabelText("Data"))
+         ).toBe(true)
+      );
+      expect(document.activeElement).not.toBe(document.body);
+      expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
+         "2026-09-19"
+      );
+   });
+
+   it("cai no estado novo do servidor depois de uma reconciliação", () => {
+      const { deliver, inicial } = setup();
+      changeDate("2026-09-20");
+      deliver({
+         ...inicial,
+         etapas: [
+            { ...inicial.etapas[0], data: "2026-09-10" },
+            inicial.etapas[1],
+            { ...etapa(3), data: "2026-09-21" },
+         ],
+      });
+      // o rascunho local ainda vence
+      expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
+         "2026-09-20"
+      );
+      desfazer();
+      expect(cards()).toHaveLength(3);
+      expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
+         "2026-09-10"
+      );
+      expect(semAlteracao()).toBe(true);
+   });
+
+   it("não traz de volta a sessão já excluída no servidor", async () => {
+      setup();
+      mocks.delete.mockResolvedValue({
+         ok: true,
+         data: { missao_removida: false },
+      });
+      selectCard(1);
+      await confirmarExclusaoDaSessao();
+      await waitFor(() => expect(cards()).toHaveLength(1));
+      changeDate("2026-09-20");
+      desfazer();
+      expect(cards()).toHaveLength(1);
+      changeDate("2026-09-21");
+      fireEvent.click(salvar());
+      await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
+      expect(mocks.update.mock.calls[0][0].data.delete_ids).toEqual([]);
+   });
+});
+
+describe("Ctrl+S", () => {
+   it("não grava com uma confirmação aberta", () => {
+      setup();
+      changeDate("2026-09-20");
+      fireEvent.click(botao("Desfazer alterações"));
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+      expect(mocks.update).not.toHaveBeenCalled();
+   });
+});
+
+describe("salvar recusado", () => {
+   it("não envia, seleciona a sessão com pendência e marca os campos", () => {
+      setup();
+      newSession();
+      selectCard(0);
+      changeDate("2026-09-20");
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+      expect(mocks.toast).toHaveBeenLastCalledWith(
+         expect.objectContaining({ type: "warning" })
+      );
+      expect(mocks.update).not.toHaveBeenCalled();
+      expect(currentCard()).toBe(cards()[2]);
+      expect(mocks.replace).toHaveBeenLastCalledWith(
+         "/instrucao/simulador/missao/1",
+         { scroll: false }
+      );
+      // a origem vem preenchida com o destino da sessão anterior
+      expect(invalido("Origem")).toBe(false);
+      for (const rotulo of ["Destino", "Decolagem", "Pouso"])
+         expect(invalido(rotulo)).toBe(true);
+   });
+
+   it("aponta a falta do piloto na busca", () => {
+      setup();
+      fireEvent.click(botao("Remover CAP PILOTO"));
+      expect(campoPiloto()!.getAttribute("aria-invalid")).toBeNull();
+      recusa("Sessão 1 incompleta: pilotos");
+      expect(campoPiloto()!.getAttribute("aria-invalid")).toBe("true");
+   });
+});
+
+describe("navegação entre sessões e foco", () => {
+   it("anterior e próxima mudam a sessão e a URL", () => {
+      setup();
+      expect(botao("Sessão anterior").getAttribute("aria-disabled")).toBe(
+         "true"
+      );
+      fireEvent.click(botao("Próxima sessão"));
+      expect(currentCard()).toBe(cards()[1]);
+      expect(mocks.replace).toHaveBeenLastCalledWith(
+         "/instrucao/simulador/missao/1?etapa=2",
+         { scroll: false }
+      );
+      fireEvent.click(botao("Sessão anterior"));
+      expect(mocks.replace).toHaveBeenLastCalledWith(
+         "/instrucao/simulador/missao/1?etapa=1",
+         { scroll: false }
+      );
+   });
+
+   it("Enter escolhe o piloto; o foco vai ao X e volta ao campo", async () => {
+      setup();
+      fireEvent.click(botao("Remover CAP PILOTO"));
+      expect(document.activeElement).toBe(campoPiloto());
+      digitarPiloto("Piloto");
+      await screen.findByRole("option", { name: /Piloto/ });
+      fireEvent.keyDown(campoPiloto()!, { key: "Enter" });
+      await waitFor(() => expect(campoPiloto()).toBeNull());
+      expect(document.activeElement).toBe(botao("Remover CAP PILOTO"));
+   });
+});
+
+describe("nova dupla", () => {
+   it("Ctrl+S depois do sucesso não cria de novo", async () => {
+      mocks.create.mockResolvedValue({ ok: true, data: { id: 7 } });
+      render(<NovaMissaoSimulador anoRef={2026} />, { wrapper: ComQuery });
+      digitarPiloto("Piloto");
+      await screen.findByRole("option", { name: /Piloto/ });
+      fireEvent.keyDown(campoPiloto()!, { key: "Enter" });
+      await waitFor(() => expect(campoPiloto()).toBeNull());
+      for (const [rotulo, value] of [
+         ["Data", "2026-01-05"],
+         ["Origem", "SBGL"],
+         ["Destino", "SBGR"],
+         ["Decolagem", "10:00"],
+         ["Pouso", "12:00"],
+      ])
+         fireEvent.change(screen.getByLabelText(rotulo), { target: { value } });
+      const ctrlS = () =>
+         fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+      ctrlS();
+      await waitFor(() =>
+         expect(mocks.replace).toHaveBeenCalledWith(
+            "/instrucao/simulador/missao/7"
+         )
+      );
+      ctrlS();
+      expect(mocks.create).toHaveBeenCalledOnce();
    });
 });

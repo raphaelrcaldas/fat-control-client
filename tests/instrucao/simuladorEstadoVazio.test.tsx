@@ -64,7 +64,7 @@ const HOJE = new Date(2028, 5, 15, 12);
 const ANO_ATUAL = "2028";
 const ANO_ANTIGO = "2027";
 
-const piloto = () => screen.getByLabelText("Piloto") as HTMLInputElement;
+const piloto = () => screen.getByLabelText("Buscar piloto") as HTMLInputElement;
 const ano = () => screen.getByLabelText("Ano") as HTMLSelectElement;
 const agir = (fn: () => void | Promise<void>) => act(async () => fn());
 const avancar = (ms: number) => agir(() => void vi.advanceTimersByTime(ms));
@@ -97,7 +97,9 @@ describe("simulador — estado vazio com a navegação pendente", () => {
       expect(screen.queryByText(ENCONTRADA)).not.toBeNull();
 
       await agir(() => {
-         fireEvent.click(screen.getByRole("button", { name: "Limpar todos" }));
+         fireEvent.click(
+            screen.getByRole("button", { name: "Limpar filtros" })
+         );
       });
 
       // O ano já voltou ao atual, mas a lista em tela é a do ano antigo:
@@ -146,29 +148,5 @@ describe("simulador — escolher o ano com piloto digitado", () => {
       await comitarEAguardar();
       expect(piloto().value).toBe("");
       expect(ano().value).toBe(ANO_ANTIGO);
-   });
-
-   it("remover o chip do ano com a escolha pendente volta ao ano atual e não mexe no piloto", async () => {
-      render(<SimuladorPage />);
-
-      await agir(
-         () => void fireEvent.change(ano(), { target: { value: ANO_ANTIGO } })
-      );
-      await agir(
-         () => void fireEvent.change(piloto(), { target: { value: "abc" } })
-      );
-      await agir(() => {
-         fireEvent.click(
-            screen.getByRole("button", { name: "Remover filtro de ano" })
-         );
-      });
-
-      expect(ano().value).toBe(ANO_ATUAL);
-      expect(piloto().value).toBe("abc");
-      expect(ultimaQuery().get("ano")).toBe(ANO_ATUAL);
-
-      await comitarEAguardar();
-      expect(ano().value).toBe(ANO_ATUAL);
-      expect(piloto().value).toBe("abc");
    });
 });

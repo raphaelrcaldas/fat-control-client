@@ -19,6 +19,12 @@ import {
    dataMaxEtapa,
 } from "@/app/(home)/estatistica/etapas/missao/context/validators";
 import { etapa } from "./fixtures";
+import {
+   janelaLarga,
+   salvar,
+   semAlteracao,
+   ComQuery,
+} from "../helpers/simulador";
 
 const mocks = vi.hoisted(() => ({
    replace: vi.fn(),
@@ -51,9 +57,6 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
       isPending: false,
    }),
 }));
-vi.mock("@/hooks/queries/useTrips", () => ({
-   useTrips: () => ({ data: { items: [] }, isLoading: false }),
-}));
 
 const missao = (): MissaoComEtapasDetail => ({
    id: 1,
@@ -69,7 +72,8 @@ const mount = () =>
          canCreate
          canDelete
          isFetching={false}
-      />
+      />,
+      { wrapper: ComQuery }
    );
 
 const sidebar = () =>
@@ -82,8 +86,15 @@ const cards = () => sidebar().getAllByRole("button", { name: /→/ });
 const selectCard = (index: number) => fireEvent.click(cards()[index]);
 const changeDate = (value: string) =>
    fireEvent.change(screen.getByLabelText("Data"), { target: { value } });
-const saveButton = () =>
-   screen.getByRole<HTMLButtonElement>("button", { name: "Salvar alterações" });
+const recusa = (motivo: string) => {
+   fireEvent.click(salvar());
+   expect(mocks.toast).toHaveBeenLastCalledWith({
+      type: "warning",
+      title: "Atenção",
+      message: motivo,
+   });
+   expect(mocks.update).not.toHaveBeenCalled();
+};
 const newSession = () =>
    fireEvent.click(screen.getByRole("button", { name: /^Nova sessão$/ }));
 const fillNew = (date: string) => {
@@ -91,8 +102,8 @@ const fillNew = (date: string) => {
    for (const [label, value] of [
       ["Origem", "SBGL"],
       ["Destino", "SBBR"],
-      ["DEP", "12:00"],
-      ["ARR", "13:00"],
+      ["Decolagem", "12:00"],
+      ["Pouso", "13:00"],
    ])
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
@@ -101,10 +112,12 @@ beforeEach(() => {
    vi.clearAllMocks();
    HTMLElement.prototype.scrollTo = vi.fn();
    HTMLElement.prototype.scrollIntoView = vi.fn();
+   janelaLarga();
 });
 afterEach(() => {
    cleanup();
    vi.restoreAllMocks();
+   vi.unstubAllGlobals();
 });
 
 describe("erro de gravação legível", () => {
@@ -117,7 +130,7 @@ describe("erro de gravação legível", () => {
          message: "create[0]: colisão de horário com a sessão existente",
          errors: null,
       });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.toast).toHaveBeenCalled());
       expect(mocks.toast).toHaveBeenCalledWith({
          type: "error",
@@ -137,7 +150,7 @@ describe("erro de gravação legível", () => {
          message: "Erro de validação",
          errors: { "body.update.1.pousos": "Field required" },
       });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.toast).toHaveBeenCalled());
       const { title, message } = mocks.toast.mock.calls[0][0];
       expect(title).toBe("Erro de validação");
@@ -147,30 +160,24 @@ describe("erro de gravação legível", () => {
 });
 
 describe("sessão sem piloto", () => {
-   it("marca a sessão como Verificar e explica o bloqueio perto do botão Salvar", () => {
+   it("marca a sessão como Verificar e diz o motivo ao salvar", () => {
       mount();
-      expect(screen.queryByText(/incompleta/)).toBeNull();
       fireEvent.click(
          screen.getByRole("button", { name: "Remover CAP PILOTO" })
       );
       expect(within(cards()[0]).getByText("Verificar")).not.toBeNull();
-      expect(saveButton().disabled).toBe(true);
-      const reason = screen.getByText("Sessão 1 incompleta: pilotos");
-      expect(reason.getAttribute("title")).toBe("Sessão 1 incompleta: pilotos");
-      expect(reason.className).toContain("truncate");
-      expect(reason.className).toContain("text-amber-700");
+      recusa("Sessão 1 incompleta: pilotos");
    });
 
    it("aponta o primeiro motivo de uma sessão nova incompleta", () => {
       mount();
       newSession();
-      expect(
-         screen.getByText("Sessão 3 incompleta: origem e destino")
-      ).not.toBeNull();
-      fireEvent.change(screen.getByLabelText("Destino"), {
-         target: { value: "SBBR" },
-      });
-      expect(screen.getByText("Sessão 3 incompleta: horários")).not.toBeNull();
+      recusa("Sessão 3 incompleta: origem e destino");
+      for (const rotulo of ["Origem", "Destino"])
+         fireEvent.change(screen.getByLabelText(rotulo), {
+            target: { value: "SBBR" },
+         });
+      recusa("Sessão 3 incompleta: horários");
    });
 });
 
@@ -178,7 +185,9 @@ describe("sessão nova", () => {
    it("nasce com zero pousos", () => {
       mount();
       newSession();
-      expect(screen.getByLabelText<HTMLInputElement>("Pousos").value).toBe("0");
+      expect(screen.getByLabelText<HTMLInputElement>("Qtd. Pousos").value).toBe(
+         "0"
+      );
    });
 
    it("aceita qualquer ano até hoje e salva, enquanto a persistida segue presa ao seu", async () => {
@@ -189,9 +198,9 @@ describe("sessão nova", () => {
       expect(data.min).toBe(DATA_MIN);
       expect(data.max).toBe(dataMaxEtapa());
       expect(screen.queryByText("Fora do ano de referência")).toBeNull();
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.create).toEqual([
          expect.objectContaining({ data: "2025-01-02", pousos: 0 }),
@@ -210,27 +219,23 @@ describe("data absurda em sessão nova", () => {
          mount();
          newSession();
          fillNew("2026-09-20");
-         expect(saveButton().disabled).toBe(false);
-         fireEvent.change(screen.getByLabelText("Data"), {
-            target: { value: date },
-         });
-         expect(saveButton().disabled).toBe(true);
-         expect(
-            screen.getByText("Sessão 3 incompleta: ano da data")
-         ).not.toBeNull();
+         changeDate(date);
          expect(within(cards()[2]).getByText("Verificar")).not.toBeNull();
-         fireEvent.click(saveButton());
-         expect(mocks.update).not.toHaveBeenCalled();
+         recusa("Sessão 3 incompleta: ano da data");
       }
    );
 
-   it("aceita os limites da janela", () => {
-      mount();
-      newSession();
-      fillNew(DATA_MIN);
-      expect(saveButton().disabled).toBe(false);
-      changeDate(dataMaxEtapa());
-      expect(saveButton().disabled).toBe(false);
+   it("aceita os limites da janela", async () => {
+      for (const data of [DATA_MIN, dataMaxEtapa()]) {
+         mount();
+         newSession();
+         fillNew(data);
+         mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
+         fireEvent.click(salvar());
+         await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
+         mocks.update.mockClear();
+         cleanup();
+      }
    });
 
    it("bloqueia data posterior a hoje e aponta o motivo", () => {
@@ -243,7 +248,6 @@ describe("data absurda em sessão nova", () => {
       newSession();
       fillNew("2026-09-20");
       changeDate(amanha);
-      expect(saveButton().disabled).toBe(true);
       // O motivo aparece junto do campo e o leitor de tela o associa a ele.
       const campo = screen.getByLabelText<HTMLInputElement>("Data");
       expect(campo.getAttribute("aria-invalid")).toBe("true");
@@ -251,11 +255,7 @@ describe("data absurda em sessão nova", () => {
          campo.getAttribute("aria-describedby")!
       );
       expect(erro?.textContent).toBe("Posterior a hoje");
-      expect(
-         screen.getByText("Sessão 3 incompleta: data posterior a hoje")
-      ).not.toBeNull();
-      fireEvent.click(saveButton());
-      expect(mocks.update).not.toHaveBeenCalled();
+      recusa("Sessão 3 incompleta: data posterior a hoje");
    });
 });
 
@@ -264,31 +264,24 @@ describe("data com ano de 5 dígitos", () => {
       mount();
       newSession();
       fillNew("2026-09-20");
-      expect(saveButton().disabled).toBe(false);
       changeDate("20260-01-01");
       expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
          "20260-01-01"
       );
-      expect(saveButton().disabled).toBe(true);
-      expect(screen.getByText("Sessão 3 incompleta: data")).not.toBeNull();
-      fireEvent.click(saveButton());
-      expect(mocks.update).not.toHaveBeenCalled();
+      recusa("Sessão 3 incompleta: data");
    });
 
    it("bloqueia em sessão persistida (o prefixo de 4 dígitos ainda é o ano original)", () => {
       mount();
       selectCard(0);
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       changeDate("2026-09-21");
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       changeDate("20260-09-21");
       expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
          "20260-09-21"
       );
-      expect(saveButton().disabled).toBe(true);
-      expect(screen.getByText("Sessão 1 incompleta: data")).not.toBeNull();
-      fireEvent.click(saveButton());
-      expect(mocks.update).not.toHaveBeenCalled();
+      recusa("Sessão 1 incompleta: data");
    });
 });
 
@@ -308,12 +301,10 @@ describe("ordem de instrução e observação", () => {
       selectCard(1);
       changeDate("2026-09-22");
       selectCard(0);
-      fireEvent.change(screen.getByLabelText("Regime"), {
-         target: { value: "n" },
-      });
+      fireEvent.click(screen.getByRole("button", { name: "Noturno" }));
       expect(sidebar().getAllByText("Modificado")).toHaveLength(2);
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       const { update } = mocks.update.mock.calls[0][0].data;
       expect(update).toEqual([
@@ -331,14 +322,14 @@ describe("ordem de instrução e observação", () => {
       mount();
       const obs = screen.getByLabelText("Observações da missão");
       fireEvent.change(obs, { target: { value: "x" } });
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       fireEvent.change(obs, { target: { value: "" } });
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       fireEvent.change(obs, { target: { value: "y" } });
       fireEvent.change(obs, { target: { value: "" } });
       changeDate("2026-09-20");
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.obs).toBeNull();
    });
@@ -356,9 +347,9 @@ describe("observação apagada", () => {
       );
       const obs = screen.getByLabelText("Observações da missão");
       fireEvent.change(obs, { target: { value: "" } });
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.obs).toBeNull();
    });
@@ -376,7 +367,7 @@ describe("observação apagada", () => {
          target: { value: "   " },
       });
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.obs).toBeNull();
    });

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import clsx from "clsx";
-import { TableCell, TableRow } from "flowbite-react";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { HiPencilAlt } from "react-icons/hi";
 import { FUNC_BORDO_ORDER } from "@/constants/tripulantes/funcoes";
 import { useFuncoes } from "@/hooks/queries";

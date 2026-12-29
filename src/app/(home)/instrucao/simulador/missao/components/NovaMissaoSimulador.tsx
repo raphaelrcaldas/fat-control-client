@@ -3,25 +3,23 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useVoltar } from "@/hooks/useVoltar";
-import { Spinner } from "flowbite-react";
 
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
-import { useSessaoForm } from "../../hooks/useSessaoForm";
-import { MAX_PILOTOS, SIM_ANV } from "../../types";
-import { sortPilotos } from "../../helpers/sessoes";
-import MissaoObsField from "../../components/MissaoObsField";
-import PilotSearchDropdown from "../../components/PilotSearchDropdown";
-import SessaoDadosFields from "../../components/SessaoDadosFields";
-import SessaoOrdemInstrucaoFields from "../../components/SessaoOrdemInstrucaoFields";
-import { SimuladorEditorHeader } from "./SimuladorEditorHeader";
-import { SimuladorEditorLayout } from "./SimuladorEditorLayout";
-import {
-   SIDEBAR_DRAWER_ID,
-   SimuladorSidebarDrawer,
-} from "./SimuladorSidebarDrawer";
+import { useToast } from "@/app/context/toast";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Textarea } from "@/components/ui/textarea";
+import { EtapaSectionCard } from "@/app/(home)/estatistica/etapas/missao/components/EtapaSectionCard";
+import { MissaoEditorLayout } from "@/app/(home)/estatistica/etapas/missao/components/MissaoEditorLayout";
+import { MissaoHeader } from "@/app/(home)/estatistica/etapas/missao/components/MissaoHeader";
 import { MissaoSidebar } from "@/app/(home)/estatistica/etapas/missao/components/MissaoSidebar";
-
-const NOVA_FORM_ID = "simulador-nova-missao-form";
+import { MissaoSidebarPainel } from "@/app/(home)/estatistica/etapas/missao/components/MissaoSidebarPainel";
+import { useSaveShortcut } from "@/app/(home)/estatistica/etapas/missao/hooks/useSaveShortcut";
+import { useSessaoForm } from "../../hooks/useSessaoForm";
+import { SIM_ANV } from "../../types";
+import { sortPilotos } from "../../helpers/sessoes";
+import { motivoBloqueio } from "../../helpers/bloqueio";
+import { SESSAO_LABEL } from "../../helpers/itemLabel";
+import { SimuladorSessaoForm } from "./SimuladorSessaoForm";
 
 interface NovaMissaoSimuladorProps {
    anoRef: number;
@@ -31,11 +29,13 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
    const router = useRouter();
    const { voltar } = useVoltar("/instrucao/simulador");
    const contentRef = useRef<HTMLDivElement>(null);
-   const sidebarTriggerRef = useRef<HTMLButtonElement>(null);
    // A navegacao pos-sucesso nao pode disparar o guard de saida.
    const savedRef = useRef(false);
    const [obs, setObs] = useState("");
    const [sidebarOpen, setSidebarOpen] = useState(false);
+   const [confirmarSaida, setConfirmarSaida] = useState(false);
+   const [tentouSalvar, setTentouSalvar] = useState(false);
+   const { push } = useToast();
 
    const handlePersisted = useCallback(
       (novaMissaoId: number) => {
@@ -60,15 +60,32 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
    // etapas. `savedRef` evita o aviso ao navegar apos o submit ter sucesso.
    useUnsavedChangesGuard({ enabled: isDirty && !savedRef.current });
 
-   const subtitle = useMemo(() => {
-      if (form.sessionPilots.length === 0) {
-         return `Ano ${anoRef} · selecione os pilotos da dupla`;
+   const pilotos = useMemo(
+      () => sortPilotos(form.sessionPilots),
+      [form.sessionPilots]
+   );
+   const eyebrow = (nomes: string[]) =>
+      nomes.join(" · ").toUpperCase() || `Ano ${anoRef}`;
+
+   const handleSave = () => {
+      // `savedRef`: entre a resposta e a troca de página, um segundo envio
+      // voltaria com erro de colisão
+      if (savedRef.current || form.isPending || form.isLoadingData) return;
+      const recusa = form.isDataError
+         ? form.dataErrorMessage
+         : form.bloqueios[0] && motivoBloqueio(1, form.bloqueios[0]);
+      if (recusa) {
+         setTentouSalvar(true);
+         contentRef.current?.scrollTo({ top: 0 });
+         push({ type: "warning", title: "Atenção", message: recusa });
+         return;
       }
-      return sortPilotos(form.sessionPilots)
-         .map((pilot) => `${pilot.p_g} ${pilot.nome_guerra}`)
-         .join(" · ")
-         .toUpperCase();
-   }, [anoRef, form.sessionPilots]);
+      void form.salvar();
+   };
+   useSaveShortcut({
+      onSave: handleSave,
+      disabled: form.isPending || form.isLoadingData || confirmarSaida,
+   });
 
    const sidebarNode = (
       <MissaoSidebar
@@ -111,93 +128,86 @@ export function NovaMissaoSimulador({ anoRef }: NovaMissaoSimuladorProps) {
 
    return (
       <>
-         <SimuladorEditorLayout
+         <MissaoEditorLayout
             contentRef={contentRef}
+            sidebarClassName="w-88"
             sidebar={sidebarNode}
             header={
-               <SimuladorEditorHeader
-                  title="Nova dupla"
-                  subtitle={subtitle}
-                  formId={NOVA_FORM_ID}
-                  canDelete={false}
-                  canSave={form.canSubmit}
-                  isSaving={form.isPending}
-                  onBack={() => {
-                     if (
-                        isDirty &&
-                        !savedRef.current &&
-                        !window.confirm(
-                           "Há mudanças não salvas. Sair mesmo assim?"
-                        )
-                     )
-                        return;
-                     voltar();
+               <MissaoHeader
+                  itemLabel={SESSAO_LABEL}
+                  voltarPara={{
+                     href: "/instrucao/simulador",
+                     label: "Simulador",
                   }}
-                  onOpenSidebar={() => setSidebarOpen(true)}
-                  sidebarTriggerRef={sidebarTriggerRef}
-                  sidebarOpen={sidebarOpen}
-                  sidebarId={SIDEBAR_DRAWER_ID}
+                  title="Nova dupla"
+                  eyebrow={eyebrow(
+                     pilotos.map((p) => `${p.p_g} ${p.nome_guerra}`)
+                  )}
+                  eyebrowCurto={eyebrow(pilotos.map((p) => p.trig))}
                   saveLabel="Criar dupla"
+                  dirty={isDirty}
+                  isSaving={form.isPending}
+                  saveBloqueado={form.isLoadingData}
+                  onSave={handleSave}
+                  onBack={() =>
+                     isDirty && !savedRef.current
+                        ? setConfirmarSaida(true)
+                        : voltar()
+                  }
+                  onOpenSidebar={() => setSidebarOpen(true)}
                />
             }
             content={
-               <form
-                  id={NOVA_FORM_ID}
-                  onSubmit={form.handleSubmit}
-                  className="space-y-3"
-               >
-                  <fieldset disabled={form.isPending} className="space-y-3">
-                     <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-                        <div className="flex items-center justify-between gap-3">
-                           <h2 className="text-xs font-semibold text-slate-800">
-                              Piloto da sessão
-                           </h2>
-                           <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                              {form.sessionPilots.length} / {MAX_PILOTOS}
-                           </span>
-                        </div>
-                        <PilotSearchDropdown
-                           pilots={form.sessionPilots}
-                           onAdd={form.addPilot}
-                           onRemove={form.removePilot}
-                           showSearch
-                        />
-                     </div>
-
+               <SimuladorSessaoForm
+                  form={form}
+                  erros={tentouSalvar ? form.bloqueios : []}
+                  disabled={form.isPending}
+                  depoisDoPiloto={
+                     // abaixo de lg a lateral, com as observações, é um painel
                      <section
                         aria-label="Observações da missão"
-                        className="space-y-2 rounded border border-slate-200 bg-white p-3.5 shadow-sm lg:hidden"
+                        className="lg:hidden"
                      >
-                        <MissaoObsField
-                           id="simulador-nova-missao-obs-mobile"
-                           value={obs}
-                           onChange={setObs}
-                           labelVisible
-                           rows={3}
-                           className="resize-y text-xs"
-                        />
+                        <EtapaSectionCard title="Observações da missão">
+                           <Textarea
+                              aria-label="Observações da missão"
+                              value={obs}
+                              onChange={(e) => setObs(e.target.value)}
+                              placeholder="Observações da missão (opcional)"
+                              rows={3}
+                              className="resize-y"
+                           />
+                        </EtapaSectionCard>
                      </section>
-
-                     <SessaoDadosFields form={form} />
-                     <SessaoOrdemInstrucaoFields form={form} />
-                  </fieldset>
-
-                  {form.isPending && (
-                     <div className="flex items-center justify-end gap-2 text-xs text-slate-500">
-                        <Spinner size="sm" color="primary" />
-                        Criando dupla...
-                     </div>
-                  )}
-               </form>
+                  }
+               />
             }
          />
-         <SimuladorSidebarDrawer
+         <MissaoSidebarPainel
             open={sidebarOpen}
-            onClose={() => setSidebarOpen(false)}
-            returnFocusRef={sidebarTriggerRef}
+            onOpenChange={setSidebarOpen}
+            titulo="Sessões da missão"
          >
             {sidebarNode}
-         </SimuladorSidebarDrawer>
+         </MissaoSidebarPainel>
+         <ConfirmModal
+            show={confirmarSaida}
+            title="Sair sem salvar?"
+            description={
+               <>
+                  <p>Há mudanças não salvas nesta dupla.</p>
+                  <p className="mt-1 text-xs font-medium text-red-600">
+                     Se sair agora, tudo o que foi preenchido será perdido.
+                  </p>
+               </>
+            }
+            confirmButtonText="Sair sem salvar"
+            onClose={() => setConfirmarSaida(false)}
+            onConfirm={() => {
+               setConfirmarSaida(false);
+               voltar();
+            }}
+         />
       </>
    );
 }

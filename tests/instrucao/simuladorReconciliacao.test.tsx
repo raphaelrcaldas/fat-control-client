@@ -16,6 +16,7 @@ import type {
    MissaoComEtapasDetail,
 } from "services/routes/estatistica/etapas";
 import { etapa } from "./fixtures";
+import { janelaLarga, salvar, semAlteracao } from "../helpers/simulador";
 
 const mocks = vi.hoisted(() => ({
    replace: vi.fn(),
@@ -48,9 +49,6 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
       mutateAsync: vi.fn(),
       isPending: false,
    }),
-}));
-vi.mock("@/hooks/queries/useTrips", () => ({
-   useTrips: () => ({ data: { items: [] }, isLoading: false }),
 }));
 
 const sessao = (id: number, patch: Partial<EtapaItem> = {}): EtapaItem => ({
@@ -95,17 +93,17 @@ const selectCard = (index: number) => fireEvent.click(cards()[index]);
 const dataInput = () => screen.getByLabelText<HTMLInputElement>("Data");
 const changeDate = (value: string) =>
    fireEvent.change(screen.getByLabelText("Data"), { target: { value } });
-const saveButton = () =>
-   screen.getByRole<HTMLButtonElement>("button", { name: "Salvar alterações" });
 
 beforeEach(() => {
    vi.clearAllMocks();
    HTMLElement.prototype.scrollTo = vi.fn();
    HTMLElement.prototype.scrollIntoView = vi.fn();
+   janelaLarga();
 });
 afterEach(() => {
    cleanup();
    vi.restoreAllMocks();
+   vi.unstubAllGlobals();
 });
 
 describe("reconciliação do rascunho com o servidor", () => {
@@ -114,7 +112,7 @@ describe("reconciliação do rascunho com o servidor", () => {
       server(missaoCom([sessao(1)]));
       expect(cards()).toHaveLength(1);
       expect(mocks.toast).not.toHaveBeenCalled();
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
    });
 
    it("descarta a sessão modificada excluída por outra pessoa, avisa e não a reenvia", async () => {
@@ -131,12 +129,12 @@ describe("reconciliação do rascunho com o servidor", () => {
          })
       );
       expect(sidebar().queryByText("Modificado")).toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       // A sessão 1 passa a ser a selecionada e editável.
       expect(dataInput().value).toBe("2026-09-19");
       changeDate("2026-09-20");
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data).toMatchObject({
          delete_ids: [],
@@ -155,7 +153,7 @@ describe("reconciliação do rascunho com o servidor", () => {
       );
       expect(cards()).toHaveLength(3);
       expect(sidebar().queryByText("Modificado")).toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       selectCard(1);
       expect(dataInput().value).toBe("2026-09-20");
    });
@@ -178,11 +176,13 @@ describe("reconciliação do rascunho com o servidor", () => {
          ])
       );
       expect(dataInput().value).toBe("2026-09-21");
-      expect(screen.getByLabelText<HTMLInputElement>("Pousos").value).toBe("4");
+      expect(screen.getByLabelText<HTMLInputElement>("Qtd. Pousos").value).toBe(
+         "4"
+      );
       selectCard(0);
       expect(dataInput().value).toBe("2026-09-10");
       expect(sidebar().queryByText("Modificado")).toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
    });
 
    it("preserva a sessão modificada quando o servidor a altera", async () => {
@@ -196,9 +196,9 @@ describe("reconciliação do rascunho com o servidor", () => {
       );
       expect(dataInput().value).toBe("2026-09-20");
       expect(sidebar().getAllByText("Modificado")).toHaveLength(1);
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       // A próxima gravação sobrescreve a sessão com o rascunho.
       expect(mocks.update.mock.calls[0][0].data.update).toEqual([
@@ -213,7 +213,7 @@ describe("reconciliação do rascunho com o servidor", () => {
       server(structuredClone(initial));
       server(structuredClone(initial));
       expect(sidebar().queryByText("Modificado")).toBeNull();
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       expect(dataInput().value).toBe("2026-09-19");
       expect(
          cards().find((button) => button.hasAttribute("aria-current"))
@@ -227,11 +227,11 @@ describe("reconciliação do rascunho com o servidor", () => {
          screen.getByLabelText<HTMLTextAreaElement>("Observações da missão");
       server(missaoCom([sessao(1)], { obs: "do servidor" }));
       expect(obs().value).toBe("do servidor");
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
       fireEvent.change(obs(), { target: { value: "minha" } });
       server(missaoCom([sessao(1)], { obs: "outra" }));
       expect(obs().value).toBe("minha");
-      expect(saveButton().disabled).toBe(false);
+      expect(semAlteracao()).toBe(false);
    });
 
    describe("PUT recusado", () => {
@@ -242,7 +242,7 @@ describe("reconciliação do rascunho com o servidor", () => {
          changeDate("2026-09-22");
          const deferred = Promise.withResolvers<object>();
          mocks.update.mockReturnValueOnce(deferred.promise);
-         fireEvent.click(saveButton());
+         fireEvent.click(salvar());
          await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
          return {
             ...view,
@@ -271,7 +271,7 @@ describe("reconciliação do rascunho com o servidor", () => {
          await waitFor(() => expect(cards()).toHaveLength(1));
          expect(mocks.toast).toHaveBeenCalledWith(avisoDescarte);
          expect(sidebar().queryByText("Modificado")).toBeNull();
-         expect(saveButton().disabled).toBe(true);
+         expect(semAlteracao()).toBe(true);
          // Uma nova leitura idêntica (mesma referência, por structural
          // sharing, ou cópia) não repete o aviso nem altera o rascunho.
          const avisos = () =>
@@ -297,7 +297,7 @@ describe("reconciliação do rascunho com o servidor", () => {
          changeDate("2026-09-22");
          const deferred = Promise.withResolvers<object>();
          mocks.update.mockReturnValueOnce(deferred.promise);
-         fireEvent.click(saveButton());
+         fireEvent.click(salvar());
          await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
          view.server(missaoCom([sessao(1)]));
          await act(async () => deferred.reject(new Error("rede")));
@@ -312,7 +312,7 @@ describe("reconciliação do rascunho com o servidor", () => {
          await waitFor(() => expect(cards()).toHaveLength(1));
          changeDate("2026-09-20");
          mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-         fireEvent.click(saveButton());
+         fireEvent.click(salvar());
          await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
          expect(mocks.update.mock.calls[1][0].data).toMatchObject({
             delete_ids: [],
@@ -329,8 +329,8 @@ describe("reconciliação do rascunho com o servidor", () => {
       for (const [label, value] of [
          ["Origem", "SBGL"],
          ["Destino", "SBBR"],
-         ["DEP", "12:00"],
-         ["ARR", "13:00"],
+         ["Decolagem", "12:00"],
+         ["Pouso", "13:00"],
       ])
          fireEvent.change(screen.getByLabelText(label), {
             target: { value },
@@ -338,7 +338,7 @@ describe("reconciliação do rascunho com o servidor", () => {
       expect(cards()).toHaveLength(3);
       const deferred = Promise.withResolvers<object>();
       mocks.update.mockReturnValueOnce(deferred.promise);
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.create).toHaveLength(1);
       // Leitura anterior ao PUT (sem a sessão nova) chega com ele em voo.
@@ -365,7 +365,7 @@ describe("reconciliação do rascunho com o servidor", () => {
       expect(
          mocks.toast.mock.calls.filter(([t]) => t.type === "warning")
       ).toHaveLength(0);
-      expect(saveButton().disabled).toBe(true);
+      expect(semAlteracao()).toBe(true);
    });
 
    it("trata como removida a sessão que o servidor já não tem (404 ao excluir)", async () => {
@@ -394,7 +394,7 @@ describe("reconciliação do rascunho com o servidor", () => {
       expect(cards()).toHaveLength(1);
       changeDate("2026-09-20");
       mocks.update.mockResolvedValue({ ok: false, message: "Falha" });
-      fireEvent.click(saveButton());
+      fireEvent.click(salvar());
       await waitFor(() => expect(mocks.update).toHaveBeenCalledOnce());
       expect(mocks.update.mock.calls[0][0].data.delete_ids).toEqual([]);
    });

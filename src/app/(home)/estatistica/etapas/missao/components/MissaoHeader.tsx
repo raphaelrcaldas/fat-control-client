@@ -17,12 +17,19 @@ import { ActionMenu } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
+import { ETAPA_LABEL, type ItemLabel } from "../../components/itemLabel";
 import { EDITOR_TOP_H } from "./MissaoEditorLayout";
 
 type Props = {
    title: string;
    /** Contexto acima do título (ex.: "Missão 120"), no estilo eyebrow. */
    eyebrow?: string;
+   /** Versão do eyebrow para abaixo de `sm` (o completo segue no `title`). */
+   eyebrowCurto?: string;
+   /** Termo da unidade nos nomes das ações ("etapa" por padrão). */
+   itemLabel?: ItemLabel;
+   /** Destino do voltar para quem chegou por link direto. */
+   voltarPara?: { href: string; label: string };
    /** Complemento discreto do título (ex.: "/05" = total de etapas). */
    titleSuffix?: string;
    /** Selo ao lado do título (status da etapa). */
@@ -39,12 +46,18 @@ type Props = {
    saveLabel?: string;
    isSaving?: boolean;
    dirty?: boolean;
+   /** Nada a salvar: o botão dá lugar ao estado "Salvo". */
    saveDisabled?: boolean;
+   /** Há o que salvar, mas ainda não dá (ex.: catálogos carregando). */
+   saveBloqueado?: boolean;
 };
 
 export function MissaoHeader({
    title,
    eyebrow,
+   eyebrowCurto,
+   itemLabel = ETAPA_LABEL,
+   voltarPara = { href: "/estatistica/etapas", label: "Etapas" },
    titleSuffix,
    titleBadge,
    onBack,
@@ -57,7 +70,12 @@ export function MissaoHeader({
    isSaving = false,
    dirty = false,
    saveDisabled = false,
+   saveBloqueado = false,
 }: Props) {
+   const { singular, plural } = itemLabel;
+   const Singular = singular[0].toUpperCase() + singular.slice(1);
+   const Plural = plural[0].toUpperCase() + plural.slice(1);
+
    return (
       // div, não <header>: banner duplicado com o navbar do shell reprova
       // landmark-unique no axe
@@ -82,19 +100,15 @@ export function MissaoHeader({
                   // `-my-0.5`: o botão do sistema é 4px mais alto que os
                   // vizinhos e não pode aumentar a grade do cabeçalho
                   <span className="-my-0.5 flex">
-                     <BackButton
-                        href="/estatistica/etapas"
-                        label="Etapas"
-                        onBack={onBack}
-                     />
+                     <BackButton {...voltarPara} onBack={onBack} />
                   </span>
                )}
                {onOpenSidebar && (
                   <button
                      type="button"
                      onClick={onOpenSidebar}
-                     aria-label="Abrir painel de etapas"
-                     title="Etapas da missão"
+                     aria-label={`Abrir painel de ${plural}`}
+                     title={`${Plural} da missão`}
                      className="focus-visible:outline-primary-500 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 lg:hidden"
                   >
                      <HiMenuAlt2 className="h-5 w-5" />
@@ -110,7 +124,16 @@ export function MissaoHeader({
                         title={eyebrow}
                         className="text-primary-600 truncate font-mono text-[11px] font-bold tracking-wider uppercase sm:tracking-[0.3em]"
                      >
-                        {eyebrow}
+                        {eyebrowCurto ? (
+                           <>
+                              <span className="sm:hidden">{eyebrowCurto}</span>
+                              <span className="hidden sm:inline">
+                                 {eyebrow}
+                              </span>
+                           </>
+                        ) : (
+                           eyebrow
+                        )}
                      </p>
                      {/* abaixo de sm o selo sobe para cá (e só desce se não couber,
                          sem cortar a missão): ao lado do título,
@@ -167,13 +190,13 @@ export function MissaoHeader({
                      {(
                         [
                            [
-                              "Etapa anterior",
+                              `${Singular} anterior`,
                               HiChevronLeft,
                               navegacao.anterior,
                               "rounded-r-none",
                            ],
                            [
-                              "Próxima etapa",
+                              `Próxima ${singular}`,
                               HiChevronRight,
                               navegacao.proxima,
                               "-ml-px rounded-l-none",
@@ -204,7 +227,7 @@ export function MissaoHeader({
                    linha, os botões estouravam a largura de 360px */}
                <span className="flex empty:hidden sm:hidden">
                   <ActionMenu
-                     label="Mais ações da etapa"
+                     label={`Mais ações da ${singular}`}
                      disabled={isSaving}
                      actions={[
                         ...(dirty && onRevert
@@ -219,7 +242,7 @@ export function MissaoHeader({
                         ...(onDeleteEtapa
                            ? [
                                 {
-                                   label: "Excluir etapa",
+                                   label: `Excluir ${singular}`,
                                    icon: HiTrash,
                                    onSelect: onDeleteEtapa,
                                    danger: true,
@@ -230,11 +253,11 @@ export function MissaoHeader({
                   />
                </span>
                {onDeleteEtapa && (
-                  <Tooltip content="Excluir etapa">
+                  <Tooltip content={`Excluir ${singular}`}>
                      <Button
                         variant="outline"
                         size="icon"
-                        aria-label="Excluir etapa"
+                        aria-label={`Excluir ${singular}`}
                         onClick={onDeleteEtapa}
                         disabled={isSaving}
                         className="hidden size-8 text-red-600 sm:inline-flex"
@@ -274,9 +297,9 @@ export function MissaoHeader({
                      size="xs"
                      className="w-8 px-0 @xl:w-24"
                      onClick={onSave}
-                     disabled={isSaving}
+                     disabled={isSaving || saveBloqueado}
                      aria-busy={isSaving}
-                     title="Salvar (Ctrl+S)"
+                     title={`${saveLabel} (Ctrl+S)`}
                   >
                      {isSaving ? (
                         <Spinner />

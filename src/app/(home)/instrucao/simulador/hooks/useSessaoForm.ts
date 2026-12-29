@@ -5,6 +5,7 @@ import { useEsfAerList } from "@/hooks/queries/useEsfAer";
 import { useTiposMissao } from "@/hooks/queries/useTiposMissao";
 import { computeTvoo } from "../helpers/tvoo";
 import { dataMaxEtapa } from "@/app/(home)/estatistica/etapas/missao/context/validators";
+import { bloqueiosDaSessao } from "../helpers/bloqueio";
 import {
    EMPTY_SESSAO_DRAFT,
    serializeSessaoDraft,
@@ -179,113 +180,104 @@ export function useSessaoForm({
       await Promise.all([refetchEsfAer(), refetchTipos()]);
    }, [refetchEsfAer, refetchTipos]);
 
-   const canSubmit = Boolean(
-      isDirty &&
-      data &&
-      !dateOutOfYear &&
-      !dataFutura &&
-      origem.length === 4 &&
-      destino.length === 4 &&
-      dep &&
-      arr &&
-      tvooValid &&
-      // Cinto e suspensorio: o campo ja sanitiza, mas NaN aqui viraria
-      // `null` no JSON e 422 generico do backend.
-      Number.isInteger(pousos) &&
-      pousos >= 0 &&
-      tipoMissaoId &&
-      smlEsfAer &&
-      tiposMissaoData?.length &&
+   const bloqueios = bloqueiosDaSessao({
+      data,
+      origem,
+      destino,
+      dep,
+      arr,
+      pousos,
+      anoRef,
+      pilotos: sessionPilots.map((p) => ({ funcBordo: p.func_bordo })),
+      tipoMissaoId,
+   });
+   const canSubmit =
+      bloqueios.length === 0 &&
+      !!smlEsfAer &&
+      !!tiposMissaoData?.length &&
       !isDataError &&
-      sessionPilots.length === 1 &&
-      sessionPilots[0]?.func_bordo === "1P" &&
-      !isPending
-   );
+      !isPending;
 
-   const handleSubmit = useCallback(
-      async (e: React.FormEvent) => {
-         e.preventDefault();
-         if (!canSubmit) return;
+   const salvar = useCallback(async () => {
+      if (!canSubmit) return;
 
-         try {
-            const res = await createMissaoWithEtapas.mutateAsync({
-               titulo: "Simulador",
-               obs,
-               is_simulador: true,
-               etapas: [
-                  {
-                     data,
-                     origem: origem.toUpperCase(),
-                     destino: destino.toUpperCase(),
-                     dep: dep.length === 5 ? `${dep}:00` : dep,
-                     arr: arr.length === 5 ? `${arr}:00` : arr,
-                     tvoo,
-                     anv: SIM_ANV,
-                     pousos,
-                     sagem,
-                     parte1,
-                     tripulantes: sessionPilots.map((p) => ({
-                        trip_id: p.trip_id,
-                        func: p.func,
-                        func_bordo: p.func_bordo,
-                     })),
-                     oi_etapas: [
-                        {
-                           esf_aer_id: smlEsfAer!.id,
-                           tipo_missao_id: tipoMissaoId!,
-                           reg,
-                           tvoo,
-                        },
-                     ],
-                     tow: null,
-                     pax: null,
-                     carga: null,
-                     comb: null,
-                     lub: null,
-                     nivel: null,
-                     obs: null,
-                     pqd: [],
-                     revo: [],
-                     heavy_cds: [],
-                  },
-               ],
-            });
-            push({
-               title: res.ok ? "Sucesso!" : "Erro",
-               message: res.message ?? "Dupla e sessão criadas",
-               type: res.ok ? "success" : "error",
-            });
-            if (res.ok && res.data) onPersistDraft?.(res.data.id);
-         } catch (err) {
-            push({
-               title: "Erro",
-               message:
-                  err instanceof Error ? err.message : "Erro ao criar sessão",
-               type: "error",
-            });
-         }
-      },
-      [
-         canSubmit,
-         sessionPilots,
-         smlEsfAer,
-         tipoMissaoId,
-         reg,
-         tvoo,
-         data,
-         origem,
-         destino,
-         dep,
-         arr,
-         pousos,
-         sagem,
-         parte1,
-         obs,
-         createMissaoWithEtapas,
-         onPersistDraft,
-         push,
-      ]
-   );
+      try {
+         const res = await createMissaoWithEtapas.mutateAsync({
+            titulo: "Simulador",
+            obs,
+            is_simulador: true,
+            etapas: [
+               {
+                  data,
+                  origem: origem.toUpperCase(),
+                  destino: destino.toUpperCase(),
+                  dep: dep.length === 5 ? `${dep}:00` : dep,
+                  arr: arr.length === 5 ? `${arr}:00` : arr,
+                  tvoo,
+                  anv: SIM_ANV,
+                  pousos,
+                  sagem,
+                  parte1,
+                  tripulantes: sessionPilots.map((p) => ({
+                     trip_id: p.trip_id,
+                     func: p.func,
+                     func_bordo: p.func_bordo,
+                  })),
+                  oi_etapas: [
+                     {
+                        esf_aer_id: smlEsfAer!.id,
+                        tipo_missao_id: tipoMissaoId!,
+                        reg,
+                        tvoo,
+                     },
+                  ],
+                  tow: null,
+                  pax: null,
+                  carga: null,
+                  comb: null,
+                  lub: null,
+                  nivel: null,
+                  obs: null,
+                  pqd: [],
+                  revo: [],
+                  heavy_cds: [],
+               },
+            ],
+         });
+         push({
+            title: res.ok ? "Sucesso!" : "Erro",
+            message: res.message ?? "Dupla e sessão criadas",
+            type: res.ok ? "success" : "error",
+         });
+         if (res.ok && res.data) onPersistDraft?.(res.data.id);
+      } catch (err) {
+         push({
+            title: "Erro",
+            message:
+               err instanceof Error ? err.message : "Erro ao criar sessão",
+            type: "error",
+         });
+      }
+   }, [
+      canSubmit,
+      sessionPilots,
+      smlEsfAer,
+      tipoMissaoId,
+      reg,
+      tvoo,
+      data,
+      origem,
+      destino,
+      dep,
+      arr,
+      pousos,
+      sagem,
+      parte1,
+      obs,
+      createMissaoWithEtapas,
+      onPersistDraft,
+      push,
+   ]);
 
    return {
       data,
@@ -320,6 +312,7 @@ export function useSessaoForm({
       dateOutOfYear,
       dataFutura,
       canSubmit,
+      bloqueios,
       isDirty,
       preview,
       isPending,
@@ -328,7 +321,7 @@ export function useSessaoForm({
       dataErrorMessage,
       isRefetchingData,
       retryLoadingData,
-      handleSubmit,
+      salvar,
       anoRef,
    };
 }

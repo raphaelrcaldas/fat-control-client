@@ -18,43 +18,14 @@ import { simuladorReducer } from "../helpers/simuladorReducer";
 import { buildDraftFromServer } from "@/app/(home)/estatistica/etapas/missao/context/serverMappers";
 import { buildUpdatePayload } from "@/app/(home)/estatistica/etapas/missao/context/missaoPayload";
 import { formatSaveError } from "@/app/(home)/estatistica/etapas/missao/context/saveErrors";
-import {
-   DATA_MIN,
-   FIELD_LIMITS,
-   dataMaxEtapa,
-} from "@/app/(home)/estatistica/etapas/missao/context/validators";
 import type {
    DraftEtapa,
    MissaoDraft,
 } from "@/app/(home)/estatistica/etapas/missao/context/types";
 import { computeTvoo } from "../../helpers/tvoo";
+import { bloqueiosDaSessao, motivoBloqueio } from "../../helpers/bloqueio";
 import { sortEtapas } from "../../helpers/sessoes";
-import { MAX_PILOTOS, SIM_ANV } from "../../types";
-
-type Bloqueio =
-   | "data"
-   | "ano"
-   | "futura"
-   | "rota"
-   | "horarios"
-   | "tempo"
-   | "pousos"
-   | "pilotos"
-   | "tipo";
-
-const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-
-const BLOQUEIO_LABEL: Record<Bloqueio, string> = {
-   data: "data",
-   ano: "ano da data",
-   futura: "data posterior a hoje",
-   rota: "origem e destino",
-   horarios: "horários",
-   tempo: "tempo de voo",
-   pousos: "pousos",
-   pilotos: "pilotos",
-   tipo: "tipo de missão",
-};
+import { SIM_ANV } from "../../types";
 
 /** DD/MM de uma data ISO, para os avisos ao usuário. */
 const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -212,39 +183,14 @@ export function useSimuladorMissaoDraft(
          ? Number(original.form.data.slice(0, 4))
          : null;
    };
-   /** Primeiro motivo pelo qual a sessão não pode ser gravada, ou `null`. */
-   const blocker = (etapa: DraftEtapa): Bloqueio | null => {
-      const { data, origem, destino, dep, arr, pousos } = etapa.form;
-      const tvoo = computeTvoo(dep, arr);
-      const ano = etapaAnoRef(etapa);
-      // O input date aceita ano de 5+ dígitos (`20260-01-01`), que passaria
-      // nas comparações de texto abaixo; a API só aceita `YYYY-MM-DD`.
-      if (!DATA_ISO.test(data)) return "data";
-      if (ano !== null && data.slice(0, 4) !== String(ano)) return "ano";
-      // Sessão nova aceita qualquer ano a partir do piso: o `0202-09-20`
-      // passava e o PUT voltava 422.
-      if (ano === null && data < DATA_MIN) return "ano";
-      // Sessão registra voo que já aconteceu: a API recusa data futura.
-      if (data > dataMaxEtapa()) return "futura";
-      if (origem.length !== 4 || destino.length !== 4) return "rota";
-      if (!dep || !arr) return "horarios";
-      if (tvoo < 5 || tvoo % 5 !== 0) return "tempo";
-      if (
-         !Number.isInteger(pousos) ||
-         pousos < 0 ||
-         pousos > FIELD_LIMITS.pousos.max
-      )
-         return "pousos";
-      if (
-         etapa.assignedTrips.length !== MAX_PILOTOS ||
-         etapa.assignedTrips[0]?.funcBordo !== "1P"
-      )
-         return "pilotos";
-      if (!(etapa.oiItems[0]?.tipo_missao_id ?? tipos.data?.[0]?.id))
-         return "tipo";
-      return null;
-   };
-   const valid = (etapa: DraftEtapa) => blocker(etapa) === null;
+   const bloqueios = (etapa: DraftEtapa) =>
+      bloqueiosDaSessao({
+         ...etapa.form,
+         anoRef: etapaAnoRef(etapa),
+         pilotos: etapa.assignedTrips,
+         tipoMissaoId: etapa.oiItems[0]?.tipo_missao_id ?? tipos.data?.[0]?.id,
+      });
+   const valid = (etapa: DraftEtapa) => bloqueios(etapa).length === 0;
    const canSave =
       dirty &&
       !isLoadingData &&
@@ -255,7 +201,10 @@ export function useSimuladorMissaoDraft(
       ? pendingEtapas.find((e) => !valid(e))
       : undefined;
    const blockedReason = firstBlocked
-      ? `Sessão ${draft.etapas.indexOf(firstBlocked) + 1} incompleta: ${BLOQUEIO_LABEL[blocker(firstBlocked)!]}`
+      ? motivoBloqueio(
+           draft.etapas.indexOf(firstBlocked) + 1,
+           bloqueios(firstBlocked)[0]
+        )
       : null;
 
    const select = (localId: string) => {
@@ -276,12 +225,17 @@ export function useSimuladorMissaoDraft(
       const target = draft.etapas.find((e) => e.localId === localId);
       dispatch({ type: "REMOVE_ETAPA", payload: { localId } });
       if (persisted && target) {
-         // Já excluída no servidor: sai do baseline e de `delete_ids`.
+         // Já excluída no servidor: sai do baseline e de `delete_ids`, para o
+         // desfazer não a trazer de volta.
          baseline.current = {
             ...baseline.current,
             etapas: baseline.current.etapas.filter(
                (e) => e.localId !== localId
             ),
+            initialEtapaServerIds:
+               baseline.current.initialEtapaServerIds.filter(
+                  (id) => id !== target.serverId
+               ),
          };
          if (target.serverId !== null)
             dispatch({
@@ -296,6 +250,27 @@ export function useSimuladorMissaoDraft(
             type: "SET_MISSAO_FIELD",
             payload: { field: "obs", value },
          });
+   };
+
+   /** Volta ao último estado do servidor; devolve a sessão que fica à vista. */
+   const revert = () => {
+      if (savingRef.current) return;
+      const base = baseline.current;
+      const fica =
+         base.etapas.find((e) => e.localId === draft.selectedLocalId) ??
+         base.etapas[0];
+      dispatch({
+         type: "RESET_DRAFT",
+         payload: {
+            kind: "edit",
+            initial: normalizeSimulatorCrew({
+               ...base,
+               selectedLocalId: fica?.localId ?? null,
+            }),
+         },
+      });
+      setFormVersion((v) => v + 1);
+      return fica;
    };
 
    const save = useCallback(async () => {
@@ -430,7 +405,7 @@ export function useSimuladorMissaoDraft(
             // Status compartilhado não cobre o que `valid` exige (pilotos,
             // ano da sessão persistida): sessão pendente que o selector dá
             // como "ok" mas não pode ser gravada aparece como "verificar".
-            const blockedBy = pending ? blocker(e) : null;
+            const blockedBy = pending ? bloqueios(e)[0] : undefined;
             return {
                ...e,
                dirty: modified(e),
@@ -447,6 +422,13 @@ export function useSimuladorMissaoDraft(
       dirty,
       canSave,
       blockedReason,
+      blockedLocalId: firstBlocked?.localId,
+      /** O que falta na sessão à vista, quando ela vai no próximo envio. */
+      bloqueios: selected && isPending(selected) ? bloqueios(selected) : [],
+      isLoadingData,
+      isDataError,
+      dataErrorMessage,
+      revert,
       isSaving: update.isPending,
       add,
       select,

@@ -1,29 +1,35 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useVoltar } from "@/hooks/useVoltar";
 import clsx from "clsx";
+import { HiCalendar, HiPlus } from "react-icons/hi";
 
-import { formatDateFull, formatTime } from "@/../utils/dateHandler";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useToast } from "@/app/context/toast";
 import {
    useDeleteEtapa,
    useDeleteMissaoComEtapas,
 } from "@/hooks/queries/useEtapas";
+import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EtapaStatusBadge } from "@/app/(home)/estatistica/etapas/missao/components/EtapaStatusBadge";
+import {
+   focarConteudoSePerdido,
+   MissaoEditorLayout,
+} from "@/app/(home)/estatistica/etapas/missao/components/MissaoEditorLayout";
+import { MissaoHeader } from "@/app/(home)/estatistica/etapas/missao/components/MissaoHeader";
+import { MissaoSidebarPainel } from "@/app/(home)/estatistica/etapas/missao/components/MissaoSidebarPainel";
+import { useSaveShortcut } from "@/app/(home)/estatistica/etapas/missao/hooks/useSaveShortcut";
 import type { MissaoComEtapasDetail } from "services/routes/estatistica/etapas";
 import { useSimuladorMissaoDraft } from "../hooks/useSimuladorMissaoDraft";
 import { formatPilotNames, sortPilotos } from "../../helpers/sessoes";
-import { SimuladorEditorHeader } from "./SimuladorEditorHeader";
-import { SimuladorEditorLayout } from "./SimuladorEditorLayout";
+import { SESSAO_LABEL } from "../../helpers/itemLabel";
 import { SimuladorMissaoSidebar } from "./SimuladorMissaoSidebar";
-import {
-   SIDEBAR_DRAWER_ID,
-   SimuladorSidebarDrawer,
-} from "./SimuladorSidebarDrawer";
-import { SESSAO_FORM_ID, SimuladorSessaoForm } from "./SimuladorSessaoForm";
+import { SimuladorSessaoForm } from "./SimuladorSessaoForm";
+import { SessaoSecoesSkeleton } from "./SimuladorEditorSkeleton";
 
 interface SimuladorMissaoEditorProps {
    missao: MissaoComEtapasDetail;
@@ -48,10 +54,12 @@ export function SimuladorMissaoEditor({
    const deletingRef = useRef(false);
    const deletedRef = useRef(false);
    const contentRef = useRef<HTMLDivElement>(null);
-   const sidebarTriggerRef = useRef<HTMLButtonElement>(null);
    const [sidebarOpen, setSidebarOpen] = useState(false);
-   const [confirmDelete, setConfirmDelete] = useState(false);
-   const [confirmDeleteMissao, setConfirmDeleteMissao] = useState(false);
+   const [confirmar, setConfirmar] = useState<
+      "sair" | "desfazer" | "sessao" | "missao" | null
+   >(null);
+   // Depois de um salvar recusado, os campos que faltam ficam apontados
+   const [tentouSalvar, setTentouSalvar] = useState(false);
    const editor = useSimuladorMissaoDraft(missao, initialEtapaId);
    const { draft, selected, form, dirty, isSaving } = editor;
    // Só para o TEXTO do aviso: quem decide se a missão foi removida é a
@@ -77,49 +85,71 @@ export function SimuladorMissaoEditor({
                      ant: p.ant,
                      ult_promo: p.ult_promo,
                      ant_rel: p.ant_rel,
+                     trig: p.trig,
                   },
                ] as const
          )
       )
    );
-   const pilotNames = formatPilotNames(
-      sortPilotos([...pilotsById.values()])
-   ).toUpperCase();
-   const hasUnsavedChanges = dirty;
+   const pilotos = sortPilotos([...pilotsById.values()]);
+   const pilotNames = formatPilotNames(pilotos).toUpperCase();
+   const trigramas = pilotos
+      .map((p) => p.trig)
+      .join(" · ")
+      .toUpperCase();
 
+   const mostrarNaUrl = (serverId?: number | null) =>
+      router.replace(
+         `/instrucao/simulador/missao/${missao.id}${serverId ? `?etapa=${serverId}` : ""}`,
+         { scroll: false }
+      );
    const selectEtapa = (localId: string) => {
       if (isBusy || deletingRef.current) return;
       editor.select(localId);
       setSidebarOpen(false);
       contentRef.current?.scrollTo({ top: 0 });
-      const serverId = draft.etapas.find(
-         (e) => e.localId === localId
-      )?.serverId;
-      router.replace(
-         `/instrucao/simulador/missao/${missao.id}${serverId ? `?etapa=${serverId}` : ""}`,
-         { scroll: false }
-      );
+      mostrarNaUrl(draft.etapas.find((e) => e.localId === localId)?.serverId);
    };
    const addEtapa = () => {
       if (!canCreate || isBusy || deletingRef.current) return;
       editor.add();
       setSidebarOpen(false);
       contentRef.current?.scrollTo({ top: 0 });
-      router.replace(`/instrucao/simulador/missao/${missao.id}`, {
-         scroll: false,
-      });
+      mostrarNaUrl();
    };
    // A resposta do PUT já confirma os IDs e limpa os baselines; a invalidação
    // da mutation faz o refetch, reconciliado quando chega como nova `missao`.
    const handleSave = async () => {
-      if (isBusy || deletingRef.current) return;
-      await editor.save();
+      if (isBusy || deletingRef.current || !dirty || editor.isLoadingData)
+         return;
+      const recusa = editor.isDataError
+         ? editor.dataErrorMessage
+         : editor.blockedReason;
+      if (recusa) {
+         if (!editor.isDataError && editor.blockedLocalId) {
+            setTentouSalvar(true);
+            selectEtapa(editor.blockedLocalId);
+         }
+         push({ type: "warning", title: "Atenção", message: recusa });
+         return;
+      }
+      if (await editor.save()) {
+         setTentouSalvar(false);
+         focarConteudoSePerdido(contentRef);
+      }
+   };
+   const handleRevert = () => {
+      const fica = editor.revert();
+      setConfirmar(null);
+      setTentouSalvar(false);
+      contentRef.current?.scrollTo({ top: 0 });
+      mostrarNaUrl(fica?.serverId);
    };
    const handleDelete = async () => {
       if (!selected || isBusy || deletingRef.current) return;
       if (selected.serverId === null) {
          editor.remove(selected.localId);
-         setConfirmDelete(false);
+         setConfirmar(null);
          return;
       }
       try {
@@ -128,7 +158,7 @@ export function SimuladorMissaoEditor({
             id: selected.serverId,
             missaoId: missao.id,
          });
-         setConfirmDelete(false);
+         setConfirmar(null);
          // 404: outra pessoa já excluiu a sessão. O efeito é o pedido, então
          // sai do rascunho como qualquer exclusão persistida.
          const gone = result.ok || result.notFound;
@@ -154,11 +184,9 @@ export function SimuladorMissaoEditor({
          editor.remove(selected.localId, true);
          // A URL ainda apontava a sessão excluída; o rascunho já selecionou
          // a vizinha.
-         router.replace(`/instrucao/simulador/missao/${missao.id}`, {
-            scroll: false,
-         });
+         mostrarNaUrl();
       } catch (error) {
-         setConfirmDelete(false);
+         setConfirmar(null);
          push({
             title: "Erro",
             message:
@@ -186,14 +214,14 @@ export function SimuladorMissaoEditor({
                   : "Erro ao excluir missão"),
             type: result.ok ? "success" : "error",
          });
-         setConfirmDeleteMissao(false);
+         setConfirmar(null);
          if (result.ok) {
             deletedRef.current = true;
             setSidebarOpen(false);
             router.push("/instrucao/simulador");
          }
       } catch (error) {
-         setConfirmDeleteMissao(false);
+         setConfirmar(null);
          push({
             title: "Erro",
             message:
@@ -211,26 +239,20 @@ export function SimuladorMissaoEditor({
    // O voltar e um <button>, entao o clique nele nao passa
    // pelo intercept de <a> do guard — a confirmacao roda no proprio onBack.
    useUnsavedChangesGuard({
-      enabled: hasUnsavedChanges && !deletedRef.current,
+      enabled: dirty && !deletedRef.current,
+   });
+   useSaveShortcut({
+      onSave: handleSave,
+      disabled: !dirty || isBusy || editor.isLoadingData || confirmar !== null,
    });
 
-   const handleBack = useCallback(() => {
-      if (
-         hasUnsavedChanges &&
-         !window.confirm("Há mudanças não salvas. Sair mesmo assim?")
-      ) {
-         return;
-      }
-      voltar();
-   }, [hasUnsavedChanges, voltar]);
-
-   const headerTitle = selected
-      ? `${selected.form.origem || "----"} → ${selected.form.destino || "----"}`
-      : "Missão de simulador";
-   const headerSubtitle = selected?.form.data
-      ? `${formatDateFull(selected.form.data)} · ${formatTime(selected.form.dep)}–${formatTime(selected.form.arr)}`
-      : "Preencha os dados da sessão";
-   const canRenderForm = selected !== null;
+   const indice = draft.etapas.findIndex(
+      (e) => e.localId === draft.selectedLocalId
+   );
+   const irPara = (i: number) => {
+      const destino = draft.etapas[i];
+      return destino && (() => selectEtapa(destino.localId));
+   };
    const renderSidebar = () => (
       <SimuladorMissaoSidebar
          pilotNames={pilotNames}
@@ -243,7 +265,12 @@ export function SimuladorMissaoEditor({
          onSelectEtapa={selectEtapa}
          onAddEtapa={addEtapa}
          onDeleteMissao={
-            canDelete ? () => setConfirmDeleteMissao(true) : undefined
+            canDelete
+               ? () => {
+                    setSidebarOpen(false);
+                    setConfirmar("missao");
+                 }
+               : undefined
          }
       />
    );
@@ -253,75 +280,162 @@ export function SimuladorMissaoEditor({
          <div
             className={clsx("transition-opacity", isFetching && "opacity-50")}
          >
-            <SimuladorEditorLayout
+            <MissaoEditorLayout
                contentRef={contentRef}
+               sidebarClassName="w-88"
                sidebar={renderSidebar()}
                header={
-                  <SimuladorEditorHeader
-                     title={headerTitle}
-                     subtitle={headerSubtitle}
-                     formId={canRenderForm ? SESSAO_FORM_ID : undefined}
-                     canDelete={
-                        selected !== null &&
-                        (selected.serverId === null ? canCreate : canDelete)
+                  <MissaoHeader
+                     itemLabel={SESSAO_LABEL}
+                     voltarPara={{
+                        href: "/instrucao/simulador",
+                        label: "Simulador",
+                     }}
+                     title={
+                        selected
+                           ? `Sessão ${String(indice + 1).padStart(2, "0")}`
+                           : "Missão de simulador"
                      }
-                     canSave={editor.canSave}
-                     blockedReason={editor.blockedReason}
+                     titleSuffix={
+                        selected
+                           ? `/${String(draft.etapas.length).padStart(2, "0")}`
+                           : undefined
+                     }
+                     titleBadge={
+                        selected ? (
+                           <EtapaStatusBadge
+                              status={draft.etapas[indice].status}
+                           />
+                        ) : undefined
+                     }
+                     eyebrow={pilotNames}
+                     eyebrowCurto={trigramas || undefined}
+                     dirty={dirty}
                      isSaving={isBusy}
-                     saveLabel="Salvar alterações"
+                     saveDisabled={!dirty}
+                     saveBloqueado={editor.isLoadingData}
                      onSave={handleSave}
-                     onBack={handleBack}
+                     onBack={() => (dirty ? setConfirmar("sair") : voltar())}
+                     onRevert={() => setConfirmar("desfazer")}
                      onOpenSidebar={() => setSidebarOpen(true)}
-                     sidebarTriggerRef={sidebarTriggerRef}
-                     sidebarOpen={sidebarOpen}
-                     sidebarId={SIDEBAR_DRAWER_ID}
-                     onDelete={
-                        selected ? () => setConfirmDelete(true) : undefined
+                     onDeleteEtapa={
+                        selected &&
+                        (selected.serverId === null ? canCreate : canDelete)
+                           ? () => setConfirmar("sessao")
+                           : undefined
+                     }
+                     navegacao={
+                        selected && draft.etapas.length > 1
+                           ? {
+                                anterior: irPara(indice - 1),
+                                proxima: irPara(indice + 1),
+                             }
+                           : undefined
                      }
                   />
                }
                content={
-                  canRenderForm ? (
+                  !selected ? (
+                     <EmptyState
+                        icon={HiCalendar}
+                        titleAs="h2"
+                        title="Nenhuma sessão cadastrada"
+                        description={
+                           canCreate
+                              ? "Adicione a primeira sessão desta dupla."
+                              : "Você não tem permissão para criar uma nova sessão."
+                        }
+                        action={
+                           canCreate && (
+                              <Button
+                                 variant="outline"
+                                 size="xs"
+                                 onClick={addEtapa}
+                                 disabled={isBusy}
+                              >
+                                 <HiPlus aria-hidden />
+                                 Nova sessão
+                              </Button>
+                           )
+                        }
+                     />
+                  ) : editor.isLoadingData ? (
+                     <div
+                        role="status"
+                        className="flex animate-pulse flex-col gap-4"
+                     >
+                        <span className="sr-only">
+                           Carregando dados do formulário
+                        </span>
+                        <SessaoSecoesSkeleton />
+                     </div>
+                  ) : (
                      <SimuladorSessaoForm
-                        key={`${selected!.localId}-${editor.formVersion}`}
+                        key={`${selected.localId}-${editor.formVersion}`}
                         form={form!}
+                        erros={tentouSalvar ? editor.bloqueios : []}
                         disabled={isBusy}
                         preFilled={
-                           selected!.serverId === null &&
-                           draft.etapas.length > 1
+                           selected.serverId === null && draft.etapas.length > 1
                         }
-                        onSubmit={(event) => {
-                           event.preventDefault();
-                           void handleSave();
-                        }}
                      />
-                  ) : (
-                     <div className="rounded border border-slate-200 bg-white px-4 py-8 text-center shadow-sm">
-                        <h2 className="text-sm font-semibold text-slate-800">
-                           Nenhuma sessão cadastrada
-                        </h2>
-                        <p className="pt-1 text-xs text-slate-500">
-                           Você não tem permissão para criar uma nova sessão.
-                        </p>
-                     </div>
                   )
                }
             />
          </div>
 
-         <SimuladorSidebarDrawer
+         <MissaoSidebarPainel
             open={sidebarOpen}
-            onClose={() => {
-               // Com a confirmação por cima, o Esc é dela.
-               if (!confirmDeleteMissao) setSidebarOpen(false);
-            }}
-            returnFocusRef={sidebarTriggerRef}
+            onOpenChange={setSidebarOpen}
+            titulo="Sessões da missão"
          >
             {renderSidebar()}
-         </SimuladorSidebarDrawer>
+         </MissaoSidebarPainel>
 
          <ConfirmModal
-            show={confirmDeleteMissao}
+            show={confirmar === "sair"}
+            title="Sair sem salvar?"
+            description={
+               <>
+                  <p>Há mudanças não salvas nesta missão.</p>
+                  <p className="mt-1 text-xs font-medium text-red-600">
+                     Se sair agora, todas as alterações serão perdidas.
+                  </p>
+               </>
+            }
+            confirmButtonText="Sair sem salvar"
+            onClose={() => setConfirmar(null)}
+            onConfirm={() => {
+               setConfirmar(null);
+               voltar();
+            }}
+         />
+
+         <ConfirmModal
+            show={confirmar === "desfazer"}
+            title="Desfazer alterações?"
+            description={
+               <>
+                  <p>
+                     Todas as alterações feitas desde a última carga serão
+                     descartadas.
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-red-600">
+                     Esta ação não pode ser desfeita.
+                  </p>
+               </>
+            }
+            confirmButtonText="Desfazer"
+            finalFocus={() => {
+               focarConteudoSePerdido(contentRef);
+               return true;
+            }}
+            onClose={() => setConfirmar(null)}
+            onConfirm={handleRevert}
+         />
+
+         <ConfirmModal
+            show={confirmar === "missao"}
             title="Excluir missão?"
             description={
                <div className="space-y-2">
@@ -329,8 +443,8 @@ export function SimuladorMissaoEditor({
                      A missão e todas as suas sessões serão excluídas. Esta ação
                      não pode ser desfeita.
                   </p>
-                  {hasUnsavedChanges && (
-                     <p className="font-medium text-red-600 dark:text-red-400">
+                  {dirty && (
+                     <p className="font-medium text-red-600">
                         As alterações e os rascunhos ainda não salvos serão
                         perdidos.
                      </p>
@@ -339,12 +453,12 @@ export function SimuladorMissaoEditor({
             }
             confirmButtonText="Excluir missão"
             isLoading={deleteMissao.isPending}
-            onClose={() => setConfirmDeleteMissao(false)}
+            onClose={() => setConfirmar(null)}
             onConfirm={handleDeleteMissao}
          />
 
          <ConfirmModal
-            show={confirmDelete}
+            show={confirmar === "sessao"}
             title={isUltimaEtapa ? "Excluir a dupla?" : "Excluir sessão?"}
             description={
                <div className="space-y-2">
@@ -353,8 +467,8 @@ export function SimuladorMissaoEditor({
                         ? "Esta é a última sessão: excluí-la apaga a dupla inteira."
                         : "Esta ação não pode ser desfeita."}
                   </p>
-                  {isUltimaEtapa && hasUnsavedChanges && (
-                     <p className="font-medium text-red-600 dark:text-red-400">
+                  {isUltimaEtapa && dirty && (
+                     <p className="font-medium text-red-600">
                         As alterações e os rascunhos ainda não salvos serão
                         perdidos.
                      </p>
@@ -365,7 +479,7 @@ export function SimuladorMissaoEditor({
                isUltimaEtapa ? "Excluir a dupla" : "Excluir sessão"
             }
             isLoading={deleteEtapa.isPending}
-            onClose={() => setConfirmDelete(false)}
+            onClose={() => setConfirmar(null)}
             onConfirm={handleDelete}
          />
       </>

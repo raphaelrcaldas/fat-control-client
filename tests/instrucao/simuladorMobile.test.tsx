@@ -10,13 +10,16 @@ import {
    within,
 } from "@testing-library/react";
 
-import PilotSearchDropdown from "@/app/(home)/instrucao/simulador/components/PilotSearchDropdown";
 import { NovaMissaoSimulador } from "@/app/(home)/instrucao/simulador/missao/components/NovaMissaoSimulador";
+import {
+   ComQuery,
+   campoPiloto,
+   digitarPiloto,
+   janelaLarga,
+} from "../helpers/simulador";
 
 const mocks = vi.hoisted(() => ({
    createMissaoWithEtapas: vi.fn(),
-   onAdd: vi.fn(),
-   onRemove: vi.fn(),
    replace: vi.fn(),
    push: vi.fn(),
    toast: vi.fn(),
@@ -47,8 +50,9 @@ vi.mock("@/hooks/queries/useEtapas", () => ({
    }),
 }));
 vi.mock("@/hooks/queries/useTrips", () => ({
-   useTrips: () => ({
-      data: {
+   tripListOptions: (params: object) => ({
+      queryKey: ["trips", params],
+      queryFn: async () => ({
          items: [
             {
                id: 7,
@@ -56,8 +60,7 @@ vi.mock("@/hooks/queries/useTrips", () => ({
                user: { nome_guerra: "Silva", p_g: "CAP" },
             },
          ],
-      },
-      isLoading: false,
+      }),
    }),
 }));
 
@@ -65,20 +68,29 @@ beforeEach(() => {
    vi.clearAllMocks();
    HTMLElement.prototype.scrollTo = vi.fn();
    HTMLElement.prototype.scrollIntoView = vi.fn();
+   janelaLarga();
 });
 afterEach(() => {
    cleanup();
-   vi.useRealTimers();
+   vi.unstubAllGlobals();
 });
+
+const abrir = () =>
+   render(<NovaMissaoSimulador anoRef={2026} />, { wrapper: ComQuery });
+const criar = () =>
+   act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Criar dupla" }));
+   });
+const invalido = (rotulo: string) =>
+   screen.getByLabelText(rotulo).getAttribute("aria-invalid") === "true";
 
 describe("criação de dupla no celular", () => {
    it("edita a observação no conteúdo móvel e a envia ao criar a dupla", async () => {
-      vi.useFakeTimers();
       mocks.createMissaoWithEtapas.mockResolvedValue({
          ok: true,
          data: { id: 12 },
       });
-      render(<NovaMissaoSimulador anoRef={2026} />);
+      abrir();
 
       const obs = within(
          screen.getByRole("region", { name: "Observações da missão" })
@@ -88,28 +100,23 @@ describe("criação de dupla no celular", () => {
       fireEvent.change(obs, { target: { value: "Treino noturno" } });
       expect(obs.value).toBe("Treino noturno");
 
-      fireEvent.change(screen.getByRole("textbox", { name: "Buscar piloto" }), {
-         target: { value: "si" },
-      });
-      await act(async () => vi.advanceTimersByTimeAsync(300));
-      fireEvent.click(screen.getByRole("button", { name: /CAP.*Silva/ }));
-      expect(screen.queryByRole("textbox", { name: "Buscar piloto" })).toBe(
-         null
+      digitarPiloto("si");
+      fireEvent.click(
+         await screen.findByRole("option", { name: /CAP.*Silva/ })
       );
+      expect(campoPiloto()).toBeNull();
       expect(screen.getByText("1P")).not.toBeNull();
 
       for (const [label, value] of [
          ["Data", "2026-09-20"],
          ["Origem", "SBGL"],
          ["Destino", "SBBR"],
-         ["DEP", "10:00"],
-         ["ARR", "11:00"],
+         ["Decolagem", "10:00"],
+         ["Pouso", "11:00"],
       ]) {
          fireEvent.change(screen.getByLabelText(label), { target: { value } });
       }
-      await act(async () => {
-         fireEvent.click(screen.getByRole("button", { name: "Criar dupla" }));
-      });
+      await criar();
 
       expect(mocks.createMissaoWithEtapas).toHaveBeenCalledOnce();
       expect(mocks.createMissaoWithEtapas.mock.calls[0][0]).toMatchObject({
@@ -120,35 +127,27 @@ describe("criação de dupla no celular", () => {
             }),
          ],
       });
+      expect(mocks.replace).toHaveBeenCalledWith(
+         "/instrucao/simulador/missao/12"
+      );
    });
-});
 
-describe("controles de tripulação", () => {
-   it("exibe a função fixa 1P e permite remover o piloto", () => {
-      render(
-         <PilotSearchDropdown
-            pilots={[
-               {
-                  trip_id: 7,
-                  trig: "SIL",
-                  nome_guerra: "Silva",
-                  p_g: "CAP",
-                  func: "pil",
-                  func_bordo: "1P",
-               },
-            ]}
-            onAdd={mocks.onAdd}
-            onRemove={mocks.onRemove}
-            showSearch
-         />
-      );
+   it("com campo faltando não cria, avisa e marca os campos", async () => {
+      abrir();
+      // sem nada preenchido nunca aparece "Salvo"
+      expect(screen.queryByText("Salvo")).toBeNull();
+      expect(invalido("Data")).toBe(false);
 
-      expect(screen.getByText("1P")).not.toBeNull();
-      expect(screen.queryByRole("combobox")).toBeNull();
-      fireEvent.click(
-         screen.getByRole("button", { name: "Remover CAP SILVA" })
-      );
+      await criar();
 
-      expect(mocks.onRemove).toHaveBeenCalledWith(7);
+      expect(mocks.createMissaoWithEtapas).not.toHaveBeenCalled();
+      expect(mocks.toast).toHaveBeenCalledWith({
+         type: "warning",
+         title: "Atenção",
+         message: "Sessão 1 incompleta: data",
+      });
+      for (const rotulo of ["Data", "Origem", "Destino", "Decolagem", "Pouso"])
+         expect(invalido(rotulo)).toBe(true);
+      expect(campoPiloto()!.getAttribute("aria-invalid")).toBe("true");
    });
 });

@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "flowbite-react";
+import { useRef } from "react";
 import clsx from "clsx";
+import { GiJoystick } from "react-icons/gi";
+import { HiPlus, HiSearch, HiX } from "react-icons/hi";
 import { MdFlightTakeoff } from "react-icons/md";
+import { PageHeader } from "@/components/header/PageHeader";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useSimuladorFilters } from "./hooks/useSimuladorFilters";
 import { useSimuladorActions } from "./hooks/useSimuladorActions";
-import SimuladorHeader from "./components/SimuladorHeader";
-import { SimuladorFilterPanel } from "./components/SimuladorFilterPanel";
-import { ActiveFilterTags } from "./components/ActiveFilterTags";
 import { DuplasList } from "./components/DuplasList/DuplasList";
 import { DuplasListSkeleton } from "./components/DuplasList/DuplasListSkeleton";
 import { SESSAO_LABEL } from "./helpers/itemLabel";
@@ -18,8 +22,7 @@ import { PermBased } from "../../hooks/usePermBased";
 import { EtapasPendentesAlert } from "../../estatistica/etapas/components/EtapasPendentesAlert";
 
 export default function SimuladorPage() {
-   const [showFilters, setShowFilters] = useState(false);
-
+   const buscaRef = useRef<HTMLInputElement>(null);
    const filters = useSimuladorFilters();
    const { deleteDupla, isDeletingDupla } = useSimuladorActions();
 
@@ -31,20 +34,61 @@ export default function SimuladorPage() {
 
    return (
       <div className="space-y-2">
-         <SimuladorHeader
-            showFilters={showFilters}
-            activeFilterCount={filters.activeFilterCount}
-            ano={filters.anoExibido}
-            onToggleFilters={() => setShowFilters((visible) => !visible)}
+         <PageHeader
+            icon={GiJoystick}
+            section="Instrução"
+            title="Simulador de Voo"
          >
-            <SimuladorFilterPanel
-               ano={filters.anoExibido}
-               yearOptions={filters.yearOptions}
-               filterPiloto={filters.filterPiloto}
-               onAnoChange={filters.handleAnoChange}
-               onPilotoChange={filters.setFilterPiloto}
-            />
-         </SimuladorHeader>
+            <PermBased resource="estatistica.etapas" requiredPerm="create">
+               {/* a sessão nova precisa cair no ano exibido na listagem */}
+               <HeaderAction
+                  href={`/instrucao/simulador/missao/nova?ano=${filters.anoExibido}`}
+                  icon={HiPlus}
+                  label="Nova Dupla"
+               />
+            </PermBased>
+         </PageHeader>
+
+         <div className="flex items-center gap-2 rounded border border-slate-200 bg-white p-2 shadow-sm">
+            <div className="relative min-w-0 flex-1 sm:max-w-80">
+               <Input
+                  ref={buscaRef}
+                  icon={HiSearch}
+                  aria-label="Buscar piloto"
+                  placeholder="Nome ou trigrama"
+                  value={filters.filterPiloto}
+                  onChange={(e) => filters.setFilterPiloto(e.target.value)}
+                  className="h-[34px] pr-8"
+               />
+               {filters.filterPiloto && (
+                  <button
+                     type="button"
+                     aria-label="Limpar busca"
+                     onClick={() => {
+                        filters.setFilterPiloto("");
+                        buscaRef.current?.focus();
+                     }}
+                     className="focus-visible:outline-primary-500 absolute top-1/2 right-1 grid size-6 -translate-y-1/2 place-items-center rounded text-gray-500 hover:text-gray-800 focus-visible:outline-2"
+                  >
+                     <HiX aria-hidden className="size-4" />
+                  </button>
+               )}
+            </div>
+            <div className="w-24 shrink-0">
+               <NativeSelect
+                  aria-label="Ano"
+                  value={filters.anoExibido}
+                  onChange={(e) => filters.handleAnoChange(e.target.value)}
+                  className="h-[34px]"
+               >
+                  {filters.yearOptions.map((ano) => (
+                     <option key={ano} value={ano}>
+                        {ano}
+                     </option>
+                  ))}
+               </NativeSelect>
+            </div>
+         </div>
 
          <PermBased resource="estatistica.etapas" requiredPerm="update">
             <EtapasPendentesAlert
@@ -54,16 +98,6 @@ export default function SimuladorPage() {
                itemLabel={SESSAO_LABEL}
             />
          </PermBased>
-
-         <ActiveFilterTags
-            ano={filters.anoExibido}
-            anoActive={filters.anoActive}
-            piloto={filters.filterPiloto}
-            pilotoActive={filters.pilotoActive}
-            onRemoveAno={filters.removeAnoFilter}
-            onRemovePiloto={filters.removePilotoFilter}
-            onClearAll={filters.clearFilters}
-         />
 
          {filters.isError &&
             (filters.hasDuplas ? (
@@ -87,31 +121,34 @@ export default function SimuladorPage() {
          {!carregando &&
             (!filters.isError || filters.hasDuplas) &&
             filters.totalDuplas === 0 && (
-               <div className="flex h-64 flex-col items-center justify-center rounded border border-gray-200 bg-white px-4 text-center shadow-sm">
-                  <div className="mb-4 rounded-full bg-gray-100 p-4">
-                     <MdFlightTakeoff className="h-12 w-12 text-gray-400" />
-                  </div>
-                  <p className="mb-2 text-base font-semibold text-gray-900">
-                     {filters.listaFiltrada
+               <EmptyState
+                  icon={MdFlightTakeoff}
+                  title={
+                     filters.listaFiltrada
                         ? "Nenhuma dupla encontrada"
-                        : "Nenhuma dupla disponível"}
-                  </p>
-                  <p className="max-w-md text-xs text-gray-500">
-                     {filters.listaFiltrada
+                        : "Nenhuma dupla disponível"
+                  }
+                  description={
+                     filters.listaFiltrada
                         ? "Não foram encontrados resultados com os filtros aplicados."
-                        : "Crie uma nova dupla para registrar a primeira sessão de simulador."}
-                  </p>
-                  {filters.hasActiveFilters && (
-                     <Button
-                        color="light"
-                        size="xs"
-                        onClick={filters.clearFilters}
-                        className="mt-3"
-                     >
-                        Limpar filtros
-                     </Button>
-                  )}
-               </div>
+                        : "Crie uma nova dupla para registrar a primeira sessão de simulador."
+                  }
+                  action={
+                     filters.hasActiveFilters && (
+                        <Button
+                           variant="outline"
+                           size="xs"
+                           onClick={() => {
+                              filters.clearFilters();
+                              // o botão sai da tela com o estado vazio
+                              buscaRef.current?.focus();
+                           }}
+                        >
+                           Limpar filtros
+                        </Button>
+                     )
+                  }
+               />
             )}
 
          {filters.duplas.length > 0 && (

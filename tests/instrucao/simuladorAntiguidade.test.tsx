@@ -6,15 +6,12 @@ import {
    sortPilotos,
 } from "@/app/(home)/instrucao/simulador/helpers/sessoes";
 import { useSimuladorDuplas } from "@/app/(home)/instrucao/simulador/hooks/useSimuladorDuplas";
-import PilotSearchDropdown from "@/app/(home)/instrucao/simulador/components/PilotSearchDropdown";
+import { PilotoSessao } from "@/app/(home)/instrucao/simulador/components/PilotoSessao";
 import type { DuplaPilot } from "@/app/(home)/instrucao/simulador/types";
 import type { EtapaItem } from "services/routes/estatistica/etapas";
 
 const mocks = vi.hoisted(() => ({ data: [] as unknown[] }));
 vi.mock("@/hooks/queries", () => ({ useEtapas: () => ({ data: mocks.data }) }));
-vi.mock("@/hooks/queries/useTrips", () => ({
-   useTrips: () => ({ data: { items: [] }, isLoading: false }),
-}));
 const piloto = (
    trip_id: number,
    ant: number,
@@ -54,9 +51,9 @@ describe("antiguidade no simulador", () => {
    });
    it("exibe pilotos por antiguidade e fixa a função a bordo em 1P", () => {
       render(
-         <PilotSearchDropdown
+         <PilotoSessao
             pilots={[piloto(1, 4), { ...piloto(9, 1), func_bordo: "2P" }]}
-            showSearch
+            erro={false}
             onAdd={vi.fn()}
             onRemove={vi.fn()}
          />

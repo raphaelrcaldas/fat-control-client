@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { HiMenuAlt2 } from "react-icons/hi";
 
 import {
    useMissaoDraft,
@@ -11,22 +10,19 @@ import { selectEtapaTotals } from "../context/selectors";
 import { isDirty } from "../context/serialization";
 import { useVoltar } from "@/hooks/useVoltar";
 import { useToast } from "@/app/context/toast";
-import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import {
-   Dialog,
-   DialogContent,
-   DialogHeader,
-   DialogTitle,
-} from "@/components/ui/dialog";
 import { useMissaoActions } from "../hooks/useMissaoActions";
 import { useConfirmDialog } from "../hooks/useConfirmDialog";
 import { useSaveShortcut } from "../hooks/useSaveShortcut";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
-import { MissaoEditorLayout } from "./MissaoEditorLayout";
+import {
+   focarConteudoSePerdido,
+   MissaoEditorLayout,
+} from "./MissaoEditorLayout";
 import { MissaoHeader } from "./MissaoHeader";
 import { MissaoSidebar, type SidebarEtapa } from "./MissaoSidebar";
+import { MissaoSidebarPainel } from "./MissaoSidebarPainel";
 import { EmptyEtapaPlaceholder } from "./EmptyEtapaPlaceholder";
 import { EtapaContent } from "./EtapaContent";
 import { EtapaStatusBadge } from "./EtapaStatusBadge";
@@ -44,11 +40,6 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
    // Painel de etapas nas telas < lg (no desktop a sidebar é fixa)
    const [sidebarOpen, setSidebarOpen] = useState(false);
    const contentRef = useRef<HTMLDivElement>(null);
-   // Janela que cresce para lg com o painel aberto: a coluna fixa assume
-   const abaixoDeLg = useAbaixoDe("lg");
-   useEffect(() => {
-      if (!abaixoDeLg) setSidebarOpen(false);
-   }, [abaixoDeLg]);
 
    const {
       canCreate,
@@ -73,6 +64,11 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
    // navegação é pelo router, que o guarda não intercepta.
    useUnsavedChangesGuard({ enabled: dirty });
 
+   const salvou = updateMutation.isSuccess;
+   useEffect(() => {
+      if (salvou) focarConteudoSePerdido(contentRef);
+   }, [salvou]);
+
    // Em edição sem mudanças, salvar seria um PUT redundante
    const saveDisabled = mode === "edit" && !dirty;
 
@@ -80,6 +76,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
       onSave: handleSave,
       disabled:
          saveDisabled ||
+         confirmDialog !== null ||
          saveMutation.isPending ||
          updateMutation.isPending ||
          deleteMutation.isPending,
@@ -283,19 +280,13 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                )
             }
          />
-         <Dialog open={sidebarOpen} onOpenChange={setSidebarOpen}>
-            {/* Embaixo e na largura toda até lg; o `Dialog` só faz isso
-                abaixo de md */}
-            <DialogContent className="h-[78dvh] overflow-hidden rounded-b-none md:-mx-4 md:-mb-4 md:w-auto md:max-w-none md:flex-1 md:self-end md:data-starting-style:translate-y-full md:data-starting-style:scale-100">
-               <DialogHeader className="items-center px-3.5 py-1.5">
-                  <DialogTitle className="flex h-8 items-center gap-2 text-xs font-semibold text-gray-700 sm:text-xs">
-                     <HiMenuAlt2 aria-hidden className="size-4" />
-                     Etapas da missão
-                  </DialogTitle>
-               </DialogHeader>
-               <div className="min-h-0 flex-1">{sidebarNode}</div>
-            </DialogContent>
-         </Dialog>
+         <MissaoSidebarPainel
+            open={sidebarOpen}
+            onOpenChange={setSidebarOpen}
+            titulo="Etapas da missão"
+         >
+            {sidebarNode}
+         </MissaoSidebarPainel>
          {confirmConfig && (
             <ConfirmModal
                show={confirmDialog !== null}
@@ -304,6 +295,10 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                title={confirmConfig.title}
                description={confirmConfig.message}
                confirmButtonText={confirmConfig.confirmLabel}
+               finalFocus={() => {
+                  focarConteudoSePerdido(contentRef);
+                  return true;
+               }}
                isLoading={
                   confirmDialog?.kind === "deleteMissao" &&
                   deleteMutation.isPending

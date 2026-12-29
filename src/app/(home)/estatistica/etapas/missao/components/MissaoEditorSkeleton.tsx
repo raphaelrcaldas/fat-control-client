@@ -3,21 +3,40 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
 
+import { cn } from "@/lib/utils";
+
 import { EDITOR_TOP_H } from "./MissaoEditorLayout";
 
 // Skeleton que espelha o MissaoEditorLayout:
 // sidebar (título + botão + itens de etapa) | header + seções
 
-export function MissaoEditorSkeleton() {
+export function MissaoEditorSkeleton({
+   aviso = "Carregando missão…",
+   sidebarClassName,
+   rodape,
+   children,
+}: {
+   aviso?: string;
+   sidebarClassName?: string;
+   /** Rodapé da lateral, quando depende de permissão. */
+   rodape?: ReactNode;
+   /** Cartões do conteúdo (os de Estatística por padrão). */
+   children?: ReactNode;
+}) {
    return (
       <div
          role="status"
          className="flex h-[calc(100dvh-var(--altura-topo)-(--spacing(2)))] min-h-0 animate-pulse flex-col overflow-hidden border border-slate-200 bg-gray-50 shadow md:h-[calc(100dvh-var(--altura-topo)-(--spacing(4)))]"
       >
-         <span className="sr-only">Carregando missão…</span>
+         <span className="sr-only">{aviso}</span>
          <div className="flex min-h-0 flex-1">
             {/* Sidebar */}
-            <div className="hidden h-full w-80 shrink-0 flex-col border-r border-gray-200 bg-gray-50 lg:flex">
+            <div
+               className={cn(
+                  "hidden h-full w-80 shrink-0 flex-col border-r border-gray-200 bg-gray-50 lg:flex",
+                  sidebarClassName
+               )}
+            >
                <div
                   className={clsx(
                      "flex flex-col justify-center border-b border-gray-200 bg-white py-2 pr-3 pl-4",
@@ -51,10 +70,14 @@ export function MissaoEditorSkeleton() {
                      </div>
                   ))}
                </div>
-               <div className="mt-auto flex gap-2 border-t border-gray-200 bg-white p-3">
-                  <div className="h-9 flex-1 rounded bg-slate-100" />
-                  <div className="h-9 w-28 rounded bg-slate-100" />
-               </div>
+               {rodape === undefined ? (
+                  <div className="mt-auto flex gap-2 border-t border-gray-200 bg-white p-3">
+                     <div className="h-9 flex-1 rounded bg-slate-100" />
+                     <div className="h-9 w-28 rounded bg-slate-100" />
+                  </div>
+               ) : (
+                  rodape
+               )}
             </div>
 
             {/* Header + conteúdo */}
@@ -90,12 +113,16 @@ export function MissaoEditorSkeleton() {
                </div>
                <div className="flex-1 overflow-hidden py-5">
                   <div className="@container mx-auto flex max-w-5xl flex-col gap-4">
-                     <SecaoSkeleton titulo="w-28">
-                        <DadosVooSkeleton />
-                     </SecaoSkeleton>
-                     <SecaoSkeleton titulo="w-40">
-                        <div className="h-24 rounded bg-slate-100" />
-                     </SecaoSkeleton>
+                     {children ?? (
+                        <>
+                           <SecaoSkeleton titulo="w-28">
+                              <DadosVooSkeleton />
+                           </SecaoSkeleton>
+                           <SecaoSkeleton titulo="w-40">
+                              <div className="h-24 rounded bg-slate-100" />
+                           </SecaoSkeleton>
+                        </>
+                     )}
                   </div>
                </div>
             </div>
@@ -104,7 +131,7 @@ export function MissaoEditorSkeleton() {
    );
 }
 
-function SecaoSkeleton({
+export function SecaoSkeleton({
    titulo,
    children,
 }: {
@@ -124,7 +151,7 @@ function SecaoSkeleton({
    );
 }
 
-function CampoSkeleton({
+export function CampoSkeleton({
    className,
    controle = "h-8.5",
 }: {

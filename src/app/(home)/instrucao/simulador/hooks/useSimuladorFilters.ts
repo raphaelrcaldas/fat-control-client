@@ -69,13 +69,6 @@ export function useSimuladorFilters() {
 
    const clearFilters = () => escolherAnoSemPiloto(String(currentYear));
 
-   const removeAnoFilter = () => escolherAno(String(currentYear));
-
-   const removePilotoFilter = () => {
-      limparPiloto();
-      updateParams({ piloto: undefined });
-   };
-
    const duplaState = useSimuladorDuplas(anoUrl);
 
    // Ao limpar o campo (inclusive numa troca de ano), remove o filtro sem
@@ -107,9 +100,8 @@ export function useSimuladorFilters() {
 
    // "Tem filtro" pelo que o operador vê (ano escolhido, texto do campo), não
    // pela URL, que só chega no commit.
-   const anoActive = anoExibidoNum !== currentYear;
-   const pilotoActive = filterPiloto.trim().length > 0;
-   const activeFilterCount = (anoActive ? 1 : 0) + (pilotoActive ? 1 : 0);
+   const hasActiveFilters =
+      anoExibidoNum !== currentYear || filterPiloto.trim().length > 0;
 
    // A lista em tela foi filtrada, pelo ano da URL comitada (a consulta) e pelo
    // termo aplicado: é isso que as duplas, ou a falta delas, representam.
@@ -128,19 +120,13 @@ export function useSimuladorFilters() {
       hasDuplas: duplaState.duplas.length > 0,
       anoUrl,
       anoExibido: anoExibidoNum,
-      currentYear,
       yearOptions,
       filterPiloto,
       setFilterPiloto,
       handleAnoChange,
-      removeAnoFilter,
-      removePilotoFilter,
       clearFilters,
-      activeFilterCount,
-      hasActiveFilters: activeFilterCount > 0,
+      hasActiveFilters,
       listaFiltrada,
-      anoActive,
-      pilotoActive,
       totalDuplas: matched.length,
       isRefetching: !duplaState.isLoading && duplaState.isFetching,
    };

@@ -19,7 +19,7 @@ function DuplaCardSkeleton() {
             {/* Periodo, observacao, dupla, total e chevron — a mesma ordem
                 do cabecalho real. */}
             <Bar className="hidden h-4 w-20 shrink-0 bg-slate-100 sm:block" />
-            <Bar className="h-5 w-28 shrink rounded-full sm:w-40" />
+            <Bar className="h-5.5 w-28 shrink rounded-full sm:w-40" />
             <Bar className="h-5 min-w-0 flex-1" />
             <Bar className="h-5 w-14 shrink-0 bg-slate-100" />
             <Bar className="h-4 w-4 shrink-0 bg-slate-100" />

@@ -24,7 +24,7 @@ interface OrdensInstrucaoSectionProps {
 
 // O `Select` comum tem cara de filtro (fundo colorido quando preenchido): no
 // formulário ele é um campo como os outros
-const campoSelectClass =
+export const campoSelectClass =
    "border-input bg-background hover:bg-gray-50 aria-invalid:bg-red-50 aria-invalid:text-red-900";
 
 // Cor por regime: D amarelo, N azul-escuro, V (NVG) verde. Selecionado =
@@ -57,6 +57,43 @@ const REGIMES = [
       inativo: "text-green-700 hover:bg-green-50",
    },
 ] as const;
+
+/** Escolha do regime da OI (D, N ou NVG). */
+export function RegimeToggle({
+   value,
+   onChange,
+   labelledBy,
+}: {
+   value: DraftOIItem["reg"];
+   onChange: (reg: DraftOIItem["reg"]) => void;
+   labelledBy: string;
+}) {
+   return (
+      <div
+         role="group"
+         aria-labelledby={labelledBy}
+         className="flex h-8.5 rounded border border-gray-300"
+      >
+         {REGIMES.map(({ v, l, nome, ativo, inativo }) => (
+            <button
+               key={v}
+               type="button"
+               aria-pressed={value === v}
+               aria-label={nome}
+               title={nome}
+               onClick={() => onChange(v)}
+               className={clsx(
+                  "focus-visible:outline-primary-500 flex flex-1 items-center justify-center px-3 text-xs font-bold first:rounded-l-[3px] last:rounded-r-[3px] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1",
+                  value === v ? ativo : clsx("bg-white", inativo),
+                  v !== "d" && "border-l border-gray-300"
+               )}
+            >
+               {l}
+            </button>
+         ))}
+      </div>
+   );
+}
 
 /** O que falta preencher numa OI, na ordem dos campos. */
 function faltando(oi: DraftOIItem): string[] {
@@ -221,7 +258,7 @@ function OiRow({
    const id = useId();
 
    return (
-      <div className="relative grid grid-cols-2 items-end gap-3 border border-gray-200 bg-white p-2.5 pr-9 shadow-sm @xl:grid-cols-[minmax(0,3fr)_minmax(6.5rem,1fr)_auto_5.5rem_auto] @xl:gap-2 @xl:pr-3.5">
+      <div className="relative grid grid-cols-2 items-end gap-3 border border-gray-200 bg-white p-2.5 pr-9 shadow-sm @xl:grid-cols-[minmax(0,3fr)_minmax(6.5rem,1fr)_auto_6rem_auto] @xl:gap-2 @xl:pr-3.5">
          {/* Esforço Aéreo */}
          <div className="col-span-2 flex flex-col text-left @xl:col-span-1">
             <Label htmlFor={`${id}-esf`} className={fieldLabelClass}>
@@ -284,29 +321,11 @@ function OiRow({
             >
                Regime
             </Label>
-            <div
-               role="group"
-               aria-labelledby={`${id}-reg`}
-               className="flex h-8.5 overflow-hidden rounded border border-gray-300"
-            >
-               {REGIMES.map(({ v, l, nome, ativo, inativo }) => (
-                  <button
-                     key={v}
-                     type="button"
-                     aria-pressed={item.reg === v}
-                     aria-label={nome}
-                     title={nome}
-                     onClick={() => onChange({ reg: v })}
-                     className={clsx(
-                        "flex flex-1 items-center justify-center px-3 text-xs font-bold focus:outline-none",
-                        item.reg === v ? ativo : clsx("bg-white", inativo),
-                        v !== "d" && "border-l border-gray-300"
-                     )}
-                  >
-                     {l}
-                  </button>
-               ))}
-            </div>
+            <RegimeToggle
+               value={item.reg}
+               onChange={(reg) => onChange({ reg })}
+               labelledBy={`${id}-reg`}
+            />
          </div>
          {/* Tempo */}
          <div className="flex flex-col text-left">

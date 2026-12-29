@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Badge, Button, Table, TableBody } from "flowbite-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody } from "@/components/ui/table";
 import {
    HiCalendar,
    HiChevronDown,
@@ -146,7 +148,7 @@ export function DuplaCard({
                    a exclusao passa a ser do editor, sessao a sessao. */}
                {!hasSessoes && (
                   <>
-                     <Badge color="warning" size="sm" className="shrink-0">
+                     <Badge className="shrink-0 bg-yellow-100 text-sm text-yellow-800">
                         SEM SESSÕES
                      </Badge>
                      <PermBased
@@ -182,28 +184,20 @@ export function DuplaCard({
                   {/* overflow-hidden corta o conteudo durante a animacao; a
                       rolagem horizontal da tabela fica na camada de dentro. */}
                   <div className="overflow-hidden">
-                     <div className="overflow-x-auto border-t border-slate-200">
-                        <Table
-                           hoverable
-                           className="text-center"
-                           theme={{
-                              root: { base: "text-xs" },
-                              body: {
-                                 cell: { base: "px-1 py-0.5 align-middle" },
-                              },
-                           }}
-                        >
-                           <TableBody className="divide-y">
-                              {ordenadas.map((etapa) => (
-                                 <SessaoRow
-                                    key={etapa.id}
-                                    etapa={etapa}
-                                    onClick={handleSessaoClick}
-                                 />
-                              ))}
-                           </TableBody>
-                        </Table>
-                     </div>
+                     <Table
+                        containerClassName="border-t border-slate-200"
+                        className="text-center [--cell-px:--spacing(1)] [&_td]:py-0.5 [&_td]:align-middle"
+                     >
+                        <TableBody>
+                           {ordenadas.map((etapa) => (
+                              <SessaoRow
+                                 key={etapa.id}
+                                 etapa={etapa}
+                                 onClick={handleSessaoClick}
+                              />
+                           ))}
+                        </TableBody>
+                     </Table>
                   </div>
                </div>
             ) : (
@@ -212,7 +206,7 @@ export function DuplaCard({
                   <p className="text-xs">Nenhuma sessão registrada</p>
                   {podeAdicionar && (
                      <Button
-                        color="light"
+                        variant="outline"
                         size="xs"
                         onClick={() =>
                            router.push(
@@ -220,7 +214,7 @@ export function DuplaCard({
                            )
                         }
                      >
-                        <HiPlus className="mr-2 h-4 w-4" />
+                        <HiPlus aria-hidden />
                         Adicionar primeira sessão
                      </Button>
                   )}

@@ -1,68 +1,60 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { MAX_PILOTOS } from "../../types";
-import type { SimuladorEtapaForm } from "../hooks/useSimuladorMissaoDraft";
-import PilotSearchDropdown from "../../components/PilotSearchDropdown";
-import SessaoDadosFields from "../../components/SessaoDadosFields";
-import SessaoOrdemInstrucaoFields from "../../components/SessaoOrdemInstrucaoFields";
-import { SessaoPreFilledBanner } from "../../components/SessaoPreFilledBanner";
+import { useState, type ReactNode } from "react";
+import { EtapaSectionCard } from "@/app/(home)/estatistica/etapas/missao/components/EtapaSectionCard";
+import { PreFilledBanner } from "@/app/(home)/estatistica/etapas/missao/components/PreFilledBanner";
+import { PilotoSessao } from "../../components/PilotoSessao";
+import SessaoDadosFields, {
+   type SessaoDadosForm,
+} from "../../components/SessaoDadosFields";
+import SessaoOrdemInstrucaoFields, {
+   type SessaoOrdemForm,
+} from "../../components/SessaoOrdemInstrucaoFields";
+import type { Bloqueio } from "../../helpers/bloqueio";
+import type { SessaoForm } from "../../hooks/useSessaoForm";
 
-export const SESSAO_FORM_ID = "simulador-sessao-form";
-
-function FormDataSkeleton() {
-   return (
-      <div
-         role="status"
-         aria-label="Carregando dados do formulário"
-         className="animate-pulse space-y-3"
-      >
-         <div className="h-24 rounded border border-slate-200 bg-white shadow-sm" />
-         <div className="h-40 rounded border border-slate-200 bg-white shadow-sm" />
-         <div className="h-24 rounded border border-slate-200 bg-white shadow-sm" />
-      </div>
-   );
-}
-
+/** As seções da sessão, comuns à edição e à nova dupla. */
 export function SimuladorSessaoForm({
    form,
+   erros,
    disabled,
-   preFilled,
-   onSubmit,
+   preFilled = false,
+   depoisDoPiloto,
 }: {
-   form: SimuladorEtapaForm;
+   form: SessaoDadosForm &
+      SessaoOrdemForm &
+      Pick<SessaoForm, "sessionPilots" | "addPilot" | "removePilot">;
+   /** O que um salvar recusado apontou nesta sessão. */
+   erros: Bloqueio[];
    disabled: boolean;
-   preFilled: boolean;
-   onSubmit: (event: FormEvent) => void;
+   preFilled?: boolean;
+   depoisDoPiloto?: ReactNode;
 }) {
    const [bannerDismissed, setBannerDismissed] = useState(false);
-   if (form.isLoadingData) return <FormDataSkeleton />;
    return (
-      <form id={SESSAO_FORM_ID} onSubmit={onSubmit}>
-         <fieldset disabled={disabled} className="min-w-0 space-y-3">
-            <SessaoPreFilledBanner
-               visible={preFilled && !bannerDismissed}
-               onDismiss={() => setBannerDismissed(true)}
+      // Sem `<form>`: salvar é do cabeçalho e do Ctrl+S
+      <fieldset disabled={disabled} className="min-w-0 space-y-4">
+         {/* Sem ele, campos já populados parecem dados salvos */}
+         <PreFilledBanner
+            message="Pré-preenchido com a sessão anterior — confira a data e informe os horários."
+            visible={preFilled && !bannerDismissed}
+            onDismiss={() => setBannerDismissed(true)}
+         />
+         <EtapaSectionCard title="Piloto da sessão">
+            <PilotoSessao
+               pilots={form.sessionPilots}
+               onAdd={form.addPilot}
+               onRemove={form.removePilot}
+               erro={erros.includes("pilotos")}
             />
-            <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-               <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-xs font-semibold text-slate-800">
-                     Tripulação da sessão
-                  </h2>
-                  <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                     {form.sessionPilots.length} / {MAX_PILOTOS}
-                  </span>
-               </div>
-               <PilotSearchDropdown
-                  pilots={form.sessionPilots}
-                  onAdd={form.addPilot}
-                  onRemove={form.removePilot}
-                  showSearch
-               />
-            </div>
-            <SessaoDadosFields form={form} />
-            <SessaoOrdemInstrucaoFields form={form} />
-         </fieldset>
-      </form>
+         </EtapaSectionCard>
+         {depoisDoPiloto}
+         <EtapaSectionCard title="Dados do voo">
+            <SessaoDadosFields form={form} erros={erros} />
+         </EtapaSectionCard>
+         <EtapaSectionCard title="Ordem de instrução">
+            <SessaoOrdemInstrucaoFields form={form} erros={erros} />
+         </EtapaSectionCard>
+      </fieldset>
    );
 }

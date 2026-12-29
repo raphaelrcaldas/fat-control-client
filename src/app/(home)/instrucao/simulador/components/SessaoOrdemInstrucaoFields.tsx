@@ -1,8 +1,17 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { Select } from "flowbite-react";
-import Field from "./Field";
-import type { SessaoForm } from "../hooks/useSessaoForm";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { StaleNotice } from "@/components/ui/StaleNotice";
+import {
+   errorId,
+   fieldLabelClass,
+   FormField,
+} from "@/app/(home)/estatistica/etapas/missao/components/FormField";
+import {
+   campoSelectClass,
+   RegimeToggle,
+} from "@/app/(home)/estatistica/etapas/missao/components/OrdensInstrucaoSection";
+import type { Bloqueio } from "../helpers/bloqueio";
+import type { SessaoForm } from "../hooks/useSessaoForm";
 
 export type SessaoOrdemForm = Pick<
    SessaoForm,
@@ -20,70 +29,59 @@ export type SessaoOrdemForm = Pick<
 
 export default function SessaoOrdemInstrucaoFields({
    form,
+   erros,
 }: {
    form: SessaoOrdemForm;
+   erros: Bloqueio[];
 }) {
-   const {
-      tipoMissaoId,
-      setTipoMissaoId,
-      tiposMissaoData,
-      reg,
-      setReg,
-      smlEsfAer,
-      isDataError,
-      dataErrorMessage,
-      retryLoadingData,
-      isRefetchingData,
-   } = form;
+   const { tipoMissaoId, tiposMissaoData, smlEsfAer, isDataError } = form;
+   const erroTipo = erros.includes("tipo")
+      ? "Informe o tipo de missão"
+      : undefined;
 
    return (
-      <div className="space-y-3 rounded border border-slate-200 bg-gray-50 p-3.5 shadow-sm">
+      <div className="space-y-3">
          {isDataError && (
             <StaleNotice
                role="alert"
-               message={dataErrorMessage}
-               onRetry={() => void retryLoadingData()}
-               retrying={isRefetchingData}
+               message={form.dataErrorMessage}
+               onRetry={() => void form.retryLoadingData()}
+               retrying={form.isRefetchingData}
             />
          )}
-         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field id="ses-tipo-missao" label="Tipo de Missão">
+         <div className="grid grid-cols-1 items-start gap-3 @xl:grid-cols-[minmax(0,3fr)_minmax(6.5rem,2fr)_auto]">
+            <FormField label="Esforço Aéreo">
+               <p className="flex h-[34px] items-center truncate rounded border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600">
+                  {smlEsfAer?.descricao ?? "—"}
+               </p>
+            </FormField>
+            <FormField label="Tipo Missão" htmlFor="ses-tipo" error={erroTipo}>
                <Select
-                  id="ses-tipo-missao"
-                  value={tipoMissaoId ?? ""}
-                  onChange={(e) => setTipoMissaoId(Number(e.target.value))}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-               >
-                  {(tiposMissaoData ?? []).map((t) => (
-                     <option key={t.id} value={t.id}>
-                        {t.cod} — {t.desc}
-                     </option>
-                  ))}
-               </Select>
-            </Field>
-            <Field id="ses-reg" label="Regime">
-               <Select
-                  id="ses-reg"
-                  value={reg}
-                  onChange={(e) => setReg(e.target.value as "d" | "n" | "v")}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-               >
-                  <option value="d">Diurno</option>
-                  <option value="n">Noturno</option>
-                  <option value="v">NVG</option>
-               </Select>
-            </Field>
+                  id="ses-tipo"
+                  label="Tipo Missão"
+                  options={(tiposMissaoData ?? []).map((t) => ({
+                     value: String(t.id),
+                     label: `${t.cod} - ${t.desc}`,
+                  }))}
+                  value={tipoMissaoId ? String(tipoMissaoId) : ""}
+                  onChange={(v) => form.setTipoMissaoId(v ? Number(v) : null)}
+                  semLimpar
+                  aria-invalid={erroTipo ? true : undefined}
+                  aria-describedby={erroTipo ? errorId("ses-tipo") : undefined}
+                  className={campoSelectClass}
+               />
+            </FormField>
+            <div>
+               <Label id="ses-reg" className={fieldLabelClass}>
+                  Regime
+               </Label>
+               <RegimeToggle
+                  value={form.reg}
+                  onChange={form.setReg}
+                  labelledBy="ses-reg"
+               />
+            </div>
          </div>
-         {smlEsfAer && (
-            <p className="text-xs text-slate-600">
-               Esforço Aéreo:{" "}
-               <span className="font-mono font-medium text-slate-700">
-                  {smlEsfAer.descricao}
-               </span>
-            </p>
-         )}
       </div>
    );
 }

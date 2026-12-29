@@ -56,16 +56,13 @@ const HOJE = new Date(2028, 5, 15, 12);
 const ANO_ATUAL = "2028";
 const ANO_ANTIGO = "2027";
 
-const piloto = () => screen.getByLabelText("Piloto") as HTMLInputElement;
+const piloto = () => screen.getByLabelText("Buscar piloto") as HTMLInputElement;
 const ano = () => screen.getByLabelText("Ano") as HTMLSelectElement;
 const agir = (fn: () => void | Promise<void>) => act(async () => fn());
 const digitar = (el: HTMLElement, value: string) =>
    agir(() => void fireEvent.change(el, { target: { value } }));
 const avancar = (ms: number) => agir(() => void vi.advanceTimersByTime(ms));
 const ultimaQuery = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
-const contador = () =>
-   screen.getByRole("button", { name: /Filtros/ }).textContent;
-
 beforeEach(() => {
    reiniciar(`ano=${ANO_ATUAL}`);
    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
@@ -122,16 +119,16 @@ describe("simulador — Limpar com a navegação pendente", () => {
       render(<SimuladorPage />);
       expect(ano().value).toBe(ANO_ANTIGO);
       expect(piloto().value).toBe("abc");
-      expect(contador()).toContain("2");
 
       await agir(() => {
-         fireEvent.click(screen.getByRole("button", { name: "Limpar todos" }));
+         fireEvent.click(
+            screen.getByRole("button", { name: "Limpar filtros" })
+         );
       });
 
       // A URL ainda não comitou: o que o operador vê já é o estado limpo.
       expect(ano().value).toBe(ANO_ATUAL);
       expect(piloto().value).toBe("");
-      expect(contador()).not.toMatch(/\d/);
       expect(escritas).toHaveLength(1);
       expect(ultimaQuery().get("ano")).toBe(ANO_ATUAL);
       expect(ultimaQuery().has("piloto")).toBe(false);
@@ -139,20 +136,6 @@ describe("simulador — Limpar com a navegação pendente", () => {
       await comitarEAguardar();
       expect(ano().value).toBe(ANO_ATUAL);
       expect(piloto().value).toBe("");
-   });
-
-   it("o contador acende pelo ano escolhido, sem esperar a URL", async () => {
-      render(<SimuladorPage />);
-      expect(contador()).not.toMatch(/\d/);
-
-      await agir(
-         () => void fireEvent.change(ano(), { target: { value: ANO_ANTIGO } })
-      );
-      expect(contador()).toContain("1");
-
-      await comitarEAguardar();
-      expect(ano().value).toBe(ANO_ANTIGO);
-      expect(contador()).toContain("1");
    });
 
    it("trocar o ano pelo select apaga o piloto na hora, na mesma escrita", async () => {
@@ -168,17 +151,18 @@ describe("simulador — Limpar com a navegação pendente", () => {
       expect(ultimaQuery().has("piloto")).toBe(false);
    });
 
-   it("remover o chip do ano mantém o piloto", async () => {
+   it("o X limpa a busca, mantém o ano e devolve o foco ao campo", async () => {
       reiniciar(`ano=${ANO_ANTIGO}&piloto=abc`);
       render(<SimuladorPage />);
 
       await agir(() => {
-         fireEvent.click(
-            screen.getByRole("button", { name: "Remover filtro de ano" })
-         );
+         fireEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
       });
-      expect(ano().value).toBe(ANO_ATUAL);
-      expect(piloto().value).toBe("abc");
-      expect(ultimaQuery().get("piloto")).toBe("abc");
+      expect(piloto().value).toBe("");
+      expect(document.activeElement).toBe(piloto());
+      await avancar(350);
+      expect(ultimaQuery().has("piloto")).toBe(false);
+      expect(ultimaQuery().get("ano")).toBe(ANO_ANTIGO);
+      expect(ano().value).toBe(ANO_ANTIGO);
    });
 });
