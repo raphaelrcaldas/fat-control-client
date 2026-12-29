@@ -41,6 +41,11 @@ export const ROLE_THEMES: Record<string, RoleTheme> = {
       text: "text-orange-700 dark:text-orange-300",
       label: "Operações Básico",
    },
+   chefe_op: {
+      bg: "bg-orange-100 dark:bg-orange-900/40",
+      text: "text-orange-700 dark:text-orange-300",
+      label: "Chefe de Operações",
+   },
    dout_avancado: {
       bg: "bg-green-100 dark:bg-green-900/40",
       text: "text-green-700 dark:text-green-300",
