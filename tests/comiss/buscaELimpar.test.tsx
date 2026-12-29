@@ -31,12 +31,21 @@ vi.mock("@/app/context/auth", () => ({
    useAuth: () => ({ roles: ["admin"] }),
 }));
 
-import { ListaPage } from "@/app/(home)/cegep/comiss/listaPage";
+import ComissPage from "@/app/(home)/cegep/comiss/page";
+
+/** Largura da janela: `false` é abaixo dos breakpoints, com os filtros em painel. */
+let largo = true;
 
 let client: QueryClient;
 
 beforeEach(() => {
    reiniciar();
+   largo = true;
+   vi.stubGlobal("matchMedia", () => ({
+      matches: largo,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }));
    vi.stubGlobal(
       "fetch",
       vi.fn(
@@ -63,24 +72,46 @@ afterEach(() => {
    vi.useRealTimers();
 });
 
-async function abrir() {
-   render(
-      <QueryClientProvider client={client}>
-         <ListaPage />
-      </QueryClientProvider>
-   );
-   // O botão de Filtros nomeia a situação vigente: o nome muda com os recortes.
-   fireEvent.click(screen.getByRole("button", { name: /^Filtros: / }));
-}
-
 // `act` assíncrono: o consumidor da URL suspende enquanto a transição está
 // pendente e o `act` síncrono deixaria o render seguinte para depois.
 const agir = (fn: () => void) => act(async () => fn());
-const busca = () => screen.getByLabelText("Militar") as HTMLInputElement;
-const tipo = () => screen.getByLabelText("Tipo") as HTMLSelectElement;
+const busca = () =>
+   screen.getByRole("searchbox", {
+      name: "Buscar militar",
+      hidden: true,
+   }) as HTMLInputElement;
+const seletor = (nome: string) =>
+   screen.getByRole("combobox", { name: new RegExp(`^${nome}`), hidden: true });
+// O botão do celular: resumo da situação e contagem dos demais filtros.
 const botaoFiltros = () =>
-   screen.getByRole("button", { name: /^Filtros: / }) as HTMLButtonElement;
+   screen.getByRole("button", { name: /^Filtros:/, hidden: true });
 const query = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
+const fechados = () =>
+   screen.getByRole("radio", { name: "Fechados" }) as HTMLInputElement;
+/** Abre o seletor e marca a opção (o item só aceita o clique que começou nele). */
+async function escolher(campo: string, opcao: string) {
+   await agir(() => void fireEvent.click(seletor(campo)));
+   await agir(() => {
+      const item = screen.getByRole("option", { name: opcao });
+      fireEvent.pointerDown(item, { pointerType: "mouse" });
+      fireEvent.click(item);
+   });
+}
+
+function montar() {
+   render(
+      <QueryClientProvider client={client}>
+         <ComissPage />
+      </QueryClientProvider>
+   );
+}
+
+/** Celular, com o painel de filtros aberto. */
+async function abrir() {
+   largo = false;
+   montar();
+   await agir(() => void fireEvent.click(botaoFiltros()));
+}
 
 describe("cegep/comiss — busca com a navegação pendente", () => {
    beforeEach(() => {
@@ -129,110 +160,94 @@ describe("cegep/comiss — busca com a navegação pendente", () => {
 });
 
 describe("cegep/comiss — contador e Limpar pelo exibido", () => {
+   const limpar = () =>
+      screen.getByRole("button", { name: "Limpar" }) as HTMLButtonElement;
+
    it("escolher o tipo acende o contador de filtros na hora", async () => {
       await abrir();
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Abertos"
-      );
+      expect(botaoFiltros().textContent).toBe("Filtros: Abertos");
 
-      await agir(
-         () => void fireEvent.change(tipo(), { target: { value: "periodo" } })
-      );
+      await escolher("Tipo", "Período");
 
       // A URL ainda não comitou.
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Abertos, mais 1"
-      );
+      expect(botaoFiltros().textContent).toBe("Filtros: Abertos1");
       expect(query().get("tipo")).toBe("periodo");
    });
 
-   it("trocar a situação reflete no botão de Filtros na hora", async () => {
+   it("trocar a situação reflete no botão na hora, sem contar duas vezes", async () => {
       await abrir();
 
-      await agir(
-         () =>
-            void fireEvent.click(
-               screen.getByRole("radio", { name: "Fechados" })
-            )
-      );
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Fechados"
-      );
+      await agir(() => void fireEvent.click(fechados()));
+      expect(botaoFiltros().textContent).toBe("Filtros: Fechados");
+      expect(limpar().disabled).toBe(false);
    });
 
    it("Limpar zera campo, selects e contador na hora, numa só escrita", async () => {
       reiniciar("status=fechado&tipo=periodo&modulo=sim&search=abc");
       await abrir();
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Fechados, mais 3"
-      );
+      expect(botaoFiltros().textContent).toBe("Filtros: Fechados2");
       expect(busca().value).toBe("abc");
 
-      await agir(
-         () =>
-            void fireEvent.click(screen.getByRole("button", { name: "Limpar" }))
-      );
+      await agir(() => void fireEvent.click(limpar()));
 
       // A URL ainda não comitou: o que o operador vê já é o estado limpo.
-      expect(busca().value).toBe("");
-      expect(tipo().value).toBe("");
-      expect((screen.getByLabelText("Módulo") as HTMLSelectElement).value).toBe(
-         ""
-      );
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Abertos"
-      );
-      expect(screen.queryByRole("button", { name: "Limpar" })).toBeNull();
+      const conferir = () => {
+         expect(busca().value).toBe("");
+         expect(seletor("Tipo").textContent).toBe("Tipo");
+         expect(seletor("Módulo").textContent).toBe("Módulo");
+         expect(botaoFiltros().textContent).toBe("Filtros: Abertos");
+         expect(limpar().disabled).toBe(true);
+      };
+      conferir();
       expect(escritas).toHaveLength(1);
       expect(escritas[0]).toBe("/cegep/comiss");
 
       await comitarEAguardar();
-      expect(tipo().value).toBe("");
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Abertos"
-      );
+      conferir();
    });
 
    it("escolher selects e a situação e Limpar antes do commit: os controles voltam ao vazio na hora", async () => {
       await abrir();
 
-      await agir(
-         () => void fireEvent.change(tipo(), { target: { value: "periodo" } })
-      );
-      await agir(
-         () =>
-            void fireEvent.change(screen.getByLabelText("Módulo"), {
-               target: { value: "sim" },
-            })
-      );
-      await agir(
-         () =>
-            void fireEvent.click(
-               screen.getByRole("radio", { name: "Fechados" })
-            )
-      );
-      expect(tipo().value).toBe("periodo");
+      await escolher("Tipo", "Período");
+      await escolher("Módulo", "Com módulo");
+      await agir(() => void fireEvent.click(fechados()));
+      expect(seletor("Tipo").textContent).toBe("Período");
 
-      await agir(
-         () =>
-            void fireEvent.click(screen.getByRole("button", { name: "Limpar" }))
-      );
+      await agir(() => void fireEvent.click(limpar()));
 
       // As transições das escolhas seguem pendentes: o resíduo delas não pode
       // segurar os controles no valor antigo.
-      expect(tipo().value).toBe("");
-      expect((screen.getByLabelText("Módulo") as HTMLSelectElement).value).toBe(
-         ""
-      );
-      expect(
-         (screen.getByRole("radio", { name: "Abertos" }) as HTMLInputElement)
-            .checked
-      ).toBe(true);
-      expect(botaoFiltros().getAttribute("aria-label")).toBe(
-         "Filtros: Abertos"
-      );
+      expect(seletor("Tipo").textContent).toBe("Tipo");
+      expect(seletor("Módulo").textContent).toBe("Módulo");
+      expect(fechados().checked).toBe(false);
+      expect(botaoFiltros().textContent).toBe("Filtros: Abertos");
 
       await comitarEAguardar();
-      expect(tipo().value).toBe("");
+      expect(seletor("Tipo").textContent).toBe("Tipo");
+   });
+
+   it("na tela larga, 'Limpar filtros' e as etiquetas saem na hora", async () => {
+      reiniciar("status=fechado&pg=cl,cb&modulo=nao");
+      montar();
+      await agir(() => {});
+      const etiqueta = (nome: string) =>
+         screen.queryByRole("button", { name: `Remover filtro ${nome}` });
+      expect(etiqueta("Fechados")).not.toBeNull();
+      expect(etiqueta("Sem módulo")).not.toBeNull();
+      expect(
+         screen.getAllByRole("button", { name: /^Remover filtro/ })
+      ).toHaveLength(4);
+
+      await agir(
+         () =>
+            void fireEvent.click(
+               screen.getByRole("button", { name: "Limpar filtros" })
+            )
+      );
+      expect(
+         screen.queryAllByRole("button", { name: /^Remover filtro/ })
+      ).toHaveLength(0);
+      expect(escritas).toHaveLength(1);
    });
 });

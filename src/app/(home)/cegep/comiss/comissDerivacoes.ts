@@ -57,10 +57,17 @@ export function deriveComissDias(comiss: ComissList): ComissDias {
 }
 
 /** Cor da barra de progresso: cinza quando fechado, senão o estado do módulo. */
-export function progressColor(comiss: ComissList): string {
+export function progressColor(comiss: ComissList): "gray" | "red" | "green" {
    if (comiss.status === "fechado") return "gray";
    return comiss.modulo ? "green" : "red";
 }
+
+/** Classe da `progressColor` no `Progress` de `components/ui`. */
+export const COR_BARRA = {
+   gray: "bg-gray-500",
+   green: "bg-green-600",
+   red: "bg-red-600",
+} as const;
 
 /**
  * Classe da espinha (borda esquerda) da linha, na mesma regra do

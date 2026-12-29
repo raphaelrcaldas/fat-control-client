@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { HiChevronDown, HiChevronUp, HiSelector } from "react-icons/hi";
 import { cn } from "@/lib/utils";
 
@@ -71,19 +71,24 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
 /** Cabeçalho que ordena a coluna. */
 export function SortableHead({
    label,
-   coluna = label,
+   coluna,
    direction,
    onSort,
    className,
-}: {
-   label: string;
-   /** Nome para leitor de tela, quando o rótulo se repete na tabela. */
-   coluna?: string;
+}: (
+   | {
+        label: string;
+        /** Nome para leitor de tela, quando o rótulo se repete na tabela. */
+        coluna?: string;
+     }
+   | { label: ReactNode; coluna: string }
+) & {
    /** `null`: a lista não está ordenada por esta coluna. */
    direction: "asc" | "desc" | null;
    onSort: () => void;
    className?: string;
 }) {
+   const nome = coluna ?? (label as string);
    const Icon =
       direction === "asc"
          ? HiChevronUp
@@ -104,8 +109,8 @@ export function SortableHead({
          <button
             type="button"
             onClick={onSort}
-            aria-label={coluna}
-            title={`Ordenar por ${coluna.toLowerCase()}`}
+            aria-label={nome}
+            title={`Ordenar por ${nome.toLowerCase()}`}
             className="focus-visible:outline-primary-600 -my-1 inline-flex min-h-6 items-center gap-1 rounded font-[inherit] uppercase outline-none hover:text-gray-900 focus-visible:outline-[2px] focus-visible:outline-offset-[2px] focus-visible:[outline-style:solid]"
          >
             {label}

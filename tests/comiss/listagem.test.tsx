@@ -40,11 +40,16 @@ vi.mock("next/navigation", async () => {
          ),
    };
 });
-vi.mock("@/app/context/auth", () => ({
-   useAuth: () => ({ roles: ["admin"] }),
+const auth = vi.hoisted(() => ({
+   roles: ["admin"],
+   perms: [] as { resource: string; name: string }[],
+}));
+vi.mock("@/app/context/auth", () => ({ useAuth: () => auth }));
+vi.mock("@/app/context/toast", () => ({
+   useToast: () => ({ push: vi.fn() }),
 }));
 
-import { ListaPage } from "@/app/(home)/cegep/comiss/listaPage";
+import ComissPage from "@/app/(home)/cegep/comiss/page";
 
 function registro(id: number, nome: string, antiguidade: number): ComissList {
    return {
@@ -99,6 +104,13 @@ let rows: ComissList[];
 
 beforeEach(() => {
    navigation.current = new URLSearchParams();
+   auth.roles = ["admin"];
+   auth.perms = [];
+   vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }));
    requests = [];
    rows = [registro(1, "MODERNO", 20), registro(2, "ANTIGO", 1)];
    vi.stubGlobal(
@@ -140,7 +152,7 @@ afterEach(() => {
 function renderPage() {
    render(
       <QueryClientProvider client={client}>
-         <ListaPage />
+         <ComissPage />
       </QueryClientProvider>
    );
 }
@@ -160,7 +172,6 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       );
       expect(requests[0].searchParams.get("page")).toBeNull();
       expect(requests[0].searchParams.get("order_by")).toBe("militar");
-      fireEvent.click(screen.getByRole("button", { name: "Filtros: Abertos" }));
       const closed = screen.getByRole("radio", { name: "Fechados" });
       expect(screen.queryByRole("radio", { name: "Todos" })).toBeNull();
       fireEvent.click(closed);
@@ -184,9 +195,7 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       );
       expect(requests.at(-1)?.searchParams.get("search")).toBe("SILVA");
       expect(requests.at(-1)?.searchParams.get("order_by")).toBe("data_fc");
-      fireEvent.click(
-         screen.getByText("Abertura", { selector: "th span span" })
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Abertura" }));
       await waitFor(() =>
          expect(requests.at(-1)?.searchParams.get("order_by")).toBe("data_ab")
       );
@@ -203,12 +212,12 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       navigation.current = new URLSearchParams("status=fechado&page=2");
       renderPage();
       await screen.findAllByText(/MODERNO/);
-      fireEvent.click(
-         screen.getByRole("button", { name: /Filtros: Fechados/ })
+      fireEvent.change(
+         screen.getByRole("searchbox", { name: "Buscar militar" }),
+         {
+            target: { value: "NOVO" },
+         }
       );
-      fireEvent.change(screen.getByLabelText("Militar"), {
-         target: { value: "NOVO" },
-      });
       await waitFor(() =>
          expect(requests.at(-1)?.searchParams.get("search")).toBe("NOVO")
       );
@@ -242,7 +251,6 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       );
       renderPage();
       await screen.findAllByText(/MODERNO/);
-      fireEvent.click(screen.getByRole("button", { name: /Filtros: Abertos/ }));
       fireEvent.click(screen.getByRole("radio", { name: "Fechados" }));
       await waitFor(() =>
          expect(requests.at(-1)?.searchParams.get("status")).toBe("fechado")
@@ -264,9 +272,7 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       navigation.current = new URLSearchParams("status=fechado");
       renderPage();
       await screen.findAllByText(/MODERNO/);
-      fireEvent.click(
-         screen.getByText("Militar", { selector: "th span span" })
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Militar" }));
       await waitFor(() =>
          expect(requests.at(-1)?.searchParams.get("order_by")).toBe("militar")
       );
@@ -279,17 +285,13 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       navigation.current = new URLSearchParams("status=fechado");
       renderPage();
       await screen.findAllByText(/MODERNO/);
-      fireEvent.click(
-         screen.getByText("Fechamento", { selector: "th span span" })
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Fechamento" }));
       await waitFor(() =>
          expect(requests.at(-1)?.searchParams.get("direction")).toBe("asc")
       );
       expect(requests.at(-1)?.searchParams.get("order_by")).toBe("data_fc");
       expect(navigation.current.get("order_by")).toBe("data_fc");
-      fireEvent.click(
-         screen.getByText("Fechamento", { selector: "th span span" })
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Fechamento" }));
       await waitFor(() =>
          expect(navigation.current.has("order_by")).toBe(false)
       );
@@ -414,14 +416,14 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
       expect(requests.at(-1)?.searchParams.get("page")).toBe("2");
    });
 
-   it("mostra a situação, e não o total anterior, enquanto a troca de situação carrega", async () => {
+   const aba = (nome: RegExp) => screen.getByRole("tab", { name: nome });
+
+   it("mostra o total na aba só com dado atual, sem o anterior na troca de situação", async () => {
       navigation.current = new URLSearchParams("status=fechado");
       renderPage();
+      expect(aba(/^Registros/).textContent).toBe("Registros");
       await screen.findAllByText(/MODERNO/);
-      const subtitulo = () =>
-         screen.getByRole("heading", { name: "Registros" }).nextElementSibling
-            ?.textContent;
-      expect(subtitulo()).toBe("25 comissionamentos");
+      expect(aba(/^Registros/).textContent).toBe("Registros25");
       let resolve!: (value: Response) => void;
       vi.mocked(fetch).mockImplementationOnce(
          () =>
@@ -429,12 +431,9 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
                resolve = done;
             })
       );
-      fireEvent.click(
-         screen.getByRole("button", { name: /Filtros: Fechados/ })
-      );
       fireEvent.click(screen.getByRole("radio", { name: "Abertos" }));
       await waitFor(() => expect(navigation.current.has("status")).toBe(false));
-      expect(subtitulo()).toBe("Abertos");
+      expect(aba(/^Registros/).textContent).toBe("Registros");
       await act(async () => {
          resolve(
             new Response(
@@ -448,7 +447,58 @@ describe("Comissionamentos — lista completa e histórico paginado", () => {
             )
          );
       });
-      await waitFor(() => expect(subtitulo()).toBe("2 comissionamentos"));
+      await waitFor(() =>
+         expect(aba(/^Registros/).textContent).toBe("Registros2")
+      );
+   });
+
+   const novo = () =>
+      screen.queryByRole("link", { name: "Novo comissionamento" });
+
+   it("oferece o Novo só na aba Registros, e nas outras não consulta a lista", async () => {
+      navigation.current = new URLSearchParams("tab=propostas&status=fechado");
+      renderPage();
+      expect(novo()).toBeNull();
+      expect(
+         requests.filter((url) => url.pathname.endsWith("cegep/comiss/"))
+      ).toHaveLength(0);
+      fireEvent.click(aba(/^Registros/));
+      await screen.findAllByText(/MODERNO/);
+      expect(novo()?.getAttribute("href")).toBe("/cegep/comiss/new");
+      expect(navigation.current.get("status")).toBe("fechado");
+      expect(navigation.current.has("tab")).toBe(false);
+   });
+
+   it("sem permissão não oferece o Novo nem as abas, e limpa o ?tab proibido", async () => {
+      auth.roles = ["user"];
+      navigation.current = new URLSearchParams("tab=propostas");
+      renderPage();
+      await screen.findAllByText(/MODERNO/);
+      expect(novo()).toBeNull();
+      expect(screen.getAllByRole("tab")).toHaveLength(1);
+      expect(navigation.current.has("tab")).toBe(false);
+   });
+
+   it("abre o comissionamento pelo link do nome, também a partir dos chips", async () => {
+      renderPage();
+      await screen.findAllByText(/MODERNO/);
+      const linha = document.querySelector("tbody tr")!;
+      const link = linha.querySelector("a")!;
+      expect(link.getAttribute("href")).toBe("/cegep/comiss/1");
+      expect(link.textContent).toBe("3s MODERNO");
+      expect(linha.getAttribute("role")).toBeNull();
+
+      const clique = vi.fn((e: Event) => e.preventDefault());
+      link.addEventListener("click", clique);
+      fireEvent.click(linha.querySelector('[title="Período"]')!);
+      fireEvent.click(linha.querySelector('[title="Sem módulo"]')!);
+      expect(clique).toHaveBeenCalledTimes(2);
+
+      // Ctrl+clique no chip chega ao link: abre em nova aba.
+      fireEvent.click(linha.querySelector('[title="Período"]')!, {
+         ctrlKey: true,
+      });
+      expect((clique.mock.lastCall![0] as MouseEvent).ctrlKey).toBe(true);
    });
 
    it("preserva a lista e informa falha quando a atualização da página atual retorna erro", async () => {

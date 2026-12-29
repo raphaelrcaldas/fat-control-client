@@ -1,59 +1,23 @@
-import clsx from "clsx";
-import {
-   Table,
-   TableHead,
-   TableHeadCell,
-   TableBody,
-   TableRow,
-   TableCell,
-} from "flowbite-react";
-import { COMISS_TABLE_THEME } from "../comissTableTheme";
-import { FOLGA_SETA, FOLGA_SETA_ESQUERDA, TituloCurto } from "./tableComiss";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { CabecalhoComiss, RECUO_CELULAS } from "./tableComiss";
 
 const Bar = ({ className = "" }: { className?: string }) => (
    <div className={`animate-pulse rounded bg-slate-200 ${className}`} />
 );
-
-const COLUMNS = [
-   { titulo: "Militar" },
-   { titulo: "Abertura", classe: FOLGA_SETA },
-   { titulo: "Fechamento", classe: FOLGA_SETA },
-   { titulo: "Tipo" },
-   { titulo: "Progresso" },
-   {
-      titulo: <TituloCurto curto="Mód." inteiro="Módulo" />,
-      classe: FOLGA_SETA,
-   },
-   {
-      titulo: <TituloCurto curto="Prev." inteiro="Previsto" />,
-      classe: FOLGA_SETA,
-   },
-   {
-      titulo: <TituloCurto curto="Comp." inteiro="Computado" />,
-      classe: FOLGA_SETA,
-   },
-   {
-      titulo: <TituloCurto curto="Rest." inteiro="Restante" />,
-      classe: FOLGA_SETA_ESQUERDA,
-   },
-];
 
 interface TableComissSkeletonProps {
    rows?: number;
 }
 
 /**
- * Skeleton fiel à `TableComiss`: mesma moldura, mesmo cabeçalho (9 colunas),
- * mesmo tema de padding e a MESMA troca de layout no `md` — lista no mobile,
+ * Skeleton fiel à `TableComiss`: mesmo cabeçalho (9 colunas), mesmo recuo
+ * e a MESMA troca de layout no `md` — lista no mobile,
  * tabela no desktop. Espelhar só a tabela faria o celular carregar com uma
  * grade que nunca chega.
  */
 export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
    return (
-      <div
-         role="status"
-         className="overflow-hidden rounded bg-white shadow ring-1 ring-slate-200"
-      >
+      <div role="status">
          <span className="sr-only">Carregando comissionamentos…</span>
          {/* Mobile: espelha o `ComissCard` */}
          <ul aria-hidden className="divide-y divide-slate-100 md:hidden">
@@ -82,30 +46,16 @@ export function TableComissSkeleton({ rows = 18 }: TableComissSkeletonProps) {
             ))}
          </ul>
 
-         <div aria-hidden className="hidden overflow-x-auto md:block">
-            <Table striped className="text-xs" theme={COMISS_TABLE_THEME}>
-               <TableHead>
-                  <TableRow>
-                     {COLUMNS.map(({ titulo, classe }, i) => (
-                        <TableHeadCell
-                           key={i}
-                           className={
-                              i === 0
-                                 ? "bg-slate-50"
-                                 : clsx(
-                                      "bg-slate-50 text-center whitespace-nowrap",
-                                      classe
-                                   )
-                           }
-                        >
-                           {titulo}
-                        </TableHeadCell>
-                     ))}
-                  </TableRow>
-               </TableHead>
-               <TableBody className="divide-y divide-gray-200">
+         {/* `inert`: o cabeçalho tem botões, que não podem receber foco. */}
+         <div aria-hidden inert className="hidden md:block">
+            <Table
+               className={RECUO_CELULAS}
+               containerClassName="overflow-x-visible"
+            >
+               <CabecalhoComiss />
+               <TableBody className="divide-gray-200">
                   {Array.from({ length: rows }).map((_, i) => (
-                     <TableRow key={i} className="bg-white">
+                     <TableRow key={i} className="even:bg-gray-50">
                         {/* Militar — única coluna elástica, com a espinha */}
                         <TableCell className="border-l-4 border-l-slate-200">
                            <Bar className="h-4 w-33 lg:w-40" />

@@ -8,21 +8,23 @@ import {
    fireEvent,
    render,
    screen,
+   waitFor,
 } from "@testing-library/react";
 
 const m = vi.hoisted(() => ({ salvar: vi.fn(), enviando: false }));
 vi.mock("@/hooks/queries", () => ({
    useCreateComiss: () => ({ mutate: m.salvar, isPending: false }),
    useUpdateComiss: () => ({ mutate: m.salvar, isPending: m.enviando }),
+   useUserSearch: () => ({ data: undefined, refetch: vi.fn() }),
+}));
+vi.mock("@/app/(home)/hooks/usePermBased", () => ({
+   usePermBased: () => ({ hasPerm: () => true }),
 }));
 vi.mock("@/hooks/useVoltar", () => ({
    useVoltar: () => ({ voltar: vi.fn(), vaiParaHref: true }),
 }));
 vi.mock("@/app/context/toast", () => ({
    useToast: () => ({ push: vi.fn() }),
-}));
-vi.mock("src/app/(home)/users/components/searchUser", () => ({
-   SearchUser: () => null,
 }));
 
 import { ComissForm } from "@/app/(home)/cegep/comiss/components/ComissForm";
@@ -31,7 +33,7 @@ import type { ComissList } from "services/routes/cegep/comiss";
 const comiss = {
    id: 1,
    user_id: 7,
-   user: { id: 7, posto: { mid: "1S" }, nome_guerra: "a", nome_completo: "a" },
+   user: { id: 7, p_g: "1s", nome_guerra: "a", nome_completo: "a" },
    doc_prop: "P1",
    doc_aut: "A1",
    doc_enc: null,
@@ -68,7 +70,7 @@ const voltar = () =>
       screen.getByRole("button", { name: /^(Cancelar edição|Voltar)/ })
    );
 const alterar = (valor = "P2") =>
-   fireEvent.change(screen.getByLabelText("Proposta"), {
+   fireEvent.change(screen.getByLabelText(/^Proposta/), {
       target: { value: valor },
    });
 
@@ -95,10 +97,11 @@ describe("saída do formulário de comissionamento", () => {
       expect(fecharAbaBloqueado()).toBe(false);
    });
 
-   it("só o sucesso do envio libera a saída", () => {
+   it("só o sucesso do envio libera a saída", async () => {
       render(<ComissForm comiss={comiss} onCancel={cancelar} />);
       alterar();
       fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      await waitFor(() => expect(m.salvar).toHaveBeenCalled());
       expect(fecharAbaBloqueado()).toBe(true);
       act(() => m.salvar.mock.calls[0][1].onSuccess({}));
       expect(fecharAbaBloqueado()).toBe(false);
@@ -115,7 +118,7 @@ describe("saída do formulário de comissionamento", () => {
             onCancel={cancelar}
          />
       );
-      expect(screen.getByLabelText<HTMLInputElement>("Proposta").value).toBe(
+      expect(screen.getByLabelText<HTMLInputElement>(/^Proposta/).value).toBe(
          "P2"
       );
       expect(fecharAbaBloqueado()).toBe(true);
@@ -126,7 +129,7 @@ describe("envio do comissionamento", () => {
    it.each([false, true])("campos travados (%s)", (enviando) => {
       m.enviando = enviando;
       render(<ComissForm comiss={comiss} onCancel={vi.fn()} />);
-      for (const rotulo of ["Proposta", "Status", "Possui Dependente"])
+      for (const rotulo of [/^Proposta/, "Aberto", "Possui dependente"])
          expect(screen.getByLabelText(rotulo).matches(":disabled")).toBe(
             enviando
          );

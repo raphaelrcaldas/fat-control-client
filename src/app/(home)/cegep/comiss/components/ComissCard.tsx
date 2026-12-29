@@ -1,10 +1,11 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { Progress } from "flowbite-react";
 import { HiChevronRight } from "react-icons/hi";
+import { Progress } from "@/components/ui/progress";
 import { isoDateToString } from "utils/dateHandler";
 import { ComissList } from "services/routes/cegep/comiss";
 import {
+   COR_BARRA,
    deriveComissDias,
    progressColor,
    spineColor,
@@ -66,17 +67,12 @@ export function ComissCard({ comiss }: ComissCardProps) {
                {isoDateToString(comiss.data_ab)} –{" "}
                {isoDateToString(comiss.data_fc)}
             </span>
-            {/* `w-full` no wrapper: o trilho do Progress e um filho com largura
-                propria, e sozinho num flex ele colapsava para zero. */}
-            <div className="min-w-0 flex-1">
-               <Progress
-                  progress={comiss.completude}
-                  color={progressColor(comiss)}
-                  size="sm"
-                  textLabel={`Completude ${comiss.completude}%`}
-                  className="w-full"
-               />
-            </div>
+            <Progress
+               value={comiss.completude}
+               label={`Completude ${comiss.completude}%`}
+               barClassName={COR_BARRA[progressColor(comiss)]}
+               className="min-w-0 flex-1"
+            />
             <span className="w-10 shrink-0 text-right text-xs font-medium text-slate-600 tabular-nums">
                {comiss.completude}%
             </span>

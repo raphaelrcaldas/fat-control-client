@@ -62,6 +62,7 @@ export function HeaderAction({
          <Link
             href={href}
             title={title ?? texto}
+            aria-label={props["aria-label"]}
             className={buttonVariants({ variant, size, className: classes })}
          >
             {conteudo}

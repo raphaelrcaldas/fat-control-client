@@ -44,7 +44,7 @@ import {
    type LinhaPeriodo,
    type SortKey,
 } from "./pessoalAgrupado";
-import { nomeDoMilitar } from "./CampoMilitar";
+import { nomeDoMilitar } from "@/components/busca/CampoMilitar";
 import { PessoalFormModal } from "./PessoalFormModal";
 
 const CIRCULOS: Record<string, Termo> = {

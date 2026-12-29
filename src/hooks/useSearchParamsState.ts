@@ -30,7 +30,7 @@ interface SetParamsOptions {
  * Query mais recente PRETENDIDA, compartilhada por TODAS as instâncias do hook
  * (escopo de módulo): a URL é uma só, e uma página pode ter várias instâncias
  * escrevendo nela (`cegep/missoes`: página e hooks de filtro dos painéis;
- * `cegep/comiss`: página e `ListaPage`). Com uma ref por instância, duas
+ * `cegep/comiss`: página e `useListaComiss`). Com uma ref por instância, duas
  * escritas de instâncias diferentes antes do commit partiam cada uma da sua
  * query, e a segunda desfazia a primeira.
  *

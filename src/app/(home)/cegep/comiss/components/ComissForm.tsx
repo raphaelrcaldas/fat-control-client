@@ -1,28 +1,38 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useState, useMemo } from "react";
-import { Button, Label, TextInput, Checkbox, Select } from "flowbite-react";
-import {
-   ComissList,
-   ComissWithMiss,
-   Comiss as ComissSchema,
-} from "services/routes/cegep/comiss";
-import { IoMdSearch } from "react-icons/io";
+import { useEffect, useRef, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { FaSave } from "react-icons/fa";
 import { useToast } from "@/app/context/toast";
-import { formatDateFull } from "utils/dateHandler";
-import { UserPublic } from "services/routes/users";
-import { SearchUser } from "src/app/(home)/users/components/searchUser";
-import { useCreateComiss, useUpdateComiss } from "@/hooks/queries";
-import { sanitizeLinha } from "utils/sanitize";
-import { formatComissSaveError } from "../comissErrors";
+import { CampoMilitar } from "@/components/busca/CampoMilitar";
 import { DetailHeader } from "@/components/header/DetailHeader";
 import { HeaderAction } from "@/components/header/HeaderAction";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Alert } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { useCreateComiss, useUpdateComiss } from "@/hooks/queries";
 import {
    confirmarSaida,
    useUnsavedChangesGuard,
 } from "@/hooks/useUnsavedChangesGuard";
+import type { ComissList, ComissWithMiss } from "services/routes/cegep/comiss";
+import { fieldErrorsFrom, translatePydanticMessage } from "utils/apiErrors";
+import { formatComissSaveError } from "../comissErrors";
+import {
+   CAMPOS_TRAVAVEIS,
+   QUANTIDADES,
+   comissSchema,
+   estaTravado,
+   paraPedido,
+   valoresIniciais,
+   type ComissFormData,
+} from "./comissFormSchema";
 
 interface ComissFormProps {
    comiss?: ComissList | ComissWithMiss;
@@ -30,69 +40,70 @@ interface ComissFormProps {
    onSuccess?: () => void;
 }
 
-export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
-   const [showUserSearch, setShowUserSearch] = useState(false);
-   const { push } = useToast();
+/** Onde há erro, na ordem da tela; o `id` de cada um é o nome. */
+const ORDEM = [
+   "regras",
+   "militar",
+   "dias_cumprir",
+   "data_ab",
+   "qtd_aj_ab",
+   "valor_aj_ab",
+   "data_fc",
+   "qtd_aj_fc",
+   "valor_aj_fc",
+   "doc_prop",
+   "doc_aut",
+   "doc_enc",
+] as const;
 
+const LADOS = [
+   {
+      lado: "ab",
+      titulo: "Abertura",
+      borda: "border-emerald-200",
+      texto: "text-emerald-800",
+      ponto: "bg-emerald-500",
+   },
+   {
+      lado: "fc",
+      titulo: "Fechamento",
+      borda: "border-orange-200",
+      texto: "text-orange-800",
+      ponto: "bg-orange-500",
+   },
+] as const;
+
+const DOCUMENTOS = [
+   { name: "doc_prop", label: "Proposta", exemplo: "OF-123/2026" },
+   { name: "doc_aut", label: "Autorização", exemplo: "PORT-456/2026" },
+   { name: "doc_enc", label: "Encerramento", exemplo: "OF-789/2026" },
+] as const;
+
+const CARTAO = "rounded border bg-white p-3.5 shadow-sm space-y-3";
+const TITULO = "text-xs font-semibold tracking-wide text-gray-700 uppercase";
+
+export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
+   const { push } = useToast();
    const createMutation = useCreateComiss();
    const updateMutation = useUpdateComiss();
+   const busy = createMutation.isPending || updateMutation.isPending;
+   const enviando = useRef(false);
 
-   const isLoading = createMutation.isPending || updateMutation.isPending;
+   // Como veio: a recarga em segundo plano não mexe no que está no formulário.
+   const [original] = useState(comiss);
+   const [inicial] = useState(() => valoresIniciais(original));
+   const form = useForm<ComissFormData>({
+      resolver: zodResolver(comissSchema(original, comiss)),
+      defaultValues: inicial,
+      // O foco segue a ordem da tela, não a de registro.
+      shouldFocusError: false,
+   });
+   const { errors, isSubmitted, submitCount } = form.formState;
+   const valores = useWatch({ control: form.control }) as ComissFormData;
+   const travado = estaTravado(original, valores.status);
+   const periodo = valores.tipo === "periodo";
 
-   const defaultValues = useMemo(
-      () => ({
-         user: comiss ? comiss.user : null,
-         docProp: comiss ? comiss.doc_prop : "",
-         docAut: comiss ? comiss.doc_aut : "",
-         docEnc: comiss ? (comiss.doc_enc ?? "") : "",
-         dataAb: comiss ? comiss.data_ab : "",
-         qtdAjAb: comiss ? comiss.qtd_aj_ab : 0,
-         valAjAb: comiss ? comiss.valor_aj_ab : 0,
-         dataFc: comiss ? comiss.data_fc : "",
-         qtdAjFc: comiss ? comiss.qtd_aj_fc : 0,
-         valAjFc: comiss ? comiss.valor_aj_fc : 0,
-         userId: comiss ? comiss.user_id : null,
-         status: comiss ? comiss.status : "",
-         dep: comiss ? comiss.dep : false,
-         diasCumprir: comiss
-            ? comiss.dias_cumprir
-               ? comiss.dias_cumprir
-               : 0
-            : 0,
-      }),
-      [comiss]
-   );
-
-   const [user, setUser] = useState<UserPublic | null>(defaultValues.user);
-   const [docProp, setDocProp] = useState(defaultValues.docProp);
-   const [docAut, setDocAut] = useState(defaultValues.docAut);
-   const [docEnc, setDocEnc] = useState(defaultValues.docEnc);
-   const [dataAb, setDataAb] = useState(defaultValues.dataAb);
-   const [qtdAjAb, setQtdAjAb] = useState(defaultValues.qtdAjAb);
-   const [valAjAb, setValAjAb] = useState(defaultValues.valAjAb);
-   const [dataFc, setDataFc] = useState(defaultValues.dataFc);
-   const [qtdAjFc, setQtdAjFc] = useState(defaultValues.qtdAjFc);
-   const [valAjFc, setValAjFc] = useState(defaultValues.valAjFc);
-   const [status, setStatus] = useState(defaultValues.status);
-   const [dep, setDep] = useState(defaultValues.dep);
-   const [diasCumprir, setDiasCumprir] = useState(defaultValues.diasCumprir);
-
-   const atual = JSON.stringify([
-      user?.id,
-      sanitizeLinha(docProp),
-      sanitizeLinha(docAut),
-      sanitizeLinha(docEnc),
-      dataAb,
-      qtdAjAb,
-      valAjAb,
-      dataFc,
-      qtdAjFc,
-      valAjFc,
-      status,
-      dep,
-      diasCumprir,
-   ]);
-   // O que veio carregado (ou foi salvo por último).
+   const atual = JSON.stringify(paraPedido(valores, original));
    const [salvo, setSalvo] = useState(atual);
    const sujo = atual !== salvo;
    useUnsavedChangesGuard({ enabled: sujo });
@@ -102,108 +113,38 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
       onCancel();
    }
 
-   function verificarCampos(errors: string[]) {
-      if (!user) errors.push("- Militar");
-      if (status !== "aberto" && status !== "fechado") errors.push("- Status");
-      if (docProp === "") errors.push("- Documento Proposta");
-      if (docAut === "") errors.push("- Documento Autorização");
-      if (dataAb === "") errors.push("- Data de Abertura");
-      if (dataFc === "") errors.push("- Data de Fechamento");
-      // Datas ISO (YYYY-MM-DD) comparam lexicograficamente = cronologicamente.
-      if (dataAb && dataFc && dataFc < dataAb)
-         errors.push(
-            "- Data de fechamento não pode ser anterior à de abertura"
-         );
-      if (qtdAjAb === 0)
-         errors.push("- Quantidade da Ajuda de Custo da Abertura");
-      if (qtdAjFc === 0)
-         errors.push("- Quantidade da Ajuda de Custo do Fechamento");
-      if (qtdAjAb < 0 || qtdAjAb > 2 || qtdAjFc < 0 || qtdAjFc > 2)
-         errors.push("- Quantidade de ajuda deve estar entre 0 e 2");
-      if (valAjAb === 0) errors.push("- Valor da Ajuda de Custo da Abertura");
-      if (valAjFc === 0) errors.push("- Valor da Ajuda de Custo do Fechamento");
-      if (valAjAb < 0 || valAjFc < 0)
-         errors.push("- Valores não podem ser negativos");
+   function revalidar(...campos: (keyof ComissFormData)[]) {
+      if (isSubmitted) form.trigger(campos);
    }
 
-   /**
-    * Pre-validacao de UX para o fechamento. A API e a guarda autoritativa;
-    * aqui apenas bloqueamos cedo e explicamos o motivo, evitando o round-trip.
-    *
-    * So roda na edicao (quando temos as missoes carregadas). Na criacao, sem
-    * missoes em maos, deixamos a API decidir.
-    */
-   function verificarFechamento(errors: string[]) {
-      if (status !== "fechado") return;
-      if (!comiss || !("missoes" in comiss)) return;
-
-      if (comiss.completude < 100) {
-         errors.push(
-            `- Completude está em ${comiss.completude}%; o fechamento exige 100%`
-         );
-      }
-
-      const missoes = comiss.missoes;
-      if (missoes.length === 0) {
-         errors.push(
-            "- Não há missões vinculadas para fechar o comissionamento"
-         );
-         return;
-      }
-
-      // Ultima missao = maior data de regresso; fechamento e o proprio dia dela.
-      const ultimaRegres = missoes.reduce((maisRecente, mis) =>
-         new Date(mis.regres).getTime() > new Date(maisRecente.regres).getTime()
-            ? mis
-            : maisRecente
-      );
-
-      const esperado = ultimaRegres.regres.split("T")[0];
-
-      if (dataFc !== esperado) {
-         const esperadoBr = formatDateFull(esperado);
-         errors.push(
-            `- Data de fechamento deve ser ${esperadoBr} (dia de regresso da última missão)`
-         );
-      }
+   function mudarStatus(status: ComissFormData["status"]) {
+      form.setValue("status", status);
+      if (estaTravado(original, status)) {
+         for (const campo of CAMPOS_TRAVAVEIS)
+            form.setValue(campo, inicial[campo]);
+         form.clearErrors([...CAMPOS_TRAVAVEIS, "regras"]);
+      } else revalidar("data_fc", "regras");
    }
 
-   async function handleSaveComiss() {
-      const errors: string[] = [];
-      verificarCampos(errors);
-      verificarFechamento(errors);
-      if (errors.length > 0) {
-         push({
-            title: "Campos obrigatórios",
-            message: errors.join("\n"),
-            type: "error",
-            duration: 12000,
-         });
-         return;
-      }
+   // Depois do envio recusado, e não no `onInvalid`: lá o aviso do topo ainda
+   // não está na tela.
+   useEffect(() => {
+      const campo = ORDEM.find((nome) => errors[nome]);
+      if (!campo) return;
+      const alvo = document.getElementById(campo);
+      alvo?.focus();
+      alvo?.scrollIntoView?.({ block: "center" });
+   }, [submitCount]);
 
-      const comisObj: ComissSchema = {
-         user_id: user!.id,
-         doc_prop: sanitizeLinha(docProp),
-         doc_aut: sanitizeLinha(docAut),
-         doc_enc: docEnc ? sanitizeLinha(docEnc) : null,
-         data_ab: dataAb,
-         data_fc: dataFc,
-         qtd_aj_ab: qtdAjAb,
-         qtd_aj_fc: qtdAjFc,
-         valor_aj_ab: valAjAb,
-         valor_aj_fc: valAjFc,
-         status: status,
-         dep: dep,
-         dias_cumprir: diasCumprir == 0 ? null : diasCumprir,
-         ...(comiss?.id && { id: comiss.id }),
-      };
+   function salvar(dados: ComissFormData) {
+      if (enviando.current) return;
+      enviando.current = true;
 
-      const mutation = comiss ? updateMutation : createMutation;
-
-      mutation.mutate(comisObj, {
+      const pedido = paraPedido(dados, original);
+      const mutation = original ? updateMutation : createMutation;
+      mutation.mutate(pedido, {
          onSuccess: (result) => {
-            setSalvo(atual);
+            setSalvo(JSON.stringify(pedido));
             push({
                message: result.message || "Salvo com sucesso",
                type: "success",
@@ -216,347 +157,293 @@ export function ComissForm({ comiss, onCancel, onSuccess }: ComissFormProps) {
                "Erro ao salvar o comissionamento"
             );
             push({ title, message, type: "error", duration: 12000 });
+
+            for (const [chave, detalhe] of Object.entries(
+               fieldErrorsFrom(err) ?? {}
+            )) {
+               const nome = chave
+                  .split(".")
+                  .pop()
+                  .replace("user_id", "militar");
+               const campo = ORDEM.find((c) => c === nome);
+               if (campo)
+                  form.setError(campo, {
+                     message: translatePydanticMessage(String(detalhe)),
+                  });
+            }
+         },
+         onSettled: () => {
+            enviando.current = false;
          },
       });
    }
 
    return (
-      <div className="flex w-full justify-center">
-         <div className="w-full max-w-7xl space-y-2">
-            <DetailHeader
-               backHref="/cegep/comiss"
-               backLabel="Comissionamentos"
-               onBack={handleBack}
-               backTitle={comiss ? "Cancelar edição" : undefined}
-               eyebrow="Comissionamentos"
-               title={`${comiss ? "Editar" : "Adicionar"} Comissionamento`}
-            >
-               <HeaderAction
-                  size="xs"
-                  icon={FaSave}
-                  label={comiss ? "Salvar" : "Adicionar"}
-                  busy={isLoading}
-                  busyLabel="Salvando…"
-                  onClick={handleSaveComiss}
-                  disabled={isLoading}
-               />
-            </DetailHeader>
+      <div className="mx-auto w-full max-w-7xl space-y-2">
+         <DetailHeader
+            backHref="/cegep/comiss"
+            backLabel="Comissionamentos"
+            onBack={handleBack}
+            backTitle={comiss ? "Cancelar edição" : undefined}
+            eyebrow="Comissionamentos"
+            title={`${comiss ? "Editar" : "Adicionar"} Comissionamento`}
+         >
+            <HeaderAction
+               type="submit"
+               form="comiss-form"
+               size="xs"
+               icon={FaSave}
+               label={comiss ? "Salvar" : "Adicionar"}
+               busy={busy}
+               busyLabel="Salvando…"
+               disabled={busy || (!!original && !sujo)}
+            />
+         </DetailHeader>
 
+         <form id="comiss-form" noValidate onSubmit={form.handleSubmit(salvar)}>
             {/* Travado no envio: o sucesso fecha o formulário e descartaria o
                 que fosse digitado depois do clique. */}
-            <fieldset disabled={isLoading} className="min-w-0 space-y-2">
-               {/* Selecao de Militar */}
-               <div className="flex items-center justify-center gap-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-                  {user ? (
-                     <div className="space-y-1 text-center">
-                        <span className="block text-sm font-semibold text-gray-900 uppercase">
-                           {user.posto.mid} {user.esp} {user.nome_guerra}
-                        </span>
-                        <span className="text-xs text-gray-600 capitalize">
-                           {user.nome_completo}
-                        </span>
+            <fieldset disabled={busy} className="min-w-0 space-y-2">
+               {errors.regras && (
+                  <div id="regras" tabIndex={-1}>
+                     <Alert tone="danger" className="whitespace-pre-line">
+                        {errors.regras.message}
+                     </Alert>
+                  </div>
+               )}
+               {travado && (
+                  <Alert tone="warning">
+                     Comissionamento fechado: para alterar datas, valores ou
+                     dias, mude a situação para Aberto.
+                  </Alert>
+               )}
+
+               <div className={`${CARTAO} border-slate-200`}>
+                  {original ? (
+                     <div className="flex items-center gap-3">
+                        <PostoInsignia
+                           posto={original.user.p_g}
+                           className="hidden w-9 sm:block"
+                           decorativo
+                        />
+                        <div className="min-w-0">
+                           <p className="truncate text-sm font-semibold text-slate-900 uppercase">
+                              {original.user.p_g} {original.user.nome_guerra}
+                           </p>
+                           <p
+                              title={original.user.nome_completo ?? undefined}
+                              className="truncate text-xs text-slate-500 capitalize"
+                           >
+                              {original.user.nome_completo}
+                           </p>
+                        </div>
                      </div>
                   ) : (
-                     <span className="text-xs font-medium text-red-600">
-                        Selecione um militar
-                     </span>
-                  )}
-
-                  {!comiss && (
-                     <Button
-                        pill
-                        size="sm"
-                        aria-label="Buscar militar"
-                        onClick={() => setShowUserSearch(true)}
-                        color="light"
-                        className="transition-colors duration-200 hover:bg-white"
+                     <Field
+                        id="militar"
+                        label={<span className={TITULO}>Militar</span>}
+                        error={errors.militar}
+                        className="md:max-w-115"
                      >
-                        <IoMdSearch className="size-4" />
-                     </Button>
+                        <CampoMilitar
+                           value={valores.militar}
+                           onChange={(user) =>
+                              form.setValue("militar", user, {
+                                 shouldValidate: isSubmitted,
+                              })
+                           }
+                        />
+                     </Field>
                   )}
                </div>
 
-               <SearchUser
-                  show={showUserSearch}
-                  setShow={setShowUserSearch}
-                  setUser={setUser}
-               />
-
-               {/* Documentos */}
-               <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-                  <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
-                     Documentos
-                  </h4>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                     <div>
-                        <Label
-                           htmlFor="doc-prop"
-                           className="mb-1.5 block text-xs font-medium text-gray-700"
+               <div className={`${CARTAO} border-slate-200`}>
+                  <h4 className={TITULO}>Comissionamento</h4>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+                     <div className="space-y-2">
+                        <span
+                           aria-hidden
+                           className="block text-xs font-semibold text-slate-900"
                         >
-                           Proposta
-                        </Label>
-                        <TextInput
+                           Situação<span className="text-red-500"> *</span>
+                        </span>
+                        <SegmentedControl<ComissFormData["status"]>
                            sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="doc-prop"
-                           required
-                           value={docProp}
-                           onChange={(e) => setDocProp(e.target.value)}
-                           placeholder="Ex: OF-123/2024"
+                           ariaLabel="Situação"
+                           options={[
+                              { value: "aberto", label: "Aberto" },
+                              { value: "fechado", label: "Fechado" },
+                           ]}
+                           value={valores.status}
+                           onChange={mudarStatus}
+                           className="w-full"
                         />
                      </div>
-                     <div>
-                        <Label
-                           htmlFor="doc-aut"
-                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                     <div className="space-y-2">
+                        <span
+                           aria-hidden
+                           className="block text-xs font-semibold text-slate-900"
                         >
-                           Autorização
-                        </Label>
-                        <TextInput
+                           Tipo<span className="text-red-500"> *</span>
+                        </span>
+                        <SegmentedControl<ComissFormData["tipo"]>
                            sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="doc-aut"
-                           required
-                           value={docAut}
-                           onChange={(e) => setDocAut(e.target.value)}
-                           placeholder="Ex: PORT-456/2024"
+                           ariaLabel="Tipo"
+                           options={[
+                              { value: "periodo", label: "Período" },
+                              { value: "comparativo", label: "Comparativo" },
+                           ]}
+                           value={valores.tipo}
+                           onChange={(tipo) => {
+                              form.setValue("tipo", tipo);
+                              revalidar("dias_cumprir");
+                           }}
+                           disabled={travado}
+                           className="w-full"
                         />
                      </div>
-                     <div>
-                        <Label
-                           htmlFor="doc-enc"
-                           className="mb-1.5 block text-xs font-medium text-gray-700"
+                     <Field
+                        id="dias_cumprir"
+                        label="Dias a cumprir"
+                        required={periodo}
+                        error={errors.dias_cumprir}
+                        className={periodo ? undefined : "max-md:hidden"}
+                     >
+                        {periodo ? (
+                           <Input
+                              key="periodo"
+                              type="number"
+                              min={1}
+                              step={1}
+                              disabled={travado}
+                              {...form.register("dias_cumprir")}
+                           />
+                        ) : (
+                           <Input
+                              key="comparativo"
+                              disabled
+                              placeholder="Só no tipo Período"
+                           />
+                        )}
+                     </Field>
+                     <div className="space-y-2">
+                        <span
+                           aria-hidden
+                           className="block text-xs font-semibold text-slate-900"
                         >
-                           Encerramento
-                        </Label>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="doc-enc"
-                           value={docEnc}
-                           onChange={(e) => setDocEnc(e.target.value)}
-                           placeholder="Ex: OF-789/2024"
-                        />
+                           Dependente
+                        </span>
+                        <label className="flex min-h-[34px] cursor-pointer items-center gap-2 text-xs text-slate-900">
+                           <Controller
+                              control={form.control}
+                              name="dep"
+                              render={({ field }) => (
+                                 <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                 />
+                              )}
+                           />
+                           Possui dependente
+                        </label>
                      </div>
                   </div>
                </div>
 
-               {/* Datas e Valores */}
-               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {/* Abertura */}
-                  <div className="rounded border border-emerald-200 bg-white p-3.5 shadow-sm">
-                     <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-800">
-                        <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                        Abertura
-                     </h4>
-                     <div className="space-y-3">
-                        <div>
-                           <Label
-                              htmlFor="ab-data"
-                              className="mb-1.5 block text-xs font-medium text-gray-600"
+               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  {LADOS.map(({ lado, titulo, borda, texto, ponto }) => (
+                     <section
+                        key={lado}
+                        aria-label={titulo}
+                        className={`${CARTAO} ${borda}`}
+                     >
+                        <h4
+                           className={`flex items-center gap-2 text-xs font-semibold ${texto}`}
+                        >
+                           <span
+                              aria-hidden
+                              className={`size-2 rounded-full ${ponto}`}
+                           />
+                           {titulo}
+                        </h4>
+                        <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-[4fr_3fr_4fr]">
+                           <Field
+                              id={`data_${lado}`}
+                              label="Data"
+                              required
+                              error={errors[`data_${lado}`]}
+                              className="col-span-2 md:col-span-1"
                            >
-                              Data
-                           </Label>
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="ab-data"
-                              type="date"
-                              value={dataAb}
-                              onChange={(e) => setDataAb(e.target.value)}
+                              <Input
+                                 type="date"
+                                 disabled={travado}
+                                 {...form.register(`data_${lado}`, {
+                                    onChange: () =>
+                                       lado === "ab" && revalidar("data_fc"),
+                                 })}
+                              />
+                           </Field>
+                           <Field
+                              id={`qtd_aj_${lado}`}
+                              label="Qtd. ajuda"
+                              required
+                              error={errors[`qtd_aj_${lado}`]}
+                           >
+                              <NativeSelect
+                                 className="pr-6"
+                                 disabled={travado}
+                                 {...form.register(`qtd_aj_${lado}`)}
+                              >
+                                 <option value="" disabled>
+                                    Selecione
+                                 </option>
+                                 {QUANTIDADES.map((qtd) => (
+                                    <option key={qtd} value={String(qtd)}>
+                                       {qtd.toFixed(1).replace(".", ",")}
+                                    </option>
+                                 ))}
+                              </NativeSelect>
+                           </Field>
+                           <Controller
+                              control={form.control}
+                              name={`valor_aj_${lado}`}
+                              render={({ field }) => (
+                                 <Field
+                                    id={`valor_aj_${lado}`}
+                                    label="Valor"
+                                    required
+                                    error={errors[`valor_aj_${lado}`]}
+                                 >
+                                    <MoneyInput {...field} disabled={travado} />
+                                 </Field>
+                              )}
                            />
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
-                           <div>
-                              <Label
-                                 htmlFor="ab-qtd"
-                                 className="mb-1.5 block text-xs font-medium text-gray-600"
-                              >
-                                 Qtd. Ajuda
-                              </Label>
-                              <TextInput
-                                 sizing="sm"
-                                 theme={CAMPO_COMPACTO}
-                                 id="ab-qtd"
-                                 value={qtdAjAb}
-                                 type="number"
-                                 min={0}
-                                 max={2}
-                                 step={0.5}
-                                 className="[&_input]:tabular-nums"
-                                 onChange={(e) =>
-                                    setQtdAjAb(Number(e.target.value))
-                                 }
-                              />
-                           </div>
-                           <div>
-                              <Label
-                                 htmlFor="ab-valor"
-                                 className="mb-1.5 block text-xs font-medium text-gray-600"
-                              >
-                                 Valor (R$)
-                              </Label>
-                              <TextInput
-                                 sizing="sm"
-                                 theme={CAMPO_COMPACTO}
-                                 id="ab-valor"
-                                 value={valAjAb}
-                                 min={0}
-                                 type="number"
-                                 step={0.01}
-                                 className="[&_input]:tabular-nums"
-                                 onChange={(e) =>
-                                    setValAjAb(Number(e.target.value))
-                                 }
-                              />
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-
-                  {/* Fechamento */}
-                  <div className="rounded border border-orange-200 bg-white p-3.5 shadow-sm">
-                     <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-orange-800">
-                        <div className="h-2 w-2 rounded-full bg-orange-500" />
-                        Fechamento
-                     </h4>
-                     <div className="space-y-3">
-                        <div>
-                           <Label
-                              htmlFor="fc-data"
-                              className="mb-1.5 block text-xs font-medium text-gray-600"
-                           >
-                              Data
-                           </Label>
-                           <TextInput
-                              sizing="sm"
-                              theme={CAMPO_COMPACTO}
-                              id="fc-data"
-                              type="date"
-                              min={dataAb}
-                              value={dataFc}
-                              onChange={(e) => setDataFc(e.target.value)}
-                           />
-                        </div>
-                        <div className="grid grid-cols-2 gap-3">
-                           <div>
-                              <Label
-                                 htmlFor="fc-qtd"
-                                 className="mb-1.5 block text-xs font-medium text-gray-600"
-                              >
-                                 Qtd. Ajuda
-                              </Label>
-                              <TextInput
-                                 sizing="sm"
-                                 theme={CAMPO_COMPACTO}
-                                 id="fc-qtd"
-                                 value={qtdAjFc}
-                                 type="number"
-                                 min={0}
-                                 max={2}
-                                 step={0.5}
-                                 className="[&_input]:tabular-nums"
-                                 onChange={(e) =>
-                                    setQtdAjFc(Number(e.target.value))
-                                 }
-                              />
-                           </div>
-                           <div>
-                              <Label
-                                 htmlFor="fc-valor"
-                                 className="mb-1.5 block text-xs font-medium text-gray-600"
-                              >
-                                 Valor (R$)
-                              </Label>
-                              <TextInput
-                                 sizing="sm"
-                                 theme={CAMPO_COMPACTO}
-                                 id="fc-valor"
-                                 value={valAjFc}
-                                 min={0}
-                                 type="number"
-                                 step={0.01}
-                                 className="[&_input]:tabular-nums"
-                                 onChange={(e) =>
-                                    setValAjFc(Number(e.target.value))
-                                 }
-                              />
-                           </div>
-                        </div>
-                     </div>
-                  </div>
+                     </section>
+                  ))}
                </div>
 
-               {/* Configuracoes Adicionais */}
-               <div className="space-y-3 rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-                  <h4 className="text-xs font-semibold tracking-wide text-gray-700 uppercase">
-                     Configurações
-                  </h4>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                     <div>
-                        <Label
-                           htmlFor="status"
-                           className="mb-1.5 block text-xs font-medium text-gray-700"
+               <div className={`${CARTAO} border-slate-200`}>
+                  <h4 className={TITULO}>Documentos</h4>
+                  <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3">
+                     {DOCUMENTOS.map(({ name, label, exemplo }) => (
+                        <Field
+                           key={name}
+                           id={name}
+                           label={label}
+                           required={name !== "doc_enc"}
+                           error={errors[name]}
                         >
-                           Status
-                        </Label>
-                        <Select
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="status"
-                           value={status}
-                           onChange={(e) => setStatus(e.target.value)}
-                        >
-                           <option value="" disabled>
-                              Selecione
-                           </option>
-                           <option value="aberto">Aberto</option>
-                           <option value="fechado">Fechado</option>
-                        </Select>
-                     </div>
-                     <div>
-                        <Label
-                           htmlFor="dias-cumprir"
-                           className="mb-1.5 block text-xs font-medium text-gray-700"
-                        >
-                           Dias a Cumprir
-                        </Label>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="dias-cumprir"
-                           type="number"
-                           min={0}
-                           value={diasCumprir}
-                           onChange={(e) =>
-                              setDiasCumprir(Number(e.target.value))
-                           }
-                           placeholder="0 = Comparativo"
-                        />
-                     </div>
-                     <div className="flex flex-col justify-center">
-                        <Label
-                           htmlFor="dep"
-                           className="mb-1.5 block text-xs font-medium text-gray-700"
-                        >
-                           Possui Dependente
-                        </Label>
-                        <div className="flex items-center gap-2">
-                           <Checkbox
-                              id="dep"
-                              color="primary"
-                              checked={dep}
-                              onChange={(e) => setDep(e.target.checked)}
+                           <Input
+                              placeholder={`Ex.: ${exemplo}`}
+                              {...form.register(name)}
                            />
-                           <span className="text-xs text-gray-600">
-                              {dep ? "Sim" : "Não"}
-                           </span>
-                        </div>
-                     </div>
+                        </Field>
+                     ))}
                   </div>
                </div>
             </fieldset>
-         </div>
+         </form>
       </div>
    );
 }

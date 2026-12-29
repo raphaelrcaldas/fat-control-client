@@ -31,7 +31,17 @@ export function translatePydanticMessage(msg: string): string {
    if (custom) return custom[1];
 
    const m = msg.toLowerCase();
-   if (m.includes("field required")) return "obrigatório";
+   if (
+      m.includes("field required") ||
+      m.startsWith("value should have at least 1 item")
+   ) {
+      return "obrigatório";
+   }
+   // Lista fechada de números: "Input should be 0.5, 1, 1.5 or 2".
+   const lista = msg.match(/^input should be ([\d., ]+) or ([\d.]+)$/i);
+   if (lista) {
+      return `deve ser ${lista[1].replace(/(\d)\.(\d)/g, "$1,$2")} ou ${lista[2].replace(".", ",")}`;
+   }
    if (m.includes("should be a valid") || m.includes("valid")) {
       return "valor inválido";
    }

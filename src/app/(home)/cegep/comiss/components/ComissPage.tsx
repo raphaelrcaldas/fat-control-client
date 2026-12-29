@@ -66,7 +66,7 @@ export function ComissPage({ detail, onEdit, onClose }: ComissPageProps) {
                   eyebrow="Comissionamentos"
                   title="Comissionamento"
                >
-                  <PermBased resource="cegep.comiss" requiredPerm="create">
+                  <PermBased resource="cegep.comiss" requiredPerm="export">
                      <HeaderAction
                         size="xs"
                         variant="outline"

@@ -37,7 +37,7 @@ vi.mock("@/app/(home)/cegep/comiss/components/TableComissSkeleton", () => ({
    TableComissSkeleton: () => <div data-testid="skeleton" />,
 }));
 
-import { ListaPage } from "@/app/(home)/cegep/comiss/listaPage";
+import ComissPage from "@/app/(home)/cegep/comiss/page";
 
 let client: QueryClient;
 // Respostas seguradas: cada consulta nova espera `liberar()` quando `segurar`.
@@ -58,6 +58,11 @@ const resposta = () =>
 
 beforeEach(() => {
    reiniciar();
+   vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }));
    segurar = false;
    seguradas = [];
    vi.stubGlobal(
@@ -82,22 +87,31 @@ afterEach(() => {
 function montar() {
    return render(
       <QueryClientProvider client={client}>
-         <ListaPage />
+         <ComissPage />
       </QueryClientProvider>
    );
 }
 
 async function abrir() {
-   montar();
-   fireEvent.click(await screen.findByRole("button", { name: /^Filtros: / }));
+   await act(async () => {
+      montar();
+   });
 }
 
 const agir = (fn: () => void) => act(async () => fn());
 const query = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
-const tipo = () => screen.getByLabelText("Tipo") as HTMLSelectElement;
-const pg = () =>
-   screen.getByRole("button", { name: "Posto/Graduação" }) as HTMLButtonElement;
-// O nome acessível diz qual filtro o X remove: `Remover filtro <rótulo>`.
+const seletor = (nome: string) =>
+   screen.getByRole("combobox", { name: new RegExp(`^${nome}`), hidden: true });
+/** Abre o seletor e marca a opção (o item só aceita o clique que começou nele). */
+async function escolher(campo: string, opcao: string) {
+   await agir(() => void fireEvent.click(seletor(campo)));
+   await agir(() => {
+      const item = screen.getByRole("option", { name: opcao });
+      fireEvent.pointerDown(item, { pointerType: "mouse" });
+      fireEvent.click(item);
+   });
+}
+// O nome acessível diz o que o X remove: `Remover filtro <etiqueta>`.
 const removerTag = (rotulo: string) =>
    agir(
       () =>
@@ -109,42 +123,34 @@ const removerTag = (rotulo: string) =>
 describe("cegep/comiss — X da tag a partir de uma URL sem filtro", () => {
    it("P/G escolhido e removido pela tag antes do commit: o seletor volta ao vazio na hora e depois do commit", async () => {
       await abrir();
-      expect(pg().textContent).toContain("Todos");
+      expect(seletor("Posto").textContent).toBe("Posto/Graduação");
 
-      await agir(() => void fireEvent.click(pg()));
-      await agir(
-         () =>
-            void fireEvent.click(
-               screen.getByRole("option", { name: "Ten Brig" })
-            )
-      );
-      expect(pg().textContent).toContain("Ten Brig");
+      await escolher("Posto", "Ten Brig");
+      expect(seletor("Posto").textContent).toBe("Ten Brig");
 
-      await removerTag("P/G");
+      await removerTag("Ten Brig");
 
       // A transição da escolha segue pendente: o resíduo dela não segura o
       // seletor no valor antigo.
-      expect(pg().textContent).toContain("Todos");
+      expect(seletor("Posto").textContent).toBe("Posto/Graduação");
       expect(query().has("pg")).toBe(false);
 
       await comitarEAguardar();
-      expect(pg().textContent).toContain("Todos");
+      expect(seletor("Posto").textContent).toBe("Posto/Graduação");
    });
 
    it("tipo escolhido e removido pela tag antes do commit volta ao vazio na hora", async () => {
       await abrir();
 
-      await agir(
-         () => void fireEvent.change(tipo(), { target: { value: "periodo" } })
-      );
-      expect(tipo().value).toBe("periodo");
+      await escolher("Tipo", "Período");
+      expect(seletor("Tipo").textContent).toBe("Período");
 
-      await removerTag("Tipo");
-      expect(tipo().value).toBe("");
+      await removerTag("Período");
+      expect(seletor("Tipo").textContent).toBe("Tipo");
       expect(query().has("tipo")).toBe(false);
 
       await comitarEAguardar();
-      expect(tipo().value).toBe("");
+      expect(seletor("Tipo").textContent).toBe("Tipo");
    });
 
    it("situação 'Fechados' escolhida e removida pela tag antes do commit volta a 'Abertos' na hora", async () => {
@@ -160,7 +166,7 @@ describe("cegep/comiss — X da tag a partir de uma URL sem filtro", () => {
       );
       expect(aberto().checked).toBe(false);
 
-      await removerTag("Situação");
+      await removerTag("Fechados");
       expect(aberto().checked).toBe(true);
       expect(query().has("status")).toBe(false);
 
@@ -186,7 +192,7 @@ describe("cegep/comiss — estado vazio com a navegação pendente", () => {
       await agir(
          () =>
             void fireEvent.click(
-               screen.getByRole("button", { name: "Limpar todos" })
+               screen.getByRole("button", { name: "Limpar filtros" })
             )
       );
 

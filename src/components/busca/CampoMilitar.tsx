@@ -69,10 +69,22 @@ export function CampoMilitar({
          }
          renderItem={(u) => (
             <>
-               <span className="min-w-0 flex-1 truncate font-bold text-slate-900 uppercase">
-                  {u.p_g} {u.nome_guerra}
+               <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold text-slate-900 uppercase">
+                     {u.p_g} {u.nome_guerra}
+                  </span>
+                  {u.nome_completo && (
+                     <span
+                        className="block truncate text-slate-600 capitalize"
+                        title={u.nome_completo}
+                     >
+                        {u.nome_completo}
+                     </span>
+                  )}
                </span>
-               <span className="text-slate-500 uppercase">{u.unidade}</span>
+               <span className="shrink-0 text-slate-500 uppercase">
+                  {u.unidade}
+               </span>
             </>
          )}
       />

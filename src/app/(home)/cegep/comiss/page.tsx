@@ -5,15 +5,18 @@ import {
    useSearchParamsUpdater,
    getStringParam,
 } from "@/hooks/useSearchParamsState";
-import clsx from "clsx";
-import { HiClipboardList, HiChartPie, HiOutlineBeaker } from "react-icons/hi";
+import { HiClipboardList, HiPlus } from "react-icons/hi";
 import { ListaPage } from "./listaPage";
+import { useListaComiss } from "./useListaComiss";
 import { GestaoFiscalPage } from "./gestaoFiscal";
 import { PropostasTab } from "./propostas/PropostasTab";
 import { PermBased, usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { HeaderAction } from "@/components/header/HeaderAction";
 import { PageHeader } from "@/components/header/PageHeader";
+import { Tabs } from "@/components/ui/tabs";
+import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 
-const TAB_NAMES = ["registros", "gestao_fiscal", "propostas"] as const;
+type Aba = "registros" | "gestao_fiscal" | "propostas";
 
 export default function ComissPage() {
    const { searchParams, setParams } = useSearchParamsUpdater();
@@ -22,27 +25,25 @@ export default function ComissPage() {
    const canViewFiscal = hasPerm("cegep.orcamento", "view");
    const canViewPropostas = hasPerm("cegep.comiss.propostas", "view");
 
-   const activeTabName = getStringParam(searchParams, "tab", "registros");
-   const requestedTabIndex = Math.max(
-      TAB_NAMES.indexOf(activeTabName as (typeof TAB_NAMES)[number]),
-      0
-   );
+   const pedida = getStringParam(searchParams, "tab", "registros");
    // Sem permissao, ignora o ?tab pedido e cai em "registros"
    const deniedTab =
-      (requestedTabIndex === 1 && !canViewFiscal) ||
-      (requestedTabIndex === 2 && !canViewPropostas);
-   const activeTabIndex = deniedTab ? 0 : requestedTabIndex;
+      (pedida === "gestao_fiscal" && !canViewFiscal) ||
+      (pedida === "propostas" && !canViewPropostas);
+   const daUrl: Aba =
+      !deniedTab && (pedida === "gestao_fiscal" || pedida === "propostas")
+         ? pedida
+         : "registros";
+   const [aba, escolherAba] = useEscolhaDaUrl<Aba>(daUrl, (tab) =>
+      setParams({ tab: tab === "registros" ? undefined : tab })
+   );
 
    // Limpa o ?tab proibido da URL para não deixar o estado inconsistente.
    useEffect(() => {
       if (deniedTab) setParams({ tab: undefined });
    }, [deniedTab, setParams]);
 
-   function handleTabChange(tabName: string) {
-      setParams({
-         tab: tabName === "registros" ? undefined : tabName,
-      });
-   }
+   const lista = useListaComiss(aba === "registros");
 
    return (
       <div className="flex flex-col space-y-2">
@@ -50,72 +51,70 @@ export default function ComissPage() {
             icon={HiClipboardList}
             section="Gestão CEGEP"
             title="Comissionamentos"
-         />
+         >
+            {aba === "registros" && (
+               <PermBased resource="cegep.comiss" requiredPerm="create">
+                  <HeaderAction
+                     href="/cegep/comiss/new"
+                     icon={HiPlus}
+                     label="Novo"
+                     aria-label="Novo comissionamento"
+                     title="Novo comissionamento"
+                  />
+               </PermBased>
+            )}
+         </PageHeader>
 
-         {/* Navegacao por abas — sobria */}
-         <div className="flex gap-1 rounded border border-slate-200 bg-white p-1 shadow-sm">
-            <TabButton
-               active={activeTabIndex === 0}
-               icon={<HiClipboardList className="h-4 w-4" />}
-               label="Registros"
-               onClick={() => handleTabChange("registros")}
+         {/* `overflow-clip`, não `hidden`: o cabeçalho da tabela é fixo. */}
+         <div className="overflow-clip rounded border border-slate-200 bg-white shadow-sm">
+            <Tabs
+               label="Seções de comissionamentos"
+               value={aba}
+               onChange={escolherAba}
+               tabs={[
+                  {
+                     key: "registros",
+                     label: (
+                        <span className="flex items-center justify-center gap-2">
+                           Registros
+                           {lista.total !== undefined && (
+                              <span className="bg-primary-100 text-primary-700 rounded-full px-2 py-0.5 text-xs font-medium">
+                                 {lista.total}
+                              </span>
+                           )}
+                        </span>
+                     ),
+                     content: <ListaPage lista={lista} />,
+                  },
+                  ...(canViewFiscal
+                     ? [
+                          {
+                             key: "gestao_fiscal" as const,
+                             label: "Gestão Fiscal",
+                             content: (
+                                <div className="bg-slate-50 p-3">
+                                   <GestaoFiscalPage />
+                                </div>
+                             ),
+                          },
+                       ]
+                     : []),
+                  ...(canViewPropostas
+                     ? [
+                          {
+                             key: "propostas" as const,
+                             label: "Propostas",
+                             content: (
+                                <div className="bg-slate-50 p-3">
+                                   <PropostasTab />
+                                </div>
+                             ),
+                          },
+                       ]
+                     : []),
+               ]}
             />
-            {canViewFiscal && (
-               <TabButton
-                  active={activeTabIndex === 1}
-                  icon={<HiChartPie className="h-4 w-4" />}
-                  label="Gestão Fiscal"
-                  onClick={() => handleTabChange("gestao_fiscal")}
-               />
-            )}
-            {canViewPropostas && (
-               <TabButton
-                  active={activeTabIndex === 2}
-                  icon={<HiOutlineBeaker className="h-4 w-4" />}
-                  label="Propostas"
-                  onClick={() => handleTabChange("propostas")}
-               />
-            )}
          </div>
-
-         {/* Conteudo da aba */}
-         {activeTabIndex === 0 && <ListaPage />}
-         {activeTabIndex === 1 && (
-            <PermBased resource="cegep.orcamento" requiredPerm="view">
-               <GestaoFiscalPage />
-            </PermBased>
-         )}
-         {activeTabIndex === 2 && (
-            <PermBased resource="cegep.comiss.propostas" requiredPerm="view">
-               <PropostasTab />
-            </PermBased>
-         )}
       </div>
-   );
-}
-
-interface TabButtonProps {
-   active: boolean;
-   icon: React.ReactNode;
-   label: string;
-   onClick: () => void;
-}
-
-function TabButton({ active, icon, label, onClick }: TabButtonProps) {
-   return (
-      <button
-         type="button"
-         aria-pressed={active}
-         onClick={onClick}
-         className={clsx(
-            "flex flex-auto items-center justify-center gap-1 rounded px-1 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:flex-1 sm:gap-2",
-            active
-               ? "bg-primary-50 text-primary-700 ring-primary-100 ring-1 ring-inset"
-               : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
-         )}
-      >
-         <span className="max-[359px]:hidden">{icon}</span>
-         {label}
-      </button>
    );
 }

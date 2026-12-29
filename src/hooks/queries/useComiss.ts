@@ -41,8 +41,9 @@ export function useComissList(filters?: ComissFilters) {
 }
 
 /** Lista com metadados do histórico; os consumidores de arrays usam useComissList. */
-export function useComissRecords(filters: ComissFilters) {
+export function useComissRecords(filters: ComissFilters, enabled = true) {
    return useQuery({
+      enabled,
       queryKey: [...comissKeys.lists(), "records", filters],
       queryFn: ({ signal }) => getComissRecords(filters, signal),
       placeholderData: keepPreviousData,

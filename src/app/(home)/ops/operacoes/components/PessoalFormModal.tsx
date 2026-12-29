@@ -26,7 +26,7 @@ import {
    pessoalFormSchema,
    type PessoalFormData,
 } from "../schemas/operacaoSchema";
-import { CampoMilitar, nomeDoMilitar } from "./CampoMilitar";
+import { CampoMilitar, nomeDoMilitar } from "@/components/busca/CampoMilitar";
 import { SIT_LABEL } from "./operacaoUi";
 
 const ROTULOS = {
