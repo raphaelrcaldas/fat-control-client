@@ -2,6 +2,8 @@
 
 import ExcelJS from "exceljs";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
+import { isoStrToDate } from "./dateHandler";
+import { periodosPagos } from "./periodosPagos";
 
 function autoSizeColumn(colNumber: number, sheet: ExcelJS.Worksheet) {
    const col = sheet.getColumn(colNumber);
@@ -143,8 +145,28 @@ export async function gerarRelatorio(comiss: ComissWithMiss) {
    const user = comiss.user;
    const missoes = comiss.missoes || [];
 
+   // sem o detalhe por dia, a missão sairia com R$ 0,00
+   const semDetalhe = missoes.find(
+      (m) =>
+         m.situacao_custo === "estrutura_invalida" ||
+         m.pernoites.some(
+            ({ custo }) =>
+               !custo.vals.length && custo.subtotal > custo.ac_desloc
+         )
+   );
+   if (semDetalhe) {
+      throw new Error(
+         `Custo da missão ${semDetalhe.tipo_doc.toUpperCase()} ${semDetalhe.n_doc} sem detalhe por dia. Acione o suporte para recalcular.`
+      );
+   }
+
+   // uma linha por período pago de cada missão
+   const linhas = missoes.flatMap((m) =>
+      periodosPagos(m).map((periodo, i) => ({ m, periodo, primeira: i === 0 }))
+   );
+
    const startRowData = 4;
-   const totalRows = 3 + missoes.length;
+   const totalRows = 3 + linhas.length;
 
    sheet.getCell("A4").value = [user.posto.short, user.quadro, user.esp]
       .filter(Boolean)
@@ -162,20 +184,14 @@ export async function gerarRelatorio(comiss: ComissWithMiss) {
    sheet.getCell("D4").value = comiss.dep ? "SIM" : "NÃO";
    sheet.mergeCells(startRowData, 4, totalRows, 4);
 
-   missoes.forEach((m, index) => {
+   linhas.forEach(({ m, periodo, primeira }, index) => {
       const row = startRowData + index;
       // inicio
-      const afastZero = new Date(m.afast).setHours(0, 0);
-      const afast = new Date(afastZero);
-      sheet.getCell(row, 5).value = afast;
+      sheet.getCell(row, 5).value = isoStrToDate(periodo.inicio);
       sheet.getCell(row, 5).numFmt = "dd/mm/yyyy";
 
       // termino
-      const daysToSum = m.dias - 1;
-      const regres = new Date(
-         afast.getTime() + daysToSum * 24 * 60 * 60 * 1000
-      );
-      sheet.getCell(row, 6).value = regres;
+      sheet.getCell(row, 6).value = isoStrToDate(periodo.fim);
       sheet.getCell(row, 6).numFmt = "dd/mm/yyyy";
 
       // n_dias
@@ -189,7 +205,7 @@ export async function gerarRelatorio(comiss: ComissWithMiss) {
       const n_diarias = sheet.getCell(r1c1ToA1(row, 9));
       n_diarias.numFmt = "0.0";
       n_diarias.value = {
-         formula: `${r1c1ToA1(row, 7)}-${m.diarias % 1}`,
+         formula: `${r1c1ToA1(row, 7)}-${periodo.dias - periodo.diarias}`,
       };
 
       // miss e local do svc
@@ -198,10 +214,10 @@ export async function gerarRelatorio(comiss: ComissWithMiss) {
       misStr += `- Missão ${m.tipo} - `;
 
       let listPntsStrFml: string[] = [];
-      if (m.acrec_desloc) listPntsStrFml.push("95");
+      if (primeira && m.acrec_desloc) listPntsStrFml.push("95");
 
       let listPntsStrCids: string[] = [];
-      m.pernoites.forEach((p) => {
+      periodo.pernoites.forEach((p) => {
          const custo = p.custo;
          const vals = custo.vals;
 
@@ -213,7 +229,8 @@ export async function gerarRelatorio(comiss: ComissWithMiss) {
          let pntVals = vals.map((val) => `(${val.qtd}*${val.valor})`).join("+");
 
          if (p.acrec_desloc) pntVals += `+${custo.ac_desloc}`;
-         listPntsStrFml.push(`(${pntVals})`);
+         // "()" é fórmula inválida: pernoite sem dia pago nem acréscimo
+         if (pntVals) listPntsStrFml.push(`(${pntVals})`);
       });
       misStr += listPntsStrCids.join(", ");
 
@@ -238,7 +255,7 @@ export async function gerarRelatorio(comiss: ComissWithMiss) {
    total_diarias.value = {
       formula: `SUM(${r1c1ToA1(startRowData, 9)}:${r1c1ToA1(totalRows, 9)})`,
    };
-   total_diarias.numFmt = "#";
+   total_diarias.numFmt = "0.0";
    sheet.mergeCells(startRowData, 10, totalRows, 10);
 
    const qtd_aj_custo = sheet.getCell("L4");

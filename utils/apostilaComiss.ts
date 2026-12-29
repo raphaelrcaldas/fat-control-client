@@ -3,6 +3,8 @@
 import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
 import { ComissWithMiss } from "services/routes/cegep/comiss";
+import { isoStrToDate } from "./dateHandler";
+import { periodosPagos } from "./periodosPagos";
 
 export async function gerarRelatorioDocx(
    comiss: ComissWithMiss
@@ -48,11 +50,28 @@ export async function gerarRelatorioDocx(
             )
             .join(", ");
 
+         const data = (iso: string) => isoStrToDate(iso).toLocaleDateString();
          const afast = new Date(mis.afast).toLocaleDateString();
          const regres = new Date(mis.regres).toLocaleDateString();
+         let quando = `de ${afast} a ${regres}`;
+
+         const periodos = periodosPagos(mis);
+         // dia pago duas vezes no cadastro abre outro período sem haver intervalo
+         const semRepetir = periodos.every(
+            (p, i) => !i || p.inicio > periodos[i - 1].fim
+         );
+         if (periodos.length > 1 && semRepetir) {
+            const trechos = periodos.map((p, i) => {
+               const inicio = data(p.inicio);
+               // o último termina no regresso, mesmo com o dia da volta sem pagar
+               const fim = i === periodos.length - 1 ? regres : data(p.fim);
+               return inicio === fim ? `em ${inicio}` : `de ${inicio} a ${fim}`;
+            });
+            quando = `${trechos.slice(0, -1).join(", ")} e ${trechos.at(-1)}`;
+         }
 
          const d = mis.dias > 1 ? "dias" : "dia";
-         return `\t${romano} - ${om_os}${obs ? ` - ${obs}` : ""}, ${tipo}, ${localidades}, de ${afast} a ${regres} (${mis.dias} ${d});`;
+         return `\t${romano} - ${om_os}${obs ? ` - ${obs}` : ""}, ${tipo}, ${localidades}, ${quando} (${mis.dias} ${d});`;
       });
 
       // Renderizar o documento com os dados
