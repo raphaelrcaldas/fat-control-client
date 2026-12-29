@@ -348,6 +348,11 @@ function LinhaDoTempo({
    );
 }
 
+// Só http(s); a pontuação que fecha a frase fica fora do link, e o parêntese
+// só entra quando também abre dentro do endereço.
+const ENDERECO =
+   /(https?:\/\/(?:\([^\s<>"()]*\)|[^\s<>"()])*(?:\([^\s<>"()]*\)|[^\s<>".,;:!?()\]}'…”’»]))/i;
+
 function Balao({
    meu,
    souAutor,
@@ -385,7 +390,24 @@ function Balao({
                </p>
             )}
             <p className="break-words whitespace-pre-line text-slate-800">
-               {texto}
+               {/* Com grupo no split, os endereços ficam nas posições ímpares. */}
+               {texto?.split(ENDERECO).map((parte, i) =>
+                  i % 2 ? (
+                     <a
+                        key={i}
+                        href={parte}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary-700 hover:text-primary-800 font-medium underline underline-offset-2"
+                     >
+                        {/* Sem o protocolo, o endereço cabe numa linha no celular. */}
+                        {parte.replace(/^https?:\/\//i, "")}
+                        <span className="sr-only"> (em outra aba)</span>
+                     </a>
+                  ) : (
+                     parte
+                  )
+               )}
             </p>
             <p
                className="mt-0.5 text-right text-slate-600"

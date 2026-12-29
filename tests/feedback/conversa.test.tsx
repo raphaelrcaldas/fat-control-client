@@ -207,6 +207,41 @@ describe("caixa da administração", () => {
       ).toMatch(/^Abertura/);
    });
 
+   it("endereço na mensagem vira link; o resto continua texto", async () => {
+      const texto =
+         "OM 015: https://fatcontrol.vercel.app/cegep/missoes/461\nVeja (http://exemplo.com/a?b=1&c=2), certo? javascript:alert(1) <b>x</b> https://\n“https://ex.com/1” https://ex.com/2… (https://ex.com/3_(b)).";
+      const conversa = { ...A, descricao: texto, eventos: [] };
+      api.getFeedback.mockResolvedValue(conversa);
+      api.getMeuFeedback.mockResolvedValue(conversa);
+
+      for (const Tela of [AdminPage, MeusPage]) {
+         montar(Tela);
+         await abrir("Primeiro");
+         const lista = screen.getByRole("list", { name: "Conversa" });
+         const links = within(lista).getAllByRole("link");
+         expect(links.map((l) => l.getAttribute("href"))).toEqual([
+            "https://fatcontrol.vercel.app/cegep/missoes/461",
+            "http://exemplo.com/a?b=1&c=2",
+            "https://ex.com/1",
+            "https://ex.com/2",
+            "https://ex.com/3_(b)",
+         ]);
+         for (const l of links) {
+            expect(l.getAttribute("target")).toBe("_blank");
+            expect(l.getAttribute("rel")).toBe("noopener noreferrer");
+         }
+         expect(
+            links[0].parentElement!.textContent!.replaceAll(
+               " (em outra aba)",
+               ""
+            )
+         ).toBe(
+            "OM 015: fatcontrol.vercel.app/cegep/missoes/461\nVeja (exemplo.com/a?b=1&c=2), certo? javascript:alert(1) <b>x</b> https://\n“ex.com/1” ex.com/2… (ex.com/3_(b))."
+         );
+         cleanup();
+      }
+   });
+
    it("fechar com texto pergunta antes de descartar", async () => {
       montar(AdminPage);
       await abrir("Primeiro");
