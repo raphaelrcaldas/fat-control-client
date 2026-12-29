@@ -104,7 +104,7 @@ function EtapaSidebarItemBase({
             <div className="flex min-w-0 items-center justify-between gap-3">
                <div className="flex min-w-0 items-center gap-1 text-xs font-semibold text-gray-900">
                   {/* No mobile o card e a unica pista de qual etapa e qual — o
-                      titulo "Etapa 01" do header nunca aparece junto do drawer */}
+                      titulo "Etapa 01" do header nunca aparece junto do painel */}
                   <span className="mr-0.5 shrink-0 font-mono text-xs text-gray-500">
                      {numero}
                   </span>

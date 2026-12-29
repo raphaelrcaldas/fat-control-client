@@ -1,9 +1,9 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useId } from "react";
 import clsx from "clsx";
-import { Label, TextInput } from "flowbite-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { GiParachute } from "react-icons/gi";
 import { HiX } from "react-icons/hi";
 
@@ -48,7 +48,7 @@ export function PqdBlock({
                   <GiParachute className="h-4 w-4" />
                </span>
                <span className="text-xs font-semibold text-gray-800">PQD</span>
-               <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
+               <span className="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">
                   #{index + 1}
                </span>
             </div>
@@ -61,7 +61,7 @@ export function PqdBlock({
                <div
                   role="group"
                   aria-labelledby={`${id}-tipo`}
-                  className="flex overflow-hidden rounded-md border border-green-200"
+                  className="flex h-[34px] overflow-hidden rounded-md border border-green-200"
                >
                   {PQD_TIPOS.map(({ v, l }, i) => (
                      <button
@@ -94,22 +94,18 @@ export function PqdBlock({
                <Label htmlFor={`${id}-qtd`} className={inlineLabelClass}>
                   qtd
                </Label>
-               <TextInput
+               <Input
                   id={`${id}-qtd`}
                   type="number"
                   min={0}
                   max={32767}
                   value={item.qtd ?? ""}
-                  color={
-                     showError("qtd", item.qtd == null) ? "failure" : undefined
-                  }
+                  aria-invalid={showError("qtd", item.qtd == null) || undefined}
                   onBlur={() => touch("qtd")}
                   onChange={(e) =>
                      onChange({ qtd: parseIntOrNull(e.target.value, 0, 32767) })
                   }
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  className="w-18 text-center font-mono"
+                  className="h-[34px] w-18 text-center font-mono"
                   placeholder="0+"
                   title="Quantidade largada (0 = passagem em branco)"
                />

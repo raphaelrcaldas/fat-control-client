@@ -1,6 +1,8 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import clsx from "clsx";
-import { Select, Textarea, TextInput, ToggleSwitch } from "flowbite-react";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { minutesToTime } from "@/../utils/dateHandler";
 
 import { toIcao, toNivelDigits } from "../context/format";
@@ -33,9 +35,6 @@ const complementares = [
    { key: "lub", label: "Lub (L)", step: 0.1 },
 ] as const;
 
-// Area de clique dos toggles na regua de 24px (WCAG 2.5.8).
-const toggleClass = "min-h-[24px] items-center";
-
 export function DadosVooSection({
    form,
    aeronavesList,
@@ -50,30 +49,23 @@ export function DadosVooSection({
       ? { ...requiredFormErrors(formData), ...errors }
       : errors;
 
-   const estado = (
-      key: keyof FormErrors
-   ): {
-      color: "failure" | "gray";
-      "aria-invalid"?: true;
-      "aria-describedby"?: string;
-   } =>
+   const estado = (key: keyof FormErrors) =>
       err[key]
          ? {
-              color: "failure",
               "aria-invalid": true,
               "aria-describedby": errorId(key),
            }
-         : { color: "gray" };
+         : {};
 
    return (
       <section className="space-y-5">
          {/* Identificação do voo */}
-         <div className="grid grid-cols-2 gap-3.5 text-left lg:grid-cols-4">
+         <div className="grid grid-cols-2 gap-3.5 text-left lg:@2xl:grid-cols-4">
             <FormField label="Data" htmlFor="data" error={err.data}>
                {/* min/max espelham o guard do backend (2020 até hoje): sem
                    eles o campo aceita qualquer ano de 4 digitos, e uma
                    digitacao errada ja gravou etapa no ano 0006. */}
-               <TextInput
+               <Input
                   id="data"
                   type="date"
                   min={DATA_MIN}
@@ -81,23 +73,21 @@ export function DadosVooSection({
                   value={formData.data}
                   onChange={(e) => setField("data", e.target.value)}
                   {...estado("data")}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
+                  className="h-[34px]"
                />
             </FormField>
             <FormField label="Aeronave" htmlFor="anv" error={err.anv}>
-               <Select
+               <NativeSelect
                   id="anv"
                   value={formData.anv}
                   onChange={(e) => setField("anv", e.target.value)}
                   {...estado("anv")}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
                   // carregando: o proprio Select pulsa, mesma altura, zero shift
                   disabled={loadingAeronaves}
                   aria-busy={loadingAeronaves || undefined}
-                  className={clsx(
-                     loadingAeronaves && "animate-pulse [&_select]:cursor-wait"
+                  className={cn(
+                     "h-[34px]",
+                     loadingAeronaves && "animate-pulse disabled:cursor-wait"
                   )}
                >
                   {loadingAeronaves ? (
@@ -112,7 +102,7 @@ export function DadosVooSection({
                         ))}
                      </>
                   )}
-               </Select>
+               </NativeSelect>
             </FormField>
             {(
                [
@@ -126,7 +116,7 @@ export function DadosVooSection({
                   htmlFor={key}
                   error={err[key]}
                >
-                  <TextInput
+                  <Input
                      id={key}
                      type="text"
                      autoComplete="off"
@@ -135,44 +125,38 @@ export function DadosVooSection({
                      placeholder={placeholder}
                      maxLength={4}
                      {...estado(key)}
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
-                     className="font-mono uppercase"
+                     className="h-[34px] font-mono uppercase"
                   />
                </FormField>
             ))}
          </div>
 
          {/* Cronologia e parâmetros da etapa */}
-         <div className="grid grid-cols-2 items-start gap-3.5 text-left sm:grid-cols-3 lg:grid-cols-6">
+         <div className="grid grid-cols-2 items-start gap-3.5 text-left sm:grid-cols-3 lg:@2xl:grid-cols-6">
             <FormField label="Decolagem" htmlFor="dep" error={err.dep}>
-               <TextInput
+               <Input
                   id="dep"
                   type="time"
                   value={formData.dep}
                   onChange={(e) => setField("dep", e.target.value)}
                   {...estado("dep")}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  className="font-mono"
+                  className="h-[34px] appearance-none font-mono"
                />
             </FormField>
             <FormField label="Pouso" htmlFor="arr" error={err.arr}>
-               <TextInput
+               <Input
                   id="arr"
                   type="time"
                   value={formData.arr}
                   onChange={(e) => setField("arr", e.target.value)}
                   {...estado("arr")}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  className="font-mono"
+                  className="h-[34px] appearance-none font-mono"
                />
             </FormField>
             <FormField label="Tempo" htmlFor="tvoo" error={err.tvoo}>
                {/* Calculado de dep/arr. Input somente leitura (fora do Tab)
                    para herdar a altura dos campos vizinhos em todo breakpoint */}
-               <TextInput
+               <Input
                   id="tvoo"
                   type="text"
                   readOnly
@@ -180,10 +164,12 @@ export function DadosVooSection({
                   value={tvoo > 0 ? minutesToTime(tvoo) : ""}
                   placeholder="—"
                   {...estado("tvoo")}
-                  color={err.tvoo ? "failure" : tvoo > 0 ? "success" : "gray"}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  className="font-mono font-bold [&_input]:text-center"
+                  className={cn(
+                     "h-[34px] text-center font-mono font-bold",
+                     tvoo > 0 &&
+                        !err.tvoo &&
+                        "border-green-500 bg-green-50 text-green-900"
+                  )}
                />
             </FormField>
             <FormField
@@ -199,7 +185,7 @@ export function DadosVooSection({
                   )
                }
             >
-               <TextInput
+               <Input
                   id="pousos"
                   type="number"
                   inputMode="numeric"
@@ -213,40 +199,37 @@ export function DadosVooSection({
                      setField("pousos", parseInt(e.target.value) || 0)
                   }
                   {...estado("pousos")}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
+                  className="h-[34px]"
                />
             </FormField>
             <FormField
                label="Sagem"
                className="flex flex-col items-center justify-end"
             >
-               {/* aria-label obrigatório: sem a prop `label`, o Flowbite 0.12
-                   emite um aria-labelledby que aponta p/ um id inexistente */}
-               <ToggleSwitch
-                  checked={formData.sagem}
-                  onChange={(v) => setField("sagem", v)}
-                  aria-label="Registrado no SAGEM"
-                  sizing="sm"
-                  className={toggleClass}
-               />
+               <div className="flex h-[34px] items-center">
+                  <Switch
+                     checked={formData.sagem}
+                     onCheckedChange={(v) => setField("sagem", v)}
+                     aria-label="Registrado no SAGEM"
+                  />
+               </div>
             </FormField>
             <FormField
                label="Parte 1"
                className="flex flex-col items-center justify-end"
             >
-               <ToggleSwitch
-                  checked={formData.parte1}
-                  onChange={(v) => setField("parte1", v)}
-                  aria-label="Relatório Parte 1 recolhido"
-                  sizing="sm"
-                  className={toggleClass}
-               />
+               <div className="flex h-[34px] items-center">
+                  <Switch
+                     checked={formData.parte1}
+                     onCheckedChange={(v) => setField("parte1", v)}
+                     aria-label="Relatório Parte 1 recolhido"
+                  />
+               </div>
             </FormField>
          </div>
 
          {/* Dados complementares */}
-         <div className="grid grid-cols-2 gap-3.5 text-left sm:grid-cols-3 lg:grid-cols-6">
+         <div className="grid grid-cols-2 gap-3.5 text-left sm:grid-cols-3 lg:@2xl:grid-cols-6">
             {complementares.map(({ key, label, step }) => (
                <FormField
                   key={key}
@@ -254,7 +237,7 @@ export function DadosVooSection({
                   htmlFor={key}
                   error={err[key]}
                >
-                  <TextInput
+                  <Input
                      id={key}
                      type="number"
                      inputMode={key === "lub" ? "decimal" : "numeric"}
@@ -279,13 +262,12 @@ export function DadosVooSection({
                      }}
                      placeholder="—"
                      {...estado(key)}
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+                     className="h-[34px]"
                   />
                </FormField>
             ))}
             <FormField label="Nível (FL)" htmlFor="nivel">
-               <TextInput
+               <Input
                   id="nivel"
                   type="text"
                   inputMode="numeric"
@@ -300,9 +282,7 @@ export function DadosVooSection({
                      if (formData.nivel)
                         setField("nivel", formData.nivel.padStart(3, "0"));
                   }}
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  className="font-mono tracking-widest [&_input]:text-center"
+                  className="h-[34px] text-center font-mono tracking-widest"
                />
             </FormField>
          </div>
@@ -314,7 +294,7 @@ export function DadosVooSection({
                value={formData.obs}
                onChange={(e) => setField("obs", e.target.value)}
                placeholder="Adicione notas breves ou discrepâncias sobre o trecho operado..."
-               className="w-full resize-y text-xs"
+               className="resize-y"
             />
          </FormField>
       </section>

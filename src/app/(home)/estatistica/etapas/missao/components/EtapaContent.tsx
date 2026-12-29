@@ -4,14 +4,11 @@ import { useEffect, useState } from "react";
 
 import { useEtapaEditor } from "../hooks/useEtapaEditor";
 import { useDndContext } from "../hooks/useDndContext";
-import {
-   useMissaoDraft,
-   useMissaoDraftDispatch,
-} from "../context/MissaoDraftContext";
+import { useMissaoDraft } from "../context/MissaoDraftContext";
 import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
 import { useEsfAerList } from "@/hooks/queries/useEsfAer";
 import { useTiposMissao } from "@/hooks/queries/useTiposMissao";
-import { Badge } from "flowbite-react";
+import { Badge } from "@/components/ui/badge";
 
 import { DadosVooSection } from "./DadosVooSection";
 import { OrdensInstrucaoSection } from "./OrdensInstrucaoSection";
@@ -29,16 +26,11 @@ interface EtapaContentProps {
 
 export function EtapaContent({ localId, showErrors }: EtapaContentProps) {
    const draft = useMissaoDraft();
-   const dispatch = useMissaoDraftDispatch();
 
    const { etapa, form, oi, trips, especificos } = useEtapaEditor(localId);
 
    const { sensors, activeTrip, handleDragStart, handleDragEnd } =
-      useDndContext({
-         selectedLocalId: localId,
-         assignedTrips: trips.assignedTrips,
-         dispatch,
-      });
+      useDndContext(trips.addFromPool);
 
    const { data: aeronavesData, isLoading: loadingAnv } = useAllAeronaves({
       is_sim: false,
@@ -110,7 +102,7 @@ export function EtapaContent({ localId, showErrors }: EtapaContentProps) {
             title="Específicos da Missão"
             badge={
                totalEspecificos > 0 ? (
-                  <Badge color="gray" size="xs">
+                  <Badge className="bg-gray-100 text-gray-800">
                      {totalEspecificos}
                   </Badge>
                ) : undefined

@@ -1,8 +1,8 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useId } from "react";
-import { Label, TextInput } from "flowbite-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { FaGasPump } from "react-icons/fa";
 import { HiX } from "react-icons/hi";
 
@@ -36,7 +36,7 @@ export function RevoBlock({
                   <FaGasPump className="h-4 w-4" />
                </span>
                <span className="text-xs font-semibold text-gray-800">REVO</span>
-               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">
                   #{index + 1}
                </span>
             </div>
@@ -46,19 +46,17 @@ export function RevoBlock({
                <Label htmlFor={`${id}-comb`} className={inlineLabelClass}>
                   Comb. transf (L)
                </Label>
-               <TextInput
+               <Input
                   id={`${id}-comb`}
                   type="number"
                   min={1}
                   max={32767}
                   value={item.combTransf ?? ""}
-                  color={
+                  aria-invalid={
                      showError(
                         "combTransf",
                         item.combTransf == null || item.combTransf < 1
-                     )
-                        ? "failure"
-                        : undefined
+                     ) || undefined
                   }
                   onBlur={() => touch("combTransf")}
                   onChange={(e) =>
@@ -66,9 +64,7 @@ export function RevoBlock({
                         combTransf: parseIntOrNull(e.target.value, 0, 32767),
                      })
                   }
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  className="w-22 text-center font-mono"
+                  className="h-[34px] w-22 text-center font-mono"
                   placeholder="≥1"
                   title="Mínimo 1"
                />

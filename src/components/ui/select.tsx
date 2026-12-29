@@ -35,12 +35,16 @@ export function MultiSelect<T extends string>(props: MultiSelectProps<T>) {
 }
 
 /** Seletor de uma opção só, vazio com `""`. Escolher de novo troca; "Limpar", no
- *  fim da lista, esvazia. */
+ *  fim da lista, esvazia (`semLimpar`: campo obrigatório, só troca). */
 export function Select<T extends string>({
    value,
    onChange,
    ...props
-}: SeletorProps<T> & { value: T | ""; onChange: (value: T | "") => void }) {
+}: SeletorProps<T> & {
+   value: T | "";
+   onChange: (value: T | "") => void;
+   semLimpar?: boolean;
+}) {
    return (
       <Seletor
          {...props}
@@ -60,8 +64,9 @@ function Seletor<T extends string>({
    disabled,
    className,
    unico = false,
+   semLimpar = false,
    ...props
-}: MultiSelectProps<T> & { unico?: boolean }) {
+}: MultiSelectProps<T> & { unico?: boolean; semLimpar?: boolean }) {
    const dentroDeDialog = useDentroDeDialog();
    const [aberto, setAberto] = useState(false);
    const comBusca = options.length >= MINIMO_PARA_BUSCA;
@@ -170,7 +175,7 @@ function Seletor<T extends string>({
                            </SelectPrimitive.Item>
                         ))}
                      </SelectPrimitive.List>
-                     {selected.length > 0 && (
+                     {selected.length > 0 && !semLimpar && (
                         <button
                            type="button"
                            onClick={() => {

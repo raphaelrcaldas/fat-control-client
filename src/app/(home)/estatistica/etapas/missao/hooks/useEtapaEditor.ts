@@ -61,6 +61,8 @@ export interface EtapaTripsGroup {
    removeFromGroup: (tripId: number) => void;
    updateFuncBordo: (tripId: number, funcBordo: string) => void;
    addTripToGroup: (trip: AddTripInput, func: FuncType) => void;
+   /** Toque e arrasto do Pool. */
+   addFromPool: (trip: DraftPoolTrip, func: FuncType) => void;
 }
 
 export interface EtapaEspecificosGroup {
@@ -199,17 +201,21 @@ export function useEtapaEditor(localId: string): UseEtapaEditorResult {
          if (tripId == null) return;
          if (assignedIds.has(tripId)) return;
 
+         const anterior = poolTrips.find((p) => p.tripId === tripId);
          const assigned: DraftAssignedTrip = {
             tripId,
             trig: trip.trig,
             nomeGuerra: trip.user.nome_guerra,
             pGraduacao: trip.user.p_g,
+            ant: anterior?.ant,
+            ult_promo: anterior?.ult_promo,
+            ant_rel: anterior?.ant_rel,
             func,
             funcBordo: escolherFuncBordo({
                func,
                posicoes: posicoes(func),
                fallback: defaultBordo(func),
-               anterior: poolTrips.find((p) => p.tripId === tripId),
+               anterior,
                atribuidos: assignedTrips,
             }),
          };
@@ -228,6 +234,22 @@ export function useEtapaEditor(localId: string): UseEtapaEditorResult {
          poolTrips,
          posicoes,
       ]
+   );
+
+   const addFromPool = useCallback(
+      (trip: DraftPoolTrip, func: FuncType) =>
+         addTripToGroup(
+            {
+               id: trip.tripId,
+               trig: trip.trig,
+               user: {
+                  nome_guerra: trip.nomeGuerra,
+                  p_g: trip.pGraduacao,
+               },
+            },
+            func
+         ),
+      [addTripToGroup]
    );
 
    // Especifico actions
@@ -295,6 +317,7 @@ export function useEtapaEditor(localId: string): UseEtapaEditorResult {
          removeFromGroup,
          updateFuncBordo,
          addTripToGroup,
+         addFromPool,
       },
       especificos: {
          pqd: etapa.pqd,

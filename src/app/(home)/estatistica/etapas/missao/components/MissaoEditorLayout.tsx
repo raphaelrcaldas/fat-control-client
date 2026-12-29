@@ -32,12 +32,19 @@ export function MissaoEditorLayout({
             <div className="hidden h-full min-h-0 w-80 shrink-0 lg:block">
                {sidebar}
             </div>
-            <div className="flex min-h-0 w-full flex-col">
+            <div className="flex min-h-0 w-full min-w-0 flex-col">
                {header}
                {/* div, não <main>: o layout do (home) já provê o main da página
                    (main aninhado/duplicado reprova landmarks no axe) */}
-               <div ref={contentRef} className="flex-1 overflow-y-auto py-5">
-                  <div className="mx-auto flex max-w-5xl flex-col gap-4">
+               {/* `relative`: sem ele, o texto `sr-only` do conteúdo se ancora fora
+                   daqui e faz a página inteira rolar, escondendo o cabeçalho */}
+               <div
+                  ref={contentRef}
+                  className="relative flex-1 overflow-y-auto py-5"
+               >
+                  {/* `@container`: em 1024px, com menu e lateral, sobram ~460px
+                      aqui, menos que num tablet */}
+                  <div className="@container mx-auto flex max-w-5xl flex-col gap-4">
                      {content}
                   </div>
                </div>

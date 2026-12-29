@@ -2,16 +2,21 @@
 
 import type { ReactNode } from "react";
 import clsx from "clsx";
-import { Button, Dropdown, DropdownItem, Spinner } from "flowbite-react";
 import {
    HiCheck,
-   HiDotsVertical,
+   HiChevronLeft,
+   HiChevronRight,
    HiMenuAlt2,
    HiReply,
    HiTrash,
 } from "react-icons/hi";
+import { MdSave } from "react-icons/md";
 
 import { BackButton } from "@/components/header/BackButton";
+import { ActionMenu } from "@/components/ui/action-menu";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Tooltip } from "@/components/ui/tooltip";
 import { EDITOR_TOP_H } from "./MissaoEditorLayout";
 
 type Props = {
@@ -22,12 +27,14 @@ type Props = {
    titleSuffix?: string;
    /** Selo ao lado do título (status da etapa). */
    titleBadge?: ReactNode;
-   subtitleTags?: ReactNode;
    onBack?: () => void;
    onSave: () => void;
    onRevert?: () => void;
    onDeleteEtapa?: () => void;
-   // Abre a sidebar de etapas em drawer nas telas < lg
+   /** Etapa anterior e próxima; na ponta, o lado vem sem função. Ausente
+    *  quando há uma etapa só. */
+   navegacao?: { anterior?: () => void; proxima?: () => void };
+   // Abre a sidebar de etapas em painel nas telas < lg
    onOpenSidebar?: () => void;
    saveLabel?: string;
    isSaving?: boolean;
@@ -40,29 +47,27 @@ export function MissaoHeader({
    eyebrow,
    titleSuffix,
    titleBadge,
-   subtitleTags,
    onBack,
    onSave,
    onRevert,
    onDeleteEtapa,
+   navegacao,
    onOpenSidebar,
    saveLabel = "Salvar",
    isSaving = false,
    dirty = false,
    saveDisabled = false,
 }: Props) {
-   const temSecundarias = Boolean(onDeleteEtapa || (dirty && onRevert));
-
    return (
       // div, não <header>: banner duplicado com o navbar do shell reprova
       // landmark-unique no axe
       <div
          className={clsx(
-            "relative flex w-full shrink-0 items-center border-b border-gray-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5 lg:py-0",
+            "@container relative flex w-full shrink-0 items-center border-b border-gray-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5 lg:py-0",
             EDITOR_TOP_H
          )}
       >
-         {/* Abaixo de lg a sidebar vira drawer e este passa a ser o canto
+         {/* Abaixo de lg a sidebar vira painel e este passa a ser o canto
              superior esquerdo da página: a espinha do masthead vem para cá */}
          <span
             aria-hidden
@@ -70,11 +75,9 @@ export function MissaoHeader({
          />
          {/* Grid de 3 colunas em vez de flex-wrap: o título encolhe (truncate)
              para as ações caberem na MESMA linha, em vez de empurrá-las para
-             uma faixa própria. Os metadados ocupam a largura toda no mobile e
-             só se alinham sob o título a partir de sm, onde voltar e ações
-             ocupam as duas linhas (row-span-2) e centram no bloco inteiro. */}
-         <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
-            <div className="flex items-center gap-0.5 empty:hidden sm:row-span-2 sm:gap-1">
+             uma faixa própria */}
+         <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1 sm:gap-x-3">
+            <div className="flex items-center gap-0.5 empty:hidden sm:gap-1">
                {onBack && (
                   // `-my-0.5`: o botão do sistema é 4px mais alto que os
                   // vizinhos e não pode aumentar a grade do cabeçalho
@@ -105,7 +108,7 @@ export function MissaoHeader({
                   <div className="flex min-w-0 flex-wrap items-center gap-x-1 sm:gap-x-2 lg:hidden">
                      <p
                         title={eyebrow}
-                        className="text-primary-600 truncate font-mono text-[10px] font-bold tracking-wider uppercase sm:tracking-[0.3em]"
+                        className="text-primary-600 truncate font-mono text-[11px] font-bold tracking-wider uppercase sm:tracking-[0.3em]"
                      >
                         {eyebrow}
                      </p>
@@ -158,102 +161,134 @@ export function MissaoHeader({
                </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-0.5 sm:row-span-2 sm:gap-2">
-               {/* Abaixo de sm as ações secundárias vão para um kebab: em linha,
-                   os três botões estouravam a largura de 360px e empurravam o
-                   Salvar para 1px da borda */}
-               {temSecundarias && (
-                  <Dropdown
-                     dismissOnClick
-                     placement="bottom-end"
-                     className="sm:hidden"
-                     renderTrigger={() => (
-                        <button
-                           type="button"
-                           aria-label="Mais ações da etapa"
-                           disabled={isSaving}
-                           className="focus-visible:outline-primary-500 flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 disabled:opacity-50 sm:hidden"
-                        >
-                           <HiDotsVertical className="h-5 w-5" />
-                        </button>
-                     )}
-                  >
-                     {onDeleteEtapa && (
-                        <DropdownItem icon={HiTrash} onClick={onDeleteEtapa}>
-                           Excluir etapa
-                        </DropdownItem>
-                     )}
-                     {dirty && onRevert && (
-                        <DropdownItem icon={HiReply} onClick={onRevert}>
-                           Desfazer alterações
-                        </DropdownItem>
-                     )}
-                  </Dropdown>
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+               {navegacao && (
+                  <div className="hidden sm:flex">
+                     {(
+                        [
+                           [
+                              "Etapa anterior",
+                              HiChevronLeft,
+                              navegacao.anterior,
+                              "rounded-r-none",
+                           ],
+                           [
+                              "Próxima etapa",
+                              HiChevronRight,
+                              navegacao.proxima,
+                              "-ml-px rounded-l-none",
+                           ],
+                        ] as const
+                     ).map(([nome, Icone, ir, canto]) => (
+                        <Tooltip key={nome} content={nome}>
+                           <Button
+                              variant="outline"
+                              size="xs"
+                              aria-label={nome}
+                              onClick={ir}
+                              disabled={!ir}
+                              // na ponta o botão não pode derrubar o foco
+                              focusableWhenDisabled
+                              className={clsx(
+                                 "data-disabled:hover:bg-background w-8 px-0 data-disabled:cursor-default data-disabled:text-slate-300",
+                                 canto
+                              )}
+                           >
+                              <Icone aria-hidden />
+                           </Button>
+                        </Tooltip>
+                     ))}
+                  </div>
                )}
-               {onDeleteEtapa && (
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={onDeleteEtapa}
+               {/* Abaixo de sm as ações secundárias vão para um menu: em
+                   linha, os botões estouravam a largura de 360px */}
+               <span className="flex empty:hidden sm:hidden">
+                  <ActionMenu
+                     label="Mais ações da etapa"
                      disabled={isSaving}
-                     title="Excluir etapa"
-                     className="hidden sm:flex"
-                  >
-                     <HiTrash className="mr-2 h-4 w-4 text-red-600" />
-                     Excluir etapa
-                  </Button>
+                     actions={[
+                        ...(dirty && onRevert
+                           ? [
+                                {
+                                   label: "Desfazer alterações",
+                                   icon: HiReply,
+                                   onSelect: onRevert,
+                                },
+                             ]
+                           : []),
+                        ...(onDeleteEtapa
+                           ? [
+                                {
+                                   label: "Excluir etapa",
+                                   icon: HiTrash,
+                                   onSelect: onDeleteEtapa,
+                                   danger: true,
+                                },
+                             ]
+                           : []),
+                     ]}
+                  />
+               </span>
+               {onDeleteEtapa && (
+                  <Tooltip content="Excluir etapa">
+                     <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label="Excluir etapa"
+                        onClick={onDeleteEtapa}
+                        disabled={isSaving}
+                        className="hidden size-8 text-red-600 sm:inline-flex"
+                     >
+                        <HiTrash aria-hidden />
+                     </Button>
+                  </Tooltip>
                )}
                {dirty && onRevert && (
-                  <Button
-                     color="light"
-                     size="xs"
-                     onClick={onRevert}
-                     disabled={isSaving}
-                     title="Desfazer todas as alterações desde a última carga"
-                     className="hidden sm:flex"
-                  >
-                     <HiReply className="mr-2 h-4 w-4" />
-                     Desfazer
-                  </Button>
+                  <Tooltip content="Desfazer todas as alterações desde a última carga">
+                     <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label="Desfazer alterações"
+                        onClick={onRevert}
+                        disabled={isSaving}
+                        className="hidden size-8 sm:inline-flex"
+                     >
+                        <HiReply aria-hidden />
+                     </Button>
+                  </Tooltip>
                )}
                {saveDisabled && !isSaving ? (
                   // Nada a salvar: estado, não botão desbotado. Mesma largura
-                  // do Salvar para a troca não mexer nas vizinhas
+                  // do Salvar para a troca não mexer nas vizinhas. Com o
+                  // cabeçalho estreito, os dois ficam só com o ícone
                   <span
                      role="status"
                      title="Nenhuma alteração para salvar"
-                     className="inline-flex w-18 items-center justify-center gap-1.5 text-xs font-medium text-gray-500 sm:w-24"
+                     className="inline-flex w-8 items-center justify-center gap-1.5 text-xs font-medium text-gray-500 @xl:w-24"
                   >
                      <HiCheck aria-hidden className="h-4 w-4 text-green-600" />
-                     Salvo
+                     <span className="sr-only @xl:not-sr-only">Salvo</span>
                   </span>
                ) : (
                   <Button
-                     color="primary"
                      size="xs"
-                     className="min-w-18 sm:w-24"
+                     className="w-8 px-0 @xl:w-24"
                      onClick={onSave}
                      disabled={isSaving}
                      aria-busy={isSaving}
                      title="Salvar (Ctrl+S)"
                   >
                      {isSaving ? (
-                        <span className="flex items-center gap-2">
-                           <Spinner size="sm" color="white" />
-                           Salvando...
-                        </span>
+                        <Spinner />
                      ) : (
-                        saveLabel
+                        <MdSave aria-hidden className="@xl:hidden" />
                      )}
+                     <span className="sr-only @xl:not-sr-only">
+                        {isSaving ? "Salvando..." : saveLabel}
+                     </span>
                   </Button>
                )}
             </div>
-
-            {subtitleTags && (
-               <div className="col-span-3 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2">
-                  {subtitleTags}
-               </div>
-            )}
          </div>
       </div>
    );

@@ -1,8 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { DndContext, DragOverlay, pointerWithin } from "@dnd-kit/core";
+import {
+   DndContext,
+   DragOverlay,
+   pointerWithin,
+   rectIntersection,
+} from "@dnd-kit/core";
 import type {
    Announcements,
+   CollisionDetection,
    DragStartEvent,
    DragEndEvent,
    SensorDescriptor,
@@ -15,21 +21,36 @@ import type { DraftPoolTrip } from "../context/types";
 import type { EtapaTripsGroup } from "../hooks/useEtapaEditor";
 import { FuncGroupDropZone } from "./funcGroup/FuncGroupDropZone";
 
-function DraggablePoolChip({ trip }: { trip: DraftPoolTrip }) {
+// Pelo teclado não há ponteiro, e só `pointerWithin` nunca acharia o destino
+const colisao: CollisionDetection = (args) =>
+   args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
+
+function DraggablePoolChip({
+   trip,
+   onEmbarcar,
+}: {
+   trip: DraftPoolTrip;
+   onEmbarcar: (botao: HTMLButtonElement, peloTeclado: boolean) => void;
+}) {
    const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
       id: `pool-${trip.tripId}`,
       data: { trip },
    });
-   const { colors: funcColors } = useFuncoes();
+   const { codigos, colors: funcColors, label } = useFuncoes();
    const colors = trip.lastFunc ? funcColors(trip.lastFunc) : null;
+   const nome = `${trip.pGraduacao} ${trip.nomeGuerra}`.trim().toUpperCase();
+   const podeEmbarcar = !!trip.lastFunc && codigos.includes(trip.lastFunc);
 
    return (
-      <div
+      <button
+         type="button"
          ref={setNodeRef}
+         data-pool-chip
          className={clsx(
             // touch-none: sem isso o navegador reivindica o gesto para rolagem e
             // cancela o arrasto no dedo (pointercancel) antes de ele comecar
-            "grid cursor-grab touch-none items-center rounded border px-2 py-1 text-center font-mono text-xs font-semibold uppercase",
+            "focus-visible:ring-primary grid min-h-[24px] touch-none items-center rounded border px-2 py-1 text-center font-mono text-xs font-semibold uppercase focus-visible:ring-2 focus-visible:outline-hidden",
+            podeEmbarcar ? "cursor-pointer" : "cursor-grab",
             isDragging ? "opacity-30" : "",
             colors
                ? colors.badge
@@ -37,10 +58,18 @@ function DraggablePoolChip({ trip }: { trip: DraftPoolTrip }) {
          )}
          {...listeners}
          {...attributes}
-         title={`${trip.pGraduacao} ${trip.nomeGuerra}`.trim()}
+         onClick={(e) => {
+            // `detail` 0: clique sintetizado pelo Enter
+            if (podeEmbarcar) onEmbarcar(e.currentTarget, e.detail === 0);
+         }}
+         title={
+            podeEmbarcar
+               ? `${nome} — toque para embarcar como ${label(trip.lastFunc!)}`
+               : `${nome} — ${trip.lastFunc ? "função que a unidade não opera" : "sem função anterior"}: arraste para uma função`
+         }
       >
          {trip.trig}
-      </div>
+      </button>
    );
 }
 
@@ -68,7 +97,31 @@ export function TripulantesSection({
       removeAllFromFunc,
       removeFromGroup,
       addTripToGroup,
+      addFromPool,
    } = trips;
+   const secaoRef = useRef<HTMLElement>(null);
+   const [aviso, setAviso] = useState("");
+
+   // O chip vai sumir: o foco passa ao vizinho (que continua montado)
+   function focarVizinho(chip: Element) {
+      const chips = [
+         ...secaoRef.current!.querySelectorAll<HTMLElement>("[data-pool-chip]"),
+      ];
+      const i = chips.indexOf(chip as HTMLElement);
+      (chips[i + 1] ?? chips[i - 1] ?? secaoRef.current!).focus();
+   }
+
+   function embarcar(
+      trip: DraftPoolTrip,
+      botao: HTMLButtonElement,
+      peloTeclado: boolean
+   ) {
+      if (peloTeclado) focarVizinho(botao);
+      addFromPool(trip, trip.lastFunc!);
+      setAviso(
+         `${trip.pGraduacao.toUpperCase()} ${trip.nomeGuerra} embarcado como ${label(trip.lastFunc!)}.`
+      );
+   }
    // Portal o DragOverlay para document.body — o PageTransition wrapper
    // usa `transform` (CSS), o que faz `position: fixed` (usado pelo
    // overlay do dnd-kit) virar relativo a ele em vez da viewport, e
@@ -156,34 +209,38 @@ export function TripulantesSection({
    }, [label]);
 
    return (
-      <section className="space-y-3">
+      <section
+         ref={secaoRef}
+         tabIndex={-1}
+         aria-label="Tripulantes da etapa"
+         className="focus-visible:ring-primary space-y-3 focus-visible:ring-2 focus-visible:outline-hidden"
+      >
+         {/* Primeiro filho: por último, o `space-y` daria margem ao anterior */}
+         <p role="status" className="sr-only">
+            {aviso}
+         </p>
          <DndContext
             sensors={sensors}
-            collisionDetection={pointerWithin}
+            collisionDetection={colisao}
             onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
+            onDragEnd={(e) => {
+               if (e.over && e.activatorEvent instanceof KeyboardEvent)
+                  focarVizinho(e.activatorEvent.target as Element);
+               handleDragEnd(e);
+            }}
             accessibility={{
                announcements,
                screenReaderInstructions: {
                   draggable:
-                     "Para arrastar, pressione espaço ou Enter. Use as setas para mover até a função e espaço ou Enter para soltar. Esc cancela.",
+                     "Enter embarca na última função. Para arrastar, pressione espaço, use as setas para mover até a função e espaço ou Enter para soltar. Esc cancela.",
                },
             }}
          >
             {poolByFunc.length > 0 && (
                <div className="rounded border border-dashed border-slate-400 bg-slate-50 px-2 pt-2 pb-1 shadow-sm">
                   <p className="mb-1 text-xs font-semibold tracking-wide text-gray-500 uppercase">
-                     Pool da Missão
-                     {/* No dedo o arrasto exige toque longo — instruir o gesto
-                         certo em vez de prometer o do mouse */}
-                     <span className="pointer-coarse:hidden">
-                        {" "}
-                        — arraste para atribuir função
-                     </span>
-                     <span className="hidden pointer-coarse:inline">
-                        {" "}
-                        — toque e segure para arrastar
-                     </span>
+                     Pool da Missão — toque para embarcar ou arraste para outra
+                     função
                   </p>
                   <div className="flex flex-col divide-y divide-slate-300">
                      {poolByFunc.map(({ funcKey, trips }) => {
@@ -200,6 +257,9 @@ export function TripulantesSection({
                                     <DraggablePoolChip
                                        key={trip.tripId}
                                        trip={trip}
+                                       onEmbarcar={(botao, peloTeclado) =>
+                                          embarcar(trip, botao, peloTeclado)
+                                       }
                                     />
                                  ))}
                               </div>

@@ -1,8 +1,7 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useRef, useState } from "react";
-import { TextInput } from "flowbite-react";
+import { Input } from "@/components/ui/input";
 
 import { minutesToTime, parseDuracao } from "@/../utils/dateHandler";
 
@@ -49,7 +48,7 @@ export function OiTempoInput({
    const vazio = minutos === 0;
 
    return (
-      <TextInput
+      <Input
          id={id}
          type="text"
          inputMode="numeric"
@@ -57,10 +56,10 @@ export function OiTempoInput({
          placeholder="hh:mm"
          value={texto}
          readOnly={readOnly}
-         color={
-            !readOnly && (formatoInvalido || ((tocado || invalid) && vazio))
-               ? "failure"
-               : undefined
+         aria-invalid={
+            (!readOnly &&
+               (formatoInvalido || ((tocado || invalid) && vazio))) ||
+            undefined
          }
          title={
             readOnly
@@ -81,9 +80,7 @@ export function OiTempoInput({
             setTocado(true);
             if (minutos !== null) setTexto(fmt(minutos));
          }}
-         sizing="sm"
-         theme={CAMPO_COMPACTO}
-         className="font-mono [&_input]:text-center"
+         className="h-[34px] text-center font-mono"
       />
    );
 }

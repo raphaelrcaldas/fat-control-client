@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Label } from "flowbite-react";
+import { Label } from "@/components/ui/label";
 
 export const fieldLabelClass =
    "mb-1 block text-xs font-semibold tracking-wide text-gray-500 uppercase";

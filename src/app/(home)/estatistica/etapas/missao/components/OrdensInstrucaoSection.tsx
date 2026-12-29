@@ -1,11 +1,14 @@
 import { useId } from "react";
 import clsx from "clsx";
 import { HiPlus, HiX } from "react-icons/hi";
-import { Button, Label } from "flowbite-react";
 import { minutesToTime } from "@/../utils/dateHandler";
-import { SearchableSelect } from "@/components/SearchableSelect";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import type { DraftOIItem } from "../context/types";
 import type { EtapaOiGroup } from "../hooks/useEtapaEditor";
+import { fieldLabelClass } from "./FormField";
 import { OiTempoInput } from "./OiTempoInput";
 
 interface OrdensInstrucaoSectionProps {
@@ -19,8 +22,10 @@ interface OrdensInstrucaoSectionProps {
    showErrors: boolean;
 }
 
-const fieldLabelClass =
-   "mb-1 block text-xs font-semibold tracking-wide text-gray-500 uppercase";
+// O `Select` comum tem cara de filtro (fundo colorido quando preenchido): no
+// formulário ele é um campo como os outros
+const campoSelectClass =
+   "border-input bg-background hover:bg-gray-50 aria-invalid:bg-red-50 aria-invalid:text-red-900";
 
 // Cor por regime: D amarelo, N azul-escuro, V (NVG) verde. Selecionado =
 // preenchido; os demais mantêm só o texto e o hover na cor do regime, para a
@@ -106,13 +111,12 @@ export function OrdensInstrucaoSection({
                )}
             </div>
             <Button
-               type="button"
+               variant="outline"
                size="xs"
-               color="light"
                onClick={addOiItem}
-               className="font-semibold"
+               className="gap-1 font-semibold"
             >
-               <HiPlus className="mr-1 h-4 w-4" />
+               <HiPlus />
                Nova OI
             </Button>
          </div>
@@ -163,9 +167,8 @@ export function OrdensInstrucaoSection({
                            </p>
                            {!unica && ultima && restante > 0 && (
                               <Button
-                                 type="button"
+                                 variant="outline"
                                  size="xs"
-                                 color="light"
                                  onClick={() =>
                                     updateOiItem(ultima.uid, {
                                        tvoo: restante,
@@ -218,47 +221,59 @@ function OiRow({
    const id = useId();
 
    return (
-      <div className="relative grid grid-cols-2 items-end gap-3 border border-gray-200 bg-white p-2.5 pr-9 shadow-sm sm:grid-cols-[1fr_1fr_auto_5.5rem_auto] sm:pr-3.5">
+      <div className="relative grid grid-cols-2 items-end gap-3 border border-gray-200 bg-white p-2.5 pr-9 shadow-sm @xl:grid-cols-[minmax(0,3fr)_minmax(6.5rem,1fr)_auto_5.5rem_auto] @xl:gap-2 @xl:pr-3.5">
          {/* Esforço Aéreo */}
-         <div className="col-span-2 flex flex-col text-left sm:col-span-1">
+         <div className="col-span-2 flex flex-col text-left @xl:col-span-1">
             <Label htmlFor={`${id}-esf`} className={fieldLabelClass}>
                Esforço Aéreo
             </Label>
-            <SearchableSelect
+            <Select
                id={`${id}-esf`}
+               label="Esforço Aéreo"
+               placeholder={loading ? "Carregando..." : "Buscar Esforço..."}
                options={esfAerList.map((e) => ({
                   value: String(e.id),
                   label: e.descricao,
                }))}
-               value={item.esf_aer_id ? String(item.esf_aer_id) : ""}
+               value={
+                  !loading && item.esf_aer_id ? String(item.esf_aer_id) : ""
+               }
                onChange={(val) =>
                   onChange({ esf_aer_id: val ? Number(val) : null })
                }
-               placeholder="Buscar Esforço..."
-               sizing="sm"
-               invalid={showErrors && !item.esf_aer_id}
-               loading={loading}
+               semLimpar
+               disabled={loading}
+               aria-busy={loading || undefined}
+               aria-invalid={(showErrors && !item.esf_aer_id) || undefined}
+               className={cn(campoSelectClass, loading && "animate-pulse")}
             />
          </div>
          {/* Tipo Missão */}
-         <div className="col-span-2 flex flex-col text-left sm:col-span-1">
+         <div className="col-span-2 flex flex-col text-left @xl:col-span-1">
             <Label htmlFor={`${id}-tipo`} className={fieldLabelClass}>
                Tipo Missão
             </Label>
-            <SearchableSelect
+            <Select
                id={`${id}-tipo`}
+               label="Tipo Missão"
+               placeholder={loading ? "Carregando..." : "Buscar Sigla..."}
                options={tiposMissaoList.map((t) => ({
                   value: String(t.id),
                   label: `${t.cod} - ${t.desc}`,
                }))}
-               value={item.tipo_missao_id ? String(item.tipo_missao_id) : ""}
+               value={
+                  !loading && item.tipo_missao_id
+                     ? String(item.tipo_missao_id)
+                     : ""
+               }
                onChange={(val) =>
                   onChange({ tipo_missao_id: val ? Number(val) : null })
                }
-               placeholder="Buscar Sigla..."
-               sizing="sm"
-               invalid={showErrors && !item.tipo_missao_id}
-               loading={loading}
+               semLimpar
+               disabled={loading}
+               aria-busy={loading || undefined}
+               aria-invalid={(showErrors && !item.tipo_missao_id) || undefined}
+               className={cn(campoSelectClass, loading && "animate-pulse")}
             />
          </div>
          {/* Regime */}
@@ -309,8 +324,8 @@ function OiRow({
                invalid={showErrors && !(item.tvoo > 0)}
             />
          </div>
-         {/* Excluir — absoluto no canto em mobile, coluna própria em sm+ */}
-         <div className="absolute top-2 right-1.5 sm:static sm:flex sm:h-full sm:items-center sm:justify-center sm:pb-1">
+         {/* Excluir — absoluto no canto em mobile, coluna própria com espaço */}
+         <div className="absolute top-2 right-1.5 @xl:static @xl:flex @xl:h-full @xl:items-center @xl:justify-center @xl:pb-1">
             <button
                type="button"
                onClick={onRemove}

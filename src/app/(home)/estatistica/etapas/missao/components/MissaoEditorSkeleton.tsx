@@ -58,40 +58,38 @@ export function MissaoEditorSkeleton() {
             </div>
 
             {/* Header + conteúdo */}
-            <div className="flex min-h-0 w-full flex-col">
+            <div className="flex min-h-0 w-full min-w-0 flex-col">
                {/* espelha o MissaoHeader: mesma grade, colunas e linhas */}
                <div
                   className={clsx(
-                     "relative flex w-full shrink-0 items-center border-b border-gray-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5 lg:py-0",
+                     "@container relative flex w-full shrink-0 items-center border-b border-gray-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5 lg:py-0",
                      EDITOR_TOP_H
                   )}
                >
                   <span className="absolute top-0 left-0 h-full w-1 bg-slate-200 lg:hidden" />
-                  <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1.5 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
-                     <div className="flex items-center gap-1 sm:row-span-2">
+                  <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1.5 sm:gap-x-3">
+                     <div className="flex items-center gap-1">
                         <div className="-my-0.5 -ml-1.5 size-9 rounded bg-slate-100" />
                         <div className="h-8 w-8 rounded-full bg-slate-100 lg:hidden" />
                      </div>
                      <div className="min-w-0">
-                        <div className="flex h-8.5 items-center min-[360px]:h-4.75 sm:h-3.75 lg:hidden">
+                        <div className="flex h-6 items-center sm:h-[16.5px] lg:hidden">
                            <div className="h-2.5 w-16 rounded bg-slate-200" />
                         </div>
-                        <div className="flex h-7 items-center sm:h-7.5">
+                        <div className="flex h-5 items-center sm:h-6.25">
                            <div className="h-4 w-full max-w-28 rounded bg-slate-200 sm:h-5" />
                         </div>
                      </div>
-                     <div className="flex items-center gap-1 sm:row-span-2 sm:gap-2">
-                        <div className="h-8 w-8 rounded-full bg-slate-100 sm:hidden" />
-                        <div className="hidden h-8 w-28 rounded bg-slate-100 sm:block" />
-                        <div className="h-8 w-18 rounded bg-slate-200 sm:w-24" />
-                     </div>
-                     <div className="col-span-3 flex h-12 items-center min-[360px]:h-6 sm:col-span-1 sm:col-start-2 sm:h-5">
-                        <div className="h-3.5 w-56 max-w-full rounded bg-slate-100" />
+                     <div className="flex items-center gap-1.5 sm:gap-2">
+                        <div className="size-8 rounded bg-slate-100 sm:hidden" />
+                        <div className="hidden h-8 w-15.75 rounded bg-slate-100 sm:block" />
+                        <div className="hidden size-8 rounded bg-slate-100 sm:block" />
+                        <div className="h-8 w-8 rounded bg-slate-200 @xl:w-24" />
                      </div>
                   </div>
                </div>
                <div className="flex-1 overflow-hidden py-5">
-                  <div className="mx-auto flex max-w-5xl flex-col gap-4">
+                  <div className="@container mx-auto flex max-w-5xl flex-col gap-4">
                      <SecaoSkeleton titulo="w-28">
                         <DadosVooSkeleton />
                      </SecaoSkeleton>
@@ -147,7 +145,7 @@ function CampoSkeleton({
 function DadosVooSkeleton() {
    return (
       <div className="space-y-5">
-         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+         <div className="grid grid-cols-2 gap-3.5 lg:@2xl:grid-cols-4">
             <CampoSkeleton />
             <CampoSkeleton />
             <CampoSkeleton />
@@ -156,16 +154,10 @@ function DadosVooSkeleton() {
          {[0, 1].map((grade) => (
             <div
                key={grade}
-               className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6"
+               className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:@2xl:grid-cols-6"
             >
                {Array.from({ length: 6 }, (_, i) => (
-                  <CampoSkeleton
-                     key={i}
-                     // Sagem e Parte 1 são toggles, mais baixos no celular
-                     controle={
-                        grade === 0 && i > 3 ? "h-6 sm:h-8.5" : undefined
-                     }
-                  />
+                  <CampoSkeleton key={i} />
                ))}
             </div>
          ))}

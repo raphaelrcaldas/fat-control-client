@@ -1,9 +1,10 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useId } from "react";
 import clsx from "clsx";
-import { Button, Textarea, TextInput } from "flowbite-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { CiPaperplane } from "react-icons/ci";
 import { HiPlus, HiTrash } from "react-icons/hi";
 
@@ -53,15 +54,6 @@ type Props = {
 const inlineFieldBase =
    "-mx-1.5 w-[calc(100%+(--spacing(3)))] rounded border-transparent bg-transparent px-1.5 shadow-none placeholder:text-gray-400 hover:border-gray-200 focus:border-primary-500 focus:bg-white focus:ring-0";
 
-function inlineField(extra: string) {
-   return clsx(
-      "-mx-1.5",
-      "[&_input]:rounded [&_input]:border-transparent [&_input]:bg-transparent [&_input]:px-1.5 [&_input]:shadow-none [&_input]:placeholder:text-gray-400",
-      "[&_input]:hover:border-gray-200 [&_input]:focus:border-primary-500 [&_input]:focus:bg-white [&_input]:focus:ring-0",
-      extra
-   );
-}
-
 export function MissaoSidebar({
    tituloMissao,
    etapas,
@@ -79,7 +71,7 @@ export function MissaoSidebar({
    itemLabel = ETAPA_LABEL,
    disabled = false,
 }: Props) {
-   // useId: a sidebar existe duas vezes no DOM com o drawer aberto
+   // useId: a sidebar existe duas vezes no DOM com o painel aberto
    const tituloId = useId();
 
    return (
@@ -112,17 +104,16 @@ export function MissaoSidebar({
                </label>
                {onTituloChange !== undefined ? (
                   // Editável no lugar: parece título até receber o foco
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+                  <Input
                      id={tituloId}
                      value={tituloValue ?? ""}
                      onChange={(e) => onTituloChange(e.target.value)}
                      placeholder="Sem título"
                      autoComplete="off"
                      disabled={disabled}
-                     className={inlineField(
-                        "[&_input]:min-h-[24px] [&_input]:py-0 [&_input]:text-lg [&_input]:leading-tight [&_input]:font-extrabold [&_input]:tracking-tight [&_input]:text-slate-900"
+                     className={clsx(
+                        inlineFieldBase,
+                        "min-h-[24px] py-0 text-lg leading-tight font-extrabold tracking-tight text-slate-900"
                      )}
                   />
                ) : (
@@ -183,31 +174,31 @@ export function MissaoSidebar({
 
          {/* Rodapé fixo: ações sempre à mão, sem rolar a lista. Os dois
              botões com a mesma largura (flex-1 basis-0), não pelo texto. Cabe no
-             drawer do mobile porque ele mede em dvh e a lista acima tem
+             painel do mobile porque ele mede em dvh e a lista acima tem
              min-h-0 (rola sozinha em vez de empurrar o rodapé) */}
          {(onAddEtapa || onDeleteMissao) && (
             <div className="flex shrink-0 items-center gap-2 border-t border-gray-200 bg-white p-3">
                {onAddEtapa && (
                   <Button
-                     color="light"
+                     variant="outline"
                      size="xs"
                      onClick={onAddEtapa}
                      disabled={disabled}
-                     className="flex-1 basis-0 font-semibold"
+                     className="flex-1 basis-0 gap-1.5 font-semibold"
                   >
-                     <HiPlus aria-hidden className="mr-1.5 h-4 w-4" />
+                     <HiPlus aria-hidden className="h-4 w-4" />
                      {addEtapaLabel}
                   </Button>
                )}
                {onDeleteMissao && (
                   <Button
-                     color="light"
+                     variant="outline"
                      size="xs"
                      onClick={onDeleteMissao}
                      disabled={disabled}
-                     className="flex-1 basis-0 font-semibold text-red-700 hover:text-red-800"
+                     className="flex-1 basis-0 gap-1.5 font-semibold text-red-700 hover:text-red-800"
                   >
-                     <HiTrash aria-hidden className="mr-1.5 h-4 w-4" />
+                     <HiTrash aria-hidden className="h-4 w-4" />
                      Excluir missão
                   </Button>
                )}

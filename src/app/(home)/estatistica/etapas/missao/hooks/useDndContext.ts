@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type Dispatch } from "react";
+import { useCallback, useState } from "react";
 
 import {
    KeyboardSensor,
@@ -15,20 +15,8 @@ import {
 } from "@dnd-kit/core";
 
 import type { FuncType } from "@/constants/tripulantes/funcoes";
-import { useFuncoes } from "@/hooks/queries";
 
-import { escolherFuncBordo } from "../context/funcBordo";
-import type {
-   Action,
-   DraftAssignedTrip,
-   DraftPoolTrip,
-} from "../context/types";
-
-interface UseDndContextParams {
-   selectedLocalId: string | null;
-   assignedTrips: DraftAssignedTrip[];
-   dispatch: Dispatch<Action>;
-}
+import type { DraftPoolTrip } from "../context/types";
 
 export interface UseDndContextResult {
    sensors: SensorDescriptor<SensorOptions>[];
@@ -37,12 +25,9 @@ export interface UseDndContextResult {
    handleDragEnd: (event: DragEndEvent) => void;
 }
 
-export function useDndContext({
-   selectedLocalId,
-   assignedTrips,
-   dispatch,
-}: UseDndContextParams): UseDndContextResult {
-   const { defaultBordo, posicoes } = useFuncoes();
+export function useDndContext(
+   addFromPool: (trip: DraftPoolTrip, func: FuncType) => void
+): UseDndContextResult {
    const [activeTrip, setActiveTrip] = useState<DraftPoolTrip | null>(null);
 
    // TouchSensor com delay (long press) e nao distancia: no dedo, um limiar de
@@ -54,7 +39,14 @@ export function useDndContext({
       useSensor(TouchSensor, {
          activationConstraint: { delay: 200, tolerance: 8 },
       }),
-      useSensor(KeyboardSensor)
+      // Enter fica com o clique do chip (embarca); só o espaço pega
+      useSensor(KeyboardSensor, {
+         keyboardCodes: {
+            start: ["Space"],
+            cancel: ["Escape"],
+            end: ["Space", "Enter"],
+         },
+      })
    );
 
    const handleDragStart = useCallback((event: DragStartEvent) => {
@@ -68,7 +60,7 @@ export function useDndContext({
          setActiveTrip(null);
 
          const { over, active } = event;
-         if (!over || !selectedLocalId) return;
+         if (!over) return;
 
          const activeData = active.data.current as
             { trip?: DraftPoolTrip } | undefined;
@@ -77,35 +69,9 @@ export function useDndContext({
 
          const trip = activeData?.trip;
          const targetFunc = overData?.targetFunc;
-         if (!trip || !targetFunc) return;
-
-         // So o pool e arrastavel, e ele ja exclui quem esta na etapa: todo
-         // drop e uma atribuicao nova.
-
-         const assigned: DraftAssignedTrip = {
-            tripId: trip.tripId,
-            trig: trip.trig,
-            nomeGuerra: trip.nomeGuerra,
-            pGraduacao: trip.pGraduacao,
-            ant: trip.ant,
-            ult_promo: trip.ult_promo,
-            ant_rel: trip.ant_rel,
-            func: targetFunc,
-            funcBordo: escolherFuncBordo({
-               func: targetFunc,
-               posicoes: posicoes(targetFunc),
-               fallback: defaultBordo(targetFunc),
-               anterior: trip,
-               atribuidos: assignedTrips,
-            }),
-         };
-
-         dispatch({
-            type: "ADD_TRIP",
-            payload: { localId: selectedLocalId, trip: assigned },
-         });
+         if (trip && targetFunc) addFromPool(trip, targetFunc);
       },
-      [assignedTrips, dispatch, selectedLocalId, defaultBordo, posicoes]
+      [addFromPool]
    );
 
    return {

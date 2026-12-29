@@ -23,7 +23,10 @@ export type CampoBuscaProps<T> = AriaAttributes & {
    /** Só com um item escolhido: sair sem escolher mantém o atual. */
    onChange: (item: T) => void;
    aberto: boolean;
-   onOpenChange: (aberto: boolean) => void;
+   onOpenChange: (
+      aberto: boolean,
+      detalhes: Combobox.Root.ChangeEventDetails
+   ) => void;
    /** Só o que foi digitado: é a busca. */
    onTermoChange: (termo: string) => void;
    grupos: GrupoBusca<T>[];
@@ -31,6 +34,8 @@ export type CampoBuscaProps<T> = AriaAttributes & {
    chaveDoItem: (item: T) => number;
    renderItem: (item: T) => ReactNode;
    classeDoItem?: (item: T) => string | undefined;
+   itemDesabilitado?: (item: T) => boolean;
+   classeDaLista?: string;
    isError: boolean;
    isFetching: boolean;
    /** A lista em tela (ou a falta dela) ainda é de outro termo. */
@@ -57,6 +62,8 @@ export function CampoBusca<T>({
    chaveDoItem,
    renderItem,
    classeDoItem,
+   itemDesabilitado,
+   classeDaLista,
    isError,
    isFetching,
    desatualizada,
@@ -132,7 +139,12 @@ export function CampoBusca<T>({
          </div>
          <Combobox.Portal>
             <Combobox.Positioner sideOffset={4} align="start" className="z-50">
-               <Combobox.Popup className="border-input bg-popover text-popover-foreground flex max-h-[min(var(--available-height),--spacing(72))] w-(--anchor-width) min-w-56 flex-col overflow-hidden rounded border text-xs shadow-xl outline-hidden">
+               <Combobox.Popup
+                  className={cn(
+                     "border-input bg-popover text-popover-foreground flex max-h-[min(var(--available-height),--spacing(72))] w-(--anchor-width) min-w-56 flex-col overflow-hidden rounded border text-xs shadow-xl outline-hidden",
+                     classeDaLista
+                  )}
+               >
                   {falhou ? (
                      // Sem o `preventDefault`, o toque tiraria o foco do campo.
                      <div onMouseDown={(e) => e.preventDefault()}>
@@ -190,7 +202,9 @@ export function CampoBusca<T>({
                                     key={chaveDoItem(item)}
                                     value={item}
                                     // Item de outro termo não se escolhe.
-                                    disabled={desatualizada}
+                                    disabled={
+                                       desatualizada || itemDesabilitado?.(item)
+                                    }
                                     className={cn(
                                        "flex cursor-pointer items-center gap-2 px-3 py-2 outline-hidden select-none data-highlighted:bg-slate-100 data-highlighted:shadow-[inset_2px_0_0_var(--color-primary-600)]",
                                        classeDoItem?.(item)

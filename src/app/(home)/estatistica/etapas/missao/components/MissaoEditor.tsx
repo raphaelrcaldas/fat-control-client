@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Drawer } from "flowbite-react";
-import { HiMenuAlt2, HiX } from "react-icons/hi";
+import { HiMenuAlt2 } from "react-icons/hi";
 
 import {
    useMissaoDraft,
@@ -13,9 +11,15 @@ import { selectEtapaTotals } from "../context/selectors";
 import { isDirty } from "../context/serialization";
 import { useVoltar } from "@/hooks/useVoltar";
 import { useToast } from "@/app/context/toast";
-import { formatDateFull, isoDateToShort } from "@/../utils/dateHandler";
+import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 import { useMissaoActions } from "../hooks/useMissaoActions";
 import { useConfirmDialog } from "../hooks/useConfirmDialog";
 import { useSaveShortcut } from "../hooks/useSaveShortcut";
@@ -37,26 +41,14 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
    const { voltar } = useVoltar("/estatistica/etapas");
    const { push } = useToast();
 
-   // Drawer da sidebar nas telas < lg (no desktop a sidebar é fixa)
+   // Painel de etapas nas telas < lg (no desktop a sidebar é fixa)
    const [sidebarOpen, setSidebarOpen] = useState(false);
    const contentRef = useRef<HTMLDivElement>(null);
-
-   // O drawer precisa sair do wrapper de PageTransition: ele carrega um
-   // `translate` residual (translate-y-0), e no CSS moderno qualquer `translate`
-   // != none cria bloco contêiner para descendentes `position: fixed`. Preso ali,
-   // o drawer se ancorava 60px abaixo do topo, vazava a viewport e injetava
-   // rolagem espúria no <main> mesmo fechado.
-   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+   // Janela que cresce para lg com o painel aberto: a coluna fixa assume
+   const abaixoDeLg = useAbaixoDe("lg");
    useEffect(() => {
-      setPortalTarget(document.body);
-   }, []);
-
-   // O Drawer do Flowbite 0.12 não move nem prende o foco: sem isto, abrir o
-   // painel deixa o teclado passeando pelo formulário atrás dele
-   const drawerCloseRef = useRef<HTMLButtonElement>(null);
-   useEffect(() => {
-      if (sidebarOpen) drawerCloseRef.current?.focus();
-   }, [sidebarOpen]);
+      if (!abaixoDeLg) setSidebarOpen(false);
+   }, [abaixoDeLg]);
 
    const {
       canCreate,
@@ -137,7 +129,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
       voltar();
    }
 
-   // Fechar o drawer junto é inócuo no desktop e necessário no mobile,
+   // Fechar o painel junto é inócuo no desktop e necessário no mobile,
    // onde a sidebar cobre o conteúdo recém-selecionado
    const handleAddEtapa = useCallback(() => {
       dispatch({ type: "ADD_ETAPA" });
@@ -203,7 +195,7 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
       ? sidebarEtapas.find((s) => s.localId === selectedEtapa.localId)
       : null;
 
-   // O título da missão fica na sidebar, que no mobile vive num drawer: o
+   // O título da missão fica na sidebar, que no mobile vive num painel: o
    // eyebrow mantém à vista de qual missão é a etapa
    const missaoEyebrow = draft.titulo ? `Missão ${draft.titulo}` : missaoLabel;
 
@@ -211,75 +203,13 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
       ? `Etapa ${selectedSidebarEtapa?.numero ?? "—"}`
       : missaoLabel;
 
-   const subtitleAriaLabel = selectedEtapa
-      ? [
-           `Etapa ${selectedSidebarEtapa?.numero}`,
-           selectedEtapa.form.origem &&
-              selectedEtapa.form.destino &&
-              `de ${selectedEtapa.form.origem} para ${selectedEtapa.form.destino}`,
-           selectedEtapa.form.data &&
-              `em ${formatDateFull(selectedEtapa.form.data)}`,
-           selectedEtapa.form.dep &&
-              selectedEtapa.form.arr &&
-              `das ${selectedEtapa.form.dep} às ${selectedEtapa.form.arr}`,
-           selectedEtapa.form.anv && `aeronave ${selectedEtapa.form.anv}`,
-        ]
-           .filter(Boolean)
-           .join(", ")
-      : undefined;
-
-   const subtitleTags = selectedEtapa ? (
-      <div
-         className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3"
-         role="group"
-         aria-label={subtitleAriaLabel}
-      >
-         <span className="font-mono text-xs font-semibold tracking-wide text-gray-700">
-            {selectedEtapa.form.origem || "----"}
-            <span className="mx-1 text-gray-400">→</span>
-            {selectedEtapa.form.destino || "----"}
-         </span>
-         {selectedEtapa.form.data && (
-            <>
-               <span aria-hidden className="text-gray-300">
-                  ·
-               </span>
-               {/* sem o ano no mobile: com ele o ANV quebrava de linha */}
-               <span className="text-xs text-gray-500 tabular-nums">
-                  <span className="sm:hidden">
-                     {isoDateToShort(selectedEtapa.form.data)}
-                  </span>
-                  <span className="hidden sm:inline">
-                     {formatDateFull(selectedEtapa.form.data)}
-                  </span>
-               </span>
-            </>
-         )}
-         {selectedEtapa.form.dep && selectedEtapa.form.arr && (
-            <>
-               <span aria-hidden className="text-gray-300">
-                  ·
-               </span>
-               <span className="text-xs text-gray-500 tabular-nums">
-                  {selectedEtapa.form.dep}–{selectedEtapa.form.arr}
-               </span>
-            </>
-         )}
-         {selectedEtapa.form.anv && (
-            <>
-               <span aria-hidden className="text-gray-300">
-                  ·
-               </span>
-               <span className="text-xs font-semibold text-gray-500 tabular-nums">
-                  <span className="mr-1 text-[10px] font-bold tracking-wider text-gray-500">
-                     ANV
-                  </span>
-                  {selectedEtapa.form.anv}
-               </span>
-            </>
-         )}
-      </div>
-   ) : undefined;
+   const indice = draft.etapas.findIndex(
+      (e) => e.localId === draft.selectedLocalId
+   );
+   const irPara = (i: number) => {
+      const destino = draft.etapas[i];
+      return destino && (() => handleSelectEtapa(destino.localId));
+   };
 
    const headerNode = (
       <MissaoHeader
@@ -295,7 +225,6 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                <EtapaStatusBadge status={selectedEtapa.status} size="sm" />
             ) : undefined
          }
-         subtitleTags={subtitleTags}
          onBack={handleCancel}
          onSave={handleSave}
          onRevert={handleRevert}
@@ -304,6 +233,11 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
             // no PUT, que exige `delete`
             selectedEtapa && (selectedEtapa.serverId === null || canDelete)
                ? () => handleRemoveEtapa(selectedEtapa.localId)
+               : undefined
+         }
+         navegacao={
+            selectedEtapa && draft.etapas.length > 1
+               ? { anterior: irPara(indice - 1), proxima: irPara(indice + 1) }
                : undefined
          }
          onOpenSidebar={() => setSidebarOpen(true)}
@@ -349,44 +283,19 @@ export function MissaoEditor({ mode }: MissaoEditorProps) {
                )
             }
          />
-         {/* Sidebar em drawer nas telas < lg (no desktop ela é coluna fixa).
-             Conteúdo montado apenas quando aberto para não deixar inputs
-             duplicados focáveis fora da tela */}
-         {portalTarget &&
-            createPortal(
-               <Drawer
-                  open={sidebarOpen}
-                  onClose={() => setSidebarOpen(false)}
-                  position="left"
-                  aria-label="Etapas da missão"
-                  // Abaixo do navbar (z-50): ancorado em top-0 o
-                  // cabeçalho do drawer ficava por baixo dele e o X não recebia
-                  // nem clique nem toque
-                  className="top-(--altura-topo) flex h-[calc(100dvh-var(--altura-topo))] w-72 max-w-[calc(100vw-(--spacing(4)))] flex-col overflow-hidden p-0 lg:hidden"
-               >
-                  {/* Header próprio em vez do DrawerHeader do Flowbite: o dele
-                      é um <h5> fixo, que quebra a ordem de headings (h2 → h5) */}
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-3.5 py-2">
-                     <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-700">
-                        <HiMenuAlt2 aria-hidden className="h-4 w-4" />
-                        Etapas da missão
-                     </h2>
-                     <button
-                        ref={drawerCloseRef}
-                        type="button"
-                        onClick={() => setSidebarOpen(false)}
-                        aria-label="Fechar painel de etapas"
-                        className="focus-visible:outline-primary-500 grid size-8 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2"
-                     >
-                        <HiX className="h-5 w-5" />
-                     </button>
-                  </div>
-                  {sidebarOpen && (
-                     <div className="min-h-0 flex-1">{sidebarNode}</div>
-                  )}
-               </Drawer>,
-               portalTarget
-            )}
+         <Dialog open={sidebarOpen} onOpenChange={setSidebarOpen}>
+            {/* Embaixo e na largura toda até lg; o `Dialog` só faz isso
+                abaixo de md */}
+            <DialogContent className="h-[78dvh] overflow-hidden rounded-b-none md:-mx-4 md:-mb-4 md:w-auto md:max-w-none md:flex-1 md:self-end md:data-starting-style:translate-y-full md:data-starting-style:scale-100">
+               <DialogHeader className="items-center px-3.5 py-1.5">
+                  <DialogTitle className="flex h-8 items-center gap-2 text-xs font-semibold text-gray-700 sm:text-xs">
+                     <HiMenuAlt2 aria-hidden className="size-4" />
+                     Etapas da missão
+                  </DialogTitle>
+               </DialogHeader>
+               <div className="min-h-0 flex-1">{sidebarNode}</div>
+            </DialogContent>
+         </Dialog>
          {confirmConfig && (
             <ConfirmModal
                show={confirmDialog !== null}

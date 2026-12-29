@@ -152,6 +152,12 @@ beforeEach(() => {
    // jsdom não implementa a rolagem que o editor dispara ao selecionar
    Element.prototype.scrollIntoView = vi.fn();
    Element.prototype.scrollTo = vi.fn();
+   // nem o `matchMedia` do painel de etapas; janela larga, sem painel
+   vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+   }));
    mocks.auth.roles = ["user"];
    mocks.auth.perms = [];
    mocks.enviando = false;
