@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Button, ButtonGroup } from "flowbite-react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi";
+import { Button } from "@/components/ui/button";
 
 interface FuncOption {
    value: string;
@@ -48,36 +48,40 @@ export function IndispBoardToolbar({
 
    return (
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 sm:gap-3">
+         {/* `-m-1 p-1`: a rolagem cortaria o anel de foco dos chips. */}
          <div
             role="group"
             aria-label="Função"
-            className="flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto"
+            className="-m-1 flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto p-1"
          >
             {funcOptions.map((f) => (
                <Button
                   key={f.value}
                   ref={func === f.value ? selectedChip : undefined}
-                  type="button"
                   size="xs"
-                  color={func === f.value ? "primary" : "light"}
+                  variant={func === f.value ? "default" : "outline"}
                   aria-pressed={func === f.value}
                   title={f.label}
                   onClick={() => onFuncChange(f.value)}
-                  className="shrink-0 rounded px-3 font-semibold uppercase focus:ring-2 focus:ring-inset"
+                  className="rounded font-semibold uppercase"
                >
                   {f.value}
                </Button>
             ))}
          </div>
 
-         <ButtonGroup
+         <div
+            role="group"
             className="hidden shrink-0 sm:flex"
             aria-label="Navegação do período"
          >
+            {/* Focável no limite: desabilitar de fato derrubaria o foco. */}
             <Button
-               color="light"
+               variant="outline"
                size="xs"
+               className="rounded-r-none focus-visible:z-10 data-disabled:opacity-50"
                disabled={!canBack}
+               focusableWhenDisabled
                onClick={() => onShiftDays(-PASSO)}
                aria-label={
                   canBack
@@ -90,15 +94,22 @@ export function IndispBoardToolbar({
                      : "Início da janela carregada alcançado"
                }
             >
-               <HiChevronLeft className="h-4 w-4" aria-hidden />
+               <HiChevronLeft aria-hidden />
             </Button>
-            <Button color="primary" size="xs" onClick={onToday}>
+            <Button
+               variant="outline"
+               size="xs"
+               className="-ml-px rounded-none font-semibold focus-visible:z-10"
+               onClick={onToday}
+            >
                Hoje
             </Button>
             <Button
-               color="light"
+               variant="outline"
                size="xs"
+               className="-ml-px rounded-l-none focus-visible:z-10 data-disabled:opacity-50"
                disabled={!canForward}
+               focusableWhenDisabled
                onClick={() => onShiftDays(PASSO)}
                aria-label={
                   canForward
@@ -111,9 +122,9 @@ export function IndispBoardToolbar({
                      : "Fim da janela carregada alcançado"
                }
             >
-               <HiChevronRight className="h-4 w-4" aria-hidden />
+               <HiChevronRight aria-hidden />
             </Button>
-         </ButtonGroup>
+         </div>
       </div>
    );
 }

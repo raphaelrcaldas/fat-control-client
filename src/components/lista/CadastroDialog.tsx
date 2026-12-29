@@ -161,6 +161,7 @@ export function JanelaCadastro<F extends FieldValues>({
    finalFocus,
    size,
    textoSalvar,
+   aposFormulario,
    onClose,
    children,
 }: {
@@ -201,6 +202,9 @@ export function JanelaCadastro<F extends FieldValues>({
    size?: "md" | "xl" | "2xl";
    /** Texto do botão de gravar, quando não é "Salvar". */
    textoSalvar?: string;
+   /** Rola junto, mas fora do formulário: o `fieldset` travado em consulta
+    *  travaria também os botões daqui. */
+   aposFormulario?: ReactNode;
    onClose: () => void;
    children: ReactNode;
 }) {
@@ -389,6 +393,7 @@ export function JanelaCadastro<F extends FieldValues>({
                      )}
                   </fieldset>
                </form>
+               {aposFormulario}
             </DialogBody>
             <CadastroFooter
                form={id}

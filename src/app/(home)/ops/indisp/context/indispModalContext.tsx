@@ -6,7 +6,6 @@ import {
    useCallback,
    useContext,
    useMemo,
-   useRef,
    useState,
 } from "react";
 import {
@@ -66,23 +65,7 @@ export function IndispModalProvider({ children }: { children: ReactNode }) {
    const [form, setForm] = useState<IndispFormTarget | null>(null);
    const [tripTarget, setTripTarget] = useState<CrewIndispList | null>(null);
    const [derivada, setDerivada] = useState<IndispDerivadaTarget | null>(null);
-   /**
-    * Um gatilho POR CANAL. Com um ref só, abrir o formulário de dentro da
-    * ficha do tripulante sobrescrevia o gatilho da ficha: ao fechar os dois, o
-    * foco voltava para um botão que já não existia — ou seja, para o body.
-    */
-   const formTriggerRef = useRef<HTMLElement | null>(null);
-   const tripTriggerRef = useRef<HTMLElement | null>(null);
-   const derivadaTriggerRef = useRef<HTMLElement | null>(null);
-
-   // Guarda o elemento focado para devolver o foco ao fechar (a11y).
-   const lembrarGatilho = (ref: typeof formTriggerRef) => {
-      const active = document.activeElement;
-      ref.current = active instanceof HTMLElement ? active : null;
-   };
-
    const openForm = useCallback<IndispModalActions["openForm"]>((target) => {
-      lembrarGatilho(formTriggerRef);
       // `readOnly` é SEMPRE explícito de quem abre — nunca derivado do motivo.
       // O client é o portal de gestão: motivo `locked` (Saúde, Férias, CEMAL…)
       // ganha vermelho e cadeado como SINAL de "não é o escalante que mexe
@@ -96,45 +79,20 @@ export function IndispModalProvider({ children }: { children: ReactNode }) {
          initialDate: target.initialDate,
       });
    }, []);
-   const closeForm = useCallback<IndispModalActions["closeForm"]>(() => {
-      setForm(null);
-      // aguarda o unmount do modal antes de restaurar o foco
-      requestAnimationFrame(() => formTriggerRef.current?.focus());
-   }, []);
-
-   const openTrip = useCallback<IndispModalActions["openTrip"]>((tripData) => {
-      lembrarGatilho(tripTriggerRef);
-      setTripTarget(tripData);
-   }, []);
-   const closeTrip = useCallback<IndispModalActions["closeTrip"]>(() => {
-      setTripTarget(null);
-      requestAnimationFrame(() => tripTriggerRef.current?.focus());
-   }, []);
-
-   const openDerivada = useCallback<IndispModalActions["openDerivada"]>(
-      (target) => {
-         lembrarGatilho(derivadaTriggerRef);
-         setDerivada(target);
-      },
-      []
-   );
-   const closeDerivada = useCallback<
-      IndispModalActions["closeDerivada"]
-   >(() => {
-      setDerivada(null);
-      requestAnimationFrame(() => derivadaTriggerRef.current?.focus());
-   }, []);
+   const closeForm = useCallback(() => setForm(null), []);
+   const closeTrip = useCallback(() => setTripTarget(null), []);
+   const closeDerivada = useCallback(() => setDerivada(null), []);
 
    const actions = useMemo<IndispModalActions>(
       () => ({
          openForm,
          closeForm,
-         openTrip,
+         openTrip: setTripTarget,
          closeTrip,
-         openDerivada,
+         openDerivada: setDerivada,
          closeDerivada,
       }),
-      [openForm, closeForm, openTrip, closeTrip, openDerivada, closeDerivada]
+      [openForm, closeForm, closeTrip, closeDerivada]
    );
 
    return (

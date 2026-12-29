@@ -6,9 +6,7 @@ import { usePersistedState } from "@/hooks/usePersistedState";
 import { useCrewIndisps } from "@/hooks/queries/useIndisps";
 import { useFuncoes } from "@/hooks/queries/useFuncoes";
 import { IndispModalProvider } from "./context/indispModalContext";
-import { IndispFormHost } from "./components/form/IndispFormHost";
-import { TripIndispHost } from "./components/trip/TripIndispHost";
-import { IndispDerivadaHost } from "./components/derivada/IndispDerivadaHost";
+import { IndispJanelas } from "./components/IndispJanelas";
 import { HiUserGroup } from "react-icons/hi";
 import { PageHeader } from "@/components/header/PageHeader";
 import { IndispContent } from "./components/IndispContent";
@@ -83,9 +81,7 @@ export default function IndispPage() {
                }
             />
          </div>
-         <IndispFormHost />
-         <TripIndispHost />
-         <IndispDerivadaHost />
+         <IndispJanelas />
       </IndispModalProvider>
    );
 }

@@ -25,6 +25,8 @@ interface DateFilterInputProps {
     * 25/12/2027, que ficaria no lugar do recusado.
     */
    aoConcluir?: boolean;
+   /** Campo opcional: esvaziá-lo grava `""`. */
+   limpavel?: boolean;
 }
 
 /**
@@ -45,7 +47,8 @@ interface DateFilterInputProps {
  *   à URL já com esta sendo digitada, e o Chromium descarta os segmentos
  *   teclados quando um deles muda (15/05 virava 05/05).
  * - Limpeza total (botão "Limpar" do calendário) não esvazia o filtro: o
- *   campo volta ao vigente. Limpar é pelo X do chip.
+ *   campo volta ao vigente. Limpar é pelo X do chip. Com `limpavel`, o campo
+ *   esvaziado é um valor ("sem data") e vai a `onCommit`.
  */
 export function DateFilterInput({
    id,
@@ -55,11 +58,14 @@ export function DateFilterInput({
    invalid,
    onCommit,
    aoConcluir = false,
+   limpavel = false,
 }: DateFilterInputProps) {
-   const [draft, digitar, , { confirmar, reverter }] = useCampoDaUrl(
+   const [draft, digitar, limpar, { confirmar, reverter }] = useCampoDaUrl(
       value,
       onCommit,
-      aoConcluir ? SEM_PAUSA_MS : COMMIT_DELAY_MS
+      aoConcluir ? SEM_PAUSA_MS : COMMIT_DELAY_MS,
+      // Data pela metade também chega como "": não é campo esvaziado.
+      (v) => !limpavel || v !== ""
    );
    const teclando = useRef(false);
 
@@ -92,7 +98,10 @@ export function DateFilterInput({
          onChange={(e) => {
             // "" sem `badInput` = campo inteiro limpo, não segmento parcial.
             if (e.target.value === "" && !e.target.validity.badInput) {
-               reverter();
+               if (limpavel) {
+                  limpar();
+                  onCommit("");
+               } else reverter();
                return;
             }
             digitar(e.target.value);

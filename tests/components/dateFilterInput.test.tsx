@@ -242,4 +242,28 @@ describe("DateFilterInput ligado à URL", () => {
       fireEvent.blur(campo());
       expect(campo().min).toBe("2025-01-10");
    });
+
+   it("limpavel: esvaziar grava, data pela metade não", async () => {
+      const gravar = vi.fn(() => true);
+      render(
+         <DateFilterInput
+            id="inicio"
+            value="2026-03-15"
+            limpavel
+            onCommit={gravar}
+         />
+      );
+      fireEvent.focus(campo());
+      const parcial = vi
+         .spyOn(campo(), "validity", "get")
+         .mockReturnValue({ badInput: true } as ValidityState);
+      await digitar("");
+      await passar(1000);
+      expect(gravar).not.toHaveBeenCalled();
+
+      parcial.mockRestore();
+      await digitar("2026-03-16");
+      await digitar("");
+      expect(gravar).toHaveBeenLastCalledWith("");
+   });
 });

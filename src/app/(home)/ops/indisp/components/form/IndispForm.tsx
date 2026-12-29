@@ -1,65 +1,73 @@
 "use client";
 
-import { useState } from "react";
-import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalFooter,
-   ModalHeader,
-   Spinner,
-} from "flowbite-react";
-import { getIndispOption } from "@/constants/ops/indisponibilidades";
-import { CrewIndisp, IndispType } from "services/routes/indisps";
+import { useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
 import { useAuth } from "@/app/context/auth";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
-import { useToast } from "@/app/context/toast";
+import { Historico } from "@/components/audit/Historico";
+import { JanelaCadastro } from "@/components/lista/CadastroDialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import {
+   getIndispOption,
+   INDISP_OPTIONS,
+   type IndispMtv,
+} from "@/constants/ops/indisponibilidades";
+import { formatPgDisplay } from "@/constants/militar/postos";
 import {
    useCreateIndisp,
-   useUpdateIndisp,
    useDeleteIndisp,
+   useIndispActionLogs,
+   useUpdateIndisp,
 } from "@/hooks/queries/useIndisps";
-import { formatSaveError } from "utils/apiErrors";
-import { useIndispFormState } from "./hooks/useIndispFormState";
-import { useIndispLogs } from "./hooks/useIndispLogs";
-import { Historico } from "@/components/audit/Historico";
-import { IndispFormFields } from "./IndispFormFields";
-import { IndispDeleteConfirm } from "./IndispDeleteConfirm";
+import type { CrewIndisp, IndispType } from "services/routes/indisps";
+import { daysInclusive, formatDateFull, todayIso } from "utils/dateHandler";
+import { contar } from "utils/plural";
 
-// Labels amigáveis para os campos do log
-const fieldLabels: Record<string, string> = {
+const ROTULOS = {
    date_start: "Data Início",
    date_end: "Data Fim",
    mtv: "Motivo",
    obs: "Observações",
 };
 
-function formatFieldValue(field: string, value: string): string {
-   if (field === "mtv") return getIndispOption(value)?.label || value;
-   return value;
-}
+const schema = z
+   .object({
+      mtv: z.string().min(1, "Escolha um motivo"),
+      date_start: z
+         .string()
+         .min(1, "Informe a data")
+         // Ano pela metade ("0002") também é data completa para o navegador.
+         .refine((v) => v >= "1900", "Confira o ano"),
+      date_end: z.string().min(1, "Informe a data"),
+      obs: z.string(),
+   })
+   .refine((v) => v.date_end >= v.date_start, {
+      message: "Fim antes do início",
+      path: ["date_end"],
+   });
 
 interface IndispFormProps {
-   open: boolean;
-   setOpen: (open: boolean) => void;
    trip: CrewIndisp;
    indisp: IndispType | null;
-   readOnly?: boolean;
+   readOnly: boolean;
    /** Data que a criação já nasce preenchendo (vaga "+" da grade). */
    initialDate?: string;
+   onClose: () => void;
 }
 
 export function IndispForm({
-   open,
-   setOpen,
    trip,
    indisp,
-   readOnly = false,
+   readOnly,
    initialDate,
+   onClose,
 }: IndispFormProps) {
-   const { push } = useToast();
-   const [confirmingDelete, setConfirmingDelete] = useState(false);
-
    /**
     * Espelha `ensure_org_permission_or_owner` do backend: **dono OU
     * permissão**, e a permissão é por AÇÃO, uma a uma.
@@ -84,215 +92,180 @@ export function IndispForm({
    // seção de histórico cairia em erro.
    const podeVerHistorico = isOwner || hasPerm("ops.indisp", "view");
 
-   const createMutation = useCreateIndisp();
-   const updateMutation = useUpdateIndisp();
-   const deleteMutation = useDeleteIndisp();
+   const criar = useCreateIndisp();
+   const atualizar = useUpdateIndisp();
+   const remover = useDeleteIndisp();
+   const logs = useIndispActionLogs(indisp?.id, podeVerHistorico);
 
-   const isMutating =
-      createMutation.isPending ||
-      updateMutation.isPending ||
-      deleteMutation.isPending;
+   const [origem] = useState(() => document.activeElement as HTMLElement);
+   const excluida = useRef(false);
 
-   const { values, setField, reset, isChanged, validate, buildPayload } =
-      useIndispFormState(indisp, initialDate);
-
-   const {
-      logs,
-      isError: isErrorLogs,
-      isFetching: isFetchingLogs,
-      refetch: refetchLogs,
-   } = useIndispLogs(indisp?.id, open && podeVerHistorico);
-
-   const closeModal = () => setOpen(false);
-
-   const handleIndisp = () => {
-      const errors = validate();
-      if (errors.length > 0) {
-         push({
-            title: "Campos Inválidos",
-            message: errors.join("\n"),
-            type: "error",
-         });
-         return;
-      }
-
-      const data = buildPayload(trip.user.id);
-      const mutation = indisp ? updateMutation : createMutation;
-
-      mutation.mutate(data, {
-         onSuccess: (message) => {
-            push({
-               message: message || "Operação realizada com sucesso",
-               type: "success",
-            });
-            reset();
-            closeModal();
-         },
-         onError: (err: Error) => {
-            push({
-               message: formatSaveError(
-                  err,
-                  "Falha na comunicação com o servidor.",
-                  { fields: fieldLabels }
-               ),
-               type: "error",
-            });
-         },
-      });
-   };
-
-   const confirmDelete = () => {
-      if (!indisp?.id) return;
-
-      deleteMutation.mutate(indisp.id, {
-         onSuccess: (message) => {
-            push({
-               message: message || "Indisponibilidade excluída com sucesso",
-               type: "success",
-            });
-            setConfirmingDelete(false);
-            closeModal();
-         },
-         onError: (err: Error) => {
-            push({
-               message: err.message || "Falha ao excluir indisponibilidade.",
-               type: "error",
-            });
-            setConfirmingDelete(false);
-         },
-      });
-   };
+   const [padrao] = useState(() => initialDate ?? todayIso());
+   const form = useForm({
+      resolver: zodResolver(schema),
+      defaultValues: {
+         mtv: indisp?.mtv ?? "",
+         date_start: indisp?.date_start ?? padrao,
+         date_end: indisp?.date_end ?? padrao,
+         obs: indisp?.obs ?? "",
+      },
+   });
+   const { errors, isSubmitted } = form.formState;
+   const [inicio, fim] = useWatch({
+      control: form.control,
+      name: ["date_start", "date_end"],
+   });
+   const dias = daysInclusive(inicio, fim);
 
    return (
-      <Modal
-         show={open}
-         size="md"
-         onClose={() => {
-            if (isMutating) return;
-            reset();
-            closeModal();
+      <JanelaCadastro
+         titulo={
+            <>
+               <span className="uppercase">
+                  {formatPgDisplay(trip.user.p_g)}
+               </span>{" "}
+               <span className="capitalize">{trip.user.nome_guerra}</span>
+            </>
+         }
+         descricao={
+            somenteLeitura
+               ? "Consultar indisponibilidade"
+               : indisp
+                 ? "Editar indisponibilidade"
+                 : "Nova indisponibilidade"
+         }
+         form={form}
+         novo={!indisp}
+         pronto={!indisp}
+         rotulos={ROTULOS}
+         readOnly={somenteLeitura || !podeGravar}
+         salvar={(dados, soAlterados) => {
+            const campos = {
+               ...dados,
+               mtv: dados.mtv as IndispMtv,
+               obs: dados.obs.trim() || null,
+            };
+            return indisp
+               ? atualizar.mutateAsync({
+                    id: indisp.id,
+                    ...soAlterados(campos),
+                 } as IndispType)
+               : criar.mutateAsync({ ...campos, user_id: trip.user.id });
          }}
-         dismissible={!isMutating}
-         className="h-dvh items-start"
+         salvo={`Indisponibilidade ${indisp ? "atualizada" : "cadastrada"}.`}
+         exclusao={
+            indisp && podeExcluir && !somenteLeitura
+               ? {
+                    titulo: "Excluir indisponibilidade",
+                    descricao: `${getIndispOption(indisp.mtv)?.label ?? indisp.mtv}, de ${formatDateFull(indisp.date_start)} a ${formatDateFull(indisp.date_end)}.`,
+                    excluir: async () => {
+                       await remover.mutateAsync(indisp.id!);
+                       excluida.current = true;
+                    },
+                    excluido: "Indisponibilidade excluída.",
+                 }
+               : undefined
+         }
+         aposFormulario={
+            indisp &&
+            podeVerHistorico && (
+               <div className="mt-4">
+                  <Historico
+                     title="Histórico"
+                     // No celular o corpo do modal já rola; um teto próprio na
+                     // trilha criaria duas barras aninhadas.
+                     maxHeight="max-h-none sm:max-h-48"
+                     logs={logs.data}
+                     createdAt={indisp.created_at}
+                     createdBy={indisp.user_created}
+                     fieldLabels={ROTULOS}
+                     formatFieldValue={(field, value) =>
+                        field === "mtv"
+                           ? getIndispOption(value)?.label || value
+                           : value
+                     }
+                     // A falha sobe junto: como lista vazia, o registro pareceria
+                     // nunca ter sido alterado.
+                     isError={logs.isError}
+                     isRetrying={logs.isFetching}
+                     onRetry={logs.refetch}
+                  />
+               </div>
+            )
+         }
+         // Quem abriu pode ter saído da tela (registro excluído) ou ser a vaga
+         // "+", fora do teclado: aí o foco vai para os filtros da lista ou para a grade.
+         finalFocus={() => {
+            setTimeout(() => {
+               const alvo =
+                  !excluida.current &&
+                  origem.isConnected &&
+                  origem !== document.body &&
+                  origem.tabIndex >= 0
+                     ? origem
+                     : (document.getElementById("filtro-de") ??
+                       document.querySelector<HTMLElement>(
+                          '[aria-label^="Grade de indisponibilidades"]'
+                       ));
+               alvo?.focus({ preventScroll: true });
+            });
+            return false;
+         }}
+         onClose={onClose}
       >
-         <ModalHeader
-            as="h2"
-            theme={{ title: "min-w-0", close: { base: "shrink-0" } }}
-         >
-            <span
-               className="block truncate text-base font-bold text-slate-800 uppercase"
-               title={`${trip.user.posto.short} ${trip.user.nome_guerra}`}
-            >
-               {trip.user.posto.short} {trip.user.nome_guerra}
-            </span>
-            <span className="block text-xs font-normal text-slate-500">
-               {somenteLeitura
-                  ? "Consultar indisponibilidade"
-                  : indisp
-                    ? "Editar indisponibilidade"
-                    : "Nova indisponibilidade"}
-            </span>
-         </ModalHeader>
-         <ModalBody className="min-h-0 space-y-4 p-3 sm:p-5">
-            {somenteLeitura && (
-               <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-                  Registro disponível apenas para consulta.
-               </p>
-            )}
-            <form
-               id="indisp-form"
-               onSubmit={(event) => {
-                  event.preventDefault();
-                  if (podeGravar && !somenteLeitura && !isMutating)
-                     handleIndisp();
-               }}
-            >
-               <IndispFormFields
-                  values={values}
-                  setField={setField}
-                  readOnly={somenteLeitura || !podeGravar || isMutating}
+         {somenteLeitura && (
+            <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+               Registro disponível apenas para consulta.
+            </p>
+         )}
+
+         <Field id="indisp-mtv" label="Motivo" error={errors.mtv}>
+            <NativeSelect {...form.register("mtv")}>
+               <option value="" disabled>
+                  Selecione um motivo
+               </option>
+               {INDISP_OPTIONS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                     {item.label}
+                  </option>
+               ))}
+            </NativeSelect>
+         </Field>
+
+         <div className="grid grid-cols-[1fr_1fr_auto] items-start gap-2 sm:gap-3">
+            <Field id="indisp-inicio" label="Início" error={errors.date_start}>
+               <Input
+                  type="date"
+                  {...form.register("date_start", {
+                     deps: ["date_end"],
+                     onChange: (e) => {
+                        const novo = e.target.value;
+                        const atual = form.getValues("date_end");
+                        if (novo && atual && atual < novo)
+                           form.setValue("date_end", novo, {
+                              shouldDirty: true,
+                              shouldValidate: isSubmitted,
+                           });
+                     },
+                  })}
                />
-            </form>
-            {indisp && podeVerHistorico && (
-               <Historico
-                  title="Histórico"
-                  // No celular o corpo do modal já rola; um teto próprio na
-                  // trilha criaria duas barras aninhadas.
-                  maxHeight="max-h-none sm:max-h-48"
-                  logs={logs}
-                  createdAt={indisp.created_at}
-                  createdBy={indisp.user_created}
-                  fieldLabels={fieldLabels}
-                  formatFieldValue={formatFieldValue}
-                  isError={isErrorLogs}
-                  isRetrying={isFetchingLogs}
-                  onRetry={refetchLogs}
-               />
-            )}
-         </ModalBody>
-         <ModalFooter className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:p-3.5">
-            {podeGravar && !somenteLeitura && !confirmingDelete && (
-               <Button
-                  color="primary"
-                  type="submit"
-                  form="indisp-form"
-                  disabled={isMutating || (indisp ? !isChanged : false)}
-                  aria-busy={isMutating && !deleteMutation.isPending}
-                  size="sm"
-                  className="text-xs"
-               >
-                  {isMutating && !deleteMutation.isPending ? (
-                     <>
-                        <Spinner
-                           color="white"
-                           size="sm"
-                           aria-hidden
-                           className="mr-2"
-                        />
-                        Salvando…
-                     </>
-                  ) : indisp ? (
-                     "Atualizar"
-                  ) : (
-                     "Adicionar"
-                  )}
-               </Button>
-            )}
-            {indisp && podeExcluir && !somenteLeitura && !confirmingDelete && (
-               <Button
-                  type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  color="red"
-                  outline
-                  size="sm"
-                  className="text-xs"
-                  disabled={isMutating}
-               >
-                  Excluir
-               </Button>
-            )}
-            {confirmingDelete && (
-               <IndispDeleteConfirm
-                  isDeleting={deleteMutation.isPending}
-                  onConfirm={confirmDelete}
-                  onCancel={() => setConfirmingDelete(false)}
-               />
-            )}
-            {!confirmingDelete && (
-               <Button
-                  color="light"
-                  onClick={() => {
-                     reset();
-                     closeModal();
-                  }}
-                  size="sm"
-                  className="text-xs"
-                  disabled={isMutating}
-               >
-                  {somenteLeitura ? "Fechar" : "Cancelar"}
-               </Button>
-            )}
-         </ModalFooter>
-      </Modal>
+            </Field>
+            <Field id="indisp-fim" label="Fim" error={errors.date_end}>
+               <Input type="date" min={inicio} {...form.register("date_end")} />
+            </Field>
+            {/* Largura fixa: os campos não se mexem quando a conta some. */}
+            <p className="mt-6 flex h-[34px] w-12 items-center text-xs font-semibold whitespace-nowrap text-slate-600 tabular-nums">
+               {dias !== null && contar(dias, ["dia", "dias"])}
+            </p>
+         </div>
+
+         <Field id="indisp-obs" label="Observações" error={errors.obs}>
+            <Textarea
+               rows={3}
+               placeholder="Detalhes, se houver"
+               {...form.register("obs")}
+            />
+         </Field>
+      </JanelaCadastro>
    );
 }

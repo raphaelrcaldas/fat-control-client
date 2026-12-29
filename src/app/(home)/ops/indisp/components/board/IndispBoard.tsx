@@ -33,7 +33,7 @@ interface IndispBoardProps {
  *
  * Único ponto da GRADE que fala com o contexto dos modais: régua, linha, faixa
  * e vaga são todas burras e recebem callback. (Fora da grade também falam com
- * ele o `LastIndisps` e os dois hosts de modal.) Aqui também moram o gesto de
+ * ele o `LastIndisps` e o `IndispJanelas`.) Aqui também moram o gesto de
  * arrastar e a coluna sob leitura, porque ambos atravessam as três partes
  * (mês, régua e linhas).
  */

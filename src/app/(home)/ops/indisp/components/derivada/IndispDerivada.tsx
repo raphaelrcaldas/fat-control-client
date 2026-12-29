@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalFooter,
-   ModalHeader,
-} from "flowbite-react";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 import { HiOutlineExternalLink } from "react-icons/hi";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import { DERIVED_BARS } from "@/constants/ops/indisponibilidades";
@@ -40,41 +43,47 @@ export function IndispDerivada({ trip, restricao, onClose }: Props) {
    const nome = `${trip.user.p_g} ${trip.user.nome_guerra}`.toUpperCase();
 
    return (
-      <Modal show size="md" onClose={onClose} dismissible>
-         <ModalHeader as="h2" theme={{ title: "min-w-0" }}>
-            <span className="truncate text-sm font-bold text-slate-800">
-               {restricao.rotulo ?? meta.label}
-            </span>
-         </ModalHeader>
+      <Dialog open onOpenChange={onClose}>
+         <DialogContent>
+            <DialogHeader className="px-5 py-3.5">
+               <DialogTitle className="sm:text-base">
+                  {restricao.rotulo ?? meta.label}
+               </DialogTitle>
+               <DialogDescription>
+                  <span className="uppercase">{trip.user.p_g}</span>{" "}
+                  <span className="capitalize">{trip.user.nome_guerra}</span>
+               </DialogDescription>
+            </DialogHeader>
 
-         <ModalBody className="space-y-3">
-            <p className="text-xs leading-relaxed text-slate-700">
-               {descreverRestricao(restricao, nome)}
-            </p>
-            <p className="text-xs leading-relaxed text-slate-500">
-               {origem.comoResolver}
-            </p>
-         </ModalBody>
+            <DialogBody className="space-y-2 px-5 py-4">
+               <p className="text-xs leading-relaxed text-slate-700">
+                  {descreverRestricao(restricao, nome)}
+               </p>
+               <p className="text-xs leading-relaxed text-slate-500">
+                  {origem.comoResolver}
+               </p>
+            </DialogBody>
 
-         <ModalFooter className="justify-end">
-            {origem.href && (
-               <PermBased resource={origem.resource} requiredPerm={origem.perm}>
-                  <Button
-                     color="primary"
-                     size="xs"
-                     as={Link}
-                     href={origem.href}
-                     className="gap-1.5"
+            <DialogFooter className="gap-2">
+               <Button variant="outline" size="sm" onClick={onClose}>
+                  Fechar
+               </Button>
+               {origem.href && (
+                  <PermBased
+                     resource={origem.resource}
+                     requiredPerm={origem.perm}
                   >
-                     {origem.acao}
-                     <HiOutlineExternalLink aria-hidden className="h-4 w-4" />
-                  </Button>
-               </PermBased>
-            )}
-            <Button color="light" size="xs" onClick={onClose}>
-               Fechar
-            </Button>
-         </ModalFooter>
-      </Modal>
+                     <Link
+                        href={origem.href}
+                        className={buttonVariants({ size: "sm" })}
+                     >
+                        {origem.acao}
+                        <HiOutlineExternalLink aria-hidden className="size-4" />
+                     </Link>
+                  </PermBased>
+               )}
+            </DialogFooter>
+         </DialogContent>
+      </Dialog>
    );
 }

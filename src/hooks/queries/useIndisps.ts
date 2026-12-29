@@ -61,13 +61,12 @@ export function useCrewIndisps(func: string, dateFrom: string, dateTo: string) {
  */
 export function useUserIndisps(
    userId: number | null | undefined,
-   filters?: IndispFilters,
-   enabled: boolean = true
+   filters?: IndispFilters
 ) {
    return useQuery({
       queryKey: indispKeys.byUser(userId!, filters),
       queryFn: ({ signal }) => getIndispByUser(userId!, filters, signal),
-      enabled: !!userId && enabled,
+      enabled: !!userId,
       staleTime: 0,
       placeholderData: keepPreviousData,
    });
@@ -119,7 +118,8 @@ export function useUpdateIndisp() {
 
    return useMutation({
       mutationFn: (data: IndispType) => updateIndisp(data),
-      onSuccess: () => {
+      // Também na falha: recusa costuma ser dado velho na tela.
+      onSettled: () => {
          // Invalida todas as queries de indisps
          queryClient.invalidateQueries({ queryKey: indispKeys.all });
          queryClient.invalidateQueries({ queryKey: escalaKeys.all });
@@ -135,7 +135,8 @@ export function useDeleteIndisp() {
 
    return useMutation({
       mutationFn: (id: number) => deleteIndisp(id),
-      onSuccess: () => {
+      // Também na falha: recusa costuma ser dado velho na tela.
+      onSettled: () => {
          // Invalida todas as queries de indisps
          queryClient.invalidateQueries({ queryKey: indispKeys.all });
          queryClient.invalidateQueries({ queryKey: escalaKeys.all });

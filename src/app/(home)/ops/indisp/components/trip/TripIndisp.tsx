@@ -1,170 +1,211 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { HiOutlineUser, HiPlus } from "react-icons/hi";
-import {
-   Button,
-   Modal,
-   ModalBody,
-   ModalFooter,
-   ModalHeader,
-} from "flowbite-react";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
-import { CrewIndispList } from "services/routes/indisps";
-import { useUserIndisps } from "@/hooks/queries/useIndisps";
-import { useIndispFilters } from "./hooks/useIndispFilters";
-import { useIndispModalActions } from "../../context/indispModalContext";
-import { CemalCard, UltVooCard } from "./TripStatusCards";
-import { TripIndispFilters } from "./TripIndispFilters";
-import { TripIndispTable } from "./TripIndispTable";
-import { TripIndispTableSkeleton } from "./TripIndispTableSkeleton";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { HiOutlineCalendar, HiPlus } from "react-icons/hi";
 
-interface TripIndispProps {
+import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { DateFilterInput } from "@/components/DateFilterInput";
+import { MilitarDialogHeader } from "@/components/lista/CadastroDialog";
+import { Button } from "@/components/ui/button";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+} from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Field } from "@/components/ui/field";
+import { NativeSelect } from "@/components/ui/native-select";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { INDISP_OPTIONS } from "@/constants/ops/indisponibilidades";
+import { useUserIndisps } from "@/hooks/queries/useIndisps";
+import type { CrewIndispList } from "services/routes/indisps";
+import { addDays, dateToIso } from "utils/dateHandler";
+import { useIndispModalActions } from "../../context/indispModalContext";
+import { TripIndispTable } from "./TripIndispTable";
+import { CemalCard, UltVooCard } from "./TripStatusCards";
+
+/** Ano pela metade ("0002") também é uma data completa para o navegador. */
+const dataPlausivel = (v: string) => v >= "1900";
+
+/** Lista completa de um tripulante. */
+export function TripIndisp({
+   tripData,
+   onClose,
+   children,
+}: {
    tripData: CrewIndispList;
    onClose: () => void;
-}
-
-/**
- * Lista completa de um tripulante.
- *
- * Modal controlado: quem abre é a coluna do trigrama na grade, via contexto
- * (ver `TripIndispHost`). Antes o gatilho morava aqui dentro, o que amarrava a
- * lista ao botão da célula e obrigava uma instância por linha.
- */
-export const TripIndisp = ({ tripData, onClose }: TripIndispProps) => {
+   /** Janela aberta sobre esta. */
+   children: ReactNode;
+}) {
    const { trip, restricoes_derivadas, elegivel_desadaptacao } = tripData;
    const { openForm } = useIndispModalActions();
-   const filters = useIndispFilters();
-   const user = trip.user;
+
+   const [padrao] = useState(() => dateToIso(addDays(new Date(), -7)));
+   const [de, setDe] = useState(padrao);
+   const [ate, setAte] = useState("");
+   const [mtv, setMtv] = useState("");
+   const filtrado = de !== padrao || ate !== "" || mtv !== "";
 
    // A query é a única fonte: o payload da grade traz só a janela visível, e
    // aqui a lista é filtrável por período próprio.
-   const {
-      data: indisps = [],
-      isLoading,
-      isError,
-      isFetching,
-      refetch,
-   } = useUserIndisps(trip.user.id, filters.filters, true);
-
-   const activeIndisps = indisps.filter((i) => !i.deleted_at);
+   const { data, isPlaceholderData, isError, isFetching, refetch } =
+      useUserIndisps(trip.user.id, {
+         date_from: de,
+         date_to: ate || undefined,
+         mtv: mtv || undefined,
+      });
+   const ativas = data?.filter((i) => !i.deleted_at);
+   // Lista vazia do filtro anterior não responde pelo atual.
+   const carregando =
+      (!data && !isError) || (isPlaceholderData && !ativas?.length);
 
    return (
-      <Modal
-         show
-         size="3xl"
-         onClose={onClose}
-         dismissible
-         className="h-dvh items-start"
-      >
-         <ModalHeader
-            as="h2"
-            theme={{ title: "min-w-0", close: { base: "shrink-0" } }}
-         >
-            <span className="flex items-center gap-2 text-base font-bold text-slate-800 uppercase">
-               <HiOutlineUser
-                  aria-hidden
-                  className="h-5 w-5 shrink-0 text-slate-400"
-               />
-               <span
-                  className="truncate"
-                  title={`${user.posto.mid} ${user.nome_guerra}`}
-               >
-                  {user.posto.mid} {user.nome_guerra}
-               </span>
-            </span>
-            <span className="block text-xs font-normal text-slate-500">
+      <Dialog open onOpenChange={onClose}>
+         <DialogContent size="2xl">
+            {/* Só posto e nome: o restante do cadastro não entra aqui. */}
+            <MilitarDialogHeader
+               militar={{
+                  p_g: trip.user.p_g,
+                  nome_guerra: trip.user.nome_guerra,
+               }}
+            >
                Indisponibilidades
-            </span>
-         </ModalHeader>
-         <ModalBody className="min-h-0 space-y-3 p-3 sm:min-h-80 sm:p-5">
-            <div className="grid grid-cols-2 gap-2">
-               <CemalCard
-                  cemal={trip.cemal}
-                  restricoesDerivadas={restricoes_derivadas}
-               />
-               <UltVooCard
-                  dataUltVoo={trip.data_ult_voo}
-                  elegivelDesadaptacao={elegivel_desadaptacao}
-                  restricoesDerivadas={restricoes_derivadas}
-               />
-            </div>
-
-            <TripIndispFilters
-               filters={filters}
-               isFetching={isFetching && !isLoading}
-            />
-
-            <div
-               aria-busy={isFetching}
-               className={clsx(
-                  "transition-opacity duration-200",
-                  isFetching && !isLoading && "opacity-50"
-               )}
-            >
-               {isLoading ? (
-                  <TripIndispTableSkeleton />
-               ) : isError && indisps.length === 0 ? (
-                  <ErrorState
-                     compact
-                     title="Não foi possível carregar as indisponibilidades"
-                     onRetry={refetch}
-                     retrying={isFetching}
+            </MilitarDialogHeader>
+            <DialogBody className="space-y-3 px-5 py-4">
+               <div className="grid grid-cols-2 gap-2">
+                  <CemalCard
+                     cemal={trip.cemal}
+                     restricoesDerivadas={restricoes_derivadas}
                   />
-               ) : activeIndisps.length > 0 ? (
-                  <>
-                     {/* Refetch falho com a lista em tela: mantém e avisa. */}
-                     {isError && (
-                        <StaleNotice
-                           className="mb-2"
-                           onRetry={refetch}
-                           retrying={isFetching}
-                        />
-                     )}
-                     <TripIndispTable indisps={activeIndisps} trip={trip} />
-                  </>
-               ) : (
-                  <div
-                     role="status"
-                     className="space-y-3 rounded border border-slate-200 bg-gray-50 p-8 text-center"
+                  <UltVooCard
+                     dataUltVoo={trip.data_ult_voo}
+                     elegivelDesadaptacao={elegivel_desadaptacao}
+                     restricoesDerivadas={restricoes_derivadas}
+                  />
+               </div>
+
+               <div className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_1fr_1.4fr]">
+                  <Field id="filtro-de" label="De">
+                     <DateFilterInput
+                        id="filtro-de"
+                        value={de}
+                        onCommit={(v) => {
+                           if (!dataPlausivel(v)) return false;
+                           setDe(v);
+                           if (ate && v > ate) setAte(v);
+                           return true;
+                        }}
+                     />
+                  </Field>
+                  <Field id="filtro-ate" label="Até">
+                     <DateFilterInput
+                        id="filtro-ate"
+                        value={ate}
+                        min={de}
+                        limpavel
+                        onCommit={(v) => {
+                           if (v && (!dataPlausivel(v) || v < de)) return false;
+                           setAte(v);
+                           return true;
+                        }}
+                     />
+                  </Field>
+                  <Field
+                     id="filtro-mtv"
+                     label="Motivo"
+                     className="col-span-2 md:col-span-1"
                   >
-                     <p className="text-sm text-gray-500">
-                        {filters.hasCustomFilters
-                           ? "Nenhuma indisponibilidade encontrada com os filtros aplicados"
-                           : "Nenhuma indisponibilidade registrada"}
-                     </p>
-                     {filters.hasCustomFilters && (
-                        <Button color="light" size="xs" onClick={filters.reset}>
-                           Limpar filtros
-                        </Button>
-                     )}
-                  </div>
-               )}
-            </div>
-         </ModalBody>
-         <ModalFooter className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-3">
-            <PermBased requiredPerm="create" resource="ops.indisp">
-               <Button
-                  color="primary"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => openForm({ trip, indisp: null })}
+                     <NativeSelect
+                        value={mtv}
+                        onChange={(e) => setMtv(e.target.value)}
+                     >
+                        <option value="">Todos</option>
+                        {INDISP_OPTIONS.map((option) => (
+                           <option key={option.value} value={option.value}>
+                              {option.label}
+                           </option>
+                        ))}
+                     </NativeSelect>
+                  </Field>
+               </div>
+
+               {/* Altura fixa: a janela não pula ao filtrar; a lista rola. */}
+               <div
+                  aria-busy={isFetching}
+                  className={clsx(
+                     "flex h-60 flex-col gap-2 transition-opacity",
+                     isFetching && !carregando && "opacity-50"
+                  )}
                >
-                  <HiPlus className="mr-2 h-4 w-4" aria-hidden />
-                  Adicionar
+                  {isError && data && (
+                     <StaleNotice
+                        className="shrink-0"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
+                  )}
+                  {carregando ? (
+                     <TripIndispTable trip={trip} />
+                  ) : !ativas ? (
+                     <ErrorState
+                        compact
+                        title="Não foi possível carregar as indisponibilidades"
+                        onRetry={refetch}
+                        retrying={isFetching}
+                     />
+                  ) : ativas.length > 0 ? (
+                     <TripIndispTable indisps={ativas} trip={trip} />
+                  ) : (
+                     <EmptyState
+                        icon={HiOutlineCalendar}
+                        title={
+                           filtrado
+                              ? "Nenhuma indisponibilidade encontrada com os filtros aplicados"
+                              : "Nenhuma indisponibilidade registrada"
+                        }
+                        action={
+                           filtrado && (
+                              <Button
+                                 variant="outline"
+                                 size="xs"
+                                 onClick={() => {
+                                    setDe(padrao);
+                                    setAte("");
+                                    setMtv("");
+                                    // O botão some com o vazio.
+                                    document
+                                       .getElementById("filtro-de")
+                                       ?.focus();
+                                 }}
+                              >
+                                 Limpar filtros
+                              </Button>
+                           )
+                        }
+                     />
+                  )}
+               </div>
+            </DialogBody>
+            <DialogFooter className="gap-2">
+               <Button variant="outline" size="sm" onClick={onClose}>
+                  Fechar
                </Button>
-            </PermBased>
-            <Button
-               color="light"
-               size="sm"
-               className="text-xs"
-               onClick={onClose}
-            >
-               Fechar
-            </Button>
-         </ModalFooter>
-      </Modal>
+               <PermBased requiredPerm="create" resource="ops.indisp">
+                  <Button
+                     size="sm"
+                     onClick={() => openForm({ trip, indisp: null })}
+                  >
+                     <HiPlus aria-hidden />
+                     Adicionar
+                  </Button>
+               </PermBased>
+            </DialogFooter>
+            {children}
+         </DialogContent>
+      </Dialog>
    );
-};
+}
