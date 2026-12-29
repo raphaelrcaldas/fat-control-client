@@ -7,3 +7,9 @@
 export type ItemLabel = { singular: string; plural: string };
 
 export const ETAPA_LABEL: ItemLabel = { singular: "etapa", plural: "etapas" };
+
+/** Nome da missão em Estatística: título só com dígitos é o número da OM. */
+export const nomeMissao = (id: number, titulo: string | null): string => {
+   if (!titulo) return `Missão #${id}`;
+   return /^\d+$/.test(titulo) ? `OM ${titulo}` : titulo;
+};

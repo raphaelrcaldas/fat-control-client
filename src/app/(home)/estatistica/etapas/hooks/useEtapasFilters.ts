@@ -15,19 +15,16 @@ import { useEtapas } from "@/hooks/queries";
 import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
 import { useEsfAerList } from "@/hooks/queries/useEsfAer";
 import { useTiposMissao } from "@/hooks/queries/useTiposMissao";
-import { dateToIso, isDataIsoValida, todayIso } from "@/../utils/dateHandler";
+import {
+   isDataIsoValida,
+   isoDateToString,
+   todayUtcIso,
+} from "@/../utils/dateHandler";
 
-// Fuso local (dateHandler), não UTC: após ~21h em UTC-3, toISOString()
-// devolveria "amanhã" e deslocaria a janela de 30 dias em um dia.
-export function getDefaultDataIni(): string {
-   const d = new Date();
-   d.setDate(d.getDate() - 30);
-   return dateToIso(d);
-}
-
-export function getDefaultDataFim(): string {
-   return todayIso();
-}
+// A data da etapa é Zulu: "hoje" é o dia UTC. Com o dia local, entre 21h e 24h
+// de Brasília a etapa do dia Zulu seguinte ficaria fora do período padrão.
+export const getDefaultDataIni = () => todayUtcIso(-30);
+export const getDefaultDataFim = () => todayUtcIso();
 
 // Formato ISO estrito E data de calendário real (a regex sozinha aceitaria
 // "2026-02-30", que sobreviveria até virar chip "NaN/NaN/NaN" e 422 do
@@ -50,6 +47,22 @@ function isValidEsfAerId(raw: string | null): raw is string {
       raw !== null && ESF_AER_ID_RE.test(raw) && Number(raw) <= ESF_AER_ID_MAX
    );
 }
+
+const FALTA = [
+   { value: "sagem", label: "Sem SAGEM" },
+   { value: "parte1", label: "Sem Parte 1" },
+] as const;
+type Falta = (typeof FALTA)[number]["value"];
+const isFalta = (raw: string | null): raw is Falta =>
+   FALTA.some((f) => f.value === raw);
+
+// Tetos de tamanho da API: acima deles a consulta volta 422.
+const TAMANHO_MAXIMO = { origem: 4, destino: 4, funcao: 3 } as const;
+const COM_TETO = Object.keys(TAMANHO_MAXIMO) as (keyof typeof TAMANHO_MAXIMO)[];
+const cabe = (
+   p: { get(k: string): string | null },
+   k: (typeof COM_TETO)[number]
+) => (p.get(k)?.length ?? 0) <= TAMANHO_MAXIMO[k];
 
 // Mesmo saneamento usado na leitura e no seed: data inválida cai no default;
 // se isso inverter o período (a data sã vira depois da que ficou), as DUAS
@@ -116,12 +129,20 @@ export function useEtapasFilters() {
       () => searchParams.getAll("tipo_missao_cod"),
       [spString]
    );
-   const urlOrigem = searchParams.get("origem") ?? "";
-   const urlDestino = searchParams.get("destino") ?? "";
+   const urlOrigem = cabe(searchParams, "origem")
+      ? (searchParams.get("origem") ?? "")
+      : "";
+   const urlDestino = cabe(searchParams, "destino")
+      ? (searchParams.get("destino") ?? "")
+      : "";
    const urlTrip = searchParams.get("trip_search") ?? "";
-   const urlFuncao = searchParams.get("funcao") ?? "";
+   const urlFuncao = cabe(searchParams, "funcao")
+      ? (searchParams.get("funcao") ?? "")
+      : "";
    const rawEsfAerId = searchParams.get("esf_aer_id");
    const urlEsfAerId = isValidEsfAerId(rawEsfAerId) ? rawEsfAerId : "";
+   const rawFalta = searchParams.get("falta");
+   const urlFalta = isFalta(rawFalta) ? rawFalta : "";
    const { dataIni: urlDataIni, dataFim: urlDataFim } = sanitizeDatePair(
       searchParams.get("data_ini"),
       searchParams.get("data_fim")
@@ -153,6 +174,10 @@ export function useEtapasFilters() {
          !isValidEsfAerId(params.get("esf_aer_id"))
       ) {
          stale.push("esf_aer_id");
+      }
+      stale.push(...COM_TETO.filter((key) => !cabe(params, key)));
+      if (params.has("falta") && !isFalta(params.get("falta"))) {
+         stale.push("falta");
       }
       const rawDataIni = params.get("data_ini");
       const rawDataFim = params.get("data_fim");
@@ -251,11 +276,14 @@ export function useEtapasFilters() {
    const [funcaoEscolhida, escolherFuncao] = useEscolhaDaUrl(urlFuncao, (v) =>
       updateParams({ funcao: v || undefined })
    );
+   const [falta, escolherFalta] = useEscolhaDaUrl(urlFalta, (v) =>
+      updateParams({ falta: v || undefined })
+   );
    // A função só vale com tripulante: sem ele o select está desabilitado e o
    // chip some, mesmo antes de a URL perder o `funcao`.
    const funcao = filterTrip ? funcaoEscolhida : "";
 
-   // --- Aeronaves data ---
+   // --- Opções ---
    const { data: aeronaveData } = useAllAeronaves({ is_sim: false });
    const aeronaveOptions = useMemo(
       () =>
@@ -288,55 +316,27 @@ export function useEtapasFilters() {
       [tiposMissaoData]
    );
 
-   // --- Multiselect handlers ---
-   const handleMultiSelectChange = (key: string, values: string[]) =>
-      key === "anv" ? escolherAnv(values) : escolherTipoMissao(values);
-
-   // --- Select / date handlers ---
-   // `resetDataIni`/`resetDataFim` limpam uma data explicitamente (chamados
-   // pelo X do chip em `ActiveFilterTags`, hoje fora deste hook): se o default
-   // inverte o período em relação à outra data vigente, gravam as DUAS datas
-   // default; senão gravam só a resetada, explicitamente (não remove o param
-   // — cairia no default de qualquer forma, mas de forma implícita e
-   // inconsistente com o outro ramo). Leem a outra data de
-   // `new URLSearchParams(latestQsRef.current)`, não do render (`urlDataIni`/
-   // `urlDataFim`): `useSearchParams` só atualiza no commit, então entre
-   // escrever "Até" e clicar no X de "De" o valor do render ainda reflete a
-   // URL anterior e gravaria um par inconsistente com o que acabou de ser
-   // digitado. Mesma classe de corrida que motivou a própria `latestQsRef`.
-   const resetDataIni = () => {
+   // --- Datas ---
+   // Limpar uma data (etiqueta): se o default inverte o período em relação à
+   // outra, voltam as DUAS. A outra data vem de `latestQsRef`, não do render:
+   // `useSearchParams` só atualiza no commit.
+   const resetData = (campo: "data_ini" | "data_fim") => {
       const cur = new URLSearchParams(latestQsRef.current);
-      const { dataFim: dataFimVigente } = sanitizeDatePair(
+      const vigente = sanitizeDatePair(
          cur.get("data_ini"),
          cur.get("data_fim")
       );
-      const novaDataIni = getDefaultDataIni();
-      const inverte = novaDataIni > dataFimVigente;
+      const padrao = {
+         dataIni: getDefaultDataIni(),
+         dataFim: getDefaultDataFim(),
+      };
+      const chave = campo === "data_ini" ? "dataIni" : "dataFim";
+      const novo = { ...vigente, [chave]: padrao[chave] };
+      const par = novo.dataIni > novo.dataFim ? padrao : novo;
       startTransition(() => {
-         escolherDataIni(novaDataIni, { gravar: false });
-         if (inverte) escolherDataFim(getDefaultDataFim(), { gravar: false });
-         updateParams({
-            data_ini: novaDataIni,
-            ...(inverte && { data_fim: getDefaultDataFim() }),
-         });
-      });
-   };
-
-   const resetDataFim = () => {
-      const cur = new URLSearchParams(latestQsRef.current);
-      const { dataIni: dataIniVigente } = sanitizeDatePair(
-         cur.get("data_ini"),
-         cur.get("data_fim")
-      );
-      const novaDataFim = getDefaultDataFim();
-      const inverte = dataIniVigente > novaDataFim;
-      startTransition(() => {
-         escolherDataFim(novaDataFim, { gravar: false });
-         if (inverte) escolherDataIni(getDefaultDataIni(), { gravar: false });
-         updateParams({
-            data_fim: novaDataFim,
-            ...(inverte && { data_ini: getDefaultDataIni() }),
-         });
+         escolherDataIni(par.dataIni, { gravar: false });
+         escolherDataFim(par.dataFim, { gravar: false });
+         updateParams({ data_ini: par.dataIni, data_fim: par.dataFim });
       });
    };
 
@@ -362,26 +362,6 @@ export function useEtapasFilters() {
       return true;
    };
 
-   // Esforço aéreo é seleção em select fechado (agora por id), como os
-   // multiselects: vai direto à URL, sem debounce nem estado local.
-   const handleEsfAerChange = escolherEsfAer;
-   const handleFuncaoChange = escolherFuncao;
-
-   // Os X dos chips de texto esvaziam o campo e a URL na hora, sem a pausa da
-   // digitação.
-   const removeOrigem = () => {
-      limparOrigem();
-      updateParams({ origem: undefined });
-   };
-   const removeDestino = () => {
-      limparDestino();
-      updateParams({ destino: undefined });
-   };
-   const removeTrip = () => {
-      limparTrip();
-      updateParams({ trip_search: undefined, funcao: undefined });
-   };
-
    // Limpar volta ao estado inicial — datas default, o resto vazio — zerando
    // campos e escolhas na hora e gravando a query numa só escrita. Os
    // parâmetros que a tela varre (`page`, `per_page`, `esf_aer`) saem junto.
@@ -399,12 +379,14 @@ export function useEtapasFilters() {
          escolherTipoMissao([], { gravar: false });
          escolherEsfAer("", { gravar: false });
          escolherFuncao("", { gravar: false });
+         escolherFalta("", { gravar: false });
          updateParams({
             origem: undefined,
             destino: undefined,
             trip_search: undefined,
             funcao: undefined,
             esf_aer_id: undefined,
+            falta: undefined,
             anv: [],
             tipo_missao_cod: [],
             data_ini: novaDataIni,
@@ -433,6 +415,7 @@ export function useEtapasFilters() {
       tipo_missao_cod: urlTipoMissao.length > 0 ? urlTipoMissao : undefined,
       data_ini: urlDataIni || undefined,
       data_fim: urlDataFim || undefined,
+      falta: urlFalta || undefined,
       is_simulador: false,
    };
 
@@ -453,22 +436,65 @@ export function useEtapasFilters() {
    const totalMissoes = missoes.length;
    const totalEtapas = missoes.reduce((acc, m) => acc + m.etapas.length, 0);
 
-   // Contador e chips pelo que o operador vê (escolhas exibidas e texto dos
-   // campos), não pela URL, que só chega no commit.
-   // Datas só contam como filtro quando o usuário sai do intervalo default
-   // (a janela padrão é sempre semeada na URL — contá-la inflaria o badge).
-   const dataIniActive = dataIni !== getDefaultDataIni();
-   const dataFimActive = dataFim !== getDefaultDataFim();
-   const activeFilterCount =
-      (anv.length > 0 ? 1 : 0) +
-      (tipoMissao.length > 0 ? 1 : 0) +
-      [filterOrigem, filterDestino, filterTrip, esfAerId].filter(Boolean)
-         .length +
-      (filterTrip && funcao ? 1 : 0) +
-      (dataIniActive ? 1 : 0) +
-      (dataFimActive ? 1 : 0);
+   // Etiquetas pelo que o operador vê (escolhas exibidas e texto dos campos),
+   // não pela URL, que só chega no commit. Data só conta fora do default, que é
+   // sempre semeado. A busca fica à vista no campo e não ganha etiqueta.
+   const chips = [
+      dataIni !== getDefaultDataIni() && {
+         key: "data_ini",
+         label: `De: ${isoDateToString(dataIni)}`,
+         onRemove: () => resetData("data_ini"),
+      },
+      dataFim !== getDefaultDataFim() && {
+         key: "data_fim",
+         label: `Até: ${isoDateToString(dataFim)}`,
+         onRemove: () => resetData("data_fim"),
+      },
+      anv.length > 0 && {
+         key: "anv",
+         label: `Aeronave: ${anv.join(", ")}`,
+         onRemove: () => escolherAnv([]),
+      },
+      falta && {
+         key: "falta",
+         label: FALTA.find((f) => f.value === falta).label,
+         onRemove: () => escolherFalta(""),
+      },
+      filterOrigem && {
+         key: "origem",
+         label: `Origem: ${filterOrigem}`,
+         // Sai na hora, sem a pausa da digitação.
+         onRemove: () => {
+            limparOrigem();
+            updateParams({ origem: undefined });
+         },
+      },
+      filterDestino && {
+         key: "destino",
+         label: `Destino: ${filterDestino}`,
+         onRemove: () => {
+            limparDestino();
+            updateParams({ destino: undefined });
+         },
+      },
+      esfAerId && {
+         key: "esf_aer_id",
+         label: `ESF: ${esfAerOptions.find((o) => o.value === esfAerId)?.label ?? `#${esfAerId}`}`,
+         onRemove: () => escolherEsfAer(""),
+      },
+      tipoMissao.length > 0 && {
+         key: "tipo",
+         label: `Tipo de missão: ${tipoMissao.join(", ")}`,
+         onRemove: () => escolherTipoMissao([]),
+      },
+      funcao && {
+         key: "funcao",
+         label: `Função: ${funcao.toUpperCase()}`,
+         onRemove: () => escolherFuncao(""),
+      },
+   ].filter((c) => !!c);
 
-   const hasActiveFilters = activeFilterCount > 0;
+   const hasActiveFilters = chips.length > 0 || !!filterTrip;
 
    // Segundo indicador, pelo que a consulta usou (`params`: a URL comitada):
    // é ele que diz o que a lista em tela, ou a falta dela, representa. `hasActiveFilters` acende com o clique; entre o Limpar
@@ -480,6 +506,7 @@ export function useEtapasFilters() {
          params.anv ||
          params.tipo_missao_cod ||
          params.esf_aer_id ||
+         params.falta ||
          params.origem ||
          params.destino ||
          params.trip_search
@@ -495,27 +522,22 @@ export function useEtapasFilters() {
       isError,
       error,
       refetch,
-      activeFilterCount,
+      chips,
       hasActiveFilters,
       listaFiltrada,
       periodoInvalido,
 
-      // Valores da URL: o que a consulta, o alerta de pendências e a
-      // validação do período usam
+      // Valores da URL: o que o alerta de pendências usa
       urlDataIni,
       urlDataFim,
 
-      // Valores exibidos (escolhas e texto dos campos), para o painel e os
-      // chips: mudam na hora, antes de a URL comitar
+      // Valores exibidos (escolhas e texto dos campos)
       dataIni,
       dataFim,
       anv,
       tipoMissao,
       esfAerId,
-      dataIniActive,
-      dataFimActive,
-
-      // Campos de texto (rascunho) e função escolhida (só vale com tripulante)
+      falta,
       filterOrigem,
       setFilterOrigem,
       filterDestino,
@@ -528,18 +550,16 @@ export function useEtapasFilters() {
       aeronaveOptions,
       esfAerOptions,
       tipoMissaoOptions,
+      faltaOptions: [...FALTA],
 
       // Handlers
-      handleMultiSelectChange,
+      escolherAnv,
+      escolherTipoMissao,
+      escolherEsfAer,
+      escolherFuncao,
+      escolherFalta,
       handleDataIniChange,
       handleDataFimChange,
-      resetDataIni,
-      resetDataFim,
-      handleFuncaoChange,
-      handleEsfAerChange,
-      removeOrigem,
-      removeDestino,
-      removeTrip,
       clearFilters,
    };
 }

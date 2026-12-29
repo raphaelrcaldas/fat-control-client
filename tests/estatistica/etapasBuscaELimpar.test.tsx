@@ -12,6 +12,7 @@ import {
    fireEvent,
    render,
    screen,
+   within,
 } from "@testing-library/react";
 
 const { useEtapas } = vi.hoisted(() => ({
@@ -53,10 +54,6 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 vi.mock(
-   "@/app/(home)/estatistica/etapas/components/EtapasTable/EtapasTable",
-   () => ({ EtapasTable: () => null })
-);
-vi.mock(
    "@/app/(home)/estatistica/etapas/components/EtapasSelectionBar",
    () => ({ EtapasSelectionBar: () => null })
 );
@@ -84,11 +81,39 @@ const OUTRA_INI = "2020-01-01";
 const agir = (fn: () => void) => act(async () => fn());
 const avancar = (ms: number) => agir(() => void vi.advanceTimersByTime(ms));
 const query = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
-const campo = (id: string) => document.getElementById(id) as HTMLInputElement;
-const botaoFiltros = () => screen.getByRole("button", { name: /^Filtros/ });
+const campo = (id: string) =>
+   (id === "filtro-trip-search"
+      ? screen.getByRole("searchbox", {
+           name: "Buscar tripulante",
+           hidden: true,
+        })
+      : document.getElementById(id)) as HTMLInputElement;
+const botao = (name: string | RegExp) =>
+   screen.getByRole("button", { name, hidden: true });
+const seletor = (name: RegExp) =>
+   screen.getByRole("combobox", { name, hidden: true });
+const botaoFiltros = () => botao(/^Filtros/);
 const contador = () => botaoFiltros().textContent;
+// O "Limpar filtros" das etiquetas vem antes do do estado vazio.
 const limparTodos = () =>
-   screen.queryByRole("button", { name: "Limpar todos" });
+   screen.queryAllByRole("button", {
+      name: "Limpar filtros",
+      hidden: true,
+   })[0] ?? null;
+const clicar = (el: HTMLElement) => agir(() => void fireEvent.click(el));
+const abrirPainel = () => clicar(botaoFiltros());
+const escolher = async (nome: RegExp, opcao: string) => {
+   await clicar(seletor(nome));
+   await clicar(screen.getByRole("option", { name: opcao }));
+};
+
+// Tela larga: as datas na linha e as etiquetas abaixo dela.
+window.matchMedia = () =>
+   ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }) as unknown as MediaQueryList;
 
 beforeEach(() => {
    reiniciar(DATAS);
@@ -116,6 +141,7 @@ describe("etapas — campos de texto com a navegação pendente", () => {
       "%s: apagar o campo antes do commit da gravação anterior não devolve o texto",
       async (id, param, digitado, gravado) => {
          render(<EtapasPage />);
+         await abrirPainel();
 
          await digitar(id, digitado);
          await avancar(350);
@@ -132,6 +158,7 @@ describe("etapas — campos de texto com a navegação pendente", () => {
 
    it("não perde caractere digitado entre a gravação e o commit", async () => {
       render(<EtapasPage />);
+      await abrirPainel();
 
       await digitar("filtro-origem", "SB");
       await avancar(350);
@@ -143,6 +170,7 @@ describe("etapas — campos de texto com a navegação pendente", () => {
 
    it("voltar/avançar troca o texto do campo", async () => {
       render(<EtapasPage />);
+      await abrirPainel();
       await digitar("filtro-destino", "SB");
       await avancar(350);
       await comitarEAguardar();
@@ -166,25 +194,19 @@ describe("etapas — Limpar e contador pelo exibido", () => {
    it("Limpar zera campos, escolhas, datas e contador na hora, numa só escrita", async () => {
       reiniciar(
          `data_ini=${OUTRA_INI}&data_fim=${FIM}&origem=SBBR&destino=SBGL` +
-            `&anv=2850&tipo_missao_cod=TM&esf_aer_id=1&trip_search=abc&funcao=pil`
+            `&anv=2850&tipo_missao_cod=TM&esf_aer_id=1&trip_search=abc&funcao=pil&falta=sagem`
       );
       render(<EtapasPage />);
-      // data inicial, origem, destino, aeronave, tipo, esforço, tripulante e função
+      // data inicial, origem, destino, aeronave, tipo, esforço, função e situação
       expect(contador()).toContain("8");
       expect(limparTodos()).not.toBeNull();
 
-      await agir(() => void fireEvent.click(limparTodos()!));
+      await clicar(limparTodos()!);
 
       // A URL ainda não comitou: o que o operador vê já é o estado limpo.
       expect(campo("filtro-data-ini").value).toBe(INI);
       expect(campo("filtro-data-fim").value).toBe(FIM);
-      expect(campo("filtro-origem").value).toBe("");
-      expect(campo("filtro-destino").value).toBe("");
       expect(campo("filtro-trip-search").value).toBe("");
-      expect(
-         (screen.getByLabelText("Função do tripulante") as HTMLSelectElement)
-            .value
-      ).toBe("");
       expect(contador()).not.toMatch(/\d/);
       expect(limparTodos()).toBeNull();
 
@@ -197,6 +219,12 @@ describe("etapas — Limpar e contador pelo exibido", () => {
       await comitarEAguardar();
       expect(campo("filtro-data-ini").value).toBe(INI);
       expect(contador()).not.toMatch(/\d/);
+      await abrirPainel();
+      expect(campo("filtro-origem").value).toBe("");
+      expect(campo("filtro-destino").value).toBe("");
+      expect(seletor(/^Função do tripulante/).textContent).toContain(
+         "Qualquer"
+      );
    });
 
    it("a data escolhida acende o contador na hora", async () => {
@@ -227,7 +255,7 @@ describe("etapas — Limpar e contador pelo exibido", () => {
          () =>
             void fireEvent.click(
                screen.getByRole("button", {
-                  name: "Remover filtro data inicial",
+                  name: "Remover filtro De: 01/01/20",
                })
             )
       );
@@ -244,17 +272,21 @@ describe("etapas — Limpar e contador pelo exibido", () => {
       await agir(
          () =>
             void fireEvent.click(
-               screen.getByRole("button", { name: "Remover filtro origem" })
+               screen.getByRole("button", {
+                  name: "Remover filtro Origem: SBBR",
+               })
             )
       );
 
-      expect(campo("filtro-origem").value).toBe("");
       expect(contador()).not.toMatch(/\d/);
       expect(query().has("origem")).toBe(false);
+      await abrirPainel();
+      expect(campo("filtro-origem").value).toBe("");
    });
 
    it("o contador do texto acompanha o que se digita", async () => {
       render(<EtapasPage />);
+      await abrirPainel();
 
       await agir(
          () =>
@@ -268,34 +300,23 @@ describe("etapas — Limpar e contador pelo exibido", () => {
    it("escolher esforço aéreo e aeronave e Limpar antes do commit: os seletores voltam ao vazio na hora", async () => {
       render(<EtapasPage />);
 
-      await agir(() => void fireEvent.click(campo("filtro-esf-aer")));
-      await agir(
-         () =>
-            void fireEvent.click(
-               screen.getByRole("option", { name: "Instrução" })
-            )
-      );
-      await agir(
-         () =>
-            void fireEvent.click(
-               screen.getByRole("button", { name: "Aeronave" })
-            )
-      );
-      await agir(
-         () =>
-            void fireEvent.click(screen.getByRole("option", { name: "2850" }))
-      );
-      expect(campo("filtro-esf-aer").textContent).toContain("Instrução");
+      await abrirPainel();
+
+      await escolher(/^Esforço aéreo/, "Instrução");
+      await escolher(/^Aeronave/, "2850");
+      expect(seletor(/^Esforço aéreo/).textContent).toContain("Instrução");
       expect(contador()).toContain("2");
 
-      await agir(() => void fireEvent.click(limparTodos()!));
+      // O "Limpar" do painel.
+      const painel = screen.getByRole("dialog", { name: "Filtros" });
+      await clicar(
+         within(painel).getByRole("button", { name: "Limpar", hidden: true })
+      );
 
       // As transições das escolhas seguem pendentes: o resíduo delas não pode
       // segurar os seletores no valor antigo.
-      expect(campo("filtro-esf-aer").textContent).not.toContain("Instrução");
-      expect(
-         screen.getByRole("button", { name: "Aeronave" }).textContent
-      ).toContain("Todas");
+      expect(seletor(/^Esforço aéreo/).textContent).not.toContain("Instrução");
+      expect(seletor(/^Aeronave/).textContent).toContain("Todas");
       expect(contador()).not.toMatch(/\d/);
    });
 });

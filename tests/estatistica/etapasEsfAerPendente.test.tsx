@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+// Painel ligado à URL: a escolha grava por `router.replace` e o campo mostra o
+// escolhido antes do commit.
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
    act,
@@ -8,84 +11,72 @@ import {
    render,
    screen,
 } from "@testing-library/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import {
    comitarEAguardar,
    escritas,
    irPara,
    reiniciar,
 } from "../helpers/navegacaoPendente";
-import { EtapasFilterPanel } from "@/app/(home)/estatistica/etapas/components/EtapasFilterPanel";
+import { EtapasFiltros } from "@/app/(home)/estatistica/etapas/components/EtapasFiltros";
+import { useEtapasFilters } from "@/app/(home)/estatistica/etapas/hooks/useEtapasFilters";
 
 vi.mock("next/navigation", async () =>
    (await import("../helpers/navegacaoPendente")).moduloNavegacao(
       "/estatistica/etapas"
    )
 );
-vi.mock("@/hooks/queries", () => ({ useFuncoes: () => ({ funcoes: [] }) }));
+vi.mock("@/hooks/queries", () => ({
+   useEtapas: () => ({ data: [], refetch: () => {} }),
+   useFuncoes: () => ({ funcoes: [] }),
+}));
+vi.mock("@/hooks/queries/useAeronaves", () => ({
+   useAllAeronaves: () => ({ data: [] }),
+}));
+vi.mock("@/hooks/queries/useEsfAer", () => ({
+   useEsfAerList: () => ({
+      data: [
+         { id: 1, descricao: "Instrução" },
+         { id: 2, descricao: "Adestramento" },
+      ],
+   }),
+}));
+vi.mock("@/hooks/queries/useTiposMissao", () => ({
+   useTiposMissao: () => ({ data: [] }),
+}));
 
-beforeEach(() => reiniciar());
+window.matchMedia = () =>
+   ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }) as unknown as MediaQueryList;
+
+beforeEach(() => reiniciar("data_ini=2026-01-01&data_fim=2026-02-01"));
 afterEach(cleanup);
 
-const esfAerOptions = [
-   { value: "1", label: "Instrução" },
-   { value: "2", label: "Adestramento" },
-];
-
-// Painel ligado à URL como a tela: o esforço aéreo vem de `useSearchParams`, a
-// escolha grava por `router.replace` e o valor exibido (otimista) é do pai —
-// no app, `useEtapasFilters`.
 function Painel() {
-   const router = useRouter();
-   const sp = useSearchParams();
-   const [esfAerId, escolherEsfAer] = useEscolhaDaUrl(
-      sp.get("esf_aer_id") ?? "",
-      (v) =>
-         router.replace(
-            v ? `/estatistica/etapas?esf_aer_id=${v}` : "/estatistica/etapas"
-         )
-   );
-   return (
-      <EtapasFilterPanel
-         dataIni="2026-01-01"
-         dataFim="2026-02-01"
-         anv={[]}
-         tipoMissao={[]}
-         esfAerId={esfAerId}
-         filterOrigem=""
-         setFilterOrigem={() => {}}
-         filterDestino=""
-         setFilterDestino={() => {}}
-         filterTrip=""
-         setFilterTrip={() => {}}
-         filterFuncao=""
-         onFuncaoChange={() => {}}
-         onEsfAerChange={escolherEsfAer}
-         esfAerOptions={esfAerOptions}
-         aeronaveOptions={[]}
-         tipoMissaoOptions={[]}
-         onDataIniChange={() => true}
-         onDataFimChange={() => true}
-         onMultiSelectChange={() => {}}
-         hasActiveFilters={false}
-         onClearFilters={() => {}}
-      />
-   );
+   return <EtapasFiltros filtros={useEtapasFilters()} resultado="Ver" />;
 }
 
-const campo = () => document.getElementById("filtro-esf-aer")!;
 const agir = (fn: () => void) => act(async () => fn());
+const campo = () => screen.getByRole("combobox", { name: /^Esforço aéreo/ });
+const escolherAdestramento = async () => {
+   render(<Painel />);
+   await agir(
+      () =>
+         void fireEvent.click(screen.getByRole("button", { name: /^Filtros/ }))
+   );
+   await agir(() => void fireEvent.click(campo()));
+   // O Base UI só aceita o clique na opção destacada.
+   const opcao = screen.getByRole("option", { name: "Adestramento" });
+   await agir(() => void fireEvent.mouseMove(opcao));
+   await agir(() => void fireEvent.click(opcao));
+};
 
 describe("estatistica/etapas — esforço aéreo com a URL pendente", () => {
    it("mostra a escolha na hora e depois do commit", async () => {
-      render(<Painel />);
-
-      await agir(() => fireEvent.click(campo()));
-      await agir(() =>
-         fireEvent.click(screen.getByRole("option", { name: "Adestramento" }))
-      );
-      expect(escritas.at(-1)).toBe("/estatistica/etapas?esf_aer_id=2");
+      await escolherAdestramento();
+      expect(escritas.at(-1)).toContain("esf_aer_id=2");
       expect(campo().textContent).toContain("Adestramento");
 
       await comitarEAguardar();
@@ -93,22 +84,14 @@ describe("estatistica/etapas — esforço aéreo com a URL pendente", () => {
    });
 
    it("URL nova por fora realinha o campo", async () => {
-      render(<Painel />);
-      await agir(() => fireEvent.click(campo()));
-      await agir(() =>
-         fireEvent.click(screen.getByRole("option", { name: "Adestramento" }))
-      );
+      await escolherAdestramento();
 
       await agir(() => irPara("esf_aer_id=1"));
       expect(campo().textContent).toContain("Instrução");
    });
 
    it("escolha e depois a URL volta ao que era (Limpar): o campo volta ao default", async () => {
-      render(<Painel />);
-      await agir(() => fireEvent.click(campo()));
-      await agir(() =>
-         fireEvent.click(screen.getByRole("option", { name: "Adestramento" }))
-      );
+      await escolherAdestramento();
 
       await agir(() => irPara(""));
       await comitarEAguardar();

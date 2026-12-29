@@ -344,6 +344,16 @@ export function todayIso(): string {
 }
 
 /**
+ * Hoje no dia **UTC** (YYYY-MM-DD), ou `dias` antes/depois dele. É o "hoje" de
+ * data Zulu, como a da etapa: entre 21h e 24h de Brasília já é o dia seguinte.
+ */
+export function todayUtcIso(dias = 0): string {
+   const d = new Date();
+   d.setUTCDate(d.getUTCDate() + dias);
+   return d.toISOString().slice(0, 10);
+}
+
+/**
  * Soma (ou subtrai, com `years` negativo) anos a uma data ISO (YYYY-MM-DD)
  * usando apenas o calendário local — imune a fuso, ao contrário de
  * `new Date(iso).toISOString()`, que pode deslocar o dia. Retorna "" se a

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { useExportCart } from "@/components/export/useExportCart";
 import type {
    EtapaExportItem,
@@ -32,54 +32,53 @@ export function useEtapaSelection(missoes: MissaoComEtapas[]) {
       [cart.items]
    );
 
-   const allEtapaIds = useMemo(
-      () => visibleEtapas.map((etapa) => etapa.id),
-      [visibleEtapas]
-   );
-
-   const allSelected =
-      allEtapaIds.length > 0 && allEtapaIds.every((id) => selectedIds.has(id));
-   const visibleSelectedCount = allEtapaIds.filter((id) =>
-      selectedIds.has(id)
+   const visibleSelectedCount = visibleEtapas.filter((e) =>
+      selectedIds.has(e.id)
    ).length;
+
+   // Os handlers das linhas não podem mudar a cada marcação (as linhas são
+   // `memo`): o que varia vai por ref.
+   const atual = useRef({ has: cart.has, visibleEtapas });
+   useLayoutEffect(() => {
+      atual.current = { has: cart.has, visibleEtapas };
+   });
+   const { toggle, addMany, removeMany } = cart;
 
    const toggleEtapa = useCallback(
       (id: number) => {
-         const etapa = visibleEtapas.find((item) => item.id === id);
-         if (etapa) cart.toggle(etapa);
+         const etapa = atual.current.visibleEtapas.find((e) => e.id === id);
+         if (etapa) toggle(etapa);
       },
-      [cart, visibleEtapas]
+      [toggle]
    );
 
    const toggleMissao = useCallback(
       (etapaIds: number[]) => {
-         if (etapaIds.every((id) => cart.has(id))) {
-            cart.removeMany(etapaIds);
+         if (etapaIds.every((id) => atual.current.has(id))) {
+            removeMany(etapaIds);
             return;
          }
          const ids = new Set(etapaIds);
-         cart.addMany(visibleEtapas.filter((etapa) => ids.has(etapa.id)));
+         addMany(atual.current.visibleEtapas.filter((e) => ids.has(e.id)));
       },
-      [cart, visibleEtapas]
+      [addMany, removeMany]
    );
 
    const toggleAll = useCallback(() => {
-      if (allSelected) {
-         cart.removeMany(allEtapaIds);
+      const { has, visibleEtapas: visiveis } = atual.current;
+      if (visiveis.every((e) => has(e.id))) {
+         removeMany(visiveis.map((e) => e.id));
       } else {
-         cart.addMany(visibleEtapas);
+         addMany(visiveis);
       }
-   }, [allEtapaIds, allSelected, cart, visibleEtapas]);
+   }, [addMany, removeMany]);
 
    return {
       cart,
       selectedIds,
-      selectedEtapas: cart.items,
       visibleSelectedCount,
-      allSelected,
       toggleEtapa,
       toggleMissao,
       toggleAll,
-      clearSelection: cart.clear,
    };
 }

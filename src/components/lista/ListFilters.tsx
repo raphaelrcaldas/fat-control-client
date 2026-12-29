@@ -37,6 +37,9 @@ type ListFiltersProps = {
    acao?: ReactNode;
    /** Seletores da tela. */
    children: ReactNode;
+   /** Com ele, os `children` vão para o painel em qualquer largura, e isto é o
+    *  que fica na linha; abaixo de `painelAbaixoDe`, vai para o painel também. */
+   naLinha?: ReactNode;
    /** Uma etiqueta por escolha dos seletores. */
    chips: { key: string; label: string; onRemove: () => void }[];
    onClear: () => void;
@@ -63,6 +66,7 @@ export function ListFilters({
    situacao,
    acao,
    children,
+   naLinha,
    chips,
    onClear,
    resultado,
@@ -71,6 +75,7 @@ export function ListFilters({
    painelAbaixoDe = "md",
 }: ListFiltersProps) {
    const compacto = useAbaixoDe(painelAbaixoDe);
+   const comPainel = compacto || naLinha !== undefined;
    const verRef = useRef<HTMLButtonElement>(null);
    const raizRef = useRef<HTMLDivElement>(null);
    const [painelAberto, setPainelAberto] = useState(false);
@@ -138,7 +143,8 @@ export function ListFilters({
             ) : (
                <div className="min-w-0 max-md:flex-1">{antes}</div>
             )}
-            {compacto ? (
+            {!compacto && naLinha}
+            {comPainel ? (
                <Button
                   variant="outline"
                   className="h-[34px] gap-1 text-xs"
@@ -161,12 +167,18 @@ export function ListFilters({
             {acao}
          </div>
 
-         <Dialog open={compacto && painelAberto} onOpenChange={setPainelAberto}>
+         <Dialog
+            open={comPainel && painelAberto}
+            onOpenChange={setPainelAberto}
+         >
             <DialogContent>
                <DialogHeader>
                   <DialogTitle>Filtros</DialogTitle>
                </DialogHeader>
-               <DialogBody className="space-y-3">{campos}</DialogBody>
+               <DialogBody className="space-y-3">
+                  {compacto && naLinha}
+                  {campos}
+               </DialogBody>
                <DialogFooter>
                   <Button
                      variant="outline"

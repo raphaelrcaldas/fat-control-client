@@ -5,6 +5,7 @@ import type {
    DraftRevo,
    EtapaFormData,
 } from "./types";
+import { todayUtcIso } from "@/../utils/dateHandler";
 
 /**
  * Janela da data da etapa, espelhando o guard do backend
@@ -19,7 +20,7 @@ import type {
  * módulo), para não envelhecer com a aba aberta depois da meia-noite Zulu.
  */
 export const DATA_MIN = "2020-01-01";
-export const dataMaxEtapa = (): string => new Date().toISOString().slice(0, 10);
+export const dataMaxEtapa = (): string => todayUtcIso();
 
 /**
  * Envelopes operacionais, mais restritos que os limites duros do banco (que

@@ -26,6 +26,8 @@ interface ExportCartBarProps<T> {
    details?: ReactNode;
    /** Acoes contextuais posicionadas antes de limpar/exportar. */
    extraActions?: ReactNode;
+   /** Abaixo de `lg`, as `extraActions` ganham uma segunda linha. */
+   extraAbaixo?: boolean;
    /**
     * Listagens que trocam a tabela por cards sem checkbox mantem a barra so
     * no desktop. Telas com selecao em todos os breakpoints podem desativar.
@@ -60,6 +62,7 @@ export function ExportCartBar<T>({
    noun = { one: "selecionado", many: "selecionados" },
    details,
    extraActions,
+   extraAbaixo = false,
    desktopOnly = true,
    wide = false,
    compact = false,
@@ -140,8 +143,19 @@ export function ExportCartBar<T>({
                )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-               {extraActions}
+            {extraAbaixo && (
+               <div className="order-last flex w-full items-center gap-2 lg:order-none lg:w-auto">
+                  {extraActions}
+               </div>
+            )}
+
+            <div
+               className={clsx(
+                  "flex shrink-0 items-center gap-2",
+                  extraAbaixo && "ml-auto"
+               )}
+            >
+               {!extraAbaixo && extraActions}
                <ClearCartButton
                   count={cart.count}
                   onConfirm={cart.clear}

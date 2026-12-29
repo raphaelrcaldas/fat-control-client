@@ -55,6 +55,8 @@ export interface GetEtapasParams {
    trip_search?: string;
    funcao?: string;
    is_simulador?: boolean;
+   /** Só as etapas sem a verificação. */
+   falta?: "sagem" | "parte1";
 }
 
 /** Etapa com a missão achatada — formato que a planilha de etapas exporta. */
@@ -131,6 +133,7 @@ export async function getEtapas(
               }),
            ...(params.trip_search && { trip_search: params.trip_search }),
            ...(params.funcao && { funcao: params.funcao }),
+           ...(params.falta && { falta: params.falta }),
            ...(params.is_simulador != null && {
               is_simulador: params.is_simulador ? "true" : "false",
            }),

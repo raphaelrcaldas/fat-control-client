@@ -1,18 +1,20 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { HiCheck, HiClock, HiMoon, HiSun, HiX } from "react-icons/hi";
-import { GiOwl } from "react-icons/gi";
+import { HiCheck, HiX } from "react-icons/hi";
 import { ExportCartBar } from "@/components/export/ExportCartBar";
 import type { ExportCart } from "@/components/export/useExportCart";
 import { useBulkUpdateEtapas } from "@/hooks/queries/useEtapas";
 import { minutesToTime } from "@/../utils/dateHandler";
 import type { EtapaExportItem } from "services/routes/estatistica/etapas";
-import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useToast } from "@/app/context/toast";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { cn } from "@/lib/utils";
+import { contar, plural } from "utils/plural";
+import { REGIMES } from "./etapaVisual";
 
 interface EtapasSelectionBarProps {
    cart: ExportCart<EtapaExportItem>;
@@ -72,7 +74,7 @@ export function EtapasSelectionBar({
                   }
                   push({
                      title: "Etapas atualizadas",
-                     message: `${label} ${value ? "marcado" : "desmarcado"} em ${ids.length} etapa(s).`,
+                     message: `${label} ${value ? "marcado" : "desmarcado"} em ${contar(ids.length, ["etapa", "etapas"])}.`,
                      type: "success",
                   });
                   cart.clear();
@@ -95,7 +97,8 @@ export function EtapasSelectionBar({
 
    const requestBulkUpdate = useCallback(
       (field: "sagem" | "parte1", value: boolean) => {
-         if (hiddenSelectedCount > 0) {
+         // Desmarcar desfaz conferência já feita: pergunta sempre.
+         if (!value || hiddenSelectedCount > 0) {
             setPendingBulkAction({ field, value });
             return;
          }
@@ -105,70 +108,74 @@ export function EtapasSelectionBar({
    );
 
    const details = (
-      <div className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-800">
-         <span className="flex items-center gap-1">
-            <HiClock className="h-4 w-4 text-blue-600" />
+      <div className="flex shrink-0 items-center gap-3 text-xs font-semibold text-slate-900 tabular-nums">
+         <span>
+            <span className="sr-only">Tempo de voo </span>
             {minutesToTime(totalTvoo)}
          </span>
-         {(oiTotals.d > 0 || oiTotals.n > 0 || oiTotals.v > 0) && (
-            <span className="hidden items-center gap-2 lg:flex">
-               {oiTotals.d > 0 && (
-                  <span className="flex items-center gap-1 text-amber-600">
-                     <HiSun className="h-4 w-4" />
-                     {minutesToTime(oiTotals.d)}
-                  </span>
-               )}
-               {oiTotals.n > 0 && (
-                  <span className="flex items-center gap-1 text-indigo-600">
-                     <HiMoon className="h-4 w-4" />
-                     {minutesToTime(oiTotals.n)}
-                  </span>
-               )}
-               {oiTotals.v > 0 && (
-                  <span className="flex items-center gap-1 text-emerald-600">
-                     <GiOwl className="h-4 w-4" />
-                     {minutesToTime(oiTotals.v)}
-                  </span>
-               )}
-            </span>
-         )}
-      </div>
-   );
-
-   const bulkToggle = (label: string, field: "sagem" | "parte1") => (
-      <div className="hidden h-8 w-28 items-center justify-between gap-1 rounded border border-slate-200 bg-white px-1.5 shadow lg:flex">
-         <span className="text-xs font-medium whitespace-nowrap text-slate-500">
-            {label}
+         <span className="hidden items-center gap-3 lg:flex">
+            {(["d", "n", "v"] as const).map(
+               (reg) =>
+                  oiTotals[reg] > 0 && (
+                     <span key={reg} title={REGIMES[reg].nome}>
+                        <span aria-hidden className={REGIMES[reg].cor}>
+                           {reg.toUpperCase()}
+                        </span>
+                        <span className="sr-only">{REGIMES[reg].nome}</span>{" "}
+                        {minutesToTime(oiTotals[reg])}
+                     </span>
+                  )
+            )}
          </span>
-         <Button
-            size="xs"
-            variant="outline"
-            onClick={() => requestBulkUpdate(field, true)}
-            disabled={bulkUpdate.isPending}
-            aria-label={`Marcar ${label} nas etapas selecionadas`}
-            className="size-6 border-emerald-200 bg-emerald-50 p-0 text-emerald-700 shadow hover:bg-emerald-100"
-         >
-            <HiCheck aria-hidden />
-         </Button>
-         <Button
-            size="xs"
-            variant="outline"
-            onClick={() => requestBulkUpdate(field, false)}
-            disabled={bulkUpdate.isPending}
-            aria-label={`Desmarcar ${label} nas etapas selecionadas`}
-            className="size-6 border-amber-200 bg-amber-50 p-0 text-amber-700 shadow hover:bg-amber-100"
-         >
-            <HiX aria-hidden />
-         </Button>
       </div>
    );
 
-   const extraActions = (
+   const marcacao = (
+      label: string,
+      curto: string,
+      field: "sagem" | "parte1"
+   ) => (
+      <div className="flex h-[34px] flex-1 items-center gap-1 rounded-md border border-slate-300 pr-1 pl-2.5 lg:flex-none">
+         <span
+            aria-hidden
+            className="mr-auto pr-1 text-xs font-medium whitespace-nowrap text-slate-700"
+         >
+            {curto === label ? (
+               label
+            ) : (
+               <>
+                  <span className="lg:hidden">{curto}</span>
+                  <span className="max-lg:hidden">{label}</span>
+               </>
+            )}
+         </span>
+         {([true, false] as const).map((value) => (
+            <Button
+               key={String(value)}
+               size="xs"
+               variant="outline"
+               onClick={() => requestBulkUpdate(field, value)}
+               disabled={bulkUpdate.isPending}
+               aria-label={`${value ? "Marcar" : "Desmarcar"} ${label} nas etapas selecionadas`}
+               title={`${value ? "Marcar" : "Desmarcar"} ${label}`}
+               className={cn(
+                  "size-[26px] rounded px-0",
+                  value
+                     ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                     : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+               )}
+            >
+               {value ? <HiCheck aria-hidden /> : <HiX aria-hidden />}
+            </Button>
+         ))}
+      </div>
+   );
+
+   const podeMarcar = usePermBased().hasPerm("estatistica.etapas", "update");
+   const extraActions = podeMarcar && (
       <>
-         <PermBased resource="estatistica.etapas" requiredPerm="update">
-            {bulkToggle("SAGEM", "sagem")}
-            {bulkToggle("Parte 1", "parte1")}
-         </PermBased>
+         {marcacao("SAGEM", "SAGEM", "sagem")}
+         {marcacao("Parte 1", "P1", "parte1")}
          {bulkUpdate.isPending && <Spinner className="text-primary" />}
       </>
    );
@@ -184,6 +191,7 @@ export function EtapasSelectionBar({
             noun={{ one: "etapa", many: "etapas" }}
             details={details}
             extraActions={extraActions}
+            extraAbaixo={podeMarcar}
             desktopOnly={false}
             compact
             hidden={hidden || pendingBulkAction !== null}
@@ -195,9 +203,14 @@ export function EtapasSelectionBar({
             title={`Atualizar ${pendingLabel}`}
             description={
                <>
-                  A ação será aplicada às {cart.count} etapas selecionadas,
-                  incluindo {hiddenSelectedCount} que não aparecem na
-                  visualização atual. Deseja continuar?
+                  A ação será aplicada {plural(cart.count, ["à", "às"])}{" "}
+                  {contar(cart.count, [
+                     "etapa selecionada",
+                     "etapas selecionadas",
+                  ])}
+                  {hiddenSelectedCount > 0 &&
+                     `, incluindo ${contar(hiddenSelectedCount, ["que não aparece", "que não aparecem"])} na visualização atual`}
+                  . Deseja continuar?
                </>
             }
             confirmButtonText={

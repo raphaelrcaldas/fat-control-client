@@ -46,14 +46,10 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    PermBased: () => null,
    usePermBased: () => ({ hasPerm: () => true }),
 }));
-vi.mock(
-   "@/app/(home)/estatistica/etapas/components/EtapasTable/EtapasTable",
-   () => ({ EtapasTable: () => null })
-);
-vi.mock(
-   "@/app/(home)/estatistica/etapas/components/EtapasTable/EtapasTableSkeleton",
-   () => ({ EtapasTableSkeleton: () => <div data-testid="skeleton" /> })
-);
+vi.mock("@/app/(home)/estatistica/etapas/components/EtapasTable", () => ({
+   EtapasTable: () => null,
+   EtapasTableSkeleton: () => <div data-testid="skeleton" />,
+}));
 vi.mock(
    "@/app/(home)/estatistica/etapas/components/EtapasSelectionBar",
    () => ({ EtapasSelectionBar: () => null })
@@ -82,7 +78,19 @@ const agir = (fn: () => void) => act(async () => fn());
 const query = () => new URLSearchParams(escritas.at(-1)!.split("?")[1]);
 const campo = (id: string) => document.getElementById(id) as HTMLInputElement;
 const texto = (t: string) => screen.queryByText(t);
-const limparTodos = () => screen.getByRole("button", { name: "Limpar todos" });
+// O "Limpar filtros" das etiquetas vem antes do do estado vazio.
+const limparTodos = () =>
+   screen.getAllByRole("button", { name: "Limpar filtros" })[0];
+const etiqueta = (nome: string) =>
+   screen.queryByRole("button", { name: `Remover filtro ${nome}` });
+
+// Tela larga: as datas na linha e as etiquetas abaixo dela.
+window.matchMedia = () =>
+   ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   }) as unknown as MediaQueryList;
 
 beforeEach(() => {
    consulta.fetching = false;
@@ -106,7 +114,7 @@ describe("etapas — estado vazio com a navegação pendente", () => {
 
       // Os controles já estão limpos, mas a lista em tela segue a do filtro
       // antigo: dizer "disponível" aqui seria mentira.
-      expect(campo("filtro-origem").value).toBe("");
+      expect(etiqueta("Origem: SBBR")).toBeNull();
       expect(texto("Nenhuma etapa encontrada")).not.toBeNull();
       expect(texto("Nenhuma etapa disponível")).toBeNull();
 
@@ -137,7 +145,7 @@ describe("etapas — estado vazio com a navegação pendente", () => {
          () =>
             void fireEvent.click(
                screen.getByRole("button", {
-                  name: "Remover filtro data inicial",
+                  name: "Remover filtro De: 01/01/20",
                })
             )
       );
@@ -150,7 +158,10 @@ describe("etapas — estado vazio com a navegação pendente", () => {
 describe("etapas — X dos chips a partir de uma URL sem filtro", () => {
    it("aeronave escolhida e removida pelo chip antes do commit: o seletor volta ao vazio na hora e depois do commit", async () => {
       render(<EtapasPage />);
-      const aeronave = () => screen.getByRole("button", { name: "Aeronave" });
+      const aeronave = () =>
+         screen.getByRole("combobox", { name: /^Aeronave/, hidden: true });
+      const filtros = () => screen.getByRole("button", { name: /^Filtros/ });
+      await agir(() => void fireEvent.click(filtros()));
 
       await agir(() => void fireEvent.click(aeronave()));
       await agir(
@@ -162,7 +173,10 @@ describe("etapas — X dos chips a partir de uma URL sem filtro", () => {
       await agir(
          () =>
             void fireEvent.click(
-               screen.getByRole("button", { name: "Remover filtro aeronave" })
+               screen.getByRole("button", {
+                  name: "Remover filtro Aeronave: 2850",
+                  hidden: true,
+               })
             )
       );
       // A transição da escolha segue pendente: o resíduo dela não segura o
@@ -189,7 +203,7 @@ describe("etapas — X dos chips a partir de uma URL sem filtro", () => {
          () =>
             void fireEvent.click(
                screen.getByRole("button", {
-                  name: "Remover filtro data inicial",
+                  name: "Remover filtro De: 01/01/20",
                })
             )
       );
@@ -216,7 +230,7 @@ describe("etapas — X dos chips a partir de uma URL sem filtro", () => {
       await agir(
          () =>
             void fireEvent.click(
-               screen.getByRole("button", { name: "Remover filtro data final" })
+               screen.getByRole("button", { name: /^Remover filtro Até:/ })
             )
       );
       expect(campo("filtro-data-fim").value).toBe(FIM);

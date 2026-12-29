@@ -2,7 +2,9 @@
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+   act,
    cleanup,
+   fireEvent,
    render,
    screen,
    waitFor,
@@ -116,6 +118,10 @@ it("distingue falha na consulta de ausência de pendências", async () => {
    ).not.toBeNull();
 });
 
+// A frase é quebrada em duas para encurtar no celular.
+const esperarFrase = (frase: string) =>
+   waitFor(() => expect(screen.getByRole("status").textContent).toBe(frase));
+
 function mockPendentes(
    missoes: Array<{
       missao_id: number;
@@ -191,7 +197,7 @@ it("simulador: chips de missões com o mesmo título saem distintos pela dupla e
    // O title do span mais interno vence o do Link: sem ele, o tooltip rico
    // (ano, contagem) é o que aparece ao passar o mouse sobre o nome.
    expect(nomeSimulador.hasAttribute("title")).toBe(false);
-   expect(within(primeiro).getByText("1")).not.toBeNull();
+   expect(within(primeiro).getByText("(1)")).not.toBeNull();
 });
 
 it("simulador: sem trigramas (API antiga) cai no título da missão", async () => {
@@ -233,9 +239,7 @@ it("estatística: textos padrão falam em etapa", async () => {
    );
    renderAlert({});
 
-   expect(
-      await screen.findByText("3 etapas pendentes de verificação")
-   ).not.toBeNull();
+   await esperarFrase("3 etapas pendentes de verificação");
    const link = screen.getByRole("link", { name: /Voo antigo/ });
    expect(link.getAttribute("title")).toBe(
       "Abrir Voo antigo — 1 etapa(s) pendente(s)"
@@ -251,9 +255,7 @@ it("estatística: singular e mensagem de falha padrão falam em etapa", async ()
       1
    );
    renderAlert({});
-   expect(
-      await screen.findByText("1 etapa pendente de verificação")
-   ).not.toBeNull();
+   await esperarFrase("1 etapa pendente de verificação");
 
    cleanup();
    mocks.request.mockRejectedValue(new Error("Sem conexão"));
@@ -277,9 +279,7 @@ it("simulador: itemLabel troca o vocabulário dos textos", async () => {
    );
    renderAlert({ isSimulador: true, itemLabel: SESSAO_LABEL });
 
-   expect(
-      await screen.findByText("3 sessões pendentes de verificação")
-   ).not.toBeNull();
+   await esperarFrase("3 sessões pendentes de verificação");
    expect(screen.getByRole("link", { name: /ABC/ }).getAttribute("title")).toBe(
       "Abrir ABC 05/03/2026 — 1 sessão(s) pendente(s)"
    );
@@ -289,7 +289,127 @@ it("simulador: itemLabel troca o vocabulário dos textos", async () => {
       { missao_id: 1, titulo: "Simulador", primeira_data: "2026-03-05" },
    ]);
    renderAlert({ isSimulador: true, itemLabel: SESSAO_LABEL });
-   expect(
-      await screen.findByText("1 sessão pendente de verificação")
-   ).not.toBeNull();
+   await esperarFrase("1 sessão pendente de verificação");
+});
+
+it("o botão recolhe e expande os links e avisa do que passou do teto", async () => {
+   mocks.request.mockImplementation(() =>
+      Promise.resolve(
+         Response.json({
+            data: {
+               total: 300,
+               total_missoes: 103,
+               missoes: [1, 2].map((id) => ({
+                  missao_id: id,
+                  titulo: String(190 + id),
+                  etapa_id: 1,
+                  primeira_data: "2026-03-05",
+                  ultima_data: "2026-03-05",
+                  total: 1,
+               })),
+            },
+         })
+      )
+   );
+   renderAlert({});
+
+   // Título só com dígitos é o número da OM.
+   expect(await screen.findByRole("link", { name: /OM 191/ })).not.toBeNull();
+   const botao = screen.getByRole("button", { name: "Ver 103 missões" });
+   expect(botao.getAttribute("aria-expanded")).toBe("false");
+   expect(screen.queryByText("e mais 101 não listadas")).toBeNull();
+
+   fireEvent.click(botao);
+   expect(botao.getAttribute("aria-expanded")).toBe("true");
+   expect(botao.textContent).toBe("Ocultar");
+   expect(screen.getByText(/não listadas/).textContent).toBe(
+      "e mais 101 não listadas"
+   );
+});
+
+it("mede de novo quando o período muda e tira do Tab o que não cabe", async () => {
+   // Medidas simuladas: cabem dois links por linha, e um só com o relógio.
+   vi.stubGlobal(
+      "ResizeObserver",
+      class {
+         observe() {}
+         disconnect() {}
+      }
+   );
+   const medida = (nome: string, get: (el: HTMLElement) => number) =>
+      vi
+         .spyOn(HTMLElement.prototype, nome as never, "get")
+         .mockImplementation(function (this: HTMLElement) {
+            return get(this) as never;
+         });
+   Object.defineProperties(HTMLElement.prototype, {
+      offsetTop: { configurable: true, get: () => 0 },
+      offsetHeight: { configurable: true, get: () => 0 },
+   });
+   medida("offsetHeight", () => 26);
+   medida("offsetTop", (li) => {
+      const itens = Array.from(li.parentElement!.children);
+      const cabem = li.parentElement!.querySelector("a svg") ? 1 : 2;
+      return itens.indexOf(li) < cabem ? 0 : 32;
+   });
+   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(26);
+
+   mockPendentes([
+      { missao_id: 1, titulo: "191", primeira_data: "2026-03-05" },
+      { missao_id: 2, titulo: "192", primeira_data: "2026-03-06" },
+   ]);
+   const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+   });
+   const tela = (dataIni: string) => (
+      <QueryClientProvider client={client}>
+         <EtapasPendentesAlert dataIni={dataIni} dataFim="2026-12-31" />
+      </QueryClientProvider>
+   );
+   const { rerender } = render(tela("2026-01-01"));
+   const botao = await screen.findByRole("button", { name: "Ver 2 missões" });
+   const item = () => screen.getByText("OM 192").closest("li")!;
+   expect(botao.className).toContain("md:hidden");
+   expect(item().style.visibility).toBe("");
+
+   rerender(tela("2026-04-01"));
+   expect(botao.className).not.toContain("md:hidden");
+   expect(item().style.visibility).toBe("hidden");
+
+   fireEvent.click(botao);
+   expect(item().style.visibility).toBe("");
+   const lista = item().parentElement!;
+   let rolagem = 40;
+   Object.defineProperty(lista, "scrollTop", {
+      get: () => rolagem,
+      set: (v: number) => (rolagem = v),
+   });
+
+   fireEvent.click(botao);
+   expect(rolagem).toBe(0);
+   expect(item().style.visibility).toBe("hidden");
+
+   // No celular, a rolagem só volta ao começo com a lista desenhada: ao abrir.
+   rolagem = 40;
+   fireEvent.click(botao);
+   expect(rolagem).toBe(0);
+   fireEvent.click(botao);
+
+   // Período largo, sem relógio, os dois cabem; com mais uma missão, não.
+   rerender(tela("2026-01-01"));
+   expect(botao.className).toContain("md:hidden");
+   mockPendentes([
+      { missao_id: 1, titulo: "191", primeira_data: "2026-03-05" },
+      { missao_id: 2, titulo: "192", primeira_data: "2026-03-06" },
+      { missao_id: 3, titulo: "193", primeira_data: "2026-03-07" },
+   ]);
+   await act(() => client.invalidateQueries());
+   await waitFor(() =>
+      expect(screen.getByText("OM 193").closest("li")!.style.visibility).toBe(
+         "hidden"
+      )
+   );
+   expect(botao.className).not.toContain("md:hidden");
+   vi.restoreAllMocks();
+   vi.unstubAllGlobals();
 });
