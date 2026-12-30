@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition } from "react";
+import { startTransition, useEffect } from "react";
 import {
    useSearchParamsUpdater,
    getStringParam,
@@ -12,6 +12,7 @@ import {
 } from "@/hooks/useSearchParamsState";
 import { useCampoDaUrl } from "@/hooks/useCampoDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
+import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
 import { dateToIso, isDataIsoValida, todayIso } from "@/../utils/dateHandler";
 
 function getDefaultIni(): string {
@@ -60,13 +61,33 @@ export function useRegistrosFilters() {
    const citySearch = getStringParam(searchParams, "city");
    const dataInicio = getStringParam(searchParams, "ini", defaultIni);
    const dataFim = getStringParam(searchParams, "fim", defaultFim);
-   const selectedEtiquetaIds = getNumberArrayParam(searchParams, "etiquetas");
+   const etiquetasDaUrl = getNumberArrayParam(searchParams, "etiquetas");
+   // Etiqueta excluída não filtra: sai da consulta, da tela e da URL. Só o
+   // catálogo lido depois de a tela montar decide: o de antes pode não ter a
+   // etiqueta recém-criada de um link, e o que falhou não prova nada.
+   const catalogo = useEtiquetasMissoes({ refetchOnMount: "always" });
+   const selectedEtiquetaIds =
+      catalogo.isFetchedAfterMount && catalogo.isSuccess
+         ? etiquetasDaUrl.filter((id) => catalogo.data.some((e) => e.id === id))
+         : etiquetasDaUrl;
+   // Até o catálogo responder, a consulta espera: iria com o id excluído.
+   const aguardandoEtiquetas =
+      etiquetasDaUrl.length > 0 &&
+      !catalogo.isFetchedAfterMount &&
+      !catalogo.isError;
+   const etiquetaExcluida = selectedEtiquetaIds.length < etiquetasDaUrl.length;
+   const etiquetasValidas = serializeNumberArray(selectedEtiquetaIds);
    const paramInternacional = getStringParam(searchParams, "internacional");
    const internacional: FiltroInternacional =
       paramInternacional === "sim" || paramInternacional === "nao"
          ? paramInternacional
          : "";
    const currentPage = Number(getStringParam(searchParams, "page", "1"));
+
+   // `replace`, sem entrada nova no histórico; os outros filtros ficam.
+   useEffect(() => {
+      if (etiquetaExcluida) setParams({ etiquetas: etiquetasValidas });
+   }, [etiquetaExcluida, etiquetasValidas, setParams]);
 
    // Rascunho local dos campos livres (feedback imediato + URL com debounce).
    const [localUserSearch, digitarUser, limparUser] = useCampoDaUrl(
@@ -268,6 +289,7 @@ export function useRegistrosFilters() {
       dataInicioExibida,
       dataFimExibida,
       selectedEtiquetaIds,
+      aguardandoEtiquetas,
       internacional,
       internacionalExibido,
       setInternacional,

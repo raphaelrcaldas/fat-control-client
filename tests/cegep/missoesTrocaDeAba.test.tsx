@@ -74,9 +74,6 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    PermBased: () => null,
    usePermBased: () => ({ hasPerm: () => true }),
 }));
-vi.mock("@/app/(home)/cegep/missoes/configuracoes/configPage", () => ({
-   ConfigPage: () => <p>configurações montadas</p>,
-}));
 vi.mock("@/app/(home)/cegep/missoes/calculadora/calculadoraPage", () => ({
    CalculadoraPage: () => (
       <label>
@@ -122,6 +119,26 @@ beforeEach(() => {
 
 afterEach(() => {
    cleanup();
+});
+
+describe("cegep/missoes — aba Configurações removida", () => {
+   it("?tab=configuracoes abre Registros, com três abas na faixa", () => {
+      reiniciar("tab=configuracoes");
+      render(<MissPage />);
+
+      expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
+         "Registros",
+         "Pagamentos",
+         "Calculadora",
+      ]);
+      expect(
+         screen
+            .getByRole("tab", { name: "Registros" })
+            .getAttribute("aria-selected")
+      ).toBe("true");
+      expect(document.getElementById("reg-n-ordem")).not.toBeNull();
+      expect(escritas).toHaveLength(0);
+   });
 });
 
 describe("cegep/missoes — cada aba começa limpa", () => {
@@ -197,7 +214,7 @@ describe("cegep/missoes — só a aba visível fica montada", () => {
       expect(document.getElementById("reg-n-ordem")).toBeNull();
    });
 
-   it("registros e pagamentos montam só quando ativos; calculadora e configurações seguem montadas", async () => {
+   it("registros e pagamentos montam só quando ativos; a calculadora segue montada", async () => {
       render(<MissPage />);
       expect(document.getElementById("reg-n-ordem")).not.toBeNull();
       expect(document.getElementById("pg-n-ordem")).toBeNull();
@@ -210,7 +227,6 @@ describe("cegep/missoes — só a aba visível fica montada", () => {
       expect(document.getElementById("pg-n-ordem")).not.toBeNull();
       // Inativos mas montados: as abas sem filtro na URL.
       expect(screen.getByText("calculadora montada")).not.toBeNull();
-      expect(screen.getByText("configurações montadas")).not.toBeNull();
    });
 });
 

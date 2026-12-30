@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-/** Excluir etiqueta: clique duplo envia uma vez; na falha dá para repetir. */
+/** Excluir etiqueta de missão: clique duplo envia uma vez; na falha dá para
+ *  repetir. */
 
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -19,7 +20,6 @@ const { excluir, push } = vi.hoisted(() => ({
 }));
 vi.mock("services/routes/cegep/missoes", async (original) => ({
    ...(await original<object>()),
-   getEtiquetas: async () => [{ id: 1, nome: "Alfa", cor: "#aa0000" }],
    deleteEtiquetaApi: excluir,
 }));
 vi.mock("@/app/context/auth", () => ({
@@ -27,32 +27,49 @@ vi.mock("@/app/context/auth", () => ({
 }));
 vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push }) }));
 
-import { ConfigPage } from "@/app/(home)/cegep/missoes/configuracoes/configPage";
+import { GerenciarEtiquetas } from "@/app/(home)/cegep/missoes/components/GerenciarEtiquetas";
 
 afterEach(cleanup);
 
 it("clique duplo envia uma vez; na falha avisa e deixa repetir", async () => {
    excluir.mockRejectedValueOnce(new Error("falhou")).mockResolvedValue(null);
+   const onExcluida = vi.fn();
    render(
       <QueryClientProvider client={queryClientDoApp()}>
-         <ConfigPage />
+         <GerenciarEtiquetas
+            onClose={() => {}}
+            labels={[{ id: 1, nome: "Alfa", cor: "#aa0000" }]}
+            onRetry={() => {}}
+            podeCriar
+            podeExcluir
+            onEditada={() => {}}
+            onExcluida={onExcluida}
+         />
       </QueryClientProvider>
    );
-   fireEvent.click(await screen.findByLabelText("Excluir etiqueta Alfa"));
-   const botao = await screen.findByRole("button", { name: "Excluir" });
+   const pedir = async () => {
+      fireEvent.click(await screen.findByLabelText("Excluir etiqueta Alfa"));
+      return screen.findByRole("button", { name: "Sim, excluir" });
+   };
+   const botao = await pedir();
 
    fireEvent.click(botao);
    // O segundo clique é outro evento: chega depois das promessas já resolvidas,
-   // mas antes de a tela mostrar "Processando…".
+   // mas antes de a tela mostrar o envio.
    for (let i = 0; i < 5; i++) await Promise.resolve();
-   expect(botao.textContent).toBe("Excluir");
    fireEvent.click(botao);
    await waitFor(() =>
-      expect(push).toHaveBeenCalledWith({ message: "falhou", type: "error" })
+      expect(push).toHaveBeenCalledWith(
+         expect.objectContaining({ message: "falhou", type: "error" })
+      )
    );
    expect(excluir).toHaveBeenCalledTimes(1);
+   expect(onExcluida).not.toHaveBeenCalled();
+   await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Sim, excluir" })).toBeNull()
+   );
 
-   fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
-   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+   fireEvent.click(await pedir());
+   await waitFor(() => expect(onExcluida).toHaveBeenCalledWith(1));
    expect(excluir).toHaveBeenCalledTimes(2);
 });

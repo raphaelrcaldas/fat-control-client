@@ -1,104 +1,95 @@
+"use client";
+
+import { useState } from "react";
+import { HiTag } from "react-icons/hi";
 import { Etiqueta } from "services/routes/cegep/missoes";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
-import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
+import { EtiquetaPicker } from "@/components/etiqueta/EtiquetaPicker";
+import type { EtiquetaDoCatalogo } from "@/components/etiqueta/EtiquetaManager";
 import { SectionWrapper } from "../../../components/SectionWrapper";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+import { GerenciarEtiquetas } from "../GerenciarEtiquetas";
 
-// Padrão fixo (nada de aleatório: causaria flicker e divergência de hidratação).
-const CHIPS_LARGURA = ["w-20", "w-24", "w-16", "w-28", "w-20"];
+const RECURSO = "cegep.missoes";
 
 interface EtiquetasSectionProps {
    etiquetasMissao: Etiqueta[];
    editMode: boolean;
-   toggleEtiqueta: (etiqueta: Etiqueta) => void;
+   setEtiquetas: (etiquetas: Etiqueta[]) => void;
+   onEditada: (etiqueta: EtiquetaDoCatalogo) => void;
+   onExcluida: (id: number) => void;
 }
 
 export function EtiquetasSection({
    etiquetasMissao,
    editMode,
-   toggleEtiqueta,
+   setEtiquetas,
+   onEditada,
+   onExcluida,
 }: EtiquetasSectionProps) {
-   const {
-      data: etiquetasDisponiveis = [],
-      isLoading: loadingEtiquetas,
-      isError: erroEtiquetas,
-      isFetching: buscandoEtiquetas,
-      refetch: recarregarEtiquetas,
-   } = useEtiquetasMissoes();
+   const catalogo = useEtiquetasMissoes();
+   // Gravadas, todas têm `id`; o tipo o dá como opcional por causa do POST.
+   const todas = (catalogo.data ?? []) as EtiquetaDoCatalogo[];
+   const marcadas = etiquetasMissao as EtiquetaDoCatalogo[];
+   const { hasPerm } = usePermBased();
+   const podeCriar = hasPerm(RECURSO, "create");
+   const podeExcluir = hasPerm(RECURSO, "delete");
+   const podeGerenciar = editMode && (podeCriar || podeExcluir);
+   const [gerenciando, setGerenciando] = useState(false);
+
+   const semNada =
+      marcadas.length === 0 &&
+      (!editMode ||
+         (!catalogo.isLoading && !catalogo.isError && todas.length === 0));
 
    return (
-      <SectionWrapper title="Etiquetas">
-         {etiquetasMissao.length > 0 && (
-            <div className="mb-3">
-               <div className="flex flex-wrap gap-2">
-                  {etiquetasMissao.map((etiqueta) => (
-                     <EtiquetaChip
-                        key={etiqueta.id}
-                        etiqueta={etiqueta}
-                        onRemove={
-                           editMode ? () => toggleEtiqueta(etiqueta) : undefined
-                        }
-                     />
-                  ))}
-               </div>
-            </div>
-         )}
-
-         {editMode && (
-            <div>
-               {loadingEtiquetas ? (
-                  // Espelha os chips das etiquetas disponíveis.
-                  <div role="status">
-                     <span className="sr-only">Carregando etiquetas…</span>
-                     <div aria-hidden className="flex flex-wrap gap-2">
-                        {CHIPS_LARGURA.map((w, i) => (
-                           <div
-                              key={i}
-                              className={`h-6 animate-pulse rounded-full bg-slate-100 ${w}`}
-                           />
-                        ))}
-                     </div>
-                  </div>
-               ) : erroEtiquetas && etiquetasDisponiveis.length === 0 ? (
-                  <StaleNotice
-                     role="alert"
-                     message="Não foi possível carregar as etiquetas"
-                     onRetry={() => recarregarEtiquetas()}
-                     retrying={buscandoEtiquetas}
-                  />
-               ) : etiquetasDisponiveis.length === 0 ? (
-                  <p className="text-xs text-slate-500 italic">
-                     Nenhuma etiqueta disponível. Crie etiquetas na aba
-                     Configurações.
-                  </p>
-               ) : (
-                  <div className="flex flex-wrap gap-2">
-                     {etiquetasDisponiveis
-                        .filter(
-                           (e) => !etiquetasMissao.some((em) => em.id === e.id)
-                        )
-                        .map((etiqueta) => (
-                           <EtiquetaChip
-                              key={etiqueta.id}
-                              etiqueta={{
-                                 ...etiqueta,
-                                 descricao:
-                                    etiqueta.descricao ||
-                                    "Clique para adicionar",
-                              }}
-                              selected={false}
-                              onToggle={() => toggleEtiqueta(etiqueta)}
-                           />
-                        ))}
-                  </div>
-               )}
-            </div>
-         )}
-
-         {!editMode && etiquetasMissao.length === 0 && (
+      <SectionWrapper
+         title="Etiquetas"
+         action={
+            podeGerenciar ? (
+               <button
+                  type="button"
+                  onClick={() => setGerenciando(true)}
+                  className="group text-primary-600 hover:text-primary-700 -my-1 flex min-h-[24px] items-center gap-1.5 text-xs font-bold tracking-wider uppercase transition-colors"
+               >
+                  <HiTag className="h-4 w-4 transition-transform group-hover:scale-110" />
+                  Gerenciar
+               </button>
+            ) : undefined
+         }
+      >
+         {semNada ? (
             <p className="text-xs text-slate-500 italic">
-               Nenhuma etiqueta atribuída a esta missão.
+               {!editMode
+                  ? "Nenhuma etiqueta atribuída a esta missão."
+                  : podeCriar
+                    ? "Nenhuma etiqueta cadastrada. Crie em Gerenciar."
+                    : "Nenhuma etiqueta cadastrada."}
             </p>
+         ) : (
+            <EtiquetaPicker
+               allLabels={todas}
+               isLoading={catalogo.isLoading}
+               isError={catalogo.isError}
+               onRetry={() => catalogo.refetch()}
+               selectedLabels={marcadas}
+               onChange={setEtiquetas}
+               isEditable={editMode}
+            />
+         )}
+
+         {podeGerenciar && gerenciando && (
+            <GerenciarEtiquetas
+               onClose={() => setGerenciando(false)}
+               labels={todas}
+               labelsLoading={catalogo.isLoading}
+               labelsError={catalogo.isError}
+               onRetry={() => catalogo.refetch()}
+               podeCriar={podeCriar}
+               podeExcluir={podeExcluir}
+               onEditada={onEditada}
+               onExcluida={onExcluida}
+            />
          )}
       </SectionWrapper>
    );

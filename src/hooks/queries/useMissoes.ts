@@ -34,8 +34,12 @@ export { missaoKeys };
  * Lista paginada de missoes com filtros
  * Usa keepPreviousData para paginacao suave
  */
-export function useMissoes(filters?: Partial<MissoesRequest>) {
+export function useMissoes(
+   filters?: Partial<MissoesRequest>,
+   { enabled = true }: { enabled?: boolean } = {}
+) {
    return useQuery({
+      enabled,
       queryKey: missaoKeys.list(filters),
       queryFn: ({ signal }) => getFragMissoes(filters, signal),
       placeholderData: keepPreviousData,

@@ -24,8 +24,9 @@ export const etiquetaMissaoKeys = {
  * Lista de etiquetas de missoes
  * staleTime de 5 minutos pois etiquetas mudam pouco
  */
-export function useEtiquetasMissoes() {
+export function useEtiquetasMissoes(opcoes?: { refetchOnMount: "always" }) {
    return useQuery({
+      ...opcoes,
       queryKey: etiquetaMissaoKeys.list(),
       queryFn: ({ signal }) => getEtiquetas(signal),
       staleTime: 5 * 60 * 1000,
@@ -44,8 +45,12 @@ export function useCreateUpdateEtiqueta() {
 
    return useMutation({
       mutationFn: (data: Etiqueta) => createUpdateEtiqueta(data),
-      onSuccess: () => {
+      onSuccess: (_, etiqueta) => {
          queryClient.invalidateQueries({ queryKey: etiquetaMissaoKeys.list() });
+         // Editada, o nome e a cor mudam nas missões que a usam
+         if (etiqueta.id) {
+            queryClient.invalidateQueries({ queryKey: missaoKeys.all });
+         }
       },
    });
 }
@@ -60,8 +65,8 @@ export function useDeleteEtiqueta() {
       mutationFn: (id: number) => deleteEtiquetaApi(id),
       onSuccess: () => {
          queryClient.invalidateQueries({ queryKey: etiquetaMissaoKeys.list() });
-         // Invalida listas de missoes tambem (etiquetas podem aparecer la)
-         queryClient.invalidateQueries({ queryKey: missaoKeys.lists() });
+         // Sai também das missões: listas e detalhes
+         queryClient.invalidateQueries({ queryKey: missaoKeys.all });
       },
    });
 }

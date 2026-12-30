@@ -55,16 +55,27 @@ vi.mock(
    "@/app/(home)/cegep/missoes/components/sections/EtiquetasSection",
    () => ({
       EtiquetasSection: (p: {
-         etiquetasMissao: { id: number }[];
-         toggleEtiqueta: (e: { id: number }) => void;
+         etiquetasMissao: { id?: number; nome?: string }[];
+         setEtiquetas: (e: { id?: number }[]) => void;
       }) => (
          <>
             {p.etiquetasMissao.map((e) => (
-               <button key={e.id} onClick={() => p.toggleEtiqueta(e)}>
+               <button
+                  key={e.id}
+                  onClick={() =>
+                     p.setEtiquetas(
+                        p.etiquetasMissao.filter((o) => o.id !== e.id)
+                     )
+                  }
+               >
                   Alternar {e.id}
                </button>
             ))}
-            <button onClick={() => p.toggleEtiqueta({ id: 1 })}>Repor 1</button>
+            <button
+               onClick={() => p.setEtiquetas([...p.etiquetasMissao, { id: 1 }])}
+            >
+               Repor 1
+            </button>
          </>
       ),
    })

@@ -81,6 +81,14 @@ export function useMissionForm({
    const [etiquetasMissao, setEtiquetasMissao] = useState<Etiqueta[]>(
       defaultValues.etiquetas
    );
+   // Mudanças no catálogo feitas pela janela. Não são alteração da missão: a
+   // API já as aplicou, então valem para o que está em tela e para a base.
+   const [excluidas, setExcluidas] = useState<number[]>([]);
+   const [editadas, setEditadas] = useState<Record<number, Etiqueta>>({});
+   const emDia = (etiquetas: Etiqueta[]) =>
+      etiquetas
+         .filter((e) => !excluidas.includes(e.id!))
+         .map((e) => editadas[e.id!] ?? e);
 
    const [showErrorModal, setShowErrorModal] = useState(false);
    const [errorMessage, setErrorMessage] = useState("");
@@ -125,18 +133,14 @@ export function useMissionForm({
       obs !== base.obs ||
       JSON.stringify(pnts) !== JSON.stringify(base.pnts) ||
       JSON.stringify(mils) !== JSON.stringify(base.mils) ||
-      idsDe(etiquetasMissao) !== idsDe(base.etiquetas);
+      idsDe(emDia(etiquetasMissao)) !== idsDe(emDia(base.etiquetas));
 
    const isChanged = difereDe(defaultValues);
 
-   const toggleEtiqueta = (etiqueta: Etiqueta) => {
-      const isSelected = etiquetasMissao.some((e) => e.id === etiqueta.id);
-      if (isSelected) {
-         setEtiquetasMissao((prev) => prev.filter((e) => e.id !== etiqueta.id));
-      } else {
-         setEtiquetasMissao((prev) => [...prev, etiqueta]);
-      }
-   };
+   const excluirEtiqueta = (id: number) =>
+      setExcluidas((antes) => [...antes, id]);
+   const editarEtiqueta = (etiqueta: Etiqueta) =>
+      setEditadas((antes) => ({ ...antes, [etiqueta.id!]: etiqueta }));
 
    function setDefaultValues() {
       setTipoDoc(defaultValues.tipoDoc);
@@ -249,7 +253,7 @@ export function useMissionForm({
          obs: sanitizeBloco(obs),
          pernoites: pntsWithFragId,
          users: usersWithFragId,
-         etiquetas: etiquetasMissao,
+         etiquetas: emDia(etiquetasMissao),
       };
 
       createUpdateMutation.mutate(fragMis, {
@@ -333,8 +337,10 @@ export function useMissionForm({
       setPnts,
       mils,
       setMils,
-      etiquetasMissao,
-      toggleEtiqueta,
+      etiquetasMissao: emDia(etiquetasMissao),
+      setEtiquetasMissao,
+      excluirEtiqueta,
+      editarEtiqueta,
 
       // Derivados
       sortedPnts,

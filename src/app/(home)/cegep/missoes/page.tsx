@@ -7,7 +7,6 @@ import { FilterPage } from "./pagamentos/filterPage";
 import { ITENS_POR_PAGINA_PADRAO } from "./pagamentos/hooks/usePagamentosFilters";
 import { PagamentosSkeleton } from "./pagamentos/components/PagamentosSkeleton";
 import { RegistrosSkeleton } from "./registros/components/RegistrosSkeleton";
-import { ConfigPage } from "./configuracoes/configPage";
 import { CalculadoraPage } from "./calculadora/calculadoraPage";
 import { useSearchParamsUpdater } from "@/hooks/useSearchParamsState";
 import { usePersistedState } from "@/hooks/usePersistedState";
@@ -36,16 +35,11 @@ const CHAVES_DE_FILTRO = [
    "per_page",
 ] as const;
 
-type Aba = "registros" | "pagamentos" | "calculadora" | "configuracoes";
+type Aba = "registros" | "pagamentos" | "calculadora";
 
-const TAB_NAMES: readonly Aba[] = [
-   "registros",
-   "pagamentos",
-   "calculadora",
-   "configuracoes",
-];
+const TAB_NAMES: readonly Aba[] = ["registros", "pagamentos", "calculadora"];
 
-/** Recuo das abas que ainda desenham o próprio card; Registros e Pagamentos vão
+/** Recuo da aba que ainda desenha o próprio card; Registros e Pagamentos vão
  *  de borda a borda. */
 const PAINEL = "animate-fade-in p-2 sm:p-3.5";
 
@@ -86,9 +80,9 @@ export default function MissPage() {
    // digitado antes da troca gravar o filtro na URL da aba nova. E o painel
    // novo só monta quando a URL comitada também é a dele (`daUrl`): antes disso
    // ela ainda traz os filtros e a página da aba anterior, e a aba nova
-   // mostraria os chips deles e consultaria a API com eles. Calculadora e
-   // Configurações seguem montadas, para a simulação em andamento não se perder
-   // ao alternar de aba.
+   // mostraria os chips deles e consultaria a API com eles. A Calculadora
+   // segue montada, para a simulação em andamento não se perder ao alternar de
+   // aba.
    return (
       <div className="space-y-2">
          <PageHeader icon={IoMdPaper} section="Gestão CEGEP" title="Missões">
@@ -143,16 +137,6 @@ export default function MissPage() {
                      content: (
                         <div className={PAINEL}>
                            <CalculadoraPage />
-                        </div>
-                     ),
-                  },
-                  {
-                     key: "configuracoes",
-                     label: "Configurações",
-                     keepMounted: true,
-                     content: (
-                        <div className={PAINEL}>
-                           <ConfigPage />
                         </div>
                      ),
                   },

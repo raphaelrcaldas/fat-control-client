@@ -134,7 +134,9 @@ export function MissionPage({
                   <EtiquetasSection
                      etiquetasMissao={form.etiquetasMissao}
                      editMode={form.editMode}
-                     toggleEtiqueta={form.toggleEtiqueta}
+                     setEtiquetas={form.setEtiquetasMissao}
+                     onEditada={form.editarEtiqueta}
+                     onExcluida={form.excluirEtiqueta}
                   />
 
                   <DocumentoSection

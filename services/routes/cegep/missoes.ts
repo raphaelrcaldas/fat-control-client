@@ -6,13 +6,6 @@ import { cegepRoute } from ".";
 import { UserPublic } from "../users";
 import { Cidade } from "../cities";
 
-// Re-export de constants de etiquetas
-export {
-   CORES_PREDEFINIDAS as coresPredefinidas,
-   type CorPredefinida,
-   isCorPredefinida,
-} from "../../../src/constants/cegep/etiquetas";
-
 const missoesRoute = cegepRoute + "missoes/";
 const etiquetasRoute = missoesRoute + "etiquetas";
 
@@ -20,7 +13,7 @@ export interface Etiqueta {
    id?: number;
    nome: string;
    cor: string;
-   descricao?: string;
+   descricao?: string | null;
 }
 
 export interface UserMission {

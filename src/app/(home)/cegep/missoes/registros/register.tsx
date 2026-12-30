@@ -48,6 +48,7 @@ export function RegisPage() {
       dataInicio,
       dataFim,
       selectedEtiquetaIds,
+      aguardandoEtiquetas,
       internacional,
       currentPage,
       handlePageChange,
@@ -72,22 +73,25 @@ export function RegisPage() {
       isError,
       error,
       refetch,
-   } = useMissoes({
-      page: currentPage,
-      per_page: perPage,
-      tipo_doc: tipoDoc.length > 0 ? tipoDoc.join(",") : undefined,
-      n_doc: nDoc || undefined,
-      tipo: selectedTipo.length > 0 ? selectedTipo.join(",") : undefined,
-      ini: dataInicio || undefined,
-      fim: dataFim || undefined,
-      user_search: userSearch || undefined,
-      city: citySearch || undefined,
-      etiqueta_ids:
-         selectedEtiquetaIds.length > 0
-            ? selectedEtiquetaIds.join(",")
-            : undefined,
-      internacional: internacional ? internacional === "sim" : undefined,
-   });
+   } = useMissoes(
+      {
+         page: currentPage,
+         per_page: perPage,
+         tipo_doc: tipoDoc.length > 0 ? tipoDoc.join(",") : undefined,
+         n_doc: nDoc || undefined,
+         tipo: selectedTipo.length > 0 ? selectedTipo.join(",") : undefined,
+         ini: dataInicio || undefined,
+         fim: dataFim || undefined,
+         user_search: userSearch || undefined,
+         city: citySearch || undefined,
+         etiqueta_ids:
+            selectedEtiquetaIds.length > 0
+               ? selectedEtiquetaIds.join(",")
+               : undefined,
+         internacional: internacional ? internacional === "sim" : undefined,
+      },
+      { enabled: !aguardandoEtiquetas }
+   );
 
    const missoes = data?.items ?? null;
    const totalPages = data?.pages ?? 1;
@@ -142,7 +146,7 @@ export function RegisPage() {
          />
 
          <section>
-            {(isLoading && !missoes) ||
+            {((isLoading || aguardandoEtiquetas) && !missoes) ||
             alemDoFim ||
             (missoes?.length === 0 && isPlaceholderData) ? (
                // Lista vazia que é a da consulta ANTERIOR (keepPreviousData):

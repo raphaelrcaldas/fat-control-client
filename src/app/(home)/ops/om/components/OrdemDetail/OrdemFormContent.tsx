@@ -27,7 +27,7 @@ import { OrdemFormHeader } from "./OrdemFormHeader";
 import { OrdemHistorico } from "./OrdemHistorico";
 import { useOrdemForm } from "./hooks/useOrdemForm";
 import { useOrdemExports } from "./hooks/useOrdemExports";
-import { LabelPicker } from "../LabelPicker";
+import { EtiquetaPicker } from "@/components/etiqueta/EtiquetaPicker";
 import { LabelManager } from "../LabelManager";
 import { useEtiquetas } from "@/hooks/queries";
 import { useAllAeronaves } from "@/hooks/queries/useAeronaves";
@@ -597,7 +597,7 @@ export function OrdemFormContent({
                         ) : undefined
                      }
                   >
-                     <LabelPicker
+                     <EtiquetaPicker
                         allLabels={allLabels}
                         isLoading={etiquetasQuery.isLoading}
                         isError={etiquetasQuery.isError}
