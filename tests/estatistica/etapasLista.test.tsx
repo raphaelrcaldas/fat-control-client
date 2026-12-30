@@ -236,6 +236,15 @@ describe("tabela", () => {
       expect(within(linha(14)).queryByText(/Falta/)).toBeNull();
    });
 
+   it("esforço: o grupo sai da vista, não do título nem do leitor de tela", () => {
+      render(<EtapasPage />);
+      const esforco = within(linha(11)).getByTitle("COMPREP PMC");
+      expect(esforco.textContent).toBe("COMPREP PMC");
+      expect(within(esforco).getByText("COMPREP").className).toBe("sr-only");
+      expect(esforco.lastChild!.textContent).toBe("PMC");
+      expect(esforco.className).toContain("text-amber-700");
+   });
+
    it("regime: o tempo só aparece com mais de um esforço, uma linha por um", () => {
       render(<EtapasPage />);
       expect(within(linha(11)).getByTitle("Noturno").textContent).toBe(

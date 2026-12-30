@@ -161,18 +161,29 @@ const Linha = memo(function Linha({
          <TableCell className="text-left font-medium">
             {ois.length === 0
                ? vazio
-               : ois.map((oi, i) => (
-                    <div
-                       key={i}
-                       title={oi.esf_aer}
-                       className={cn(
-                          "h-5 max-w-34 truncate leading-5 lg:max-xl:max-w-26",
-                          corEsfAer(oi.esf_aer)
-                       )}
-                    >
-                       {oi.esf_aer}
-                    </div>
-                 ))}
+               : ois.map((oi, i) => {
+                    // A cor já diz o grupo (1ª palavra): à vista, só o resto.
+                    const [grupo, ...resto] = oi.esf_aer.trim().split(/\s+/);
+                    return (
+                       <div
+                          key={i}
+                          title={oi.esf_aer}
+                          className={cn(
+                             "relative h-5 max-w-34 min-w-full truncate leading-5 lg:max-xl:max-w-26",
+                             corEsfAer(oi.esf_aer)
+                          )}
+                       >
+                          {resto.length > 0 ? (
+                             <>
+                                <span className="sr-only">{grupo} </span>
+                                {resto.join(" ")}
+                             </>
+                          ) : (
+                             grupo
+                          )}
+                       </div>
+                    );
+                 })}
          </TableCell>
          <TableCell>
             {ois.length === 0
