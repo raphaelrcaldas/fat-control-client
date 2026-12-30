@@ -3,9 +3,9 @@ import {
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-} from "flowbite-react";
+} from "@/components/ui/table";
 
 const Bar = ({ className = "" }: { className?: string }) => (
    <div className={`animate-pulse rounded bg-slate-200 ${className}`} />
@@ -13,93 +13,74 @@ const Bar = ({ className = "" }: { className?: string }) => (
 
 const COLUMNS = ["Proposta", "Exercício", "Cenários", "Atualizado em"] as const;
 
-interface PropostasListSkeletonProps {
-   rows?: number;
-}
-
-/**
- * Espelha a `PropostasList` nas duas formas — cards no mobile, tabela de `md:`
- * para cima — para que a chegada dos dados não empurre o layout.
- */
-export function PropostasListSkeleton({
-   rows = 4,
-}: PropostasListSkeletonProps) {
+/** Espelha a `PropostasList` nas duas formas: lista no celular, tabela de `md:`
+ *  para cima. */
+export function PropostasListSkeleton({ rows = 4 }: { rows?: number }) {
    return (
-      <>
-         {/* `role="status"` nas duas formas: só uma fica visível por
-             breakpoint (a outra é `display: none`, fora da árvore de
-             acessibilidade), então o anúncio não duplica. */}
-         <div role="status" className="flex flex-col gap-2 md:hidden">
-            <span className="sr-only">Carregando propostas…</span>
+      <div role="status">
+         <span className="sr-only">Carregando propostas…</span>
+
+         <ul
+            aria-hidden
+            className="divide-y divide-slate-100 border-b border-slate-100 md:hidden"
+         >
             {Array.from({ length: rows }).map((_, i) => (
-               <div
-                  key={i}
-                  aria-hidden
-                  className="flex items-start justify-between gap-2 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm"
-               >
+               <li key={i} className="flex items-center gap-2 py-2 pr-1.5 pl-3">
                   <div className="min-w-0 flex-1">
-                     {/* Mesma altura do botão do nome no card real, para a
-                         lista não pular quando os dados chegam. */}
-                     <div className="flex items-center">
+                     <div className="flex h-5 items-center">
                         <Bar className="h-4 w-40" />
                      </div>
-                     <Bar className="mt-1.5 h-3.5 w-56" />
+                     <div className="flex h-4 items-center">
+                        <Bar className="h-3 w-44" />
+                     </div>
                   </div>
-                  <Bar className="h-8 w-8" />
-               </div>
+                  <div className="grid size-9 place-items-center">
+                     <Bar className="size-4" />
+                  </div>
+               </li>
             ))}
-         </div>
+         </ul>
 
-         <div
-            role="status"
-            className="hidden overflow-hidden rounded bg-white shadow-sm ring-1 ring-slate-200 md:block"
-         >
-            <span className="sr-only">Carregando propostas…</span>
-            <div aria-hidden className="overflow-x-auto">
-               <Table striped theme={{ root: { base: "text-xs" } }}>
-                  <TableHead>
-                     <TableRow>
-                        {COLUMNS.map((label, i) => (
-                           <TableHeadCell
-                              key={label}
-                              className={
-                                 i === 0
-                                    ? "bg-slate-50"
-                                    : "bg-slate-50 text-center"
-                              }
-                           >
-                              {label}
-                           </TableHeadCell>
-                        ))}
-                        <TableHeadCell className="bg-slate-50 text-center">
-                           <span className="sr-only">Ações</span>
-                        </TableHeadCell>
-                     </TableRow>
-                  </TableHead>
-                  <TableBody className="divide-y divide-slate-200">
-                     {Array.from({ length: rows }).map((_, i) => (
-                        <TableRow key={i} className="bg-white">
-                           <TableCell>
-                              <Bar className="h-4 w-48" />
-                           </TableCell>
-                           <TableCell>
-                              <Bar className="mx-auto h-4 w-12" />
-                           </TableCell>
-                           <TableCell>
-                              <Bar className="mx-auto h-4 w-6" />
-                           </TableCell>
-                           <TableCell>
-                              <Bar className="mx-auto h-4 w-28" />
-                           </TableCell>
-                           <TableCell>
-                              <Bar className="ml-auto h-7 w-9" />
-                           </TableCell>
-                        </TableRow>
+         <div aria-hidden className="hidden md:block">
+            <Table className="border-b border-gray-200">
+               <TableHeader>
+                  <TableRow className="border-b border-gray-200">
+                     {COLUMNS.map((label, i) => (
+                        <TableHead
+                           key={label}
+                           className={i ? "w-px text-center" : undefined}
+                        >
+                           {label}
+                        </TableHead>
                      ))}
-                  </TableBody>
-               </Table>
-            </div>
+                     <TableHead className="w-px" />
+                  </TableRow>
+               </TableHeader>
+               <TableBody className="divide-gray-200">
+                  {Array.from({ length: rows }).map((_, i) => (
+                     <TableRow key={i}>
+                        <TableCell className="w-full py-1.5">
+                           <Bar className="h-4 w-48" />
+                        </TableCell>
+                        <TableCell className="py-1.5">
+                           <Bar className="mx-auto h-4 w-9" />
+                        </TableCell>
+                        <TableCell className="py-1.5">
+                           <Bar className="mx-auto h-4 w-4" />
+                        </TableCell>
+                        <TableCell className="py-1.5">
+                           <Bar className="mx-auto h-4 w-24" />
+                        </TableCell>
+                        <TableCell className="py-1.5">
+                           <div className="grid size-7 place-items-center">
+                              <Bar className="size-4" />
+                           </div>
+                        </TableCell>
+                     </TableRow>
+                  ))}
+               </TableBody>
+            </Table>
          </div>
-      </>
+      </div>
    );
 }

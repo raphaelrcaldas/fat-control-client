@@ -91,8 +91,8 @@ export function CenarioResumoCard({
          className={clsx(
             "relative flex flex-col overflow-hidden rounded border bg-white p-4 shadow-sm",
             // O cartão do cenário aberto na tela de trás ganha o anel que a
-            // paleta já reserva para "cartão selecionado" — sem badge, que
-            // disputaria espaço com "menor custo" e "excede o teto".
+            // paleta já reserva para "cartão selecionado", sem mais um rótulo ao
+            // lado de "menor custo" e "excede o teto".
             ativo
                ? clsx("border-transparent ring-2", cor.ring)
                : "border-slate-200"
@@ -104,7 +104,7 @@ export function CenarioResumoCard({
          />
 
          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {/* No celular o nome ocupa a linha toda e os selos descem: ao lado
+            {/* No celular o nome ocupa a linha toda e as etiquetas descem: ao lado
                 deles sobrava espaço para uma letra. */}
             <span className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
                <span
@@ -125,19 +125,19 @@ export function CenarioResumoCard({
             </span>
 
             {maisBarato && (
-               <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] leading-4 font-bold tracking-wide text-slate-600 uppercase">
+               <span className="shrink-0 text-xs leading-4 font-medium text-green-700">
                   Menor custo
                </span>
             )}
             {excede && (
-               <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[10px] leading-4 font-bold tracking-wide text-red-700 uppercase">
+               <span className="shrink-0 text-xs leading-4 font-medium text-red-700">
                   Excede o teto
                </span>
             )}
          </div>
 
          <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-xl font-bold text-slate-900 tabular-nums">
+            <span className="text-base font-bold text-slate-900 tabular-nums">
                {realCurrency(impacto.total)}
             </span>
             {/* Delta contra o mais barato: é a pergunta do modal — "quanto
@@ -188,7 +188,7 @@ export function CenarioResumoCard({
                }
             />
 
-            <dl className="mt-3 grid grid-cols-1 gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-xs sm:grid-cols-2">
+            <dl className="mt-3 space-y-1 border-t border-slate-100 pt-2 text-xs">
                <Par
                   rotulo="Aberturas"
                   valor={realCurrency(impacto.aberturas)}
@@ -198,7 +198,7 @@ export function CenarioResumoCard({
                   valor={realCurrency(impacto.fechamentos)}
                />
                {transbordo > 0 && (
-                  <div className="flex items-baseline justify-between sm:col-span-2">
+                  <div className="flex items-baseline justify-between">
                      <dt className="text-slate-500">Transborda p/ {ano + 1}</dt>
                      <dd className="font-medium text-slate-700 tabular-nums">
                         {realCurrency(transbordo)}

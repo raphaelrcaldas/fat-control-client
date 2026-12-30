@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
+import clsx from "clsx";
+import { Button } from "@/components/ui/button";
 import {
-   Button,
    Table,
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-} from "flowbite-react";
-import clsx from "clsx";
+} from "@/components/ui/table";
 import { realCurrency } from "utils/financeiro";
 import type { CenarioDraft } from "../../draftReducer";
 import { corDoCenario } from "../../cenarioPalette";
@@ -111,7 +111,7 @@ export function MatrizComposicao({
             {divergentes > 0 && (
                <Button
                   size="xs"
-                  color={soDiferencas ? "primary" : "light"}
+                  variant={soDiferencas ? "default" : "outline"}
                   aria-pressed={soDiferencas}
                   onClick={() => setSoDiferencas((v) => !v)}
                >
@@ -120,94 +120,87 @@ export function MatrizComposicao({
             )}
          </div>
 
-         <div className="overflow-x-auto rounded border border-slate-200">
-            <Table theme={{ root: { base: "text-xs" } }}>
-               <TableHead>
-                  <TableRow>
-                     {/* Coluna-âncora: com 3+ cenários a tabela rola na
-                         horizontal, e sem ela o valor perde o dono. */}
-                     <TableHeadCell className="sticky left-0 z-10 bg-slate-50 text-left!">
-                        Militar
-                     </TableHeadCell>
-                     {cenarios.map((c, i) => {
-                        const cor = corDoCenario(c.cor);
-                        return (
-                           <TableHeadCell
-                              key={c.localId}
-                              className={clsx(
-                                 "text-right! whitespace-nowrap",
-                                 // Coluna do cenário aberto atrás do modal.
-                                 c.localId === cenarioAtivoId
-                                    ? cor.soft
-                                    : "bg-slate-50"
-                              )}
-                           >
-                              <span className="flex items-center justify-end gap-1.5">
-                                 <span
-                                    aria-hidden
-                                    className={clsx(
-                                       "h-2 w-2 rounded-full",
-                                       cor.dot
-                                    )}
-                                 />
-                                 {cenarioCodigo(i)} · {c.nome}
-                              </span>
-                           </TableHeadCell>
-                        );
-                     })}
-                  </TableRow>
-               </TableHead>
-
-               <TableBody className="divide-y divide-slate-100">
-                  {visiveis.map((l) => (
-                     <TableRow key={l.userId} className="bg-white">
-                        <TableCell className="sticky left-0 z-10 bg-white font-medium whitespace-nowrap text-slate-800 uppercase">
-                           <span className="flex items-center gap-1.5">
-                              {l.identidade}
-                              {l.difere && (
-                                 <span
-                                    title="Este militar muda entre os cenários"
-                                    className="rounded bg-slate-100 px-1 text-[10px] leading-4 font-bold text-slate-500"
-                                 >
-                                    ≠
-                                 </span>
-                              )}
+         <Table
+            containerClassName="border-y border-slate-200"
+            className="max-md:[--cell-px:--spacing(3)]"
+         >
+            <TableHeader>
+               <TableRow>
+                  {/* Coluna-âncora: com 3+ cenários a tabela rola na
+                      horizontal, e sem ela o valor perde o dono. */}
+                  <TableHead className="sticky left-0 z-10">Militar</TableHead>
+                  {cenarios.map((c, i) => {
+                     const cor = corDoCenario(c.cor);
+                     return (
+                        <TableHead
+                           key={c.localId}
+                           className={clsx(
+                              "text-right",
+                              // Coluna do cenário aberto atrás da janela.
+                              c.localId === cenarioAtivoId && cor.soft
+                           )}
+                        >
+                           <span className="flex items-center justify-end gap-1.5">
+                              <span
+                                 aria-hidden
+                                 className={clsx(
+                                    "h-2 w-2 rounded-full",
+                                    cor.dot
+                                 )}
+                              />
+                              {cenarioCodigo(i)} · {c.nome}
                            </span>
-                        </TableCell>
-                        {l.valores.map((v, i) => (
-                           <TableCell
-                              key={cenarios[i].localId}
-                              className={clsx(
-                                 "text-right whitespace-nowrap tabular-nums",
-                                 v === null
-                                    ? "bg-slate-50/70 text-slate-400"
-                                    : "text-slate-700"
-                              )}
-                           >
-                              {v === null ? "—" : realCurrency(v)}
-                           </TableCell>
-                        ))}
-                     </TableRow>
-                  ))}
+                        </TableHead>
+                     );
+                  })}
+               </TableRow>
+            </TableHeader>
 
-                  {/* Total como última linha, e não em `tfoot`: o `Table` do
-                      Flowbite 0.12.17 não expõe rodapé. */}
-                  <TableRow className="border-t border-slate-200 bg-slate-50">
-                     <TableCell className="sticky left-0 z-10 bg-slate-50 text-xs font-bold tracking-wide whitespace-nowrap text-slate-600 uppercase">
-                        Total em {ano}
+            <TableBody className="divide-gray-200">
+               {visiveis.map((l) => (
+                  <TableRow key={l.userId}>
+                     <TableCell className="sticky left-0 z-10 bg-white font-medium whitespace-nowrap text-gray-900 uppercase">
+                        <span className="flex items-center gap-1.5">
+                           {l.identidade}
+                           {l.difere && (
+                              <span
+                                 title="Este militar muda entre os cenários"
+                                 className="text-xs text-slate-400"
+                              >
+                                 ≠
+                              </span>
+                           )}
+                        </span>
                      </TableCell>
-                     {totais.map((t, i) => (
+                     {l.valores.map((v, i) => (
                         <TableCell
                            key={cenarios[i].localId}
-                           className="text-right font-semibold whitespace-nowrap text-slate-900 tabular-nums"
+                           className={clsx(
+                              "text-right whitespace-nowrap tabular-nums",
+                              v === null ? "text-slate-400" : "text-slate-700"
+                           )}
                         >
-                           {realCurrency(t)}
+                           {v === null ? "—" : realCurrency(v)}
                         </TableCell>
                      ))}
                   </TableRow>
-               </TableBody>
-            </Table>
-         </div>
+               ))}
+
+               <TableRow className="bg-gray-50">
+                  <TableCell className="sticky left-0 z-10 bg-gray-50 font-bold whitespace-nowrap text-slate-600 uppercase">
+                     Total em {ano}
+                  </TableCell>
+                  {totais.map((t, i) => (
+                     <TableCell
+                        key={cenarios[i].localId}
+                        className="text-right font-semibold whitespace-nowrap text-slate-900 tabular-nums"
+                     >
+                        {realCurrency(t)}
+                     </TableCell>
+                  ))}
+               </TableRow>
+            </TableBody>
+         </Table>
 
          {cenarios.length > 1 && (
             <p className="text-xs text-slate-400 md:hidden">

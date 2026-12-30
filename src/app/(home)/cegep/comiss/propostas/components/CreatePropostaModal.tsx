@@ -1,17 +1,19 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
-   Button,
-   Label,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Select,
-   Spinner,
-   TextInput,
-} from "flowbite-react";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
 import { useCreateProposta } from "@/hooks/queries/usePropostas";
 import { useToast } from "@/app/context/toast";
 import { getDefaultFiscalYear, getFiscalYears } from "../../fiscalYears";
@@ -23,13 +25,13 @@ interface CreatePropostaModalProps {
    /** Nome sugerido no placeholder (ex.: "Proposta 4"). */
    sugestaoNome: string;
    onClose: () => void;
-   /** Recebe o id da proposta recém-criada (a lista navega para o sandbox). */
+   /** Recebe o id da proposta recém-criada (a lista navega para o simulador). */
    onCreated: (id: number) => void;
 }
 
 /**
  * Criação de proposta: só nome e exercício de referência. Os cenários e as
- * linhas são montados depois, dentro do sandbox.
+ * linhas são montados depois, no simulador.
  */
 export function CreatePropostaModal({
    show,
@@ -61,9 +63,11 @@ export function CreatePropostaModal({
 
    async function handleSubmit(e: React.FormEvent) {
       e.preventDefault();
+      if (isSaving) return;
       const nomeLimpo = nome.trim();
       if (!nomeLimpo) {
          setErroNome("Informe um nome para a proposta.");
+         nomeInputRef.current?.focus();
          return;
       }
 
@@ -81,75 +85,52 @@ export function CreatePropostaModal({
    }
 
    return (
-      // `dismissible`: Esc e clique fora fecham (e é ele quem renderiza o X do
-      // cabeçalho). O rótulo desse X é "Close", cravado no ModalHeader do
-      // Flowbite 0.12.17 — não há prop para traduzi-lo; trocar exigiria mexer
-      // no tema global de modal, fora do escopo desta tela.
-      <Modal
-         show={show}
-         size="md"
-         dismissible={!isSaving}
-         initialFocus={nomeInputRef}
-         onClose={isSaving ? undefined : onClose}
-      >
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">Nova Proposta</span>
-         </ModalHeader>
-         <ModalBody>
-            <form onSubmit={handleSubmit} className="space-y-4">
-               <div>
-                  <Label htmlFor="proposta-nome" className="text-xs">
-                     Nome
-                  </Label>
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+      <Dialog open={show} onOpenChange={onClose} dismissible={!isSaving}>
+         <DialogContent initialFocus={nomeInputRef}>
+            <DialogHeader>
+               <DialogTitle>Nova Proposta</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+               <DialogBody className="space-y-4">
+                  <Field
                      id="proposta-nome"
-                     ref={nomeInputRef}
-                     className="mt-1"
-                     value={nome}
-                     /* Mesmo teto do schema (`nome: str max_length=120`). */
-                     maxLength={120}
-                     placeholder={sugestaoNome}
-                     onChange={(e) => {
-                        setNome(e.target.value);
-                        if (erroNome) setErroNome(null);
-                     }}
-                  />
-                  {erroNome && (
-                     <p className="mt-1 text-xs text-red-600">{erroNome}</p>
-                  )}
-               </div>
-
-               <div>
-                  <Label htmlFor="proposta-ano" className="text-xs">
-                     Exercício de referência
-                  </Label>
-                  <Select
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
-                     id="proposta-ano"
-                     className="mt-1"
-                     value={anoRef}
-                     onChange={(e) => setAnoRef(Number(e.target.value))}
+                     label="Nome"
+                     error={erroNome ? { message: erroNome } : undefined}
                   >
-                     {yearsRange.map((y) => (
-                        <option key={y} value={y}>
-                           {y}
-                        </option>
-                     ))}
-                  </Select>
-                  <p className="mt-1 text-xs text-slate-500">
-                     Exercício aberto por padrão no sandbox — pode ser trocado
-                     na comparação.
-                  </p>
-               </div>
+                     <Input
+                        ref={nomeInputRef}
+                        value={nome}
+                        /* Mesmo teto do schema (`nome: str max_length=120`). */
+                        maxLength={120}
+                        placeholder={sugestaoNome}
+                        onChange={(e) => {
+                           setNome(e.target.value);
+                           if (erroNome) setErroNome(null);
+                        }}
+                     />
+                  </Field>
 
-               <div className="flex justify-end gap-2">
+                  <Field
+                     id="proposta-ano"
+                     label="Exercício de referência"
+                     hint="O exercício em análise pode ser trocado no simulador."
+                  >
+                     <NativeSelect
+                        value={anoRef}
+                        onChange={(e) => setAnoRef(Number(e.target.value))}
+                     >
+                        {yearsRange.map((y) => (
+                           <option key={y} value={y}>
+                              {y}
+                           </option>
+                        ))}
+                     </NativeSelect>
+                  </Field>
+               </DialogBody>
+               <DialogFooter>
                   <Button
+                     variant="outline"
                      size="sm"
-                     className="text-xs"
-                     color="light"
                      onClick={onClose}
                      disabled={isSaving}
                   >
@@ -158,23 +139,15 @@ export function CreatePropostaModal({
                   <Button
                      type="submit"
                      size="sm"
-                     className="text-xs"
-                     color="primary"
                      disabled={isSaving}
                      aria-busy={isSaving}
                   >
-                     {isSaving ? (
-                        <>
-                           <Spinner size="sm" color="white" className="mr-2" />
-                           Criando…
-                        </>
-                     ) : (
-                        "Criar proposta"
-                     )}
+                     {isSaving && <Spinner />}
+                     {isSaving ? "Criando…" : "Criar proposta"}
                   </Button>
-               </div>
+               </DialogFooter>
             </form>
-         </ModalBody>
-      </Modal>
+         </DialogContent>
+      </Dialog>
    );
 }

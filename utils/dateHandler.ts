@@ -478,7 +478,9 @@ export function formatDateTimeShort(
  * Retorna null se inválido ou ausente
  */
 export function formatDateTime(
-   isoDatetime: string | null | undefined
+   isoDatetime: string | null | undefined,
+   /** DD/MM/AA, para o celular. */
+   anoCurto = false
 ): string | null {
    if (!isoDatetime) return null;
    const normalized = isoDatetime.endsWith("Z")
@@ -488,7 +490,7 @@ export function formatDateTime(
    if (isNaN(date.getTime())) return null;
    const day = String(date.getDate()).padStart(2, "0");
    const month = String(date.getMonth() + 1).padStart(2, "0");
-   const year = date.getFullYear();
+   const year = String(date.getFullYear()).slice(anoCurto ? 2 : 0);
    const hours = String(date.getHours()).padStart(2, "0");
    const minutes = String(date.getMinutes()).padStart(2, "0");
    return `${day}/${month}/${year} ${hours}:${minutes}`;

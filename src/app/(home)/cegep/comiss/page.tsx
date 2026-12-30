@@ -100,11 +100,7 @@ export default function ComissPage() {
                           {
                              key: "propostas" as const,
                              label: "Propostas",
-                             content: (
-                                <div className="bg-slate-50 p-3">
-                                   <PropostasTab />
-                                </div>
-                             ),
+                             content: <PropostasTab />,
                           },
                        ]
                      : []),

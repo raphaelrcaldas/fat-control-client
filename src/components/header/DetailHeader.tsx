@@ -16,6 +16,12 @@ export interface DetailHeaderProps {
    eyebrowShort?: string;
    /** Sem título, mostra o lugar dele: serve de skeleton enquanto carrega. */
    title?: string;
+   /** Vai dentro do `h1` no lugar do texto de `title` (ex.: nome editável).
+    *  Trunca por conta própria. */
+   titleSlot?: ReactNode;
+   /** Controle secundário: ao lado das ações; no celular, desce para a linha
+    *  de baixo. */
+   secondary?: ReactNode;
    /** Título numa linha também no celular, quando já há linha de apoio. */
    tituloCurto?: boolean;
    /** Linha de apoio. `null` reserva o lugar enquanto carrega. */
@@ -45,6 +51,8 @@ export function DetailHeader({
    eyebrow,
    eyebrowShort,
    title,
+   titleSlot,
+   secondary,
    tituloCurto = false,
    subtitle,
    badge,
@@ -56,6 +64,7 @@ export function DetailHeader({
       <header
          className={clsx(
             "relative flex min-h-14 shrink-0 items-center gap-2 border-slate-200 bg-white py-2.5 pr-3.5 pl-4.5",
+            secondary && "flex-wrap sm:flex-nowrap",
             embedded ? "border-b" : "rounded border shadow-sm"
          )}
       >
@@ -93,11 +102,16 @@ export function DetailHeader({
                <h1
                   title={title}
                   className={clsx(
-                     "text-base leading-tight font-extrabold tracking-tight wrap-break-word text-slate-900 sm:line-clamp-1 sm:text-lg",
-                     tituloCurto ? "line-clamp-1" : "line-clamp-2"
+                     "text-base leading-tight font-extrabold tracking-tight text-slate-900 sm:text-lg",
+                     titleSlot
+                        ? "flex min-w-0"
+                        : [
+                             "wrap-break-word sm:line-clamp-1",
+                             tituloCurto ? "line-clamp-1" : "line-clamp-2",
+                          ]
                   )}
                >
-                  {title || "Sem título"}
+                  {titleSlot ?? (title || "Sem título")}
                </h1>
             ) : (
                <Skeleton className="h-5 w-32 max-w-full sm:h-5.5 sm:w-44" />
@@ -114,6 +128,11 @@ export function DetailHeader({
                <Skeleton className="mt-1 h-3 w-40 max-w-full" />
             )}
          </div>
+         {secondary && (
+            <div className="order-last basis-full pl-9 sm:order-none sm:mr-1 sm:basis-auto sm:pl-0">
+               {secondary}
+            </div>
+         )}
          {children && (
             <div className="flex shrink-0 items-center gap-2">{children}</div>
          )}

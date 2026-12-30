@@ -1,15 +1,15 @@
 import clsx from "clsx";
-import { Button } from "flowbite-react";
 import {
    FaPlaneArrival,
    FaPlaneDeparture,
    FaRegMoneyBillAlt,
 } from "react-icons/fa";
-import { HiOutlineExclamationTriangle } from "react-icons/hi2";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
 import type { CenarioCor } from "../cenarioPalette";
 import type { PlanoStats } from "../propostaCalc";
 import { PlanoMetricCard } from "./PlanoMetricCard";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 interface PlanoMetricCardsProps {
@@ -67,26 +67,29 @@ export function PlanoMetricCards({
       <>
          {/* Aviso ÚNICO de teto ausente: antes cada cartão repetia a frase. */}
          {!isLoading && total.semTeto && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-amber-50 px-3.5 py-2">
-               <p className="flex items-center gap-2 text-xs text-amber-900">
-                  <HiOutlineExclamationTriangle
-                     aria-hidden
-                     className="h-4 w-4 shrink-0"
-                  />
-                  Sem teto cadastrado para {ano} — os cartões mostram só o
-                  comprometido, sem percentual nem saldo.
-               </p>
-               <PermBased resource="cegep.orcamento" requiredPerm="create">
-                  <Button size="xs" color="light" onClick={onCadastrarTeto}>
-                     Cadastrar teto
-                  </Button>
-               </PermBased>
-            </div>
+            <Alert tone="warning">
+               <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p>
+                     Sem teto cadastrado para {ano} — os cartões mostram só o
+                     comprometido, sem percentual nem saldo.
+                  </p>
+                  <PermBased resource="cegep.orcamento" requiredPerm="create">
+                     <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={onCadastrarTeto}
+                     >
+                        Cadastrar teto
+                     </Button>
+                  </PermBased>
+               </div>
+            </Alert>
          )}
 
+         {/* Uma faixa só, como na Gestão Fiscal. */}
          <div
             className={clsx(
-               "grid grid-cols-1 gap-2 transition-opacity md:grid-cols-3",
+               "grid grid-cols-1 divide-y divide-slate-200 rounded border border-slate-200 bg-white shadow-sm transition-opacity md:grid-cols-3 md:divide-x md:divide-y-0",
                isStale && "opacity-50"
             )}
          >

@@ -1,7 +1,7 @@
 import { memo } from "react";
-import { TableCell, TableRow } from "flowbite-react";
 import clsx from "clsx";
 import { HiOutlineTrash } from "react-icons/hi";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { realCurrency } from "utils/financeiro";
 import type { LinhaDraft } from "../draftReducer";
 import { anosImpactados, calcImpactoLinhaFY } from "../propostaCalc";
@@ -48,12 +48,12 @@ export const LinhaRow = memo(function LinhaRow({
 
    return (
       <TableRow
-         className={clsx("bg-white", podeEditar && "cursor-pointer")}
+         className={clsx("hover:bg-gray-50", podeEditar && "cursor-pointer")}
          onClick={abrir}
       >
          {/* Coluna-âncora: no mobile o resto rola por baixo dela. `bg-inherit`
-             acompanha o zebrado/hover da linha em vez de vazar o conteúdo. */}
-         <TableCell className="sticky left-0 z-10 bg-inherit whitespace-nowrap shadow-[1px_0_0_var(--color-slate-200)]">
+             acompanha o hover da linha em vez de vazar o conteúdo. */}
+         <TableCell className="sticky left-0 z-10 bg-inherit py-1.5 whitespace-nowrap shadow-[1px_0_0_var(--color-slate-200)]">
             {podeEditar ? (
                <button
                   type="button"
@@ -87,28 +87,24 @@ export const LinhaRow = memo(function LinhaRow({
             noExercicio={anoFc === anoSelecionado}
          />
 
-         <TableCell className="text-center whitespace-nowrap">
-            <span className="inline-flex items-center gap-1 text-xs leading-4 font-semibold">
-               {anoAb !== null && anoAb === anoFc ? (
-                  // Abertura e fechamento no mesmo exercício: um badge só.
-                  <AnoChip ano={anoAb} destaque={anoAb === anoSelecionado} />
-               ) : (
-                  <>
-                     <AnoChip ano={anoAb} destaque={anoAb === anoSelecionado} />
-                     <span aria-hidden className="text-slate-500">
-                        →
-                     </span>
-                     <AnoChip ano={anoFc} destaque={anoFc === anoSelecionado} />
-                  </>
-               )}
-            </span>
+         <TableCell className="py-1.5 text-center whitespace-nowrap tabular-nums">
+            <Ano ano={anoAb} destaque={anoAb === anoSelecionado} />
+            {/* Abertura e fechamento no mesmo exercício: um ano só. */}
+            {!(anoAb !== null && anoAb === anoFc) && (
+               <>
+                  <span aria-hidden className="text-slate-400">
+                     {" → "}
+                  </span>
+                  <Ano ano={anoFc} destaque={anoFc === anoSelecionado} />
+               </>
+            )}
          </TableCell>
 
          {/* Zero = linha que não toca o exercício. Esmaece como as pernas fora
              do ano, para os valores que disputam o teto ficarem à frente. */}
          <TableCell
             className={clsx(
-               "text-center whitespace-nowrap tabular-nums",
+               "py-1.5 text-center whitespace-nowrap tabular-nums",
                // `slate-500` (~4,8:1) e não `slate-400` (~2,6:1): é texto que
                // carrega valor, não decoração — quem separa os dois estados é
                // o peso da fonte.
@@ -120,7 +116,7 @@ export const LinhaRow = memo(function LinhaRow({
             {realCurrency(subtotal)}
          </TableCell>
 
-         <TableCell className="text-center whitespace-nowrap">
+         <TableCell className="py-1.5 text-center whitespace-nowrap">
             {podeEditar && (
                <button
                   type="button"
@@ -130,7 +126,7 @@ export const LinhaRow = memo(function LinhaRow({
                      e.stopPropagation();
                      onRemove(linha.localId);
                   }}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded align-middle text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                >
                   <HiOutlineTrash aria-hidden className="h-4 w-4" />
                </button>
@@ -156,13 +152,13 @@ function PernaCell({
    noExercicio: boolean;
 }) {
    return (
-      <TableCell className="text-center whitespace-nowrap">
+      <TableCell className="py-1.5 text-center whitespace-nowrap">
          <div
             className={clsx(
                "font-medium tabular-nums",
                // Sem `opacity`: composta com `slate-500` ela derrubava o
-               // contraste para ~2,4:1 (pior ainda nas faixas zebradas). O
-               // peso da fonte já distingue a perna fora do exercício.
+               // contraste para ~2,4:1. O peso da fonte já distingue a perna
+               // fora do exercício.
                noExercicio ? "text-slate-900" : "font-normal text-slate-500"
             )}
          >
@@ -177,13 +173,12 @@ function PernaCell({
    );
 }
 
-function AnoChip({ ano, destaque }: { ano: number | null; destaque: boolean }) {
+function Ano({ ano, destaque }: { ano: number | null; destaque: boolean }) {
    return (
       <span
-         className={clsx(
-            "rounded px-1.5 py-0.5 tabular-nums",
-            destaque ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600"
-         )}
+         className={
+            destaque ? "font-semibold text-slate-900" : "text-slate-500"
+         }
       >
          {ano ?? "—"}
       </span>

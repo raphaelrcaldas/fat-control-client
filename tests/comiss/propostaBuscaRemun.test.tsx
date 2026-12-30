@@ -169,4 +169,16 @@ describe("busca de remuneração na proposta", () => {
       fireEvent.click(militar(1));
       expect(m.buscas.size).toBe(0);
    });
+
+   it("com o envio em curso o nome da proposta não abre para edição", () => {
+      const nome = () =>
+         screen.getByRole<HTMLButtonElement>("button", {
+            name: /Nome da proposta/,
+         });
+      const { rerender } = render(<Pagina />);
+      expect(nome().disabled).toBe(false);
+      m.isSaving = true;
+      rerender(<Pagina />);
+      expect(nome().disabled).toBe(true);
+   });
 });

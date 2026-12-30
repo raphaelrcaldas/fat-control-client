@@ -76,42 +76,46 @@ export function PlanoMetricCard({
       simulado: true,
    });
 
+   // Célula da faixa, como no `GestaoFiscalCard`: no celular, ícone, rótulo e
+   // valor numa linha; de `md` para cima, `order` leva o ícone para a direita e
+   // o valor para baixo.
    return (
-      <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-         <div className="mb-1.5 flex items-start justify-between">
-            <span className="block text-xs leading-4 font-bold tracking-wider text-slate-500 uppercase">
-               {label}
-            </span>
-            <span aria-hidden className="text-slate-400">
-               {icon}
-            </span>
-         </div>
+      <div className="flex min-w-0 flex-wrap content-start items-center gap-x-2 p-3 md:px-4 md:py-3.5">
+         <span
+            aria-hidden
+            className="text-sm text-slate-400 md:order-2 md:text-base"
+         >
+            {icon}
+         </span>
+         <span className="text-xs font-bold text-slate-500 uppercase md:order-1 md:flex-1 md:tracking-wider">
+            {label}
+         </span>
 
          {isLoading ? (
             <CarregandoStats label={label} />
          ) : (
             <>
-               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span
-                     title="Projetado: consolidado do exercício + rascunho"
-                     className={clsx(
-                        "text-2xl font-bold tabular-nums",
-                        stats.excedeTeto ? "text-red-600" : "text-slate-900"
-                     )}
-                  >
-                     {realCurrency(projetado)}
-                  </span>
+               <span
+                  title="Projetado: consolidado do exercício + rascunho"
+                  className={clsx(
+                     "ml-auto text-lg leading-6 font-bold tabular-nums md:order-3 md:mt-2 md:ml-0 md:basis-full md:text-[22px] md:leading-7",
+                     stats.excedeTeto ? "text-red-600" : "text-slate-900"
+                  )}
+               >
+                  {realCurrency(projetado)}
+               </span>
+
+               <div className="order-4 mt-1 basis-full">
                   {rascunho !== 0 && (
                      <span
                         title={`Impacto do cenário ${cenarioNome}`}
                         className={clsx(
-                           "inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-semibold tabular-nums",
-                           cor.soft,
+                           "flex items-center justify-end gap-1.5 text-xs leading-4 font-semibold tabular-nums md:justify-start",
                            cor.text
                         )}
                      >
-                        {/* Amarra o chip ao segmento da barra — que perdeu a
-                            legenda para não repetir este mesmo valor. */}
+                        {/* Amarra o valor ao segmento da barra, que perdeu a
+                            legenda para não repeti-lo. */}
                         <span
                            aria-hidden
                            className={clsx("h-2 w-2 rounded-full", cor.dot)}
@@ -121,51 +125,52 @@ export function PlanoMetricCard({
                         <span className="sr-only"> de {cenarioNome}</span>
                      </span>
                   )}
-               </div>
 
-               {/* Sem teto some só o que depende dele (o "de R$ X" e o
-                   percentual); a composição do projetado continua — é ela que
-                   diz quanto o exercício já tem comprometido. */}
-               <div className="mt-1 mb-3 flex flex-wrap items-baseline justify-between gap-x-2 text-xs">
-                  <span className="text-slate-500 tabular-nums">
-                     {stats.semTeto
-                        ? "Comprometido"
-                        : `de ${realCurrency(orcamento)}`}
-                  </span>
-                  {!stats.semTeto && (
-                     <span
-                        className={clsx(
-                           "font-semibold tabular-nums",
-                           stats.excedeTeto ? "text-red-600" : "text-slate-700"
-                        )}
-                     >
-                        {stats.pctProjetado}% do teto
+                  {/* Sem teto some só o que depende dele (o "de R$ X" e o
+                      percentual); a composição do projetado continua. */}
+                  <div className="mt-1 mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-xs">
+                     <span className="text-slate-500 tabular-nums">
+                        {stats.semTeto
+                           ? "Comprometido"
+                           : `de ${realCurrency(orcamento)}`}
                      </span>
-                  )}
-               </div>
+                     {!stats.semTeto && (
+                        <span
+                           className={clsx(
+                              "font-semibold tabular-nums",
+                              stats.excedeTeto
+                                 ? "text-red-600"
+                                 : "text-slate-700"
+                           )}
+                        >
+                           {stats.pctProjetado}% do teto
+                        </span>
+                     )}
+                  </div>
 
-               {/* Sem teto a escala da barra é o próprio projetado: ela passa a
-                   mostrar a COMPOSIÇÃO, não consumo de uma cota. */}
-               <BudgetBar
-                  total={stats.semTeto ? projetado : orcamento}
-                  segments={segments}
-                  remainder={
-                     stats.semTeto
-                        ? undefined
-                        : {
-                             label: stats.excedeTeto
-                                ? "Excedido"
-                                : "Disponível",
-                             value: disponivel,
-                             dotClass: stats.excedeTeto
-                                ? "bg-red-500"
-                                : "bg-blue-500",
-                             textClass: stats.excedeTeto
-                                ? "text-red-700"
-                                : "text-blue-700",
-                          }
-                  }
-               />
+                  {/* Sem teto a escala da barra é o próprio projetado: ela passa
+                      a mostrar a COMPOSIÇÃO, não consumo de uma cota. */}
+                  <BudgetBar
+                     total={stats.semTeto ? projetado : orcamento}
+                     segments={segments}
+                     remainder={
+                        stats.semTeto
+                           ? undefined
+                           : {
+                                label: stats.excedeTeto
+                                   ? "Excedido"
+                                   : "Disponível",
+                                value: disponivel,
+                                dotClass: stats.excedeTeto
+                                   ? "bg-red-500"
+                                   : "bg-blue-500",
+                                textClass: stats.excedeTeto
+                                   ? "text-red-700"
+                                   : "text-blue-700",
+                             }
+                     }
+                  />
+               </div>
             </>
          )}
       </div>
@@ -178,7 +183,7 @@ export function PlanoMetricCard({
  */
 function CarregandoStats({ label }: { label: string }) {
    return (
-      <div role="status">
+      <div role="status" className="order-4 mt-2 basis-full">
          <span className="sr-only">Carregando {label}…</span>
          <div aria-hidden className="space-y-3">
             <div className="h-7 w-40 animate-pulse rounded bg-slate-200" />

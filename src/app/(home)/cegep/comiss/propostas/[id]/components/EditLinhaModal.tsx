@@ -1,26 +1,24 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useRef, useState } from "react";
-import {
-   Button,
-   ButtonGroup,
-   Label,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Select,
-   TextInput,
-} from "flowbite-react";
 import clsx from "clsx";
-import { FaPlaneArrival, FaPlaneDeparture } from "react-icons/fa";
-import { HiOutlineExclamationCircle } from "react-icons/hi";
-import type { PropostaLinha } from "services/routes/cegep/propostas";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
-   formatCents,
-   parseDigitsToCents,
-   realCurrency,
-} from "utils/financeiro";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { MoneyInput } from "@/components/ui/money-input";
+import { NativeSelect } from "@/components/ui/native-select";
+import type { PropostaLinha } from "services/routes/cegep/propostas";
+import { realCurrency } from "utils/financeiro";
 import type { LinhaDraft } from "../draftReducer";
 import { getFiscalYears } from "../../../fiscalYears";
 
@@ -49,11 +47,9 @@ const formatQtd = (q: number): string => q.toLocaleString("pt-BR");
  * toca o rascunho no "Aplicar" — digitar aqui não pode redesenhar a tabela nem
  * recalcular os cartões a cada tecla.
  *
- * O `<Modal>` fica SEMPRE montado (controlado por `show`) para o Flowbite
- * conseguir devolver o foco a quem abriu — desmontá-lo condicionalmente
- * (`{linha && <Modal/>}`) quebra o `FloatingFocusManager` do floating-ui, que
- * fecha em `document.body`. Quem reseta o formulário a cada linha é o
- * `LinhaFormContent` interno, com `key={linha.localId}` — só ele remonta.
+ * A janela fica sempre montada (controlada por `open`), para o foco voltar a
+ * quem a abriu; quem reseta o formulário a cada linha é o `LinhaFormContent`,
+ * com `key={linha.localId}`.
  */
 export function EditLinhaModal({
    linha,
@@ -62,31 +58,24 @@ export function EditLinhaModal({
    onClose,
    onSave,
 }: EditLinhaModalProps) {
-   // Estável entre remontagens do formulário interno: é o que permite ao
-   // Modal (que nunca desmonta) apontar o foco inicial para o campo certo em
-   // vez de disputar com o `autoFocus` nativo — a raiz do foco perdido.
    const primeiroCampoRef = useRef<HTMLInputElement>(null);
 
    return (
-      <Modal
-         show={!!linha}
-         size="2xl"
-         onClose={onClose}
-         dismissible
-         initialFocus={primeiroCampoRef}
-      >
-         {linha && (
-            <LinhaFormContent
-               key={linha.localId}
-               linha={linha}
-               anoSelecionado={anoSelecionado}
-               anoRef={anoRef}
-               onClose={onClose}
-               onSave={onSave}
-               primeiroCampoRef={primeiroCampoRef}
-            />
-         )}
-      </Modal>
+      <Dialog open={!!linha} onOpenChange={onClose}>
+         <DialogContent size="2xl" initialFocus={primeiroCampoRef}>
+            {linha && (
+               <LinhaFormContent
+                  key={linha.localId}
+                  linha={linha}
+                  anoSelecionado={anoSelecionado}
+                  anoRef={anoRef}
+                  onClose={onClose}
+                  onSave={onSave}
+                  primeiroCampoRef={primeiroCampoRef}
+               />
+            )}
+         </DialogContent>
+      </Dialog>
    );
 }
 
@@ -107,21 +96,22 @@ function LinhaFormContent({
    onSave,
    primeiroCampoRef,
 }: LinhaFormContentProps) {
-   const [baseAbCents, setBaseAbCents] = useState(
+   // `null` é o campo esvaziado; vale zero na conta.
+   const [baseAb, setBaseAbCents] = useState<number | null>(
       Math.round((linha.base_ab ?? 0) * 100)
    );
+   const baseAbCents = baseAb ?? 0;
    const [qtdAb, setQtdAb] = useState(linha.qtd_ab ?? 0);
    // A abertura é SEMPRE o exercício da proposta: uma proposta de 2026 não
    // planeja comissionamento que começa em outro ano. Não é campo, é fato.
    const anoAb = anoRef;
 
-   const [baseFcCents, setBaseFcCents] = useState(
+   const [baseFc, setBaseFcCents] = useState<number | null>(
       Math.round((linha.base_fc ?? 0) * 100)
    );
+   const baseFcCents = baseFc ?? 0;
    const [qtdFc, setQtdFc] = useState(linha.qtd_fc ?? 0);
    const [anoFc, setAnoFc] = useState(linha.ano_fc || anoRef);
-   // Exercícios oferecidos — os mesmos do resto do módulo de comissionamentos.
-   // Lido no render: a lista não pode ficar velha na virada do ano.
 
    const valorAb = (baseAbCents / 100) * qtdAb;
    const valorFc = (baseFcCents / 100) * qtdFc;
@@ -166,11 +156,9 @@ function LinhaFormContent({
 
    return (
       <>
-         <ModalHeader>
-            <span className="block text-sm leading-5 font-semibold text-slate-900">
-               Editar linha
-            </span>
-            <span className="mt-0.5 block text-xs leading-4 font-medium text-slate-500 uppercase">
+         <DialogHeader>
+            <DialogTitle>Editar linha</DialogTitle>
+            <DialogDescription className="uppercase">
                {militar
                   ? [
                        militar.p_g,
@@ -181,117 +169,110 @@ function LinhaFormContent({
                        .filter(Boolean)
                        .join(" ")
                   : `Militar #${linha.user_id}`}
-            </span>
-         </ModalHeader>
-         <ModalBody>
-            <div className="space-y-4">
-               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <PernaFieldset
-                     titulo="Abertura"
-                     icone={<FaPlaneDeparture aria-hidden className="size-4" />}
-                     idPrefix="ab"
-                     baseCents={baseAbCents}
-                     onBaseChange={setBaseAbCents}
-                     baseOk={baseAbOk}
-                     qtd={qtdAb}
-                     onQtdChange={setQtdAb}
-                     qtdOk={qtdAbOk}
-                     ano={anoAb}
-                     fixo
-                     valor={valorAb}
-                     anoSelecionado={anoSelecionado}
-                     inputRef={primeiroCampoRef}
-                  />
+            </DialogDescription>
+         </DialogHeader>
+         <DialogBody className="space-y-4 max-md:p-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-0">
+               <Perna
+                  titulo="Abertura"
+                  cor="text-emerald-800"
+                  ponto="bg-emerald-500"
+                  className="md:pr-5"
+                  idPrefix="ab"
+                  base={baseAb}
+                  onBaseChange={setBaseAbCents}
+                  baseOk={baseAbOk}
+                  qtd={qtdAb}
+                  onQtdChange={setQtdAb}
+                  qtdOk={qtdAbOk}
+                  ano={anoAb}
+                  fixo
+                  valor={valorAb}
+                  anoSelecionado={anoSelecionado}
+                  inputRef={primeiroCampoRef}
+               />
 
-                  <PernaFieldset
-                     titulo="Fechamento"
-                     icone={<FaPlaneArrival aria-hidden className="size-4" />}
-                     idPrefix="fc"
-                     baseCents={baseFcCents}
-                     onBaseChange={setBaseFcCents}
-                     baseOk={baseFcOk}
-                     qtd={qtdFc}
-                     onQtdChange={setQtdFc}
-                     qtdOk={qtdFcOk}
-                     ano={anoFc}
-                     onAnoChange={setAnoFc}
-                     anoMin={anoAb}
-                     anoInvalido={!ordemOk}
-                     valor={valorFc}
-                     anoSelecionado={anoSelecionado}
-                  />
-               </div>
+               <Perna
+                  titulo="Fechamento"
+                  cor="text-orange-800"
+                  ponto="bg-orange-500"
+                  className="border-t border-slate-200 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5"
+                  idPrefix="fc"
+                  base={baseFc}
+                  onBaseChange={setBaseFcCents}
+                  baseOk={baseFcOk}
+                  qtd={qtdFc}
+                  onQtdChange={setQtdFc}
+                  qtdOk={qtdFcOk}
+                  ano={anoFc}
+                  onAnoChange={setAnoFc}
+                  anoMin={anoAb}
+                  anoInvalido={!ordemOk}
+                  valor={valorFc}
+                  anoSelecionado={anoSelecionado}
+               />
+            </div>
 
-               <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
-                  {/* Duas pernas no mesmo exercício: um número só, dito uma
-                      vez — repeti-lo sugere que são valores diferentes. */}
-                  {Math.abs(impactoNoAno - subtotal) < 0.005 ? (
-                     <span className="text-slate-600">
-                        Subtotal da linha, todo em {anoSelecionado}:{" "}
+            {/* Duas pernas no mesmo exercício: um número só, dito uma vez —
+                repeti-lo sugere que são valores diferentes. */}
+            <p className="flex flex-wrap justify-between gap-x-3 border-t border-slate-200 pt-3 text-xs text-slate-600">
+               {Math.abs(impactoNoAno - subtotal) < 0.005 ? (
+                  <span>
+                     Subtotal da linha, todo em {anoSelecionado}:{" "}
+                     <strong className="font-semibold text-slate-900 tabular-nums">
+                        {realCurrency(subtotal)}
+                     </strong>
+                  </span>
+               ) : (
+                  <>
+                     <span>
+                        Impacta {anoSelecionado} em{" "}
+                        <strong className="font-semibold text-slate-900 tabular-nums">
+                           {realCurrency(impactoNoAno)}
+                        </strong>
+                     </span>
+                     <span>
+                        Subtotal da linha{" "}
                         <strong className="font-semibold text-slate-900 tabular-nums">
                            {realCurrency(subtotal)}
                         </strong>
                      </span>
-                  ) : (
-                     <>
-                        <span className="text-slate-600">
-                           Impacta {anoSelecionado} em{" "}
-                           <strong className="font-semibold text-slate-900 tabular-nums">
-                              {realCurrency(impactoNoAno)}
-                           </strong>
-                        </span>
-                        <span className="text-slate-600">
-                           Subtotal da linha{" "}
-                           <strong className="font-semibold text-slate-900 tabular-nums">
-                              {realCurrency(subtotal)}
-                           </strong>
-                        </span>
-                     </>
-                  )}
-               </div>
-
-               {erros.length > 0 && (
-                  <div
-                     role="alert"
-                     className="flex gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
-                  >
-                     <HiOutlineExclamationCircle
-                        aria-hidden
-                        className="mt-0.5 size-4 shrink-0"
-                     />
-                     <ul className="space-y-0.5">
-                        {erros.map((e) => (
-                           <li key={e}>{e}</li>
-                        ))}
-                     </ul>
-                  </div>
+                  </>
                )}
+            </p>
 
-               <div className="flex justify-end gap-2">
-                  <Button color="light" size="xs" onClick={onClose}>
-                     Cancelar
-                  </Button>
-                  <Button
-                     color="primary"
-                     size="xs"
-                     onClick={aplicar}
-                     disabled={!podeSalvar}
-                  >
-                     Aplicar ao cenário
-                  </Button>
-               </div>
-            </div>
-         </ModalBody>
+            {erros.length > 0 && (
+               <Alert tone="danger">
+                  <ul className="space-y-0.5">
+                     {erros.map((e) => (
+                        <li key={e}>{e}</li>
+                     ))}
+                  </ul>
+               </Alert>
+            )}
+         </DialogBody>
+         <DialogFooter>
+            <Button variant="outline" size="sm" onClick={onClose}>
+               Cancelar
+            </Button>
+            <Button size="sm" onClick={aplicar} disabled={!podeSalvar}>
+               Aplicar ao cenário
+            </Button>
+         </DialogFooter>
       </>
    );
 }
 
-interface PernaFieldsetProps {
+interface PernaProps {
    titulo: string;
-   icone: React.ReactNode;
+   /** Cor do título e do ponto que identifica a perna. */
+   cor: string;
+   ponto: string;
+   className: string;
    idPrefix: string;
-   baseCents: number;
-   onBaseChange: (cents: number) => void;
+   /** Valor-base em centavos; `null` = campo vazio. */
+   base: number | null;
+   onBaseChange: (cents: number | null) => void;
    baseOk: boolean;
    qtd: number;
    onQtdChange: (qtd: number) => void;
@@ -308,15 +289,19 @@ interface PernaFieldsetProps {
    anoInvalido?: boolean;
    valor: number;
    anoSelecionado: number;
-   /** Só a "Abertura" recebe: é o alvo do `initialFocus` do Modal. */
-   inputRef?: React.RefObject<HTMLInputElement | null>;
+   /** Só a "Abertura" recebe: é o foco inicial da janela. */
+   inputRef?: React.Ref<HTMLInputElement>;
 }
 
-function PernaFieldset({
+const ROTULO = "mb-1.5 block font-semibold";
+
+function Perna({
    titulo,
-   icone,
+   cor,
+   ponto,
+   className,
    idPrefix,
-   baseCents,
+   base,
    onBaseChange,
    baseOk,
    qtd,
@@ -330,115 +315,87 @@ function PernaFieldset({
    valor,
    anoSelecionado,
    inputRef,
-}: PernaFieldsetProps) {
+}: PernaProps) {
    const noExercicio = ano === anoSelecionado;
    // Exercícios oferecidos — os mesmos do resto do módulo de comissionamentos.
    // Lido no render: a lista não pode ficar velha na virada do ano.
    const anosFiscais = getFiscalYears(ano ? [ano] : []);
 
    return (
-      <fieldset className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-         <legend className="flex items-center gap-2 px-1 text-xs font-semibold text-slate-800">
-            <span className="text-slate-500">{icone}</span>
+      <section
+         aria-label={titulo}
+         className={clsx("min-w-0 space-y-3", className)}
+      >
+         <h3
+            className={clsx(
+               "flex items-center gap-2 text-xs font-semibold",
+               cor
+            )}
+         >
+            <span aria-hidden className={clsx("size-2 rounded-full", ponto)} />
             {titulo}
-         </legend>
+         </h3>
 
-         <div className="space-y-3">
-            <div>
-               <Label
-                  htmlFor={`${idPrefix}-base`}
-                  className="mb-1.5 block text-xs font-medium text-slate-600"
-               >
-                  Valor-base
-               </Label>
-               <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-xs text-slate-500">
-                     R$
+         <div>
+            <Label htmlFor={`${idPrefix}-base`} className={ROTULO}>
+               Valor-base
+            </Label>
+            <MoneyInput
+               id={`${idPrefix}-base`}
+               ref={inputRef}
+               value={base}
+               onChange={onBaseChange}
+               aria-invalid={!baseOk}
+            />
+         </div>
+
+         <div>
+            <span
+               aria-hidden
+               className={clsx("text-foreground text-xs", ROTULO)}
+            >
+               Qtd. ajudas
+            </span>
+            <SegmentedControl
+               ariaLabel={`Qtd. ajudas (${titulo})`}
+               sizing="sm"
+               className={clsx("tabular-nums", !qtdOk && "ring-1 ring-red-400")}
+               options={QTDS_AJUDA.map((q) => ({
+                  value: String(q),
+                  label: formatQtd(q),
+               }))}
+               value={String(qtd)}
+               onChange={(q) => onQtdChange(Number(q))}
+            />
+         </div>
+
+         <div>
+            {/* Lista fechada de exercícios — a proposta planeja por ANO. */}
+            {fixo ? (
+               // Abertura: a proposta É de um exercício, então abrir fora dele
+               // não existe. Campo lido, não escolhido.
+               <>
+                  <span className={clsx("text-foreground text-xs", ROTULO)}>
+                     Exercício
                   </span>
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
-                     id={`${idPrefix}-base`}
-                     ref={inputRef}
-                     inputMode="numeric"
-                     value={formatCents(baseCents)}
-                     onChange={(e) =>
-                        onBaseChange(parseDigitsToCents(e.target.value))
-                     }
-                     placeholder="0,00"
-                     aria-invalid={!baseOk}
-                     className={clsx(
-                        "[&_input]:pl-10 [&_input]:text-right [&_input]:tabular-nums",
-                        !baseOk && "[&_input]:border-red-400"
-                     )}
-                  />
-               </div>
-            </div>
-
-            <div>
-               <span
-                  id={`${idPrefix}-qtd-label`}
-                  className="mb-1.5 block text-xs font-medium text-slate-600"
-               >
-                  Qtd. ajudas
-               </span>
-               <ButtonGroup
-                  role="group"
-                  aria-labelledby={`${idPrefix}-qtd-label`}
-                  className={clsx(
-                     "w-full",
-                     !qtdOk && "rounded ring-1 ring-red-400"
-                  )}
-               >
-                  {QTDS_AJUDA.map((q) => (
-                     <Button
-                        key={q}
-                        size="xs"
-                        color={qtd === q ? "primary" : "light"}
-                        aria-pressed={qtd === q}
-                        onClick={() => onQtdChange(q)}
-                        className="flex-1 tabular-nums"
-                     >
-                        {formatQtd(q)}
-                     </Button>
-                  ))}
-               </ButtonGroup>
-            </div>
-
-            <div>
-               <Label
-                  htmlFor={`${idPrefix}-ano`}
-                  className="mb-1.5 block text-xs font-medium text-slate-600"
-               >
-                  Exercício
-               </Label>
-               {/* Lista fechada de exercícios — a proposta planeja por ANO. Dia
-                   e mês não entram em cálculo nenhum e só pediriam do usuário
-                   uma precisão que ele não tem no momento do planejamento. */}
-               {fixo ? (
-                  // Abertura: a proposta É de um exercício, então abrir fora
-                  // dele não existe. Campo lido, não escolhido.
-                  <p
-                     id={`${idPrefix}-ano`}
-                     className="flex items-baseline gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 tabular-nums"
-                  >
-                     {ano}
-                     <span className="text-xs font-normal text-slate-500">
-                        exercício da proposta
+                  <p className="border border-transparent py-2 text-xs text-slate-900 tabular-nums">
+                     {ano}{" "}
+                     <span className="text-slate-500">
+                        · exercício da proposta
                      </span>
                   </p>
-               ) : (
-                  <Select
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+               </>
+            ) : (
+               <>
+                  <Label htmlFor={`${idPrefix}-ano`} className={ROTULO}>
+                     Exercício
+                  </Label>
+                  <NativeSelect
                      id={`${idPrefix}-ano`}
                      value={ano || ""}
                      onChange={(e) => onAnoChange?.(Number(e.target.value))}
                      aria-invalid={anoInvalido || !ano}
-                     className={clsx(
-                        "[&_select]:tabular-nums",
-                        (anoInvalido || !ano) && "[&_select]:border-red-400"
-                     )}
+                     className="tabular-nums"
                   >
                      <option value="" disabled>
                         Selecione
@@ -450,37 +407,31 @@ function PernaFieldset({
                               {y}
                            </option>
                         ))}
-                  </Select>
-               )}
-            </div>
-
-            <div className="space-y-1 border-t border-slate-100 pt-2 text-xs leading-4">
-               <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                  <span className="text-slate-500 tabular-nums">
-                     {formatQtd(qtd)} × {realCurrency(baseCents / 100)}
-                  </span>
-                  <span className="font-semibold text-slate-900 tabular-nums">
-                     {realCurrency(valor)}
-                  </span>
-               </div>
-               <span
-                  className={clsx(
-                     "inline-block rounded px-1.5 py-0.5 font-medium",
-                     !ano
-                        ? "bg-slate-100 text-slate-500"
-                        : noExercicio
-                          ? "bg-slate-100 text-slate-700"
-                          : "bg-amber-50 text-amber-800"
-                  )}
-               >
-                  {ano
-                     ? noExercicio
-                        ? `Impacta ${anoSelecionado}`
-                        : `Cai em ${ano}, fora do exercício`
-                     : "Sem exercício"}
-               </span>
-            </div>
+                  </NativeSelect>
+               </>
+            )}
          </div>
-      </fieldset>
+
+         <div className="flex flex-wrap justify-between gap-x-2 text-xs">
+            <span className="text-slate-500 tabular-nums">
+               {formatQtd(qtd)} × {realCurrency((base ?? 0) / 100)}
+            </span>
+            <span className="font-semibold text-slate-900 tabular-nums">
+               {realCurrency(valor)}
+            </span>
+         </div>
+         <p
+            className={clsx(
+               "text-xs",
+               ano && !noExercicio ? "text-amber-800" : "text-slate-500"
+            )}
+         >
+            {ano
+               ? noExercicio
+                  ? `Impacta ${anoSelecionado}`
+                  : `Cai em ${ano}, fora do exercício`
+               : "Sem exercício"}
+         </p>
+      </section>
    );
 }

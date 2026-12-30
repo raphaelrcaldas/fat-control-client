@@ -1,23 +1,26 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { useEffect, useState } from "react";
-import {
-   Button,
-   Dropdown,
-   DropdownItem,
-   Modal,
-   ModalBody,
-   ModalHeader,
-   TextInput,
-} from "flowbite-react";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
-   HiDotsHorizontal,
+   HiOutlinePencil,
    HiOutlinePlus,
+   HiOutlineTrash,
    HiSwitchHorizontal,
 } from "react-icons/hi";
+import { ActionMenu, type MenuAction } from "@/components/ui/action-menu";
+import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import type { CenarioDraft } from "../draftReducer";
 import { corDoCenario } from "../cenarioPalette";
 import { cenarioCodigo, type PlanoStats } from "../propostaCalc";
@@ -75,8 +78,26 @@ export function CenarioChipsBar({
    const podeRemover = cenarios.length > 1;
    const podeComparar = cenarios.length > 1;
 
+   const acoes: MenuAction[] = [];
+   if (ativo) {
+      acoes.push({
+         label: "Renomear cenário",
+         icon: HiOutlinePencil,
+         onSelect: () => setRenomeando(ativo),
+      });
+      // O último cenário não sai.
+      if (podeRemover) {
+         acoes.push({
+            label: "Remover cenário",
+            icon: HiOutlineTrash,
+            onSelect: () => setRemovendo(ativo),
+            danger: true,
+         });
+      }
+   }
+
    return (
-      <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
+      <div className="rounded border border-slate-200 bg-white px-3 pt-2 pb-1 shadow-sm md:pb-2">
          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             {/* `relative` para o indicador de overflow; o gradiente à direita
                 avisa que o trilho de cenários continua fora da tela no
@@ -124,10 +145,11 @@ export function CenarioChipsBar({
                </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 max-md:border-t max-md:border-slate-100 max-md:pt-1">
                <Button
                   size="xs"
-                  color="light"
+                  variant="outline"
+                  className="max-md:text-muted-foreground max-md:-ml-2 max-md:border-0"
                   onClick={onCompare}
                   disabled={!podeComparar}
                   title={
@@ -136,41 +158,19 @@ export function CenarioChipsBar({
                         : "Crie um segundo cenário para comparar"
                   }
                >
-                  <HiSwitchHorizontal className="mr-2 h-4 w-4" />
+                  <HiSwitchHorizontal aria-hidden />
                   Comparar
                </Button>
 
                {/* O menu só tem ações de escrita: em modo leitura ele some
-                   inteiro, em vez de virar dois itens desabilitados. */}
+                   inteiro. */}
                {podeEditar && (
-                  <Dropdown
-                     size="xs"
-                     color="light"
-                     arrowIcon={false}
-                     disabled={!ativo}
-                     label={
-                        <span className="flex items-center gap-1.5">
-                           <HiDotsHorizontal className="h-4 w-4" />
-                           <span className="sr-only">
-                              Ações do cenário {ativo?.nome ?? "ativo"}
-                           </span>
-                        </span>
-                     }
-                  >
-                     <DropdownItem
-                        onClick={() => ativo && setRenomeando(ativo)}
-                        disabled={!ativo}
-                     >
-                        Renomear cenário
-                     </DropdownItem>
-                     <DropdownItem
-                        onClick={() => ativo && setRemovendo(ativo)}
-                        disabled={!ativo || !podeRemover}
-                        className={podeRemover ? "text-red-700" : undefined}
-                     >
-                        Remover cenário
-                     </DropdownItem>
-                  </Dropdown>
+                  <div className="max-md:[&_button]:text-muted-foreground max-md:ml-auto max-md:[&_button]:border-0">
+                     <ActionMenu
+                        label={`Ações do cenário ${ativo?.nome ?? "ativo"}`}
+                        actions={acoes}
+                     />
+                  </div>
                )}
             </div>
          </div>
@@ -207,6 +207,7 @@ function RenomearCenarioModal({
    onConfirm: (nome: string) => void;
 }) {
    const [nome, setNome] = useState("");
+   const inputRef = useRef<HTMLInputElement>(null);
 
    useEffect(() => {
       if (cenario) setNome(cenario.nome);
@@ -215,45 +216,44 @@ function RenomearCenarioModal({
    const valido = nome.trim().length > 0;
 
    return (
-      <Modal show={!!cenario} size="sm" onClose={onClose} dismissible>
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">Renomear cenário</span>
-         </ModalHeader>
-         <ModalBody>
-            <div className="space-y-3">
-               <TextInput
-                  sizing="sm"
-                  theme={CAMPO_COMPACTO}
-                  id="cenario-nome"
-                  value={nome}
-                  autoFocus
-                  maxLength={60}
-                  placeholder="Ex.: Escala mínima"
-                  onChange={(e) => setNome(e.target.value)}
-                  onKeyDown={(e) => {
-                     if (e.key === "Enter" && valido) onConfirm(nome.trim());
-                  }}
-               />
-               <p className="text-xs text-slate-500">
-                  O nome aparece nos cartões e na comparação. O código (A, B, C)
-                  continua vindo da ordem dos cenários.
-               </p>
-               <div className="flex justify-end gap-2">
-                  <Button color="light" size="xs" onClick={onClose}>
+      <Dialog open={!!cenario} onOpenChange={onClose}>
+         <DialogContent initialFocus={inputRef}>
+            <DialogHeader>
+               <DialogTitle>Renomear cenário</DialogTitle>
+            </DialogHeader>
+            <form
+               className="flex min-h-0 flex-col"
+               onSubmit={(e) => {
+                  e.preventDefault();
+                  if (valido) onConfirm(nome.trim());
+               }}
+            >
+               <DialogBody>
+                  <Field
+                     id="cenario-nome"
+                     label="Nome"
+                     hint="O nome aparece nos cartões e na comparação. O código (A, B, C) continua vindo da ordem dos cenários."
+                  >
+                     <Input
+                        ref={inputRef}
+                        value={nome}
+                        maxLength={60}
+                        placeholder="Ex.: Escala mínima"
+                        onChange={(e) => setNome(e.target.value)}
+                     />
+                  </Field>
+               </DialogBody>
+               <DialogFooter>
+                  <Button variant="outline" size="sm" onClick={onClose}>
                      Cancelar
                   </Button>
-                  <Button
-                     color="primary"
-                     size="xs"
-                     disabled={!valido}
-                     onClick={() => onConfirm(nome.trim())}
-                  >
+                  <Button type="submit" size="sm" disabled={!valido}>
                      Salvar nome
                   </Button>
-               </div>
-            </div>
-         </ModalBody>
-      </Modal>
+               </DialogFooter>
+            </form>
+         </DialogContent>
+      </Dialog>
    );
 }
 

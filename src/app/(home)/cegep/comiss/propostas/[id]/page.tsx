@@ -6,7 +6,7 @@ import {
    getStringParam,
    useSearchParamsUpdater,
 } from "@/hooks/useSearchParamsState";
-import { Button } from "flowbite-react";
+import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { useComissList, useComissSummary } from "@/hooks/queries";
 import { remuneracaoQueryOptions } from "@/hooks/queries/useDadosBancarios";
@@ -122,7 +122,7 @@ export default function PropostaSandboxPage() {
       useComissList({ status: "aberto" });
 
    const conflitosIds = useMemo(
-      () => new Set(comissAbertos.map((c) => c.user_id)),
+      () => new Set(comissAbertos.map((c) => c.user.id)),
       [comissAbertos]
    );
 
@@ -201,15 +201,16 @@ export default function PropostaSandboxPage() {
 
    const handleRemoveCenario = useCallback(
       (localId: string) => {
+         if (isSaving) return;
          actions.removeCenario(localId);
          if (localId === cenarioAtivoId) setParams({ cenario: undefined });
       },
-      [actions, cenarioAtivoId, setParams]
+      [actions, cenarioAtivoId, isSaving, setParams]
    );
 
    const handleToggleMilitar = useCallback(
       async (user: UserPublic, selecionado: boolean) => {
-         // O modal fica em portal, fora do `fieldset` travado no envio.
+         // A janela fica em portal, fora do `fieldset` travado no envio.
          if (!cenarioAtivoId || !draft || isSaving) return;
          if (!selecionado) {
             const alvo = draft.cenarios
@@ -376,7 +377,7 @@ export default function PropostaSandboxPage() {
    return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col space-y-2">
          <SandboxSubheader
-            nome={draft?.nome ?? "Carregando…"}
+            nome={draft?.nome}
             onRename={actions.renameProposta}
             ano={ano}
             anoRef={draft?.ano_ref ?? ano}
@@ -392,7 +393,7 @@ export default function PropostaSandboxPage() {
          {status !== "ready" || !draft || !cenarioAtivo ? (
             <SandboxSkeleton />
          ) : (
-            // Mesma trava do nome, em `SandboxSubheader`.
+            // O nome da proposta trava no próprio campo, em `SandboxSubheader`.
             <fieldset disabled={isSaving} className="min-w-0 space-y-2">
                <CenarioChipsBar
                   cenarios={draft.cenarios}
@@ -401,7 +402,9 @@ export default function PropostaSandboxPage() {
                   dirtyIds={dirtyCenarioIds}
                   onSelect={handleSelectCenario}
                   onAdd={handleAddCenario}
-                  onRename={actions.renameCenario}
+                  onRename={(id, nome) =>
+                     !isSaving && actions.renameCenario(id, nome)
+                  }
                   onRemove={handleRemoveCenario}
                   onCompare={() => setShowComparar(true)}
                   isStale={summaryFetching}
@@ -500,7 +503,7 @@ function AvisoTelaCheia({
          <p className="text-base font-semibold text-slate-700">{titulo}</p>
          <p className="max-w-md text-xs text-slate-500">{texto}</p>
          <div className="flex items-center gap-2">
-            <Button size="xs" color="light" onClick={onVoltar}>
+            <Button size="xs" variant="outline" onClick={onVoltar}>
                Voltar para as propostas
             </Button>
          </div>

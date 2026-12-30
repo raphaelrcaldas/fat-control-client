@@ -1,28 +1,30 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Label, Select } from "flowbite-react";
 import clsx from "clsx";
 import { HiPlus, HiOutlineBeaker } from "react-icons/hi";
 import { usePropostas, useDeleteProposta } from "@/hooks/queries/usePropostas";
 import type { PropostaListItem } from "services/routes/cegep/propostas";
 import { useToast } from "@/app/context/toast";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
+import { HeaderAction } from "@/components/header/HeaderAction";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { getDefaultFiscalYear, getFiscalYears } from "../fiscalYears";
-import { ComissSubheader } from "../components/ComissSubheader";
 import { PropostasList } from "./components/PropostasList";
 import { PropostasListSkeleton } from "./components/PropostasListSkeleton";
 import { CreatePropostaModal } from "./components/CreatePropostaModal";
 import { DeletePropostaModal } from "./components/DeletePropostaModal";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /**
- * Aba "Propostas": lista as propostas do sandbox (simulações de
- * comissionamentos contra o teto orçamentário) e cuida de criar/excluir.
- * Abrir uma proposta navega para o sandbox em `/cegep/comiss/propostas/[id]`.
+ * Aba "Propostas": lista as propostas do simulador (comissionamentos contra o
+ * teto orçamentário) e cuida de criar/excluir. Abrir uma proposta navega para
+ * `/cegep/comiss/propostas/[id]`.
  */
 export function PropostasTab() {
    const router = useRouter();
@@ -38,6 +40,7 @@ export function PropostasTab() {
       isLoading,
       isFetching,
       isError,
+      isPlaceholderData,
       refetch,
    } = usePropostas({ ano_ref: ano });
    const deleteMutation = useDeleteProposta();
@@ -68,97 +71,55 @@ export function PropostasTab() {
    }
 
    const lista = propostas ?? [];
-   // Lista vazia: o CTA primário é o do estado vazio; o do subheader recua para
-   // não competir com ele. `isError` sai da conta de propósito — falha de carga
-   // não é ausência de propostas, e anunciar uma como a outra faria o usuário
-   // criar de novo o que já existe.
-   const vazio = !isLoading && !isError && lista.length === 0;
+   // Lista vazia do ano anterior não diz nada sobre o escolhido.
+   const carregando = isLoading || (isPlaceholderData && lista.length === 0);
+   // Lista vazia: o botão primário é o do estado vazio; o da faixa recua para
+   // não competir com ele. `isError` sai da conta de propósito: falha de carga
+   // não é ausência de propostas.
+   const vazio = !carregando && !isError && lista.length === 0;
 
    return (
-      <div className="flex flex-col gap-2">
-         {/* Subheader da aba — renderizado de cara (shell imediato) */}
-         <ComissSubheader
-            actions={
-               <>
-                  <div className="flex items-center gap-2">
-                     <Label
-                        htmlFor="propostas-exercicio"
-                        className="text-xs text-slate-600"
-                     >
-                        Exercício
-                     </Label>
-                     <Select
-                        id="propostas-exercicio"
-                        sizing="sm"
-                        // O `sm` do Flowbite só reduz a fonte a partir de 640px.
-                        theme={CAMPO_COMPACTO}
-                        value={ano}
-                        onChange={(e) => setAno(Number(e.target.value))}
-                        className="min-w-28"
-                     >
-                        {yearsRange.map((y) => (
-                           <option key={y} value={y}>
-                              {y}
-                           </option>
-                        ))}
-                     </Select>
-                  </div>
-                  <PermBased
-                     resource="cegep.comiss.propostas"
-                     requiredPerm="create"
-                  >
-                     <Button
-                        size="xs"
-                        color={vazio ? "light" : "primary"}
-                        onClick={() => setShowCreate(true)}
-                     >
-                        <HiPlus className="mr-2 h-4 w-4" />
-                        Nova Proposta
-                     </Button>
-                  </PermBased>
-               </>
-            }
-         >
-            <h2 className="text-sm font-semibold text-slate-900">Propostas</h2>
-            <p className="text-xs text-slate-500">
-               Simulações de comissionamentos por exercício, sem efeito nos
-               registros.
-            </p>
-         </ComissSubheader>
+      <div>
+         <div className="flex items-center gap-2.5 border-b border-slate-200 p-3">
+            <Label htmlFor="propostas-exercicio" className="font-semibold">
+               Exercício
+            </Label>
+            <div className="w-28">
+               <NativeSelect
+                  id="propostas-exercicio"
+                  value={ano}
+                  onChange={(e) => setAno(Number(e.target.value))}
+               >
+                  {yearsRange.map((y) => (
+                     <option key={y} value={y}>
+                        {y}
+                     </option>
+                  ))}
+               </NativeSelect>
+            </div>
+            <PermBased resource="cegep.comiss.propostas" requiredPerm="create">
+               <HeaderAction
+                  className="ml-auto"
+                  icon={HiPlus}
+                  label="Nova Proposta"
+                  variant={vazio ? "outline" : "default"}
+                  onClick={() => setShowCreate(true)}
+               />
+            </PermBased>
+         </div>
 
-         {isLoading ? (
+         {carregando ? (
             <PropostasListSkeleton />
          ) : isError && !propostas ? (
             <ErrorState
+               embedded
                title={`Não foi possível carregar as propostas de ${ano}`}
                onRetry={refetch}
                retrying={isFetching}
             />
-         ) : vazio ? (
-            <div className="flex flex-col items-center gap-3 rounded border border-dashed border-slate-300 bg-slate-50 py-10 text-center">
-               <HiOutlineBeaker
-                  aria-hidden
-                  className="h-8 w-8 text-slate-400"
-               />
-               <p className="text-xs font-medium text-slate-600">
-                  Nenhuma proposta para {ano}.
-               </p>
-               <PermBased
-                  resource="cegep.comiss.propostas"
-                  requiredPerm="create"
-               >
-                  <Button
-                     size="xs"
-                     color="primary"
-                     onClick={() => setShowCreate(true)}
-                  >
-                     Criar proposta para {ano}
-                  </Button>
-               </PermBased>
-            </div>
          ) : (
             // Troca de exercício mantém a lista anterior em tela e só esmaece
-            // (keepPreviousData) — sem piscar skeleton a cada ano.
+            // (keepPreviousData), sem piscar skeleton a cada ano.
             <div
                className={clsx(
                   "transition-opacity",
@@ -169,16 +130,37 @@ export function PropostasTab() {
                    avisa, sem trocar a tela pelo erro. */}
                {isError && (
                   <StaleNotice
-                     className="mb-2"
+                     className="m-3"
                      onRetry={refetch}
                      retrying={isFetching}
                   />
                )}
-               <PropostasList
-                  propostas={lista}
-                  onOpen={abrirProposta}
-                  onDelete={setPropostaToDelete}
-               />
+               {vazio ? (
+                  <EmptyState
+                     embedded
+                     icon={HiOutlineBeaker}
+                     title={`Nenhuma proposta para ${ano}.`}
+                     action={
+                        <PermBased
+                           resource="cegep.comiss.propostas"
+                           requiredPerm="create"
+                        >
+                           <Button
+                              size="xs"
+                              onClick={() => setShowCreate(true)}
+                           >
+                              Criar proposta para {ano}
+                           </Button>
+                        </PermBased>
+                     }
+                  />
+               ) : (
+                  <PropostasList
+                     propostas={lista}
+                     onOpen={abrirProposta}
+                     onDelete={setPropostaToDelete}
+                  />
+               )}
             </div>
          )}
 

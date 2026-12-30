@@ -1,9 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { TableHeadCell } from "flowbite-react";
-import clsx from "clsx";
-import { HiChevronUp, HiChevronDown, HiSelector } from "react-icons/hi";
+import { useState } from "react";
 
 export type SortDirection = "asc" | "desc";
 
@@ -46,63 +43,4 @@ export function compareValues(
    if (b == null) return direction === "asc" ? -1 : 1;
    if (a < b) return direction === "asc" ? -1 : 1;
    return direction === "asc" ? 1 : -1;
-}
-
-interface SortableHeadCellProps<K extends string> {
-   label: ReactNode;
-   sortKey: K;
-   sortConfig: SortConfig<K>;
-   onSort: (key: K) => void;
-   align?: "left" | "center" | "right";
-   /** Classe de fundo/hover do cabeçalho (default cinza sóbrio). */
-   headerClass?: string;
-}
-
-/** Cabeçalho clicável com indicador de ordenação (seta ativa / seletor no hover). */
-export function SortableHeadCell<K extends string>({
-   label,
-   sortKey,
-   sortConfig,
-   onSort,
-   align = "center",
-   headerClass = "bg-slate-50 hover:bg-slate-100",
-}: SortableHeadCellProps<K>) {
-   const isActive = sortConfig.key === sortKey;
-   return (
-      <TableHeadCell
-         className={clsx(
-            "group cursor-pointer transition-colors select-none",
-            headerClass,
-            align === "center"
-               ? "text-center!"
-               : align === "right"
-                 ? "text-right!"
-                 : "text-left!"
-         )}
-         style={{ textAlign: align }}
-         onClick={() => onSort(sortKey)}
-      >
-         <span className="relative inline-flex items-center justify-center">
-            <span>{label}</span>
-            {/* Alinhado à direita, o indicador vai para a esquerda do rótulo:
-                à direita ele cairia fora do padding da célula. */}
-            <span
-               className={clsx(
-                  "absolute flex h-full items-center",
-                  align === "right" ? "-left-5" : "-right-5"
-               )}
-            >
-               {isActive ? (
-                  sortConfig.direction === "asc" ? (
-                     <HiChevronUp className="text-primary-600 h-4 w-4" />
-                  ) : (
-                     <HiChevronDown className="text-primary-600 h-4 w-4" />
-                  )
-               ) : (
-                  <HiSelector className="h-4 w-4 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100" />
-               )}
-            </span>
-         </span>
-      </TableHeadCell>
-   );
 }

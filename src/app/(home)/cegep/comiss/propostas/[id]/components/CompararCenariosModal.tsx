@@ -1,4 +1,10 @@
-import { Modal, ModalBody, ModalHeader } from "flowbite-react";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 import { realCurrency } from "utils/financeiro";
 import type { CenarioDraft } from "../draftReducer";
 import { corDoCenario } from "../cenarioPalette";
@@ -62,83 +68,85 @@ export function CompararCenariosModal({
    const comprometido = (doExercicio?.pago ?? 0) + (doExercicio?.previsto ?? 0);
 
    return (
-      <Modal show={show} size="7xl" onClose={onClose} dismissible>
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">
-               Comparar cenários · exercício {ano}
-            </span>
-         </ModalHeader>
-         <ModalBody className="space-y-4">
-            {/* Faixa de contexto: o que é igual para todos os cenários fica
+      <Dialog open={show} onOpenChange={onClose}>
+         <DialogContent size="7xl">
+            <DialogHeader>
+               <DialogTitle>Comparar cenários · exercício {ano}</DialogTitle>
+            </DialogHeader>
+            <DialogBody className="space-y-4 max-md:p-4">
+               {/* Faixa de contexto: o que é igual para todos os cenários fica
                 dito uma vez, em vez de repetido em cada cartão. */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-               <span>
-                  <strong className="font-semibold text-slate-700">
-                     {cenarios.length}
-                  </strong>{" "}
-                  {cenarios.length === 1 ? "cenário" : "cenários"}
-               </span>
-               <span>
-                  Teto de {ano}:{" "}
-                  <strong className="font-semibold text-slate-700 tabular-nums">
-                     {teto > 0 ? realCurrency(teto) : "não cadastrado"}
-                  </strong>
-               </span>
-               <span title="Pago + previsto do exercício, antes da proposta">
-                  Já comprometido:{" "}
-                  <strong className="font-semibold text-slate-700 tabular-nums">
-                     {realCurrency(comprometido)}
-                  </strong>
-               </span>
-               {amplitude > 0 && (
+               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                   <span>
-                     Diferença entre o mais barato e o mais caro:{" "}
+                     <strong className="font-semibold text-slate-700">
+                        {cenarios.length}
+                     </strong>{" "}
+                     {cenarios.length === 1 ? "cenário" : "cenários"}
+                  </span>
+                  <span>
+                     Teto de {ano}:{" "}
                      <strong className="font-semibold text-slate-700 tabular-nums">
-                        {realCurrency(amplitude)}
+                        {teto > 0 ? realCurrency(teto) : "não cadastrado"}
                      </strong>
                   </span>
-               )}
-            </div>
+                  <span title="Pago + previsto do exercício, antes da proposta">
+                     Já comprometido:{" "}
+                     <strong className="font-semibold text-slate-700 tabular-nums">
+                        {realCurrency(comprometido)}
+                     </strong>
+                  </span>
+                  {amplitude > 0 && (
+                     <span>
+                        Diferença entre o mais barato e o mais caro:{" "}
+                        <strong className="font-semibold text-slate-700 tabular-nums">
+                           {realCurrency(amplitude)}
+                        </strong>
+                     </span>
+                  )}
+               </div>
 
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-               {cenarios.map((c, i) => {
-                  const imp = impactos.get(c.localId) ?? IMPACTO_ZERO;
-                  return (
-                     <CenarioResumoCard
-                        key={c.localId}
-                        codigo={cenarioCodigo(i)}
-                        nome={c.nome}
-                        cor={corDoCenario(c.cor)}
-                        militares={c.linhas.length}
-                        impacto={imp}
-                        stats={stats.get(c.localId)}
-                        transbordo={
-                           (anoSeguinteImpactos.get(c.localId) ?? IMPACTO_ZERO)
-                              .total
-                        }
-                        ano={ano}
-                        delta={imp.total - menorTotal}
-                        maisBarato={
-                           cenarios.length > 1 && imp.total === menorTotal
-                        }
-                        ativo={c.localId === cenarioAtivoId}
-                     />
-                  );
-               })}
-            </div>
+               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {cenarios.map((c, i) => {
+                     const imp = impactos.get(c.localId) ?? IMPACTO_ZERO;
+                     return (
+                        <CenarioResumoCard
+                           key={c.localId}
+                           codigo={cenarioCodigo(i)}
+                           nome={c.nome}
+                           cor={corDoCenario(c.cor)}
+                           militares={c.linhas.length}
+                           impacto={imp}
+                           stats={stats.get(c.localId)}
+                           transbordo={
+                              (
+                                 anoSeguinteImpactos.get(c.localId) ??
+                                 IMPACTO_ZERO
+                              ).total
+                           }
+                           ano={ano}
+                           delta={imp.total - menorTotal}
+                           maisBarato={
+                              cenarios.length > 1 && imp.total === menorTotal
+                           }
+                           ativo={c.localId === cenarioAtivoId}
+                        />
+                     );
+                  })}
+               </div>
 
-            <MatrizComposicao
-               cenarios={cenarios}
-               ano={ano}
-               cenarioAtivoId={cenarioAtivoId}
-            />
+               <MatrizComposicao
+                  cenarios={cenarios}
+                  ano={ano}
+                  cenarioAtivoId={cenarioAtivoId}
+               />
 
-            <p className="text-xs leading-4 text-slate-500">
-               {teto > 0
-                  ? `A barra de cada cartão soma o que já está pago e previsto no exercício ao cenário — é o projetado contra o teto.`
-                  : `Nenhum teto cadastrado para ${ano}: a barra mostra a composição do projetado, sem percentual.`}
-            </p>
-         </ModalBody>
-      </Modal>
+               <p className="text-xs leading-4 text-slate-500">
+                  {teto > 0
+                     ? `A barra de cada cartão soma o que já está pago e previsto no exercício ao cenário — é o projetado contra o teto.`
+                     : `Nenhum teto cadastrado para ${ano}: a barra mostra a composição do projetado, sem percentual.`}
+               </p>
+            </DialogBody>
+         </DialogContent>
+      </Dialog>
    );
 }

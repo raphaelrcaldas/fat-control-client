@@ -28,8 +28,12 @@ export interface Comiss {
    doc_enc: string | null;
 }
 
-// Lista de comissionamentos (sem missões)
-export interface ComissList extends Comiss {
+/** O registro sem o militar, que a escrita manda em `user_id`. */
+export type ComissRegistro = Omit<Comiss, "user_id" | "user">;
+
+// Lista de comissionamentos (sem missões). A API manda o militar só em `user`.
+export interface ComissList extends ComissRegistro {
+   user: UserPublic;
    dias_comp: number;
    diarias_comp: number;
    vals_comp: number;
@@ -70,14 +74,8 @@ export interface ComissLog {
 }
 
 // Detalhe de comissionamento (com missões e logs de auditoria)
-export interface ComissWithMiss extends Comiss {
+export interface ComissWithMiss extends ComissList {
    missoes: Missao[];
-   dias_comp: number;
-   diarias_comp: number;
-   vals_comp: number;
-   modulo: boolean;
-   completude: number;
-   missoes_count: number;
    cache_inconsistente: boolean;
    logs: ComissLog[];
 }

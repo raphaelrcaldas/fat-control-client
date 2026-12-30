@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HiOutlinePencil } from "react-icons/hi";
+import { Input } from "@/components/ui/input";
 
 interface InlineNameInputProps {
    value: string;
@@ -9,6 +10,8 @@ interface InlineNameInputProps {
    onCommit: (nome: string) => void;
    ariaLabel: string;
    maxLength?: number;
+   /** Trava no envio: a resposta do salvamento substitui o rascunho. */
+   disabled?: boolean;
 }
 
 /**
@@ -21,6 +24,7 @@ export function InlineNameInput({
    onCommit,
    ariaLabel,
    maxLength = 80,
+   disabled,
 }: InlineNameInputProps) {
    const [editing, setEditing] = useState(false);
    const [text, setText] = useState(value);
@@ -50,23 +54,25 @@ export function InlineNameInput({
          <button
             type="button"
             onClick={() => setEditing(true)}
+            disabled={disabled}
             aria-label={`${ariaLabel}: ${value}. Clique para renomear`}
-            className="focus-visible:ring-primary-500 group inline-flex max-w-full items-center gap-2 rounded text-left focus:outline-none focus-visible:ring-2"
+            className="focus-visible:ring-primary-500 group inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 rounded text-left focus:outline-none focus-visible:ring-2"
          >
-            <span className="truncate text-sm font-semibold text-slate-900">
+            <span className="truncate" title={value}>
                {value}
             </span>
             <HiOutlinePencil
                aria-hidden
-               className="h-3.5 w-3.5 shrink-0 text-slate-500 transition-colors group-hover:text-slate-700 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
+               className="size-3.5 shrink-0 text-slate-500 transition-colors group-hover:text-slate-700"
             />
          </button>
       );
    }
 
    return (
-      <input
+      <Input
          ref={inputRef}
+         disabled={disabled}
          value={text}
          aria-label={ariaLabel}
          maxLength={maxLength}
@@ -84,7 +90,7 @@ export function InlineNameInput({
                setEditing(false);
             }
          }}
-         className="focus:border-primary-500 focus:ring-primary-500 w-full max-w-md rounded border border-slate-300 bg-white px-2 py-1 text-sm font-semibold text-slate-900"
+         className="max-w-md py-0.5 text-base font-semibold"
       />
    );
 }

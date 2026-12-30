@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
+import { HiOutlineUser } from "react-icons/hi";
 import { realCurrency } from "utils/financeiro";
 import { prefereMenosMovimento } from "utils/motion";
 import type { CenarioCor } from "../cenarioPalette";
@@ -126,14 +127,15 @@ export function CenarioChip({
             <span
                aria-hidden
                title={`${militares} ${militares === 1 ? "militar" : "militares"}`}
-               className="rounded-full bg-white px-2 py-0.5 text-xs leading-4 font-semibold text-slate-600 tabular-nums ring-1 ring-slate-200 ring-inset"
+               className="flex items-center gap-1 text-xs font-semibold text-slate-600 tabular-nums"
             >
+               <HiOutlineUser className="size-3.5" />
                {militares}
             </span>
          </span>
 
          {stats.excedeTeto && (
-            <span className="w-fit rounded-full bg-red-50 px-1.5 py-0.5 text-xs leading-4 font-bold text-red-700 uppercase ring-1 ring-red-200 ring-inset">
+            <span className="text-xs leading-4 font-medium text-red-700">
                Excede o teto
             </span>
          )}

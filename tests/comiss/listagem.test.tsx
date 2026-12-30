@@ -54,7 +54,6 @@ import ComissPage from "@/app/(home)/cegep/comiss/page";
 function registro(id: number, nome: string, antiguidade: number): ComissList {
    return {
       id,
-      user_id: id,
       status: "aberto",
       dep: false,
       data_ab: "2026-01-01",

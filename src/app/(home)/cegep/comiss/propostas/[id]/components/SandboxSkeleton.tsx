@@ -3,9 +3,9 @@ import {
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-} from "flowbite-react";
+} from "@/components/ui/table";
 
 const Bar = ({ className = "" }: { className?: string }) => (
    <div className={`animate-pulse rounded bg-slate-200 ${className}`} />
@@ -39,7 +39,7 @@ export function SandboxSkeleton({ rows = 6 }: SandboxSkeletonProps) {
          <span className="sr-only">Carregando proposta…</span>
          <div aria-hidden className="flex flex-col space-y-2">
             {/* Trilho de cenários */}
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
+            <div className="rounded border border-slate-200 bg-white px-3 pt-2 pb-1 shadow-sm md:pb-2">
                <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex gap-2 pb-1">
                      {[0, 1, 2].map((i) => (
@@ -67,23 +67,14 @@ export function SandboxSkeleton({ rows = 6 }: SandboxSkeletonProps) {
                </div>
             </div>
 
-            {/* Cartões de métrica */}
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+            {/* Faixa do orçamento */}
+            <div className="grid grid-cols-1 divide-y divide-slate-200 rounded border border-slate-200 bg-white shadow-sm md:grid-cols-3 md:divide-x md:divide-y-0">
                {[0, 1, 2].map((i) => (
-                  <div
-                     key={i}
-                     className="rounded border border-slate-200 bg-white p-4 shadow-sm"
-                  >
-                     <div className="mb-1.5 flex items-start justify-between">
-                        <FaintBar className="h-3 w-32" />
-                        <FaintBar className="h-4 w-4" />
-                     </div>
-                     {/* Número grande (projetado) + chip do rascunho */}
-                     <div className="flex items-center gap-2">
-                        <Bar className="h-7 w-40" />
-                        <FaintBar className="h-5 w-24" />
-                     </div>
-                     <div className="mt-1 mb-3 flex justify-between">
+                  <div key={i} className="p-3 md:px-4 md:py-3.5">
+                     <FaintBar className="h-4 w-32" />
+                     <Bar className="mt-2 h-7 w-40" />
+                     <FaintBar className="mt-1 h-4 w-24" />
+                     <div className="mt-1 mb-1.5 flex justify-between">
                         <FaintBar className="h-4 w-32" />
                         <FaintBar className="h-4 w-20" />
                      </div>
@@ -106,64 +97,50 @@ export function SandboxSkeleton({ rows = 6 }: SandboxSkeletonProps) {
 
             {/* Tabela de linhas */}
             <div className="overflow-hidden rounded bg-white shadow-sm ring-1 ring-slate-200">
-               <div className="flex items-baseline justify-between border-b border-slate-100 bg-slate-50/50 px-4 py-2.5">
-                  <FaintBar className="h-4 w-20" />
+               <div className="flex items-baseline justify-between border-b border-slate-100 bg-slate-50/50 px-3 py-2.5 md:px-4">
+                  <FaintBar className="h-5 w-24" />
                   <FaintBar className="h-4 w-56" />
                </div>
-               <div className="overflow-x-auto">
-                  <Table
-                     striped
-                     theme={{
-                        root: { base: "text-xs" },
-                        body: { cell: { base: "py-1.5" } },
-                     }}
-                  >
-                     <TableHead>
-                        <TableRow>
-                           {COLUMNS.map((label, i) => (
-                              <TableHeadCell
-                                 key={i}
-                                 className={
-                                    i === 0
-                                       ? "bg-slate-50"
-                                       : "bg-slate-50 text-center"
-                                 }
-                              >
-                                 {label}
-                              </TableHeadCell>
-                           ))}
-                        </TableRow>
-                     </TableHead>
-                     <TableBody className="divide-y divide-slate-200">
-                        {Array.from({ length: rows }).map((_, i) => (
-                           <TableRow key={i} className="bg-white">
-                              <TableCell>
-                                 <Bar className="h-4 w-40" />
-                              </TableCell>
-                              <TableCell>
-                                 <Bar className="mx-auto h-4 w-28" />
-                              </TableCell>
-                              <TableCell>
-                                 <Bar className="mx-auto h-4 w-28" />
-                              </TableCell>
-                              <TableCell>
-                                 <Bar className="mx-auto h-5 w-28 rounded" />
-                              </TableCell>
-                              <TableCell>
-                                 <Bar className="mx-auto h-4 w-24" />
-                              </TableCell>
-                              <TableCell>
-                                 <FaintBar className="mx-auto h-7 w-7" />
-                              </TableCell>
-                           </TableRow>
+               <Table className="max-md:[--cell-px:--spacing(3)]">
+                  <TableHeader>
+                     <TableRow>
+                        {COLUMNS.map((label, i) => (
+                           <TableHead
+                              key={i}
+                              className={i ? "text-center" : undefined}
+                           >
+                              {label}
+                           </TableHead>
                         ))}
-                        <TableRow className="bg-white">
-                           <TableCell colSpan={6} className="p-2">
-                              <div className="h-11 w-full rounded border border-dashed border-slate-200" />
+                     </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-gray-200">
+                     {Array.from({ length: rows }).map((_, i) => (
+                        <TableRow key={i}>
+                           <TableCell className="py-1.5">
+                              <Bar className="h-4 w-28" />
+                           </TableCell>
+                           <TableCell className="py-1.5">
+                              <Bar className="mx-auto h-4 w-28" />
+                           </TableCell>
+                           <TableCell className="py-1.5">
+                              <Bar className="mx-auto h-4 w-28" />
+                           </TableCell>
+                           <TableCell className="py-1.5">
+                              <Bar className="mx-auto h-4 w-20" />
+                           </TableCell>
+                           <TableCell className="py-1.5">
+                              <Bar className="mx-auto h-4 w-24" />
+                           </TableCell>
+                           <TableCell className="py-1.5">
+                              <FaintBar className="mx-auto h-7 w-7" />
                            </TableCell>
                         </TableRow>
-                     </TableBody>
-                  </Table>
+                     ))}
+                  </TableBody>
+               </Table>
+               <div className="border-t border-gray-200 p-2">
+                  <div className="h-10.5 rounded border border-dashed border-slate-200" />
                </div>
             </div>
          </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { realCurrency } from "utils/financeiro";
 import { prefereMenosMovimento } from "utils/motion";
@@ -75,6 +75,21 @@ export function BudgetBar({ total, segments, remainder }: BudgetBarProps) {
       return () => cancelAnimationFrame(frame);
    }, []);
 
+   // Três colunas só quando três valores cabem lado a lado. Medido aqui, e não
+   // com `@container`: no Chromium a legenda sumia de vez em quando (altura 0)
+   // ao montar ou atualizar os cartões do simulador de propostas.
+   const legenda = useRef<HTMLDivElement>(null);
+   const [emColunas, setEmColunas] = useState(false);
+   useLayoutEffect(() => {
+      const el = legenda.current;
+      if (!el || typeof ResizeObserver === "undefined") return;
+      const medir = () => setEmColunas(el.offsetWidth >= 290);
+      medir();
+      const observador = new ResizeObserver(medir);
+      observador.observe(el);
+      return () => observador.disconnect();
+   }, []);
+
    // Estourado o teto, a escala passa a ser o TOTAL PROJETADO. Normalizar pelo
    // teto satura todos os segmentos em 100% e a barra fica cega justamente
    // quando mais importa: não dá para ver *quanto* estourou.
@@ -142,32 +157,36 @@ export function BudgetBar({ total, segments, remainder }: BudgetBarProps) {
             )}
          </div>
 
-         {/* Três colunas só quando três valores cabem lado a lado; em cartão
-             estreito, uma linha por item. */}
-         <div className="@container mt-3">
-            <div className="grid gap-x-2 gap-y-1 @[290px]:grid-cols-3 @[290px]:gap-y-2">
-               {segments
-                  .filter((s) => !s.omitirLegenda)
-                  .map((s) => (
-                     <BudgetLegendItem
-                        key={s.id}
-                        label={s.label}
-                        valor={realCurrency(s.value)}
-                        dotClass={s.dotClass}
-                        textClass={s.textClass}
-                     />
-                  ))}
-
-               {remainder && (
+         <div
+            ref={legenda}
+            className={clsx(
+               "mt-3 grid gap-x-2",
+               emColunas ? "grid-cols-3 gap-y-2" : "gap-y-1"
+            )}
+         >
+            {segments
+               .filter((s) => !s.omitirLegenda)
+               .map((s) => (
                   <BudgetLegendItem
-                     label={remainder.label}
-                     valor={realCurrency(Math.abs(remainder.value))}
-                     dotClass={remainder.dotClass}
-                     textClass={remainder.textClass}
-                     className="@[290px]:col-start-3"
+                     key={s.id}
+                     label={s.label}
+                     valor={realCurrency(s.value)}
+                     dotClass={s.dotClass}
+                     textClass={s.textClass}
+                     emColunas={emColunas}
                   />
-               )}
-            </div>
+               ))}
+
+            {remainder && (
+               <BudgetLegendItem
+                  label={remainder.label}
+                  valor={realCurrency(Math.abs(remainder.value))}
+                  dotClass={remainder.dotClass}
+                  textClass={remainder.textClass}
+                  emColunas={emColunas}
+                  className={emColunas ? "col-start-3" : undefined}
+               />
+            )}
          </div>
       </div>
    );

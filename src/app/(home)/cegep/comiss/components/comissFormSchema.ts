@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type {
    Comiss,
+   ComissRegistro,
    ComissList,
    ComissWithMiss,
 } from "services/routes/cegep/comiss";
@@ -22,10 +23,14 @@ export const CAMPOS_TRAVAVEIS = [
    "valor_aj_fc",
 ] as const;
 
-export const estaTravado = (original: Comiss | undefined, status: string) =>
-   original?.status === "fechado" && status === "fechado";
+export const estaTravado = (
+   original: ComissRegistro | undefined,
+   status: string
+) => original?.status === "fechado" && status === "fechado";
 
-export function valoresIniciais(comiss?: Comiss): ComissFormData {
+export function valoresIniciais(
+   comiss?: ComissList | ComissWithMiss
+): ComissFormData {
    // Fora das opções pede nova escolha; travado, o original segue como veio.
    const quantidade = (valor?: number) =>
       valor !== undefined &&
@@ -53,7 +58,10 @@ export function valoresIniciais(comiss?: Comiss): ComissFormData {
    };
 }
 
-export function paraPedido(form: ComissFormData, original?: Comiss): Comiss {
+export function paraPedido(
+   form: ComissFormData,
+   original?: ComissRegistro
+): Comiss {
    return {
       user_id: form.militar?.id,
       status: form.status,
@@ -88,7 +96,7 @@ export function paraPedido(form: ComissFormData, original?: Comiss): Comiss {
 
 /** `comiss` é o registro atual, com as missões quando é edição. */
 export function comissSchema(
-   original?: Comiss,
+   original?: ComissRegistro,
    comiss?: ComissList | ComissWithMiss
 ) {
    return z

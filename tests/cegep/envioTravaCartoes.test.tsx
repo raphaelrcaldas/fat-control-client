@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Table, TableBody } from "flowbite-react";
+import { Table, TableBody } from "@/components/ui/table";
 
 const abriu = vi.hoisted(() => () => "Janela aberta");
 vi.mock(

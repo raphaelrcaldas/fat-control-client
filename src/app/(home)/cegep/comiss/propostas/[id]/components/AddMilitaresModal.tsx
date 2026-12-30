@@ -1,19 +1,20 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useRef, useState } from "react";
-import {
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Spinner,
-   TextInput,
-} from "flowbite-react";
 import clsx from "clsx";
-import { FaCheckCircle, FaRegCircle, FaSearch } from "react-icons/fa";
+import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
 import { IoMdSearch } from "react-icons/io";
-import { HiExclamationCircle, HiOutlineUserGroup } from "react-icons/hi";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useUserSearch } from "@/hooks/queries";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
@@ -72,6 +73,8 @@ export function AddMilitaresModal({
    );
    const users = data?.items ?? [];
    const loading = isFetching && hasQuery;
+   // A busca traz só os primeiros: quando há mais, a tela diz.
+   const total = data?.total ?? users.length;
 
    function fechar() {
       setQuery("");
@@ -79,35 +82,25 @@ export function AddMilitaresModal({
    }
 
    return (
-      <Modal
-         size="lg"
-         show={show}
-         onClose={fechar}
-         dismissible
-         initialFocus={searchInputRef}
-      >
-         <ModalHeader>
-            <span className="block text-base sm:text-lg">
-               Adicionar militares · {cenarioNome}
-            </span>
-         </ModalHeader>
-         <ModalBody>
-            <div className="space-y-3">
+      <Dialog open={show} onOpenChange={fechar}>
+         <DialogContent initialFocus={searchInputRef}>
+            <DialogHeader>
+               <DialogTitle>Adicionar militares</DialogTitle>
+               <DialogDescription>{cenarioNome}</DialogDescription>
+            </DialogHeader>
+            <DialogBody className="space-y-2 max-md:p-4">
                <div className="relative">
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+                  <Input
                      ref={searchInputRef}
                      icon={IoMdSearch}
+                     aria-label="Buscar militar pelo nome"
                      placeholder="Digite o nome do militar"
                      value={query}
                      onChange={(e) => setQuery(e.target.value)}
                      autoComplete="off"
                   />
                   {loading && (
-                     <div className="absolute inset-y-0 right-3 flex items-center">
-                        <Spinner size="sm" color="primary" />
-                     </div>
+                     <Spinner className="text-primary absolute top-1/2 right-3 -mt-2" />
                   )}
                </div>
 
@@ -120,115 +113,89 @@ export function AddMilitaresModal({
                   />
                )}
 
-               <div className="h-80 overflow-y-auto rounded border border-slate-200 bg-slate-50">
-                  {!podeBuscar ? (
-                     <EmptyState
-                        icon={
-                           <HiExclamationCircle className="size-10 opacity-25" />
-                        }
-                        text="Seu perfil não permite buscar militares"
-                     />
-                  ) : !hasQuery ? (
-                     <EmptyState
-                        icon={<FaSearch className="size-10 opacity-25" />}
-                        text={`Digite ao menos ${MIN_CHARS} letras para buscar`}
-                     />
-                  ) : isError && !data ? (
-                     <EmptyState
-                        icon={
-                           <HiExclamationCircle className="size-10 text-red-400" />
-                        }
-                        text="Erro ao buscar militares. Tente novamente."
-                     />
-                  ) : loading && users.length === 0 ? (
-                     <ResultadosSkeleton />
-                  ) : users.length === 0 ? (
-                     <EmptyState
-                        icon={
-                           <HiExclamationCircle className="size-10 opacity-25" />
-                        }
-                        text="Nenhum militar encontrado com esse nome"
-                     />
-                  ) : (
-                     <div
-                        className={clsx(
-                           "transition-opacity duration-200",
-                           isFetching && "opacity-50"
-                        )}
-                     >
-                        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-500">
-                           <HiOutlineUserGroup className="size-4" />
-                           <span>
-                              {users.length} militar
-                              {users.length !== 1 ? "es" : ""} encontrado
-                              {users.length !== 1 ? "s" : ""}
-                           </span>
-                        </div>
-                        <ul className="divide-y divide-slate-100">
-                           {users.map((user) => {
-                              const selecionado = selecionadosIds.has(user.id);
-                              const buscando = buscandoRemunIds.has(user.id);
-                              return (
-                                 <li key={user.id}>
-                                    <button
-                                       type="button"
-                                       aria-pressed={selecionado}
-                                       aria-busy={buscando}
-                                       // Só o item em voo espera: travar a
-                                       // lista inteira contraria o próprio
-                                       // propósito do modal (adicionar vários)
-                                       // e, se o botão travado for o que tem
-                                       // foco, o `disabled` joga o foco no
-                                       // body e o leitor de tela perde o lugar.
-                                       aria-disabled={buscando}
-                                       onClick={() => {
-                                          if (buscando) return;
-                                          onToggle(user, !selecionado);
-                                       }}
-                                       className={clsx(
-                                          "group flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors",
-                                          buscando && "cursor-wait",
-                                          selecionado
-                                             ? "bg-primary-50"
-                                             : "hover:bg-primary-50/50"
-                                       )}
-                                    >
-                                       {buscando ? (
-                                          <>
-                                             <Spinner
-                                                size="sm"
-                                                color="primary"
-                                                className="size-4 shrink-0"
-                                             />
-                                             <span className="sr-only">
-                                                Buscando remuneração
-                                             </span>
-                                          </>
-                                       ) : selecionado ? (
-                                          <FaCheckCircle className="text-primary-600 size-4 shrink-0" />
-                                       ) : (
-                                          <FaRegCircle className="size-4 shrink-0 text-slate-300" />
-                                       )}
-                                       <span className="group-hover:text-primary-900 flex-1 text-xs font-medium text-slate-700 uppercase">
-                                          {user.p_g} {user.quadro} {user.esp}{" "}
-                                          {user.nome_guerra}
-                                       </span>
-                                       {conflitosIds.has(user.id) && (
-                                          <span
-                                             title="Já possui comissionamento aberto"
-                                             className="rounded-full bg-amber-100 px-2 py-0.5 text-xs leading-4 font-bold tracking-wide text-amber-800 uppercase"
-                                          >
-                                             Comiss. aberto
+               {!podeBuscar ? (
+                  <Aviso>Seu perfil não permite buscar militares</Aviso>
+               ) : !hasQuery ? (
+                  <Aviso>Digite ao menos {MIN_CHARS} letras</Aviso>
+               ) : isError && !data ? (
+                  <Aviso erro>Erro ao buscar militares. Tente novamente.</Aviso>
+               ) : loading && users.length === 0 ? (
+                  <ResultadosSkeleton />
+               ) : users.length === 0 ? (
+                  <Aviso>Nenhum militar encontrado com esse nome</Aviso>
+               ) : (
+                  <div
+                     className={clsx(
+                        "space-y-2 transition-opacity duration-200",
+                        isFetching && "opacity-50"
+                     )}
+                  >
+                     <p role="status" className="text-xs text-slate-500">
+                        {total > users.length
+                           ? `Mostrando ${users.length} de ${total} militares. Refine a busca para ver os demais.`
+                           : users.length === 1
+                             ? "1 militar encontrado"
+                             : `${users.length} militares encontrados`}
+                     </p>
+                     <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto border-y border-slate-100">
+                        {users.map((user) => {
+                           const selecionado = selecionadosIds.has(user.id);
+                           const buscando = buscandoRemunIds.has(user.id);
+                           return (
+                              <li key={user.id}>
+                                 <button
+                                    type="button"
+                                    aria-pressed={selecionado}
+                                    aria-busy={buscando}
+                                    // Só o item em voo espera, e sem `disabled`,
+                                    // que jogaria o foco no body.
+                                    aria-disabled={buscando}
+                                    onClick={() => {
+                                       if (buscando) return;
+                                       onToggle(user, !selecionado);
+                                    }}
+                                    className={clsx(
+                                       "focus-visible:ring-primary flex w-full items-center gap-3 px-1 py-2.5 text-left transition-colors ring-inset hover:bg-slate-50 focus:outline-none focus-visible:ring-2",
+                                       buscando && "cursor-wait"
+                                    )}
+                                 >
+                                    {buscando ? (
+                                       <>
+                                          <Spinner className="text-primary" />
+                                          <span className="sr-only">
+                                             Buscando remuneração
                                           </span>
-                                       )}
-                                    </button>
-                                 </li>
-                              );
-                           })}
-                        </ul>
-                     </div>
-                  )}
-               </div>
+                                       </>
+                                    ) : selecionado ? (
+                                       <FaCheckCircle
+                                          aria-hidden
+                                          className="text-primary-600 size-4 shrink-0"
+                                       />
+                                    ) : (
+                                       <FaRegCircle
+                                          aria-hidden
+                                          className="size-4 shrink-0 text-slate-300"
+                                       />
+                                    )}
+                                    <span className="flex-1 text-xs font-medium text-slate-700 uppercase">
+                                       {user.p_g} {user.quadro} {user.esp}{" "}
+                                       {user.nome_guerra}
+                                    </span>
+                                    {conflitosIds.has(user.id) && (
+                                       <span
+                                          title="Já possui comissionamento aberto"
+                                          className="shrink-0 text-xs font-medium text-amber-700"
+                                       >
+                                          Comiss. aberto
+                                       </span>
+                                    )}
+                                 </button>
+                              </li>
+                           );
+                        })}
+                     </ul>
+                  </div>
+               )}
 
                {conflitosIndisponiveis && (
                   <p role="status" className="text-xs text-red-700">
@@ -243,9 +210,9 @@ export function AddMilitaresModal({
                   linhas nascem com a remuneração cadastrada do militar — ajuste
                   valores e exercícios clicando na linha da tabela.
                </p>
-            </div>
-         </ModalBody>
-      </Modal>
+            </DialogBody>
+         </DialogContent>
+      </Dialog>
    );
 }
 
@@ -256,18 +223,15 @@ function ResultadosSkeleton() {
    return (
       <div role="status">
          <span className="sr-only">Buscando militares…</span>
-         <div aria-hidden>
-            <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2">
-               <div className="size-4 animate-pulse rounded-full bg-slate-200" />
-               <div className="h-3 w-32 animate-pulse rounded bg-slate-200" />
-            </div>
-            <ul className="divide-y divide-slate-100">
+         <div aria-hidden className="space-y-2">
+            <div className="h-4 w-32 animate-pulse rounded bg-slate-200" />
+            <ul className="divide-y divide-slate-100 border-y border-slate-100">
                {SKELETON_WIDTHS.map((w, i) => (
-                  <li key={i} className="flex items-center gap-3 px-3.5 py-2.5">
+                  <li key={i} className="flex items-center gap-3 px-1 py-2.5">
                      <div className="size-4 shrink-0 animate-pulse rounded-full bg-slate-200" />
                      <div
                         className={clsx(
-                           "h-3.5 animate-pulse rounded bg-slate-200",
+                           "h-4 animate-pulse rounded bg-slate-200",
                            w
                         )}
                      />
@@ -279,11 +243,21 @@ function ResultadosSkeleton() {
    );
 }
 
-function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
+function Aviso({
+   erro,
+   children,
+}: {
+   erro?: boolean;
+   children: React.ReactNode;
+}) {
    return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-slate-500">
-         {icon}
-         <span className="text-xs">{text}</span>
-      </div>
+      <p
+         className={clsx(
+            "py-3 text-center text-xs",
+            erro ? "text-red-700" : "text-slate-500"
+         )}
+      >
+         {children}
+      </p>
    );
 }
