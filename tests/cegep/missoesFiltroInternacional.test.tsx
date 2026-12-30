@@ -53,6 +53,12 @@ const seletor = () =>
 const ultimaBusca = () => consultas.missoes.mock.calls.at(-1)![0];
 
 beforeEach(() => {
+   // O jsdom não implementa `matchMedia`, que `useAbaixoDe` lê: desktop.
+   window.matchMedia = (() => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+   })) as unknown as typeof window.matchMedia;
    reiniciar();
    window.localStorage.clear();
    consultas.missoes.mockReturnValue({

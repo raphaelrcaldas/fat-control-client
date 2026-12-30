@@ -51,3 +51,13 @@ const DEFAULT_CONFIG: SituacaoConfig = {
 export function getSituacaoConfig(sit: string): SituacaoConfig {
    return SITUACAO_CONFIGS[sit] ?? DEFAULT_CONFIG;
 }
+
+/** Selo de linha das listas de missão: militar, cidade e "+N". */
+export const SELO =
+   "relative inline-flex h-5 max-w-full shrink-0 items-center rounded border px-1.5 text-xs font-medium whitespace-nowrap";
+
+/** Nome de guerra só com as iniciais maiúsculas, venha como vier do cadastro. */
+export const nomeMilitar = (nomeGuerra: string) =>
+   nomeGuerra
+      .toLowerCase()
+      .replace(/(^|[\s-])\S/g, (inicial) => inicial.toUpperCase());

@@ -74,10 +74,15 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 vi.mock("@/app/(home)/cegep/missoes/configuracoes/configPage", () => ({
-   ConfigPage: () => null,
+   ConfigPage: () => <p>configurações montadas</p>,
 }));
 vi.mock("@/app/(home)/cegep/missoes/calculadora/calculadoraPage", () => ({
-   CalculadoraPage: () => null,
+   CalculadoraPage: () => (
+      <label>
+         calculadora montada
+         <input defaultValue="" />
+      </label>
+   ),
 }));
 
 import MissPage from "@/app/(home)/cegep/missoes/page";
@@ -203,7 +208,8 @@ describe("cegep/missoes — só a aba visível fica montada", () => {
       await comitarEAguardar();
       expect(document.getElementById("pg-n-ordem")).not.toBeNull();
       // Inativos mas montados: as abas sem filtro na URL.
-      expect(screen.getAllByRole("tabpanel", { hidden: true })).toHaveLength(4);
+      expect(screen.getByText("calculadora montada")).not.toBeNull();
+      expect(screen.getByText("configurações montadas")).not.toBeNull();
    });
 });
 
@@ -273,6 +279,39 @@ describe("cegep/missoes — URL que muda por fora", () => {
       expect(screen.queryByText("Carregando pagamentos…")).toBeNull();
       // O sincronismo não escreve na URL.
       expect(escritas).toHaveLength(0);
+   });
+
+   it("o que foi preenchido na Calculadora sobrevive à ida e volta", async () => {
+      render(<MissPage />);
+      await aba("Calculadora");
+      await comitarEAguardar();
+      const campo = () =>
+         screen.getByLabelText("calculadora montada") as HTMLInputElement;
+      fireEvent.change(campo(), { target: { value: "3" } });
+
+      await aba("Registros");
+      await comitarEAguardar();
+      await aba("Calculadora");
+      await comitarEAguardar();
+
+      expect(campo().value).toBe("3");
+   });
+
+   it("voltar/avançar depois de trocar pelo clique: a aba segue a URL nos dois sentidos", async () => {
+      render(<MissPage />);
+      await aba("Pagamentos");
+      await comitarEAguardar();
+      const selecionada = () =>
+         screen.getByRole("tab", { selected: true }).textContent;
+
+      await act(async () => irPara(""));
+      expect(selecionada()).toBe("Registros");
+      expect(document.getElementById("reg-n-ordem")).not.toBeNull();
+
+      await act(async () => irPara("tab=pagamentos"));
+      expect(selecionada()).toBe("Pagamentos");
+      expect(document.getElementById("pg-n-ordem")).not.toBeNull();
+      expect(escritas).toHaveLength(1);
    });
 });
 

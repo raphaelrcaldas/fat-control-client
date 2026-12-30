@@ -2,7 +2,7 @@ import { memo, useState } from "react";
 import clsx from "clsx";
 import { UserMission } from "services/routes/cegep/missoes";
 import { FormMilitar } from "./formMilitar";
-import { getSituacaoConfig } from "../../useSituacaoConfig";
+import { getSituacaoConfig, nomeMilitar, SELO } from "../../useSituacaoConfig";
 
 export const MissionMilitar = memo(function MissionMilitar({
    userMis,
@@ -27,6 +27,30 @@ export const MissionMilitar = memo(function MissionMilitar({
       }
    }
 
+   // Listas (cartão e tabela): só o selo. A situação vai também no `title` e
+   // para o leitor de tela, que a cor sozinha não informa.
+   if (simple) {
+      const nome = nomeMilitar(userMis.user.nome_guerra);
+      return (
+         <span
+            className={clsx(
+               SELO,
+               config.bgColor,
+               config.borderColor,
+               config.textColor
+            )}
+            title={[`${userMis.p_g.toUpperCase()} ${nome}`, config.label]
+               .filter(Boolean)
+               .join(" · ")}
+         >
+            <span className="truncate">
+               <span className="font-bold uppercase">{userMis.p_g}</span> {nome}
+            </span>
+            {config.label && <span className="sr-only">, {config.label}</span>}
+         </span>
+      );
+   }
+
    return (
       <>
          <div
@@ -45,17 +69,15 @@ export const MissionMilitar = memo(function MissionMilitar({
          >
             {/* Informações do militar */}
             <div className="flex min-w-0 flex-1 gap-1">
-               {!simple && (
-                  <span
-                     className={clsx(
-                        "rounded-md px-2 py-0.5 text-xs font-semibold uppercase",
-                        config.badgeColor,
-                        "text-white"
-                     )}
-                  >
-                     {userMis.sit}
-                  </span>
-               )}
+               <span
+                  className={clsx(
+                     "rounded-md px-2 py-0.5 text-xs font-semibold uppercase",
+                     config.badgeColor,
+                     "text-white"
+                  )}
+               >
+                  {userMis.sit}
+               </span>
                <div
                   className={clsx(
                      "flex min-w-0 items-center gap-1 text-xs font-medium uppercase",

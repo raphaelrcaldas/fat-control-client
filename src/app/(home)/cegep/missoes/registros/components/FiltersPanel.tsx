@@ -1,36 +1,74 @@
 "use client";
 
-import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { Label, Select, TextInput } from "flowbite-react";
+import { useRef, type ReactNode } from "react";
 import clsx from "clsx";
-import {
-   HiDocumentText,
-   HiHashtag,
-   HiClipboardList,
-   HiUser,
-   HiLocationMarker,
-   HiCalendar,
-   HiTag,
-} from "react-icons/hi";
+import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
+import { Button } from "@/components/ui/button";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
 import {
    FiltroInternacional,
    RegistrosFilters,
 } from "../hooks/useRegistrosFilters";
-import { StaleNotice } from "@/components/ui/StaleNotice";
 
 /** `id` do painel: o botão que o abre e fecha aponta para ele (`aria-controls`). */
 export const PAINEL_FILTROS_ID = "registros-filtros-painel";
 
 type Props = {
    filters: RegistrosFilters;
+   /** Painel recolhível aberto (telas largas). */
    show: boolean;
+   /** Com ela (abaixo de `lg`), os campos vão para uma janela. */
+   janela?: {
+      aberta: boolean;
+      fechar: () => void;
+      /** Botão que a fecha: "Ver 37 missões". */
+      resultado: string;
+   };
 };
 
-export function FiltersPanel({ filters, show }: Props) {
+const ROTULO = "block text-xs font-medium text-slate-700";
+
+function Campo({
+   rotulo,
+   htmlFor,
+   className,
+   children,
+}: {
+   rotulo: ReactNode;
+   /** Sem ele o controle não é campo nativo e leva o próprio nome. */
+   htmlFor?: string;
+   className?: string;
+   children: ReactNode;
+}) {
+   const Rotulo = htmlFor ? "label" : "span";
+   return (
+      <div className={clsx("min-w-0 space-y-1", className)}>
+         <Rotulo
+            htmlFor={htmlFor}
+            aria-hidden={htmlFor ? undefined : true}
+            className={ROTULO}
+         >
+            {rotulo}
+         </Rotulo>
+         {children}
+      </div>
+   );
+}
+
+export function FiltersPanel({ filters, show, janela }: Props) {
    const {
       data: etiquetasDisponiveis = [],
       isError: erroEtiquetas,
@@ -56,226 +94,204 @@ export function FiltersPanel({ filters, show }: Props) {
       commitDataInicio,
       commitDataFim,
       toggleEtiqueta,
+      hasActiveFilters,
+      clearFilters,
    } = filters;
+   const verRef = useRef<HTMLButtonElement>(null);
+   // Na janela, de duas colunas, estes dois tomam a linha toda.
+   const linhaToda = janela ? "col-span-2" : undefined;
+
+   const campos = (
+      <>
+         <div
+            className={clsx(
+               "grid gap-3",
+               janela ? "grid-cols-2" : "grid-cols-4 xl:grid-cols-8"
+            )}
+         >
+            <Campo rotulo="Tipo da Ordem">
+               <MultiSelect
+                  ariaLabel="Tipo da Ordem"
+                  options={[
+                     { value: "om", label: "Missão" },
+                     { value: "os", label: "Serviço" },
+                  ]}
+                  selected={tipoDocExibido}
+                  onChange={setTipoDoc}
+                  placeholder="Todos"
+                  sizing="sm"
+               />
+            </Campo>
+            <Campo rotulo="Nº da Ordem" htmlFor="reg-n-ordem">
+               <Input
+                  id="reg-n-ordem"
+                  inputMode="numeric"
+                  value={localNDoc}
+                  // Filtra o valor, e não a tecla: colar, atalhos e navegação
+                  // seguem funcionando.
+                  onChange={(e) => {
+                     const campo = e.target;
+                     const digitado = campo.value;
+                     const digitos = digitado.replace(/\D/g, "");
+                     if (digitos !== digitado) {
+                        // Reescrito aqui, com o cursor no lugar: deixado para o
+                        // React, ele iria para o fim.
+                        const cursor = digitado
+                           .slice(0, campo.selectionStart ?? digitado.length)
+                           .replace(/\D/g, "").length;
+                        campo.value = digitos;
+                        campo.setSelectionRange(cursor, cursor);
+                     }
+                     handleNDocChange(digitos);
+                  }}
+                  placeholder="Número"
+               />
+            </Campo>
+            <Campo rotulo="Tipo de Missão">
+               <MultiSelect
+                  ariaLabel="Tipo de Missão"
+                  options={[
+                     { value: "tal", label: "TAL" },
+                     { value: "adm", label: "ADM" },
+                     { value: "opr", label: "OPR" },
+                  ]}
+                  selected={tipoExibido}
+                  onChange={setSelectedTipo}
+                  placeholder="Todos"
+                  sizing="sm"
+               />
+            </Campo>
+            <Campo rotulo="Militar" htmlFor="reg-militar">
+               <Input
+                  id="reg-militar"
+                  value={localUserSearch}
+                  onChange={(e) => handleUserSearchChange(e.target.value)}
+                  placeholder="Nome de guerra"
+               />
+            </Campo>
+            <Campo rotulo="Cidade" htmlFor="reg-cidade" className={linhaToda}>
+               <Input
+                  id="reg-cidade"
+                  value={localCitySearch}
+                  onChange={(e) => handleCitySearchChange(e.target.value)}
+                  placeholder="Município"
+               />
+            </Campo>
+            <Campo rotulo="Afastamento" htmlFor="reg-afastamento">
+               <DateFilterInput
+                  id="reg-afastamento"
+                  value={dataInicioExibida}
+                  onCommit={commitDataInicio}
+               />
+            </Campo>
+            <Campo rotulo="Regresso" htmlFor="reg-regresso">
+               <DateFilterInput
+                  id="reg-regresso"
+                  value={dataFimExibida}
+                  onCommit={commitDataFim}
+               />
+            </Campo>
+            <Campo
+               rotulo={
+                  <>
+                     <span aria-hidden>🌎</span> Internacional
+                  </>
+               }
+               htmlFor="reg-internacional"
+               className={linhaToda}
+            >
+               <NativeSelect
+                  id="reg-internacional"
+                  value={internacionalExibido}
+                  onChange={(e) =>
+                     setInternacional(e.target.value as FiltroInternacional)
+                  }
+               >
+                  <option value="">Todas</option>
+                  <option value="sim">Sim</option>
+                  <option value="nao">Não</option>
+               </NativeSelect>
+            </Campo>
+         </div>
+
+         {/* Sem a lista por falha de carga, diz por quê em vez de sumir como se
+             não houvesse etiquetas. */}
+         {erroEtiquetas && etiquetasDisponiveis.length === 0 && (
+            <StaleNotice
+               role="alert"
+               className="mt-3"
+               message="Não foi possível carregar as etiquetas"
+               onRetry={() => recarregarEtiquetas()}
+               retrying={buscandoEtiquetas}
+            />
+         )}
+         {etiquetasDisponiveis.length > 0 && (
+            <div
+               role="group"
+               aria-label="Filtrar por etiquetas"
+               className="mt-3 flex flex-wrap items-center gap-2"
+            >
+               <span aria-hidden className={ROTULO}>
+                  Etiquetas
+               </span>
+               {etiquetasDisponiveis.map((etiqueta, index) => (
+                  <EtiquetaChip
+                     key={etiqueta.id ?? `etiqueta-${index}`}
+                     etiqueta={etiqueta}
+                     selected={etiquetasExibidas.includes(etiqueta.id!)}
+                     onToggle={() => toggleEtiqueta(etiqueta.id!)}
+                  />
+               ))}
+            </div>
+         )}
+      </>
+   );
+
+   if (janela) {
+      return (
+         <Dialog
+            open={janela.aberta}
+            onOpenChange={(aberta) => !aberta && janela.fechar()}
+         >
+            <DialogContent>
+               <DialogHeader>
+                  <DialogTitle>Filtros</DialogTitle>
+               </DialogHeader>
+               <DialogBody>{campos}</DialogBody>
+               <DialogFooter>
+                  <Button
+                     variant="outline"
+                     size="sm"
+                     disabled={!hasActiveFilters}
+                     onClick={() => {
+                        clearFilters();
+                        // O botão se desabilita: sem isto o foco cairia fora.
+                        verRef.current?.focus();
+                     }}
+                  >
+                     Limpar
+                  </Button>
+                  <Button ref={verRef} size="sm" onClick={janela.fechar}>
+                     {janela.resultado}
+                  </Button>
+               </DialogFooter>
+            </DialogContent>
+         </Dialog>
+      );
+   }
 
    return (
-      /* Painel colapsável (transição grid-rows, igual Pagamentos) */
+      // Painel colapsável (transição grid-rows, igual Pagamentos).
       <section
          id={PAINEL_FILTROS_ID}
          inert={!show}
          className={clsx(
-            "order-2 grid shrink-0 transition-[grid-template-rows] duration-300 ease-in-out",
+            "grid shrink-0 transition-[grid-template-rows] duration-300 ease-in-out",
             show ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
          )}
       >
          <div className="overflow-hidden">
-            <div className="rounded border border-slate-200 bg-white px-4 py-3">
-               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
-                  {/* Tipo da Ordem */}
-                  <div>
-                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
-                        <HiDocumentText className="text-gray-500" />
-                        Tipo da Ordem
-                     </Label>
-                     <MultiSelect
-                        options={[
-                           { value: "om", label: "Missão" },
-                           { value: "os", label: "Serviço" },
-                        ]}
-                        selected={tipoDocExibido}
-                        onChange={setTipoDoc}
-                        placeholder="Selecione..."
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Nº da Ordem */}
-                  <div>
-                     <Label
-                        htmlFor="reg-n-ordem"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiHashtag className="text-gray-500" />
-                        Nº da Ordem
-                     </Label>
-                     <TextInput
-                        id="reg-n-ordem"
-                        type="text"
-                        value={localNDoc}
-                        onChange={(e) => handleNDocChange(e.target.value)}
-                        onKeyDown={(e) => {
-                           if (!(
-                              (e.key >= "0" && e.key <= "9") ||
-                              [
-                                 "Backspace",
-                                 "Tab",
-                                 "Delete",
-                                 "ArrowLeft",
-                                 "ArrowRight",
-                              ].includes(e.key)
-                           )) {
-                              e.preventDefault();
-                           }
-                        }}
-                        placeholder="Número"
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                     />
-                  </div>
-
-                  {/* Tipo de Missão */}
-                  <div>
-                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
-                        <HiClipboardList className="text-gray-500" />
-                        Tipo de Missão
-                     </Label>
-                     <MultiSelect
-                        options={[
-                           { value: "tal", label: "TAL" },
-                           { value: "adm", label: "ADM" },
-                           { value: "opr", label: "OPR" },
-                        ]}
-                        selected={tipoExibido}
-                        onChange={setSelectedTipo}
-                        placeholder="Selecione..."
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Militar */}
-                  <div>
-                     <Label
-                        htmlFor="reg-militar"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiUser className="text-gray-500" />
-                        Militar
-                     </Label>
-                     <TextInput
-                        id="reg-militar"
-                        type="text"
-                        value={localUserSearch}
-                        onChange={(e) => handleUserSearchChange(e.target.value)}
-                        placeholder="Nome de guerra"
-                        theme={CAMPO_COMPACTO}
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Cidade */}
-                  <div>
-                     <Label
-                        htmlFor="reg-cidade"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiLocationMarker className="text-gray-500" />
-                        Cidade
-                     </Label>
-                     <TextInput
-                        id="reg-cidade"
-                        type="text"
-                        value={localCitySearch}
-                        onChange={(e) => handleCitySearchChange(e.target.value)}
-                        placeholder="Município"
-                        theme={CAMPO_COMPACTO}
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Data Afastamento */}
-                  <div>
-                     <Label
-                        htmlFor="reg-afastamento"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiCalendar className="text-gray-500" />
-                        Afastamento
-                     </Label>
-                     <DateFilterInput
-                        id="reg-afastamento"
-                        value={dataInicioExibida}
-                        onCommit={commitDataInicio}
-                     />
-                  </div>
-
-                  {/* Data Regresso */}
-                  <div>
-                     <Label
-                        htmlFor="reg-regresso"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiCalendar className="text-gray-500" />
-                        Regresso
-                     </Label>
-                     <DateFilterInput
-                        id="reg-regresso"
-                        value={dataFimExibida}
-                        onCommit={commitDataFim}
-                     />
-                  </div>
-
-                  {/* Internacional */}
-                  <div>
-                     <Label
-                        htmlFor="reg-internacional"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <span aria-hidden>🌎</span>
-                        Internacional
-                     </Label>
-                     <Select
-                        id="reg-internacional"
-                        theme={CAMPO_COMPACTO}
-                        value={internacionalExibido}
-                        onChange={(e) =>
-                           setInternacional(
-                              e.target.value as FiltroInternacional
-                           )
-                        }
-                        sizing="sm"
-                     >
-                        <option value="">Todas</option>
-                        <option value="sim">Sim</option>
-                        <option value="nao">Não</option>
-                     </Select>
-                  </div>
-               </div>
-
-               {/* Multi-select Etiquetas. Sem a lista por falha de carga, diz
-                   por quê em vez de sumir como se não houvesse etiquetas. */}
-               {erroEtiquetas && etiquetasDisponiveis.length === 0 && (
-                  <StaleNotice
-                     role="alert"
-                     className="mt-4"
-                     message="Não foi possível carregar as etiquetas"
-                     onRetry={() => recarregarEtiquetas()}
-                     retrying={buscandoEtiquetas}
-                  />
-               )}
-               {etiquetasDisponiveis.length > 0 && (
-                  <div className="mt-3 border-t border-slate-200 pt-3">
-                     <Label className="mb-2 flex items-center gap-1.5 text-xs text-gray-600">
-                        <HiTag className="text-gray-500" />
-                        Filtrar por Etiquetas
-                     </Label>
-                     <div className="flex flex-wrap gap-2">
-                        {etiquetasDisponiveis.map((etiqueta, index) => {
-                           const isSelected = etiquetasExibidas.includes(
-                              etiqueta.id!
-                           );
-                           return (
-                              <EtiquetaChip
-                                 key={etiqueta.id ?? `etiqueta-${index}`}
-                                 etiqueta={etiqueta}
-                                 selected={isSelected}
-                                 onToggle={() => toggleEtiqueta(etiqueta.id!)}
-                              />
-                           );
-                        })}
-                     </div>
-                  </div>
-               )}
-            </div>
+            <div className="px-3 pt-3 pb-1">{campos}</div>
          </div>
       </section>
    );

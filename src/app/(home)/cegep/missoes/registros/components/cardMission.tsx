@@ -1,59 +1,61 @@
-import { memo, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { Missao } from "services/routes/cegep/missoes";
+import { memo } from "react";
+import Link from "next/link";
 import clsx from "clsx";
+import { HiDocumentText } from "react-icons/hi2";
+import { Missao } from "services/routes/cegep/missoes";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { formatNaiveDateTime, formatDayMonthShort } from "utils/dateHandler";
-import { MdDescription } from "react-icons/md";
-import { HiDocumentText } from "react-icons/hi2";
 import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
+import { useAbrirMissao } from "./useAbrirMissao";
 
 export const CardMission = memo(function CardMission({
    missao,
 }: {
    missao: Missao;
 }) {
-   const router = useRouter();
-
+   const { linkRef, abrir } = useAbrirMissao();
    const etiquetas = missao.etiquetas || [];
-
-   const { ini, fim } = useMemo(
-      () => ({
-         ini: formatNaiveDateTime(missao.afast),
-         fim: formatNaiveDateTime(missao.regres),
-      }),
-      [missao.afast, missao.regres]
-   );
+   const om = missao.tipo_doc === "om";
 
    return (
-      <div className="relative w-full rounded border border-slate-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow">
-         {/* Etiquetas no topo do card (somente exibição) */}
+      // Abaixo de `lg` (uma coluna) o cartão usa a largura toda, e uma faixa
+      // separa um do outro.
+      <article className="min-w-0 bg-white p-3 max-lg:border-b-8 max-lg:border-slate-100 lg:rounded lg:border lg:border-slate-200">
          {etiquetas.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3">
+            <div className="mb-2 flex flex-wrap gap-1.5">
                {etiquetas.map((etiqueta) => (
-                  <EtiquetaChip key={etiqueta.id} etiqueta={etiqueta} />
+                  <EtiquetaChip
+                     key={etiqueta.id}
+                     etiqueta={etiqueta}
+                     size="sm"
+                     className="h-5 text-xs!"
+                  />
                ))}
             </div>
          )}
 
-         {/* Header com documento - CLICÁVEL */}
          <div
-            className="-m-2 mb-1 flex cursor-pointer items-center gap-3 rounded p-2 transition-colors hover:bg-gray-100"
-            onClick={() => router.push(`/cegep/missoes/${missao.id}`)}
-            title="Clique para ver detalhes da missão"
+            className="-m-1 flex cursor-pointer items-center gap-3 rounded p-1 hover:bg-slate-50"
+            onClick={abrir}
          >
-            <div
-               className={clsx("rounded-md p-2", {
-                  "bg-blue-600": missao.tipo_doc == "om",
-                  "bg-orange-600": missao.tipo_doc == "os",
-               })}
+            <span
+               className={clsx(
+                  "grid size-9 shrink-0 place-items-center rounded-md text-white",
+                  om ? "bg-blue-600" : "bg-orange-600"
+               )}
             >
-               <HiDocumentText className="text-base text-white" />
-            </div>
+               <HiDocumentText aria-hidden className="size-5" />
+            </span>
             <div className="min-w-0 flex-1">
                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-gray-800 uppercase">
-                     {missao.tipo_doc} {missao.n_doc}
+                  <h3 className="text-sm font-bold text-slate-900 uppercase">
+                     <Link
+                        ref={linkRef}
+                        href={`/cegep/missoes/${missao.id}`}
+                        className="focus-visible:outline-primary-600 inline-flex min-h-6 items-center rounded uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+                     >
+                        {missao.tipo_doc} {missao.n_doc}
+                     </Link>
                   </h3>
                   {missao.internacional && (
                      <span
@@ -67,126 +69,81 @@ export const CardMission = memo(function CardMission({
                   )}
                </div>
                {missao.desc && (
-                  <p className="text-xs font-medium text-gray-600 uppercase">
+                  <p className="text-xs font-medium wrap-anywhere text-slate-600 uppercase">
                      {missao.desc}
                   </p>
                )}
             </div>
          </div>
 
-         <div className="flex flex-col gap-3">
-            {/* Observações */}
-            {missao.obs && (
-               <div
-                  className={clsx("flex items-start gap-2 rounded border p-3", {
-                     "border-blue-200 bg-blue-50": missao.tipo_doc == "om",
-                     "border-orange-200 bg-orange-50": missao.tipo_doc == "os",
-                  })}
-               >
-                  <MdDescription
-                     className={clsx("mt-0.5 shrink-0 text-sm", {
-                        "text-blue-600": missao.tipo_doc == "om",
-                        "text-orange-600": missao.tipo_doc == "os",
-                     })}
-                  />
-                  <p className="text-xs text-gray-700 uppercase">
-                     {missao.obs}
-                  </p>
-               </div>
-            )}
-
-            {/* Datas de afastamento e regresso */}
-            <div className="flex flex-col gap-2">
-               <div className="flex items-center justify-between rounded border border-slate-200 bg-white p-2 shadow-sm">
-                  <div className="flex items-center gap-3">
-                     <div className="flex flex-col">
-                        <span className="text-xs font-medium text-gray-500 uppercase">
-                           Afastamento
-                        </span>
-                        <span className="font-mono text-xs text-gray-800">
-                           {ini}
-                        </span>
-                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                     <span className="text-base text-gray-400">&rarr;</span>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                     <div className="flex flex-col items-end">
-                        <span className="text-xs font-medium text-gray-500 uppercase">
-                           Regresso
-                        </span>
-                        <span className="font-mono text-xs text-gray-800">
-                           {fim}
-                        </span>
-                     </div>
-                  </div>
-               </div>
-            </div>
-
-            {/* Pernoites */}
-            {missao.pernoites.length > 0 && (
-               <div className="flex flex-col gap-1.5">
-                  {missao.pernoites.map((pnt) => (
-                     <PernoiteCardMis key={pnt.id} pnt={pnt} />
-                  ))}
-               </div>
-            )}
-
-            {/* Militares */}
-            {missao.users.length > 0 && (
-               <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-1.5">
-                     {missao.users.map((user) => (
-                        <MissionMilitar
-                           key={user.id}
-                           userMis={user}
-                           simple={true}
-                        />
-                     ))}
-                  </div>
-               </div>
-            )}
-         </div>
-      </div>
-   );
-});
-
-const PernoiteCardMis = memo(function PernoiteCardMis({ pnt }: { pnt: any }) {
-   const { dataIni, dataFim } = useMemo(
-      () => ({
-         dataIni: formatDayMonthShort(pnt.data_ini),
-         dataFim: formatDayMonthShort(pnt.data_fim),
-      }),
-      [pnt.data_ini, pnt.data_fim]
-   );
-
-   return (
-      <div className="flex items-center gap-3 rounded border border-slate-200 bg-white p-1">
-         {/* Datas */}
-         <div className="flex items-center gap-2 truncate pl-1">
-            <div className="flex items-center gap-1.5">
-               <span className="font-mono text-xs text-gray-700">
-                  {dataIni}
-               </span>
-               <span className="text-xs text-gray-400">&rarr;</span>
-               <span className="font-mono text-xs text-gray-700">
-                  {dataFim}
-               </span>
-            </div>
-         </div>
-
-         {/* Localização */}
-         <div className="flex flex-1 items-center gap-1.5 truncate">
-            <span
-               className="truncate text-xs font-medium text-gray-800 uppercase"
-               title={`${pnt.cidade.nome}-${pnt.cidade.uf}`}
+         {missao.obs && (
+            <p
+               className={clsx(
+                  "mt-2 border-l-2 pl-2 text-xs wrap-anywhere text-slate-700 uppercase",
+                  om ? "border-blue-500" : "border-orange-500"
+               )}
             >
-               {pnt.cidade.nome}-{pnt.cidade.uf}
+               {missao.obs}
+            </p>
+         )}
+
+         <div className="mt-2 flex items-center justify-between gap-2 border-y border-slate-100 py-1.5">
+            <Data rotulo="Afastamento" valor={missao.afast} />
+            <span aria-hidden className="text-slate-400">
+               &rarr;
             </span>
+            <Data rotulo="Regresso" valor={missao.regres} fim />
          </div>
-      </div>
+
+         {missao.pernoites.length > 0 && (
+            <ul className="divide-y divide-slate-100 border-b border-slate-100">
+               {missao.pernoites.map((pnt) => (
+                  <li key={pnt.id} className="flex items-center gap-3 py-1">
+                     <span className="shrink-0 font-mono text-xs text-slate-600 tabular-nums">
+                        {formatDayMonthShort(pnt.data_ini)} &rarr;{" "}
+                        {formatDayMonthShort(pnt.data_fim)}
+                     </span>
+                     <span
+                        className="min-w-0 truncate text-xs font-medium text-slate-800 uppercase"
+                        title={`${pnt.cidade.nome}-${pnt.cidade.uf}`}
+                     >
+                        {pnt.cidade.nome}-{pnt.cidade.uf}
+                     </span>
+                  </li>
+               ))}
+            </ul>
+         )}
+
+         {missao.users.length > 0 && (
+            <ul className="mt-2 grid grid-cols-2 gap-1">
+               {missao.users.map((user) => (
+                  <li key={user.id} className="grid min-w-0 grid-cols-1">
+                     <MissionMilitar userMis={user} simple />
+                  </li>
+               ))}
+            </ul>
+         )}
+      </article>
    );
 });
+
+function Data({
+   rotulo,
+   valor,
+   fim = false,
+}: {
+   rotulo: string;
+   valor: string;
+   fim?: boolean;
+}) {
+   return (
+      <div className={clsx(fim && "text-right")}>
+         <span className="block text-xs font-medium text-slate-500 uppercase">
+            {rotulo}
+         </span>
+         <span className="font-mono text-xs text-slate-900 tabular-nums">
+            {formatNaiveDateTime(valor)}
+         </span>
+      </div>
+   );
+}

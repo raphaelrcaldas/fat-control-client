@@ -7,65 +7,61 @@ import {
    useRef,
    useState,
 } from "react";
+import Link from "next/link";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
-import { useRouter } from "next/navigation";
 import {
    Table,
-   TableHead,
-   TableHeadCell,
    TableBody,
-   TableRow,
    TableCell,
-} from "flowbite-react";
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
 import { Missao } from "services/routes/cegep/missoes";
 import clsx from "clsx";
 import { formatNaiveDateTime } from "utils/dateHandler";
 import { HiDocumentText } from "react-icons/hi2";
-import { getSituacaoConfig } from "./useSituacaoConfig";
+import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
+import { getSituacaoConfig, nomeMilitar, SELO } from "./useSituacaoConfig";
+import { useAbrirMissao } from "./useAbrirMissao";
 
 interface TableMissionProps {
    missoes: Missao[];
 }
 
+/** Primeira coluna, presa na rolagem lateral. */
+const FIXA = "sticky left-0 z-10 shadow-[1px_0_0_var(--border)]";
+
 export const TableMission = memo(function TableMission({
    missoes,
 }: TableMissionProps) {
    return (
-      <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
-         <Table
-            hoverable
-            theme={{
-               root: { base: "text-xs" },
-               head: {
-                  cell: { base: "bg-white border-b border-slate-200 px-3" },
-               },
-               body: { cell: { base: "px-3" } },
-            }}
-         >
-            <TableHead>
-               <TableRow>
-                  <TableHeadCell>Documento</TableHeadCell>
-                  <TableHeadCell>Tipo</TableHeadCell>
-                  <TableHeadCell>Descricao</TableHeadCell>
-                  <TableHeadCell>Afastamento</TableHeadCell>
-                  <TableHeadCell>Regresso</TableHeadCell>
-                  {/* Militares, Pernoites e Etiquetas dividem a sobra de
-                      largura; as demais colunas ficam no tamanho do conteúdo. */}
-                  <TableHeadCell className="w-[70%]">Militares</TableHeadCell>
-                  <TableHeadCell className="w-1/5">Pernoites</TableHeadCell>
-                  <TableHeadCell className="px-1">
-                     <span className="sr-only">Internacional</span>
-                  </TableHeadCell>
-                  <TableHeadCell className="w-[10%]">Etiquetas</TableHeadCell>
-               </TableRow>
-            </TableHead>
-            <TableBody className="divide-y">
-               {missoes.map((missao) => (
-                  <TableMissionRow key={missao.id} missao={missao} />
-               ))}
-            </TableBody>
-         </Table>
-      </div>
+      <Table className="[--cell-px:--spacing(2)] 2xl:[--cell-px:--spacing(4)]">
+         <TableHeader>
+            <TableRow className="border-b border-slate-200">
+               <TableHead className={clsx("bg-slate-50", FIXA)}>
+                  Documento
+               </TableHead>
+               <TableHead className="bg-slate-50">Tipo</TableHead>
+               <TableHead className="bg-slate-50">Descrição</TableHead>
+               <TableHead className="bg-slate-50">Afastamento</TableHead>
+               <TableHead className="bg-slate-50">Regresso</TableHead>
+               {/* Militares, Pernoites e Etiquetas dividem a sobra de largura;
+                   as demais colunas ficam no tamanho do conteúdo. */}
+               <TableHead className="w-[70%] bg-slate-50">Militares</TableHead>
+               <TableHead className="w-1/5 bg-slate-50">Pernoites</TableHead>
+               <TableHead className="bg-slate-50 px-1">
+                  <span className="sr-only">Internacional</span>
+               </TableHead>
+               <TableHead className="w-[10%] bg-slate-50">Etiquetas</TableHead>
+            </TableRow>
+         </TableHeader>
+         <TableBody className="border-b border-slate-200">
+            {missoes.map((missao) => (
+               <TableMissionRow key={missao.id} missao={missao} />
+            ))}
+         </TableBody>
+      </Table>
    );
 });
 
@@ -74,19 +70,11 @@ const TableMissionRow = memo(function TableMissionRow({
 }: {
    missao: Missao;
 }) {
-   const router = useRouter();
+   const { linkRef, abrir } = useAbrirMissao();
 
    const etiquetas = missao.etiquetas || [];
    const users = missao.users || [];
    const pernoites = missao.pernoites || [];
-
-   const { ini, fim } = useMemo(
-      () => ({
-         ini: formatNaiveDateTime(missao.afast),
-         fim: formatNaiveDateTime(missao.regres),
-      }),
-      [missao.afast, missao.regres]
-   );
 
    const cidades = useMemo(() => {
       const cidadeSet = new Set<string>();
@@ -100,59 +88,67 @@ const TableMissionRow = memo(function TableMissionRow({
 
    return (
       <TableRow
-         onClick={() => router.push(`/cegep/missoes/${missao.id}`)}
-         className="cursor-pointer bg-white"
+         onClick={abrir}
+         className="group cursor-pointer hover:bg-gray-50"
       >
-         <TableCell className="font-medium whitespace-nowrap text-gray-900">
-            <div className="flex items-center gap-2">
-               <div
-                  className={clsx("rounded-md p-1.5", {
-                     "bg-blue-600": missao.tipo_doc === "om",
-                     "bg-orange-600": missao.tipo_doc === "os",
-                  })}
+         <TableCell
+            className={clsx(
+               "bg-white font-medium whitespace-nowrap group-hover:bg-gray-50",
+               FIXA
+            )}
+         >
+            <span className="flex items-center gap-2">
+               <span
+                  className={clsx(
+                     "grid size-6 shrink-0 place-items-center rounded-md text-white",
+                     missao.tipo_doc === "om" ? "bg-blue-600" : "bg-orange-600"
+                  )}
                >
-                  <HiDocumentText className="text-sm text-white" />
-               </div>
-               <span className="font-mono uppercase">
-                  {missao.tipo_doc} {missao.n_doc}
+                  <HiDocumentText aria-hidden className="size-4" />
                </span>
-            </div>
+               <Link
+                  ref={linkRef}
+                  href={`/cegep/missoes/${missao.id}`}
+                  className="focus-visible:outline-primary-600 inline-flex min-h-6 items-center rounded font-mono text-slate-900 uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+               >
+                  {missao.tipo_doc} {missao.n_doc}
+               </Link>
+            </span>
          </TableCell>
 
-         <TableCell className="whitespace-nowrap">
-            <span className="font-mono uppercase">{missao.tipo}</span>
+         <TableCell className="font-mono whitespace-nowrap uppercase">
+            {missao.tipo}
          </TableCell>
 
-         <TableCell className="max-w-48 truncate" title={missao.desc}>
-            <span className="uppercase">{missao.desc || "-"}</span>
+         <TableCell>
+            <span
+               className="block max-w-40 truncate uppercase 2xl:max-w-72"
+               title={missao.desc}
+            >
+               {missao.desc || "-"}
+            </span>
          </TableCell>
 
-         <TableCell className="font-mono whitespace-nowrap">{ini}</TableCell>
+         <TableCell className="font-mono whitespace-nowrap tabular-nums">
+            {formatNaiveDateTime(missao.afast)}
+         </TableCell>
 
-         <TableCell className="font-mono whitespace-nowrap">{fim}</TableCell>
+         <TableCell className="font-mono whitespace-nowrap tabular-nums">
+            {formatNaiveDateTime(missao.regres)}
+         </TableCell>
 
          <TableCell>
             <ChipsQueCabem
                titulo={users
-                  .map((u) => `${u.p_g} ${u.user.nome_guerra}`)
-                  .join(", ")
-                  .toUpperCase()}
-               chips={users.map((u) => {
-                  const config = getSituacaoConfig(u.sit);
-                  return (
-                     <span
-                        className={clsx(
-                           CHIP_BASE,
-                           config.bgColor,
-                           config.borderColor,
-                           config.textColor
-                        )}
-                     >
-                        <span className="font-bold">{u.p_g}</span>{" "}
-                        {u.user.nome_guerra}
-                     </span>
-                  );
-               })}
+                  .map((u) => {
+                     const nome = `${u.p_g.toUpperCase()} ${nomeMilitar(u.user.nome_guerra)}`;
+                     const { label } = getSituacaoConfig(u.sit);
+                     return label ? `${nome} (${label})` : nome;
+                  })
+                  .join(", ")}
+               chips={users.map((u) => (
+                  <MissionMilitar userMis={u} simple />
+               ))}
             />
          </TableCell>
 
@@ -184,7 +180,7 @@ const TableMissionRow = memo(function TableMissionRow({
                   <EtiquetaChip
                      etiqueta={etiqueta}
                      size="sm"
-                     className="shrink-0 whitespace-nowrap"
+                     className="h-5 shrink-0 text-xs! whitespace-nowrap"
                   />
                ))}
             />
@@ -193,11 +189,7 @@ const TableMissionRow = memo(function TableMissionRow({
    );
 });
 
-// Cor fora da base: `clsx` não resolve conflito do Tailwind, e o chip de
-// militar troca fundo, borda e texto pela situação (C/D/G), como no card.
-const CHIP_BASE =
-   "inline-block shrink-0 rounded border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap uppercase shadow-sm";
-const CHIP = clsx(CHIP_BASE, "border-slate-200 bg-gray-100 text-gray-700");
+const CHIP = clsx(SELO, "border-slate-200 bg-gray-100 text-gray-700 uppercase");
 
 /**
  * Chips inteiros numa linha só, quantos couberem na largura da célula; o que
