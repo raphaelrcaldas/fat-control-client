@@ -58,7 +58,6 @@ export interface UserCreate {
    id_fab: string | null;
    cpf: string | null;
    telefone: string | null;
-   ult_promo: string | null;
    nasc: string | null;
    data_praca: string | null;
    email_pess: string | null;
@@ -75,6 +74,8 @@ export interface UserFull extends UserCreate {
    // enviada no payload de criação/atualização. Espelha o backend.
    unidade: string;
    active: boolean;
+   // Leitura-apenas: gravada pelo backend a partir do histórico de promoções.
+   ult_promo: string | null;
    // Campos de cadastro ainda não preenchidos (derivado no backend a
    // partir das colunas nullable do model User).
    campos_pendentes: string[];

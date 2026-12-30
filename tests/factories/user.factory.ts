@@ -54,7 +54,6 @@ export const UserFactory = {
          email_fab: `user${id}@fab.mil.br`,
          email_pess: `user${id}@gmail.com`,
          nasc: "1990-01-01",
-         ult_promo: "2023-12-01",
          ant_rel: 50,
          ...overrides,
       };

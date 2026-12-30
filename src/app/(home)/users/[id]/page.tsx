@@ -20,6 +20,7 @@ import { UserFormModal } from "../components/UserFormModal";
 import { formatUserSaveError } from "../userErrors";
 import { UserAudit } from "./components/UserAudit";
 import { UserData } from "./components/UserData";
+import { PostoDivergenteNotice } from "./components/PromoHistoryNotice";
 import { UserPromotions } from "./components/UserPromotions";
 
 type Acao = "situacao" | "senha" | "excluir";
@@ -61,6 +62,9 @@ export default function UserDetailsPage() {
    const editar = (foco?: string) =>
       setEdicao(({ n }) => ({ n: n + 1, aberta: true, foco }));
 
+   const preencher = (campo: string) =>
+      campo === "ult_promo" ? abrirAba("promocoes") : editar(campo);
+
    const abas: { key: string; label: string; content: ReactNode }[] = [
       {
          key: "dados",
@@ -69,7 +73,7 @@ export default function UserDetailsPage() {
             <UserData
                user={user}
                userId={userId}
-               onEdit={podeEditar ? editar : undefined}
+               onEdit={podeEditar ? preencher : undefined}
             />
          ),
       },
@@ -231,6 +235,8 @@ export default function UserDetailsPage() {
             onEdit={podeEditar ? () => editar() : undefined}
             actions={acoes}
          />
+
+         {user && <PostoDivergenteNotice user={user} userId={userId} />}
 
          <Tabs
             label="Seções do usuário"

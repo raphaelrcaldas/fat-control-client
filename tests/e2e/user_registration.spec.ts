@@ -51,7 +51,6 @@ test.describe("Cadastro de Usuário", () => {
       await page.locator('input[name="nasc"]').fill("1990-01-01");
 
       // Carreira
-      await page.locator('input[name="ult_promo"]').fill("2023-12-01");
       await page.locator('input[name="ant_rel"]').fill("50");
 
       // 5. Clica em "Cadastrar"

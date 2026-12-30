@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { cpf } from "cpf-cnpj-validator";
-import { todayIso } from "utils/dateHandler";
 import { sanitizeText } from "utils/textFormat";
 import { validarSaram } from "utils/validators";
 
@@ -56,9 +55,6 @@ export const createUserFormSchema = z.object({
    ]),
    nasc: z.nullable(z.string()),
    data_praca: z.nullable(z.string()),
-   ult_promo: z
-      .nullable(z.string())
-      .refine((data) => !data || data <= todayIso(), "Não pode ser futura"),
    // Input numérico em branco chega como "" — sem o preprocess o coerce o
    // transformaria em 0 e o campo (opcional) reprovaria no gt(0).
    ant_rel: z.preprocess(
@@ -77,7 +73,6 @@ export type CreateUserFormData = z.infer<typeof createUserFormSchema>;
 export const defaultUserValues: CreateUserFormData = {
    p_g: "",
    quadro: "",
-   ult_promo: null,
    ant_rel: null,
    nasc: null,
    data_praca: null,

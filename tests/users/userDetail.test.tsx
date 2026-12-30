@@ -12,7 +12,7 @@ import {
    within,
 } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { comitar } from "../helpers/navegacaoPendente";
+import { comitar, reiniciar } from "../helpers/navegacaoPendente";
 import { queryClientDoApp } from "../helpers/queryClientDoApp";
 
 const { api, auth, push, ir } = vi.hoisted(() => ({
@@ -108,6 +108,7 @@ async function menu(item?: string) {
 }
 
 beforeEach(() => {
+   reiniciar();
    Object.values(api).forEach((f) =>
       f.mockReset().mockResolvedValue({ ok: true, message: "" })
    );
@@ -278,5 +279,102 @@ describe("promoções", () => {
          p_g: "1s",
          data_promo: "2025-12-01",
       });
+   });
+
+   it("posto atual diferente da última promoção mostra o aviso", async () => {
+      api.getUserPromos.mockResolvedValue([
+         { id: 3, p_g: "1s", data_promo: "2025-12-01" },
+         { id: 2, p_g: "2s", data_promo: "2020-12-01" },
+      ]);
+      await abrir({}, "view");
+      const titulo = await screen.findByText(
+         "Posto atual diverge da última promoção"
+      );
+      expect(titulo.parentElement!.textContent).toContain(
+         "Cadastro: 2º SGT. Última promoção registrada: 1º SGT, em 01/12/2025."
+      );
+   });
+
+   it("posto igual ao da última promoção não mostra o aviso", async () => {
+      api.getUserPromos.mockResolvedValue([
+         { id: 2, p_g: "2s", data_promo: "2021-01-01" },
+      ]);
+      await abrir({}, "view");
+      await comitar();
+      expect(screen.queryByText(/diverge/)).toBeNull();
+      expect(screen.queryByText(/Nenhuma promoção/)).toBeNull();
+   });
+
+   it("registrar uma promoção busca o cadastro de novo", async () => {
+      api.getUserPromos.mockResolvedValue([]);
+      await abrir({}, "update");
+      const antes = api.getUserById.mock.calls.length;
+      fireEvent.click(screen.getByRole("tab", { name: "Promoções" }));
+      await comitar();
+      fireEvent.click(botao("Promoção")!);
+      digitar(/^Posto/, "2s");
+      digitar(/^Data/, "2020-12-01");
+      fireEvent.click(botao("Registrar")!);
+      await waitFor(() =>
+         expect(api.getUserById.mock.calls.length).toBeGreaterThan(antes)
+      );
+   });
+
+   it("o aviso de divergência aparece também nas outras abas", async () => {
+      api.getUserPromos.mockResolvedValue([
+         { id: 3, p_g: "1s", data_promo: "2025-12-01" },
+      ]);
+      await abrir({}, "view");
+      fireEvent.click(screen.getByRole("tab", { name: "Promoções" }));
+      await comitar();
+      expect(screen.queryByText("Dados pessoais")).toBeNull();
+      expect(screen.getByText(/Posto atual diverge/)).toBeTruthy();
+   });
+
+   it("remover uma promoção busca o cadastro de novo", async () => {
+      api.getUserPromos.mockResolvedValue([
+         { id: 2, p_g: "2s", data_promo: "2020-12-01" },
+      ]);
+      await abrir({}, "update");
+      const antes = api.getUserById.mock.calls.length;
+      fireEvent.click(screen.getByRole("tab", { name: "Promoções" }));
+      await comitar();
+      fireEvent.click(await screen.findByRole("button", { name: /^Remover/ }));
+      const dialogo = await screen.findByRole("dialog");
+      fireEvent.click(
+         within(dialogo).getByRole("button", { name: /^Remover/ })
+      );
+      await waitFor(() => expect(api.deleteUserPromo).toHaveBeenCalled());
+      await waitFor(() =>
+         expect(api.getUserById.mock.calls.length).toBeGreaterThan(antes)
+      );
+   });
+
+   it("só a última promoção pendente: Preencher leva à aba Promoções", async () => {
+      api.getUserById.mockResolvedValue({
+         ...USUARIO,
+         ult_promo: null,
+         campos_pendentes: ["ult_promo"],
+      });
+      await abrir({}, "update");
+      fireEvent.click(botao("Preencher")!);
+      await comitar();
+      expect(janela()).toBeNull();
+      expect(
+         screen
+            .getByRole("tab", { name: "Promoções" })
+            .getAttribute("aria-selected")
+      ).toBe("true");
+   });
+
+   it("quem não registra promoção não vê Preencher só por ela", async () => {
+      api.getUserById.mockResolvedValue({
+         ...USUARIO,
+         ult_promo: null,
+         campos_pendentes: ["ult_promo"],
+      });
+      await abrir({ userId: 7 });
+      expect(screen.getByText(/Falta preencher/)).toBeTruthy();
+      expect(botao("Preencher")).toBeNull();
    });
 });

@@ -245,8 +245,9 @@ export function useCreateUserPromo() {
       mutationFn: ({ id, data }: { id: number; data: UserPromoCreate }) =>
          addUserPromo(id, data),
       onSuccess: (_, { id }) => {
-         queryClient.invalidateQueries({ queryKey: userKeys.promos(id) });
-         queryClient.invalidateQueries({ queryKey: userKeys.logs(id) });
+         // O detalhe inclui promoções e logs; a `ult_promo` muda junto.
+         queryClient.invalidateQueries({ queryKey: userKeys.detail(id) });
+         queryClient.invalidateQueries({ queryKey: userKeys.lists() });
       },
    });
 }
@@ -261,8 +262,9 @@ export function useDeleteUserPromo() {
       mutationFn: ({ id, promoId }: { id: number; promoId: number }) =>
          deleteUserPromo(id, promoId),
       onSuccess: (_, { id }) => {
-         queryClient.invalidateQueries({ queryKey: userKeys.promos(id) });
-         queryClient.invalidateQueries({ queryKey: userKeys.logs(id) });
+         // O detalhe inclui promoções e logs; a `ult_promo` muda junto.
+         queryClient.invalidateQueries({ queryKey: userKeys.detail(id) });
+         queryClient.invalidateQueries({ queryKey: userKeys.lists() });
       },
    });
 }

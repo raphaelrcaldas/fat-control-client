@@ -2,6 +2,7 @@ import type { UserFull } from "services/routes/users";
 import { DataList, DetailSection } from "@/components/detalhe/DetailSection";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { formatCpf, formatPhone, formatSaram } from "@/constants/formats";
 import { useUnidadeOptions } from "@/hooks/queries";
 import { formatDateFull } from "utils/dateHandler";
@@ -27,14 +28,20 @@ export function UserData({
 }: {
    user?: UserFull;
    userId: number;
-   /** Abre a edição no campo pedido; ausente para quem não pode editar. */
+   /** Leva a preencher o campo pedido; ausente para quem não pode editar. */
    onEdit?: (campo: string) => void;
 }) {
    const unidades = useUnidadeOptions();
+   const { hasPerm } = usePermBased();
    const loading = !user;
    const pendentes = user?.campos_pendentes ?? [];
-   // O CPF não se edita aqui: não serve de destino.
-   const primeiro = pendentes.find((campo) => campo !== "cpf");
+   // O CPF não se edita aqui: não serve de destino. A última promoção leva à
+   // aba Promoções, para quem pode registrar, quando não falta mais nada.
+   const primeiro =
+      pendentes.find((campo) => campo !== "cpf" && campo !== "ult_promo") ??
+      (hasPerm("users", "update")
+         ? pendentes.find((campo) => campo === "ult_promo")
+         : undefined);
 
    return (
       <>
@@ -68,7 +75,7 @@ export function UserData({
                      </div>
                   </Alert>
                )}
-               <PromoHistoryNotice user={user} userId={userId} />
+               <PromoHistoryNotice userId={userId} />
             </div>
          )}
          <DetailSection title="Dados pessoais">
