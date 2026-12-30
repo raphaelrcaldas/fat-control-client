@@ -17,7 +17,7 @@ import { useExportCart } from "@/components/export/useExportCart";
 type Militar = { id: number; ant: number };
 const getId = (m: Militar) => m.id;
 const porAntiguidade = (a: Militar, b: Militar) =>
-   compareByAntiguidade({ posto: { ant: a.ant } }, { posto: { ant: b.ant } });
+   compareByAntiguidade({ antiguidade: a.ant }, { antiguidade: b.ant });
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push }) }));

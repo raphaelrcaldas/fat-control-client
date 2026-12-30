@@ -360,11 +360,9 @@ describe("promoções", () => {
       fireEvent.click(botao("Preencher")!);
       await comitar();
       expect(janela()).toBeNull();
-      expect(
-         screen
-            .getByRole("tab", { name: "Promoções" })
-            .getAttribute("aria-selected")
-      ).toBe("true");
+      const aba = screen.getByRole("tab", { name: "Promoções" });
+      expect(aba.getAttribute("aria-selected")).toBe("true");
+      await waitFor(() => expect(document.activeElement).toBe(aba));
    });
 
    it("quem não registra promoção não vê Preencher só por ela", async () => {

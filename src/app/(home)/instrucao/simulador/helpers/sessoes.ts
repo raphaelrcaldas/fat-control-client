@@ -2,28 +2,12 @@ import type { EtapaItem } from "services/routes/estatistica/etapas";
 import type { DuplaPilot } from "../types";
 import { compareByAntiguidade } from "@/../utils/sortByAntiguidade";
 
-type PilotAntiguidade = Pick<
-   DuplaPilot,
-   "trip_id" | "ant" | "ult_promo" | "ant_rel"
->;
+type PilotAntiguidade = Pick<DuplaPilot, "trip_id" | "antiguidade">;
 export function comparePilotos(
    first: PilotAntiguidade,
    second: PilotAntiguidade
 ): number {
-   return (
-      compareByAntiguidade(
-         {
-            posto: { ant: first.ant ?? Number.MAX_SAFE_INTEGER },
-            ult_promo: first.ult_promo,
-            ant_rel: first.ant_rel,
-         },
-         {
-            posto: { ant: second.ant ?? Number.MAX_SAFE_INTEGER },
-            ult_promo: second.ult_promo,
-            ant_rel: second.ant_rel,
-         }
-      ) || first.trip_id - second.trip_id
-   );
+   return compareByAntiguidade(first, second) || first.trip_id - second.trip_id;
 }
 export function sortPilotos<T extends PilotAntiguidade>(pilotos: T[]): T[] {
    return [...pilotos].sort(comparePilotos);
@@ -57,9 +41,7 @@ export function collectPilotos(etapas: EtapaItem[]): DuplaPilot[] {
                p_g: trip.p_g,
                func: trip.func,
                func_bordo: trip.func_bordo,
-               ant: trip.ant,
-               ult_promo: trip.ult_promo,
-               ant_rel: trip.ant_rel,
+               antiguidade: trip.antiguidade,
             });
          }
       }

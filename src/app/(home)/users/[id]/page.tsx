@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { HiBan, HiCheckCircle, HiKey, HiTrash } from "react-icons/hi";
 import { useAuth } from "@/app/context/auth";
@@ -10,7 +10,7 @@ import { MilitarHeader } from "@/components/detalhe/MilitarHeader";
 import { DetailUnavailable } from "@/components/header/DetailUnavailable";
 import type { MenuAction } from "@/components/ui/action-menu";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs, focarAba } from "@/components/ui/tabs";
 import { useDeleteUser, useUpdateUser, useUser } from "@/hooks/queries";
 import { useResetPassword } from "@/hooks/queries/useUsers";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
@@ -62,8 +62,13 @@ export default function UserDetailsPage() {
    const editar = (foco?: string) =>
       setEdicao(({ n }) => ({ n: n + 1, aberta: true, foco }));
 
-   const preencher = (campo: string) =>
-      campo === "ult_promo" ? abrirAba("promocoes") : editar(campo);
+   // O botão some junto com a aba "Dados": o foco segue para a aba aberta.
+   const focarAoTrocar = useRef(false);
+   const preencher = (campo: string) => {
+      if (campo !== "ult_promo") return editar(campo);
+      focarAoTrocar.current = true;
+      abrirAba("promocoes");
+   };
 
    const abas: { key: string; label: string; content: ReactNode }[] = [
       {
@@ -102,6 +107,12 @@ export default function UserDetailsPage() {
       abas.find(({ key }) => key === searchParams.get("tab"))?.key ?? "dados",
       (key) => setParams({ tab: key === "dados" ? undefined : key })
    );
+
+   useEffect(() => {
+      if (!focarAoTrocar.current) return;
+      focarAoTrocar.current = false;
+      focarAba();
+   }, [aba]);
 
    // `&& !deleteUser.isSuccess`: até o redirecionamento completar, a query já
    // está desligada e a tela diria "não encontrado" ao lado do aviso de sucesso.

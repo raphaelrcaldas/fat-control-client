@@ -131,7 +131,7 @@ const TODAS = [
 const tripulante = (id: number, trig: string, nome: string) => ({
    id,
    trig,
-   user: { p_g: "cp", nome_guerra: nome, id_fab: null, posto: { ant: 1 } },
+   user: { p_g: "cp", nome_guerra: nome, id_fab: null, antiguidade: 1 },
 });
 
 const etapa = {

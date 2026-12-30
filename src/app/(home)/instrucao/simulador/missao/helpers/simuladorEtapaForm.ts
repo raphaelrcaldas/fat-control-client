@@ -102,9 +102,7 @@ export function createSimuladorEtapaForm({
          p_g: p.pGraduacao,
          func: p.func,
          func_bordo: p.funcBordo,
-         ant: p.ant,
-         ult_promo: p.ult_promo,
-         ant_rel: p.ant_rel,
+         antiguidade: p.antiguidade,
       }))
    );
    return {
@@ -135,9 +133,7 @@ export function createSimuladorEtapaForm({
                   nomeGuerra: crew.nome_guerra,
                   pGraduacao: crew.p_g,
                   func: "pil",
-                  ant: crew.ant,
-                  ult_promo: crew.ult_promo,
-                  ant_rel: crew.ant_rel,
+                  antiguidade: crew.antiguidade,
                   funcBordo: "1P",
                },
             },

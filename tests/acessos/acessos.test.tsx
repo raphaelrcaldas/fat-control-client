@@ -79,7 +79,7 @@ const vinculo = (
       p_g: "cp",
       nome_guerra: nome,
       active: true,
-      posto: { ant: 8 },
+      antiguidade: 8,
    },
    organizacao_id,
 });

@@ -75,6 +75,8 @@ export interface TripEtapaItem {
    ant: number;
    ult_promo: string | null;
    ant_rel: number | null;
+   /** Posição por antiguidade, calculada pela API. Só para ordenar. */
+   antiguidade: number;
 }
 
 export interface OIEtapaItem {

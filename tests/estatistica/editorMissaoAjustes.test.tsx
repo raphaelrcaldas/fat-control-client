@@ -93,9 +93,7 @@ function militar(
       pGraduacao: "cp",
       func,
       funcBordo,
-      ant: tripId,
-      ult_promo: "2020-01-01",
-      ant_rel: 3,
+      antiguidade: tripId,
    };
 }
 
@@ -130,12 +128,14 @@ const draftDe = (etapas: DraftEtapa[], selected: string): MissaoDraft => ({
 
 let atribuidos: DraftAssignedTrip[] = [];
 let soltar: (event: DragEndEvent) => void;
+let incluir: ReturnType<typeof useEtapaEditor>["trips"]["addTripToGroup"];
 
 function Pool() {
    const { trips } = useEtapaEditor("a");
    const dnd = useDndContext(trips.addFromPool, trips.moveToFunc);
    atribuidos = useMissaoDraft().etapas[0].assignedTrips;
    soltar = dnd.handleDragEnd;
+   incluir = trips.addTripToGroup;
    return <TripulantesSection trips={trips} {...dnd} />;
 }
 
@@ -218,10 +218,23 @@ describe("Pool da Missão", () => {
       );
       expect(atribuidos[1]).toEqual(peloToque);
       expect(peloToque).toMatchObject({
-         ant: 2,
-         ult_promo: "2020-01-01",
-         ant_rel: 3,
+         antiguidade: 2,
       });
+   });
+
+   it("quem entra pela busca leva a posição por antiguidade", () => {
+      montar(<Pool />, comPool());
+      act(() =>
+         incluir(
+            {
+               id: 9,
+               trig: "NOV",
+               user: { nome_guerra: "novo", p_g: "cp", antiguidade: 7 },
+            },
+            "pil"
+         )
+      );
+      expect(atribuidos[1]).toMatchObject({ tripId: 9, antiguidade: 7 });
    });
 
    it("função que a unidade não opera só arrasta", () => {

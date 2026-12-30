@@ -82,9 +82,7 @@ export function SimuladorMissaoEditor({
                      trip_id: p.tripId,
                      p_g: p.pGraduacao,
                      nome_guerra: p.nomeGuerra,
-                     ant: p.ant,
-                     ult_promo: p.ult_promo,
-                     ant_rel: p.ant_rel,
+                     antiguidade: p.antiguidade,
                      trig: p.trig,
                   },
                ] as const

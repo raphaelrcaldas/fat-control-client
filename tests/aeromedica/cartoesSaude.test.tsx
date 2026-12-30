@@ -88,7 +88,8 @@ const militar = (
    user: {
       id,
       p_g: "cp",
-      posto: { short: "cp", ant: id },
+      posto: { short: "cp" },
+      antiguidade: id,
       nome_guerra: nome,
       nome_completo: `${nome} de tal`,
    },

@@ -68,7 +68,8 @@ const conta = (id: number, p_g: string, ant: number, nome: string, d = {}) => ({
    user: {
       id: id + 100,
       p_g,
-      posto: { short: p_g, ant },
+      posto: { short: p_g },
+      antiguidade: ant * 1000 + id,
       nome_guerra: nome,
       nome_completo: `${nome} de tal`,
    },

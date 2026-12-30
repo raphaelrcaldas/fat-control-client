@@ -17,6 +17,7 @@ import type {
 import { useDraggable } from "@dnd-kit/core";
 import clsx from "clsx";
 import { useFuncoes } from "@/hooks/queries";
+import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import type { FuncType } from "@/constants/tripulantes/funcoes";
 import type { DraftPoolTrip } from "../context/types";
 import type { EtapaTripsGroup } from "../hooks/useEtapaEditor";
@@ -159,14 +160,7 @@ export function TripulantesSection({
    }, []);
 
    const poolByFunc = useMemo(() => {
-      const sorted = [...poolTrips].sort((a, b) => {
-         const antDiff = (a.ant ?? 999) - (b.ant ?? 999);
-         if (antDiff !== 0) return antDiff;
-         const promoA = a.ult_promo ?? "";
-         const promoB = b.ult_promo ?? "";
-         if (promoA !== promoB) return promoA.localeCompare(promoB);
-         return (a.ant_rel ?? 0) - (b.ant_rel ?? 0);
-      });
+      const sorted = [...poolTrips].sort(compareByAntiguidade);
 
       const groups = new Map<string, DraftPoolTrip[]>();
       for (const trip of sorted) {

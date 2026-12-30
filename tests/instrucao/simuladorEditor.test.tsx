@@ -72,7 +72,7 @@ vi.mock("@/hooks/queries/useTrips", () => ({
             {
                id: 1,
                trig: "ABC",
-               user: { nome_guerra: "Piloto", p_g: "CAP", posto: { ant: 2 } },
+               user: { nome_guerra: "Piloto", p_g: "CAP", antiguidade: 2 },
             },
          ],
       }),

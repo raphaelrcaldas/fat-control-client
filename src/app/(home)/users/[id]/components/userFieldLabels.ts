@@ -20,7 +20,7 @@ export const USER_FIELD_LABELS: Record<string, string> = {
    id_fab: "ID FAB",
    email_fab: "Email Zimbra",
    ult_promo: "Última Promoção",
-   ant_rel: "Antiguidade Relativa",
+   ant_rel: "Antiguidade no Quadro",
    active: "Status",
    first_login: "Troca de senha pendente",
 };

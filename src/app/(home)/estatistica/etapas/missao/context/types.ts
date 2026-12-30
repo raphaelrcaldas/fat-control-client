@@ -59,9 +59,7 @@ export interface DraftPoolTrip {
    pGraduacao: string;
    lastFunc?: FuncType;
    lastFuncBordo?: string;
-   ant?: number;
-   ult_promo?: string | null;
-   ant_rel?: number | null;
+   antiguidade?: number;
 }
 
 export interface DraftAssignedTrip extends DraftPoolTrip {

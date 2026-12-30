@@ -23,15 +23,6 @@ import { COLUNAS, LISTA } from "./lista";
 
 // Fora do componente: identidade estável para o carrinho.
 const getTripId = (item: TripPassaporteOut) => item.trip_id;
-const antiguidade = ({ posto_ant, ult_promo, ant_rel }: TripPassaporteOut) => ({
-   posto: { ant: posto_ant },
-   ult_promo,
-   ant_rel,
-});
-// Empate pelo usuário, como a API: o id do carrinho é o do tripulante.
-const porAntiguidade = (a: TripPassaporteOut, b: TripPassaporteOut) =>
-   compareByAntiguidade(antiguidade(a), antiguidade(b)) ||
-   a.user_id - b.user_id;
 
 export default function PassaportesPage() {
    const filtros = useFiltrosMilitares(LISTA);
@@ -55,7 +46,10 @@ export default function PassaportesPage() {
    // O militar de quando a janela abriu: atualizar a lista por baixo não pode
    // mexer no que está sendo digitado.
    const [aberto, setAberto] = useState<TripPassaporteOut | null>(null);
-   const cart = useExportCart(getTripId, porAntiguidade);
+   const cart = useExportCart<TripPassaporteOut>(
+      getTripId,
+      compareByAntiguidade
+   );
 
    return (
       <ListaMilitares

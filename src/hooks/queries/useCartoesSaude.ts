@@ -44,8 +44,7 @@ export const cartoesSaudeKeys = {
  */
 export function useCartoesSaude(params?: GetCartoesSaudeParams) {
    return useQuery({
-      // O backend já ordena por antiguidade (posto.ant, ult_promo, ant_rel,
-      // id) com NULLS LAST — não reordenar no cliente para não divergir.
+      // O backend já ordena por antiguidade: não reordenar no cliente.
       queryKey: cartoesSaudeKeys.list(params),
       queryFn: ({ signal }) => getCartoesSaude(params, signal),
       placeholderData: keepPreviousData,

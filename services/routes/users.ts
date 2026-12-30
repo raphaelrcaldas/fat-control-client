@@ -19,6 +19,8 @@ export interface UserPublic {
    active: boolean;
    ult_promo: string | null;
    ant_rel: number | null;
+   /** Posição por antiguidade, calculada pela API. Só para ordenar. */
+   antiguidade: number;
    telefone: string | null;
    promocoes: UserPromo[];
 }

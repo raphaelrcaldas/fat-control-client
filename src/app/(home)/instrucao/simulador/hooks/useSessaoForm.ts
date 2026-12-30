@@ -81,9 +81,7 @@ export function useSessaoForm({
                p_g: crew.p_g,
                func: "pil",
                func_bordo: "1P",
-               ant: crew.ant,
-               ult_promo: crew.ult_promo,
-               ant_rel: crew.ant_rel,
+               antiguidade: crew.antiguidade,
             },
          ];
       });

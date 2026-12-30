@@ -141,9 +141,7 @@ export function buildPoolFromDraft(
                pGraduacao: t.pGraduacao,
                lastFunc: t.func,
                lastFuncBordo: t.funcBordo,
-               ant: t.ant,
-               ult_promo: t.ult_promo,
-               ant_rel: t.ant_rel,
+               antiguidade: t.antiguidade,
             });
          }
       }

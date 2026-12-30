@@ -4,9 +4,7 @@ export const MAX_PILOTOS = 1;
 export const SIM_ANV = "2850";
 
 export interface DuplaPilot {
-   ant?: number;
-   ult_promo?: string | null;
-   ant_rel?: number | null;
+   antiguidade?: number;
    trip_id: number;
    trig: string;
    nome_guerra: string;
@@ -17,9 +15,7 @@ export interface DuplaPilot {
 
 /** Resultado de busca de tripulante (vindo da API de trips) já normalizado. */
 export interface CrewSearchResult {
-   ant?: number;
-   ult_promo?: string | null;
-   ant_rel?: number | null;
+   antiguidade?: number;
    id: number;
    trig: string;
    nome_guerra: string;

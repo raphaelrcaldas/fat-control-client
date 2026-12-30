@@ -19,8 +19,8 @@ const user = (id: number, ant = 10, circulo?: string) =>
       nome_guerra: `M${id}`,
       nome: `MILITAR ${id}`,
       posto: { ant, circulo },
-      ult_promo: "2020-01-01",
-      ant_rel: id,
+      // Posto primeiro, depois o id: a posição que a API mandaria.
+      antiguidade: ant * 1000 + id,
    }) as unknown as OperacaoPessoalOut["user"];
 
 function periodo(

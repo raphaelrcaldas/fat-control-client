@@ -12,6 +12,7 @@ import type {
 } from "services/routes/om/ordens";
 import { type CrewMember } from "services/routes/trips";
 import type { FuncType } from "@/constants/tripulantes";
+import { sortByAntiguidade } from "utils/sortByAntiguidade";
 import {
    createDefaultOrdem,
    calcularEsfAer,
@@ -85,11 +86,20 @@ export const buildInitialState = (
    const esfAerManual =
       (formData.esf_aer ?? 0) > calcularEsfAer(formData.etapas ?? []);
 
+   let tripulacao = convertTripulacaoFromApi(ordem?.tripulacao ?? [], funcoes);
+   // A OM salva mantém a ordem da época; o clone é uma OM feita agora.
+   if (isCloning) {
+      tripulacao = Object.fromEntries(
+         Object.entries(tripulacao).map(([funcao, tripulantes]) => [
+            funcao,
+            sortByAntiguidade(tripulantes),
+         ])
+      );
+   }
+
    return {
       formData,
-      tripulacao: ordem?.tripulacao
-         ? convertTripulacaoFromApi(ordem.tripulacao, funcoes)
-         : createDefaultTripulacao(funcoes),
+      tripulacao,
       camposEspeciais: ordem?.campos_especiais || [],
       esfAerManual,
    };

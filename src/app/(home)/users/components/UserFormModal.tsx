@@ -324,7 +324,7 @@ export function UserFormModal({
                      <Field {...campo("data_praca", "Data de Praça")}>
                         <Input type="date" {...register("data_praca")} />
                      </Field>
-                     <Field {...campo("ant_rel", "Antiguidade Relativa")}>
+                     <Field {...campo("ant_rel", "Antiguidade no Quadro")}>
                         <Input type="number" min={1} {...register("ant_rel")} />
                      </Field>
                   </Secao>

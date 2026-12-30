@@ -41,6 +41,7 @@ export function etapa(id = 1): EtapaItem {
             ant: 1,
             ult_promo: null,
             ant_rel: null,
+            antiguidade: 1,
          },
       ],
       pqd: [],

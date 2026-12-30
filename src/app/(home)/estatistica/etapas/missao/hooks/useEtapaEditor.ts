@@ -31,7 +31,7 @@ import { deriveFormErrors, type FormErrors } from "../context/validators";
 interface AddTripInput {
    id?: number;
    trig: string;
-   user: { nome_guerra: string; p_g: string };
+   user: { nome_guerra: string; p_g: string; antiguidade?: number };
 }
 
 export interface EtapaFormGroup {
@@ -209,9 +209,7 @@ export function useEtapaEditor(localId: string): UseEtapaEditorResult {
             trig: trip.trig,
             nomeGuerra: trip.user.nome_guerra,
             pGraduacao: trip.user.p_g,
-            ant: anterior?.ant,
-            ult_promo: anterior?.ult_promo,
-            ant_rel: anterior?.ant_rel,
+            antiguidade: trip.user.antiguidade ?? anterior?.antiguidade,
             func,
             funcBordo: escolherFuncBordo({
                func,

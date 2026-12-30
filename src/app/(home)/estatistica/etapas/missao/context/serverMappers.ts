@@ -62,9 +62,7 @@ function detailToAssignedTrips(detail: EtapaDetail): DraftAssignedTrip[] {
       pGraduacao: t.p_g,
       func: t.func as FuncType,
       funcBordo: t.func_bordo,
-      ant: t.ant,
-      ult_promo: t.ult_promo,
-      ant_rel: t.ant_rel,
+      antiguidade: t.antiguidade,
    }));
 }
 

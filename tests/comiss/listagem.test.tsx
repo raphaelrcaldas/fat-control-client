@@ -83,7 +83,8 @@ function registro(id: number, nome: string, antiguidade: number): ComissList {
          esp: null,
          id_fab: null,
          ult_promo: "2020-01-01",
-         ant_rel: antiguidade,
+         ant_rel: null,
+         antiguidade,
          telefone: null,
          promocoes: [],
          posto: {

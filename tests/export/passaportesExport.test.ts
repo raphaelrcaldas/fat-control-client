@@ -15,6 +15,7 @@ const base: TripPassaporteOut = {
    posto_ant: 12,
    ult_promo: null,
    ant_rel: null,
+   antiguidade: 1,
    quadro: "qss",
    esp: "sad",
    nome_guerra: "fulano",

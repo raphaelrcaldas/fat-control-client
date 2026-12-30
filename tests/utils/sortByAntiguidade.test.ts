@@ -1,21 +1,25 @@
 import { expect, it } from "vitest";
-import { compareByAntiguidade } from "utils/sortByAntiguidade";
+import {
+   compareByAntiguidade,
+   sortByAntiguidade,
+} from "utils/sortByAntiguidade";
 
-const militar = (
-   ant: number,
-   ult_promo: string | null,
-   ant_rel: number | null
-) => ({ posto: { ant }, ult_promo, ant_rel });
+it("segue a posição da API, sem posição no fim", () => {
+   const lista = [{ antiguidade: 12 }, {}, { antiguidade: 3 }];
+   expect([...lista].sort(compareByAntiguidade)).toEqual([
+      { antiguidade: 3 },
+      { antiguidade: 12 },
+      {},
+   ]);
+   expect(compareByAntiguidade({}, {})).toBe(0);
+});
 
-// Mesma regra do ORDER BY da API: a planilha exportada segue a lista.
-it("posto, promoção (nula primeiro) e relativa (nula vale 0)", () => {
-   const ordem = [
-      militar(7, "2025-01-01", 9),
-      militar(12, null, 9),
-      militar(12, "2020-12-31", null),
-      militar(12, "2020-12-31", 2),
-      militar(12, "2021-12-31", 1),
+it("itens sem militar ficam no fim, e a lista recebida não muda", () => {
+   const lista = [
+      { id: 1 },
+      { id: 2, user: { antiguidade: 9 } },
+      { id: 3, user: { antiguidade: 4 } },
    ];
-   expect([...ordem].reverse().sort(compareByAntiguidade)).toEqual(ordem);
-   expect(compareByAntiguidade(ordem[2], militar(12, "2020-12-31", 0))).toBe(0);
+   expect(sortByAntiguidade(lista).map((i) => i.id)).toEqual([3, 2, 1]);
+   expect(lista.map((i) => i.id)).toEqual([1, 2, 3]);
 });

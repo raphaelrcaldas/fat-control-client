@@ -131,7 +131,7 @@ export function UserData({
                         unidades.find((u) => u.value === user?.unidade)
                            ?.label ?? user?.unidade?.toUpperCase(),
                   },
-                  { label: "Antiguidade relativa", value: user?.ant_rel },
+                  { label: "Antiguidade no Quadro", value: user?.ant_rel },
                   {
                      label: "Data de praça",
                      value: user?.data_praca && formatDateFull(user.data_praca),

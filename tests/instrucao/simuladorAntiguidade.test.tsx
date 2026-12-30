@@ -12,16 +12,9 @@ import type { EtapaItem } from "services/routes/estatistica/etapas";
 
 const mocks = vi.hoisted(() => ({ data: [] as unknown[] }));
 vi.mock("@/hooks/queries", () => ({ useEtapas: () => ({ data: mocks.data }) }));
-const piloto = (
-   trip_id: number,
-   ant: number,
-   ult_promo = "2020-01-01",
-   ant_rel = 1
-): DuplaPilot => ({
+const piloto = (trip_id: number, antiguidade?: number): DuplaPilot => ({
    trip_id,
-   ant,
-   ult_promo,
-   ant_rel,
+   antiguidade,
    trig: String(trip_id),
    nome_guerra: `Piloto ${trip_id}`,
    p_g: "CAP",
@@ -31,13 +24,8 @@ const piloto = (
 afterEach(cleanup);
 
 describe("antiguidade no simulador", () => {
-   it("ordena por posto, promoção e antiguidade relativa, preservando a entrada", () => {
-      const pilots = [
-         piloto(1, 4),
-         piloto(2, 2, "2022-01-01"),
-         piloto(3, 2, "2020-01-01", 2),
-         piloto(4, 2, "2020-01-01", 1),
-      ];
+   it("ordena pela posição da API, sem posição no fim, preservando a entrada", () => {
+      const pilots = [piloto(1), piloto(2, 30), piloto(3, 12), piloto(4, 5)];
       expect(sortPilotos(pilots).map((p) => p.trip_id)).toEqual([4, 3, 2, 1]);
       expect(pilots.map((p) => p.trip_id)).toEqual([1, 2, 3, 4]);
    });
@@ -47,7 +35,7 @@ describe("antiguidade no simulador", () => {
          { tripulantes: [piloto(9, 1)] },
       ] as EtapaItem[];
       expect(collectPilotos(etapas).map((p) => p.trip_id)).toEqual([9, 1]);
-      expect(collectPilotos(etapas)[0].ant).toBe(1);
+      expect(collectPilotos(etapas)[0].antiguidade).toBe(1);
    });
    it("exibe pilotos por antiguidade e fixa a função a bordo em 1P", () => {
       render(
