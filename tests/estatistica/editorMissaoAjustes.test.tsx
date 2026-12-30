@@ -360,7 +360,11 @@ describe("Arrasto entre funções", () => {
             draftDe([etapa("a", [militar(5, "DDD", "mc", "MC")])], "a")
          );
       });
-      afterEach(() => vi.restoreAllMocks());
+      afterEach(async () => {
+         vi.restoreAllMocks();
+         // O dnd-kit engole cliques no `document` por 50 ms depois de soltar
+         await new Promise((r) => setTimeout(r, 60));
+      });
 
       it("a alça move pelo teclado e continua com o foco", async () => {
          alca().focus();

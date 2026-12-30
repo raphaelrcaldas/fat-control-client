@@ -30,15 +30,11 @@ const colisao: CollisionDetection = (args) =>
 // pego pelo fim do nome, o chip ficaria longe do cursor
 const centrarNoCursor: Modifier = ({
    activatorEvent,
-   activeNodeRect,
    draggingNodeRect,
    transform,
 }) => {
-   if (
-      !activeNodeRect ||
-      !draggingNodeRect ||
-      !(activatorEvent instanceof MouseEvent)
-   )
+   // Não use `activeNodeRect`: ele é remedido no meio do arrasto
+   if (!draggingNodeRect || !(activatorEvent instanceof MouseEvent))
       return transform;
    const { clientX, clientY } = activatorEvent;
    return {
@@ -46,12 +42,12 @@ const centrarNoCursor: Modifier = ({
       x:
          transform.x +
          clientX -
-         activeNodeRect.left -
+         draggingNodeRect.left -
          draggingNodeRect.width / 2,
       y:
          transform.y +
          clientY -
-         activeNodeRect.top -
+         draggingNodeRect.top -
          draggingNodeRect.height / 2,
    };
 };
