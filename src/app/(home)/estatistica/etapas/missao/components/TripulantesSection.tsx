@@ -11,6 +11,7 @@ import type {
    CollisionDetection,
    DragStartEvent,
    DragEndEvent,
+   Modifier,
    SensorDescriptor,
 } from "@dnd-kit/core";
 import { useDraggable } from "@dnd-kit/core";
@@ -24,6 +25,36 @@ import { FuncGroupDropZone } from "./funcGroup/FuncGroupDropZone";
 // Pelo teclado não há ponteiro, e só `pointerWithin` nunca acharia o destino
 const colisao: CollisionDetection = (args) =>
    args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
+
+// O overlay nasce no canto do nó arrastado, e o de um cartão é a linha inteira:
+// pego pelo fim do nome, o chip ficaria longe do cursor
+const centrarNoCursor: Modifier = ({
+   activatorEvent,
+   activeNodeRect,
+   draggingNodeRect,
+   transform,
+}) => {
+   if (
+      !activeNodeRect ||
+      !draggingNodeRect ||
+      !(activatorEvent instanceof MouseEvent)
+   )
+      return transform;
+   const { clientX, clientY } = activatorEvent;
+   return {
+      ...transform,
+      x:
+         transform.x +
+         clientX -
+         activeNodeRect.left -
+         draggingNodeRect.width / 2,
+      y:
+         transform.y +
+         clientY -
+         activeNodeRect.top -
+         draggingNodeRect.height / 2,
+   };
+};
 
 function DraggablePoolChip({
    trip,
@@ -307,7 +338,7 @@ export function TripulantesSection({
 
             {portalTarget &&
                createPortal(
-                  <DragOverlay>
+                  <DragOverlay modifiers={[centrarNoCursor]}>
                      {activeTrip ? (
                         <div
                            className={clsx(

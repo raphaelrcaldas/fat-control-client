@@ -44,11 +44,13 @@ function AssignedTripRow({
       <div
          ref={setNodeRef}
          className={clsx(
-            "flex items-center gap-0.5 border border-slate-200 bg-white px-1 py-1 text-xs uppercase shadow",
+            "relative flex items-center gap-0.5 border border-slate-200 bg-white px-1 py-1 text-xs uppercase shadow",
             isDragging && "opacity-30"
          )}
       >
-         {/* touch-none só na alça: no nome, o dedo continua rolando a página */}
+         {/* touch-none só na alça: no nome, o dedo continua rolando a página.
+             Sem tela de toque ela só aparece no foco do teclado: o mouse
+             arrasta pelo nome, que em quatro colunas precisa do espaço */}
          <button
             type="button"
             ref={setActivatorNodeRef}
@@ -56,13 +58,13 @@ function AssignedTripRow({
             {...attributes}
             title="Arraste para outra função"
             aria-label={`Mover ${trip.nomeGuerra} para outra função`}
-            className="focus-visible:ring-primary -my-1 -ml-1 grid size-6 shrink-0 cursor-grab touch-none place-items-center text-gray-500 hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden"
+            className="focus-visible:ring-primary -my-1 -ml-1 grid size-6 shrink-0 cursor-grab touch-none place-items-center bg-white text-gray-500 not-any-pointer-coarse:pointer-events-none not-any-pointer-coarse:absolute not-any-pointer-coarse:left-1 not-any-pointer-coarse:opacity-0 hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden not-any-pointer-coarse:focus-visible:opacity-100"
          >
             <MdDragIndicator className="h-4 w-4" aria-hidden />
          </button>
          <span
             className="min-w-0 flex-1 cursor-grab font-medium text-gray-700 select-none sm:truncate"
-            title={`${trip.pGraduacao} ${trip.nomeGuerra}`}
+            title={`${trip.pGraduacao} ${trip.nomeGuerra} — arraste para outra função`}
             onPointerDown={(e) => {
                if (e.pointerType === "mouse") listeners?.onPointerDown?.(e);
             }}

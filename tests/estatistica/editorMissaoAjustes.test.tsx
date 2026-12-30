@@ -334,6 +334,85 @@ describe("Arrasto entre funções", () => {
       arrastar(pil, "pil");
       expect(atribuidos).toEqual([pil]);
    });
+
+   // Os de cima fabricam o evento; estes passam pela linha e pelo dnd-kit
+   describe("pela linha", () => {
+      const alca = () =>
+         screen.getByRole("button", {
+            name: "Mover nome DDD para outra função",
+         });
+      const espera = () => act(() => new Promise((r) => setTimeout(r, 20)));
+
+      beforeEach(() => {
+         // Cartões lado a lado, de 200px; o jsdom não calcula layout
+         vi.spyOn(
+            Element.prototype,
+            "getBoundingClientRect"
+         ).mockImplementation(function (this: Element) {
+            const cartoes = [...document.querySelectorAll(".min-h-18")];
+            const i = cartoes.indexOf(this.closest(".min-h-18")!);
+            return i < 0
+               ? new DOMRect(210, 10, 40, 20)
+               : new DOMRect(i * 200, 0, 200, 100);
+         });
+         montar(
+            <Pool />,
+            draftDe([etapa("a", [militar(5, "DDD", "mc", "MC")])], "a")
+         );
+      });
+      afterEach(() => vi.restoreAllMocks());
+
+      it("a alça move pelo teclado e continua com o foco", async () => {
+         alca().focus();
+         fireEvent.keyDown(alca(), { key: " ", code: "Space" });
+         await espera();
+         for (let i = 0; i < 8; i++) {
+            fireEvent.keyDown(document, {
+               key: "ArrowLeft",
+               code: "ArrowLeft",
+            });
+            await espera();
+         }
+         fireEvent.keyDown(document, { key: " ", code: "Space" });
+         await waitFor(() =>
+            expect(atribuidos[0]).toMatchObject({
+               func: "pil",
+               funcBordo: "1P",
+            })
+         );
+         await waitFor(() => expect(document.activeElement).toBe(alca()));
+      });
+
+      it.each([
+         ["alça", "mouse", "pil"],
+         ["alça", "touch", "pil"],
+         ["nome", "mouse", "pil"],
+         ["nome", "touch", "mc"],
+      ])("pega na %s com %s: fica em %s", async (onde, pointerType, func) => {
+         const alvo = onde === "alça" ? alca() : alca().nextElementSibling!;
+         const ponteiro = { pointerType, isPrimary: true, button: 0 };
+         fireEvent.pointerDown(alvo, {
+            ...ponteiro,
+            clientX: 300,
+            clientY: 50,
+         });
+         for (const clientX of [280, 100]) {
+            fireEvent.pointerMove(document, {
+               ...ponteiro,
+               clientX,
+               clientY: 50,
+            });
+            await espera();
+         }
+         fireEvent.pointerUp(document, {
+            ...ponteiro,
+            clientX: 100,
+            clientY: 50,
+         });
+         await espera();
+         expect(atribuidos[0].func).toBe(func);
+      });
+   });
 });
 
 describe("Editor — etapas", () => {
