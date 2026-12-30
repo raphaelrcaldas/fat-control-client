@@ -1,308 +1,327 @@
 "use client";
-import { memo, useMemo } from "react";
-import { Checkbox, Button, Badge, TableRow, TableCell } from "flowbite-react";
-import { IoMdInformationCircleOutline } from "react-icons/io";
-import { HiExternalLink } from "react-icons/hi";
-import { useRouter } from "next/navigation";
+import { memo, useId, useRef, type MouseEvent, type RefObject } from "react";
 import clsx from "clsx";
+import { HiChevronRight } from "react-icons/hi";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
-import { formatNaiveDateTime } from "utils/dateHandler";
+import { formatNaiveDate, formatNaiveDateTime } from "utils/dateHandler";
+import { realCurrency, umaCasa } from "utils/financeiro";
+import { contar, plural } from "utils/plural";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { SituacaoCustoAviso } from "../../../components/SituacaoCustoAviso";
+import {
+   getSituacaoConfig,
+   nomeMilitar,
+} from "../../registros/components/useSituacaoConfig";
+import { CaixaNativa } from "./CaixaNativa";
 
 interface UserRowProps {
    record: PagamentoRecord;
    checked: boolean;
-   onSelect: (
-      id: number,
-      valor: number,
-      diarias: number,
-      checked: boolean
-   ) => void;
+   bloqueado: boolean;
+   onSelect: (id: number, checked: boolean) => void;
    onShowDetail: (record: PagamentoRecord) => void;
 }
 
-const STATUS_CONFIGS = {
-   g: {
-      label: "G",
-      color: "warning",
-      // bgClass: "bg-orange-50 hover:bg-orange-100",
-      checkBoxColor: "yellow",
-   },
-   d: {
-      label: "D",
-      color: "success",
-      // bgClass: "bg-green-50 hover:bg-green-100",
-      checkBoxColor: "green",
-   },
-   c: {
-      label: "C",
-      color: "info",
-      // bgClass: "bg-blue-50 hover:bg-blue-100",
-      checkBoxColor: "blue",
-   },
-} as const;
+/** Só a letra, na cor da situação; o nome dela vai no `title` e no leitor. */
+const COR_SITUACAO: Record<string, string> = {
+   c: "text-blue-700",
+   d: "text-green-700",
+   g: "text-orange-700",
+};
 
-export const UserRow = memo(function UserRow({
-   record,
-   checked,
-   onSelect,
-   onShowDetail,
-}: UserRowProps) {
-   const router = useRouter();
+const SEM_DESCRICAO = (
+   <span className="text-slate-600 normal-case italic">Sem descrição</span>
+);
 
-   const { afast, regres } = useMemo(
-      () => ({
-         afast: formatNaiveDateTime(record.missao.afast) || "N/A",
-         regres: formatNaiveDateTime(record.missao.regres) || "N/A",
-      }),
-      [record.missao.afast, record.missao.regres]
+/** Opaco nas colunas presas, que passam por cima das demais. */
+const FUNDO_PRESO = "bg-white group-hover:bg-slate-50";
+
+const BOTAO =
+   "focus-visible:outline-primary-600 cursor-pointer rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2";
+
+function identificar({ user_mis, missao }: PagamentoRecord) {
+   const documento = `${missao.tipo_doc} ${missao.n_doc}`.toUpperCase();
+   const posto = user_mis.p_g;
+   const guerra = nomeMilitar(user_mis.user.nome_guerra);
+
+   return {
+      documento,
+      /** "OM 12 de CP FULANO", para os nomes da caixa e do botão. */
+      de: `${documento} de ${posto.toUpperCase()} ${guerra}`,
+      militar: (
+         <>
+            <span className="uppercase">{posto}</span> {guerra}
+         </>
+      ),
+      militarTitulo: `${posto} ${guerra}`.toUpperCase(),
+      situacao: (
+         <span
+            className={clsx("font-bold", COR_SITUACAO[user_mis.sit])}
+            title={getSituacaoConfig(user_mis.sit).label}
+         >
+            <span aria-hidden>{user_mis.sit.toUpperCase()}</span>
+            <span className="sr-only">
+               {getSituacaoConfig(user_mis.sit).label}
+            </span>
+         </span>
+      ),
+   };
+}
+
+/** O que o conteúdo fixo precisa: nada disto muda ao marcar. */
+type PropsFixas = Pick<UserRowProps, "record" | "onShowDetail"> & {
+   botaoRef: RefObject<HTMLButtonElement | null>;
+};
+
+const propsDoBotao = (
+   { record, onShowDetail, botaoRef }: PropsFixas,
+   de: string
+) => ({
+   ref: botaoRef,
+   type: "button" as const,
+   "aria-label": `Ver custo da ${de}`,
+   title: "Ver custo",
+   onClick: () => {
+      botaoRef.current?.focus({ preventScroll: true });
+      onShowDetail(record);
+   },
+});
+
+/**
+ * A linha inteira abre a janela de custo, pelo botão dela: o clique fora dele é
+ * repassado, menos o da caixa de seleção e o de quem só selecionou um texto. O
+ * botão recebe o foco, que volta a ele quando a janela fecha.
+ */
+function useAbrirCusto({ record, checked, bloqueado, onSelect }: UserRowProps) {
+   const botaoRef = useRef<HTMLButtonElement>(null);
+   const listaAbertaRef = useRef(false);
+   const id = record.user_mis.id;
+
+   return {
+      botaoRef,
+      caixa: (
+         <CaixaNativa
+            checked={checked}
+            travada={bloqueado}
+            onMarcar={(marcado) => onSelect(id, marcado)}
+            aria-label={`Selecionar ${identificar(record).de}`}
+         />
+      ),
+      // O clique que só fecha a lista de um filtro (ela sai no `mousedown`,
+      // antes do clique) não abre o custo. A caixa segue marcando.
+      guarda: {
+         onPointerDownCapture: () => {
+            listaAbertaRef.current =
+               !!document.querySelector('[role="listbox"]');
+         },
+         onClickCapture: (e: MouseEvent) => {
+            if (
+               listaAbertaRef.current &&
+               !(e.target as Element).closest("label")
+            )
+               e.stopPropagation();
+            listaAbertaRef.current = false;
+         },
+      },
+      abrir: (e: MouseEvent) => {
+         const alvo = e.target as Element;
+         if (alvo.closest("button,label,input")) return;
+         if (window.getSelection()?.toString()) return;
+         botaoRef.current?.click();
+      },
+   };
+}
+
+/**
+ * As células que não mudam ao marcar, memorizadas: com mil linhas, o "todos"
+ * redesenha só as caixas.
+ */
+const CelulasFixas = memo(function CelulasFixas(props: PropsFixas) {
+   const { missao, user_mis } = props.record;
+   const { documento, de, militar, militarTitulo, situacao } = identificar(
+      props.record
    );
 
-   function onChange() {
-      onSelect(
-         record.user_mis.id,
-         record.missao.valor_total,
-         record.missao.diarias ?? 0,
-         !checked
-      );
-   }
-
-   const statusConfig = STATUS_CONFIGS[record.user_mis.sit] || STATUS_CONFIGS.g;
-
    return (
-      <TableRow className="hover:bg-slate-50">
-         <TableCell className="w-8 text-center">
-            <Checkbox
-               className="cursor-pointer"
-               color={statusConfig.checkBoxColor}
-               checked={checked}
-               onChange={onChange}
-               aria-label={`Selecionar ${record.user_mis.user.nome_guerra}`}
-            />
-         </TableCell>
-         <TableCell className="text-center font-mono whitespace-nowrap">
-            <span className="tracking-wider text-gray-600 uppercase">
-               {record.missao.tipo_doc}
-            </span>{" "}
-            <span className="text-gray-900">{record.missao.n_doc}</span>
-         </TableCell>
-         <TableCell className="font-medium whitespace-nowrap text-gray-900 uppercase">
-            {record.user_mis.p_g} {record.user_mis.user.nome_guerra}
-         </TableCell>
-         <TableCell className="text-center">
-            <Badge
-               color={statusConfig.color}
-               size="sm"
-               className="mx-auto w-fit border border-current/40 px-2 py-0.5 text-xs font-medium"
-            >
-               {statusConfig.label}
-            </Badge>
-         </TableCell>
-         <TableCell className="w-full max-w-0 min-w-[120px] text-xs text-gray-700">
-            <p className="truncate" title={record.missao.desc || undefined}>
-               {record.missao.desc || (
-                  <span className="text-gray-400 italic">Sem descrição</span>
+      <>
+         <TableCell
+            className={clsx(
+               "sticky left-11 z-10 font-mono whitespace-nowrap shadow-[1px_0_0_var(--border)]",
+               FUNDO_PRESO
+            )}
+         >
+            <button
+               {...propsDoBotao(props, de)}
+               className={clsx(
+                  BOTAO,
+                  "min-h-6 scroll-mt-14 font-medium text-slate-900"
                )}
-            </p>
-         </TableCell>
-         <TableCell className="text-center font-mono text-xs whitespace-nowrap text-gray-600 tabular-nums">
-            {afast}
-         </TableCell>
-         <TableCell className="text-center font-mono text-xs whitespace-nowrap text-gray-600 tabular-nums">
-            {regres}
-         </TableCell>
-         <TableCell className="text-center">
-            <span className="text-xs font-semibold text-gray-900 tabular-nums">
-               {record.missao.dias}
-            </span>
+            >
+               {documento}
+            </button>
          </TableCell>
          <TableCell
-            className={clsx("text-center", {
-               "opacity-50": record.user_mis.sit === "g",
-            })}
+            className="font-semibold whitespace-nowrap"
+            title={militarTitulo}
          >
-            <span className="text-xs font-semibold text-gray-900 tabular-nums">
-               {Number(record.missao.diarias).toFixed(1)}
+            <span className="text-slate-900">{militar}</span>
+         </TableCell>
+         <TableCell className="text-center">{situacao}</TableCell>
+         <TableCell
+            className="w-full max-w-0 min-w-24 truncate text-slate-700 uppercase"
+            title={missao.desc || undefined}
+         >
+            {missao.desc || SEM_DESCRICAO}
+         </TableCell>
+         <TableCell className="text-center whitespace-nowrap">
+            {formatNaiveDateTime(missao.afast)}
+         </TableCell>
+         <TableCell className="text-center whitespace-nowrap">
+            {formatNaiveDateTime(missao.regres)}
+         </TableCell>
+         <TableCell className="text-right text-slate-900">
+            {missao.dias}
+         </TableCell>
+         <TableCell className="text-right text-slate-900">
+            <span className={clsx(user_mis.sit === "g" && "text-slate-500")}>
+               {umaCasa(missao.diarias ?? 0)}
             </span>
          </TableCell>
-         <TableCell className="text-center font-mono text-xs font-bold whitespace-nowrap text-emerald-700 tabular-nums">
-            <div className="flex items-center justify-center gap-1">
-               <SituacaoCustoAviso
-                  situacao={record.missao.situacao_custo}
-                  variant="icone"
-               />
-               {Number(record.missao.valor_total).toLocaleString("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-               })}
-            </div>
+         <TableCell className="text-right font-semibold whitespace-nowrap text-emerald-700">
+            <SituacaoCustoAviso
+               situacao={missao.situacao_custo}
+               variant="icone"
+               className="mr-1 align-text-bottom"
+            />
+            {realCurrency(missao.valor_total)}
          </TableCell>
-         <TableCell className="text-center">
-            <div className="flex items-center justify-center gap-1">
-               <Button
-                  size="xs"
-                  disabled={record.user_mis.sit === "g"}
-                  color="light"
-                  onClick={() => onShowDetail(record)}
-                  title="Ver detalhamento do pagamento"
-                  aria-label="Ver detalhamento do pagamento"
-               >
-                  <IoMdInformationCircleOutline size={16} />
-               </Button>
-               <Button
-                  size="xs"
-                  color="light"
-                  onClick={() =>
-                     router.push(`/cegep/missoes/${record.missao.id}`)
-                  }
-                  title="Abrir missão"
-                  aria-label="Abrir missão"
-                  className="transition-colors duration-200 hover:bg-blue-50"
-               >
-                  <HiExternalLink size={16} />
-               </Button>
-            </div>
+         <TableCell className="pr-2 pl-0">
+            <HiChevronRight aria-hidden className="size-4 text-slate-400" />
          </TableCell>
+      </>
+   );
+});
+
+export const UserRow = memo(function UserRow(props: UserRowProps) {
+   const linha = useAbrirCusto(props);
+
+   return (
+      <TableRow
+         {...linha.guarda}
+         onClick={linha.abrir}
+         className="group cursor-pointer hover:bg-slate-50"
+      >
+         <TableCell
+            className={clsx(
+               "sticky left-0 z-10 w-11 min-w-11 p-0",
+               FUNDO_PRESO
+            )}
+         >
+            {/* A célula inteira marca. */}
+            <label className="flex h-10 w-full cursor-pointer scroll-mt-14 items-center justify-center">
+               {linha.caixa}
+            </label>
+         </TableCell>
+         <CelulasFixas
+            record={props.record}
+            onShowDetail={props.onShowDetail}
+            botaoRef={linha.botaoRef}
+         />
       </TableRow>
    );
 });
 
-/**
- * Variante mobile (< md): cada registro vira um card, mesmo padrão visual da
- * aba Registros (rounded border-slate-200 bg-white p-4 shadow-sm). Evita o
- * scroll horizontal da tabela que escondia Valor/Diárias no celular.
- */
-export const UserCard = memo(function UserCard({
-   record,
-   checked,
-   onSelect,
-   onShowDetail,
-}: UserRowProps) {
-   const router = useRouter();
-
-   const { afast, regres } = useMemo(
-      () => ({
-         afast: formatNaiveDateTime(record.missao.afast) || "N/A",
-         regres: formatNaiveDateTime(record.missao.regres) || "N/A",
-      }),
-      [record.missao.afast, record.missao.regres]
+/** O que o cartão mostra além da caixa, memorizado como em `CelulasFixas`. */
+const CartaoFixo = memo(function CartaoFixo(props: PropsFixas) {
+   const { missao, user_mis } = props.record;
+   const { documento, de, militar, militarTitulo, situacao } = identificar(
+      props.record
    );
-
-   function onChange() {
-      onSelect(
-         record.user_mis.id,
-         record.missao.valor_total,
-         record.missao.diarias ?? 0,
-         !checked
-      );
-   }
-
-   const statusConfig = STATUS_CONFIGS[record.user_mis.sit] || STATUS_CONFIGS.g;
-   const isGrat = record.user_mis.sit === "g";
+   const diarias = missao.diarias ?? 0;
+   const descricaoId = useId();
 
    return (
-      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm sm:p-3.5">
-         {/* Topo: seleção + Militar/OM + situação — checkbox e badge centrados
-             na vertical contra o bloco Militar/OM. */}
-         <div className="flex items-center gap-3">
-            {/* Glifo compacto; o label envolve caixa e área clicável. */}
-            <label className="inline-flex shrink-0 cursor-pointer items-center justify-center">
-               <Checkbox
-                  className="cursor-pointer"
-                  color={statusConfig.checkBoxColor}
-                  checked={checked}
-                  onChange={onChange}
-                  aria-label={`Selecionar ${record.user_mis.user.nome_guerra}`}
-               />
-            </label>
-            <div className="min-w-0 flex-1">
-               <p
-                  className="truncate text-sm font-medium text-gray-900 uppercase"
-                  title={`${record.user_mis.p_g} ${record.user_mis.user.nome_guerra}`.toUpperCase()}
-               >
-                  {record.user_mis.p_g} {record.user_mis.user.nome_guerra}
-               </p>
-               <p className="font-mono text-xs tracking-wider text-gray-500 tabular-nums">
-                  <span className="uppercase">{record.missao.tipo_doc}</span>{" "}
-                  {record.missao.n_doc}
-               </p>
-            </div>
-            <Badge
-               color={statusConfig.color}
-               size="sm"
-               className="shrink-0 border border-current/40 px-2 py-0.5 text-xs font-medium"
-            >
-               {statusConfig.label}
-            </Badge>
-         </div>
-
-         {/* Números em destaque: Valor / Diárias / Dias */}
-         <div className="mt-2.5 grid grid-cols-[auto_1fr_1fr] gap-2 rounded border border-slate-200 bg-slate-50 p-2">
-            <div className="text-center">
-               <span className="block text-[10px] font-medium tracking-wide text-slate-500 uppercase">
-                  Valor
+      <>
+         <div className="min-w-0 flex-1 py-2.5">
+            <div className="flex items-center justify-between gap-2">
+               <span className="flex min-w-0 items-center gap-2">
+                  <span
+                     className="truncate font-semibold text-slate-900"
+                     title={militarTitulo}
+                  >
+                     {militar}
+                  </span>
+                  {situacao}
                </span>
-               <span className="flex items-center justify-center gap-1 font-mono text-xs font-bold text-emerald-700 tabular-nums">
+               <span className="font-bold whitespace-nowrap text-emerald-700">
                   <SituacaoCustoAviso
-                     situacao={record.missao.situacao_custo}
+                     situacao={missao.situacao_custo}
                      variant="icone"
+                     className="mr-1 align-text-bottom"
                   />
-                  {Number(record.missao.valor_total).toLocaleString("pt-BR", {
-                     style: "currency",
-                     currency: "BRL",
-                  })}
+                  {realCurrency(missao.valor_total)}
                </span>
             </div>
-            <div className={clsx("text-center", { "opacity-50": isGrat })}>
-               <span className="block text-[10px] font-medium tracking-wide text-slate-500 uppercase">
-                  Diárias
-               </span>
-               <span className="block text-xs font-semibold text-gray-900 tabular-nums">
-                  {Number(record.missao.diarias).toFixed(1)}
-               </span>
-            </div>
-            <div className="text-center">
-               <span className="block text-[10px] font-medium tracking-wide text-slate-500 uppercase">
-                  Dias
-               </span>
-               <span className="block text-xs font-semibold text-gray-900 tabular-nums">
-                  {record.missao.dias}
-               </span>
-            </div>
-         </div>
-
-         {/* Descrição + período */}
-         <div className="mt-2.5 space-y-1 text-xs text-gray-600">
-            <p className="truncate" title={record.missao.desc || undefined}>
-               {record.missao.desc || (
-                  <span className="text-gray-400 italic">Sem descrição</span>
+            <button
+               {...propsDoBotao(props, de)}
+               // O nome do botão não traz a descrição, que se vê no cartão.
+               aria-describedby={descricaoId}
+               className={clsx(
+                  BOTAO,
+                  "mt-0.5 block min-h-6 w-full scroll-mt-24 truncate uppercase"
                )}
-            </p>
-            <p className="font-mono text-gray-500 tabular-nums">
-               {afast} <span className="text-gray-400">→</span> {regres}
-            </p>
+            >
+               <span className="mr-2 font-semibold text-slate-900">
+                  {documento}
+               </span>
+               <span id={descricaoId} className="text-slate-600">
+                  {missao.desc || SEM_DESCRICAO}
+               </span>
+            </button>
+            {/* Com letra grande as duas metades quebram em linhas, sem cortar. */}
+            <div className="mt-0.5 flex flex-wrap justify-between gap-x-2 text-slate-600">
+               <span className="whitespace-nowrap">
+                  {formatNaiveDate(missao.afast)} a{" "}
+                  {formatNaiveDate(missao.regres)}
+               </span>
+               <span className="whitespace-nowrap">
+                  {contar(missao.dias, ["dia", "dias"])} ·{" "}
+                  <span
+                     className={clsx(user_mis.sit === "g" && "text-slate-500")}
+                  >
+                     {umaCasa(diarias)} {plural(diarias, ["diária", "diárias"])}
+                  </span>
+               </span>
+            </div>
          </div>
+         <HiChevronRight
+            aria-hidden
+            className="size-4 shrink-0 text-slate-400"
+         />
+      </>
+   );
+});
 
-         {/* Rodapé: ações */}
-         <div className="mt-2.5 flex items-center justify-end gap-2 border-t border-slate-200 pt-2.5">
-            <Button
-               size="xs"
-               disabled={isGrat}
-               color="light"
-               onClick={() => onShowDetail(record)}
-               aria-label="Ver detalhamento do pagamento"
-            >
-               <IoMdInformationCircleOutline size={16} />
-            </Button>
-            <Button
-               size="xs"
-               color="light"
-               onClick={() => router.push(`/cegep/missoes/${record.missao.id}`)}
-               aria-label="Abrir missão"
-            >
-               <HiExternalLink size={16} />
-            </Button>
-         </div>
-      </div>
+/** Abaixo de `md`: a linha da tabela em três linhas de texto. */
+export const UserCard = memo(function UserCard(props: UserRowProps) {
+   const linha = useAbrirCusto(props);
+
+   return (
+      <li
+         {...linha.guarda}
+         onClick={linha.abrir}
+         className="flex cursor-pointer items-center gap-1 pr-3"
+      >
+         {/* A `<label>` ocupa a altura do item: a sobra em volta da caixa
+             marca em vez de abrir a janela. */}
+         <label className="flex cursor-pointer scroll-mt-24 items-center self-stretch pr-2 pl-3">
+            {linha.caixa}
+         </label>
+         <CartaoFixo
+            record={props.record}
+            onShowDetail={props.onShowDetail}
+            botaoRef={linha.botaoRef}
+         />
+      </li>
    );
 });

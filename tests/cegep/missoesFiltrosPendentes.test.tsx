@@ -221,6 +221,15 @@ describe("cegep/missoes registros — etiquetas com a navegação pendente", () 
 // estado). Nada aqui depende de classe CSS.
 // ---------------------------------------------------------------------------
 
+/** Painel de tela larga: sem a janela dos filtros. */
+const SEM_JANELA = {
+   compacto: false,
+   aberta: false,
+   abrir: () => {},
+   fechar: () => {},
+   resultado: "",
+};
+
 function TelaRegistros() {
    const filters = useRegistrosFilters();
    return (
@@ -230,7 +239,7 @@ function TelaRegistros() {
             filtersExpanded
             onToggleFilters={() => {}}
          />
-         <PainelRegistros filters={filters} show />
+         <PainelRegistros filters={filters} show janela={SEM_JANELA} />
       </>
    );
 }
@@ -244,7 +253,7 @@ function TelaPagamentos() {
             showFilters
             onToggleFilters={() => {}}
          />
-         <PainelPagamentos filters={filters} show />
+         <PainelPagamentos filters={filters} show janela={SEM_JANELA} />
       </>
    );
 }
@@ -262,14 +271,21 @@ const PLACEHOLDER = {
    pagamentos: "Nome completo ou de guerra",
 } as const;
 
+/** Rótulos das duas datas: em Pagamentos, ambas filtram o afastamento. */
+const DATAS = {
+   registros: ["Afastamento", "Regresso"],
+   pagamentos: ["Afastamento de", "Afastamento até"],
+} as const;
+
 const telas = [
-   ["registros", TelaRegistros, "Nome de guerra"],
-   ["pagamentos", TelaPagamentos, "Nome completo ou de guerra"],
+   ["registros", TelaRegistros],
+   ["pagamentos", TelaPagamentos],
 ] as const;
 
 describe.each(telas)(
    "cegep/missoes %s — chips e 'Limpar todos'",
    (_n, Tela) => {
+      const [DE, ATE] = DATAS[_n];
       it("remover dois chips seguidos antes do commit acumula as duas remoções", async () => {
          reiniciar("tipo=tal,adm,opr&tipo_doc=om,os");
          render(<Tela />);
@@ -302,8 +318,8 @@ describe.each(telas)(
             "Remover filtro Tipo: TAL",
             "Remover filtro Nº 12",
             "Remover filtro Militar: ana",
-            "Remover filtro Afastamento",
-            "Remover filtro Regresso",
+            `Remover filtro ${DE}`,
+            `Remover filtro ${ATE}`,
          ]) {
             expect(
                screen.getByRole("button", { name: nome }).getAttribute("type")
@@ -364,6 +380,7 @@ describe.each(telas)(
 describe.each(telas)(
    "cegep/missoes %s — 'Limpar todos' e chips antes do commit",
    (_n, Tela) => {
+      const [DE, ATE] = DATAS[_n];
       const gatilhoDaOrdem = () =>
          screen
             .getAllByRole("button")
@@ -375,8 +392,8 @@ describe.each(telas)(
          // Longe do default (hoje − 60 dias até hoje), seja qual for o dia.
          reiniciar("ini=2020-03-01&fim=2020-04-01");
          render(<Tela />);
-         expect(campo("Afastamento").value).toBe("2020-03-01");
-         expect(screen.getByText("Afastamento: 01/03/2020")).toBeTruthy();
+         expect(campo(DE).value).toBe("2020-03-01");
+         expect(screen.getByText(`${DE}: 01/03/2020`)).toBeTruthy();
 
          await clicar("Limpar todos");
 
@@ -384,33 +401,33 @@ describe.each(telas)(
          expect(escritas).toHaveLength(1);
          expect(consulta(escritas[0]).has("ini")).toBe(false);
          expect(consulta(escritas[0]).has("fim")).toBe(false);
-         expect(campo("Afastamento").value).toBe(defaultIni);
-         expect(campo("Regresso").value).toBe(defaultFim);
-         expect(screen.queryByText("Afastamento: 01/03/2020")).toBeNull();
+         expect(campo(DE).value).toBe(defaultIni);
+         expect(campo(ATE).value).toBe(defaultFim);
+         expect(screen.queryByText(`${DE}: 01/03/2020`)).toBeNull();
          expect(
-            screen.queryByRole("button", { name: "Remover filtro Afastamento" })
+            screen.queryByRole("button", { name: `Remover filtro ${DE}` })
          ).toBeNull();
          expect(
             screen.queryByRole("button", { name: "Limpar todos" })
          ).toBeNull();
 
          await comitarEAguardar();
-         expect(campo("Afastamento").value).toBe(defaultIni);
-         expect(campo("Regresso").value).toBe(defaultFim);
+         expect(campo(DE).value).toBe(defaultIni);
+         expect(campo(ATE).value).toBe(defaultFim);
       });
 
       it("o X do chip de data devolve o campo ao default na hora", async () => {
          reiniciar("ini=2020-03-01");
          render(<Tela />);
 
-         await clicar("Remover filtro Afastamento");
+         await clicar(`Remover filtro ${DE}`);
 
-         expect(campo("Afastamento").value).toBe(defaultIni);
+         expect(campo(DE).value).toBe(defaultIni);
          expect(
-            screen.queryByRole("button", { name: "Remover filtro Afastamento" })
+            screen.queryByRole("button", { name: `Remover filtro ${DE}` })
          ).toBeNull();
          await comitarEAguardar();
-         expect(campo("Afastamento").value).toBe(defaultIni);
+         expect(campo(DE).value).toBe(defaultIni);
       });
 
       it("o chip de Nº e o de Militar mostram o rascunho, e o X zera o campo na hora", async () => {
@@ -490,12 +507,12 @@ describe.each(telas)(
 );
 
 describe("cegep/missoes pagamentos — arrasto da outra data antes do commit", () => {
-   it("Regresso anterior ao Afastamento: o Afastamento acompanha na hora, sem esperar a navegação", async () => {
+   it("Afastamento até anterior ao Afastamento de: este acompanha na hora, sem esperar a navegação", async () => {
       reiniciar("ini=2026-10-09&fim=2026-12-08");
       render(<TelaPagamentos />);
 
       await act(async () => {
-         fireEvent.change(campo("Regresso"), {
+         fireEvent.change(campo("Afastamento até"), {
             target: { value: "2026-10-01" },
          });
       });
@@ -505,16 +522,17 @@ describe("cegep/missoes pagamentos — arrasto da outra data antes do commit", (
 
       // Escrita pendente: a URL comitada ainda é a antiga.
       expect(escritas).toHaveLength(1);
-      expect(campo("Afastamento").value).toBe("2026-10-01");
-      expect(screen.getByText("Afastamento: 01/10/2026")).toBeTruthy();
+      expect(campo("Afastamento de").value).toBe("2026-10-01");
+      expect(screen.getByText("Afastamento de: 01/10/2026")).toBeTruthy();
 
       await comitarEAguardar();
-      expect(campo("Afastamento").value).toBe("2026-10-01");
-      expect(campo("Regresso").value).toBe("2026-10-01");
+      expect(campo("Afastamento de").value).toBe("2026-10-01");
+      expect(campo("Afastamento até").value).toBe("2026-10-01");
    });
 });
 
 describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
+   const [DE, ATE] = DATAS[_n];
    const URL_PERIODO = "ini=2026-10-09&fim=2026-12-08";
 
    it("valor intermediário da digitação não grava nem arrasta a outra data", async () => {
@@ -523,7 +541,7 @@ describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
 
       // Mês "1" de 05/12: data válida anterior ao Afastamento.
       await act(async () => {
-         fireEvent.change(campo("Regresso"), {
+         fireEvent.change(campo(ATE), {
             target: { value: "2026-01-05" },
          });
       });
@@ -531,7 +549,7 @@ describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
          vi.advanceTimersByTime(200);
       });
       await act(async () => {
-         fireEvent.change(campo("Regresso"), {
+         fireEvent.change(campo(ATE), {
             target: { value: "2026-12-05" },
          });
       });
@@ -544,8 +562,8 @@ describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
       expect(q.get("fim")).toBe("2026-12-05");
       expect(q.get("ini")).toBe("2026-10-09");
       await comitarEAguardar();
-      expect(campo("Regresso").value).toBe("2026-12-05");
-      expect(campo("Afastamento").value).toBe("2026-10-09");
+      expect(campo(ATE).value).toBe("2026-12-05");
+      expect(campo(DE).value).toBe("2026-10-09");
    });
 
    it("data recusada (ano pela metade) volta ao valor da URL no blur, sem escrever", async () => {
@@ -553,8 +571,8 @@ describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
       render(<Tela />);
 
       await act(async () => {
-         campo("Regresso").focus();
-         fireEvent.change(campo("Regresso"), {
+         campo(ATE).focus();
+         fireEvent.change(campo(ATE), {
             target: { value: "0026-02-01" },
          });
       });
@@ -562,11 +580,11 @@ describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
          vi.advanceTimersByTime(1000);
       });
       await act(async () => {
-         fireEvent.blur(campo("Regresso"));
+         fireEvent.blur(campo(ATE));
       });
 
       expect(escritas).toHaveLength(0);
-      expect(campo("Regresso").value).toBe("2026-12-08");
+      expect(campo(ATE).value).toBe("2026-12-08");
    });
 
    it("voltar/avançar realinha as datas", async () => {
@@ -574,8 +592,8 @@ describe.each(telas)("cegep/missoes %s — datas", (_n, Tela) => {
       render(<Tela />);
 
       await act(async () => irPara("ini=2026-09-01&fim=2026-09-30"));
-      expect(campo("Afastamento").value).toBe("2026-09-01");
-      expect(campo("Regresso").value).toBe("2026-09-30");
+      expect(campo(DE).value).toBe("2026-09-01");
+      expect(campo(ATE).value).toBe("2026-09-30");
    });
 });
 
@@ -585,26 +603,26 @@ describe("cegep/missoes pagamentos — janela de datas", () => {
       render(<TelaPagamentos />);
 
       await act(async () => {
-         fireEvent.change(campo("Afastamento"), {
+         fireEvent.change(campo("Afastamento de"), {
             target: { value: "2026-11-01" },
          });
       });
       await act(async () => {
-         fireEvent.change(campo("Regresso"), {
+         fireEvent.change(campo("Afastamento até"), {
             target: { value: "2026-09-01" },
          });
       });
 
-      expect(campo("Regresso").min).toBe("2026-10-09");
-      expect(campo("Afastamento").max).toBe("2026-12-08");
+      expect(campo("Afastamento até").min).toBe("2026-10-09");
+      expect(campo("Afastamento de").max).toBe("2026-12-08");
    });
 
-   it("Regresso anterior ao Afastamento, já completo, arrasta o Afastamento na mesma escrita", async () => {
+   it("Afastamento até anterior, já completo, arrasta o Afastamento de na mesma escrita", async () => {
       reiniciar("ini=2026-10-09&fim=2026-12-08");
       render(<TelaPagamentos />);
 
       await act(async () => {
-         fireEvent.change(campo("Regresso"), {
+         fireEvent.change(campo("Afastamento até"), {
             target: { value: "2026-10-01" },
          });
       });
@@ -623,7 +641,7 @@ describe("cegep/missoes pagamentos — janela de datas", () => {
       render(<TelaPagamentos />);
 
       await act(async () => {
-         fireEvent.change(campo("Afastamento"), {
+         fireEvent.change(campo("Afastamento de"), {
             target: { value: "2026-12-20" },
          });
       });

@@ -362,3 +362,20 @@ describe("cegep/missoes — botão que abre e fecha o painel de filtros", () => 
       expect(painel!.hasAttribute("inert")).toBe(false);
    });
 });
+
+describe("cegep/missoes — esqueleto de Registros", () => {
+   it("segue a visão e o painel de como estavam ao trocar de aba, não de quando a página montou", async () => {
+      localStorage.clear();
+      reiniciar("tab=pagamentos");
+      render(<MissPage />);
+      localStorage.setItem("missoes-view-mode", '"table"');
+      localStorage.setItem("missoes-filtros-expanded", "false");
+
+      await aba("Registros");
+
+      const esqueleto = screen.getByRole("status");
+      expect(esqueleto.querySelector("table")).not.toBeNull();
+      expect(esqueleto.querySelector(".grid-cols-4")).toBeNull();
+      localStorage.clear();
+   });
+});

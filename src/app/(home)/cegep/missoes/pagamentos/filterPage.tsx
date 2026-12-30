@@ -1,34 +1,47 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-   Checkbox,
-   Table,
-   TableHead,
-   TableHeadCell,
-   TableBody,
-   TableRow,
-} from "flowbite-react";
+import { HiDocumentText } from "react-icons/hi";
+import { clsx } from "clsx";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Pagination } from "@/components/ui/pagination";
-import { SelectDaUrl } from "@/components/SelectDaUrl";
-import { UserRow, UserCard } from "./components/userRow";
-import { PagamentosSkeleton } from "./components/PagamentosSkeleton";
-import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
-import { FiltersPanel } from "./components/FiltersPanel";
-import { UserMissionDetailModal } from "../../components/UserMissionDetailModal";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import {
+   Table,
+   TableBody,
+   TableHead,
+   TableHeader,
+   TableRow,
+} from "@/components/ui/table";
 import { usePagamentos } from "@/hooks/queries/usePagamentos";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
+import { contar } from "utils/plural";
+import { UserMissionDetailModal } from "../../components/UserMissionDetailModal";
+import { useJanelaFiltros } from "../components/PainelFiltros";
+import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
+import { FaixaTitulo } from "./components/FaixaTitulo";
+import { FiltersPanel } from "./components/FiltersPanel";
+import { PagamentosSkeleton } from "./components/PagamentosSkeleton";
+import { UserRow, UserCard } from "./components/userRow";
 import {
-   ITENS_POR_PAGINA,
    ITENS_POR_PAGINA_PADRAO,
    usePagamentosFilters,
 } from "./hooks/usePagamentosFilters";
 import { usePagamentosSelection } from "./hooks/usePagamentosSelection";
-import { HiCurrencyDollar, HiDocumentText } from "react-icons/hi";
-import { clsx } from "clsx";
-import { ErrorState } from "@/components/ui/ErrorState";
-import { StaleNotice } from "@/components/ui/StaleNotice";
+
+const COLUNAS: [rotulo: string, className?: string][] = [
+   ["Ordem", "sticky left-11 z-10 shadow-[1px_0_0_var(--border)]"],
+   ["Militar"],
+   ["Sit", "text-center"],
+   ["Descrição"],
+   ["Afastamento", "text-center"],
+   ["Regresso", "text-center"],
+   ["Dias", "text-right"],
+   ["Diárias", "text-right"],
+   ["Valor", "text-right"],
+];
 
 export function FilterPage() {
    const [showFilters, setShowFilters] = useState(false);
@@ -37,6 +50,7 @@ export function FilterPage() {
       null
    );
 
+   const janela = useJanelaFiltros();
    const filters = usePagamentosFilters();
    const {
       tipoDoc,
@@ -50,17 +64,16 @@ export function FilterPage() {
       itemsPerPage,
       setCurrentPage,
       setItemsPerPage,
+      tipoDocExibido,
+      tipoExibido,
+      sitExibido,
+      localNDoc,
+      localUserSearch,
+      dataInicioExibida,
+      dataFimExibida,
    } = filters;
 
-   const {
-      data,
-      isLoading,
-      isFetching,
-      isPlaceholderData,
-      isError,
-      error,
-      refetch,
-   } = usePagamentos({
+   const consulta = {
       page: currentPage,
       limit: itemsPerPage,
       tipo_doc: tipoDoc?.length ? tipoDoc : undefined,
@@ -70,7 +83,17 @@ export function FilterPage() {
       user: userSearch?.toLowerCase() || undefined,
       ini: dataInicio || undefined,
       fim: dataFim || undefined,
-   });
+   };
+
+   const {
+      data,
+      isLoading,
+      isFetching,
+      isPlaceholderData,
+      isError,
+      error,
+      refetch,
+   } = usePagamentos(consulta);
 
    const misRecords = data?.items ?? null;
    const totalRecords = data?.total ?? 0;
@@ -78,7 +101,7 @@ export function FilterPage() {
 
    // Com até 1000 registros por página, só a versão visível (cartões ou
    // tabela) é montada.
-   const compacto = useAbaixoDe("md");
+   const celular = useAbaixoDe("md");
 
    // Página que não existe mais (link antigo de quando havia menos registros
    // por página, exclusão concorrente): vai à última. Só com resposta atual,
@@ -92,250 +115,159 @@ export function FilterPage() {
       if (alemDoFim) setCurrentPage(totalPages);
    }, [alemDoFim, totalPages]);
 
-   const {
-      selectedAll,
-      setSelectedAll,
-      selectedIds,
-      selectedIdSet,
-      valorSoma,
-      diariasSoma,
-      handleSelect,
-   } = usePagamentosSelection(misRecords);
+   const selecao = usePagamentosSelection(misRecords, JSON.stringify(consulta));
 
    const handleShowDetail = useCallback((record: PagamentoRecord) => {
       setSelectedRecord(record);
       setShowModal(true);
    }, []);
 
+   // Sem número na janela durante a busca, com erro, ou com filtro exibido que
+   // ainda não chegou à URL.
+   const semNumero =
+      !data ||
+      isFetching ||
+      isPlaceholderData ||
+      isError ||
+      localNDoc !== nDoc ||
+      localUserSearch !== userSearch ||
+      dataInicioExibida !== dataInicio ||
+      dataFimExibida !== dataFim ||
+      tipoDocExibido.join() !== tipoDoc.join() ||
+      tipoExibido.join() !== selectedTipo.join() ||
+      sitExibido.join() !== selectedSit.join();
+
+   const linhas = misRecords?.map((record) => {
+      const Linha = celular ? UserCard : UserRow;
+      return (
+         <Linha
+            key={record.user_mis.id}
+            record={record}
+            checked={selecao.ids.has(record.user_mis.id)}
+            bloqueado={isPlaceholderData}
+            onSelect={selecao.marcar}
+            onShowDetail={handleShowDetail}
+         />
+      );
+   });
+
    return (
-      <div className="space-y-2">
+      <div>
          <ActiveFiltersBar
             filters={filters}
-            showFilters={showFilters}
-            onToggleFilters={() => setShowFilters(!showFilters)}
+            janela={janela.compacto}
+            showFilters={janela.compacto ? janela.aberta : showFilters}
+            onToggleFilters={() =>
+               janela.compacto ? janela.abrir() : setShowFilters((v) => !v)
+            }
          />
 
-         <FiltersPanel filters={filters} show={showFilters} />
+         <FiltersPanel
+            filters={filters}
+            show={showFilters}
+            janela={{
+               ...janela,
+               resultado: semNumero
+                  ? "Ver registros"
+                  : `Ver ${contar(totalRecords, ["registro", "registros"])}`,
+            }}
+         />
 
-         {/* Results Section */}
-         <section className="relative">
-            <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-               {/* Loading inicial (sem dados) */}
-               {isLoading && !misRecords ? (
-                  <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
-               ) : isError && !misRecords ? (
-                  <ErrorState
-                     embedded
-                     title="Não foi possível carregar os pagamentos"
-                     error={error}
-                     onRetry={refetch}
-                     retrying={isFetching}
+         {/* Sem `overflow-hidden`: prenderia a faixa que gruda no topo. */}
+         <section>
+            {/* Loading inicial (sem dados) */}
+            {isLoading && !misRecords ? (
+               <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
+            ) : isError && !misRecords ? (
+               <ErrorState
+                  embedded
+                  title="Não foi possível carregar os pagamentos"
+                  error={error}
+                  onRetry={refetch}
+                  retrying={isFetching}
+               />
+            ) : misRecords && misRecords.length > 0 ? (
+               <>
+                  <FaixaTitulo
+                     selecao={selecao}
+                     total={totalRecords}
+                     bloqueado={isPlaceholderData}
+                     currentPage={currentPage}
+                     itemsPerPage={itemsPerPage}
+                     onItemsPerPageChange={setItemsPerPage}
                   />
-               ) : misRecords && misRecords.length > 0 ? (
-                  <div>
-                     <div className="flex flex-col gap-2 border-b border-slate-200 bg-gray-50 px-3 py-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:py-0.5">
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                           {/* Glifo compacto; o label envolve caixa e área clicável. */}
-                           <label className="inline-flex cursor-pointer items-center justify-center">
-                              <Checkbox
-                                 checked={selectedAll}
-                                 color="primary"
-                                 onChange={() => setSelectedAll(!selectedAll)}
-                                 aria-label="Selecionar todos os registros"
-                              />
-                           </label>
-                           <h2 className="shrink-0 text-sm font-semibold whitespace-nowrap text-gray-800">
-                              Registros Encontrados ({totalRecords})
-                           </h2>
-
-                           {/* Resumo da seleção: só monta quando há algo
-                               marcado — não reserva espaço nem estoura a
-                               viewport no mobile. Full-width com wrap no
-                               celular, inline (auto) no desktop. */}
-                           {selectedIds.length > 0 && (
-                              <div className="w-full rounded border border-green-300 bg-green-50 px-2 py-1.5 shadow-sm sm:w-auto">
-                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                                    <HiCurrencyDollar className="shrink-0 text-lg text-green-600" />
-                                    <p className="text-xs font-medium text-gray-700">
-                                       {selectedIds.length}{" "}
-                                       {selectedIds.length === 1
-                                          ? "registro selecionado"
-                                          : "registros selecionados"}
-                                    </p>
-                                    <p className="text-xs font-medium text-green-700 tabular-nums">
-                                       {valorSoma.toLocaleString("pt-BR", {
-                                          style: "currency",
-                                          currency: "BRL",
-                                       })}
-                                    </p>
-                                    <p className="text-xs font-medium text-green-700 tabular-nums">
-                                       {diariasSoma.toFixed(1)} diária
-                                       {diariasSoma !== 1 ? "s" : ""}
-                                    </p>
-                                 </div>
-                              </div>
-                           )}
-                        </div>
-                        {/* "Exibindo X-Y de N" + seletor de qtd: ocultos no
-                            mobile (a paginação embaixo já situa; menos ruído no
-                            cabeçalho denso). Reaparecem no sm+. */}
-                        <div className="hidden items-center gap-3 sm:flex">
-                           <span className="text-xs text-gray-600">
-                              Exibindo{" "}
-                              {Math.min(
-                                 (currentPage - 1) * itemsPerPage + 1,
-                                 totalRecords
-                              )}
-                              -
-                              {Math.min(
-                                 currentPage * itemsPerPage,
-                                 totalRecords
-                              )}{" "}
-                              de {totalRecords}
-                           </span>
-                           <SelectDaUrl
-                              sizing="sm"
-                              aria-label="Registros por página"
-                              value={itemsPerPage}
-                              onChange={(valor) =>
-                                 setItemsPerPage(Number(valor))
-                              }
-                              className="w-20"
-                           >
-                              {ITENS_POR_PAGINA.map((n) => (
-                                 <option key={n} value={n}>
-                                    {n}
-                                 </option>
-                              ))}
-                           </SelectDaUrl>
-                        </div>
-                     </div>
-                     {/* Refetch que falha com a lista em tela: mantém o dado e avisa,
-                         sem trocar a tela pelo erro. */}
-                     {isError && (
-                        <StaleNotice
-                           className="m-2"
-                           onRetry={refetch}
-                           retrying={isFetching}
-                        />
-                     )}
-                     {/* Refetch: esmaece o que está em tela, sem spinner */}
-                     <div
-                        className={clsx(
-                           "transition-opacity",
-                           isFetching && "opacity-50"
-                        )}
-                     >
-                        {/* Mobile (< md): cards empilhados — evita scroll horizontal */}
-                        <div className="flex flex-col gap-3 p-2 sm:p-3 md:hidden">
-                           {compacto &&
-                              misRecords?.map((record) => (
-                                 <UserCard
-                                    key={record.user_mis.id}
-                                    record={record}
-                                    checked={selectedIdSet.has(
-                                       record.user_mis.id
-                                    )}
-                                    onSelect={handleSelect}
-                                    onShowDetail={handleShowDetail}
-                                 />
-                              ))}
-                        </div>
-
-                        {/* Desktop (>= md): tabela */}
-                        <div className="hidden overflow-x-auto md:block">
-                           <Table
-                              hoverable
-                              theme={{
-                                 root: { base: "text-xs" },
-                                 body: { cell: { base: "py-1 px-2 2xl:px-3" } },
-                                 head: {
-                                    cell: {
-                                       base: "bg-white border-b border-slate-200 px-2 2xl:px-3",
-                                    },
-                                 },
-                              }}
-                           >
-                              <TableHead>
-                                 <TableRow>
-                                    <TableHeadCell className="text-center">
-                                       <span className="sr-only">Sel</span>
-                                    </TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Ordem
-                                    </TableHeadCell>
-                                    <TableHeadCell>Militar</TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Sit
-                                    </TableHeadCell>
-                                    <TableHeadCell>Descrição</TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Afastamento
-                                    </TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Regresso
-                                    </TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Dias
-                                    </TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Diárias
-                                    </TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       Valor
-                                    </TableHeadCell>
-                                    <TableHeadCell className="text-center">
-                                       <span className="sr-only">Ações</span>
-                                    </TableHeadCell>
-                                 </TableRow>
-                              </TableHead>
-                              <TableBody className="divide-y">
-                                 {!compacto &&
-                                    misRecords?.map((record) => (
-                                       <UserRow
-                                          key={record.user_mis.id}
-                                          record={record}
-                                          checked={selectedIdSet.has(
-                                             record.user_mis.id
-                                          )}
-                                          onSelect={handleSelect}
-                                          onShowDetail={handleShowDetail}
-                                       />
-                                    ))}
-                              </TableBody>
-                           </Table>
-                        </div>
-                     </div>
-                     <Pagination
-                        className="border-t border-slate-200 bg-gray-50 p-3"
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={setCurrentPage}
-                        atualizando={isPlaceholderData}
+                  {/* Refetch que falha com a lista em tela: mantém o dado e avisa,
+                      sem trocar a tela pelo erro. */}
+                  {isError && (
+                     <StaleNotice
+                        className="m-3"
+                        onRetry={refetch}
+                        retrying={isFetching}
                      />
+                  )}
+                  {/* Refetch: esmaece o que está em tela, sem spinner */}
+                  <div
+                     className={clsx(
+                        "transition-opacity",
+                        isFetching && "opacity-50"
+                     )}
+                  >
+                     {/* Só a versão visível é montada. */}
+                     {celular ? (
+                        <ul className="divide-y divide-slate-200 text-xs tabular-nums">
+                           {linhas}
+                        </ul>
+                     ) : (
+                        <Table className="tabular-nums [--cell-px:--spacing(2)] 2xl:[--cell-px:--spacing(4)]">
+                           <TableHeader>
+                              <TableRow className="border-b border-slate-200">
+                                 <TableHead className="sticky left-0 z-10 w-11 min-w-11 bg-slate-50 px-1.5">
+                                    <span className="sr-only">Seleção</span>
+                                 </TableHead>
+                                 {COLUNAS.map(([rotulo, className]) => (
+                                    <TableHead
+                                       key={rotulo}
+                                       className={clsx(
+                                          "bg-slate-50",
+                                          className
+                                       )}
+                                    >
+                                       {rotulo}
+                                    </TableHead>
+                                 ))}
+                                 <TableHead className="bg-slate-50">
+                                    <span className="sr-only">Custo</span>
+                                 </TableHead>
+                              </TableRow>
+                           </TableHeader>
+                           <TableBody className="border-b border-slate-200">
+                              {linhas}
+                           </TableBody>
+                        </Table>
+                     )}
                   </div>
-               ) : isLoading ||
-                 alemDoFim ||
-                 (misRecords && isPlaceholderData) ? (
-                  // A caminho da última página, ou lista vazia que é a da
-                  // consulta ANTERIOR (keepPreviousData): depois do "Limpar"
-                  // ela ainda é a do filtro antigo, e
-                  // "Nenhum registro encontrado" não vale até a resposta nova.
-                  <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
-               ) : (
-                  <div className="flex flex-col items-center justify-center gap-4 p-16">
-                     <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-100">
-                        <HiDocumentText className="text-4xl text-gray-400" />
-                     </div>
-                     <p className="text-base font-medium text-gray-500">
-                        Nenhum registro encontrado
-                     </p>
-                     <p className="text-xs text-gray-400">
-                        Ajuste os filtros para encontrar resultados
-                     </p>
-                  </div>
-               )}
-            </div>
+                  <Pagination
+                     className="border-t border-slate-200 p-3"
+                     currentPage={currentPage}
+                     totalPages={totalPages}
+                     onPageChange={setCurrentPage}
+                     atualizando={isPlaceholderData}
+                  />
+               </>
+            ) : isLoading || alemDoFim || (misRecords && isPlaceholderData) ? (
+               // A caminho da última página, ou lista vazia que é a da
+               // consulta ANTERIOR (keepPreviousData): depois do "Limpar"
+               // ela ainda é a do filtro antigo, e
+               // "Nenhum registro encontrado" não vale até a resposta nova.
+               <PagamentosSkeleton rows={ITENS_POR_PAGINA_PADRAO} />
+            ) : (
+               <EmptyState
+                  embedded
+                  icon={HiDocumentText}
+                  title="Nenhum registro encontrado"
+                  description="Ajuste os filtros para encontrar resultados"
+               />
+            )}
          </section>
 
          <UserMissionDetailModal

@@ -10,6 +10,8 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table";
+import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
+import { EsqueletoBarraFiltros } from "../../components/BarraFiltros";
 
 /** Uma página inteira (`perPage` da lista). */
 const ITENS = Array.from({ length: 20 }, (_, i) => i);
@@ -133,14 +135,37 @@ function TableSkeleton() {
    );
 }
 
+/** O lugar do painel de filtros, que só fica aberto na tela a partir de `lg`. */
+function EsqueletoPainelFiltros() {
+   // A linha de etiquetas só existe se houver alguma.
+   const { data: etiquetas = [] } = useEtiquetasMissoes();
+   return (
+      <div aria-hidden className="hidden px-3 pt-3 pb-1 lg:block">
+         <div className="grid grid-cols-4 gap-3 xl:grid-cols-8">
+            {Array.from({ length: 8 }, (_, i) => (
+               <div key={i} className="h-[54px] rounded bg-slate-50" />
+            ))}
+         </div>
+         {etiquetas.length > 0 && (
+            <div className="mt-3 h-6 w-64 rounded bg-slate-50" />
+         )}
+      </div>
+   );
+}
+
 export function RegistrosSkeleton({
    viewMode,
+   filtros,
 }: {
    viewMode: "cards" | "table";
+   /** Com o lugar dos filtros: antes de a tela montar. */
+   filtros?: { painelAberto: boolean };
 }) {
    return (
       <div role="status">
          <span className="sr-only">Carregando missões…</span>
+         {filtros && <EsqueletoBarraFiltros />}
+         {filtros?.painelAberto && <EsqueletoPainelFiltros />}
          {/* Título dos resultados e alternador de visão */}
          <div
             aria-hidden

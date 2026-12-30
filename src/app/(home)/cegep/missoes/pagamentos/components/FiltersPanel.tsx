@@ -1,18 +1,14 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { Label, TextInput } from "flowbite-react";
-import { clsx } from "clsx";
-import {
-   HiDocumentText,
-   HiHashtag,
-   HiClipboardList,
-   HiUser,
-   HiCalendar,
-   HiTag,
-} from "react-icons/hi";
 import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
+import { Input } from "@/components/ui/input";
+import { NumeroOrdemInput } from "../../components/NumeroOrdemInput";
+import {
+   Campo,
+   PainelFiltros,
+   useJanelaFiltros,
+} from "../../components/PainelFiltros";
 import { PagamentosFilters } from "../hooks/usePagamentosFilters";
 
 /** `id` do painel: o botão que o abre e fecha aponta para ele (`aria-controls`). */
@@ -20,10 +16,16 @@ export const PAINEL_FILTROS_ID = "pagamentos-filtros-painel";
 
 type Props = {
    filters: PagamentosFilters;
+   /** Painel recolhível aberto (telas largas). */
    show: boolean;
+   /** Com ela, abaixo de `lg`, os campos vão para uma janela. */
+   janela: ReturnType<typeof useJanelaFiltros> & {
+      /** Botão que a fecha: "Ver 37 registros". */
+      resultado: string;
+   };
 };
 
-export function FiltersPanel({ filters, show }: Props) {
+export function FiltersPanel({ filters, show, janela }: Props) {
    const {
       tipoDocExibido,
       tipoExibido,
@@ -41,168 +43,99 @@ export function FiltersPanel({ filters, show }: Props) {
       handleUserSearchChange,
       commitDataInicio,
       commitDataFim,
+      hasActiveFilters,
+      clearFilters,
    } = filters;
 
    return (
-      <section
+      <PainelFiltros
          id={PAINEL_FILTROS_ID}
-         inert={!show}
-         className={clsx(
-            "grid transition-[grid-template-rows] duration-300 ease-in-out",
-            show ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-         )}
+         show={show}
+         janela={janela}
+         hasActiveFilters={hasActiveFilters}
+         onClear={clearFilters}
       >
-         <div className="overflow-hidden">
-            <div className="rounded border border-slate-200 bg-white px-4 py-3">
-               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-                  {/* Tipo da Ordem */}
-                  <div>
-                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
-                        <HiDocumentText className="text-gray-500" />
-                        Tipo da Ordem
-                     </Label>
-                     <MultiSelect
-                        options={[
-                           { value: "om", label: "Missão" },
-                           { value: "os", label: "Serviço" },
-                        ]}
-                        selected={tipoDocExibido}
-                        onChange={setTipoDoc}
-                        placeholder="Todos"
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Nº da Ordem */}
-                  <div>
-                     <Label
-                        htmlFor="pg-n-ordem"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiHashtag className="text-gray-500" />
-                        Nº da Ordem
-                     </Label>
-                     <TextInput
-                        id="pg-n-ordem"
-                        type="text"
-                        value={localNDoc}
-                        onChange={(e) => handleNDocChange(e.target.value)}
-                        onKeyDown={(e) => {
-                           if (!(
-                              (e.key >= "0" && e.key <= "9") ||
-                              [
-                                 "Backspace",
-                                 "Tab",
-                                 "Delete",
-                                 "ArrowLeft",
-                                 "ArrowRight",
-                              ].includes(e.key)
-                           )) {
-                              e.preventDefault();
-                           }
-                        }}
-                        placeholder="Número"
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                     />
-                  </div>
-
-                  {/* Tipo de Missão */}
-                  <div>
-                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
-                        <HiClipboardList className="text-gray-500" />
-                        Tipo de Missão
-                     </Label>
-                     <MultiSelect
-                        options={[
-                           { value: "tal", label: "TAL" },
-                           { value: "adm", label: "ADM" },
-                           { value: "opr", label: "OPR" },
-                        ]}
-                        selected={tipoExibido}
-                        onChange={setSelectedTipo}
-                        placeholder="Todos"
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Situação */}
-                  <div>
-                     <Label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
-                        <HiTag className="text-gray-500" />
-                        Situação
-                     </Label>
-                     <MultiSelect
-                        options={[
-                           { value: "d", label: "Diária" },
-                           { value: "c", label: "Comissionado" },
-                           { value: "g", label: "Grat Rep" },
-                        ]}
-                        selected={sitExibido}
-                        onChange={setSelectedSit}
-                        placeholder="Todos"
-                        sizing="sm"
-                     />
-                  </div>
-
-                  {/* Militar */}
-                  <div>
-                     <Label
-                        htmlFor="pg-militar"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiUser className="text-gray-500" />
-                        Militar
-                     </Label>
-                     <TextInput
-                        id="pg-militar"
-                        type="text"
-                        value={localUserSearch}
-                        onChange={(e) => handleUserSearchChange(e.target.value)}
-                        placeholder="Nome completo ou de guerra"
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                     />
-                  </div>
-
-                  {/* Data Afastamento */}
-                  <div>
-                     <Label
-                        htmlFor="pg-afastamento"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiCalendar className="text-gray-500" />
-                        Afastamento
-                     </Label>
-                     <DateFilterInput
-                        id="pg-afastamento"
-                        value={dataInicioExibida}
-                        // `min`/`max` pelo valor da URL: o arrasto da outra data
-                        // acontece no commit, não durante a digitação.
-                        max={dataFim || undefined}
-                        onCommit={commitDataInicio}
-                     />
-                  </div>
-
-                  {/* Data Regresso */}
-                  <div>
-                     <Label
-                        htmlFor="pg-regresso"
-                        className="mb-1 flex items-center gap-1.5 text-xs text-gray-600"
-                     >
-                        <HiCalendar className="text-gray-500" />
-                        Regresso
-                     </Label>
-                     <DateFilterInput
-                        id="pg-regresso"
-                        value={dataFimExibida}
-                        min={dataInicio || undefined}
-                        onCommit={commitDataFim}
-                     />
-                  </div>
-               </div>
-            </div>
+         {/* Abaixo de `lg` é a janela, de duas colunas. */}
+         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">
+            <Campo rotulo="Tipo da Ordem">
+               <MultiSelect
+                  ariaLabel="Tipo da Ordem"
+                  options={[
+                     { value: "om", label: "Missão" },
+                     { value: "os", label: "Serviço" },
+                  ]}
+                  selected={tipoDocExibido}
+                  onChange={setTipoDoc}
+                  placeholder="Todos"
+                  sizing="sm"
+               />
+            </Campo>
+            <Campo rotulo="Nº da Ordem" htmlFor="pg-n-ordem">
+               <NumeroOrdemInput
+                  id="pg-n-ordem"
+                  value={localNDoc}
+                  onChange={handleNDocChange}
+               />
+            </Campo>
+            <Campo rotulo="Tipo de Missão">
+               <MultiSelect
+                  ariaLabel="Tipo de Missão"
+                  options={[
+                     { value: "tal", label: "TAL" },
+                     { value: "adm", label: "ADM" },
+                     { value: "opr", label: "OPR" },
+                  ]}
+                  selected={tipoExibido}
+                  onChange={setSelectedTipo}
+                  placeholder="Todos"
+                  sizing="sm"
+               />
+            </Campo>
+            <Campo rotulo="Situação">
+               <MultiSelect
+                  ariaLabel="Situação"
+                  options={[
+                     { value: "d", label: "Diária" },
+                     { value: "c", label: "Comissionado" },
+                     { value: "g", label: "Grat Rep" },
+                  ]}
+                  selected={sitExibido}
+                  onChange={setSelectedSit}
+                  placeholder="Todos"
+                  sizing="sm"
+               />
+            </Campo>
+            <Campo
+               rotulo="Militar"
+               htmlFor="pg-militar"
+               className="col-span-2 lg:col-span-1"
+            >
+               <Input
+                  id="pg-militar"
+                  value={localUserSearch}
+                  onChange={(e) => handleUserSearchChange(e.target.value)}
+                  placeholder="Nome completo ou de guerra"
+               />
+            </Campo>
+            <Campo rotulo="Afastamento de" htmlFor="pg-afastamento">
+               <DateFilterInput
+                  id="pg-afastamento"
+                  value={dataInicioExibida}
+                  // `min`/`max` pelo valor da URL: o arrasto da outra data
+                  // acontece no commit, não durante a digitação.
+                  max={dataFim || undefined}
+                  onCommit={commitDataInicio}
+               />
+            </Campo>
+            <Campo rotulo="Afastamento até" htmlFor="pg-regresso">
+               <DateFilterInput
+                  id="pg-regresso"
+                  value={dataFimExibida}
+                  min={dataInicio || undefined}
+                  onCommit={commitDataFim}
+               />
+            </Campo>
          </div>
-      </section>
+      </PainelFiltros>
    );
 }

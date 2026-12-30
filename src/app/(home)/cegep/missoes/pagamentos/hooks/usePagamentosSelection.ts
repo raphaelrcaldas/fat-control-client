@@ -1,64 +1,85 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
 
-/**
- * Seleção de registros da página, com os totais acumulados.
- *
- * As somas são mantidas incrementalmente (e não derivadas dos ids a cada
- * render) porque o valor de cada linha chega junto do evento de marcar —
- * só o "selecionar todos" precisa varrer a lista.
- */
-export function usePagamentosSelection(misRecords: PagamentoRecord[] | null) {
-   const [selectedAll, setSelectedAll] = useState(false);
-   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-   const [valorSoma, setValorSoma] = useState(0);
-   const [diariasSoma, setDiariasSoma] = useState(0);
-   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+const NENHUM: ReadonlySet<number> = new Set();
 
-   useEffect(() => {
-      if (misRecords && selectedAll) {
-         setSelectedIds(misRecords.map((r) => r.user_mis.id));
-         setValorSoma(
-            misRecords.reduce((acc, r) => acc + Number(r.missao.valor_total), 0)
-         );
-         setDiariasSoma(
-            misRecords.reduce(
-               (acc, r) => acc + Number(r.missao.diarias ?? 0),
-               0
-            )
-         );
-      } else if (misRecords && !selectedAll) {
-         setSelectedIds([]);
-         setValorSoma(0);
-         setDiariasSoma(0);
+const somar = (records: PagamentoRecord[]) => ({
+   quantidade: records.length,
+   // Em centavos: a soma em ponto flutuante acumula resto.
+   valorSoma:
+      records.reduce(
+         (soma, r) => soma + Math.round(Number(r.missao.valor_total) * 100),
+         0
+      ) / 100,
+   diariasSoma: records.reduce(
+      (soma, r) => soma + Number(r.missao.diarias ?? 0),
+      0
+   ),
+});
+
+/**
+ * Seleção dos registros da página aberta. Só os ids são estado; marcados, somas
+ * e o "todos" saem deles e da lista em tela, então a lista recarregada mantém a
+ * seleção, com os valores novos.
+ *
+ * `recorte` identifica a consulta (página e filtros): mudou, a seleção zera.
+ */
+export function usePagamentosSelection(
+   records: PagamentoRecord[] | null,
+   recorte: string
+) {
+   const [selecao, setSelecao] = useState({ recorte, ids: NENHUM });
+
+   // Ajuste durante o render (e não em efeito): nenhum quadro mostra a soma de
+   // outra consulta. Quem sumiu da lista não volta marcado se reaparecer.
+   if (selecao.recorte !== recorte) {
+      setSelecao({ recorte, ids: NENHUM });
+   } else if (records && selecao.ids.size > 0) {
+      const presentes = records.filter((r) => selecao.ids.has(r.user_mis.id));
+      if (presentes.length !== selecao.ids.size) {
+         setSelecao({
+            recorte,
+            ids: new Set(presentes.map((r) => r.user_mis.id)),
+         });
       }
-   }, [selectedAll, misRecords]);
+   }
+
+   const ids = selecao.recorte === recorte ? selecao.ids : NENHUM;
+   const soma = somar((records ?? []).filter((r) => ids.has(r.user_mis.id)));
+   const { quantidade } = soma;
+   const todos = quantidade > 0 && quantidade === records?.length;
 
    // Estável: com até 1000 linhas em tela, marcar uma só redesenha a dela.
-   const handleSelect = useCallback(
-      (id: number, valor: number, diarias: number, checked: boolean) => {
-         if (checked) {
-            setSelectedIds((prev) => [...prev, id]);
-            setValorSoma((prev) => prev + Number(valor));
-            setDiariasSoma((prev) => prev + Number(diarias));
-         } else {
-            setSelectedIds((prev) => prev.filter((item) => item !== id));
-            setValorSoma((prev) => prev - Number(valor));
-            setDiariasSoma((prev) => prev - Number(diarias));
-         }
-      },
-      []
-   );
+   const marcar = useCallback((id: number, marcado: boolean) => {
+      setSelecao((atual) => {
+         const novos = new Set(atual.ids);
+         if (marcado) novos.add(id);
+         else novos.delete(id);
+         return { ...atual, ids: novos };
+      });
+   }, []);
+
+   const limpar = () => setSelecao({ recorte, ids: NENHUM });
+
+   const marcarTodos = (marcado: boolean) =>
+      setSelecao({
+         recorte,
+         ids: marcado
+            ? new Set((records ?? []).map((r) => r.user_mis.id))
+            : NENHUM,
+      });
 
    return {
-      selectedAll,
-      setSelectedAll,
-      selectedIds,
-      selectedIdSet,
-      valorSoma,
-      diariasSoma,
-      handleSelect,
+      ids,
+      ...soma,
+      /** A soma com a página toda marcada: a maior que a faixa vai mostrar. */
+      maximo: somar(records ?? []),
+      todos,
+      parcial: quantidade > 0 && !todos,
+      marcar,
+      marcarTodos,
+      limpar,
    };
 }

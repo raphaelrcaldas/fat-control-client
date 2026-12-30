@@ -1,23 +1,19 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import clsx from "clsx";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { DateFilterInput } from "@/components/DateFilterInput";
 import { MultiSelect } from "@/components/MultiSelect";
-import { Button } from "@/components/ui/button";
-import {
-   Dialog,
-   DialogBody,
-   DialogContent,
-   DialogFooter,
-   DialogHeader,
-   DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useEtiquetasMissoes } from "@/hooks/queries/useEtiquetasMissoes";
+import { NumeroOrdemInput } from "../../components/NumeroOrdemInput";
+import {
+   Campo,
+   PainelFiltros,
+   ROTULO,
+   useJanelaFiltros,
+} from "../../components/PainelFiltros";
 import {
    FiltroInternacional,
    RegistrosFilters,
@@ -30,43 +26,12 @@ type Props = {
    filters: RegistrosFilters;
    /** Painel recolhível aberto (telas largas). */
    show: boolean;
-   /** Com ela (abaixo de `lg`), os campos vão para uma janela. */
-   janela?: {
-      aberta: boolean;
-      fechar: () => void;
+   /** Com ela, abaixo de `lg`, os campos vão para uma janela. */
+   janela: ReturnType<typeof useJanelaFiltros> & {
       /** Botão que a fecha: "Ver 37 missões". */
       resultado: string;
    };
 };
-
-const ROTULO = "block text-xs font-medium text-slate-700";
-
-function Campo({
-   rotulo,
-   htmlFor,
-   className,
-   children,
-}: {
-   rotulo: ReactNode;
-   /** Sem ele o controle não é campo nativo e leva o próprio nome. */
-   htmlFor?: string;
-   className?: string;
-   children: ReactNode;
-}) {
-   const Rotulo = htmlFor ? "label" : "span";
-   return (
-      <div className={clsx("min-w-0 space-y-1", className)}>
-         <Rotulo
-            htmlFor={htmlFor}
-            aria-hidden={htmlFor ? undefined : true}
-            className={ROTULO}
-         >
-            {rotulo}
-         </Rotulo>
-         {children}
-      </div>
-   );
-}
 
 export function FiltersPanel({ filters, show, janela }: Props) {
    const {
@@ -97,18 +62,16 @@ export function FiltersPanel({ filters, show, janela }: Props) {
       hasActiveFilters,
       clearFilters,
    } = filters;
-   const verRef = useRef<HTMLButtonElement>(null);
-   // Na janela, de duas colunas, estes dois tomam a linha toda.
-   const linhaToda = janela ? "col-span-2" : undefined;
-
-   const campos = (
-      <>
-         <div
-            className={clsx(
-               "grid gap-3",
-               janela ? "grid-cols-2" : "grid-cols-4 xl:grid-cols-8"
-            )}
-         >
+   return (
+      <PainelFiltros
+         id={PAINEL_FILTROS_ID}
+         show={show}
+         janela={janela}
+         hasActiveFilters={hasActiveFilters}
+         onClear={clearFilters}
+      >
+         {/* Abaixo de `lg` é a janela, de duas colunas. */}
+         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-8">
             <Campo rotulo="Tipo da Ordem">
                <MultiSelect
                   ariaLabel="Tipo da Ordem"
@@ -123,28 +86,10 @@ export function FiltersPanel({ filters, show, janela }: Props) {
                />
             </Campo>
             <Campo rotulo="Nº da Ordem" htmlFor="reg-n-ordem">
-               <Input
+               <NumeroOrdemInput
                   id="reg-n-ordem"
-                  inputMode="numeric"
                   value={localNDoc}
-                  // Filtra o valor, e não a tecla: colar, atalhos e navegação
-                  // seguem funcionando.
-                  onChange={(e) => {
-                     const campo = e.target;
-                     const digitado = campo.value;
-                     const digitos = digitado.replace(/\D/g, "");
-                     if (digitos !== digitado) {
-                        // Reescrito aqui, com o cursor no lugar: deixado para o
-                        // React, ele iria para o fim.
-                        const cursor = digitado
-                           .slice(0, campo.selectionStart ?? digitado.length)
-                           .replace(/\D/g, "").length;
-                        campo.value = digitos;
-                        campo.setSelectionRange(cursor, cursor);
-                     }
-                     handleNDocChange(digitos);
-                  }}
-                  placeholder="Número"
+                  onChange={handleNDocChange}
                />
             </Campo>
             <Campo rotulo="Tipo de Missão">
@@ -169,7 +114,11 @@ export function FiltersPanel({ filters, show, janela }: Props) {
                   placeholder="Nome de guerra"
                />
             </Campo>
-            <Campo rotulo="Cidade" htmlFor="reg-cidade" className={linhaToda}>
+            <Campo
+               rotulo="Cidade"
+               htmlFor="reg-cidade"
+               className="col-span-2 lg:col-span-1"
+            >
                <Input
                   id="reg-cidade"
                   value={localCitySearch}
@@ -198,7 +147,7 @@ export function FiltersPanel({ filters, show, janela }: Props) {
                   </>
                }
                htmlFor="reg-internacional"
-               className={linhaToda}
+               className="col-span-2 lg:col-span-1"
             >
                <NativeSelect
                   id="reg-internacional"
@@ -244,55 +193,6 @@ export function FiltersPanel({ filters, show, janela }: Props) {
                ))}
             </div>
          )}
-      </>
-   );
-
-   if (janela) {
-      return (
-         <Dialog
-            open={janela.aberta}
-            onOpenChange={(aberta) => !aberta && janela.fechar()}
-         >
-            <DialogContent>
-               <DialogHeader>
-                  <DialogTitle>Filtros</DialogTitle>
-               </DialogHeader>
-               <DialogBody>{campos}</DialogBody>
-               <DialogFooter>
-                  <Button
-                     variant="outline"
-                     size="sm"
-                     disabled={!hasActiveFilters}
-                     onClick={() => {
-                        clearFilters();
-                        // O botão se desabilita: sem isto o foco cairia fora.
-                        verRef.current?.focus();
-                     }}
-                  >
-                     Limpar
-                  </Button>
-                  <Button ref={verRef} size="sm" onClick={janela.fechar}>
-                     {janela.resultado}
-                  </Button>
-               </DialogFooter>
-            </DialogContent>
-         </Dialog>
-      );
-   }
-
-   return (
-      // Painel colapsável (transição grid-rows, igual Pagamentos).
-      <section
-         id={PAINEL_FILTROS_ID}
-         inert={!show}
-         className={clsx(
-            "grid shrink-0 transition-[grid-template-rows] duration-300 ease-in-out",
-            show ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-         )}
-      >
-         <div className="overflow-hidden">
-            <div className="px-3 pt-3 pb-1">{campos}</div>
-         </div>
-      </section>
+      </PainelFiltros>
    );
 }

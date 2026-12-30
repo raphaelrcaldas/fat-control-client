@@ -66,9 +66,12 @@ export function UserMissionDetailModal({
 
    const valor = (v: number, formatar: (v: number) => string) =>
       !semCusto && Number.isFinite(v) ? formatar(v) : "–";
+   // Grat. representação não conta diárias: o total seria "0,0" ao lado das
+   // parcelas de cada localidade.
+   const grat = user_mis.sit === "g";
    const totais = [
       ["Dias", valor(missao.dias, String)],
-      ["Diárias", valor(missao.diarias, umaCasa)],
+      ...(grat ? [] : [["Diárias", valor(missao.diarias, umaCasa)]]),
       ["Desloc. da sede", sede >= 0 ? realCurrency(sede) : "–"],
    ];
 
@@ -148,7 +151,14 @@ export function UserMissionDetailModal({
                <MisPntsTable pernoites={pnts} semCusto={semCusto} />
             </DialogBody>
 
-            <dl className="grid shrink-0 grid-cols-[auto_auto_auto_1fr] border-t border-slate-300 bg-slate-50 text-xs whitespace-nowrap tabular-nums md:grid-cols-4">
+            <dl
+               className={clsx(
+                  "grid shrink-0 border-t border-slate-300 bg-slate-50 text-xs whitespace-nowrap tabular-nums",
+                  grat
+                     ? "grid-cols-[auto_auto_1fr] md:grid-cols-3"
+                     : "grid-cols-[auto_auto_auto_1fr] md:grid-cols-4"
+               )}
+            >
                {totais.map(([rotulo, total]) => (
                   <div
                      key={rotulo}

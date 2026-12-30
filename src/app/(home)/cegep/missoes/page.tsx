@@ -45,9 +45,23 @@ const TAB_NAMES: readonly Aba[] = [
    "configuracoes",
 ];
 
-/** Recuo das abas que ainda desenham o próprio card; Registros vai de borda a
- *  borda. */
+/** Recuo das abas que ainda desenham o próprio card; Registros e Pagamentos vão
+ *  de borda a borda. */
 const PAINEL = "animate-fade-in p-2 sm:p-3.5";
+
+/** Lê as preferências só ao montar: a tela de Registros as muda depois de a
+ *  página ter montado. */
+function EsqueletoRegistros() {
+   const [viewMode] = usePersistedState<"cards" | "table">(
+      "missoes-view-mode",
+      "cards"
+   );
+   const [painelAberto] = usePersistedState<boolean>(
+      "missoes-filtros-expanded",
+      true
+   );
+   return <RegistrosSkeleton viewMode={viewMode} filtros={{ painelAberto }} />;
+}
 
 export default function MissPage() {
    const router = useRouter();
@@ -67,11 +81,6 @@ export default function MissPage() {
          tab: nova === "registros" ? undefined : nova,
       })
    );
-   const [viewMode] = usePersistedState<"cards" | "table">(
-      "missoes-view-mode",
-      "cards"
-   );
-
    // Registros e Pagamentos, as telas com filtro na URL, só ficam montadas
    // quando ativas: um painel inativo montado deixaria o debounce de um campo
    // digitado antes da troca gravar o filtro na URL da aba nova. E o painel
@@ -106,7 +115,7 @@ export default function MissPage() {
                            {daUrl === "registros" ? (
                               <RegisPage />
                            ) : (
-                              <RegistrosSkeleton viewMode={viewMode} />
+                              <EsqueletoRegistros />
                            )}
                         </div>
                      ),
@@ -115,15 +124,14 @@ export default function MissPage() {
                      key: "pagamentos",
                      label: "Pagamentos",
                      content: (
-                        <div className={PAINEL}>
+                        <div className="animate-fade-in">
                            {daUrl === "pagamentos" ? (
                               <FilterPage />
                            ) : (
-                              <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-                                 <PagamentosSkeleton
-                                    rows={ITENS_POR_PAGINA_PADRAO}
-                                 />
-                              </div>
+                              <PagamentosSkeleton
+                                 comBarra
+                                 rows={ITENS_POR_PAGINA_PADRAO}
+                              />
                            )}
                         </div>
                      ),

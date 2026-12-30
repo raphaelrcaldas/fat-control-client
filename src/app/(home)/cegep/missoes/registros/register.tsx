@@ -7,17 +7,17 @@ import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
 import { FiltersPanel } from "./components/FiltersPanel";
 import { useMissoes } from "@/hooks/queries/useMissoes";
 import { usePersistedState } from "@/hooks/usePersistedState";
-import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { Pagination } from "@/components/ui/pagination";
 import { useRegistrosFilters } from "./hooks/useRegistrosFilters";
 import { HiOutlineClipboardList, HiViewGrid, HiViewList } from "react-icons/hi";
 import clsx from "clsx";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { contar } from "utils/plural";
+import { useJanelaFiltros } from "../components/PainelFiltros";
 
 const perPage = 20;
 
@@ -36,21 +36,7 @@ export function RegisPage() {
       true
    );
 
-   // Abaixo de `lg` os filtros abrem numa janela, que começa sempre fechada: o
-   // valor gravado vale só para o painel.
-   const compacto = useAbaixoDe("lg");
-   const [janelaAberta, setJanelaAberta] = useState(false);
-   const fecharJanela = () => {
-      // Desmontado sem `blur`, o campo perderia a data ainda em pausa.
-      const foco = document.activeElement as HTMLInputElement | null;
-      if (foco?.type === "date") foco.blur();
-      setJanelaAberta(false);
-   };
-   // Alargada a tela, a janela fecha (e não reabre ao estreitar). Ela segue
-   // montada até aqui para o campo de data ainda poder gravar.
-   useLayoutEffect(() => {
-      if (!compacto && janelaAberta) fecharJanela();
-   }, [compacto, janelaAberta]);
+   const janela = useJanelaFiltros();
 
    const filters = useRegistrosFilters();
    const {
@@ -137,27 +123,22 @@ export function RegisPage() {
       <div>
          <ActiveFiltersBar
             filters={filters}
-            janela={compacto}
-            filtersExpanded={compacto ? janelaAberta : filtersExpanded}
+            janela={janela.compacto}
+            filtersExpanded={janela.compacto ? janela.aberta : filtersExpanded}
             onToggleFilters={() =>
-               compacto ? setJanelaAberta(true) : setFiltersExpanded((v) => !v)
+               janela.compacto ? janela.abrir() : setFiltersExpanded((v) => !v)
             }
          />
 
          <FiltersPanel
             filters={filters}
             show={filtersExpanded}
-            janela={
-               compacto || janelaAberta
-                  ? {
-                       aberta: janelaAberta,
-                       fechar: fecharJanela,
-                       resultado: semNumero
-                          ? "Ver missões"
-                          : `Ver ${contar(total, ["missão", "missões"])}`,
-                    }
-                  : undefined
-            }
+            janela={{
+               ...janela,
+               resultado: semNumero
+                  ? "Ver missões"
+                  : `Ver ${contar(total, ["missão", "missões"])}`,
+            }}
          />
 
          <section>
