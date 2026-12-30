@@ -1,13 +1,98 @@
 import clsx from "clsx";
-import { useDroppable } from "@dnd-kit/core";
+import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { HiX } from "react-icons/hi";
+import { MdDragIndicator } from "react-icons/md";
+import type { FuncaoPosicao } from "services/routes/funcs";
 import type { FuncType } from "@/constants/tripulantes/funcoes";
 import { useFuncoes } from "@/hooks/queries";
 
 import type { DraftAssignedTrip } from "../../context/types";
+import type { DragTripData } from "../../hooks/useDndContext";
 import { FuncBordoSelect } from "./FuncBordoSelect";
 import { colorMap, headerColorMap, trigColorMap } from "./funcGroupColors";
 import { InlineTripSearch } from "@/components/busca/InlineTripSearch";
+
+function AssignedTripRow({
+   trip,
+   funcLabel,
+   posicoes,
+   onFuncBordoChange,
+   onRemove,
+}: {
+   trip: DraftAssignedTrip;
+   funcLabel: string;
+   posicoes: FuncaoPosicao[];
+   onFuncBordoChange: (tripId: number, funcBordo: string) => void;
+   onRemove: (tripId: number) => void;
+}) {
+   const {
+      attributes,
+      listeners,
+      setNodeRef,
+      setActivatorNodeRef,
+      isDragging,
+   } = useDraggable({
+      id: `etapa-${trip.tripId}`,
+      data: {
+         // `lastFunc` dá a cor do chip que segue o ponteiro
+         trip: { ...trip, lastFunc: trip.func },
+         naEtapa: true,
+      } satisfies DragTripData,
+   });
+
+   return (
+      <div
+         ref={setNodeRef}
+         className={clsx(
+            "flex items-center gap-0.5 border border-slate-200 bg-white px-1 py-1 text-xs uppercase shadow",
+            isDragging && "opacity-30"
+         )}
+      >
+         {/* touch-none só na alça: no nome, o dedo continua rolando a página */}
+         <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...listeners}
+            {...attributes}
+            title="Arraste para outra função"
+            aria-label={`Mover ${trip.nomeGuerra} para outra função`}
+            className="focus-visible:ring-primary -my-1 -ml-1 grid size-6 shrink-0 cursor-grab touch-none place-items-center text-gray-500 hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden"
+         >
+            <MdDragIndicator className="h-4 w-4" aria-hidden />
+         </button>
+         <span
+            className="min-w-0 flex-1 cursor-grab font-medium text-gray-700 select-none sm:truncate"
+            title={`${trip.pGraduacao} ${trip.nomeGuerra}`}
+            onPointerDown={(e) => {
+               if (e.pointerType === "mouse") listeners?.onPointerDown?.(e);
+            }}
+         >
+            {trip.pGraduacao} {trip.nomeGuerra}
+         </span>
+         {posicoes.length > 0 ? (
+            <FuncBordoSelect
+               label={`Posição a bordo de ${trip.nomeGuerra}`}
+               value={trip.funcBordo}
+               options={posicoes}
+               onChange={(codigo) => onFuncBordoChange(trip.tripId, codigo)}
+            />
+         ) : (
+            <span className="shrink-0 text-xs text-gray-500">
+               {trip.funcBordo || "--"}
+            </span>
+         )}
+         <button
+            type="button"
+            onClick={() => onRemove(trip.tripId)}
+            title={`Remover ${trip.nomeGuerra.toUpperCase()}`}
+            aria-label={`Remover ${trip.nomeGuerra} da função ${funcLabel}`}
+            className="-my-1 -mr-0.5 grid size-6 shrink-0 place-items-center text-gray-400 hover:text-red-500"
+         >
+            <HiX className="h-3 w-3" />
+         </button>
+      </div>
+   );
+}
 
 export function FuncGroupDropZone({
    func,
@@ -97,40 +182,14 @@ export function FuncGroupDropZone({
          <div className="flex flex-col gap-1 p-1">
             {/* Assigned trips */}
             {trips.map((t) => (
-               <div
+               <AssignedTripRow
                   key={t.tripId}
-                  className="flex items-center gap-0.5 border border-slate-200 bg-white px-1 py-1 text-xs uppercase shadow"
-               >
-                  <span
-                     className="min-w-0 flex-1 font-medium text-gray-700 sm:truncate"
-                     title={`${t.pGraduacao} ${t.nomeGuerra}`}
-                  >
-                     {t.pGraduacao} {t.nomeGuerra}
-                  </span>
-                  {posicoes.length > 0 ? (
-                     <FuncBordoSelect
-                        label={`Posição a bordo de ${t.nomeGuerra}`}
-                        value={t.funcBordo}
-                        options={posicoes}
-                        onChange={(codigo) =>
-                           onFuncBordoChange(t.tripId, codigo)
-                        }
-                     />
-                  ) : (
-                     <span className="shrink-0 text-xs text-gray-500">
-                        {t.funcBordo || "--"}
-                     </span>
-                  )}
-                  <button
-                     type="button"
-                     onClick={() => onRemove(t.tripId)}
-                     title={`Remover ${t.nomeGuerra.toUpperCase()}`}
-                     aria-label={`Remover ${t.nomeGuerra} da função ${funcLabel}`}
-                     className="-my-1 -mr-0.5 grid size-6 shrink-0 place-items-center text-gray-400 hover:text-red-500"
-                  >
-                     <HiX className="h-3 w-3" />
-                  </button>
-               </div>
+                  trip={t}
+                  funcLabel={funcLabel}
+                  posicoes={posicoes}
+                  onFuncBordoChange={onFuncBordoChange}
+                  onRemove={onRemove}
+               />
             ))}
 
             {trips.length === 0 && (

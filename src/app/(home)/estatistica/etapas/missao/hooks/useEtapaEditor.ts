@@ -63,6 +63,8 @@ export interface EtapaTripsGroup {
    addTripToGroup: (trip: AddTripInput, func: FuncType) => void;
    /** Toque e arrasto do Pool. */
    addFromPool: (trip: DraftPoolTrip, func: FuncType) => void;
+   /** Arrasto de quem já está na etapa para o cartão de outra função. */
+   moveToFunc: (tripId: number, func: FuncType) => void;
 }
 
 export interface EtapaEspecificosGroup {
@@ -252,6 +254,40 @@ export function useEtapaEditor(localId: string): UseEtapaEditorResult {
       [addTripToGroup]
    );
 
+   // Mesmo resultado de remover e arrastar de volta do Pool, num passo só
+   const moveToFunc = useCallback(
+      (tripId: number, func: FuncType) => {
+         const trip = assignedTrips.find((t) => t.tripId === tripId);
+         if (!trip || trip.func === func) return;
+
+         const restantes = assignedTrips.filter((t) => t.tripId !== tripId);
+         const semEle = {
+            ...draft,
+            etapas: draft.etapas.map((e) =>
+               e.localId === localId ? { ...e, assignedTrips: restantes } : e
+            ),
+         };
+         const funcBordo = escolherFuncBordo({
+            func,
+            posicoes: posicoes(func),
+            fallback: defaultBordo(func),
+            anterior: buildPoolFromDraft(semEle, localId).find(
+               (p) => p.tripId === tripId
+            ),
+            atribuidos: restantes,
+         });
+
+         dispatch({
+            type: "SET_ETAPA_TRIPS",
+            payload: {
+               localId,
+               trips: [...restantes, { ...trip, func, funcBordo }],
+            },
+         });
+      },
+      [assignedTrips, defaultBordo, dispatch, draft, localId, posicoes]
+   );
+
    // Especifico actions
    const addEspecifico = useCallback(
       (kind: EspecificoKind) => {
@@ -318,6 +354,7 @@ export function useEtapaEditor(localId: string): UseEtapaEditorResult {
          updateFuncBordo,
          addTripToGroup,
          addFromPool,
+         moveToFunc,
       },
       especificos: {
          pqd: etapa.pqd,

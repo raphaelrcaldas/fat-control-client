@@ -224,7 +224,12 @@ export function TripulantesSection({
             collisionDetection={colisao}
             onDragStart={handleDragStart}
             onDragEnd={(e) => {
-               if (e.over && e.activatorEvent instanceof KeyboardEvent)
+               // Só o chip do Pool some; o de um cartão o dnd-kit refoca
+               if (
+                  e.over &&
+                  !e.active.data.current?.naEtapa &&
+                  e.activatorEvent instanceof KeyboardEvent
+               )
                   focarVizinho(e.activatorEvent.target as Element);
                handleDragEnd(e);
             }}
@@ -232,7 +237,7 @@ export function TripulantesSection({
                announcements,
                screenReaderInstructions: {
                   draggable:
-                     "Enter embarca na última função. Para arrastar, pressione espaço, use as setas para mover até a função e espaço ou Enter para soltar. Esc cancela.",
+                     "No Pool, Enter embarca na última função. Para arrastar, pressione espaço, use as setas para mover até a função e espaço ou Enter para soltar. Esc cancela.",
                },
             }}
          >

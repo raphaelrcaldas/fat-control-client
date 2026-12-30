@@ -30,7 +30,7 @@ export function EtapaContent({ localId, showErrors }: EtapaContentProps) {
    const { etapa, form, oi, trips, especificos } = useEtapaEditor(localId);
 
    const { sensors, activeTrip, handleDragStart, handleDragEnd } =
-      useDndContext(trips.addFromPool);
+      useDndContext(trips.addFromPool, trips.moveToFunc);
 
    const { data: aeronavesData, isLoading: loadingAnv } = useAllAeronaves({
       is_sim: false,

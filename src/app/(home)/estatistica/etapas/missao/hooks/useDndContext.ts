@@ -25,8 +25,15 @@ export interface UseDndContextResult {
    handleDragEnd: (event: DragEndEvent) => void;
 }
 
+/** `data` do arrastável: o chip do Pool ou quem já está numa função. */
+export interface DragTripData {
+   trip: DraftPoolTrip;
+   naEtapa?: boolean;
+}
+
 export function useDndContext(
-   addFromPool: (trip: DraftPoolTrip, func: FuncType) => void
+   addFromPool: (trip: DraftPoolTrip, func: FuncType) => void,
+   moveToFunc: (tripId: number, func: FuncType) => void
 ): UseDndContextResult {
    const [activeTrip, setActiveTrip] = useState<DraftPoolTrip | null>(null);
 
@@ -51,7 +58,7 @@ export function useDndContext(
 
    const handleDragStart = useCallback((event: DragStartEvent) => {
       const data = event.active.data.current as
-         { trip?: DraftPoolTrip } | undefined;
+         Partial<DragTripData> | undefined;
       if (data?.trip) setActiveTrip(data.trip);
    }, []);
 
@@ -63,15 +70,17 @@ export function useDndContext(
          if (!over) return;
 
          const activeData = active.data.current as
-            { trip?: DraftPoolTrip } | undefined;
+            Partial<DragTripData> | undefined;
          const overData = over.data.current as
             { targetFunc?: FuncType } | undefined;
 
          const trip = activeData?.trip;
          const targetFunc = overData?.targetFunc;
-         if (trip && targetFunc) addFromPool(trip, targetFunc);
+         if (!trip || !targetFunc) return;
+         if (activeData.naEtapa) moveToFunc(trip.tripId, targetFunc);
+         else addFromPool(trip, targetFunc);
       },
-      [addFromPool]
+      [addFromPool, moveToFunc]
    );
 
    return {

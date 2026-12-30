@@ -133,7 +133,7 @@ let soltar: (event: DragEndEvent) => void;
 
 function Pool() {
    const { trips } = useEtapaEditor("a");
-   const dnd = useDndContext(trips.addFromPool);
+   const dnd = useDndContext(trips.addFromPool, trips.moveToFunc);
    atribuidos = useMissaoDraft().etapas[0].assignedTrips;
    soltar = dnd.handleDragEnd;
    return <TripulantesSection trips={trips} {...dnd} />;
@@ -246,6 +246,7 @@ describe("Pool da Missão", () => {
                updateFuncBordo: vi.fn(),
                addTripToGroup: vi.fn(),
                addFromPool,
+               moveToFunc: vi.fn(),
             }}
             sensors={[]}
             activeTrip={null}
@@ -289,6 +290,49 @@ describe("Pool da Missão", () => {
       expect(document.activeElement).toBe(
          screen.getByRole("region", { name: "Tripulantes da etapa" })
       );
+   });
+});
+
+describe("Arrasto entre funções", () => {
+   const arrastar = (trip: DraftAssignedTrip, targetFunc: string) =>
+      act(() =>
+         soltar({
+            active: { data: { current: { trip, naEtapa: true } } },
+            over: { data: { current: { targetFunc } } },
+         } as unknown as DragEndEvent)
+      );
+
+   it("troca a função e assume posição livre na nova", () => {
+      const mc = militar(5, "DDD", "mc", "MC");
+      montar(
+         <Pool />,
+         draftDe([etapa("a", [militar(1, "AAA", "pil", "1P"), mc])], "a")
+      );
+      arrastar(mc, "pil");
+      expect(atribuidos).toEqual([
+         militar(1, "AAA", "pil", "1P"),
+         { ...mc, func: "pil", funcBordo: "2P" },
+      ]);
+   });
+
+   it("herda a posição da outra etapa, como ao voltar do Pool", () => {
+      const mc = militar(5, "DDD", "mc", "MC");
+      montar(
+         <Pool />,
+         draftDe(
+            [etapa("a", [mc]), etapa("b", [militar(5, "DDD", "pil", "2P")])],
+            "a"
+         )
+      );
+      arrastar(mc, "pil");
+      expect(atribuidos).toEqual([{ ...mc, func: "pil", funcBordo: "2P" }]);
+   });
+
+   it("soltar na própria função mantém a posição", () => {
+      const pil = militar(1, "AAA", "pil", "2P");
+      montar(<Pool />, draftDe([etapa("a", [pil])], "a"));
+      arrastar(pil, "pil");
+      expect(atribuidos).toEqual([pil]);
    });
 });
 
