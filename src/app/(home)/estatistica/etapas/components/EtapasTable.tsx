@@ -204,7 +204,7 @@ const Linha = memo(function Linha({
                  ))}
          </TableCell>
          <TableCell className="w-2/5 text-left">
-            <div className="flex gap-0.5 lg:min-w-32 lg:flex-wrap">
+            <div className="flex gap-x-1.5 gap-y-0.5 lg:min-w-32 lg:flex-wrap">
                {etapa.tripulantes.length === 0
                   ? vazio
                   : ordenarTripulantes(etapa.tripulantes, catalogo.codigos).map(
@@ -213,9 +213,8 @@ const Linha = memo(function Linha({
                              key={`${t.func}-${t.trig}`}
                              title={`[${t.func_bordo}]  ${t.p_g} ${t.nome_guerra}`.toUpperCase()}
                              className={cn(
-                                "rounded-[3px] border px-0.5 font-mono text-[11px] leading-4 font-semibold uppercase",
-                                catalogo.colors(t.func).badge,
-                                "border-black/10"
+                                "font-mono text-xs leading-4 font-semibold uppercase",
+                                catalogo.colors(t.func).text
                              )}
                           >
                              {t.trig}

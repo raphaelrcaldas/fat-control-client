@@ -310,9 +310,8 @@ export function EtapaDialog({
                                  <span
                                     title={label(t.func)}
                                     className={cn(
-                                       "rounded-[3px] border px-0.5 font-mono text-[11px] leading-4 font-semibold uppercase",
-                                       colors(t.func).badge,
-                                       "border-black/10"
+                                       "font-mono text-xs leading-4 font-semibold uppercase",
+                                       colors(t.func).text
                                     )}
                                  >
                                     {t.trig}
