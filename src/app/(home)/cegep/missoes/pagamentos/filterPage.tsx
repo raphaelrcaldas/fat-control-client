@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HiDocumentText } from "react-icons/hi";
 import { clsx } from "clsx";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -14,7 +14,10 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table";
-import { usePagamentos } from "@/hooks/queries/usePagamentos";
+import {
+   usePagamentos,
+   usePagamentosTotais,
+} from "@/hooks/queries/usePagamentos";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { PagamentoRecord } from "services/routes/cegep/financeiro";
 import { contar } from "utils/plural";
@@ -23,6 +26,7 @@ import { useJanelaFiltros } from "../components/PainelFiltros";
 import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
 import { FaixaTitulo } from "./components/FaixaTitulo";
 import { FiltersPanel } from "./components/FiltersPanel";
+import { Indicadores, resumoDosTotais } from "./components/Indicadores";
 import { PagamentosSkeleton } from "./components/PagamentosSkeleton";
 import { UserRow, UserCard } from "./components/userRow";
 import {
@@ -73,9 +77,8 @@ export function FilterPage() {
       dataFimExibida,
    } = filters;
 
-   const consulta = {
-      page: currentPage,
-      limit: itemsPerPage,
+   // Os totais valem para o filtro inteiro: vão sem página nem limite.
+   const filtrosDaApi = {
       tipo_doc: tipoDoc?.length ? tipoDoc : undefined,
       n_doc: nDoc || undefined,
       tipo: selectedTipo?.length ? selectedTipo : undefined,
@@ -83,6 +86,11 @@ export function FilterPage() {
       user: userSearch?.toLowerCase() || undefined,
       ini: dataInicio || undefined,
       fim: dataFim || undefined,
+   };
+   const consulta = {
+      page: currentPage,
+      limit: itemsPerPage,
+      ...filtrosDaApi,
    };
 
    const {
@@ -94,6 +102,8 @@ export function FilterPage() {
       error,
       refetch,
    } = usePagamentos(consulta);
+   // Pedidos junto com a lista, não depois dela.
+   const totais = usePagamentosTotais(filtrosDaApi);
 
    const misRecords = data?.items ?? null;
    const totalRecords = data?.total ?? 0;
@@ -114,6 +124,31 @@ export function FilterPage() {
    useEffect(() => {
       if (alemDoFim) setCurrentPage(totalPages);
    }, [alemDoFim, totalPages]);
+
+   // Lista e totais contam as mesmas linhas. Se os dois, já parados, discordam,
+   // gravaram por fora entre uma leitura e outra: refaz os totais. Uma vez por
+   // combinação, para não repetir se a diferença persistir.
+   const somadas =
+      totais.data &&
+      totais.data.diarias.quantidade +
+         totais.data.representacao.quantidade +
+         totais.data.comissionados.quantidade;
+   const divergencia =
+      somadas !== undefined &&
+      data &&
+      data.total !== somadas &&
+      !isFetching &&
+      !isPlaceholderData &&
+      !totais.isFetching
+         ? `${JSON.stringify(filtrosDaApi)}|${data.total}|${somadas}`
+         : undefined;
+   const pedidoRef = useRef<string>(null);
+   const refazerTotais = totais.refetch;
+   useEffect(() => {
+      if (!divergencia || pedidoRef.current === divergencia) return;
+      pedidoRef.current = divergencia;
+      refazerTotais();
+   }, [divergencia, refazerTotais]);
 
    const selecao = usePagamentosSelection(misRecords, JSON.stringify(consulta));
 
@@ -173,6 +208,14 @@ export function FilterPage() {
             }}
          />
 
+         {/* Sempre montada, para anunciar a chegada dos valores; o texto não
+             muda com a página, então trocar de página não repete. */}
+         <p role="status" className="sr-only">
+            {totais.data && misRecords?.length
+               ? resumoDosTotais(totais.data)
+               : ""}
+         </p>
+
          {/* Sem `overflow-hidden`: prenderia a faixa que gruda no topo. */}
          <section>
             {/* Loading inicial (sem dados) */}
@@ -188,6 +231,7 @@ export function FilterPage() {
                />
             ) : misRecords && misRecords.length > 0 ? (
                <>
+                  <Indicadores consulta={totais} />
                   <FaixaTitulo
                      selecao={selecao}
                      total={totalRecords}

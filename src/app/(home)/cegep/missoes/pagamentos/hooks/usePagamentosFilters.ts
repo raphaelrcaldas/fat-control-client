@@ -54,7 +54,10 @@ export function usePagamentosFilters() {
 
    // Filtros lidos da URL
    const tipoDoc = getArrayParam(searchParams, "tipo_doc");
-   const nDoc = getStringParam(searchParams, "n_doc");
+   // A API ignora número que não é só dígitos (link digitado à mão): aqui ele
+   // também não existe, senão a tela mostraria um filtro que não filtra.
+   const nDocDaUrl = getStringParam(searchParams, "n_doc");
+   const nDoc = /^\d+$/.test(nDocDaUrl.trim()) ? nDocDaUrl : "";
    const selectedTipo = getArrayParam(searchParams, "tipo");
    const selectedSit = getArrayParam(searchParams, "sit");
    const userSearch = getStringParam(searchParams, "user");

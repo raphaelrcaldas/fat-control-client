@@ -61,6 +61,7 @@ vi.mock("@/hooks/queries/useMissoes", () => ({
    },
 }));
 vi.mock("@/hooks/queries/usePagamentos", () => ({
+   usePagamentosTotais: () => ({ data: undefined }),
    usePagamentos: (params: Record<string, unknown>) => {
       consultas.pagamentos.push(params);
       return resultado.pagamentos;

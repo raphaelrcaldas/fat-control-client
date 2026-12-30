@@ -11,6 +11,7 @@ import {
    TableRow,
 } from "@/components/ui/table";
 import { EsqueletoBarraFiltros } from "../../components/BarraFiltros";
+import { EsqueletoIndicadores } from "./Indicadores";
 
 const COLS = [
    { label: "", w: "w-5" },
@@ -40,6 +41,7 @@ export function PagamentosSkeleton({
          <span className="sr-only">Carregando pagamentos…</span>
          <div aria-hidden>
             {comBarra && <EsqueletoBarraFiltros />}
+            <EsqueletoIndicadores />
             {/* Faixa do título */}
             <div className="mt-2 flex items-center justify-between gap-3 border-b border-slate-200 p-3 md:py-2">
                <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 md:flex md:h-[34px]">

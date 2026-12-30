@@ -27,10 +27,12 @@ vi.mock("next/navigation", async () =>
 
 const consultas = vi.hoisted(() => ({
    pagamentos: vi.fn(),
+   totais: vi.fn(),
    missoes: vi.fn(),
 }));
 vi.mock("@/hooks/queries/usePagamentos", () => ({
    usePagamentos: consultas.pagamentos,
+   usePagamentosTotais: consultas.totais,
 }));
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useMissoes: consultas.missoes,
@@ -89,6 +91,23 @@ const resposta = (items = TRES, extra: Record<string, unknown> = {}) => ({
    ...extra,
 });
 
+const VALORES = {
+   diarias: { quantidade: 40, valor: 50807.5, diarias: 124 },
+   representacao: { quantidade: 17, valor: 9272.4 },
+   comissionados: { quantidade: 79 },
+   custo: { invalidos: 0, desatualizados: 0 },
+};
+const totais = (
+   extra: Partial<typeof VALORES> = {},
+   consulta: Record<string, unknown> = {}
+) => ({
+   data: { ...VALORES, ...extra },
+   isError: false,
+   isFetching: false,
+   refetch: () => {},
+   ...consulta,
+});
+
 /** Largura da tela em px; chamada de novo, avisa quem assina a mudança. */
 let largura = 1280;
 const assinantes = new Set<() => void>();
@@ -109,6 +128,7 @@ beforeEach(() => {
    reiniciar();
    window.localStorage.clear();
    consultas.pagamentos.mockReturnValue(resposta());
+   consultas.totais.mockReturnValue(totais());
    consultas.missoes.mockReturnValue({
       ...resposta([]),
       data: { items: [], pages: 3, total: 50, page: 3, per_page: 20 },
@@ -353,6 +373,237 @@ describe.each([
       await clicar(caixa(2).closest("label")!);
       expect(marcadas()).toEqual([]);
       expect(soma()).toBe("");
+   });
+});
+
+describe.each([
+   ["tabela", 1280],
+   ["lista no celular", 360],
+])("pagamentos — totais do filtro (%s)", (_, px) => {
+   beforeEach(() => tela(px));
+
+   const regiao = () =>
+      screen.queryByRole("region", { name: "Totais do filtro" });
+   /** O texto que se vê: sem o que só reserva altura. */
+   const texto = () => {
+      const copia = regiao()!.cloneNode(true) as HTMLElement;
+      copia.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove());
+      return copia.textContent!.replace(/\s+/g, " ");
+   };
+   const pedidos = () => consultas.totais.mock.calls.map(([f]) => f);
+   const anuncio = () =>
+      screen
+         .getAllByRole("status")
+         .map((e) => e.textContent)
+         .join("");
+   /** A forma do bloco, sem os textos. */
+   const forma = () =>
+      [...regiao()!.querySelectorAll("dl, dt, dd, p")]
+         .map((e) => e.tagName)
+         .join();
+
+   it("mostra os dois valores, sem total, e o que fica de fora", () => {
+      render(<FilterPage />);
+
+      expect(texto()).toBe(
+         "DiáriasR$ 50.807,5040 registros · 124,0 diárias" +
+            "Gratificação de RepresentaçãoR$ 9.272,4017 registros" +
+            "Valores de todos os registros do filtro, em todas as páginas, não só desta. Comissionados (79) não entram."
+      );
+   });
+
+   it("singular, e sem a frase quando não há comissionado", () => {
+      consultas.totais.mockReturnValue(
+         totais({
+            diarias: { quantidade: 1, valor: 10, diarias: 1 },
+            representacao: { quantidade: 1, valor: 5 },
+            comissionados: { quantidade: 0 },
+         })
+      );
+      render(<FilterPage />);
+
+      expect(texto()).toContain("1 registro · 1,0 diária");
+      expect(texto()).toContain("R$ 5,001 registro");
+      expect(texto()).not.toContain("Comissionados");
+   });
+
+   it("página e seleção não mudam os valores nem a consulta", async () => {
+      render(<FilterPage />);
+      const antes = texto();
+
+      await clicar(caixa(2));
+      await act(async () => irPara("page=2&per_page=100"));
+      await clicar(todos());
+
+      expect(texto()).toBe(antes);
+      // Uma só chave: os filtros da lista, sem página nem limite.
+      expect(new Set(pedidos().map((f) => JSON.stringify(f))).size).toBe(1);
+      expect(pedidos()[0]).not.toHaveProperty("page");
+      expect(pedidos()[0]).not.toHaveProperty("limit");
+   });
+
+   it("troca de filtro consulta de novo e mostra carregando", async () => {
+      render(<FilterPage />);
+      consultas.totais.mockReturnValue(
+         totais({}, { data: undefined, isFetching: true })
+      );
+
+      await act(async () => irPara("sit=d"));
+
+      expect(pedidos().at(-1)).toMatchObject({ sit: ["d"] });
+      // Nem número do filtro anterior, nem o do lugar reservado.
+      expect(texto()).toBe(
+         "DiáriasGratificação de RepresentaçãoSomando o filtro inteiro…"
+      );
+      expect(regiao()!.getAttribute("aria-busy")).toBe("true");
+   });
+
+   it("só comissionados: uma frase, sem os indicadores", () => {
+      consultas.totais.mockReturnValue(
+         totais({
+            diarias: { quantidade: 0, valor: 0, diarias: 0 },
+            representacao: { quantidade: 0, valor: 0 },
+         })
+      );
+      render(<FilterPage />);
+
+      expect(texto()).toBe(
+         "DiáriasR$ 0,000 registros · 0,0 diárias" +
+            "Gratificação de RepresentaçãoR$ 0,000 registros" +
+            "Os 79 registros do filtro são de comissionados, que não entram nestes valores."
+      );
+   });
+
+   it("o bloco tem a mesma forma em todos os estados", () => {
+      render(<FilterPage />);
+      const normal = forma();
+      const vazio = { quantidade: 0, valor: 0, diarias: 0 };
+
+      for (const estado of [
+         totais({}, { data: undefined, isFetching: true }),
+         totais({ diarias: vazio, representacao: vazio }),
+         totais({ custo: { invalidos: 1, desatualizados: 1 } }),
+      ]) {
+         cleanup();
+         consultas.totais.mockReturnValue(estado);
+         render(<FilterPage />);
+         expect(forma()).toBe(normal);
+      }
+   });
+
+   it("anuncia os valores, sem repetir ao trocar de página", async () => {
+      consultas.totais.mockReturnValue(
+         totais({}, { data: undefined, isFetching: true })
+      );
+      const { rerender } = render(<FilterPage />);
+      expect(anuncio()).toBe("");
+
+      consultas.totais.mockReturnValue(totais());
+      rerender(<FilterPage />);
+      const dito = anuncio();
+      expect(dito).toContain("Diárias: R$\u00a050.807,50, 40 registros.");
+
+      await act(async () => irPara("page=2"));
+      expect(anuncio()).toBe(dito);
+   });
+
+   it("pede os totais já enquanto a lista carrega", () => {
+      consultas.pagamentos.mockReturnValue(
+         resposta(TRES, { data: undefined, isLoading: true })
+      );
+      render(<FilterPage />);
+
+      expect(consultas.totais).toHaveBeenCalled();
+      expect(regiao()).toBeNull();
+   });
+
+   it("refaz os totais só quando deixam de bater com a lista", async () => {
+      const refetch = vi.fn();
+      // Contam três linhas, como a lista.
+      consultas.totais.mockReturnValue(
+         totais(
+            {
+               diarias: { quantidade: 2, valor: 1, diarias: 1 },
+               representacao: { quantidade: 1, valor: 1 },
+               comissionados: { quantidade: 0 },
+            },
+            { refetch }
+         )
+      );
+      const { rerender } = render(<FilterPage />);
+
+      await act(async () => irPara("page=2"));
+      await act(async () => irPara("sit=d"));
+      expect(refetch).not.toHaveBeenCalled();
+
+      // Outra pessoa gravou: a página seguinte volta com um total diferente.
+      consultas.pagamentos.mockReturnValue(resposta([TRES[1], TRES[2]]));
+      await act(async () => irPara("sit=d&page=2"));
+      rerender(<FilterPage />);
+      rerender(<FilterPage />);
+
+      expect(refetch).toHaveBeenCalledTimes(1);
+   });
+
+   it("erro é só dos totais: tenta de novo e a lista segue", async () => {
+      const refetch = vi.fn();
+      consultas.totais.mockReturnValue(
+         totais({}, { data: undefined, isError: true, refetch })
+      );
+      render(<FilterPage />);
+
+      expect(screen.getByRole("alert").textContent).toContain(
+         "Não foi possível somar o filtro"
+      );
+      await clicar(botao("Tentar de novo"));
+      expect(refetch).toHaveBeenCalled();
+      expect(caixa(1)).toBeTruthy();
+   });
+
+   it.each([
+      [
+         1,
+         0,
+         "Valores de todo o filtro, sem comissionados. 1 com custo inválido conta como zero.",
+      ],
+      [
+         2,
+         1,
+         "Todo o filtro, sem comissionados. Custo inválido em 2 (contam como zero), desatualizado em 1.",
+      ],
+      [
+         0,
+         5,
+         "Valores de todo o filtro, sem comissionados. 5 com custo desatualizado entram como gravados.",
+      ],
+   ])(
+      "avisa o custo com problema (%i inválido, %i desatualizado)",
+      (invalidos, desatualizados, aviso) => {
+         consultas.totais.mockReturnValue(
+            totais({ custo: { invalidos, desatualizados } })
+         );
+         render(<FilterPage />);
+
+         expect(texto()).toContain(aviso);
+         expect(regiao()!.querySelector("svg")).toBeTruthy();
+      }
+   );
+
+   it("lista vazia não mostra totais", () => {
+      consultas.pagamentos.mockReturnValue(resposta([]));
+      render(<FilterPage />);
+
+      expect(regiao()).toBeNull();
+   });
+
+   it("Nº da Ordem que não é número, vindo da URL, não vale", () => {
+      reiniciar();
+      irPara("n_doc=abc");
+      render(<FilterPage />);
+
+      expect(screen.queryByText("Nº abc")).toBeNull();
+      expect(pedidos().at(-1).n_doc).toBeUndefined();
+      expect(consultas.pagamentos.mock.lastCall![0].n_doc).toBeUndefined();
    });
 });
 

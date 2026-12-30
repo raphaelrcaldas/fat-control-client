@@ -29,6 +29,7 @@ vi.mock("@/hooks/queries/useMissoes", () => ({
 }));
 vi.mock("@/hooks/queries/usePagamentos", () => ({
    usePagamentos: consultas.pagamentos,
+   usePagamentosTotais: () => ({ data: undefined }),
 }));
 vi.mock("@/hooks/queries/useEtiquetasMissoes", () => {
    const resultado = {

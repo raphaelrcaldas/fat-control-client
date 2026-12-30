@@ -40,6 +40,7 @@ const pagamentos = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/queries/usePagamentos", () => ({
    usePagamentos: () => pagamentos.resultado,
+   usePagamentosTotais: () => ({ data: undefined }),
 }));
 vi.mock("@/app/(home)/cegep/missoes/pagamentos/components/userRow", () => ({
    UserRow: () => null,
