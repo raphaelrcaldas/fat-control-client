@@ -21,7 +21,7 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    usePermBased: () => ({ hasPerm: () => true }),
 }));
 vi.mock("@/app/context/toast", () => ({
-   useToast: () => ({ push: vi.fn() }),
+   useToast: () => ({ push: vi.fn(), remove: vi.fn() }),
 }));
 vi.mock("services/routes/cegep/missoes", async (original) => ({
    ...(await original<object>()),

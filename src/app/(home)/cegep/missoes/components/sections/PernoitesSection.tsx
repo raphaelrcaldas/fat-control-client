@@ -71,6 +71,7 @@ export function PernoitesSection({
          action={
             editMode && (
                <button
+                  id="missao-pernoites"
                   type="button"
                   onClick={() => setFormPnt(true)}
                   className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"

@@ -46,7 +46,9 @@ vi.mock("@/hooks/queries/useMissoes", async (original) => ({
 vi.mock("@/app/context/auth", () => ({
    useAuth: () => ({ roles: ["x"], perms: api.perms }),
 }));
-vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
+vi.mock("@/app/context/toast", () => ({
+   useToast: () => ({ push: vi.fn(), remove: vi.fn() }),
+}));
 
 import { EtiquetaPicker } from "@/components/etiqueta/EtiquetaPicker";
 import { EtiquetasSection } from "@/app/(home)/cegep/missoes/components/sections/EtiquetasSection";

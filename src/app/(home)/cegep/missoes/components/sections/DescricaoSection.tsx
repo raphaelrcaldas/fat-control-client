@@ -16,6 +16,7 @@ export function DescricaoSection({
       <SectionWrapper title="Descrição">
          {editMode ? (
             <Input
+               id="missao-descricao"
                aria-label="Descrição"
                placeholder="OFRAG XXX - APOIO XXX"
                value={desc}

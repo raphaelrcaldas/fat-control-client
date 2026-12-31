@@ -57,7 +57,7 @@ export async function exportToXlsx<T>({
 }: ExportToXlsxArgs<T>): Promise<void> {
    // Import dinamico: sao ~860 KB que nao tem por que entrar no chunk de uma
    // rota que todo operador abre e quase ninguem usa para exportar. O custo
-   // cai no clique do botao, que ja mostra spinner.
+   // cai depois do clique, com o aviso de progresso na tela.
    const ExcelJS = (await import("exceljs")).default;
 
    const workbook = new ExcelJS.Workbook();

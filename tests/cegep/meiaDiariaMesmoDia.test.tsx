@@ -22,13 +22,19 @@ import {
 
 // Os hooks reais rodam; só as fronteiras de rede/contexto são trocadas.
 const mutate = vi.fn();
+const avisar = vi.hoisted(() => vi.fn());
+/** Textos do último aviso de erro. */
+const errosAvisados = (): string[] =>
+   (avisar.mock.lastCall?.[0].itens ?? []).map(
+      (i: { texto: string }) => i.texto
+   );
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useCreateUpdateMissao: () => ({ mutate, isPending: false }),
    useDeleteMissao: () => ({ mutate: vi.fn(), isPending: false }),
    usePostosMissao: () => ({ data: undefined }),
 }));
 vi.mock("@/app/context/toast", () => ({
-   useToast: () => ({ push: vi.fn() }),
+   useToast: () => ({ push: avisar, remove: vi.fn() }),
 }));
 const simularMissao = vi.fn();
 vi.mock("services/routes/cegep/missoes", async (importOriginal) => ({
@@ -78,6 +84,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
    mutate.mockReset();
+   avisar.mockReset();
    simularMissao.mockReset();
    simularMissao.mockResolvedValue({
       ok: true,
@@ -166,9 +173,7 @@ describe("cadastro da missão", () => {
       expect(result.current.regraMeiaDiaria).toBe("sem_meia");
       act(() => result.current.handleSave());
       expect(mutate).not.toHaveBeenCalled();
-      expect(result.current.validationErrors).toContain(
-         `- ${MSG_MEIA_OBRIGATORIA}`
-      );
+      expect(errosAvisados()).toContain(MSG_MEIA_OBRIGATORIA);
 
       act(() => result.current.setPnts([pernoite({ meia_diaria: true })]));
       expect(result.current.regraMeiaDiaria).toBe("atendida");
@@ -181,9 +186,7 @@ describe("cadastro da missão", () => {
       act(() => preencher(result.current, [], ["d"]));
       act(() => result.current.handleSave());
       expect(mutate).not.toHaveBeenCalled();
-      expect(result.current.validationErrors).toContain(
-         `- ${MSG_ADICIONAR_LOCALIDADE}`
-      );
+      expect(errosAvisados()).toContain(MSG_ADICIONAR_LOCALIDADE);
    });
 
    it("somente g não recebe erro de obrigatoriedade", () => {

@@ -11,15 +11,17 @@ import {
    useDeleteMissao,
    usePostosMissao,
 } from "@/hooks/queries/useMissoes";
-import { useToast } from "@/app/context/toast";
+import { useToast, type ItemDoAviso } from "@/app/context/toast";
 import { sanitizeLinha, sanitizeBloco } from "utils/sanitize";
-import { formatMissaoSaveError } from "../missaoErrors";
+import { CAMPO, itensRecusados } from "../missaoErrors";
 import {
    avaliarMeiaDiariaMesmoDia,
    dataUnicaMissao,
    erroMeiaDiaria,
 } from "../meiaDiariaMesmoDia";
 import { errosPernoites } from "../encadeamentoPernoites";
+
+const AVISO = "missao-salvar";
 
 interface UseMissionFormOptions {
    missao?: Missao | null;
@@ -43,7 +45,9 @@ export function useMissionForm({
 }: UseMissionFormOptions) {
    const createUpdateMutation = useCreateUpdateMissao();
    const deleteMutation = useDeleteMissao();
-   const { push } = useToast();
+   const { push, remove } = useToast();
+   // O aviso aponta para campos desta tela: não sobrevive a ela.
+   useEffect(() => () => remove(AVISO), [remove, missao?.id]);
 
    const defaultValues = useMemo(
       () => ({
@@ -95,8 +99,6 @@ export function useMissionForm({
    const [showErrorModal, setShowErrorModal] = useState(false);
    const [errorMessage, setErrorMessage] = useState("");
    const [showDeleteModal, setShowDeleteModal] = useState(false);
-   const [showValidationModal, setShowValidationModal] = useState(false);
-   const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
    const isLoading = createUpdateMutation.isPending || deleteMutation.isPending;
 
@@ -204,60 +206,100 @@ export function useMissionForm({
       setEditMode(initialEdit);
    }, [initialEdit, defaultValues.id]);
 
-   function handleValidate() {
-      const errors: string[] = [];
-      if (!tipoDoc) errors.push("- Tipo da Ordem");
-      if (!nDoc) errors.push("- Número do Documento");
-      if (!desc) errors.push("- Descrição");
-      if (!tipo) errors.push("- Tipo da Missão");
-      if (!afast) errors.push("- Data de Afastamento");
-      if (!regres) errors.push("- Data de Regresso");
-      if (!ind) errors.push("- Natureza");
-      if (pnts.length === 0) errors.push("- Pelo menos um Pernoite");
-      if (mils.length === 0) errors.push("- Pelo menos um Militar");
+   function validar(): ItemDoAviso[] {
+      const falta = (texto: string, campo: string) => ({
+         texto,
+         detalhe: "obrigatório",
+         campo,
+      });
+      const itens: ItemDoAviso[] = [];
+      if (!tipoDoc) itens.push(falta("Tipo da Ordem", CAMPO.tipo_doc));
+      if (!nDoc) itens.push(falta("Número do Documento", CAMPO.n_doc));
+      if (!desc) itens.push(falta("Descrição", CAMPO.desc));
+      if (!tipo) itens.push(falta("Tipo da Missão", CAMPO.tipo));
+      if (!ind) itens.push(falta("Natureza", CAMPO.indenizavel));
+      if (!afast) itens.push(falta("Data de Afastamento", CAMPO.afast));
+      if (!regres) itens.push(falta("Data de Regresso", CAMPO.regres));
+      if (pnts.length === 0)
+         itens.push(falta("Pelo menos um Pernoite", CAMPO.pernoites));
+      if (mils.length === 0)
+         itens.push(falta("Pelo menos um Militar", CAMPO.users));
 
       const dataAfast = new Date(afast);
       const dataRegres = new Date(regres);
 
       if (afast && regres) {
          if (dataAfast > dataRegres) {
-            errors.push(
-               "- Data de afastamento não pode ser maior que a de regresso"
-            );
+            itens.push({
+               texto: "Data de afastamento não pode ser maior que a de regresso",
+               campo: CAMPO.afast,
+            });
          }
          const diffInHours =
             (dataRegres.getTime() - dataAfast.getTime()) / (1000 * 60 * 60);
          if (diffInHours < 8) {
-            errors.push(
-               "- Deve haver pelo menos 8 horas entre o afastamento e o regresso"
-            );
+            itens.push({
+               texto: "Deve haver pelo menos 8 horas entre o afastamento e o regresso",
+               campo: CAMPO.regres,
+            });
          }
       }
 
       const erroMeia = erroMeiaDiaria(regraMeiaDiaria);
-      if (erroMeia) errors.push(`- ${erroMeia}`);
-
       // Janela do período, sobreposição e, em missão nacional, o encadeamento.
-      errors.push(
+      const dosPernoites = [
+         ...(erroMeia ? [erroMeia] : []),
          ...errosPernoites({
             pnts,
             afast,
             regres,
             internacional,
             temDiarias: mils.some((m) => m.sit !== "g"),
-         }).map((e) => `- ${e}`)
-      );
+         }),
+      ];
+      return [
+         ...itens,
+         ...dosPernoites.map((texto) => ({ texto, campo: CAMPO.pernoites })),
+      ];
+   }
 
-      if (errors.length > 0) {
-         setValidationErrors(errors);
-         setShowValidationModal(true);
-         return false;
-      }
-      return true;
+   const avisarItens = (title: string, itens: ItemDoAviso[]) =>
+      push({ key: AVISO, type: "error", title, itens, duration: 0 });
+
+   function avisarFalhaAoSalvar(err: unknown) {
+      const recusados = itensRecusados(err);
+      if (recusados.length > 0)
+         return avisarItens(
+            (err as Error).message || "Erro de validação",
+            recusados
+         );
+      push({
+         key: AVISO,
+         type: "error",
+         title: "Não foi possível salvar",
+         message: err instanceof Error ? err.message : "Erro ao salvar missão",
+         duration: 0,
+         // `TypeError` é falta de conexão; recusa do servidor se repetiria. Se a
+         // missão chegou a ser gravada, o conflito de datas barra a segunda.
+         ...(err instanceof TypeError && {
+            acao: {
+               rotulo: "Tentar de novo",
+               onClick: () => salvarRef.current(),
+            },
+         }),
+      });
    }
 
    function handleSave() {
-      if (!handleValidate()) return;
+      const itens = validar();
+      if (itens.length > 0) {
+         avisarItens(
+            `Revise ${itens.length} ${itens.length === 1 ? "item" : "itens"}`,
+            itens
+         );
+         return;
+      }
+      remove(AVISO);
 
       const pntsWithFragId = (
          missao ? pnts.map((p) => ({ ...p, frag_id: missao.id })) : pnts
@@ -294,13 +336,13 @@ export function useMissionForm({
             onClose();
          },
          onError: (err) => {
-            setErrorMessage(
-               formatMissaoSaveError(err, "Erro ao salvar missão")
-            );
-            setShowErrorModal(true);
+            avisarFalhaAoSalvar(err);
          },
       });
    }
+   // "Tentar de novo" envia o que está na tela, e não o de quando falhou.
+   const salvarRef = useRef(handleSave);
+   salvarRef.current = handleSave;
 
    function handleDelete() {
       if (!missao?.id) return;
@@ -319,7 +361,7 @@ export function useMissionForm({
                // o de erro, senão os dois se empilhariam.
                setShowDeleteModal(false);
                setErrorMessage(
-                  formatMissaoSaveError(err, "Erro ao deletar missão")
+                  err instanceof Error ? err.message : "Erro ao deletar missão"
                );
                setShowErrorModal(true);
             },
@@ -333,6 +375,7 @@ export function useMissionForm({
    }
 
    function handleCancelEdit() {
+      remove(AVISO);
       setEditMode(false);
       setDefaultValues();
    }
@@ -386,9 +429,6 @@ export function useMissionForm({
       errorMessage,
       showDeleteModal,
       setShowDeleteModal,
-      showValidationModal,
-      setShowValidationModal,
-      validationErrors,
 
       // Ações
       handleSave,

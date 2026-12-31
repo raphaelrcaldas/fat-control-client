@@ -28,7 +28,7 @@ vi.mock("@/hooks/queries/useMissoes", () => ({
    usePostosMissao: () => ({ data: undefined }),
 }));
 vi.mock("@/app/context/toast", () => ({
-   useToast: () => ({ push: vi.fn() }),
+   useToast: () => ({ push: vi.fn(), remove: vi.fn() }),
 }));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    PermBased: ({ children }: { children: ReactNode }) => children,

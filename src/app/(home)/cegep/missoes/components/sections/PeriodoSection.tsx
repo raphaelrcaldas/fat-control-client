@@ -51,6 +51,7 @@ export function PeriodoSection({
                   </p>
                   {editMode ? (
                      <DateTimePicker
+                        id="missao-afastamento"
                         rotulo="Afastamento"
                         value={afast}
                         setValue={setAfast}
@@ -71,6 +72,7 @@ export function PeriodoSection({
                   </p>
                   {editMode ? (
                      <DateTimePicker
+                        id="missao-regresso"
                         rotulo="Regresso"
                         value={regres}
                         setValue={setRegres}

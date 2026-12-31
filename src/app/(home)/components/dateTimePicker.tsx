@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 interface DateTimePickerProps {
    /** Nome do campo para o leitor de tela. */
    rotulo: string;
+   /** `id` do campo da data. */
+   id?: string;
    value: string; // ISOString
    setValue: (val: string) => void;
    max?: string;
@@ -15,6 +17,7 @@ interface DateTimePickerProps {
 
 export function DateTimePicker({
    rotulo,
+   id,
    value,
    setValue,
    max,
@@ -42,6 +45,7 @@ export function DateTimePicker({
       <div className="flex gap-2">
          <div className="w-36">
             <Input
+               id={id}
                type="date"
                className="h-9"
                aria-label={`${rotulo}: data`}

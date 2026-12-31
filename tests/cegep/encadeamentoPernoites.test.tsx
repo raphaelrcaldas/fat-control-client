@@ -3,6 +3,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ApiError } from "services/Api";
 import type { Pernoite, UserMission } from "services/routes/cegep/missoes";
 import {
    errosCobertura,
@@ -13,13 +14,19 @@ import {
 
 // Os hooks reais rodam; só as fronteiras de rede/contexto são trocadas.
 const mutate = vi.fn();
+const avisar = vi.hoisted(() => vi.fn());
+/** Textos do último aviso de erro. */
+const errosAvisados = (): string[] =>
+   (avisar.mock.lastCall?.[0].itens ?? []).map(
+      (i: { texto: string }) => i.texto
+   );
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useCreateUpdateMissao: () => ({ mutate, isPending: false }),
    useDeleteMissao: () => ({ mutate: vi.fn(), isPending: false }),
    usePostosMissao: () => ({ data: undefined }),
 }));
 vi.mock("@/app/context/toast", () => ({
-   useToast: () => ({ push: vi.fn() }),
+   useToast: () => ({ push: avisar, remove: vi.fn() }),
 }));
 
 const { useMissionForm } =
@@ -249,6 +256,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
    mutate.mockReset();
+   avisar.mockReset();
 });
 
 afterEach(() => {
@@ -292,7 +300,7 @@ describe("cadastro da missão", () => {
       const result = montarComLacuna();
       act(() => result.current.handleSave());
       expect(mutate).not.toHaveBeenCalled();
-      expect(result.current.validationErrors).toContain(`- ${LACUNA}`);
+      expect(errosAvisados()).toContain(LACUNA);
    });
 
    it("missão internacional é enviada mesmo fora do encadeamento", () => {
@@ -303,15 +311,54 @@ describe("cadastro da missão", () => {
       expect(mutate.mock.calls[0][0]).toMatchObject({ internacional: true });
    });
 
+   it("sem conexão, oferece repetir com o que está na tela", () => {
+      const result = montarComLacuna();
+      act(() => result.current.setInternacional(true));
+      act(() => result.current.handleSave());
+      act(() => mutate.mock.calls[0][1].onError(new TypeError("sem conexão")));
+      const { acao } = avisar.mock.lastCall![0];
+
+      act(() => result.current.setDesc("Outra"));
+      act(() => acao.onClick());
+      expect(mutate).toHaveBeenCalledTimes(2);
+      expect(mutate.mock.lastCall![0]).toMatchObject({ desc: "Outra" });
+   });
+
+   it("recusa do servidor não oferece repetir; campo recusado leva a ele", () => {
+      const result = montarComLacuna();
+      act(() => result.current.setInternacional(true));
+      act(() => result.current.handleSave());
+      const { onError } = mutate.mock.calls[0][1];
+
+      act(() => onError(new ApiError("Verifique o conflito")));
+      expect(avisar.mock.lastCall![0]).toMatchObject({
+         message: "Verifique o conflito",
+         duration: 0,
+      });
+      expect(avisar.mock.lastCall![0].acao).toBeUndefined();
+
+      act(() =>
+         onError(
+            new ApiError("Dados inválidos", {
+               "body.pernoites.0.cidade_id": "Field required",
+            })
+         )
+      );
+      expect(avisar.mock.lastCall![0].itens).toEqual([
+         {
+            texto: "Pernoite 1 · Cidade: obrigatório",
+            campo: "missao-pernoites",
+         },
+      ]);
+   });
+
    it("pernoite fora do período bloqueia o envio", () => {
       const result = montarComLacuna();
       act(() => result.current.setRegres("2026-03-12T10:00"));
       act(() => result.current.handleSave());
       expect(mutate).not.toHaveBeenCalled();
       expect(
-         result.current.validationErrors.some((e) =>
-            e.includes("está fora do período")
-         )
+         errosAvisados().some((e) => e.includes("está fora do período"))
       ).toBe(true);
    });
 });

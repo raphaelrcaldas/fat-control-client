@@ -41,6 +41,7 @@ export function MilitaresSection({
          action={
             editMode && (
                <button
+                  id="missao-militares"
                   type="button"
                   onClick={() => setFormMil(true)}
                   className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"

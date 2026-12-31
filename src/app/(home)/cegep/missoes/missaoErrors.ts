@@ -1,15 +1,14 @@
-import { ApiError } from "services/Api";
-
+import type { ItemDoAviso } from "@/app/context/toast";
 import {
    humanizeValidationErrors,
+   fieldErrorsFrom,
    type ApiErrorLabels,
 } from "@/../utils/apiErrors";
 
 /**
- * Tradução dos erros de salvamento/exclusão da missão CEGEP para o
- * ErrorModal. Erros de negócio (conflitos, militares sem comissionamento)
- * já chegam legíveis do backend; aqui humanizamos o 422 de validação
- * (`body.pernoites.0.cidade_id` → "Pernoite 1 · Cidade").
+ * Rótulos do 422 de validação da missão CEGEP (`body.pernoites.0.cidade_id` →
+ * "Pernoite 1 · Cidade"). Erros de negócio (conflitos, militares sem
+ * comissionamento) já chegam legíveis do backend.
  */
 const LABELS: ApiErrorLabels = {
    fields: {
@@ -42,18 +41,27 @@ const LABELS: ApiErrorLabels = {
    },
 };
 
-/** Converte o erro lançado pela mutation em texto pronto para o ErrorModal. */
-export function formatMissaoSaveError(err: unknown, fallback: string): string {
-   if (
-      err instanceof ApiError &&
-      err.errors &&
-      Object.keys(err.errors).length > 0
-   ) {
-      const lines = humanizeValidationErrors(err.errors, LABELS);
-      return [
-         err.message || "Erro de validação",
-         ...lines.map((l) => `• ${l}`),
-      ].join("\n");
-   }
-   return err instanceof Error ? err.message : fallback;
+/** `id` na tela de cada campo da missão, para o aviso levar até ele. */
+export const CAMPO = {
+   tipo_doc: "doc-tipo-ordem",
+   n_doc: "doc-n-documento",
+   desc: "missao-descricao",
+   tipo: "class-tipo-missao",
+   indenizavel: "class-natureza",
+   afast: "missao-afastamento",
+   regres: "missao-regresso",
+   pernoites: "missao-pernoites",
+   users: "missao-militares",
+};
+
+/** Campos recusados pelo servidor (422), um item por campo. */
+export function itensRecusados(err: unknown): ItemDoAviso[] {
+   return Object.entries(fieldErrorsFrom(err) ?? {}).map(
+      ([chave, detalhe]) => ({
+         texto: humanizeValidationErrors({ [chave]: detalhe }, LABELS)[0],
+         campo: CAMPO[
+            chave.replace(/^body\./, "").split(".")[0] as keyof typeof CAMPO
+         ],
+      })
+   );
 }

@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
 import { todayDateStamp } from "@/../utils/dateHandler";
 import type { ExportColumn } from "./exportTypes";
 import { exportToXlsx } from "./exportToXlsx";
@@ -59,18 +58,24 @@ export function ExportColumnsModal<T>({
       useColumnPrefs(columns, show);
 
    const [fileName, setFileName] = useState("");
-   const [isExporting, setIsExporting] = useState(false);
    const [arrastando, setArrastando] = useState(false);
 
    useEffect(() => {
       if (show) setFileName(`${fileBaseName}_${todayDateStamp()}`);
    }, [show, fileBaseName]);
 
-   async function handleExport() {
-      setIsExporting(true);
-      try {
-         const safeName = fileName.trim() || fileBaseName;
+   function handleExport() {
+      onClose();
+      gerar();
+   }
 
+   /** Segue depois da janela fechada; "Tentar de novo" repete o mesmo pedido. */
+   async function gerar() {
+      const safeName = fileName.trim() || fileBaseName;
+      // Uma por execução: duas exportações do dia têm o mesmo nome.
+      const key = `exportacao-${Date.now()}-${Math.random()}`;
+      push({ key, type: "loading", title: "Gerando planilha…" });
+      try {
          const precisaHidratar = activeColumns.some((c) => c.hydrated);
          const linhas = precisaHidratar && hydrate ? await hydrate(rows) : rows;
 
@@ -81,24 +86,26 @@ export function ExportColumnsModal<T>({
             sheetName,
          });
          push({
+            key,
             title: "Planilha gerada",
             message: `${rows.length} ${
                rows.length === 1 ? "registro exportado" : "registros exportados"
             }.`,
             type: "success",
          });
-         onClose();
       } catch (err: unknown) {
          push({
+            key,
             title: "Erro ao exportar",
             message:
                err instanceof Error
                   ? err.message
                   : "Não foi possível gerar a planilha.",
             type: "error",
+            // Fica: some junto a única cópia das colunas escolhidas.
+            duration: 0,
+            acao: { rotulo: "Tentar de novo", onClick: gerar },
          });
-      } finally {
-         setIsExporting(false);
       }
    }
 
@@ -112,7 +119,6 @@ export function ExportColumnsModal<T>({
             detalhes.cancel();
             detalhes.allowPropagation();
          }}
-         dismissible={!isExporting}
       >
          <DialogContent size="7xl">
             <DialogHeader>
@@ -171,22 +177,16 @@ export function ExportColumnsModal<T>({
                </div>
             </DialogBody>
             <DialogFooter>
-               <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onClose}
-                  disabled={isExporting}
-               >
+               <Button variant="outline" size="sm" onClick={onClose}>
                   Cancelar
                </Button>
                <Button
                   size="sm"
                   onClick={handleExport}
-                  disabled={isExporting || rows.length === 0}
-                  aria-busy={isExporting}
+                  disabled={rows.length === 0}
                >
-                  {isExporting ? <Spinner /> : <HiDownload aria-hidden />}
-                  {isExporting ? "Gerando…" : "Exportar planilha"}
+                  <HiDownload aria-hidden />
+                  Exportar planilha
                </Button>
             </DialogFooter>
          </DialogContent>

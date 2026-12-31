@@ -173,9 +173,12 @@ describe("janela de colunas", () => {
       await new Promise((ok) => setTimeout(ok, 60));
    });
 
-   it("gerando não fecha; na falha avisa e continua aberta", async () => {
+   it("fecha na hora; a falha oferece repetir o mesmo pedido", async () => {
       let falhar = (_: Error) => {};
       const onClose = vi.fn();
+      const hydrate = vi.fn(
+         () => new Promise<Item[]>((_, rejeitar) => (falhar = rejeitar))
+      );
       render(
          <ExportColumnsModal
             show
@@ -192,26 +195,30 @@ describe("janela de colunas", () => {
             ]}
             fileBaseName="itens"
             sheetName="Itens"
-            hydrate={() =>
-               new Promise<Item[]>((_, rejeitar) => (falhar = rejeitar))
-            }
+            hydrate={hydrate}
          />
       );
 
       fireEvent.click(
          screen.getByRole("button", { name: "Exportar planilha" })
       );
-      expect(screen.getByRole("button", { name: "Gerando…" })).not.toBeNull();
-      expect(screen.queryByRole("button", { name: "Fechar" })).toBeNull();
-      fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalledTimes(1);
+      const andamento = push.mock.lastCall![0];
+      expect(andamento.type).toBe("loading");
 
       await act(async () => falhar(new Error("sem rede")));
-      expect(push).toHaveBeenCalledWith(
-         expect.objectContaining({ type: "error", message: "sem rede" })
-      );
-      expect(onClose).not.toHaveBeenCalled();
-      fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-      expect(onClose).toHaveBeenCalledTimes(1);
+      const falha = push.mock.lastCall![0];
+      expect(falha).toMatchObject({
+         key: andamento.key,
+         type: "error",
+         message: "sem rede",
+      });
+
+      act(() => void falha.acao.onClick());
+      const segunda = push.mock.lastCall![0];
+      expect(segunda.type).toBe("loading");
+      expect(hydrate).toHaveBeenCalledTimes(2);
+      // Mesmo nome de arquivo, avisos separados.
+      expect(segunda.key).not.toBe(andamento.key);
    });
 });
