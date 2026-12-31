@@ -14,6 +14,7 @@ type GerenciarEtiquetasProps = {
    labels: EtiquetaDoCatalogo[];
    labelsLoading?: boolean;
    labelsError?: boolean;
+   labelsFetching?: boolean;
    onRetry: () => void;
    /** Criar e editar são o mesmo POST, com a mesma permissão. */
    podeCriar: boolean;

@@ -12,7 +12,8 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
-vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("@/app/context/toast", () => ({ useToast: () => ({ push }) }));
 
 import { EtiquetaManager } from "@/components/etiqueta/EtiquetaManager";
 import { PALETA, corSugerida } from "@/components/etiqueta/paletaEtiquetas";
@@ -103,6 +104,78 @@ it("carga, erro e vazio, também com a criação aberta", () => {
    fireEvent.click(botao("Criar a primeira")!);
    nome();
    expect(screen.queryByText("Nenhuma etiqueta cadastrada.")).toBeNull();
+});
+
+it.each([{ labelsLoading: true }, { labelsError: true }])(
+   "sem a lista não dá para criar: %j",
+   (estado) => {
+      render(janela({ labels: [], ...estado }));
+      expect(botao("Nova etiqueta")!.getAttribute("aria-disabled")).toBe(
+         "true"
+      );
+      fireEvent.click(botao("Nova etiqueta")!);
+      expect(screen.queryByLabelText("Nome")).toBeNull();
+   }
+);
+
+it("recarga que falhou avisa, com a lista antiga em tela", () => {
+   const onRetry = vi.fn();
+   render(janela({ labelsError: true, onRetry }));
+   screen.getByText("Não foi possível atualizar a lista");
+   expect(botao("Editar etiqueta ALFA")).not.toBeNull();
+   fireEvent.click(botao("Tentar novamente")!);
+   expect(onRetry).toHaveBeenCalled();
+});
+
+it("o primeiro Esc limpa a busca e o segundo fecha a janela", () => {
+   const onClose = vi.fn();
+   render(janela({ onClose }));
+   const busca = screen.getByLabelText<HTMLInputElement>("Buscar etiqueta");
+   busca.focus();
+   fireEvent.change(busca, { target: { value: "alfa" } });
+   fireEvent.keyDown(busca, { key: "Escape" });
+   expect(busca.value).toBe("");
+   expect(onClose).not.toHaveBeenCalled();
+   fireEvent.keyDown(busca, { key: "Escape" });
+   expect(onClose).toHaveBeenCalled();
+});
+
+it("acento não torna o nome diferente", () => {
+   render(janela({ labels: [{ ...ALFA, nome: "LOGÍSTICA" }] }));
+   fireEvent.click(botao("Nova etiqueta")!);
+   fireEvent.change(nome(), { target: { value: "logistica" } });
+   screen.getByText("Já existe uma etiqueta com esse nome.");
+   expect(botao("Criar etiqueta")).toHaveProperty("disabled", true);
+});
+
+it("recusa da API mantém o digitado e o foco no Salvar", async () => {
+   vi.spyOn(console, "error").mockImplementation(() => {});
+   let recusar = () => {};
+   const atualizar = () =>
+      new Promise<void>((_, nao) => {
+         recusar = () => nao(new Error("Recusado"));
+      });
+   const { rerender } = render(janela({ atualizar }));
+   await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("dialog"))
+   );
+   fireEvent.click(botao("Editar etiqueta ALFA")!);
+   fireEvent.change(nome(), { target: { value: "alfa 2" } });
+   botao("Salvar")!.focus();
+   fireEvent.submit(nome().closest("form")!);
+   rerender(janela({ atualizar, salvando: true }));
+   // Com `disabled` nativo, o navegador tiraria o foco dele
+   expect(botao("Salvando…")).toHaveProperty("disabled", false);
+   expect(botao("Salvando…")!.getAttribute("aria-disabled")).toBe("true");
+   recusar();
+   await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+         expect.objectContaining({ message: "Recusado" })
+      )
+   );
+   rerender(janela({ atualizar }));
+   expect(nome().value).toBe("ALFA 2");
+   expect(document.activeElement).toBe(botao("Salvar"));
 });
 
 it("a cor sugerida pula as usadas e recomeça quando acabam", () => {

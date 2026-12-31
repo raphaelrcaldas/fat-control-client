@@ -16,6 +16,7 @@ type LabelManagerProps = {
    labels: EtiquetaDoCatalogo[];
    labelsLoading?: boolean;
    labelsError?: boolean;
+   labelsFetching?: boolean;
    onRetry: () => void;
    onLabelDeleted?: (id: number) => void;
 };

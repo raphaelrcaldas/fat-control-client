@@ -22,7 +22,8 @@ import {
 } from "@/components/etiqueta/EtiquetaForm";
 import { corSugerida } from "@/components/etiqueta/paletaEtiquetas";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { nomeContem } from "@/utils/buscaNome";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { nomeContem, normalizar } from "@/utils/buscaNome";
 
 /** Etiqueta já gravada, de qualquer catálogo (ordem ou missão). */
 export interface EtiquetaDoCatalogo {
@@ -44,6 +45,7 @@ type EtiquetaManagerProps = {
    /** Estado da consulta do catálogo: sem ele, "0 etiquetas" é mentira. */
    labelsLoading?: boolean;
    labelsError?: boolean;
+   labelsFetching?: boolean;
    onRetry: () => void;
    podeCriar: boolean;
    podeEditar: boolean;
@@ -79,6 +81,7 @@ export function EtiquetaManager({
    labels,
    labelsLoading = false,
    labelsError = false,
+   labelsFetching = false,
    onRetry,
    podeCriar,
    podeEditar,
@@ -116,7 +119,8 @@ export function EtiquetaManager({
          : (labels.find((l) => l.id === aberto.id) ?? aberto);
    const nome = formData.nome.trim();
    // O backend não recusa nome repetido; duas etiquetas iguais seriam
-   // indistinguíveis no filtro e no documento
+   // indistinguíveis no filtro e no documento. Acento não distingue, como na
+   // busca
    // Só acusa o nome que mudou: repetidas de antes continuam editáveis.
    const nomeMudou = nome.toLowerCase() !== editing?.nome.trim().toLowerCase();
    const nomeDuplicado =
@@ -124,7 +128,7 @@ export function EtiquetaManager({
       labels.some(
          (l) =>
             l.id !== editing?.id &&
-            l.nome.trim().toLowerCase() === nome.toLowerCase()
+            normalizar(l.nome.trim()) === normalizar(nome)
       );
    const alterado =
       (criando || editing !== null) &&
@@ -311,13 +315,25 @@ export function EtiquetaManager({
                      placeholder="Buscar etiqueta"
                      value={busca}
                      onChange={(e) => setBusca(e.target.value)}
+                     // O primeiro Esc limpa a busca; o seguinte fecha a janela
+                     onKeyDown={(e) => {
+                        if (e.key !== "Escape" || !busca) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setBusca("");
+                     }}
                   />
                </div>
                {podeCriar && (
                   <Button
                      ref={novaRef}
                      size="sm"
-                     disabled={criando || isSaving}
+                     // Recebe o foco quando o formulário fecha, e a recarga pode
+                     // desabilitá-lo em seguida: assim o foco não se perde
+                     focusableWhenDisabled
+                     className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                     // Sem a lista não dá para acusar nome repetido
+                     disabled={criando || isSaving || semCatalogo}
                      onClick={() => pedirAbrir("nova")}
                   >
                      <HiPlus />
@@ -325,6 +341,11 @@ export function EtiquetaManager({
                   </Button>
                )}
             </div>
+            {labelsError && !semCatalogo && (
+               <div className="px-5 py-3">
+                  <StaleNotice onRetry={onRetry} retrying={labelsFetching} />
+               </div>
+            )}
             <DialogBody className="p-0">
                {criando && formulario}
                {labelsLoading ? (
@@ -351,6 +372,7 @@ export function EtiquetaManager({
                      compact
                      title="Não foi possível carregar as etiquetas"
                      onRetry={onRetry}
+                     retrying={labelsFetching}
                   />
                ) : (
                   <>
@@ -364,8 +386,8 @@ export function EtiquetaManager({
                                     <div className="flex items-center gap-3 px-5 py-2 hover:bg-slate-50">
                                        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                                           <div className="flex min-w-0 sm:w-[190px] sm:shrink-0">
-                                             {/* Sem a descrição, já ao lado, o chip cortado mostra
-                                           o nome inteiro na dica */}
+                                             {/* Sem a descrição (já ao lado), a
+                                                 dica do chip mostra o nome */}
                                              <EtiquetaChip
                                                 etiqueta={{
                                                    ...label,

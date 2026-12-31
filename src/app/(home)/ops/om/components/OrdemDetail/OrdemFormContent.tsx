@@ -623,6 +623,7 @@ export function OrdemFormContent({
                labels={allLabels}
                labelsLoading={etiquetasQuery.isLoading}
                labelsError={etiquetasQuery.isError}
+               labelsFetching={etiquetasQuery.isFetching}
                onRetry={() => etiquetasQuery.refetch()}
                onLabelDeleted={(id) => {
                   const updatedLabels = (formData.etiquetas || []).filter(

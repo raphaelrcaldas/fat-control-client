@@ -84,6 +84,7 @@ export function EtiquetasSection({
                labels={todas}
                labelsLoading={catalogo.isLoading}
                labelsError={catalogo.isError}
+               labelsFetching={catalogo.isFetching}
                onRetry={() => catalogo.refetch()}
                podeCriar={podeCriar}
                podeExcluir={podeExcluir}
