@@ -22,6 +22,7 @@ import {
    TableRow,
 } from "@/components/ui/table";
 import { useFuncoes } from "@/hooks/queries";
+import { useMissaoCompleta } from "@/hooks/queries/useEtapas";
 import { cn } from "@/lib/utils";
 import {
    formatTime,
@@ -418,9 +419,15 @@ export function EtapasTable({
    const ids = missoes.flatMap((m) => m.etapas.map((e) => e.id));
    const marcadas = ids.filter((id) => selectedIds.has(id)).length;
    const aberta = missoes.find((m) => m.id === detalhe?.missaoId);
-   // A etapa saiu da lista (ou a missão inteira): o detalhe fecha de vez, sem
-   // trocar de etapa nem reabrir quando ela voltar.
-   const presente = aberta?.etapas.some((e) => e.id === detalhe?.etapaId);
+   const consulta = useMissaoCompleta(detalhe?.missaoId);
+   const tem = (missao?: MissaoComEtapas) =>
+      missao?.etapas.some((e) => e.id === detalhe?.etapaId);
+   // A lista traz só as etapas do filtro: serve até a missão inteira chegar.
+   const inteira =
+      consulta.data && tem(consulta.data) ? consulta.data : undefined;
+   // A missão saiu da lista, ou a etapa deixou de existir: o detalhe fecha de
+   // vez, sem trocar de etapa nem reabrir quando ela voltar.
+   const presente = aberta && (inteira || tem(aberta));
    if (detalhe && !presente) setDetalhe(null);
 
    return (
@@ -488,7 +495,9 @@ export function EtapasTable({
 
          {presente && (
             <EtapaDialog
-               missao={aberta}
+               missao={inteira ?? aberta}
+               completa={!!inteira}
+               consulta={consulta}
                etapaId={detalhe.etapaId}
                podeEditar={podeEditar}
                onTrocar={(etapaId) =>

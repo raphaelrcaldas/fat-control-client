@@ -20,6 +20,14 @@ import type {
 
 const m = vi.hoisted(() => ({
    data: [] as unknown[],
+   /** Missões sem filtro; `null` usa as da lista. */
+   inteiras: null as unknown[] | null,
+   consulta: {
+      isError: false,
+      isFetching: false,
+      errorUpdateCount: 0,
+      refetch: () => {},
+   },
    perms: new Set<string>(),
    mutate: vi.fn(),
    push: vi.fn(),
@@ -36,7 +44,7 @@ vi.mock("@/hooks/queries", () => {
    const catalogo = {
       codigos: ["pil", "mc"],
       funcoes: [],
-      colors: () => ({ badge: "" }),
+      colors: () => ({ text: "", bg: "", border: "", bar: "" }),
       label: (f: string) => f,
    };
    return {
@@ -53,8 +61,18 @@ vi.mock("@/hooks/queries", () => {
       useFuncoes: () => catalogo,
    };
 });
+vi.mock("@tanstack/react-query", async (original) => ({
+   ...(await original<typeof import("@tanstack/react-query")>()),
+   useIsFetching: () => 0,
+   useQueryClient: () => ({ invalidateQueries: () => {} }),
+}));
 vi.mock("@/hooks/queries/useEtapas", () => ({
+   etapaKeys: { lists: () => [] },
    useBulkUpdateEtapas: () => ({ mutate: m.mutate, isPending: false }),
+   useMissaoCompleta: (id?: number) => ({
+      ...m.consulta,
+      data: (m.inteiras ?? m.data).find((x) => (x as { id: number }).id === id),
+   }),
 }));
 vi.mock("@/hooks/queries/useAeronaves", () => ({
    useAllAeronaves: () => ({ data: [] }),
@@ -187,6 +205,13 @@ const janela = () => screen.queryByRole("dialog");
 
 beforeEach(() => {
    m.data = MISSOES;
+   m.inteiras = null;
+   m.consulta = {
+      isError: false,
+      isFetching: false,
+      errorUpdateCount: 0,
+      refetch: vi.fn(),
+   };
    m.perms = new Set(["view", "create", "update"]);
    m.larga = true;
    m.mutate.mockReset();
@@ -474,6 +499,61 @@ describe("detalhe com a lista atualizada", () => {
       await clicar(within(linha(11)).getByRole("checkbox").closest("td")!);
       expect(janela()).toBeNull();
       expect(marcadas()).toBe(0);
+   });
+});
+
+describe("detalhe com filtro que corta a missão", () => {
+   // A lista só tem a etapa 1; a missão tem a 1 e a 2.
+   const cortar = () => {
+      m.inteiras = MISSOES;
+      m.data = semEtapa(2);
+   };
+   const abrir = async () => {
+      render(<EtapasPage />);
+      await clicar(linha(11));
+      return janela()!;
+   };
+   const etapas = (j: HTMLElement) =>
+      within(within(j).getByRole("navigation")).getAllByRole("listitem");
+
+   it("mostra a missão inteira, por dia, e navega até a de fora", async () => {
+      cortar();
+      const j = await abrir();
+      expect(within(j).getByText("Etapa 1 de 2")).not.toBeNull();
+      expect(etapas(j)).toHaveLength(2);
+      expect(
+         within(within(j).getByRole("navigation"))
+            .getAllByRole("heading")
+            .map((h) => h.textContent)
+      ).toEqual(["11/12/26", "12/12/26"]);
+      expect(within(j).queryByText(/filtro/i)).toBeNull();
+      expect(within(etapas(j)[0]).getByText("Falta SAGEM")).not.toBeNull();
+
+      await clicar(within(j).getByRole("button", { name: "Próxima etapa" }));
+      expect(within(janela()!).getByText("Etapa 2 de 2")).not.toBeNull();
+   });
+
+   it("carregando: a etapa já aparece, sem contar as do filtro", async () => {
+      cortar();
+      m.inteiras = [];
+      m.consulta.isFetching = true;
+      const j = await abrir();
+      expect(within(j).getByText("Carregando a missão…")).not.toBeNull();
+      expect(within(j).getByText("Branco")).not.toBeNull();
+      expect(within(j).queryByText(/^Etapa \d de/)).toBeNull();
+   });
+
+   it("falha: avisa que está parcial e tenta de novo", async () => {
+      cortar();
+      m.inteiras = [];
+      m.consulta.isError = true;
+      const j = await abrir();
+      expect(within(j).getByRole("alert").textContent).toContain(
+         "Não foi possível carregar todas as etapas da missão"
+      );
+      expect(within(j).queryByText(/^Etapa \d de/)).toBeNull();
+      await clicar(within(j).getByRole("button", { name: "Tentar novamente" }));
+      expect(m.consulta.refetch).toHaveBeenCalledTimes(1);
    });
 });
 

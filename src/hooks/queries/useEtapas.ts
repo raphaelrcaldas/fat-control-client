@@ -13,6 +13,7 @@ import {
    deleteMissaoComEtapas,
    getEtapas,
    getEtapasPendentes,
+   getMissao,
    updateMissaoWithEtapas,
    type BulkUpdatePayload,
    type GetEtapasParams,
@@ -56,6 +57,9 @@ export const etapaKeys = {
 export const missaoEtpKeys = {
    all: ["missao"] as const,
    detail: (id: number) => [...missaoEtpKeys.all, id] as const,
+   // Separada de `detail`: o editor preenche o rascunho uma vez, com o que
+   // achar no cache, e não pode partir de uma cópia antiga deixada pela consulta.
+   consulta: (id: number) => [...missaoEtpKeys.all, "consulta", id] as const,
 };
 
 function invalidateRestricoesOperacionais(queryClient: QueryClient) {
@@ -117,6 +121,19 @@ export function useEtapasPendentes(
       queryKey: etapaKeys.pendentes(limit, isSimulador),
       queryFn: ({ signal }) => getEtapasPendentes(limit, signal, isSimulador),
       enabled,
+   });
+}
+
+/** Missão com todas as etapas, sem os filtros da lista. Só para consulta. */
+export function useMissaoCompleta(id: number | undefined) {
+   return useQuery({
+      queryKey: missaoEtpKeys.consulta(id),
+      queryFn: ({ signal }) => getMissao(id, signal),
+      enabled: id != null,
+      staleTime: 0,
+      // Sem cópia guardada: reaberta depois de uma edição, ela venceria a
+      // lista, que já está nova.
+      gcTime: 0,
    });
 }
 
