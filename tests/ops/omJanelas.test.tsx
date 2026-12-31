@@ -309,20 +309,106 @@ describe("etiquetas", () => {
    const gerenciar = () => abrir("Gerenciar");
    const nome = () => campo(/^Nome$/);
 
-   it("cria, sem enviar a OM", async () => {
+   const nova = () => abrir("Nova etiqueta");
+   const focoNaJanela = () =>
+      waitFor(() =>
+         expect(document.activeElement).toBe(janela(/Gerenciar etiquetas/))
+      );
+
+   it("abre na lista, com o foco na janela e sem formulário", async () => {
       montar();
       gerenciar();
+      await focoNaJanela();
+      expect(screen.queryByLabelText(/^Nome$/)).toBeNull();
+   });
+
+   it("cria, sem enviar a OM, e devolve o foco", async () => {
+      montar();
+      gerenciar();
+      await focoNaJanela();
+      nova();
       await waitFor(() => expect(document.activeElement).toBe(nome()));
       digitar(nome(), "sar");
       fireEvent.submit(nome().closest("form")!);
       await waitFor(() =>
          expect(mocks.criarEtiqueta).toHaveBeenCalledWith({
             nome: "SAR",
-            cor: "#ef4444",
+            cor: "#dc2626",
             descricao: null,
          })
       );
       expect(mocks.updateOrdem).not.toHaveBeenCalled();
+      await waitFor(() =>
+         expect(document.activeElement).toBe(
+            screen.getByRole("button", { name: "Nova etiqueta" })
+         )
+      );
+      expect(screen.queryByLabelText(/^Nome$/)).toBeNull();
+   });
+
+   it("busca sem acento nem caixa; sem resultado, cria com o texto", async () => {
+      montar();
+      gerenciar();
+      digitar(campo(/Buscar etiqueta/), "révo");
+      expect(screen.queryByLabelText("Editar etiqueta LOCAL")).toBeNull();
+      screen.getByLabelText("Editar etiqueta REVO");
+
+      digitar(campo(/Buscar etiqueta/), "sar");
+      fireEvent.click(screen.getByRole("button", { name: "Criar SAR" }));
+      expect(nome().value).toBe("SAR");
+      fireEvent.submit(nome().closest("form")!);
+      await waitFor(() =>
+         expect(mocks.criarEtiqueta).toHaveBeenCalledWith(
+            expect.objectContaining({ nome: "SAR" })
+         )
+      );
+      await waitFor(() => expect(campo(/Buscar etiqueta/).value).toBe(""));
+   });
+
+   it("a busca não esconde a etiqueta em edição", () => {
+      montar();
+      gerenciar();
+      abrir("Editar etiqueta REVO");
+      digitar(nome(), "revo 2");
+      digitar(campo(/Buscar etiqueta/), "local");
+      expect(nome().value).toBe("REVO 2");
+   });
+
+   it("busca sem resultado oferece criar mesmo com uma edição aberta", () => {
+      montar();
+      gerenciar();
+      abrir("Editar etiqueta REVO");
+      digitar(campo(/Buscar etiqueta/), "sar");
+      screen.getByText("Nenhuma etiqueta com “sar”.");
+      fireEvent.click(botao("Criar SAR")!);
+      expect(nome().value).toBe("SAR");
+      expect(botao("Criar SAR")).toBeNull();
+      screen.getByText("Nenhuma etiqueta com “sar”.");
+   });
+
+   it("excluir a vizinha da que está em edição volta ao nome", async () => {
+      montar();
+      gerenciar();
+      abrir("Editar etiqueta REVO");
+      digitar(nome(), "revo 2");
+      abrir("Excluir etiqueta LOCAL");
+      fireEvent.click(await screen.findByText("Sim, excluir"));
+      await waitFor(() => expect(document.activeElement).toBe(nome()));
+      expect(nome().value).toBe("REVO 2");
+   });
+
+   it("cancelar a edição devolve o foco ao lápis", async () => {
+      montar();
+      gerenciar();
+      abrir("Editar etiqueta REVO");
+      fireEvent.click(screen.getByRole("radio", { name: "Verde" }));
+      fireEvent.click(
+         within(nome().closest("form")!).getByRole("button", {
+            name: "Cancelar",
+         })
+      );
+      await focoEm("Editar etiqueta REVO");
+      expect(mocks.editarEtiqueta).not.toHaveBeenCalled();
    });
 
    const salvar = () =>
@@ -333,6 +419,7 @@ describe("etiquetas", () => {
    it("nome duplicado não salva", () => {
       montar();
       gerenciar();
+      nova();
       digitar(nome(), "local");
       expect(screen.getByText(/Já existe uma etiqueta/)).toBeTruthy();
       expect(salvar().disabled).toBe(true);
@@ -364,6 +451,7 @@ describe("etiquetas", () => {
    it("editar outra pergunta antes de descartar o digitado", async () => {
       montar();
       gerenciar();
+      nova();
       digitar(nome(), "sar");
       abrir("Editar etiqueta REVO");
       fireEvent.click(screen.getByText("Continuar editando"));
@@ -408,7 +496,7 @@ describe("etiquetas", () => {
       mocks.perms = ["update", ...extra];
       montar();
       gerenciar();
-      expect(!!screen.queryByLabelText(/^Nome$/)).toBe(cria);
+      expect(!!botao("Nova etiqueta")).toBe(cria);
       expect(!!botao("Editar etiqueta LOCAL")).toBe(true);
       expect(!!botao("Excluir etiqueta LOCAL")).toBe(exclui);
    });

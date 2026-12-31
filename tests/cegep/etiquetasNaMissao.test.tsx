@@ -156,7 +156,9 @@ describe("permissões", () => {
       await screen.findByRole("button", { name: "BRAVO" });
       const janela = within(await gerenciar());
 
-      expect(!!janela.queryByLabelText("Nome")).toBe(edita);
+      expect(!!janela.queryByRole("button", { name: "Nova etiqueta" })).toBe(
+         edita
+      );
       expect(!!janela.queryByLabelText("Editar etiqueta ALFA")).toBe(edita);
       expect(!!janela.queryByLabelText("Excluir etiqueta ALFA")).toBe(exclui);
    });
@@ -227,6 +229,7 @@ describe("o formulário da missão", () => {
       fireEvent.click(await screen.findByRole("button", { name: "BRAVO" }));
       expect(estado()).toBe("alterada");
       await gerenciar();
+      fireEvent.click(screen.getByRole("button", { name: "Nova etiqueta" }));
       fireEvent.change(screen.getByLabelText("Nome"), {
          target: { value: "eco" },
       });
@@ -301,7 +304,7 @@ describe("o formulário da missão, outros caminhos", () => {
       await screen.findByRole("button", { name: "Pendente" });
       await gerenciar();
       fireEvent.click(screen.getByLabelText("Editar etiqueta Pendente"));
-      fireEvent.change(screen.getByLabelText("Cor"), {
+      fireEvent.change(screen.getByLabelText("Outra cor"), {
          target: { value: "#112233" },
       });
       fireEvent.submit(screen.getByLabelText("Nome").closest("form")!);
