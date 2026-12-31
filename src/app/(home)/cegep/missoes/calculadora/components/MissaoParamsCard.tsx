@@ -1,6 +1,7 @@
 "use client";
 
-import { Checkbox, Label } from "flowbite-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 interface MissaoParamsCardProps {
    acrecDesloc: boolean;
@@ -17,20 +18,19 @@ export function MissaoParamsCard({
    setAcrecDesloc,
 }: MissaoParamsCardProps) {
    return (
-      <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
+      <div className="rounded border border-slate-200 bg-white p-3 shadow-sm">
          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
             Missão
          </p>
 
          <Label
             htmlFor="calc-acrec-desloc"
-            className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+            className="flex min-h-[24px] cursor-pointer items-center gap-2 text-xs text-slate-700"
          >
             <Checkbox
                id="calc-acrec-desloc"
-               color="primary"
                checked={acrecDesloc}
-               onChange={(e) => setAcrecDesloc(e.target.checked)}
+               onCheckedChange={setAcrecDesloc}
             />
             Acréscimo de deslocamento da missão
          </Label>

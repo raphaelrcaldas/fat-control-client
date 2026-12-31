@@ -33,7 +33,17 @@ const LABELS: ApiErrorLabels = {
 export interface SimulacaoErrorInfo {
    message: string;
    detalhes: string[];
+   /** Falta diária ou soldo vigente: repetir o mesmo pedido não resolve. */
+   semValorVigente: boolean;
 }
+
+/**
+ * Abertura da recusa por falta de diária ou soldo (`routers/cegep/simulador.py`,
+ * fixada nos testes da API). A resposta não traz código, e o status 400 também
+ * é o das validações do formulário. Se o texto mudar, o botão de tentar
+ * novamente volta a aparecer, sem outro efeito.
+ */
+const SEM_VALOR_VIGENTE = "Não há valores vigentes para simular";
 
 /** Converte o erro lançado pela mutation de simulação em texto pronto para o banner. */
 export function formatSimulacaoError(err: unknown): SimulacaoErrorInfo {
@@ -45,11 +55,15 @@ export function formatSimulacaoError(err: unknown): SimulacaoErrorInfo {
       return {
          message: err.message || "Erro de validação",
          detalhes: humanizeValidationErrors(err.errors, LABELS),
+         semValorVigente: false,
       };
    }
+   const message =
+      err instanceof Error ? err.message : "Erro ao calcular simulação";
    return {
-      message:
-         err instanceof Error ? err.message : "Erro ao calcular simulação",
+      message,
       detalhes: [],
+      semValorVigente:
+         err instanceof ApiError && message.startsWith(SEM_VALOR_VIGENTE),
    };
 }

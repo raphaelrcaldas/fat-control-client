@@ -1,13 +1,12 @@
 "use client";
 
-import { Button, Tooltip } from "flowbite-react";
-import { HiCalculator, HiExclamation } from "react-icons/hi";
-import { IoMdInformationCircleOutline } from "react-icons/io";
+import { HiCalculator } from "react-icons/hi";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Pernoite, SimulacaoResultado } from "services/routes/cegep/missoes";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { getPostoByShort } from "@/constants/militar/postos";
 import { SITUACAO_CONFIG } from "@/constants/cegep/situacoes";
-import { realCurrency } from "utils/financeiro";
+import { realCurrency, umaCasa } from "utils/financeiro";
 import type { SimulacaoErrorInfo } from "../simulacaoErrors";
 import { ResultadoSkeleton } from "./ResultadoSkeleton";
 import { ExtratoAccordion } from "./ExtratoAccordion";
@@ -34,15 +33,15 @@ export function ResultadoPanel({
    pnts,
 }: ResultadoPanelProps) {
    return (
-      <div className="min-w-0 rounded border border-slate-200 bg-white px-2.5 py-3.5 shadow-sm sm:px-3.5">
-         <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="min-w-0 rounded border border-slate-200 bg-white px-2 py-3 shadow-sm sm:px-3">
+         <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                Resultado
             </p>
             {/* O conteúdo não esmaece durante o recálculo: a esta densidade,
                 opacidade come contraste e reprova o AA. Quem avisa é o pulso. */}
             {atualizando && resultado && (
-               <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-wider text-slate-500 uppercase">
+               <span className="flex shrink-0 items-center gap-1.5 text-xs text-slate-500 uppercase">
                   <span
                      aria-hidden
                      className="animate-sandbox-pulse size-2 rounded-[1px] bg-slate-400"
@@ -67,14 +66,21 @@ export function ResultadoPanel({
             </div>
          )}
 
+         {/* Sem `EmptyState`: a moldura dele viraria cartão dentro de cartão,
+             e a variante `embedded` tem altura de lista. */}
          {!erro && !resultado && !calculandoPrimeiro && (
-            <EmptyState
-               icon={HiCalculator}
-               title="Nenhuma simulação"
-               description={
-                  motivoBloqueio ?? "Preencha os pernoites e os militares."
-               }
-            />
+            <div className="px-4 py-6 text-center">
+               <HiCalculator
+                  aria-hidden
+                  className="mx-auto mb-3 size-10 text-gray-400"
+               />
+               <p className="text-sm font-medium text-gray-600">
+                  Nenhuma simulação
+               </p>
+               <p className="mt-1 text-xs text-gray-500">
+                  {motivoBloqueio ?? "Preencha os pernoites e os militares."}
+               </p>
+            </div>
          )}
 
          {!erro && resultado && (
@@ -86,8 +92,8 @@ export function ResultadoPanel({
    );
 }
 
-/** Banner vermelho persistente do erro — mesmo padrão visual do banner
- * "desatualizado" (amber), mas em red e sem se apagar sozinho. */
+/** Aviso persistente do erro. Sem valor vigente, repetir o pedido devolveria a
+ * mesma recusa: não há botão. */
 function ErroBanner({
    erro,
    onRecalcular,
@@ -96,26 +102,25 @@ function ErroBanner({
    onRecalcular: () => void;
 }) {
    return (
-      <div className="flex flex-wrap items-start justify-between gap-2 rounded border border-red-200 bg-red-50 px-3 py-2">
-         <div className="flex items-start gap-1.5 text-xs text-red-800">
-            <HiExclamation className="mt-0.5 h-4 w-4 shrink-0" />
-            <div className="min-w-0">
-               {/* O 400 de falta de valor vigente vem multilinha
-                   ("Não há valores vigentes para simular:\n- ..."). */}
-               <p className="whitespace-pre-line">{erro.message}</p>
-               {erro.detalhes.length > 0 && (
-                  <ul className="list-disc pl-4">
-                     {erro.detalhes.map((d, i) => (
-                        <li key={i}>{d}</li>
-                     ))}
-                  </ul>
-               )}
+      <Alert tone="danger">
+         {/* O 400 de falta de valor vigente vem multilinha
+             ("Não há valores vigentes para simular:\n- ..."). */}
+         <p className="whitespace-pre-line">{erro.message}</p>
+         {erro.detalhes.length > 0 && (
+            <ul className="list-disc pl-4">
+               {erro.detalhes.map((d, i) => (
+                  <li key={i}>{d}</li>
+               ))}
+            </ul>
+         )}
+         {!erro.semValorVigente && (
+            <div className="mt-2 flex justify-end">
+               <Button variant="outline" size="xs" onClick={onRecalcular}>
+                  Tentar novamente
+               </Button>
             </div>
-         </div>
-         <Button size="xs" color="red" onClick={onRecalcular}>
-            Tentar novamente
-         </Button>
-      </div>
+         )}
+      </Alert>
    );
 }
 
@@ -132,74 +137,78 @@ function ResultadoConteudo({
    return (
       <>
          {/* Dias/diárias — universais da missão (não somam por militar) */}
-         <div className="flex items-center gap-1.5 font-mono text-xs text-slate-500 tabular-nums">
-            <span className="font-semibold text-slate-700">
-               {resultado.total_dias}
-            </span>
-            {resultado.total_dias === 1 ? "dia" : "dias"}
-            <span className="text-slate-300">·</span>
-            <span className="font-semibold text-slate-700">
-               {onlyGrat(resultado) && resultado.total_diarias === 0
-                  ? "—"
-                  : resultado.total_diarias.toFixed(1)}
-            </span>
-            diárias
-            <Tooltip content="Dias e diárias são da missão — não multiplicam por militar">
-               <IoMdInformationCircleOutline className="h-4 w-4 text-slate-400" />
-            </Tooltip>
+         <div className="text-xs text-slate-500 tabular-nums">
+            <p>
+               <span className="font-semibold text-slate-800">
+                  {resultado.total_dias}
+               </span>{" "}
+               {resultado.total_dias === 1 ? "dia" : "dias"}
+               <span aria-hidden className="mx-1.5 text-slate-300">
+                  ·
+               </span>
+               <span className="font-semibold text-slate-800">
+                  {onlyGrat(resultado) && resultado.total_diarias === 0
+                     ? "—"
+                     : umaCasa(resultado.total_diarias)}
+               </span>{" "}
+               diárias
+            </p>
+            <p>Dias e diárias são da missão — não multiplicam por militar</p>
          </div>
 
-         {/* Resumo por combinação — nota fiscal (colunas alinhadas) */}
-         <div className="rounded border border-slate-200 bg-slate-50 px-2 py-2.5 sm:px-3">
-            <div className="overflow-x-auto">
-               <table className="w-full min-w-max border-collapse font-mono text-xs tabular-nums">
-                  <thead>
-                     <tr className="border-b border-slate-300 text-[10px] tracking-wide text-slate-500 uppercase">
-                        <th className="pb-1 text-left font-normal">
-                           Combinação
-                        </th>
-                        <th className="pb-1 pl-1.5 text-right font-normal sm:pl-4">
-                           Unit.
-                        </th>
-                        <th className="pb-1 pl-1.5 text-right font-normal sm:pl-4">
-                           Qtd
-                        </th>
-                        <th className="pb-1 pl-1.5 text-right font-normal sm:pl-4">
-                           Subtotal
-                        </th>
-                     </tr>
-                  </thead>
-                  <tbody>
-                     {resultado.combinacoes.map((c, i) => (
+         {/* Resumo por combinação: só a combinação trunca; valores inteiros. */}
+         <div className="rounded border border-slate-200">
+            <table className="w-full border-collapse text-xs tabular-nums">
+               <thead>
+                  <tr className="border-b border-slate-200 bg-gray-50 text-gray-700 uppercase">
+                     <th className="w-full max-w-0 truncate py-1.5 pr-1 pl-2 text-left font-semibold">
+                        Combinação
+                     </th>
+                     <th className="px-1 py-1.5 text-right font-semibold whitespace-nowrap sm:px-2">
+                        Unit.
+                     </th>
+                     <th className="px-1 py-1.5 text-right font-semibold whitespace-nowrap sm:px-2">
+                        Qtd
+                     </th>
+                     <th className="py-1.5 pr-2 pl-1 text-right font-semibold whitespace-nowrap sm:pl-2">
+                        Subtotal
+                     </th>
+                  </tr>
+               </thead>
+               <tbody>
+                  {resultado.combinacoes.map((c, i) => {
+                     const nome = `${getPostoByShort(c.p_g)?.mid ?? c.p_g.toUpperCase()} · ${SITUACAO_CONFIG[c.sit].label}`;
+                     return (
                         <tr
                            key={`${c.p_g}-${c.sit}-${i}`}
-                           className="border-b border-dashed border-slate-200 last:border-b-0"
+                           className="border-b border-slate-100 last:border-b-0"
                         >
-                           <td className="py-1 text-slate-700">
-                              {getPostoByShort(c.p_g)?.mid ??
-                                 c.p_g.toUpperCase()}{" "}
-                              · {SITUACAO_CONFIG[c.sit].label}
+                           <td
+                              className="w-full max-w-0 truncate py-1.5 pr-1 pl-2 text-slate-700"
+                              title={nome}
+                           >
+                              {nome}
                            </td>
-                           <td className="py-1 pl-1.5 text-right whitespace-nowrap text-slate-600 sm:pl-4">
+                           <td className="px-1 py-1.5 text-right whitespace-nowrap text-slate-600 sm:px-2">
                               {realCurrency(c.valor_unitario)}
                            </td>
-                           <td className="py-1 pl-1.5 text-right whitespace-nowrap text-slate-500 sm:pl-4">
+                           <td className="px-1 py-1.5 text-right whitespace-nowrap text-slate-500 sm:px-2">
                               ×{c.qtd}
                            </td>
-                           <td className="py-1 pl-1.5 text-right font-semibold whitespace-nowrap text-slate-900 sm:pl-4">
+                           <td className="py-1.5 pr-2 pl-1 text-right font-semibold whitespace-nowrap text-slate-900 sm:pl-2">
                               {realCurrency(c.subtotal)}
                            </td>
                         </tr>
-                     ))}
-                  </tbody>
-               </table>
-            </div>
+                     );
+                  })}
+               </tbody>
+            </table>
 
-            <div className="mt-2 flex items-baseline justify-between border-t border-slate-300 pt-2">
-               <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+            <div className="flex items-baseline justify-between gap-2 border-t-2 border-slate-700 bg-slate-100 p-2">
+               <span className="text-xs font-bold tracking-wide text-slate-700 uppercase">
                   Total geral
                </span>
-               <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+               <span className="text-xl font-bold whitespace-nowrap text-slate-900 tabular-nums">
                   {realCurrency(resultado.total_geral)}
                </span>
             </div>

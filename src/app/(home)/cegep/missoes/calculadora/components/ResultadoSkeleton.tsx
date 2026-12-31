@@ -8,7 +8,10 @@ export function ResultadoSkeleton() {
       <div role="status">
          <span className="sr-only">Calculando simulação…</span>
          <div aria-hidden className="animate-pulse space-y-4">
-            <div className="h-4 w-48 rounded bg-slate-100" />
+            <div className="space-y-1">
+               <div className="h-3 w-32 rounded bg-slate-100" />
+               <div className="h-3 w-full max-w-xs rounded bg-slate-100" />
+            </div>
 
             <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3">
                <div className="h-3 w-full rounded bg-slate-100" />

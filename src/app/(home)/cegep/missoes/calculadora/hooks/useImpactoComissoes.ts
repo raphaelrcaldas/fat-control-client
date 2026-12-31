@@ -116,6 +116,8 @@ export function useImpactoComissoes({
       data: abertos = [],
       isLoading: carregandoAbertos,
       isError: erroAbertos,
+      isFetching: buscandoAbertos,
+      refetch: recarregarAbertos,
    } = useComissList({
       status: "aberto",
    });
@@ -289,6 +291,9 @@ export function useImpactoComissoes({
       carregandoAbertos,
       /** A lista de abertos falhou: vazio da busca não é "sem comissionamento". */
       erroAbertos,
+      recarregarAbertos,
+      /** Só com falha: atualização de fundo comum não vira "tentando". */
+      recarregandoAbertos: erroAbertos && buscandoAbertos,
       /** Acoplados na ordem de antiguidade, com ou sem projeção pronta. */
       acoplados,
       acoplar,

@@ -343,7 +343,9 @@ describe("calculadora", () => {
          { wrapper }
       );
       const ajuda = screen.getByText(MSG_MEIA_OBRIGATORIA);
-      const campos = screen.getAllByRole("checkbox", { name: "Meia diária" });
+      const campos = screen.getAllByRole("checkbox", {
+         name: "Meia diária do pernoite 1",
+      });
       expect(campos[0].getAttribute("aria-describedby")).toBe(ajuda.id);
       expect(campos[0].getAttribute("aria-invalid")).toBe("true");
 

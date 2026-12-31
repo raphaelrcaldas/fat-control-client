@@ -38,8 +38,8 @@ export function CalculadoraPage() {
    } = useSimulacao();
 
    return (
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-         <div className="flex min-w-0 flex-col gap-3">
+      <div className="grid items-start gap-2 xl:grid-cols-2">
+         <div className="min-w-0 space-y-2">
             <MissaoParamsCard
                acrecDesloc={acrecDesloc}
                setAcrecDesloc={setAcrecDesloc}

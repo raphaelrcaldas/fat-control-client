@@ -1,18 +1,17 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import {
-   Checkbox,
-   HelperText,
    Table,
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-   TextInput,
-   Tooltip,
-} from "flowbite-react";
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { HiInformationCircle, HiLink, HiPlus, HiX } from "react-icons/hi";
 import { CampoCidade } from "@/components/location/CampoCidade";
 import {
@@ -29,6 +28,11 @@ import {
 } from "../../meiaDiariaMesmoDia";
 
 const AJUDA_MEIA_ID = "sim-meia-ajuda";
+
+const COR_MEIA =
+   "data-[checked]:border-yellow-400 data-[checked]:bg-yellow-400";
+const COR_ACRESCIMO =
+   "data-[checked]:border-green-600 data-[checked]:bg-green-600";
 
 interface PernoitesCardProps {
    pnts: PernoiteRow[];
@@ -101,66 +105,52 @@ export function PernoitesCard({
    }
 
    // `@container`: tabela ou mini-cards pela largura do PRÓPRIO card, não da
-   // tela — a coluna do formulário vai de ~450px a ~900px conforme a tela, a
-   // sidebar e o layout de duas colunas, e o input de data muda de largura
-   // entre navegadores (~111px no Chromium Linux, ~139px no Windows). Abaixo
-   // do limiar a tabela transbordava com scroll horizontal.
+   // tela (a coluna muda com a janela, o menu e o layout de duas colunas). O
+   // nome da cidade fica com o que sobra de ~451px: em 720px são ~269px, e
+   // ~213px no Windows, onde cada campo de data é ~28px mais largo.
    return (
-      <div className="@container rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-         <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="@container rounded border border-slate-200 bg-white p-3 shadow-sm">
+         <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                Pernoites
             </p>
-            <button
-               type="button"
+            <Button
+               variant="ghost"
+               size="xs"
                onClick={addRow}
-               className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"
+               className="text-primary-600 hover:text-primary-700 -my-1 h-auto min-h-[24px] gap-1.5 px-2 font-semibold"
             >
-               <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+               <HiPlus aria-hidden className="size-4" />
                adicionar
-            </button>
+            </Button>
          </div>
 
-         {/* Card largo: tabela densa. */}
          {pnts.length > 0 && (
-            <div className="hidden @min-[660px]:block">
-               <Table>
-                  <TableHead>
+            <div className="hidden @min-[720px]:block">
+               <Table className="[--cell-px:--spacing(1.5)]">
+                  <TableHeader>
                      <TableRow>
-                        <TableHeadCell className="px-2 py-1.5">
-                           <span className="flex items-center gap-1">
-                              Início
-                              <Tooltip content="Só o 1º início é livre — os demais herdam o fim do pernoite anterior">
-                                 <HiInformationCircle className="h-3.5 w-3.5 text-slate-400" />
-                              </Tooltip>
-                           </span>
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5">
-                           Fim
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5">
-                           Cidade
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5 text-center whitespace-nowrap">
-                           ½ diária
-                        </TableHeadCell>
-                        <TableHeadCell
-                           className="px-2 py-1.5 text-center whitespace-nowrap"
+                        <TableHead>Início</TableHead>
+                        <TableHead>Fim</TableHead>
+                        <TableHead>Cidade</TableHead>
+                        <TableHead className="text-center">½ diária</TableHead>
+                        <TableHead
+                           className="text-center"
                            title="Acréscimo de deslocamento"
                         >
                            Acrésc.
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5">
+                        </TableHead>
+                        <TableHead>
                            <span className="sr-only">Ações</span>
-                        </TableHeadCell>
+                        </TableHead>
                      </TableRow>
-                  </TableHead>
+                  </TableHeader>
                   <TableBody>
                      {pnts.map((pnt, idx) => {
                         const isInvalid = invalidIdx.has(idx);
                         return (
-                           <TableRow key={pnt._key} className="bg-white">
-                              <TableCell className="px-2 py-1.5">
+                           <TableRow key={pnt._key}>
+                              <TableCell>
                                  <DataIniInput
                                     idx={idx}
                                     value={pnt.data_ini}
@@ -170,8 +160,9 @@ export function PernoitesCard({
                                     }
                                  />
                               </TableCell>
-                              <TableCell className="px-2 py-1.5">
+                              <TableCell>
                                  <DataFimInput
+                                    idx={idx}
                                     value={pnt.data_fim}
                                     minDate={pnt.data_ini}
                                     isInvalid={isInvalid}
@@ -180,9 +171,9 @@ export function PernoitesCard({
                                     }
                                  />
                               </TableCell>
-                              <TableCell className="px-2 py-1.5">
+                              <TableCell className="w-full">
                                  <CampoCidade
-                                    aria-label="Cidade"
+                                    aria-label={`Cidade do pernoite ${idx + 1}`}
                                     value={pnt.cidade ?? null}
                                     onChange={(c) =>
                                        updateRow(idx, {
@@ -193,61 +184,74 @@ export function PernoitesCard({
                                     fetcher={getCidadesPernoite}
                                     queryKey={cidadePernoiteKeys.search}
                                     allowEmpty
-                                    className="min-w-48"
+                                    className="min-w-52"
                                  />
                               </TableCell>
-                              <TableCell className="px-2 py-1.5 text-center">
+                              <TableCell>
                                  <div className="flex justify-center">
-                                    <ToggleCheckbox
-                                       color="yellow"
+                                    <Checkbox
+                                       className={COR_MEIA}
                                        checked={pnt.meia_diaria}
-                                       onChange={(meia_diaria) =>
+                                       onCheckedChange={(meia_diaria) =>
                                           updateRow(idx, { meia_diaria })
                                        }
-                                       ariaLabel="Meia diária"
-                                       {...meiaA11y}
+                                       aria-label={`Meia diária do pernoite ${idx + 1}`}
+                                       aria-describedby={meiaA11y.describedBy}
+                                       aria-invalid={
+                                          meiaA11y.invalid || undefined
+                                       }
                                     />
                                  </div>
                               </TableCell>
-                              <TableCell className="px-2 py-1.5 text-center">
+                              <TableCell>
                                  <div className="flex justify-center">
-                                    <ToggleCheckbox
-                                       color="green"
+                                    <Checkbox
+                                       className={COR_ACRESCIMO}
                                        checked={pnt.acrec_desloc}
-                                       onChange={(acrec_desloc) =>
+                                       onCheckedChange={(acrec_desloc) =>
                                           updateRow(idx, { acrec_desloc })
                                        }
-                                       ariaLabel="Acréscimo deslocamento"
+                                       aria-label={`Acréscimo de deslocamento do pernoite ${idx + 1}`}
                                     />
                                  </div>
                               </TableCell>
-                              <TableCell className="px-2 py-1.5 text-center">
-                                 <RemoveButton onClick={() => removeRow(idx)} />
+                              <TableCell>
+                                 <RemoveButton
+                                    numero={idx + 1}
+                                    onClick={() => removeRow(idx)}
+                                 />
                               </TableCell>
                            </TableRow>
                         );
                      })}
                   </TableBody>
                </Table>
+               {pnts.length > 1 && (
+                  <p className="mt-1.5 text-xs text-slate-500">
+                     Só o 1º início é livre — os demais herdam o fim do pernoite
+                     anterior.
+                  </p>
+               )}
             </div>
          )}
 
-         {/* Card estreito (celular ou coluna apertada): cada pernoite vira um
-             mini-card empilhado, sem scroll horizontal escondido. */}
          {pnts.length > 0 && (
-            <ul className="space-y-3 @min-[660px]:hidden">
+            <ul className="space-y-2 @min-[720px]:hidden">
                {pnts.map((pnt, idx) => {
                   const isInvalid = invalidIdx.has(idx);
                   return (
                      <li
                         key={pnt._key}
-                        className="rounded border border-slate-200 bg-slate-50/60 p-3"
+                        className="rounded border border-slate-200 bg-slate-50/60 p-2.5"
                      >
                         <div className="mb-2 flex items-center justify-between">
-                           <span className="text-[10px] font-bold tracking-wide text-slate-500 uppercase">
+                           <span className="text-xs font-semibold text-slate-600">
                               Pernoite {idx + 1}
                            </span>
-                           <RemoveButton onClick={() => removeRow(idx)} />
+                           <RemoveButton
+                              numero={idx + 1}
+                              onClick={() => removeRow(idx)}
+                           />
                         </div>
 
                         <div className="space-y-2">
@@ -256,7 +260,7 @@ export function PernoitesCard({
                                  Cidade
                               </span>
                               <CampoCidade
-                                 aria-label="Cidade"
+                                 aria-label={`Cidade do pernoite ${idx + 1}`}
                                  value={pnt.cidade ?? null}
                                  onChange={(c) =>
                                     updateRow(idx, {
@@ -275,7 +279,18 @@ export function PernoitesCard({
                                  <span className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-600">
                                     Início
                                     {idx > 0 && (
-                                       <HiLink className="h-3 w-3 text-slate-400" />
+                                       <>
+                                          <HiLink
+                                             aria-hidden
+                                             className="size-3 shrink-0 text-slate-400"
+                                          />
+                                          <span
+                                             className="truncate font-normal text-slate-500"
+                                             title="Início herdado do fim do pernoite anterior"
+                                          >
+                                             fim do anterior
+                                          </span>
+                                       </>
                                     )}
                                  </span>
                                  <DataIniInput
@@ -292,6 +307,7 @@ export function PernoitesCard({
                                     Fim
                                  </span>
                                  <DataFimInput
+                                    idx={idx}
                                     value={pnt.data_fim}
                                     minDate={pnt.data_ini}
                                     isInvalid={isInvalid}
@@ -303,8 +319,9 @@ export function PernoitesCard({
                            </div>
 
                            <ToggleRow
+                              numero={idx + 1}
                               label="½ diária"
-                              color="yellow"
+                              className={COR_MEIA}
                               checked={pnt.meia_diaria}
                               onChange={(meia_diaria) =>
                                  updateRow(idx, { meia_diaria })
@@ -312,8 +329,9 @@ export function PernoitesCard({
                               {...meiaA11y}
                            />
                            <ToggleRow
+                              numero={idx + 1}
                               label="Acréscimo de deslocamento"
-                              color="green"
+                              className={COR_ACRESCIMO}
                               checked={pnt.acrec_desloc}
                               onChange={(acrec_desloc) =>
                                  updateRow(idx, { acrec_desloc })
@@ -327,13 +345,15 @@ export function PernoitesCard({
          )}
 
          {ajudaMeia && (
-            <HelperText
+            <p
                id={AJUDA_MEIA_ID}
-               color={meiaPendente ? "failure" : "gray"}
-               className="mt-2 text-xs"
+               className={cn(
+                  "mt-2 text-xs",
+                  meiaPendente ? "text-red-600" : "text-slate-500"
+               )}
             >
                {ajudaMeia}
-            </HelperText>
+            </p>
          )}
 
          {invalidIdx.size > 0 && (
@@ -373,9 +393,7 @@ function DataIniInput({
    onChange: (value: string) => void;
 }) {
    return (
-      <TextInput
-         sizing="sm"
-         theme={CAMPO_COMPACTO}
+      <Input
          type="date"
          value={value}
          disabled={idx > 0}
@@ -383,8 +401,8 @@ function DataIniInput({
          title={
             idx > 0 ? "Início herdado do fim do pernoite anterior" : undefined
          }
-         color={isInvalid ? "failure" : "gray"}
-         aria-label={idx === 0 ? "Início do pernoite" : undefined}
+         aria-invalid={isInvalid || undefined}
+         aria-label={`Início do pernoite ${idx + 1}`}
          onChange={(e) => onChange(e.target.value)}
       />
    );
@@ -392,83 +410,57 @@ function DataIniInput({
 
 // Fim do pernoite — barreira: nunca antes do início.
 function DataFimInput({
+   idx,
    value,
    minDate,
    isInvalid,
    onChange,
 }: {
+   idx: number;
    value: string;
    minDate: string;
    isInvalid: boolean;
    onChange: (value: string) => void;
 }) {
    return (
-      <TextInput
-         sizing="sm"
-         theme={CAMPO_COMPACTO}
+      <Input
          type="date"
          value={value}
          min={minDate || undefined}
-         color={isInvalid ? "failure" : "gray"}
-         aria-label="Fim do pernoite"
+         aria-invalid={isInvalid || undefined}
+         aria-label={`Fim do pernoite ${idx + 1}`}
          onChange={(e) => onChange(e.target.value)}
       />
    );
 }
 
-// Checkbox nu, usado na tabela densa.
-function ToggleCheckbox({
-   color,
-   checked,
-   onChange,
-   ariaLabel,
-   describedBy,
-   invalid,
-}: {
-   color: "yellow" | "green";
-   checked: boolean;
-   onChange: (checked: boolean) => void;
-   ariaLabel: string;
-   describedBy?: string;
-   invalid?: boolean;
-}) {
-   return (
-      <label className="inline-flex cursor-pointer items-center justify-center">
-         <Checkbox
-            color={color}
-            checked={checked}
-            onChange={(e) => onChange(e.target.checked)}
-            aria-label={ariaLabel}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
-         />
-      </label>
-   );
-}
-
 // Toggle rotulado do mini-card: a linha inteira é o alvo de toque.
 function ToggleRow({
+   numero,
    label,
-   color,
+   className,
    checked,
    onChange,
    describedBy,
    invalid,
 }: {
+   numero: number;
    label: string;
-   color: "yellow" | "green";
+   className: string;
    checked: boolean;
    onChange: (checked: boolean) => void;
    describedBy?: string;
    invalid?: boolean;
 }) {
    return (
-      <label className="flex cursor-pointer items-center justify-between gap-2">
+      <label className="flex min-h-[24px] cursor-pointer items-center justify-between gap-2">
          <span className="text-xs text-slate-700">{label}</span>
          <Checkbox
-            color={color}
+            className={className}
             checked={checked}
-            onChange={(e) => onChange(e.target.checked)}
+            onCheckedChange={onChange}
+            // O texto visível abre o nome (comando de voz).
+            aria-label={`${label} do pernoite ${numero}`}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
          />
@@ -476,16 +468,23 @@ function ToggleRow({
    );
 }
 
-function RemoveButton({ onClick }: { onClick: () => void }) {
+function RemoveButton({
+   numero,
+   onClick,
+}: {
+   numero: number;
+   onClick: () => void;
+}) {
    return (
-      <button
-         type="button"
+      <Button
+         variant="ghost"
+         size="icon"
          onClick={onClick}
-         className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded p-1 text-red-500 hover:bg-red-50"
+         className="size-6 text-red-500 hover:bg-red-50 hover:text-red-600"
          title="Remover pernoite"
-         aria-label="Remover pernoite"
+         aria-label={`Remover pernoite ${numero}`}
       >
-         <HiX className="h-4 w-4" />
-      </button>
+         <HiX aria-hidden className="size-4" />
+      </Button>
    );
 }

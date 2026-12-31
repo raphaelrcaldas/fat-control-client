@@ -1,12 +1,8 @@
 "use client";
 
-import clsx from "clsx";
-import {
-   Accordion,
-   AccordionContent,
-   AccordionPanel,
-   AccordionTitle,
-} from "flowbite-react";
+import { Accordion } from "@base-ui/react/accordion";
+import { HiChevronDown } from "react-icons/hi";
+import { cn } from "@/lib/utils";
 import {
    Pernoite,
    SimulacaoPernoiteCombinacao,
@@ -16,31 +12,6 @@ import { formatPeriodoSemAno } from "utils/dateHandler";
 import { realCurrency } from "utils/financeiro";
 import { getPostoByShort } from "@/constants/militar/postos";
 import { GRAT_REP_DESC, SITUACAO_CONFIG } from "@/constants/cegep/situacoes";
-
-// Tema sóbrio do projeto (rounded, não rounded-lg; border-slate-200) — o
-// default do Flowbite traz rounded-lg/border-gray-200/hover:bg-gray-100.
-// Cada subcomponente (Accordion/AccordionContent/AccordionTitle) recebe a
-// própria fatia via prop `theme` — o tipo de `theme` do <Accordion> raiz
-// só cobre root (base/flush), não a árvore inteira.
-const rootTheme = {
-   base: "divide-y divide-slate-200 rounded border border-slate-200",
-   flush: { off: "", on: "" },
-};
-
-const contentTheme = {
-   base: "border-t border-slate-100 bg-slate-50 px-2.5 py-3 sm:px-3",
-};
-
-const titleTheme = {
-   arrow: {
-      base: "h-4 w-4 shrink-0 text-slate-400",
-      open: { off: "", on: "rotate-180" },
-   },
-   base: "flex w-full items-center justify-between gap-2 px-2.5 py-2.5 text-left font-medium text-slate-700",
-   flush: { off: "hover:bg-slate-50 focus:outline-none", on: "" },
-   heading: "min-w-0 flex-1",
-   open: { off: "", on: "bg-slate-50" },
-};
 
 function qtdLabel(qtd: number): string {
    return qtd.toLocaleString("pt-BR", {
@@ -73,7 +44,7 @@ function ComboRows({
          <tr>
             <td
                colSpan={2}
-               className={clsx(
+               className={cn(
                   "font-semibold text-slate-800",
                   first ? "pt-2" : "pt-3"
                )}
@@ -88,7 +59,7 @@ function ComboRows({
                      ? `${qtdLabel(v.qtd)} dias × ${realCurrency(v.valor)} (${GRAT_REP_DESC})`
                      : `${qtdLabel(v.qtd)} × ${realCurrency(v.valor)}`}
                </td>
-               <td className="pl-4 text-right whitespace-nowrap text-slate-700">
+               <td className="pl-3 text-right whitespace-nowrap text-slate-700">
                   {realCurrency(v.qtd * v.valor)}
                </td>
             </tr>
@@ -98,7 +69,7 @@ function ComboRows({
          {!isGrat && acDesloc > 0 && (
             <tr>
                <td className="text-slate-500">Acréscimo desloc.</td>
-               <td className="pl-4 text-right whitespace-nowrap text-slate-700">
+               <td className="pl-3 text-right whitespace-nowrap text-slate-700">
                   {realCurrency(acDesloc)}
                </td>
             </tr>
@@ -107,7 +78,7 @@ function ComboRows({
             <td className="border-t border-dashed border-slate-300 pt-0.5 text-slate-500">
                subtotal / militar
             </td>
-            <td className="border-t border-dashed border-slate-300 pt-0.5 pl-4 text-right font-semibold whitespace-nowrap text-slate-900">
+            <td className="border-t border-dashed border-slate-300 pt-0.5 pl-3 text-right font-semibold whitespace-nowrap text-slate-900">
                {realCurrency(combo.subtotal)}
             </td>
          </tr>
@@ -130,35 +101,34 @@ function PernoiteHeader({
       0
    );
 
-   const localCidade = pnt?.cidade
-      ? `${pnt.cidade.nome}, ${pnt.cidade.uf}`
-      : "Cidade";
+   const cidade = pnt?.cidade?.nome ?? "Cidade";
+   const uf = pnt?.cidade ? `, ${pnt.cidade.uf}` : "";
    const periodo = `${formatPeriodoSemAno(pernoite.data_ini, pernoite.data_fim)} · ${pernoite.dias} ${pernoite.dias === 1 ? "dia" : "dias"}${pernoite.ac_desloc > 0 ? ` · +${realCurrency(pernoite.ac_desloc)}` : ""}`;
 
-   // Cidade e valor dividem a 1ª linha; o período fica sozinho na 2ª, com a
-   // largura toda — dividindo a coluna com o valor, "3 dias" quebrava em
-   // duas linhas no celular.
+   // 1ª linha: cidade (só o nome trunca; UF e grupo ficam) e valor. O período
+   // fica sozinho na 2ª, com a largura toda.
    return (
-      <div className="min-w-0 font-mono text-xs">
-         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+      <span className="block min-w-0 flex-1 text-xs tabular-nums">
+         <span className="flex items-baseline justify-between gap-2">
             <span
-               className="min-w-0 truncate"
-               title={`${localCidade} G${pernoite.grupo_cid}`}
+               className="flex min-w-0 font-semibold"
+               title={`${cidade}${uf} G${pernoite.grupo_cid}`}
             >
-               {localCidade}{" "}
-               <span className="text-slate-500">G{pernoite.grupo_cid}</span>
-            </span>
-            <span className="ml-auto shrink-0 font-semibold whitespace-nowrap text-slate-800 tabular-nums">
-               {realCurrency(subtotalPorMilitar)}{" "}
-               <span className="text-[10px] font-normal text-slate-500">
-                  / militar
+               <span className="truncate">{cidade}</span>
+               <span className="shrink-0">{uf}</span>
+               <span className="ml-1 shrink-0 font-normal text-slate-500">
+                  G{pernoite.grupo_cid}
                </span>
             </span>
-         </div>
+            <span className="shrink-0 font-semibold whitespace-nowrap text-slate-800">
+               {realCurrency(subtotalPorMilitar)}{" "}
+               <span className="font-normal text-slate-500">/ militar</span>
+            </span>
+         </span>
          <span className="block truncate text-slate-500" title={periodo}>
             {periodo}
          </span>
-      </div>
+      </span>
    );
 }
 
@@ -171,46 +141,56 @@ export function ExtratoAccordion({ pernoites, pnts }: ExtratoAccordionProps) {
    if (pernoites.length === 0) return null;
 
    return (
-      <Accordion theme={rootTheme}>
-         {pernoites.map((pernoite) => {
-            const pnt = pnts[pernoite.indice];
-            return (
-               <AccordionPanel key={pernoite.indice}>
-                  <AccordionTitle as="h3" theme={titleTheme}>
-                     <PernoiteHeader pernoite={pernoite} pnt={pnt} />
-                  </AccordionTitle>
-                  <AccordionContent theme={contentTheme}>
-                     <table className="w-full border-collapse font-mono text-xs tabular-nums">
-                        <thead>
-                           <tr className="border-b border-slate-300 text-[10px] tracking-wide text-slate-500 uppercase">
-                              <th className="pb-1 text-left font-normal">
-                                 Cálculo
-                              </th>
-                              <th className="pb-1 pl-4 text-right font-normal">
-                                 Valor / militar
-                              </th>
-                           </tr>
-                        </thead>
-                        <tbody>
-                           {pernoite.combinacoes.map((combo, i) => (
-                              <ComboRows
-                                 key={`${combo.p_g}-${combo.sit}-${i}`}
-                                 combo={combo}
-                                 acDesloc={pernoite.ac_desloc}
-                                 first={i === 0}
-                              />
-                           ))}
-                        </tbody>
-                     </table>
-                     {pernoite.ac_desloc === 0 && (
-                        <p className="mt-3 text-[10px] text-slate-500 italic">
-                           sem acréscimo de deslocamento neste pernoite
-                        </p>
-                     )}
-                  </AccordionContent>
-               </AccordionPanel>
-            );
-         })}
-      </Accordion>
+      // O primeiro já vem aberto, e abrir outro fecha o anterior.
+      <Accordion.Root
+         defaultValue={[pernoites[0].indice]}
+         className="divide-y divide-slate-200 rounded border border-slate-200"
+      >
+         {pernoites.map((pernoite) => (
+            <Accordion.Item key={pernoite.indice} value={pernoite.indice}>
+               <Accordion.Header>
+                  <Accordion.Trigger className="group focus-visible:ring-primary flex w-full items-center gap-2 p-2 text-left text-slate-700 outline-hidden hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset">
+                     <PernoiteHeader
+                        pernoite={pernoite}
+                        pnt={pnts[pernoite.indice]}
+                     />
+                     <HiChevronDown
+                        aria-hidden
+                        className="size-4 shrink-0 text-slate-400 group-data-panel-open:rotate-180"
+                     />
+                  </Accordion.Trigger>
+               </Accordion.Header>
+               <Accordion.Panel className="border-t border-slate-100 bg-slate-50 p-2">
+                  <table className="w-full border-collapse text-xs tabular-nums">
+                     <thead>
+                        <tr className="border-b border-slate-300 text-gray-700 uppercase">
+                           <th className="pb-1 text-left font-semibold">
+                              Cálculo
+                           </th>
+                           <th className="pb-1 pl-3 text-right font-semibold">
+                              Valor / militar
+                           </th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        {pernoite.combinacoes.map((combo, i) => (
+                           <ComboRows
+                              key={`${combo.p_g}-${combo.sit}-${i}`}
+                              combo={combo}
+                              acDesloc={pernoite.ac_desloc}
+                              first={i === 0}
+                           />
+                        ))}
+                     </tbody>
+                  </table>
+                  {pernoite.ac_desloc === 0 && (
+                     <p className="mt-2 text-xs text-slate-500">
+                        sem acréscimo de deslocamento neste pernoite
+                     </p>
+                  )}
+               </Accordion.Panel>
+            </Accordion.Item>
+         ))}
+      </Accordion.Root>
    );
 }

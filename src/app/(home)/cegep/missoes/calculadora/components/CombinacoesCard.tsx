@@ -1,18 +1,18 @@
 "use client";
 
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
-   Button,
-   Select,
    Table,
    TableBody,
    TableCell,
    TableHead,
-   TableHeadCell,
+   TableHeader,
    TableRow,
-   TextInput,
-} from "flowbite-react";
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { HiMinus, HiPlus, HiX } from "react-icons/hi";
 import { postoGradRecords } from "@/constants/militar/postos";
 import { SITUACAO_CONFIG } from "@/constants/cegep/situacoes";
@@ -27,6 +27,11 @@ import { CombinacaoRow } from "../hooks/useSimulacao";
 const SIT_OPTIONS: { value: SituacaoSimulacao; label: string }[] = (
    ["d", "g"] as const
 ).map((v) => ({ value: v, label: SITUACAO_CONFIG[v].label }));
+
+/** Colunas da linha do celular (e do cabeçalho dela): cabe em 360px. */
+const LINHA_CELULAR =
+   "grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto_auto] items-center gap-1";
+const CAMPO_CELULAR = "py-1 pr-6 pl-1";
 
 interface CombinacoesCardProps {
    combinacoes: CombinacaoRow[];
@@ -65,68 +70,69 @@ export function CombinacoesCard({
    }
 
    return (
-      <div className="rounded border border-slate-200 bg-white p-3.5 shadow-sm">
-         <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="rounded border border-slate-200 bg-white px-2 py-3 shadow-sm sm:px-3">
+         <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                Militares
             </p>
-            <button
-               type="button"
+            <Button
+               variant="ghost"
+               size="xs"
                onClick={addRow}
-               className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"
+               className="text-primary-600 hover:text-primary-700 -my-1 h-auto min-h-[24px] gap-1.5 px-2 font-semibold"
             >
-               <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+               <HiPlus aria-hidden className="size-4" />
                adicionar
-            </button>
+            </Button>
          </div>
 
          {/* Desktop/tablet largo: tabela densa (só a partir de md). */}
          {combinacoes.length > 0 && (
-            <div className="hidden overflow-x-auto md:block">
-               <Table>
-                  <TableHead>
+            <div className="hidden md:block">
+               <Table className="[--cell-px:--spacing(2)]">
+                  <TableHeader>
                      <TableRow>
-                        <TableHeadCell className="px-2 py-1.5">
-                           Posto/Grad
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5">
-                           Situação
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5 text-center">
-                           Qtd
-                        </TableHeadCell>
-                        <TableHeadCell className="px-2 py-1.5">
+                        <TableHead>Posto/Grad</TableHead>
+                        <TableHead>Situação</TableHead>
+                        <TableHead className="text-center">Qtd</TableHead>
+                        <TableHead>
                            <span className="sr-only">Ações</span>
-                        </TableHeadCell>
+                        </TableHead>
                      </TableRow>
-                  </TableHead>
+                  </TableHeader>
                   <TableBody>
                      {combinacoes.map((c, idx) => {
                         const isDuplicate = duplicateIdx.has(idx);
                         return (
-                           <TableRow key={c._key} className="bg-white">
-                              <TableCell className="px-2 py-1.5">
+                           <TableRow key={c._key}>
+                              <TableCell>
                                  <PostoGradSelect
+                                    numero={idx + 1}
                                     value={c.p_g}
                                     isDuplicate={isDuplicate}
                                     onChange={(p_g) => updateRow(idx, { p_g })}
                                  />
                               </TableCell>
-                              <TableCell className="px-2 py-1.5">
+                              <TableCell>
                                  <SituacaoSelect
+                                    numero={idx + 1}
                                     value={c.sit}
                                     isDuplicate={isDuplicate}
                                     onChange={(sit) => updateRow(idx, { sit })}
                                  />
                               </TableCell>
-                              <TableCell className="px-2 py-1.5">
+                              <TableCell>
                                  <QtdInput
+                                    numero={idx + 1}
                                     qtd={c.qtd}
                                     onChange={(qtd) => updateRow(idx, { qtd })}
                                  />
                               </TableCell>
-                              <TableCell className="px-2 py-1.5 text-center">
-                                 <RemoveButton onClick={() => removeRow(idx)} />
+                              <TableCell className="text-center">
+                                 <RemoveButton
+                                    numero={idx + 1}
+                                    onClick={() => removeRow(idx)}
+                                 />
                               </TableCell>
                            </TableRow>
                         );
@@ -136,60 +142,58 @@ export function CombinacoesCard({
             </div>
          )}
 
-         {/* Mobile: cada combinação vira um mini-card empilhado. */}
+         {/* Celular: um militar por linha. */}
          {combinacoes.length > 0 && (
-            <ul className="space-y-3 md:hidden">
-               {combinacoes.map((c, idx) => {
-                  const isDuplicate = duplicateIdx.has(idx);
-                  return (
-                     <li
-                        key={c._key}
-                        className="rounded border border-slate-200 bg-slate-50/60 p-3"
-                     >
-                        <div className="mb-2 flex items-center justify-between">
-                           <span className="text-[10px] font-bold tracking-wide text-slate-500 uppercase">
-                              Militar {idx + 1}
-                           </span>
-                           <RemoveButton onClick={() => removeRow(idx)} />
-                        </div>
-
-                        <div className="space-y-2">
-                           <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                 <span className="mb-1 block text-xs font-medium text-slate-600">
-                                    Posto/Grad
-                                 </span>
-                                 <PostoGradSelect
-                                    value={c.p_g}
-                                    isDuplicate={isDuplicate}
-                                    onChange={(p_g) => updateRow(idx, { p_g })}
-                                 />
-                              </div>
-                              <div>
-                                 <span className="mb-1 block text-xs font-medium text-slate-600">
-                                    Situação
-                                 </span>
-                                 <SituacaoSelect
-                                    value={c.sit}
-                                    isDuplicate={isDuplicate}
-                                    onChange={(sit) => updateRow(idx, { sit })}
-                                 />
-                              </div>
-                           </div>
-                           <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-medium text-slate-600">
-                                 Quantidade
-                              </span>
-                              <QtdInput
-                                 qtd={c.qtd}
-                                 onChange={(qtd) => updateRow(idx, { qtd })}
-                              />
-                           </div>
-                        </div>
-                     </li>
-                  );
-               })}
-            </ul>
+            <div className="md:hidden">
+               <div
+                  aria-hidden
+                  className={cn(
+                     LINHA_CELULAR,
+                     "pb-1 text-xs font-medium text-slate-600"
+                  )}
+               >
+                  <span className="truncate">Posto/Grad</span>
+                  <span className="truncate">Situação</span>
+                  <span className="w-22 text-center">Qtd</span>
+                  <span className="w-6" />
+               </div>
+               <ul className="divide-y divide-slate-100">
+                  {combinacoes.map((c, idx) => {
+                     const isDuplicate = duplicateIdx.has(idx);
+                     return (
+                        <li
+                           key={c._key}
+                           className={cn(LINHA_CELULAR, "py-1.5")}
+                        >
+                           <PostoGradSelect
+                              numero={idx + 1}
+                              value={c.p_g}
+                              isDuplicate={isDuplicate}
+                              onChange={(p_g) => updateRow(idx, { p_g })}
+                              className={CAMPO_CELULAR}
+                           />
+                           <SituacaoSelect
+                              numero={idx + 1}
+                              value={c.sit}
+                              isDuplicate={isDuplicate}
+                              onChange={(sit) => updateRow(idx, { sit })}
+                              className={CAMPO_CELULAR}
+                           />
+                           <QtdInput
+                              compacto
+                              numero={idx + 1}
+                              qtd={c.qtd}
+                              onChange={(qtd) => updateRow(idx, { qtd })}
+                           />
+                           <RemoveButton
+                              numero={idx + 1}
+                              onClick={() => removeRow(idx)}
+                           />
+                        </li>
+                     );
+                  })}
+               </ul>
+            </div>
          )}
 
          {duplicateIdx.size > 0 && (
@@ -202,25 +206,27 @@ export function CombinacoesCard({
    );
 }
 
-// Selects compartilhados entre tabela e mini-card (nome acessível via
-// aria-label — o rótulo visual mora no th/na label do card, que não associa
-// programaticamente ao controle).
+// Selects compartilhados entre tabela e linha do celular (nome acessível por
+// linha via aria-label — o rótulo visual mora no cabeçalho).
 function PostoGradSelect({
+   numero,
    value,
    isDuplicate,
    onChange,
+   className,
 }: {
+   numero: number;
    value: string;
    isDuplicate: boolean;
    onChange: (value: string) => void;
+   className?: string;
 }) {
    return (
-      <Select
-         sizing="sm"
-         theme={CAMPO_COMPACTO}
+      <NativeSelect
+         className={className}
          value={value}
-         color={isDuplicate ? "failure" : "gray"}
-         aria-label="Posto/graduação"
+         aria-invalid={isDuplicate || undefined}
+         aria-label={`Posto/graduação do militar ${numero}`}
          onChange={(e) => onChange(e.target.value)}
       >
          {postoGradRecords.map((pg) => (
@@ -228,26 +234,29 @@ function PostoGradSelect({
                {pg.mid}
             </option>
          ))}
-      </Select>
+      </NativeSelect>
    );
 }
 
 function SituacaoSelect({
+   numero,
    value,
    isDuplicate,
    onChange,
+   className,
 }: {
+   numero: number;
    value: SituacaoSimulacao;
    isDuplicate: boolean;
    onChange: (value: SituacaoSimulacao) => void;
+   className?: string;
 }) {
    return (
-      <Select
-         sizing="sm"
-         theme={CAMPO_COMPACTO}
+      <NativeSelect
+         className={className}
          value={value}
-         color={isDuplicate ? "failure" : "gray"}
-         aria-label="Situação"
+         aria-invalid={isDuplicate || undefined}
+         aria-label={`Situação do militar ${numero}`}
          onChange={(e) => onChange(e.target.value as SituacaoSimulacao)}
       >
          {SIT_OPTIONS.map((s) => (
@@ -255,21 +264,28 @@ function SituacaoSelect({
                {s.label}
             </option>
          ))}
-      </Select>
+      </NativeSelect>
    );
 }
 
-function RemoveButton({ onClick }: { onClick: () => void }) {
+function RemoveButton({
+   numero,
+   onClick,
+}: {
+   numero: number;
+   onClick: () => void;
+}) {
    return (
-      <button
-         type="button"
+      <Button
+         variant="ghost"
+         size="icon"
          onClick={onClick}
-         className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded p-1 text-red-500 hover:bg-red-50"
+         className="size-6 text-red-500 hover:bg-red-50 hover:text-red-600"
          title="Remover militar"
-         aria-label="Remover militar"
+         aria-label={`Remover militar ${numero}`}
       >
-         <HiX className="h-4 w-4" />
-      </button>
+         <HiX aria-hidden className="size-4" />
+      </Button>
    );
 }
 
@@ -279,9 +295,14 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
  * NaN ou valores fora do range enquanto o usuário ainda está digitando.
  */
 function QtdInput({
+   numero,
    qtd,
    onChange,
+   compacto = false,
 }: {
+   numero: number;
+   /** Linha do celular: botões de 24px. */
+   compacto?: boolean;
    qtd: number;
    onChange: (qtd: number) => void;
 }) {
@@ -297,42 +318,51 @@ function QtdInput({
       if (clamped !== qtd) onChange(clamped);
    }
 
+   const botao = compacto ? "size-6 p-0" : "size-8 p-0";
+
    return (
-      <div className="flex items-center justify-center gap-1.5">
+      <div
+         className={cn(
+            "flex items-center justify-center",
+            compacto ? "gap-0.5" : "gap-1.5"
+         )}
+      >
          <Button
-            size="xs"
-            color="light"
+            variant="outline"
+            size="icon"
+            className={botao}
             disabled={qtd <= 1}
             onClick={() => onChange(Math.max(1, qtd - 1))}
-            aria-label="Diminuir quantidade"
+            aria-label={`Diminuir quantidade do militar ${numero}`}
          >
-            <HiMinus className="h-3 w-3" />
+            <HiMinus aria-hidden className="size-3" />
          </Button>
-         <TextInput
-            sizing="sm"
-            theme={CAMPO_COMPACTO}
-            type="text"
-            inputMode="numeric"
-            className="w-14 text-center [&_input]:px-1 [&_input]:text-center"
-            value={draft ?? String(qtd)}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={commit}
-            onKeyDown={(e) => {
-               if (e.key === "Enter") {
-                  commit();
-                  e.currentTarget.blur();
-               }
-            }}
-            aria-label="Quantidade"
-         />
+         <div className={compacto ? "w-9" : "w-14"}>
+            <Input
+               type="text"
+               inputMode="numeric"
+               className={cn("px-0.5 text-center", compacto && "py-1")}
+               value={draft ?? String(qtd)}
+               onChange={(e) => setDraft(e.target.value)}
+               onBlur={commit}
+               onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                     commit();
+                     e.currentTarget.blur();
+                  }
+               }}
+               aria-label={`Quantidade do militar ${numero}`}
+            />
+         </div>
          <Button
-            size="xs"
-            color="light"
+            variant="outline"
+            size="icon"
+            className={botao}
             disabled={qtd >= MAX_QTD_MILITARES}
             onClick={() => onChange(Math.min(MAX_QTD_MILITARES, qtd + 1))}
-            aria-label="Aumentar quantidade"
+            aria-label={`Aumentar quantidade do militar ${numero}`}
          >
-            <HiPlus className="h-3 w-3" />
+            <HiPlus aria-hidden className="size-3" />
          </Button>
       </div>
    );
