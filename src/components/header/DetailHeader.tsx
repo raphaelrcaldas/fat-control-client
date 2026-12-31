@@ -39,9 +39,6 @@ export interface DetailHeaderProps {
 
 /**
  * Cabeçalho das telas que abrem de dentro de outra: voltar, título e ações.
- *
- * Sem `overflow-hidden`: o Popover do Flowbite não usa portal e, aberto daqui
- * (custo da missão), seria cortado na altura do cabeçalho.
  */
 export function DetailHeader({
    backHref,

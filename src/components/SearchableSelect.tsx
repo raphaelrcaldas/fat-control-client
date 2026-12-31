@@ -13,10 +13,11 @@ import {
 import { createPortal } from "react-dom";
 import { HiChevronDown, HiX } from "react-icons/hi";
 import clsx from "clsx";
+import { Input } from "@/components/ui/input";
 
-type FlowbiteSizing = "sm" | "md" | "lg";
+type Sizing = "sm" | "md" | "lg";
 
-const SIZING_CLASSES: Record<FlowbiteSizing, string> = {
+const SIZING_CLASSES: Record<Sizing, string> = {
    sm: "p-2 text-xs",
    md: "p-2.5 text-sm",
    lg: "p-4 sm:text-base",
@@ -25,7 +26,7 @@ const SIZING_CLASSES: Record<FlowbiteSizing, string> = {
 // O "x" de limpar é IRMÃO do gatilho (interativo dentro de `<button>` é HTML
 // inválido), sobreposto à esquerda da seta: padding do tamanho + seta
 // (`h-4`) + respiro. Cabe no `gap-2` + `pr-6` que o rótulo reserva.
-const CLEAR_RIGHT: Record<FlowbiteSizing, string> = {
+const CLEAR_RIGHT: Record<Sizing, string> = {
    sm: "right-[28px]",
    md: "right-[30px]",
    lg: "right-[36px]",
@@ -37,7 +38,7 @@ type SearchableSelectProps = {
    onChange: (value: string) => void;
    placeholder?: string;
    className?: string;
-   sizing?: FlowbiteSizing;
+   sizing?: Sizing;
    clearable?: boolean;
    /** id do botao, para um `<Label htmlFor>` apontar para o campo. */
    id?: string;
@@ -194,10 +195,9 @@ export function SearchableSelect({
       }
    }
 
-   // Escape fecha SÓ a lista, inclusive dentro de Modal `dismissible`: o
-   // `useDismiss` do Flowbite escuta `keydown` no `document` e ignora
-   // `defaultPrevented` — fechava o modal inteiro (e descartava o
-   // formulário). Captura em `window` roda antes dele e do React.
+   // Escape fecha SÓ a lista, inclusive dentro de janela `dismissible`, que
+   // senão fecharia junto e descartaria o formulário. Captura em `window` roda
+   // antes dela e do React.
    useEffect(() => {
       if (!isOpen) return;
       function onKeyDown(e: KeyboardEvent) {
@@ -299,7 +299,7 @@ export function SearchableSelect({
          style={dropdownPosition}
       >
          <div className="shrink-0 border-b border-gray-200 p-2">
-            <input
+            <Input
                ref={inputRef}
                type="text"
                value={search}
@@ -312,7 +312,6 @@ export function SearchableSelect({
                aria-activedescendant={activeId}
                aria-label="Buscar opção"
                placeholder="Buscar..."
-               className="focus:border-primary-400 focus:ring-primary-400 w-full rounded border border-gray-300 px-2.5 py-1.5 text-xs outline-none focus:ring-1"
             />
          </div>
          {/* Filhos do listbox são SEMPRE `option` — a mensagem de vazio

@@ -1,13 +1,13 @@
 /**
  * Tipos de tema para UI
- * Cores compatíveis com Tailwind CSS e Flowbite React
+ * Cores compatíveis com Tailwind CSS
  */
 
 /** Cores disponíveis no Tailwind (subset usado no projeto) */
 export type ThemeColor =
    "blue" | "cyan" | "amber" | "emerald" | "red" | "purple" | "pink" | "gray";
 
-/** Cores de Badge do Flowbite React */
+/** Cores de Badge */
 export type BadgeColor =
    | "info"
    | "warning"
@@ -22,6 +22,6 @@ export type BadgeColor =
 export interface Theme {
    /** Cor base para backgrounds e borders (Tailwind) */
    color: ThemeColor;
-   /** Cor do Badge Flowbite */
+   /** Cor do Badge */
    badge: BadgeColor;
 }

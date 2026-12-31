@@ -65,7 +65,7 @@ export function createFocusRingCollector({ maxStops, maxSkips, skipWithin }) {
                   const s = getComputedStyle(node);
                   // Sem outline desenhado, largura e cor nao aparecem na tela,
                   // mas mudam no blur: contá-las acusava foco visivel em abas
-                  // Flowbite sem indicador nenhum (falso negativo).
+                  // sem indicador nenhum (falso negativo).
                   const semOutline = s.outlineStyle === "none";
                   return [
                      semOutline ? "" : s.outlineWidth,

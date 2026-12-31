@@ -18,9 +18,7 @@ type Props = Omit<
 /**
  * A `Checkbox` de `ui` num `<input>` só, para as linhas: com mil na página, a
  * do Base UI pesa em cada render. O traço é o `HiCheck` de 16px; no contraste
- * forçado, que apagaria o traço branco, volta a caixa do sistema. Marcada, o
- * Flowbite pinta fundo e borda com a cor do texto (`!important`): por isso o
- * `text-primary`; e o traço mede 0,85em, daí a fonte que dá `1rem`.
+ * forçado, que apagaria o traço branco, volta a caixa do sistema.
  */
 export function CaixaNativa({ checked, travada, onMarcar, ...resto }: Props) {
    return (
@@ -33,7 +31,7 @@ export function CaixaNativa({ checked, travada, onMarcar, ...resto }: Props) {
          }}
          aria-disabled={travada || undefined}
          style={checked ? TRACO : undefined}
-         className="border-input text-primary focus-visible:ring-primary m-0 size-[20px] shrink-0 cursor-default appearance-none rounded border bg-gray-100 bg-center bg-no-repeat text-[length:calc(1rem/0.85)] outline-hidden focus:ring-0 focus:ring-offset-0 focus-visible:ring-2 focus-visible:ring-offset-2 aria-disabled:opacity-50 forced-colors:appearance-auto"
+         className="border-input checked:border-primary checked:bg-primary focus-visible:ring-primary relative m-0 size-[20px] shrink-0 cursor-default appearance-none rounded border bg-gray-100 bg-[length:1rem] bg-center bg-no-repeat align-middle outline-hidden select-none [print-color-adjust:exact] focus-visible:ring-2 focus-visible:ring-offset-2 aria-disabled:opacity-50 forced-colors:appearance-auto"
       />
    );
 }

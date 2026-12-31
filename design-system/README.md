@@ -1,9 +1,9 @@
 # Design system do `client` — fichas para o claude.ai/design
 
-Fichas de especificação do design system do `client` (Flowbite React + Tailwind
-v4), publicadas como projeto _design system_ no claude.ai/design.
+Fichas de especificação do design system do `client` (shadcn/ui sobre Base UI +
+Tailwind v4), publicadas como projeto _design system_ no claude.ai/design.
 
-**Projeto:** `FATCONTROL — client (Flowbite)`
+**Projeto:** `FATCONTROL — client`
 `b8a3a3a5-2304-431b-9980-a2554d7860d8`
 
 > O `fatbird` usa **shadcn/ui** — vocabulário de componentes e tokens
@@ -18,7 +18,7 @@ Storybook seria, se houvesse um. A fonte de verdade continua sendo o código:
 | Ficha fala sobre           | Fonte de verdade no repo                      |
 | -------------------------- | --------------------------------------------- |
 | Escala `--primary-*`, raiz | `src/app/global.css`                          |
-| Tema dos componentes       | `src/app/context/theme.tsx` (`createTheme`)   |
+| Componentes                | `src/components/ui/`                          |
 | Padrão visual, Masthead    | `docs/ai/rules/frontend.md` (na raiz)         |
 | Temas de organização       | `api/fcontrol_api/enums/tema.py` (`TemaEnum`) |
 

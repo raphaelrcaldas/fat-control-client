@@ -26,8 +26,6 @@ type CampoCidadeProps = AriaAttributes & {
    placeholder?: string;
    /** Vai na caixa do campo; é por aqui que se dá a largura. */
    className?: string;
-   /** Para a janela em volta saber que o Esc e o toque são da lista. */
-   onOpenChange?: (aberto: boolean) => void;
 };
 
 /** Escolha de cidade: a busca é no próprio campo e o filtro, do servidor. */
@@ -36,7 +34,6 @@ export function CampoCidade({
    queryKey,
    allowEmpty,
    placeholder = "Buscar cidade…",
-   onOpenChange,
    ...props
 }: CampoCidadeProps) {
    const [aberto, setAberto] = useState(false);
@@ -64,10 +61,7 @@ export function CampoCidade({
          placeholder={placeholder}
          icon={TbMapPin}
          aberto={aberto}
-         onOpenChange={(abrir) => {
-            setAberto(abrir);
-            onOpenChange?.(abrir);
-         }}
+         onOpenChange={setAberto}
          onTermoChange={setTermo}
          grupos={[
             { rotulo: "Mais usadas", items: maisUsadas },

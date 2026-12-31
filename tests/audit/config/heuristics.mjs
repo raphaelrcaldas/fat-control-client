@@ -20,7 +20,7 @@ export const HEURISTICS = {
     * por tela. `bandWidthFactor` define o que conta como faixa: largura >= N x
     * a regua (24*3 = 72px).
     *
-    * `checkboxMinPx`: checkbox tem 20px no sistema inteiro (tema do Flowbite),
+    * `checkboxMinPx`: checkbox tem 20px no sistema inteiro (`components/ui/checkbox`),
     * abaixo da regua por decisao de densidade de 2026-10-10 — ver
     * `docs/ai/rules/frontend.md`. Sem regua propria o coletor acusaria todo
     * checkbox para sempre.

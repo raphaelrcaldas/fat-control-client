@@ -13,8 +13,7 @@ export function NativeSelect({
       <div className="relative">
          <select
             data-slot="native-select"
-            // `bg-none`: o plugin do Flowbite desenha outra seta.
-            className={cn(CAMPO, "appearance-none bg-none pr-8", className)}
+            className={cn(CAMPO, "pr-8", className)}
             {...props}
          />
          <HiChevronDown

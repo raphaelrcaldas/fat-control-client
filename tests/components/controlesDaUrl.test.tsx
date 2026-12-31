@@ -13,7 +13,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MultiSelect } from "@/components/MultiSelect";
 import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { SelectDaUrl } from "@/components/SelectDaUrl";
 import { useEscolhaDaUrl } from "@/hooks/useEscolhaDaUrl";
 import {
    comitarEAguardar,
@@ -33,11 +32,6 @@ afterEach(cleanup);
 // `comitar()` (ver `tests/helpers/navegacaoPendente.ts`). `act` assíncrono: o
 // consumidor da URL suspende enquanto a transição está pendente.
 const agir = (fn: () => void) => act(async () => fn());
-
-function BotaoLimpar() {
-   const router = useRouter();
-   return <button onClick={() => router.replace("/rota")}>Limpar</button>;
-}
 
 describe("MultiSelect controlado", () => {
    const options = [
@@ -370,87 +364,5 @@ describe("Pagination com o pai em estado local (sem URL)", () => {
       render(<Pai />);
       await agir(() => fireEvent.change(seletor(), { target: { value: "4" } }));
       expect(seletor().value).toBe("4");
-   });
-});
-
-describe("SelectDaUrl", () => {
-   const filhos = [
-      <option key="1" value="1">
-         Janeiro
-      </option>,
-      <option key="2" value="2">
-         Fevereiro
-      </option>,
-      <option key="3" value="3">
-         Março
-      </option>,
-   ];
-
-   function Mes() {
-      const router = useRouter();
-      const sp = useSearchParams();
-      return (
-         <>
-            <SelectDaUrl
-               aria-label="Mês"
-               value={Number(sp.get("mes") ?? "1")}
-               onChange={(v) => router.replace(`/rota?mes=${v}`)}
-            >
-               {filhos}
-            </SelectDaUrl>
-            <BotaoLimpar />
-         </>
-      );
-   }
-   const select = () => screen.getByLabelText("Mês") as HTMLSelectElement;
-
-   it("mostra a escolha na hora, entrega a string e a mantém depois do commit", async () => {
-      render(<Mes />);
-      await agir(() => fireEvent.change(select(), { target: { value: "2" } }));
-      expect(select().value).toBe("2");
-      expect(escritas.at(-1)).toBe("/rota?mes=2");
-
-      await comitarEAguardar();
-      expect(select().value).toBe("2");
-   });
-
-   it("escolha e Limpar: depois do commit volta ao valor da URL", async () => {
-      render(<Mes />);
-      await agir(() => fireEvent.change(select(), { target: { value: "2" } }));
-      await agir(() => fireEvent.click(screen.getByText("Limpar")));
-      await comitarEAguardar();
-
-      expect(select().value).toBe("1");
-   });
-
-   it("realinha quando a URL muda por fora", async () => {
-      render(<Mes />);
-      await agir(() => fireEvent.change(select(), { target: { value: "2" } }));
-      await comitarEAguardar();
-
-      await agir(() => irPara("mes=3"));
-      expect(select().value).toBe("3");
-   });
-
-   it("aceita valor string (ex.: tipo) sem converter para número", async () => {
-      function Tipo() {
-         const router = useRouter();
-         const sp = useSearchParams();
-         return (
-            <SelectDaUrl
-               aria-label="Tipo"
-               value={sp.get("tipo") ?? ""}
-               onChange={(v) => router.replace(`/rota?tipo=${v}`)}
-            >
-               <option value="">Todos</option>
-               <option value="extra">Extra</option>
-            </SelectDaUrl>
-         );
-      }
-      render(<Tipo />);
-      const sel = () => screen.getByLabelText("Tipo") as HTMLSelectElement;
-      await agir(() => fireEvent.change(sel(), { target: { value: "extra" } }));
-      expect(sel().value).toBe("extra");
-      expect(escritas.at(-1)).toBe("/rota?tipo=extra");
    });
 });

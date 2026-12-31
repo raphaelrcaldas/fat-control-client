@@ -11,11 +11,6 @@ interface SkeletonProps {
 // no container e `aria-hidden` nos blocos.
 export function Skeleton({ className }: SkeletonProps) {
    return (
-      <div
-         className={clsx(
-            "animate-pulse rounded bg-slate-200 dark:bg-slate-700",
-            className
-         )}
-      />
+      <div className={clsx("animate-pulse rounded bg-slate-200", className)} />
    );
 }

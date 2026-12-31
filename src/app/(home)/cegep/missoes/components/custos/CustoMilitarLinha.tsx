@@ -15,9 +15,6 @@ interface CustoMilitarLinhaProps {
  * Linha de um militar no custo da missão, compartilhada pela prévia e pelo
  * painel: posto/graduação + nome de guerra (caixa alta, truncado com
  * `title`) e o valor apurado alinhado à direita, em algarismos tabulares.
- *
- * Botão nativo: o `ListGroupItem` do Flowbite 0.12.17 força `<li>` dentro de
- * `<ListGroup>` e sempre renderiza `button`, o que não serve à linha estática.
  */
 export function CustoMilitarLinha({
    militar,

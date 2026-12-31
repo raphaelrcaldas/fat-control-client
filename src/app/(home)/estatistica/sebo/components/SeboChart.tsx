@@ -86,9 +86,7 @@ export function SeboChart({
                value={margem}
                onChange={(e) => setMargem(Number(e.target.value))}
                aria-valuetext={`Mais ou menos ${margem}%`}
-               // `--color-brand`: o plugin de CSS do projeto pinta o controle com
-               // ela, que o tema não define (ficava transparente).
-               className="accent-primary-600 focus-visible:outline-primary-600 h-6 min-w-0 flex-1 cursor-pointer [--color-brand:var(--primary-600)] focus-visible:outline-2 focus-visible:outline-offset-2 [&::-moz-range-progress]:h-1.5 [&::-moz-range-progress]:rounded-full [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-slate-200"
+               className="accent-primary-600 focus-visible:outline-primary-600 [&::-webkit-slider-thumb]:bg-primary-600 [&::-moz-range-thumb]:bg-primary-600 [&::-moz-range-progress]:bg-primary-600 h-6 min-w-0 flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 [&::-moz-range-progress]:h-1.5 [&::-moz-range-progress]:rounded-full [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-slate-200 [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0"
             />
             <span className="w-11 text-right font-semibold tabular-nums">
                ±{margem}%

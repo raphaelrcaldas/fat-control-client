@@ -1,26 +1,14 @@
 @import "tailwindcss";
-/* Só o que o app usa: os estilos de `datatables`, `tooltips` e `wysiwyg` são
-   para o Flowbite em JS puro (o tooltip do flowbite-react não depende deles). */
-@plugin "flowbite/plugin" {
-   datatables: false;
-   tooltips: false;
-   wysiwyg: false;
-}
-
 @source "../**/*.{js,ts,jsx,tsx}";
-@source "../../node_modules/flowbite/**/*.{js,ts,jsx,tsx}";
-@source "../../node_modules/flowbite-react/**/*.{js,ts,jsx,tsx}";
-
-@variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
    Tema de cor de marca por organização (org_ativa)
 
-   Os utilitários `*-primary-*` e os componentes Flowbite React leem a escala
-   `--primary-50..900`. Aqui ela é apenas um alias para a escala Tailwind do
-   tema ativo, selecionado pelo atributo `data-org-theme` no <html> (gravado
-   via cookie no SSR, ver layout.tsx). Trocar o tema = trocar de qual escala
-   `--color-<cor>-*` cada nível aponta, sem tocar em nenhuma classe.
+   Os utilitários `*-primary-*` leem a escala `--primary-50..900`. Aqui ela é
+   apenas um alias para a escala Tailwind do tema ativo, selecionado pelo
+   atributo `data-org-theme` no <html> (gravado via cookie no SSR, ver
+   layout.tsx). Trocar o tema = trocar de qual escala `--color-<cor>-*` cada
+   nível aponta, sem tocar em nenhuma classe.
 
    `:root` = tema padrão do produto (red). Cada bloco `[data-org-theme]`
    sobrescreve para os demais temas do TemaEnum (backend). Manter em sincronia
@@ -167,7 +155,7 @@
 
    Os nomes que os componentes do shadcn leem (`bg-card`, `border-input`), os
    mesmos do FatBird. Cada um aponta para a cor que o client já usa naquele
-   papel; `--primary` é o 700 dos botões do Flowbite (no FatBird é o 600).
+   papel; `--primary` é o 700 (no FatBird é o 600).
 
    `--primary` e `--ring` seguem o tema da organização sozinhos: apontam para
    `--primary-*`, que cada `[data-org-theme]` troca. Isso vale porque o atributo
@@ -341,6 +329,13 @@
    defeito que se está corrigindo. Espessura fica no `auto` do navegador. */
 @utility scroll-rail {
    scrollbar-color: #cbd5e1 #f1f5f9; /* thumb slate-300, trilho slate-100 */
+}
+
+/* Campo de hora no Chromium e no WebKit: sem o ícone de relógio. */
+@layer base {
+   input[type="time"]::-webkit-calendar-picker-indicator {
+      background: none;
+   }
 }
 
 body {

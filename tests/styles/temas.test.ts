@@ -87,8 +87,7 @@ describe("tokens de cor por função", () => {
       expect(inline[`--color-${nome}`]).toBe(`var(--${nome})`);
    });
 
-   // Mudaria toda `border` sem cor. Entra na Tarefa 11 do plano
-   // (docs/ai/plans/frontend-shadcn.md); este teste sai junto.
+   // Mudaria a cor de toda `border` sem cor, que hoje segue a do texto.
    it("não pinta toda borda com --border", () => {
       expect(css).not.toMatch(/@apply[^;{}]*\bborder-border\b/);
    });

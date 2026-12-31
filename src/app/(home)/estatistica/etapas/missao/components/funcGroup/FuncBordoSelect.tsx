@@ -6,9 +6,8 @@ import type { FuncaoPosicao } from "services/routes/funcs";
 
 import { usePortalDropdown } from "../../hooks/usePortalDropdown";
 
-// Portal e nao o Dropdown do Flowbite: o card da secao tem overflow-hidden e
-// o Dropdown posiciona `absolute` no fluxo, entao a lista sairia cortada.
-// O teclado e o ARIA que o Dropdown daria de graca ficam aqui.
+// Portal proprio: o card da secao tem overflow-hidden, e uma lista `absolute`
+// no fluxo sairia cortada. O teclado e o ARIA ficam aqui.
 export function FuncBordoSelect({
    label,
    value,

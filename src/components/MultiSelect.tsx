@@ -4,9 +4,9 @@ import { useState, useRef, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { HiChevronDown } from "react-icons/hi";
 
-type FlowbiteSizing = "sm" | "md" | "lg";
+type Sizing = "sm" | "md" | "lg";
 
-const SIZING_CLASSES: Record<FlowbiteSizing, string> = {
+const SIZING_CLASSES: Record<Sizing, string> = {
    sm: "p-2 text-xs",
    md: "p-2.5 text-sm",
    lg: "p-4 sm:text-base",
@@ -18,7 +18,7 @@ type MultiSelectProps = {
    onChange: (values: string[]) => void;
    placeholder?: string;
    className?: string;
-   sizing?: FlowbiteSizing;
+   sizing?: Sizing;
    disabled?: boolean;
    /**
     * Nome acessível do controle. É um `<button>` com dropdown, não um campo
@@ -92,10 +92,9 @@ export function MultiSelect({
       if (disabled) setIsOpen(false);
    }, [disabled]);
 
-   // Escape fecha SÓ a lista, inclusive dentro de Modal `dismissible`: o
-   // `useDismiss` do Flowbite escuta `keydown` no `document` e ignora
-   // `defaultPrevented` — fechava o modal inteiro (e descartava o
-   // formulário). Captura em `window` roda antes dele e do React.
+   // Escape fecha SÓ a lista, inclusive dentro de janela `dismissible`, que
+   // senão fecharia junto e descartaria o formulário. Captura em `window` roda
+   // antes dela e do React.
    useEffect(() => {
       if (!aberto) return;
       function onKeyDown(e: KeyboardEvent) {

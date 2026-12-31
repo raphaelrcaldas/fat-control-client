@@ -325,9 +325,9 @@ export default function OrdensMissao() {
    );
 
    // Paginador compartilhado (`@/components/ui/pagination`, o das demais
-   // listagens): compacto no celular — o do Flowbite estourava 13px a 360px e
-   // punha rolagem lateral no <main> — e ancora a própria posição na troca de
-   // página, então não rolamos para o topo aqui (brigaria com a âncora).
+   // listagens): compacto no celular, sem rolagem lateral no <main> a 360px, e
+   // ancora a própria posição na troca de página, então não rolamos para o
+   // topo aqui (brigaria com a âncora).
    const handlePageChange = (page: number) => {
       setParams({ page: page === 1 ? undefined : String(page) });
    };

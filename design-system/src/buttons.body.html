@@ -101,20 +101,16 @@
       <button class="btn btn-primary" disabled>Salvando…</button>
    </div>
    <p class="spec-note">
-      <code class="spec-code">color="primary"</code> é a ação de marca,
-      tematizada por organização — <strong>não existe no Flowbite base</strong>,
-      foi acrescentada no <code class="spec-code">createTheme</code> espelhando
-      o color <code class="spec-code">red</code> com a escala
-      <code class="spec-code">primary-*</code>.
-      <code class="spec-code">color="red"</code> fica reservado a
-      perigo/exclusão. Em Flowbite 0.12.17 é
-      <code class="spec-code">color="red"</code>, nunca
-      <code class="spec-code">color="failure"</code>.
+      A variante <code class="spec-code">default</code> é a ação de marca,
+      tematizada por organização (escala
+      <code class="spec-code">primary-*</code>).
+      <code class="spec-code">destructive-solid</code> fica reservada a
+      perigo/exclusão.
    </p>
 </section>
 
 <section class="spec-sec">
-   <p class="spec-h">Tamanhos e ButtonGroup</p>
+   <p class="spec-h">Tamanhos e grupo de botões</p>
    <div class="spec-row">
       <button class="btn btn-primary s-xs">xs</button>
       <button class="btn btn-primary s-sm">sm</button>
@@ -127,10 +123,8 @@
       </span>
    </div>
    <p class="spec-note">
-      As pontas do ButtonGroup recebem
-      <code class="spec-code">first:rounded-s-md last:rounded-e-md</code> — o
-      default do Flowbite é <code class="spec-code">rounded-*-lg</code> e
-      destoaria do botão solto.
+      Os tamanhos e o raio (<code class="spec-code">rounded-md</code>) saem de
+      <code class="spec-code">components/ui/button.tsx</code>.
    </p>
 </section>
 

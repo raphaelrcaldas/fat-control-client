@@ -47,30 +47,30 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 const toastConfig = {
    success: {
       icon: MdCheckCircle,
-      color: "text-green-600 dark:text-green-400",
-      bg: "bg-green-100 dark:bg-green-800",
-      border: "border-green-300 dark:border-green-700",
+      color: "text-green-600",
+      bg: "bg-green-100",
+      border: "border-green-300",
       progress: "bg-green-500",
    },
    error: {
       icon: MdError,
-      color: "text-red-600 dark:text-red-400",
-      bg: "bg-red-100 dark:bg-red-800",
-      border: "border-red-300 dark:border-red-700",
+      color: "text-red-600",
+      bg: "bg-red-100",
+      border: "border-red-300",
       progress: "bg-red-500",
    },
    warning: {
       icon: MdWarning,
-      color: "text-yellow-600 dark:text-yellow-400",
-      bg: "bg-yellow-100 dark:bg-yellow-800",
-      border: "border-yellow-300 dark:border-yellow-700",
+      color: "text-yellow-600",
+      bg: "bg-yellow-100",
+      border: "border-yellow-300",
       progress: "bg-yellow-500",
    },
    info: {
       icon: MdInfo,
-      color: "text-blue-600 dark:text-blue-400",
-      bg: "bg-blue-100 dark:bg-blue-800",
-      border: "border-blue-300 dark:border-blue-700",
+      color: "text-blue-600",
+      bg: "bg-blue-100",
+      border: "border-blue-300",
       progress: "bg-blue-500",
    },
 };
@@ -113,21 +113,21 @@ function ToastItem({
 
                <div className="min-w-0 flex-1">
                   {toast.title && (
-                     <h3 className="mb-1 text-xs font-semibold text-gray-900 dark:text-white">
+                     <h3 className="mb-1 text-xs font-semibold text-gray-900">
                         {toast.title}
                      </h3>
                   )}
                   {/* Altura limitada: a lista de missões sem valor vigente pode
                       passar da tela. O conteúdo rola e o X (irmão deste bloco)
                       fica sempre visível. */}
-                  <p className="max-h-[60vh] overflow-y-auto text-xs break-words whitespace-pre-line text-gray-800 dark:text-gray-100">
+                  <p className="max-h-[60vh] overflow-y-auto text-xs break-words whitespace-pre-line text-gray-800">
                      {toast.message}
                   </p>
                </div>
 
                <button
                   onClick={handleRemove}
-                  className="inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center self-start rounded-md text-gray-600 transition-colors hover:text-gray-900 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none dark:text-gray-300 dark:hover:text-white"
+                  className="inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center self-start rounded-md text-gray-600 transition-colors hover:text-gray-900 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none"
                   aria-label="Fechar"
                >
                   <MdClose className="h-4 w-4" />
@@ -136,7 +136,7 @@ function ToastItem({
 
             {/* Progress bar (oculta em toasts persistentes) */}
             {!persistent && (
-               <div className="absolute right-0 bottom-0 left-0 h-1 bg-gray-200 dark:bg-gray-700">
+               <div className="absolute right-0 bottom-0 left-0 h-1 bg-gray-200">
                   <div
                      className={`h-full ${config.progress} animate-toast-progress`}
                      style={{
@@ -186,17 +186,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
          {/* Largura explicita: ancorado so em `left-1/2`, o container encolhia
              para a metade direita da tela e o toast ficava com ~185px no mobile
              (22 caracteres por linha). No mobile fica embaixo para nao cobrir o
-             cabecalho e o botao de salvar da pagina; com um Modal aberto vai
-             para o topo, para nao cobrir os botoes do rodape da janela. O
-             seletor mira o Modal, e nao `[role=dialog]`: Drawer fechado segue
-             montado com esse role. */}
-         {/* Portal no `body`: dentro da raiz do app, tocar no aviso contava
-             como clique fora e fechava o Modal `dismissible`. */}
+             cabecalho e o botao de salvar da pagina; com uma janela aberta vai
+             para o topo, para nao cobrir os botoes do rodape da janela. */}
          {montado &&
             createPortal(
                <div
                   aria-live="assertive"
-                  className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto [body:has([data-testid=modal-overlay]_[role=dialog],[data-slot=dialog-content])_&]:top-0 [body:has([data-testid=modal-overlay]_[role=dialog],[data-slot=dialog-content])_&]:bottom-auto"
+                  className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto [body:has([data-slot=dialog-content])_&]:top-0 [body:has([data-slot=dialog-content])_&]:bottom-auto"
                >
                   {toasts.map((toast) => (
                      <ToastItem

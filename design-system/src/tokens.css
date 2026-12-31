@@ -1,5 +1,5 @@
 /* FATCONTROL / client — tokens do design system.
-   Fonte de verdade: client/src/app/global.css + client/src/app/context/theme.tsx
+   Fonte de verdade: client/src/app/global.css + client/src/components/ui/
    A escala --primary-* e um ALIAS: [data-org-theme] troca de qual escala do
    Tailwind v4 cada nivel aponta. Nenhuma classe muda ao trocar de tema. */
 

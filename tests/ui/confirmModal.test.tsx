@@ -8,8 +8,14 @@ import {
    screen,
    waitFor,
 } from "@testing-library/react";
-import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 
 afterEach(cleanup);
 
@@ -75,16 +81,20 @@ describe("ConfirmModal", () => {
       });
    });
 
-   it("sobre um Modal do Flowbite, Esc fecha só a confirmação", async () => {
+   it("sobre outra janela, Esc fecha só a confirmação", async () => {
       const a = acoes();
       const fecharDeBaixo = vi.fn();
       const tela = (confirmando: boolean) => (
-         <Modal show dismissible onClose={fecharDeBaixo}>
-            <ModalHeader>Edição</ModalHeader>
-            <ModalBody>
-               <ConfirmModal show={confirmando} title="Remover" {...a} />
-            </ModalBody>
-         </Modal>
+         <Dialog open onOpenChange={fecharDeBaixo}>
+            <DialogContent>
+               <DialogHeader>
+                  <DialogTitle>Edição</DialogTitle>
+               </DialogHeader>
+               <DialogBody>
+                  <ConfirmModal show={confirmando} title="Remover" {...a} />
+               </DialogBody>
+            </DialogContent>
+         </Dialog>
       );
       const { rerender } = render(tela(false));
       rerender(tela(true));

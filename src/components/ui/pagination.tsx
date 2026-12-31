@@ -210,7 +210,7 @@ function Paginas({
                      aria-label="Ir para a página"
                      value={atual}
                      onChange={(e) => irPara(Number(e.target.value))}
-                     className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+                     className="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0"
                   >
                      {Array.from({ length: totalPages }, (_, i) => (
                         <option key={i + 1} value={i + 1}>

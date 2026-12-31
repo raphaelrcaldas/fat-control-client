@@ -42,7 +42,7 @@ type SegmentedControlProps<T extends string> = {
  * o grupo vira uma parada só e as setas passeiam entre as opções, de graça.
  *
  * A altura sai do `py`, do `p-0.5` e da borda do trilho: 42px no `md` e 34px no
- * `sm`, as mesmas dos inputs Flowbite que costumam ficar ao lado.
+ * `sm`, as mesmas dos campos que costumam ficar ao lado.
  */
 export function SegmentedControl<T extends string>({
    options,
