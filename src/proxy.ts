@@ -10,6 +10,9 @@ const loginRedirect = process.env.LOGIN_REDIRECT;
 // login" na própria tela de troca de senha.
 const FIRST_LOGIN_COOKIE_MAX_AGE = 15 * 60; // 15 minutos
 const SESSION_COOKIE_MAX_AGE = 24 * 60 * 60; // 24 horas
+// Verifier do PKCE: é o único limite do tempo na tela de login (o código da
+// API, de 5 min, só nasce no envio).
+const PKCE_COOKIE_MAX_AGE = 2 * 60 * 60; // 2 horas
 
 if (process.env.NODE_ENV === "development" && process.env.DEV_TOKEN) {
    var tokenDev = process.env.DEV_TOKEN;
@@ -135,7 +138,13 @@ async function redirectToLogin(request: NextRequest) {
          status: 500,
       });
    }
-   const codeVerifier = generateRandomString(32);
+   // Reaproveita o verifier: outra aba não pode invalidar o challenge que já
+   // foi para o login.
+   const atual = request.cookies.get("pkce_code_verifier")?.value;
+   const codeVerifier =
+      atual && /^[A-Za-z0-9_-]{43}$/.test(atual)
+         ? atual
+         : generateRandomString(32);
    const codeChallenge = await sha256(codeVerifier);
    const params = new URLSearchParams({
       client_id: "fatcontrol",
@@ -150,7 +159,7 @@ async function redirectToLogin(request: NextRequest) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: 300,
+      maxAge: PKCE_COOKIE_MAX_AGE,
       sameSite: "lax",
    });
    return response;

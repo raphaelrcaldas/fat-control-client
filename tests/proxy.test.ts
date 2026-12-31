@@ -31,7 +31,9 @@ function pedir(
    return proxy(new NextRequest(`http://app.teste${caminho}`, { headers }));
 }
 
-beforeEach(() => getToken.mockReset());
+beforeEach(() => {
+   getToken.mockReset();
+});
 
 describe("proxy: renovação do cookie", () => {
    it.each([
@@ -108,6 +110,95 @@ describe("proxy: volta do login com code", () => {
          expect(res.cookies.get("pkce_code_verifier")?.value).toBe("");
       }
    );
+});
+
+describe("proxy: verifier do PKCE", () => {
+   const DUAS_HORAS = 2 * 60 * 60;
+   const VERIFIER = "A-_".padEnd(43, "a");
+   const comVerifier = (valor: string) =>
+      pedir("/", { cookie: `pkce_code_verifier=${valor}` });
+   const challengeDe = (res: Response) =>
+      new URL(res.headers.get("location")!).searchParams.get("code_challenge");
+
+   it("reaproveita o emitido, com o mesmo challenge, e renova o prazo", async () => {
+      const primeira = await pedir("/");
+      const emitido = primeira.cookies.get("pkce_code_verifier")!;
+      expect(emitido.maxAge).toBe(DUAS_HORAS);
+
+      const segunda = await comVerifier(emitido.value);
+      expect(segunda.cookies.get("pkce_code_verifier")).toMatchObject({
+         value: emitido.value,
+         maxAge: DUAS_HORAS,
+         httpOnly: true,
+         sameSite: "lax",
+      });
+      expect(challengeDe(segunda)).toBe(challengeDe(primeira));
+   });
+
+   it.each([
+      "curto",
+      VERIFIER.slice(1),
+      `${VERIFIER}a`,
+      `${VERIFIER.slice(1)}.`,
+   ])("formato inválido (%s) gera outro", async (invalido) => {
+      const res = await comVerifier(invalido);
+      const valor = res.cookies.get("pkce_code_verifier")?.value;
+      expect(valor).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(valor).not.toBe(invalido);
+   });
+});
+
+describe("proxy: volta com code e sem verifier", () => {
+   it.each([
+      ["sem token", ""],
+      ["com token de outra sessão", `token=${TOKEN}`],
+   ])("%s, vai ao login", async (_, cookie) => {
+      const res = await pedir("/?code=abc", { cookie });
+      expect(res.headers.get("location")).toMatch(
+         /^http:\/\/login\.teste\/\?client_id=fatcontrol/
+      );
+      expect(res.cookies.get("pkce_code_verifier")?.value).toBeTruthy();
+      expect(res.cookies.get("token")).toBeUndefined();
+      expect(getToken).not.toHaveBeenCalled();
+   });
+
+   it("requisição interna com token recebe 401 sem tocar em cookie", async () => {
+      const res = await pedir("/?code=abc", {
+         destino: "empty",
+         cookie: `token=${TOKEN}`,
+      });
+      expect(res.status).toBe(401);
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("set-cookie")).toBeNull();
+      expect(getToken).not.toHaveBeenCalled();
+   });
+
+   it("em produção, o verifier é gravado como secure", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const res = await pedir("/?code=abc");
+      expect(res.cookies.get("pkce_code_verifier")?.secure).toBe(true);
+      vi.unstubAllEnvs();
+   });
+});
+
+describe("proxy: troca do code que falha", () => {
+   it.each([
+      [
+         "token_exchange_failed",
+         () => getToken.mockResolvedValue(new Response(null, { status: 400 })),
+      ],
+      [
+         "network_error",
+         () => getToken.mockRejectedValue(new Error("sem rede")),
+      ],
+   ])("%s volta ao login sem mexer em cookie", async (erro, preparar) => {
+      preparar();
+      const res = await pedir("/?code=abc", { cookie: "pkce_code_verifier=v" });
+      expect(res.headers.get("location")).toBe(
+         `http://login.teste/?error=${erro}`
+      );
+      expect(res.headers.get("set-cookie")).toBeNull();
+   });
 });
 
 describe("proxy: gate de primeiro login", () => {
