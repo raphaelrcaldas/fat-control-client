@@ -1,8 +1,4 @@
-"use client";
-
-import { useState } from "react";
 import { MESES_ABREV, minutesToTime } from "@/../utils/dateHandler";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
    Table,
    TableBody,
@@ -16,9 +12,8 @@ import type {
    IndicadoresResponse,
    Metricas,
 } from "services/routes/estatistica/indicadores";
-import { Barras } from "../../components/Barras";
 import { SecaoCard } from "../../components/SecaoCard";
-import { num } from "../../utils";
+import { COLUNA_FIXA, num } from "../../utils";
 
 interface Linha {
    key: keyof Metricas;
@@ -56,52 +51,24 @@ const LINHAS: Linha[] = [
 
 const texto = ({ fmt = num }: Linha, n: number) => (n > 0 ? fmt(n) : "–");
 
-/** Todos os indicadores em tabela; no celular, um por vez, em barras. */
+/** Todos os indicadores em tabela. Em tela estreita rola para o lado, com o nome
+ *  do indicador fixo. */
 export function MesAMes({
    dados: { mensal, totais, ano_ref },
 }: {
    dados: IndicadoresResponse;
 }) {
-   const [indicador, setIndicador] = useState(0);
-   const linha = LINHAS[indicador];
-   const maior = Math.max(...mensal.map((m) => m[linha.key]), 1);
    const hoje = new Date();
    const mesAtual = ano_ref === hoje.getFullYear() ? hoje.getMonth() : -1;
 
    return (
-      <SecaoCard
-         titulo="Mês a mês"
-         controle={
-            <div className="w-44 md:hidden">
-               <NativeSelect
-                  aria-label="Indicador"
-                  value={indicador}
-                  onChange={(e) => setIndicador(Number(e.target.value))}
-               >
-                  {LINHAS.map(({ key, label, unidade }, i) => (
-                     <option key={key} value={i}>
-                        {label}
-                        {unidade && ` (${unidade})`}
-                     </option>
-                  ))}
-               </NativeSelect>
-            </div>
-         }
-      >
-         <Barras
-            className="gap-y-2 [--nome:--spacing(7)] [--valor:--spacing(16)] md:hidden"
-            itens={mensal.map((m, i) => ({
-               nome: MESES_ABREV[i],
-               valor: texto(linha, m[linha.key]),
-               largura: (m[linha.key] / maior) * 100,
-            }))}
-         />
+      <SecaoCard titulo="Mês a mês">
          {/* `tabIndex`: sem ele o teclado não rola até os últimos meses. */}
          <div
             role="region"
             aria-label="Indicadores mês a mês"
             tabIndex={0}
-            className="focus-visible:outline-primary-600 overflow-x-auto focus-visible:outline-2 max-md:hidden"
+            className="focus-visible:outline-primary-600 overflow-x-auto focus-visible:outline-2"
          >
             <Table
                containerClassName="overflow-x-visible"
@@ -109,7 +76,9 @@ export function MesAMes({
             >
                <TableHeader>
                   <TableRow>
-                     <TableHead className="sticky left-0 pl-4 text-left">
+                     <TableHead
+                        className={cn(COLUNA_FIXA, "pl-3.5 text-left md:pl-4")}
+                     >
                         Indicador
                      </TableHead>
                      {MESES_ABREV.map((mes, i) => (
@@ -135,7 +104,10 @@ export function MesAMes({
                      >
                         <th
                            scope="row"
-                           className="bg-background sticky left-0 py-2 pr-2 pl-4 text-left font-medium text-slate-900"
+                           className={cn(
+                              COLUNA_FIXA,
+                              "bg-background py-2 pr-2 pl-3.5 text-left font-medium text-slate-900 md:pl-4"
+                           )}
                         >
                            {l.label}{" "}
                            {l.unidade && (

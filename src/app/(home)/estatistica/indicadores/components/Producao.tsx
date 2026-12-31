@@ -7,10 +7,11 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import type { IndicadoresResponse } from "services/routes/estatistica/indicadores";
 import { type Barra, Barras } from "../../components/Barras";
 import { SecaoCard } from "../../components/SecaoCard";
-import { num, pct } from "../../utils";
+import { COLUNA_FIXA, num, pct } from "../../utils";
 
 const REGIMES = { d: "Diurno", n: "Noturno", v: "NVG" };
 
@@ -65,48 +66,58 @@ export function Producao({
          </div>
 
          <SecaoCard titulo="Produção por aeronave">
-            <Barras
-               className="gap-y-3.5 [--nome:--spacing(15)] md:hidden"
-               itens={por_aeronave.map((a) => ({
-                  ...horas(`${a.anv} ${a.projeto}`, a.tvoo),
-                  detalhe: `${num(a.etapas)} etapas · ${num(a.pousos)} pousos · ${num(a.pax)} PAX · ${num(a.carga)} kg`,
-               }))}
-            />
-            <Table
-               containerClassName="max-md:hidden"
-               className="text-right whitespace-nowrap text-slate-700 tabular-nums [--cell-px:--spacing(4)]"
+            {/* `tabIndex`: sem ele o teclado não rola a tabela. */}
+            <div
+               role="region"
+               aria-label="Produção por aeronave"
+               tabIndex={0}
+               className="focus-visible:outline-primary-600 overflow-x-auto focus-visible:outline-2"
             >
-               <TableHeader>
-                  <TableRow>
-                     <TableHead className="text-left">Anv</TableHead>
-                     <TableHead className="text-left">Proj.</TableHead>
-                     <TableHead>Etapas</TableHead>
-                     <TableHead>Horas</TableHead>
-                     <TableHead>Pousos</TableHead>
-                     <TableHead>Carga kg</TableHead>
-                     <TableHead>PAX</TableHead>
-                     <TableHead>Part.</TableHead>
-                  </TableRow>
-               </TableHeader>
-               <TableBody>
-                  {por_aeronave.map((a) => (
-                     <TableRow key={a.anv}>
-                        <TableCell className="text-left font-bold text-slate-900">
-                           {a.anv}
-                        </TableCell>
-                        <TableCell className="text-left">{a.projeto}</TableCell>
-                        <TableCell>{num(a.etapas)}</TableCell>
-                        <TableCell>{minutesToTime(a.tvoo)}</TableCell>
-                        <TableCell>{num(a.pousos)}</TableCell>
-                        <TableCell>{num(a.carga)}</TableCell>
-                        <TableCell>{num(a.pax)}</TableCell>
-                        <TableCell>
-                           {num(pct(a.tvoo, totais.tvoo), 1)}%
-                        </TableCell>
+               <Table
+                  containerClassName="overflow-x-visible"
+                  className="text-right whitespace-nowrap text-slate-700 tabular-nums [--cell-px:--spacing(3)] md:[--cell-px:--spacing(4)]"
+               >
+                  <TableHeader>
+                     <TableRow>
+                        <TableHead className={cn(COLUNA_FIXA, "text-left")}>
+                           Anv
+                        </TableHead>
+                        <TableHead className="text-left">Proj.</TableHead>
+                        <TableHead>Etapas</TableHead>
+                        <TableHead>Horas</TableHead>
+                        <TableHead>Pousos</TableHead>
+                        <TableHead>Carga kg</TableHead>
+                        <TableHead>PAX</TableHead>
+                        <TableHead>Part.</TableHead>
                      </TableRow>
-                  ))}
-               </TableBody>
-            </Table>
+                  </TableHeader>
+                  <TableBody>
+                     {por_aeronave.map((a) => (
+                        <TableRow key={a.anv}>
+                           <TableCell
+                              className={cn(
+                                 COLUNA_FIXA,
+                                 "bg-background text-left font-bold text-slate-900"
+                              )}
+                           >
+                              {a.anv}
+                           </TableCell>
+                           <TableCell className="text-left">
+                              {a.projeto}
+                           </TableCell>
+                           <TableCell>{num(a.etapas)}</TableCell>
+                           <TableCell>{minutesToTime(a.tvoo)}</TableCell>
+                           <TableCell>{num(a.pousos)}</TableCell>
+                           <TableCell>{num(a.carga)}</TableCell>
+                           <TableCell>{num(a.pax)}</TableCell>
+                           <TableCell>
+                              {num(pct(a.tvoo, totais.tvoo), 1)}%
+                           </TableCell>
+                        </TableRow>
+                     ))}
+                  </TableBody>
+               </Table>
+            </div>
          </SecaoCard>
       </>
    );

@@ -10,7 +10,7 @@ export function Esqueleto() {
          <div aria-hidden className="space-y-2">
             <Resumo itens={totaisDoAno()} />
             <SecaoCard titulo="Mês a mês">
-               <LinhasEsqueleto n={12} className="h-79.5 md:h-106.75" />
+               <LinhasEsqueleto n={12} className="h-106.75" />
             </SecaoCard>
             <div className="grid gap-2 xl:grid-cols-[3fr_7fr]">
                <SecaoCard titulo="Regime de voo">
@@ -24,7 +24,7 @@ export function Esqueleto() {
                </SecaoCard>
             </div>
             <SecaoCard titulo="Produção por aeronave">
-               <LinhasEsqueleto n={4} className="h-50.5 md:h-40.75" />
+               <LinhasEsqueleto n={4} className="h-40.75" />
             </SecaoCard>
          </div>
       </div>

@@ -185,9 +185,6 @@ describe("conteúdo", () => {
             .getAllByRole("cell")
             .map((c) => c.textContent)
       ).toEqual(["2850", "C8", "7", "25:00", "6", "1.234", "41", "25,0%"]);
-      expect(frota.getByRole("listitem").textContent).toBe(
-         "2850 C825:0025,0%7 etapas · 6 pousos · 41 PAX · 1.234 kg"
-      );
    });
 
    it.each([
@@ -203,15 +200,16 @@ describe("conteúdo", () => {
       if (tipos === 7) expect(itens[5].textContent).toContain("20:00");
    });
 
-   it("no celular, as barras do mês seguem o indicador escolhido", async () => {
+   it("no celular são as mesmas tabelas, sem trocar por barras", async () => {
       montar();
-      const seletor = await screen.findByLabelText("Indicador");
-      const mes = (i: number) =>
-         secao("Mês a mês").getAllByRole("listitem")[i].textContent;
-      expect([mes(2), mes(4)]).toEqual(["mar100:00", "mai–"]);
-      const carga = within(seletor).getByText<HTMLOptionElement>("Carga (kg)");
-      fireEvent.change(seletor, { target: { value: carga.value } });
-      expect([mes(2), mes(4)]).toEqual(["mar–", "mai2.500"]);
+      for (const name of ["Indicadores mês a mês", "Produção por aeronave"]) {
+         const regiao = await screen.findByRole("region", { name });
+         expect(regiao.className).not.toContain("hidden");
+         within(regiao).getByRole("table");
+      }
+      expect(screen.queryByLabelText("Indicador")).toBeNull();
+      for (const titulo of ["Mês a mês", "Produção por aeronave"])
+         expect(secao(titulo).queryByRole("listitem")).toBeNull();
    });
 });
 

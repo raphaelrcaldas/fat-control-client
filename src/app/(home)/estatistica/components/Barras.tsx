@@ -1,15 +1,13 @@
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { num } from "../utils";
 
 export interface Barra {
    nome: string;
-   valor: ReactNode;
+   valor: string;
    /** Comprimento da barra, de 0 a 100. */
    largura: number;
    /** Mostra a largura também como percentual. */
    percentual?: boolean;
-   detalhe?: string;
    /** Soma de vários itens: barra cinza. */
    neutra?: boolean;
 }
@@ -33,7 +31,7 @@ export function Barras({
          {itens.map((b) => (
             <li
                key={b.nome}
-               className="grid min-w-0 grid-cols-[var(--nome)_1fr_var(--valor)] items-center gap-x-2.5 gap-y-0.5"
+               className="grid min-w-0 grid-cols-[var(--nome)_1fr_var(--valor)] items-center gap-x-2.5"
             >
                <span
                   title={b.nome}
@@ -63,11 +61,6 @@ export function Barras({
                      </span>
                   )}
                </span>
-               {b.detalhe && (
-                  <span className="col-span-full text-slate-600 tabular-nums">
-                     {b.detalhe}
-                  </span>
-               )}
             </li>
          ))}
       </ul>

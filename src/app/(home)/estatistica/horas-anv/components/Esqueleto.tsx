@@ -10,7 +10,7 @@ export function Esqueleto({ totais }: { totais: Total[] }) {
          <div aria-hidden className="space-y-2">
             <Resumo itens={totais} />
             <SecaoCard titulo="Mês a mês">
-               <LinhasEsqueleto n={12} className="h-104 md:h-78.25" />
+               <LinhasEsqueleto n={12} className="h-82.25 md:h-78.25" />
             </SecaoCard>
          </div>
       </div>

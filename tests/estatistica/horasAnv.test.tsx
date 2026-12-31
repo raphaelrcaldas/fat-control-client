@@ -143,40 +143,14 @@ describe("conteúdo", () => {
       );
    });
 
-   it("no celular, as barras seguem a aeronave; sem ela no ano novo, a frota", async () => {
-      api.getHorasAnv.mockImplementation((ano) =>
-         Promise.resolve(
-            ano === ANO ? PADRAO() : frota({ "2860": { 0: [60, 2] } })
-         )
-      );
+   it("no celular é a mesma tabela, sem trocar por uma aeronave por vez", async () => {
       montar();
-      const seletor = await screen.findByLabelText<HTMLSelectElement>(
-         "Aeronave",
-         {
-            selector: "select",
-         }
-      );
-      const janeiro = () => screen.getAllByRole("listitem")[4].textContent;
-      expect(
-         within(seletor)
-            .getAllByRole("option")
-            .map((o) => o.textContent)
-      ).toEqual([
-         "Toda a frota",
-         "2854 (36:35)",
-         "2857 (10:00)",
-         "2858 (00:00)",
-      ]);
-      fireEvent.change(seletor, { target: { value: "2857" } });
-      expect(janeiro()).toBe("jansem voo nem pouso––");
-      fireEvent.change(seletor, { target: { value: "2854" } });
-      expect(janeiro()).toBe("jan36:35 de voo, 28 pousos");
-
-      trocarAno(ANO - 1);
-      await vi.waitFor(() =>
-         expect(janeiro()).toBe("jan01:00 de voo, 2 pousos")
-      );
-      expect(seletor.value).toBe("");
+      const regiao = await screen.findByRole("region", {
+         name: "Horas de voo por aeronave e mês",
+      });
+      expect(regiao.className).not.toContain("hidden");
+      expect(screen.queryByLabelText("Aeronave")).toBeNull();
+      screen.getByText(/Em cima, horas voadas; embaixo, pousos/);
    });
 });
 
