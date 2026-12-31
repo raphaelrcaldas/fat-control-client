@@ -16,11 +16,14 @@ export const nomeDoMilitar = (user: UserPublic) =>
 export function CampoMilitar({
    value,
    onChange,
+   jaIncluidos = [],
    ...props
 }: AriaAttributes & {
    id?: string;
    value: UserPublic | null;
    onChange: (user: UserPublic) => void;
+   /** Já escolhidos antes: vão para o fim da lista e não se escolhem de novo. */
+   jaIncluidos?: number[];
 }) {
    const [aberto, setAberto] = useState(false);
    const [termo, setTermo] = useState("");
@@ -35,7 +38,10 @@ export function CampoMilitar({
    const { data, isFetching, isError, isPlaceholderData, refetch } =
       useUserSearch(canSearch ? buscado : "");
    // Sem busca, o `keepPreviousData` ainda entregaria a lista anterior.
-   const items = canSearch ? (data?.items ?? []) : [];
+   const incluido = (u: UserPublic) => jaIncluidos.includes(u.id);
+   const items = (canSearch ? (data?.items ?? []) : []).toSorted(
+      (a, b) => Number(incluido(a)) - Number(incluido(b))
+   );
 
    return (
       <CampoBusca<UserPublic>
@@ -50,6 +56,10 @@ export function CampoMilitar({
          grupos={items.length ? [{ rotulo: "", items }] : []}
          nomeDoItem={nomeDoMilitar}
          chaveDoItem={(u) => u.id}
+         itemDesabilitado={incluido}
+         classeDoItem={(u) =>
+            incluido(u) ? "cursor-not-allowed opacity-60" : undefined
+         }
          isError={canSearch && isError}
          isFetching={canSearch && isFetching}
          desatualizada={
@@ -82,9 +92,13 @@ export function CampoMilitar({
                      </span>
                   )}
                </span>
-               <span className="shrink-0 text-slate-500 uppercase">
-                  {u.unidade}
-               </span>
+               {incluido(u) ? (
+                  <span className="shrink-0 text-slate-600">Já incluído</span>
+               ) : (
+                  <span className="shrink-0 text-slate-500 uppercase">
+                     {u.unidade}
+                  </span>
+               )}
             </>
          )}
       />

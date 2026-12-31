@@ -113,7 +113,7 @@ export function MissionPage({
                      <MissionActionBar
                         editMode={form.editMode}
                         isNew={form.isNew}
-                        isChanged={form.isChanged}
+                        podeSalvar={form.podeSalvar}
                         isLoading={form.isLoading}
                         onEdit={() => form.setEditMode(true)}
                         onCancelEdit={form.handleCancelEdit}
@@ -193,6 +193,8 @@ export function MissionPage({
                   <MilitaresSection
                      mils={form.mils}
                      setMils={form.setMils}
+                     periodo={form.periodo}
+                     consulta={form.consultaPostos}
                      editMode={form.editMode}
                   />
                </fieldset>

@@ -2,12 +2,14 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import {
    Missao,
    Pernoite,
+   PeriodoMissao,
    UserMission,
    Etiqueta,
 } from "services/routes/cegep/missoes";
 import {
    useCreateUpdateMissao,
    useDeleteMissao,
+   usePostosMissao,
 } from "@/hooks/queries/useMissoes";
 import { useToast } from "@/app/context/toast";
 import { sanitizeLinha, sanitizeBloco } from "utils/sanitize";
@@ -119,6 +121,32 @@ export function useMissionForm({
          ),
       [afast, regres, mils, pnts]
    );
+
+   const periodo: PeriodoMissao = {
+      missao_id: missao?.id,
+      afast,
+      regres,
+      meia_diaria_regresso: pnts.some(
+         (p) => p.meia_diaria && p.data_fim === regres.slice(0, 10)
+      ),
+   };
+
+   // Em edição, o posto acompanha o período: mudar as datas pode trocá-lo.
+   const consultaPostos = usePostosMissao(
+      periodo,
+      mils.map((m) => ({ user_id: m.user_id, sit: m.sit })),
+      { enabled: editMode }
+   );
+   // O posto corrigido pela API basta para salvar, mas não é algo que a pessoa
+   // digitou: fica fora do `isChanged`, que pergunta antes de sair.
+   const postoCorrigido =
+      editMode &&
+      mils.some((m) => {
+         const posto = consultaPostos.data?.find(
+            (p) => p.user_id === m.user_id
+         );
+         return !!posto?.p_g && !posto.bloqueia && posto.p_g !== m.p_g;
+      });
 
    const difereDe = (base: typeof defaultValues) =>
       nDoc !== base.nDoc ||
@@ -345,6 +373,9 @@ export function useMissionForm({
       // Derivados
       sortedPnts,
       regraMeiaDiaria,
+      periodo,
+      consultaPostos,
+      podeSalvar: isChanged || postoCorrigido,
       isChanged,
       isLoading,
       isDeleting: deleteMutation.isPending,

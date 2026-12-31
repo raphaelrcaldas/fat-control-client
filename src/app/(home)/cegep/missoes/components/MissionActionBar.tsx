@@ -6,7 +6,7 @@ import { PermBased } from "@/app/(home)/hooks/usePermBased";
 interface MissionActionBarProps {
    editMode: boolean;
    isNew: boolean;
-   isChanged: boolean;
+   podeSalvar: boolean;
    isLoading: boolean;
    onEdit: () => void;
    onCancelEdit: () => void;
@@ -25,7 +25,7 @@ interface MissionActionBarProps {
 export function MissionActionBar({
    editMode,
    isNew,
-   isChanged,
+   podeSalvar,
    isLoading,
    onEdit,
    onCancelEdit,
@@ -74,7 +74,7 @@ export function MissionActionBar({
                busy={isLoading}
                busyLabel="Salvando…"
                onClick={onSave}
-               disabled={!isChanged || isLoading}
+               disabled={!podeSalvar || isLoading}
             />
          </PermBased>
       </>

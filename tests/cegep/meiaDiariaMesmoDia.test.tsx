@@ -25,6 +25,7 @@ const mutate = vi.fn();
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useCreateUpdateMissao: () => ({ mutate, isPending: false }),
    useDeleteMissao: () => ({ mutate: vi.fn(), isPending: false }),
+   usePostosMissao: () => ({ data: undefined }),
 }));
 vi.mock("@/app/context/toast", () => ({
    useToast: () => ({ push: vi.fn() }),

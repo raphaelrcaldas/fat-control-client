@@ -32,6 +32,11 @@ describe("cartões clicáveis durante o envio", () => {
                edit
                mils={[]}
                setMils={() => {}}
+               periodo={{
+                  afast: "",
+                  regres: "",
+                  meia_diaria_regresso: false,
+               }}
                userMis={
                   { sit: "g", p_g: "cb", user: { nome_guerra: "ana" } } as never
                }

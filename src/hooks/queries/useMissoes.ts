@@ -7,9 +7,12 @@ import {
 import {
    getFragMissoes,
    getFragMissao,
+   getPostosMissao,
    createUpdateFragMis,
    deleteFragMis,
    MissoesRequest,
+   PeriodoMissao,
+   PostosMissaoRequest,
    Missao,
 } from "services/routes/cegep/missoes";
 import { ApiError } from "services/Api";
@@ -54,6 +57,27 @@ export function useMissao(id: number) {
       queryKey: missaoKeys.detail(id),
       queryFn: ({ signal }) => getFragMissao(id, signal),
       enabled: !!id && id > 0,
+   });
+}
+
+/**
+ * Posto de cada militar no período da missão, com os avisos. Sem o período
+ * preenchido não há o que consultar.
+ */
+export function usePostosMissao(
+   periodo: PeriodoMissao,
+   militares: PostosMissaoRequest["militares"],
+   { enabled = true }: { enabled?: boolean } = {}
+) {
+   const payload = { ...periodo, militares };
+   return useQuery({
+      queryKey: [...missaoKeys.all, "postos", payload],
+      queryFn: ({ signal }) => getPostosMissao(payload, signal),
+      enabled:
+         enabled && !!periodo.afast && !!periodo.regres && militares.length > 0,
+      // O aviso leva ao histórico em outra aba: na volta, consulta de novo.
+      staleTime: 0,
+      refetchOnWindowFocus: true,
    });
 }
 

@@ -25,6 +25,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useCreateUpdateMissao: () => ({ mutate: vi.fn(), isPending: false }),
    useDeleteMissao: () => ({ mutate: vi.fn(), isPending: false }),
+   usePostosMissao: () => ({ data: undefined }),
 }));
 vi.mock("@/app/context/toast", () => ({
    useToast: () => ({ push: vi.fn() }),

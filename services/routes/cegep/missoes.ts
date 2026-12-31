@@ -554,6 +554,45 @@ export async function getFragMissao(
    return json.data as Missao;
 }
 
+/** Período da missão em edição, que define o posto de cada militar. */
+export interface PeriodoMissao {
+   missao_id?: number;
+   afast: string;
+   regres: string;
+   /** O último pernoite termina no regresso com meia diária. */
+   meia_diaria_regresso: boolean;
+}
+
+export interface PostosMissaoRequest extends PeriodoMissao {
+   militares: { user_id: number; sit: string | null }[];
+}
+
+export interface PostoMissao {
+   user_id: number;
+   p_g: string | null;
+   aviso: string | null;
+   /** O militar não pode ser lançado neste período; `aviso` diz por quê. */
+   bloqueia: boolean;
+   /** Histórico incompleto ou diferente do cadastro do militar. */
+   atualizar_historico: boolean;
+}
+
+/** Só leitura, apesar do POST: posto pelo histórico de promoções. */
+export async function getPostosMissao(
+   payload: PostosMissaoRequest,
+   signal?: AbortSignal
+): Promise<PostoMissao[]> {
+   const response = await request(
+      "POST",
+      missoesRoute + "postos",
+      payload,
+      undefined,
+      signal
+   );
+   const json = await readApiData<ApiResponse<PostoMissao[]>>(response);
+   return json.data as PostoMissao[];
+}
+
 export async function createUpdateFragMis(
    missao: Missao
 ): Promise<ApiResult<null>> {

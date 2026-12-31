@@ -1,25 +1,45 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import {
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Button,
-   Label,
-   Select,
-} from "flowbite-react";
-import { IoMdSearch } from "react-icons/io";
-import {
-   HiUserCircle,
-   HiTrash,
-   HiCheckCircle,
-   HiXCircle,
-} from "react-icons/hi2";
-import { useState, useMemo, useEffect } from "react";
-import { SearchUser } from "../../../../../../users/components/searchUser";
-import { UserMission } from "services/routes/cegep/missoes";
+import { useRef, useState, type FormEvent } from "react";
+import { HiSwitchHorizontal } from "react-icons/hi";
+import { AvisoPosto } from "@/app/(home)/cegep/missoes/components/AvisoPosto";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { CampoMilitar, nomeDoMilitar } from "@/components/busca/CampoMilitar";
+import { PostoInsignia } from "@/components/posto/PostoInsignia";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { ValidationModal } from "@/app/(home)/cegep/components/ValidationModal";
-import { postoGradRecords } from "services/routes/postos";
+import {
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import { StaleNotice } from "@/components/ui/StaleNotice";
+import { Tooltip } from "@/components/ui/tooltip";
+import { getPostoByShort } from "@/constants/militar/postos";
+import { usePostosMissao } from "@/hooks/queries/useMissoes";
+import type { PeriodoMissao, UserMission } from "services/routes/cegep/missoes";
+
+const SITUACOES = [
+   {
+      value: "c",
+      label: "Comissionado",
+      cor: { bg: "bg-blue-100", text: "text-blue-800" },
+   },
+   {
+      value: "d",
+      label: "Diária",
+      cor: { bg: "bg-green-100", text: "text-green-800" },
+   },
+   {
+      value: "g",
+      label: "Grat Rep",
+      cor: { bg: "bg-orange-100", text: "text-orange-800" },
+   },
+];
 
 type FormMilitarProps = {
    show: boolean;
@@ -27,272 +47,263 @@ type FormMilitarProps = {
    userMis?: UserMission | null;
    mils: UserMission[];
    setMils: (mils: UserMission[]) => void;
+   periodo: PeriodoMissao;
 };
 
+/** Militar da missão: quem é, a situação e o posto que a API calcula. */
 export function FormMilitar({
    show,
    setShow,
    userMis,
    mils,
    setMils,
+   periodo,
 }: FormMilitarProps) {
-   const [showUserSearch, setShowUserSearch] = useState(false);
-   const [showDeleteModal, setShowDeleteModal] = useState(false);
-   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-   // Valores padrões do militar
-   const defaultValues = useMemo(
-      () => ({
-         pgMis: userMis ? userMis.p_g : "",
-         user: userMis ? userMis.user : null,
-         sit: userMis ? userMis.sit : "",
-      }),
-      [userMis]
+   const [user, setUser] = useState(userMis?.user ?? null);
+   const [sit, setSit] = useState(userMis?.sit ?? "");
+   const [trocando, setTrocando] = useState(!userMis);
+   const [tentou, setTentou] = useState(false);
+   const [excluindo, setExcluindo] = useState(false);
+   const situacaoRef = useRef<HTMLInputElement>(null);
+   const trocarRef = useRef<HTMLButtonElement>(null);
+
+   const semPeriodo = !periodo.afast || !periodo.regres;
+   const {
+      data: postos,
+      isError,
+      isFetching,
+      refetch,
+   } = usePostosMissao(
+      periodo,
+      user ? [{ user_id: user.id, sit: sit || null }] : []
    );
+   const posto = postos?.[0];
 
-   const [pgMis, setPgMis] = useState(defaultValues.pgMis);
-   const [user, setUser] = useState(defaultValues.user);
-   const [sit, setSit] = useState(defaultValues.sit);
+   const mudou = user?.id !== userMis?.user.id || sit !== (userMis?.sit ?? "");
+   const semPosto = !!user && (!posto?.p_g || posto.bloqueia);
 
-   const userIDsIgnr = mils.map((mil) => mil.user_id);
+   function salvar(e: FormEvent) {
+      e.preventDefault();
+      setTentou(true);
+      if (!user || !sit || !posto?.p_g) return;
 
-   useEffect(() => {
-      if (user && !pgMis) {
-         setPgMis(user.p_g);
-      }
-   }, [user]);
-
-   // Verifica se houve alteração em relação aos valores padrões
-   const isChanged =
-      pgMis !== defaultValues.pgMis ||
-      (user && defaultValues.user
-         ? user.id !== defaultValues.user.id
-         : user !== defaultValues.user) ||
-      sit !== defaultValues.sit;
-
-   function onClose() {
-      setUser(null);
-      setPgMis("");
-      setSit("");
+      const novo: UserMission = {
+         sit,
+         p_g: posto.p_g,
+         user_id: user.id,
+         user,
+      };
+      setMils(
+         userMis
+            ? mils.map((m) => (m.user.id === userMis.user.id ? novo : m))
+            : [...mils, novo]
+      );
       setShow(false);
    }
 
-   interface HandleSubmitEvent extends React.FormEvent<HTMLFormElement> {}
-   function handleSubmit(e: HandleSubmitEvent): void {
-      e.preventDefault();
-
-      const errors: string[] = [];
-      if (!user) errors.push("- Selecione um militar");
-      if (!pgMis) errors.push("- Selecione o posto/graduação");
-      if (!sit) errors.push("- Selecione a situação");
-
-      if (errors.length > 0) {
-         setValidationErrors(errors);
-         return;
-      }
-
-      onSave();
-   }
-
-   function onSave() {
-      const newUserMis: UserMission = {
-         sit: sit,
-         p_g: pgMis,
-         user_id: user.id,
-         user: user,
-      };
-
-      if (userMis) {
-         setMils(
-            mils.map((mil) =>
-               mil.user.id === userMis.user.id ? newUserMis : mil
-            )
-         );
-      } else {
-         setMils([...mils, newUserMis]);
-      }
-      onClose();
-   }
-
-   function handleDeleteClick() {
-      setShowDeleteModal(true);
-   }
-
-   function onConfirmDelete() {
-      if (userMis) {
-         setMils(mils.filter((mil) => mil.user.id !== userMis.user.id));
-         onClose();
-      }
-   }
-
    return (
-      <Modal
-         size="lg"
-         show={show}
-         onClose={() => setShow(false)}
-         // Com uma janela por cima, o Esc é dela.
-         dismissible={!showDeleteModal && validationErrors.length === 0}
+      <Dialog
+         open={show}
+         onOpenChange={setShow}
+         // Um toque fora não joga fora o que foi escolhido.
+         closeOnOutsideClick={!mudou}
       >
-         <ModalHeader className="border-b border-slate-200">
-            <div className="flex items-center gap-3">
-               <div className="bg-primary-100 rounded-md p-2 shadow-sm">
-                  <HiUserCircle className="text-primary-600 h-6 w-6" />
-               </div>
-               <span className="text-lg font-semibold text-gray-800">
-                  {userMis ? "Editar Militar" : "Adicionar Militar"}
-               </span>
-            </div>
-         </ModalHeader>
-         <ModalBody className="p-4 sm:p-5">
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-               {/* Card de Seleção do Militar */}
-               <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 shadow-sm">
-                  <div className="flex flex-col gap-2">
-                     <div className="flex items-center justify-between">
-                        <Label className="flex items-center gap-2 text-xs font-semibold text-gray-700">
-                           <HiUserCircle className="text-primary-600 h-5 w-5" />
-                           Militar Selecionado
-                        </Label>
-                        <Button
-                           pill
-                           color="primary"
-                           onClick={() => setShowUserSearch(true)}
-                           size="xs"
-                        >
-                           <IoMdSearch className="mr-2 h-4 w-4" />
-                           Buscar
-                        </Button>
+         <DialogContent>
+            <DialogHeader>
+               <DialogTitle>
+                  {userMis ? "Editar militar" : "Adicionar militar"}
+               </DialogTitle>
+            </DialogHeader>
+            <form onSubmit={salvar} className="flex min-h-0 flex-1 flex-col">
+               <DialogBody className="space-y-5 p-5">
+                  {user && !trocando ? (
+                     <div className="flex items-center gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+                        <PostoInsignia
+                           posto={user.p_g}
+                           decorativo
+                           superficie="var(--color-slate-50)"
+                           className="w-12"
+                        />
+                        <div className="min-w-0 flex-1">
+                           <p
+                              className="truncate text-sm font-bold text-slate-900"
+                              title={nomeDoMilitar(user)}
+                           >
+                              {nomeDoMilitar(user)}
+                           </p>
+                           <p
+                              className="truncate text-xs text-slate-600 capitalize"
+                              title={user.nome_completo ?? undefined}
+                           >
+                              {user.nome_completo}
+                           </p>
+                           <p className="truncate text-xs text-slate-500 uppercase">
+                              {[user.quadro, user.esp, user.unidade]
+                                 .filter(Boolean)
+                                 .join(" · ")}
+                           </p>
+                        </div>
+                        <Tooltip content="Trocar militar">
+                           <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label="Trocar militar"
+                              ref={trocarRef}
+                              onClick={() => {
+                                 setTrocando(true);
+                                 requestAnimationFrame(() =>
+                                    document.getElementById("militar")?.focus()
+                                 );
+                              }}
+                           >
+                              <HiSwitchHorizontal aria-hidden />
+                           </Button>
+                        </Tooltip>
                      </div>
-
-                     <div className="flex items-center justify-center p-2">
-                        {user ? (
-                           <div className="border-primary-200 rounded border bg-white px-6 py-3 shadow-sm">
-                              <span className="text-sm font-semibold text-gray-800 uppercase">
-                                 <span className="text-primary-600">
-                                    {user.p_g}
-                                 </span>{" "}
-                                 <span className="text-gray-500">
-                                    {user.esp}
-                                 </span>{" "}
-                                 <span>{user.nome_guerra}</span>
-                              </span>
-                           </div>
-                        ) : (
-                           <div className="flex items-center gap-2 rounded border border-red-200 bg-red-50 px-4 py-2 text-red-500">
-                              <HiXCircle className="h-5 w-5" />
-                              <span className="text-xs font-medium">
-                                 Nenhum militar selecionado
-                              </span>
-                           </div>
-                        )}
-                     </div>
-                  </div>
-
-                  <SearchUser
-                     show={showUserSearch}
-                     setShow={setShowUserSearch}
-                     setUser={setUser}
-                     userIdsIgnr={userIDsIgnr}
-                  />
-               </div>
-
-               {/* Grid de Campos */}
-               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {/* Posto/Graduação */}
-                  <div className="flex flex-col gap-2">
-                     <Label className="text-xs font-semibold text-gray-700">
-                        Posto/Graduação
-                     </Label>
-                     <Select
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
-                        value={pgMis}
-                        onChange={(e) => setPgMis(e.target.value)}
+                  ) : (
+                     <Field
+                        id="militar"
+                        label="Militar"
+                        error={
+                           tentou && !user
+                              ? { message: "Escolha o militar" }
+                              : undefined
+                        }
                      >
-                        <option value="" disabled>
-                           Selecione...
-                        </option>
-                        {postoGradRecords.map((p) => (
-                           <option key={p.short} value={p.short}>
-                              {p.short.toUpperCase()}
-                           </option>
-                        ))}
-                     </Select>
-                     <span className="-mt-1 mb-1 text-xs text-gray-500">
-                        Posto/Graduação que o militar estava no dia da missão
-                     </span>
-                  </div>
+                        <CampoMilitar
+                           value={user}
+                           jaIncluidos={mils
+                              .map((m) => m.user_id)
+                              .filter((id) => id !== userMis?.user_id)}
+                           onChange={(escolhido) => {
+                              setUser(escolhido);
+                              setTrocando(false);
+                              // O campo sai da tela: o foco segue adiante.
+                              requestAnimationFrame(() =>
+                                 (sit
+                                    ? trocarRef
+                                    : situacaoRef
+                                 ).current?.focus()
+                              );
+                           }}
+                        />
+                     </Field>
+                  )}
 
-                  {/* Situação */}
-                  <div className="flex flex-col gap-2">
-                     <Label className="text-xs font-semibold text-gray-700">
+                  <div className="space-y-2">
+                     <span
+                        aria-hidden
+                        className="block text-xs font-semibold text-slate-900"
+                     >
                         Situação
-                     </Label>
-                     <Select
+                     </span>
+                     <SegmentedControl<string>
+                        ref={situacaoRef}
                         sizing="sm"
-                        theme={CAMPO_COMPACTO}
+                        ariaLabel="Situação"
+                        options={SITUACOES}
                         value={sit}
-                        onChange={(e) => setSit(e.target.value)}
-                     >
-                        <option disabled value="">
-                           Selecione...
-                        </option>
-                        <option value="c">Comissionado</option>
-                        <option value="d">Diária</option>
-                        <option value="g">Grat Rep</option>
-                     </Select>
+                        onChange={setSit}
+                        describedBy={
+                           tentou && !sit ? "situacao-erro" : undefined
+                        }
+                        className="w-full"
+                     />
+                     {tentou && !sit && (
+                        <p id="situacao-erro" className="text-xs text-red-600">
+                           Escolha a situação
+                        </p>
+                     )}
                   </div>
-               </div>
 
-               {/* Botões de Ação */}
-               <div className="mt-4 flex justify-center gap-3 border-t border-slate-200 pt-6">
+                  {semPeriodo ? (
+                     <Alert tone="warning">
+                        Preencha o afastamento e o regresso da missão para obter
+                        o posto do militar.
+                     </Alert>
+                  ) : (
+                     user && (
+                        <div className="space-y-2">
+                           <span className="block text-xs font-semibold text-slate-900">
+                              Posto na missão
+                           </span>
+                           <output className="flex min-h-8 items-center gap-2.5 text-sm font-semibold text-slate-900">
+                              {posto?.p_g ? (
+                                 <>
+                                    <PostoInsignia
+                                       posto={posto.p_g}
+                                       decorativo
+                                       className="w-9"
+                                    />
+                                    <span className="first-letter:uppercase">
+                                       {getPostoByShort(posto.p_g)?.long ??
+                                          posto.p_g}
+                                    </span>
+                                 </>
+                              ) : isFetching ? (
+                                 <>
+                                    <Spinner /> Consultando…
+                                 </>
+                              ) : (
+                                 "–"
+                              )}
+                           </output>
+                           <p className="text-xs text-slate-600">
+                              Calculado pelo histórico de promoções, na data do
+                              afastamento.
+                           </p>
+                        </div>
+                     )
+                  )}
+                  {isError && (
+                     <StaleNotice
+                        role="alert"
+                        message="Não foi possível consultar o posto do militar"
+                        onRetry={() => refetch()}
+                        retrying={isFetching}
+                     />
+                  )}
+                  {posto?.aviso && (
+                     <Alert tone={posto.bloqueia ? "danger" : "warning"}>
+                        <AvisoPosto posto={posto} />
+                     </Alert>
+                  )}
+               </DialogBody>
+               <DialogFooter>
                   {userMis && (
                      <Button
+                        variant="outline"
                         size="sm"
-                        color="red"
-                        onClick={handleDeleteClick}
-                        className="min-w-32 text-xs"
+                        className="text-red-700 md:mr-auto"
+                        onClick={() => setExcluindo(true)}
                      >
-                        <HiTrash className="mr-2 h-4 w-4" />
-                        Excluir
+                        Remover
                      </Button>
                   )}
                   <Button
-                     size="sm"
                      type="submit"
-                     color="green"
-                     disabled={!isChanged}
-                     className="min-w-32 text-xs"
+                     size="sm"
+                     disabled={semPosto || (!!userMis && !mudou)}
                   >
-                     <HiCheckCircle className="mr-2 h-4 w-4" />
-                     Salvar
+                     {userMis ? "Salvar" : "Adicionar"}
                   </Button>
-               </div>
+               </DialogFooter>
             </form>
-         </ModalBody>
 
-         <ValidationModal
-            show={validationErrors.length > 0}
-            errors={validationErrors}
-            onClose={() => setValidationErrors([])}
-         />
-
-         {userMis && (
-            <ConfirmModal
-               show={showDeleteModal}
-               title="Excluir militar da missão"
-               confirmButtonText="Excluir"
-               onClose={() => setShowDeleteModal(false)}
-               onConfirm={() => {
-                  onConfirmDelete();
-                  setShowDeleteModal(false);
-               }}
-               description={
-                  <p className="rounded border border-slate-200 bg-slate-50 p-3 font-semibold text-gray-800 uppercase">
-                     {userMis.p_g} {userMis.user.nome_guerra}
-                  </p>
-               }
-            />
-         )}
-      </Modal>
+            {userMis && (
+               <ConfirmModal
+                  show={excluindo}
+                  title="Remover militar da missão"
+                  description={`${nomeDoMilitar({ ...userMis.user, p_g: userMis.p_g })} sairá desta missão quando ela for salva.`}
+                  confirmButtonText="Remover"
+                  onClose={() => setExcluindo(false)}
+                  onConfirm={() => {
+                     setMils(mils.filter((m) => m.user.id !== userMis.user.id));
+                     setShow(false);
+                  }}
+               />
+            )}
+         </DialogContent>
+      </Dialog>
    );
 }

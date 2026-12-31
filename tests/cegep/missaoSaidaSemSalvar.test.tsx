@@ -19,6 +19,7 @@ vi.mock("@/hooks/queries/useMissoes", () => ({
          opts.onSuccess({}),
    }),
    useDeleteMissao: () => ({ isPending: false, mutate: vi.fn() }),
+   usePostosMissao: () => ({ data: undefined }),
 }));
 vi.mock("@/app/context/toast", () => ({
    useToast: () => ({ push: vi.fn() }),

@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import clsx from "clsx";
-import { UserMission } from "services/routes/cegep/missoes";
+import { PeriodoMissao, UserMission } from "services/routes/cegep/missoes";
 import { FormMilitar } from "./formMilitar";
 import { getSituacaoConfig, nomeMilitar, SELO } from "../../useSituacaoConfig";
 
@@ -9,6 +9,7 @@ export const MissionMilitar = memo(function MissionMilitar({
    edit = false,
    mils,
    setMils,
+   periodo,
    simple = false,
 }: {
    userMis: UserMission;
@@ -16,6 +17,7 @@ export const MissionMilitar = memo(function MissionMilitar({
    mils?: UserMission[];
    simple?: boolean;
    setMils?: (mils: UserMission[]) => void;
+   periodo?: PeriodoMissao;
 }) {
    const [showUserForm, setShowUserForm] = useState(false);
    const config = getSituacaoConfig(userMis.sit);
@@ -95,13 +97,14 @@ export const MissionMilitar = memo(function MissionMilitar({
             </div>
          </div>
 
-         {showUserForm && mils && setMils && (
+         {showUserForm && mils && setMils && periodo && (
             <FormMilitar
                show={showUserForm}
                setShow={setShowUserForm}
                userMis={userMis}
                mils={mils}
                setMils={setMils}
+               periodo={periodo}
             />
          )}
       </>

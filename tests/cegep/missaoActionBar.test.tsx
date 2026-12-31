@@ -15,7 +15,7 @@ describe("MissionActionBar", () => {
          <MissionActionBar
             editMode
             isNew={false}
-            isChanged
+            podeSalvar
             isLoading={enviando}
             onEdit={vi.fn()}
             onCancelEdit={vi.fn()}
