@@ -129,11 +129,11 @@ describe("CustoGatilho", () => {
          <CustoGatilho custos={COM_VALORES} onClick={onClick} />
       );
       const botao = screen.getByRole("button");
-      expect(botao.className).not.toContain("opacity-50");
+      expect(botao.classList.contains("opacity-50")).toBe(false);
       rerender(
          <CustoGatilho custos={COM_VALORES} onClick={onClick} atualizando />
       );
-      expect(botao.className).toContain("opacity-50");
+      expect(botao.classList.contains("opacity-50")).toBe(true);
       expect(botao.hasAttribute("disabled")).toBe(false);
       fireEvent.click(botao);
       expect(onClick).toHaveBeenCalledOnce();
@@ -158,7 +158,6 @@ describe("CustoGatilho", () => {
       expect(botao.getAttribute("aria-haspopup")).toBe("dialog");
       expect(botao.getAttribute("type")).toBe("button");
       expect(botao.className).toContain("extra");
-      expect(botao.className).toContain("min-h-[24px]");
       fireEvent.click(botao);
       expect(onClick).toHaveBeenCalledOnce();
    });

@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import clsx from "clsx";
-import { Button, Drawer } from "flowbite-react";
-import { HiChevronLeft, HiX } from "react-icons/hi";
+import { HiChevronLeft } from "react-icons/hi";
+import { Button } from "@/components/ui/button";
+import {
+   Dialog,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
 import type {
    MissaoCustos,
    MissaoCustosComValores,
@@ -34,6 +39,8 @@ import {
 interface CustoPainelProps {
    open: boolean;
    onClose: () => void;
+   /** Quem recebe o foco ao fechar. */
+   finalFocus: RefObject<HTMLElement | null>;
    custos: MissaoCustos;
    /** `null` = lista "Todos". */
    militarId: number | null;
@@ -48,27 +55,22 @@ interface CustoPainelProps {
 const COR_NEUTRA = "bg-slate-300";
 
 /**
- * Painel lateral "Memória de cálculo" do custo da missão: Drawer do Flowbite
- * à direita, sempre montado (o conteúdo segue no DOM fechado, para a saída
- * deslizar com ele). Mostra a lista "Todos" (por situação e por pernoite) ou
- * o detalhe de um militar (`militarId`).
+ * Painel lateral "Memória de cálculo" do custo da missão: a lista "Todos" (por
+ * situação e por pernoite) ou o detalhe de um militar (`militarId`).
  *
  * Nenhuma conta aqui: todo valor e todo texto vêm de `custosMissao.ts`.
  */
 export function CustoPainel({
    open,
    onClose,
+   finalFocus,
    custos,
    militarId,
    onSelecionar,
    pernoitesMissao,
 }: CustoPainelProps) {
-   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-   const fecharRef = useRef<HTMLButtonElement>(null);
    const tituloRef = useRef<HTMLHeadingElement>(null);
    const corpoRef = useRef<HTMLDivElement>(null);
-   const abridorRef = useRef<HTMLElement | null>(null);
-   const estavaAberto = useRef(false);
 
    const estado = estadoCusto(custos);
    const comValores =
@@ -81,37 +83,14 @@ export function CustoPainel({
    const chaveVista = detalhe ? detalhe.militar.userId : null;
    const vistaAnterior = useRef(chaveVista);
 
-   useEffect(() => setPortalTarget(document.body), []);
-
-   // Foco e rolagem: ao abrir, o foco vai ao botão de fechar; ao fechar,
-   // volta a quem abriu (se ainda estiver na página); ao trocar entre lista e
-   // detalhe, o corpo volta ao topo e o foco vai ao título — o botão clicado
-   // desmonta, e sem isso o foco cairia no `body`.
+   // Entre lista e detalhe, o corpo volta ao topo e o foco vai ao título: o
+   // botão clicado sai da tela, e o foco cairia no `body`.
    useEffect(() => {
-      if (!portalTarget) return;
-      const abriu = open && !estavaAberto.current;
-      const fechou = !open && estavaAberto.current;
-      const trocou = vistaAnterior.current !== chaveVista;
-      estavaAberto.current = open;
+      if (vistaAnterior.current === chaveVista) return;
       vistaAnterior.current = chaveVista;
-
-      if ((abriu || trocou) && corpoRef.current) corpoRef.current.scrollTop = 0;
-      if (abriu) {
-         const ativo = document.activeElement;
-         abridorRef.current =
-            ativo instanceof HTMLElement && ativo !== document.body
-               ? ativo
-               : null;
-         fecharRef.current?.focus();
-      } else if (fechou) {
-         if (abridorRef.current?.isConnected) abridorRef.current.focus();
-         abridorRef.current = null;
-      } else if (open && trocou) {
-         tituloRef.current?.focus();
-      }
-   }, [open, chaveVista, portalTarget]);
-
-   if (!portalTarget) return null;
+      if (corpoRef.current) corpoRef.current.scrollTop = 0;
+      tituloRef.current?.focus();
+   }, [chaveVista]);
 
    // O título visível é sempre "Memória de cálculo" (o militar já aparece em
    // destaque no corpo); o nome acessível do dialog diz de quem é.
@@ -166,62 +145,48 @@ export function CustoPainel({
       );
    }
 
-   // Portal no `body`: o `translate` do wrapper de PageTransition prenderia o
-   // `fixed` do Drawer à página (ver notes/frontend-armadilhas.md).
-   return createPortal(
-      <Drawer
-         open={open}
-         onClose={onClose}
-         position="right"
-         aria-label={nomeAcessivel}
-         // O Drawer aponta `aria-describedby` para um id que só o
-         // `DrawerHeader` cria; sem ele, a referência ficaria órfã.
-         aria-describedby={undefined}
-         // Fechado, o Flowbite só desloca o painel para fora da tela: ele segue
-         // montado como dialog modal, com os botões focáveis. `inert` tira o
-         // conteúdo do tab order e da árvore de acessibilidade.
-         inert={!open}
-         aria-hidden={!open}
-         className="top-(--altura-topo) flex h-[calc(100dvh-var(--altura-topo))] w-full flex-col overflow-hidden p-0 sm:w-[420px]"
-      >
-         <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2">
-            {detalhe && (
-               <Button
-                  color="alternative"
-                  size="xs"
-                  className="focus-visible:outline-primary-500 shrink-0 focus:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
-                  onClick={() => onSelecionar(null)}
-               >
-                  <HiChevronLeft aria-hidden className="mr-0.5 h-4 w-4" />
-                  {TEXTOS_CUSTO.todos}
-               </Button>
-            )}
-            <h2
-               ref={tituloRef}
-               tabIndex={-1}
-               className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800 outline-none"
-            >
-               {TEXTOS_CUSTO.memoriaCalculo}
-            </h2>
-            <button
-               ref={fecharRef}
-               type="button"
-               onClick={onClose}
-               aria-label={`${TEXTOS_CUSTO.fechar} ${TEXTOS_CUSTO.memoriaCalculo.toLowerCase()}`}
-               className="focus-visible:outline-primary-500 grid size-9 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2"
-            >
-               <HiX aria-hidden className="h-5 w-5" />
-            </button>
-         </div>
-         <div
-            ref={corpoRef}
-            data-testid="custo-painel-corpo"
-            className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3"
+   return (
+      <Dialog open={open} onOpenChange={onClose}>
+         <DialogContent
+            side="right"
+            initialFocus={tituloRef}
+            finalFocus={finalFocus}
+            // O título visível é curto; o nome da janela diz de quem é.
+            aria-labelledby={undefined}
+            aria-label={nomeAcessivel}
+            className="max-w-none sm:max-w-[420px]"
          >
-            {corpo}
-         </div>
-      </Drawer>,
-      portalTarget
+            <DialogHeader className="items-center px-4 py-2">
+               <div className="flex items-center gap-2">
+                  {detalhe && (
+                     <Button
+                        variant="outline"
+                        size="xs"
+                        className="pl-2"
+                        onClick={() => onSelecionar(null)}
+                     >
+                        <HiChevronLeft aria-hidden />
+                        {TEXTOS_CUSTO.todos}
+                     </Button>
+                  )}
+                  <DialogTitle
+                     ref={tituloRef}
+                     tabIndex={-1}
+                     className="truncate text-sm leading-8 font-semibold outline-hidden sm:text-sm"
+                  >
+                     {TEXTOS_CUSTO.memoriaCalculo}
+                  </DialogTitle>
+               </div>
+            </DialogHeader>
+            <div
+               ref={corpoRef}
+               data-testid="custo-painel-corpo"
+               className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3"
+            >
+               {corpo}
+            </div>
+         </DialogContent>
+      </Dialog>
    );
 }
 

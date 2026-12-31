@@ -203,6 +203,7 @@ describe("cadastro da missão", () => {
          regres: `${DIA}T18:00`,
          regraMeiaDiaria: "sem_meia" as const,
          internacional: false,
+         comDiaria: true,
       };
       const { rerender } = render(<PernoitesSection {...props} editMode />, {
          wrapper,
@@ -218,6 +219,39 @@ describe("cadastro da missão", () => {
          <PernoitesSection {...props} editMode regraMeiaDiaria="somente_g" />
       );
       expect(screen.queryByRole("alert")).toBeNull();
+   });
+
+   it("avisa, sem erro, que o regresso ficou sem meia diária", () => {
+      const pnts = [pernoite({ data_fim: "2026-03-12" })];
+      const props = {
+         sortedPnts: pnts,
+         pnts,
+         setPnts: vi.fn(),
+         afast: `${DIA}T08:00`,
+         regres: "2026-03-12T18:00",
+         regraMeiaDiaria: "nao_aplica" as const,
+         internacional: false,
+         comDiaria: true,
+         editMode: true,
+      };
+      const aviso = () => screen.queryByText(/regresso, sem meia diária/);
+      const { rerender } = render(<PernoitesSection {...props} />, {
+         wrapper,
+      });
+      expect(aviso()).not.toBeNull();
+      expect(screen.queryByRole("alert")).toBeNull();
+
+      const comMeia = [{ ...pnts[0], meia_diaria: true }];
+      for (const mudanca of [
+         { editMode: false },
+         { internacional: true },
+         { comDiaria: false },
+         { regres: "2026-03-13T18:00" },
+         { pnts: comMeia, sortedPnts: comMeia },
+      ]) {
+         rerender(<PernoitesSection {...props} {...mudanca} />);
+         expect(aviso(), JSON.stringify(mudanca)).toBeNull();
+      }
    });
 
    it("edição válida que passa a inválida ao trocar g por c/d", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "flowbite-react";
+import { Button } from "@/components/ui/button";
 import { MdDeleteOutline } from "react-icons/md";
 import { Missao } from "services/routes/cegep/missoes";
 import { PermBased } from "@/app/(home)/hooks/usePermBased";
@@ -160,6 +160,7 @@ export function MissionPage({
                      setInd={form.setInd}
                      internacional={form.internacional}
                      setInternacional={form.setInternacional}
+                     enviando={form.isLoading}
                      editMode={form.editMode}
                   />
 
@@ -170,6 +171,7 @@ export function MissionPage({
                      setRegres={form.setRegres}
                      acrecDesloc={form.acrecDesloc}
                      setAcrecDesloc={form.setAcrecDesloc}
+                     enviando={form.isLoading}
                      editMode={form.editMode}
                   />
 
@@ -188,6 +190,7 @@ export function MissionPage({
                      editMode={form.editMode}
                      regraMeiaDiaria={form.regraMeiaDiaria}
                      internacional={form.internacional}
+                     comDiaria={form.mils.some((m) => m.sit !== "g")}
                   />
 
                   <MilitaresSection
@@ -215,16 +218,14 @@ export function MissionPage({
                            </p>
                         </div>
                         <Button
-                           color="light"
+                           variant="outline"
                            size="xs"
                            aria-label="Excluir missão"
                            onClick={() => form.setShowDeleteModal(true)}
-                           className="shrink-0"
+                           className="text-red-700"
                         >
-                           <span className="flex items-center gap-2 text-red-600">
-                              <MdDeleteOutline className="size-4" />
-                              Excluir
-                           </span>
+                           <MdDeleteOutline aria-hidden />
+                           Excluir
                         </Button>
                      </section>
                   </PermBased>

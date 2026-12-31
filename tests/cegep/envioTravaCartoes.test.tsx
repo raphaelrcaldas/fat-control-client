@@ -20,7 +20,8 @@ import { LinhaRow } from "@/app/(home)/cegep/comiss/propostas/[id]/components/Li
 
 afterEach(cleanup);
 
-// São `div` e `tr` clicáveis: o `fieldset` do envio não as desabilita sozinho.
+// O `fieldset` do envio não desabilita `div` e `tr`, nem barra o clique no texto
+// dentro do botão.
 describe("cartões clicáveis durante o envio", () => {
    it.each([
       [true, 0],
@@ -43,6 +44,9 @@ describe("cartões clicáveis durante o envio", () => {
             />
          </fieldset>
       );
+      expect(
+         screen.getByRole("button", { name: /Editar cb ana/ })
+      ).toBeTruthy();
       fireEvent.click(screen.getByText("ana"));
       expect(screen.queryAllByText("Janela aberta")).toHaveLength(vezes);
    });

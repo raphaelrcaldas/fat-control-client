@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { MdAccessTime } from "react-icons/md";
+import { Input } from "@/components/ui/input";
 
 interface DateTimePickerProps {
+   /** Nome do campo para o leitor de tela. */
+   rotulo: string;
    value: string; // ISOString
    setValue: (val: string) => void;
    max?: string;
@@ -10,6 +14,7 @@ interface DateTimePickerProps {
 }
 
 export function DateTimePicker({
+   rotulo,
    value,
    setValue,
    max,
@@ -34,42 +39,35 @@ export function DateTimePicker({
    }
 
    return (
-      <div className="flex flex-row gap-2">
-         <input
-            className="block w-36 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-center text-xs text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-            type="date"
-            value={date}
-            min={min ? min.split("T")[0] : ""}
-            max={max ? max.split("T")[0] : ""}
-            onChange={(e) => {
-               setDate(e.target.value);
-               handleChange(e.target.value, time);
-            }}
-         />
-         <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 end-0 top-0 flex items-center pe-3.5">
-               <svg
-                  className="h-4 w-4 text-gray-500 dark:text-gray-400"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-               >
-                  <path
-                     fillRule="evenodd"
-                     d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z"
-                     clipRule="evenodd"
-                  />
-               </svg>
-            </div>
-            <input
+      <div className="flex gap-2">
+         <div className="w-36">
+            <Input
+               type="date"
+               className="h-9"
+               aria-label={`${rotulo}: data`}
+               value={date}
+               min={min?.slice(0, 10)}
+               max={max?.slice(0, 10) ?? "9999-12-31"}
+               onChange={(e) => {
+                  setDate(e.target.value);
+                  handleChange(e.target.value, time);
+               }}
+            />
+         </div>
+         <div className="relative w-24">
+            <Input
                type="time"
-               className="block w-22 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-xs leading-none text-gray-900 focus:border-blue-500 focus:ring-blue-500"
+               className="h-9"
+               aria-label={`${rotulo}: hora`}
                value={time}
                onChange={(e) => {
                   setTime(e.target.value);
                   handleChange(date, e.target.value);
                }}
+            />
+            <MdAccessTime
+               aria-hidden
+               className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-slate-600"
             />
          </div>
       </div>

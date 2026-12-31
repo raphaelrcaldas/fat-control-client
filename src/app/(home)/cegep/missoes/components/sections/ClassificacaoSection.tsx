@@ -1,5 +1,6 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { Select, Label, Checkbox } from "flowbite-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import clsx from "clsx";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
@@ -11,6 +12,8 @@ interface ClassificacaoSectionProps {
    internacional: boolean;
    setInternacional: (value: boolean) => void;
    editMode: boolean;
+   /** A trava do `fieldset` não alcança o clique no ícone da caixa. */
+   enviando: boolean;
 }
 
 export function ClassificacaoSection({
@@ -21,6 +24,7 @@ export function ClassificacaoSection({
    internacional,
    setInternacional,
    editMode,
+   enviando,
 }: ClassificacaoSectionProps) {
    return (
       <SectionWrapper title="Classificação">
@@ -34,13 +38,10 @@ export function ClassificacaoSection({
                      Tipo de Missão
                   </Label>
                   {editMode ? (
-                     <Select
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
+                     <NativeSelect
                         id="class-tipo-missao"
                         value={tipo}
                         onChange={(e) => setTipo(e.target.value)}
-                        className="w-full"
                      >
                         <option value="" disabled></option>
                         <option value="tal">
@@ -48,7 +49,7 @@ export function ClassificacaoSection({
                         </option>
                         <option value="opr">OPR - Operacional</option>
                         <option value="adm">ADM - Administrativo</option>
-                     </Select>
+                     </NativeSelect>
                   ) : (
                      <div className="inline-block">
                         <span
@@ -74,18 +75,15 @@ export function ClassificacaoSection({
                      Natureza
                   </Label>
                   {editMode ? (
-                     <Select
-                        sizing="sm"
-                        theme={CAMPO_COMPACTO}
+                     <NativeSelect
                         id="class-natureza"
                         value={ind}
                         onChange={(e) => setInd(e.target.value)}
-                        className="w-full"
                      >
                         <option disabled value=""></option>
                         <option value="n_ind">NÃO INDENIZÁVEL</option>
                         <option value="ind">INDENIZÁVEL</option>
-                     </Select>
+                     </NativeSelect>
                   ) : (
                      <div className="inline-block">
                         <span
@@ -115,8 +113,8 @@ export function ClassificacaoSection({
                {editMode ? (
                   <Checkbox
                      id="class-internacional"
-                     color="blue"
-                     onChange={(e) => setInternacional(e.target.checked)}
+                     disabled={enviando}
+                     onCheckedChange={setInternacional}
                      checked={internacional}
                   />
                ) : (

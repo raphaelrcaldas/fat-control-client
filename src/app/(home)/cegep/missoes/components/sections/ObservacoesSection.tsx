@@ -1,4 +1,4 @@
-import { Textarea } from "flowbite-react";
+import { Textarea } from "@/components/ui/textarea";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
 interface ObservacoesSectionProps {
@@ -16,11 +16,11 @@ export function ObservacoesSection({
       <SectionWrapper title="Observações">
          {editMode ? (
             <Textarea
+               aria-label="Observações"
                value={obs}
                onChange={(e) => setObs(e.target.value)}
                placeholder="RETORNO OM XXX"
                rows={4}
-               className="w-full text-xs"
             />
          ) : (
             <div className="min-h-22 rounded border border-slate-200 bg-white px-3.5 py-2.5">

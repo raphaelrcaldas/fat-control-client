@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { Tooltip } from "flowbite-react";
 import { Pernoite } from "services/routes/cegep/missoes";
 import { FormPernoite } from "./formPernoite";
 import { useState } from "react";
@@ -114,19 +113,23 @@ export const MissionPernoite = memo(function MissionPernoite({
             {/* Tags e Valor */}
             <div className="flex shrink-0 items-center justify-center gap-2">
                {pnt.acrec_desloc && (
-                  <Tooltip content="Acréscimo Deslocamento">
-                     <span className="flex items-center gap-1 rounded bg-green-700 px-3 py-1 text-xs font-semibold text-white shadow-sm">
-                        AC
-                     </span>
-                  </Tooltip>
+                  <span
+                     title="Acréscimo Deslocamento"
+                     className="flex items-center gap-1 rounded bg-green-700 px-3 py-1 text-xs font-semibold text-white shadow-sm"
+                  >
+                     <span aria-hidden>AC</span>
+                     <span className="sr-only">Acréscimo Deslocamento</span>
+                  </span>
                )}
 
                {pnt.meia_diaria && (
-                  <Tooltip content="Meia Diária">
-                     <span className="flex items-center gap-1 rounded bg-amber-700 px-3 py-1 text-xs font-semibold text-white shadow-sm">
-                        MD
-                     </span>
-                  </Tooltip>
+                  <span
+                     title="Meia Diária"
+                     className="flex items-center gap-1 rounded bg-amber-700 px-3 py-1 text-xs font-semibold text-white shadow-sm"
+                  >
+                     <span aria-hidden>MD</span>
+                     <span className="sr-only">Meia Diária</span>
+                  </span>
                )}
             </div>
          </div>

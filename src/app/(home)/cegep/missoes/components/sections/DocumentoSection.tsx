@@ -1,5 +1,6 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { Select, Label, TextInput } from "flowbite-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
 interface DocumentoSectionProps {
@@ -28,18 +29,15 @@ export function DocumentoSection({
                   Tipo de Ordem
                </Label>
                {editMode ? (
-                  <Select
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+                  <NativeSelect
                      id="doc-tipo-ordem"
                      value={tipoDoc}
                      onChange={(e) => setTipoDoc(e.target.value)}
-                     className="w-full"
                   >
                      <option value=""></option>
                      <option value="om">Ordem de Missão</option>
                      <option value="os">Ordem de Serviço</option>
-                  </Select>
+                  </NativeSelect>
                ) : (
                   <div className="rounded border border-slate-200 bg-white px-4 py-2">
                      <span className="text-sm font-semibold text-slate-800 uppercase">
@@ -56,11 +54,9 @@ export function DocumentoSection({
                   Nº do Documento
                </Label>
                {editMode ? (
-                  <TextInput
-                     sizing="sm"
-                     theme={CAMPO_COMPACTO}
+                  <Input
+                     inputMode="numeric"
                      id="doc-n-documento"
-                     className="w-full"
                      value={nDoc}
                      onChange={(e) => setNDoc(e.target.value)}
                      onKeyDown={(e) => {

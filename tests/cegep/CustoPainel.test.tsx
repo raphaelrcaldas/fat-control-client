@@ -7,6 +7,7 @@ import {
    fireEvent,
    render,
    screen,
+   waitFor,
    within,
 } from "@testing-library/react";
 import type {
@@ -231,6 +232,7 @@ function Harness({
       <CustoPainel
          open={open}
          onClose={vi.fn()}
+         finalFocus={{ current: null }}
          custos={custos}
          militarId={militarId}
          onSelecionar={(id) => {
@@ -242,7 +244,7 @@ function Harness({
    );
 }
 
-const painel = () => screen.getByTestId("flowbite-drawer");
+const painel = () => screen.getByRole("dialog");
 const corpo = () => screen.getByTestId("custo-painel-corpo");
 const titulo = () => screen.getByRole("heading", { level: 2 });
 
@@ -252,11 +254,9 @@ describe("CustoPainel", () => {
    it("lista 'Todos': total, grupos por situação, pernoites e acréscimos", () => {
       render(<Harness custos={COM_VALORES} />);
       expect(titulo().textContent).toBe(TEXTOS_CUSTO.memoriaCalculo);
-      expect(painel().getAttribute("aria-label")).toBe(
-         TEXTOS_CUSTO.memoriaCalculo
-      );
-      // Sem `DrawerHeader`, o id descrito pelo Drawer não existiria.
-      expect(painel().hasAttribute("aria-describedby")).toBe(false);
+      expect(
+         screen.getByRole("dialog", { name: TEXTOS_CUSTO.memoriaCalculo })
+      ).toBeTruthy();
       const c = within(corpo());
       expect(c.getByText(TEXTOS_CUSTO.totalMissao)).toBeTruthy();
       expect(c.getByText(rs("R$ 7.727,60"))).toBeTruthy();
@@ -289,11 +289,9 @@ describe("CustoPainel", () => {
       expect(c.getAllByText(rs("R$ 190,00"))).toHaveLength(2);
    });
 
-   it("abre focado no botão de fechar", () => {
+   it("abre focado no título", async () => {
       render(<Harness custos={COM_VALORES} />);
-      expect(document.activeElement).toBe(
-         screen.getByRole("button", { name: /fechar/i })
-      );
+      await waitFor(() => expect(document.activeElement).toBe(titulo()));
    });
 
    it("clique no militar abre o detalhe com parcelas; '‹ Todos' volta", () => {
@@ -304,9 +302,9 @@ describe("CustoPainel", () => {
 
       // Título visível curto; o nome do dialog diz de quem é.
       expect(titulo().textContent).toBe(TEXTOS_CUSTO.memoriaCalculo);
-      expect(painel().getAttribute("aria-label")).toBe(
-         "Memória de cálculo de 2S BRITO"
-      );
+      expect(
+         screen.getByRole("dialog", { name: "Memória de cálculo de 2S BRITO" })
+      ).toBeTruthy();
       expect(document.activeElement).toBe(titulo());
       const c = within(corpo());
       expect(c.getByText(rs("R$ 3.325,00"))).toBeTruthy();
@@ -405,17 +403,6 @@ describe("CustoPainel", () => {
       expect(c.getByText(TEXTOS_CUSTO.semPernoites)).toBeTruthy();
       expect(c.queryByRole("button")).toBeNull();
       expect(corpo().textContent).not.toMatch(/R\$/);
-   });
-
-   it("fechado fica inerte e fora da árvore de acessibilidade", () => {
-      const { rerender } = render(
-         <Harness custos={COM_VALORES} open={false} />
-      );
-      expect(painel().hasAttribute("inert")).toBe(true);
-      expect(painel().getAttribute("aria-hidden")).toBe("true");
-      rerender(<Harness custos={COM_VALORES} open />);
-      expect(painel().hasAttribute("inert")).toBe(false);
-      expect(painel().getAttribute("aria-hidden")).toBe("false");
    });
 
    it("não usa 'pago'/'pagamento' na lista nem no detalhe", () => {

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Alert } from "flowbite-react";
-import { HiExclamation, HiPlus } from "react-icons/hi";
+import { HiPlus } from "react-icons/hi";
+import { Alert } from "@/components/ui/alert";
 import { Pernoite } from "services/routes/cegep/missoes";
 import { MissionPernoite } from "../../registros/components/missionDetail/pernoite/missionPernoite";
 import { FormPernoite } from "../../registros/components/missionDetail/pernoite/formPernoite";
@@ -20,6 +20,9 @@ interface PernoitesSectionProps {
    regraMeiaDiaria: RegraMeiaDiaria;
    /** Internacional dispensa o encadeamento; a faixa trata lacuna como neutra. */
    internacional: boolean;
+   /** Há militar em diária ou comissionado: para eles o regresso só paga com
+    *  meia diária. */
+   comDiaria: boolean;
 }
 
 export function PernoitesSection({
@@ -31,6 +34,7 @@ export function PernoitesSection({
    editMode,
    regraMeiaDiaria,
    internacional,
+   comDiaria,
 }: PernoitesSectionProps) {
    const [formPnt, setFormPnt] = useState(false);
    // Faixa e lista se destacam juntas (hover, foco ou dia fixado).
@@ -52,6 +56,14 @@ export function PernoitesSection({
    const soltar = () => setDestaque(pernoitesFixados);
    // Só orienta quem está editando: o histórico continua legível sem alarme.
    const erroMeia = editMode ? erroMeiaDiaria(regraMeiaDiaria) : null;
+   const noRegresso = pnts.filter((p) => p.data_fim === regres.split("T")[0]);
+   const regressoSemMeia =
+      editMode &&
+      !erroMeia &&
+      !internacional &&
+      comDiaria &&
+      noRegresso.length > 0 &&
+      !noRegresso.some((p) => p.meia_diaria);
 
    return (
       <SectionWrapper
@@ -111,13 +123,14 @@ export function PernoitesSection({
             </div>
 
             {erroMeia && (
-               <Alert
-                  color="failure"
-                  icon={HiExclamation}
-                  id="missao-meia-diaria-erro"
-                  className="p-3 text-xs"
-               >
-                  {erroMeia}
+               <div id="missao-meia-diaria-erro">
+                  <Alert tone="danger">{erroMeia}</Alert>
+               </div>
+            )}
+            {regressoSemMeia && (
+               <Alert tone="info">
+                  O último pernoite termina no regresso, sem meia diária.
+                  Confira se está certo.
                </Alert>
             )}
          </div>

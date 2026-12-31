@@ -1,4 +1,5 @@
-import { Label, Checkbox } from "flowbite-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { FaPlaneDeparture, FaPlaneArrival } from "react-icons/fa";
 import { DateTimePicker } from "@/app/(home)/components/dateTimePicker";
 import clsx from "clsx";
@@ -13,6 +14,8 @@ interface PeriodoSectionProps {
    acrecDesloc: boolean;
    setAcrecDesloc: (value: boolean) => void;
    editMode: boolean;
+   /** A trava do `fieldset` não alcança o clique no ícone da caixa. */
+   enviando: boolean;
 }
 
 export function PeriodoSection({
@@ -23,6 +26,7 @@ export function PeriodoSection({
    acrecDesloc,
    setAcrecDesloc,
    editMode,
+   enviando,
 }: PeriodoSectionProps) {
    return (
       <SectionWrapper title="Período e Deslocamento">
@@ -41,12 +45,16 @@ export function PeriodoSection({
                )}
             >
                <div className="space-y-1.5">
-                  <Label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                  <p className="flex items-center gap-2 text-xs font-medium text-slate-600">
                      <FaPlaneDeparture className="text-slate-500" />
                      Afastamento
-                  </Label>
+                  </p>
                   {editMode ? (
-                     <DateTimePicker value={afast} setValue={setAfast} />
+                     <DateTimePicker
+                        rotulo="Afastamento"
+                        value={afast}
+                        setValue={setAfast}
+                     />
                   ) : (
                      <div className="flex items-center rounded border border-slate-200 bg-slate-50 px-2 py-2 font-mono shadow-sm sm:px-3.5 sm:py-2.5">
                         <span className="text-sm font-semibold text-slate-800">
@@ -57,12 +65,16 @@ export function PeriodoSection({
                </div>
 
                <div className="space-y-1.5">
-                  <Label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                  <p className="flex items-center gap-2 text-xs font-medium text-slate-600">
                      <FaPlaneArrival className="text-slate-500" />
                      Regresso
-                  </Label>
+                  </p>
                   {editMode ? (
-                     <DateTimePicker value={regres} setValue={setRegres} />
+                     <DateTimePicker
+                        rotulo="Regresso"
+                        value={regres}
+                        setValue={setRegres}
+                     />
                   ) : (
                      <div className="flex items-center rounded border border-slate-200 bg-slate-50 px-2 py-2 font-mono shadow-sm sm:px-3.5 sm:py-2.5">
                         <span className="text-sm font-semibold text-slate-800">
@@ -83,8 +95,8 @@ export function PeriodoSection({
                {editMode ? (
                   <Checkbox
                      id="ac_desloc"
-                     color="blue"
-                     onChange={(e) => setAcrecDesloc(e.target.checked)}
+                     disabled={enviando}
+                     onCheckedChange={setAcrecDesloc}
                      checked={acrecDesloc}
                   />
                ) : (

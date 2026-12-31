@@ -43,7 +43,7 @@ export function MilitaresSection({
                <button
                   type="button"
                   onClick={() => setFormMil(true)}
-                  className="group text-primary-600 hover:text-primary-700 flex items-center gap-1.5 text-xs font-semibold transition-all"
+                  className="group text-primary-600 hover:text-primary-700 flex min-h-[24px] items-center gap-1.5 text-xs font-semibold transition-all"
                >
                   <HiPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
                   Adicionar

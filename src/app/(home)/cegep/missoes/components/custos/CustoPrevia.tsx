@@ -1,4 +1,4 @@
-import { Button } from "flowbite-react";
+import { Button } from "@/components/ui/button";
 import { HiChevronRight } from "react-icons/hi";
 import type { MissaoCustos } from "services/routes/cegep/missoes";
 import { SituacaoCustoAviso } from "../../../components/SituacaoCustoAviso";
@@ -96,13 +96,13 @@ export function CustoPrevia({ custos, onAbrirPainel }: CustoPreviaProps) {
          {/* Rodapé fixo */}
          <div className="shrink-0 border-t border-slate-200 p-2">
             <Button
-               color="alternative"
+               variant="outline"
                size="sm"
-               className="focus-visible:outline-primary-500 w-full focus:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+               className="w-full"
                onClick={() => onAbrirPainel(null)}
             >
                {TEXTOS_CUSTO.memoriaCompleta}
-               <HiChevronRight aria-hidden className="ml-1 h-4 w-4" />
+               <HiChevronRight aria-hidden />
             </Button>
          </div>
       </div>

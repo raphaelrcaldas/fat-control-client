@@ -1,16 +1,18 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import {
-   Modal,
-   ModalBody,
-   ModalHeader,
-   Button,
-   Checkbox,
-   HelperText,
-   Label,
-   TextInput,
-} from "flowbite-react";
+   Dialog,
+   DialogBody,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import clsx from "clsx";
-import { HiArrowRight } from "react-icons/hi";
 import { useState, useMemo } from "react";
 import { Cidade } from "services/routes/cities";
 import {
@@ -49,7 +51,6 @@ export function FormPernoite({
    /** Estado da missão inteira; o editor só orienta, não força a marcação. */
    regraMeiaDiaria: RegraMeiaDiaria;
 }) {
-   const [buscandoCidade, setBuscandoCidade] = useState(false);
    const [showDeleteModal, setShowDeleteModal] = useState(false);
    const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
@@ -181,235 +182,123 @@ export function FormPernoite({
       onClose();
    }
 
-   return (
-      <Modal
-         size="xl"
-         show={showFormPnt}
-         onClose={onClose}
-         // Com uma janela por cima, o Esc é dela.
-         dismissible={
-            !buscandoCidade && !showDeleteModal && validationErrors.length === 0
-         }
-      >
-         <ModalHeader className="border-b border-slate-200">
-            <div className="flex items-center gap-2">
-               <span className="text-lg font-bold text-gray-800">
-                  {pnt ? "Editar Pernoite" : "Novo Pernoite"}
-               </span>
-            </div>
-         </ModalHeader>
-         <ModalBody className="p-3.5 sm:p-4">
-            {/* Informação das datas da missão */}
-            <div className="mb-3 rounded border border-amber-200 bg-amber-50 p-3">
-               <h4 className="mb-2 text-xs font-semibold tracking-wide text-amber-800 uppercase">
-                  Período da Missão
-               </h4>
-               <div className="flex items-center justify-center gap-3 sm:gap-6">
-                  <div className="flex flex-col items-center">
-                     <span className="mb-1 text-xs font-medium text-gray-600">
-                        Afastamento
-                     </span>
-                     <span className="rounded bg-white px-2 py-1.5 text-xs font-bold text-gray-800 shadow-sm sm:px-4 sm:text-sm">
-                        {afast ? formatNaiveDate(afast) : "Não informado"}
-                     </span>
-                  </div>
-                  <div className="flex items-center">
-                     <HiArrowRight className="h-4 w-4 text-amber-600 sm:h-5 sm:w-5" />
-                  </div>
-                  <div className="flex flex-col items-center">
-                     <span className="mb-1 text-xs font-medium text-gray-600">
-                        Regresso
-                     </span>
-                     <span className="rounded bg-white px-2 py-1.5 text-xs font-bold text-gray-800 shadow-sm sm:px-4 sm:text-sm">
-                        {regres ? formatNaiveDate(regres) : "Não informado"}
-                     </span>
-                  </div>
-               </div>
-               <p className="mt-2 text-center text-xs font-medium text-amber-700">
-                  O pernoite deve estar dentro deste período
-               </p>
-            </div>
+   const [afastDia, regresDia] = [afast, regres].map((d) => d.split("T")[0]);
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-               {/* Seção de Datas */}
-               <div className="rounded border border-slate-200 bg-slate-50 p-3">
-                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
-                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-600 text-xs text-white">
-                        1
-                     </span>
-                     Período do Pernoite
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2 sm:gap-4">
-                     <div className="flex flex-col gap-2">
-                        <Label
-                           htmlFor="pnt-data-ini"
-                           className="text-xs font-medium text-gray-700"
-                        >
-                           Data de Início
-                        </Label>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="pnt-data-ini"
+   return (
+      <Dialog open={showFormPnt} onOpenChange={onClose}>
+         <DialogContent size="xl">
+            <DialogHeader>
+               <DialogTitle>
+                  {pnt ? "Editar pernoite" : "Novo pernoite"}
+               </DialogTitle>
+               <DialogDescription className="mt-1">
+                  Dentro do período da missão:{" "}
+                  <strong className="whitespace-nowrap text-slate-900">
+                     {afast ? formatNaiveDate(afast) : "não informado"} a{" "}
+                     {regres ? formatNaiveDate(regres) : "não informado"}
+                  </strong>
+               </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+               <DialogBody className="space-y-4 p-5">
+                  <div className="grid grid-cols-2 gap-3">
+                     <Field id="pnt-data-ini" label="Data de início">
+                        <Input
                            type="date"
                            value={dataIni}
-                           min={afast ? afast.split("T")[0] : ""}
-                           max={regres ? regres.split("T")[0] : ""}
-                           onChange={(e) => {
-                              setDataIni(e.target.value);
-                           }}
+                           min={afastDia || undefined}
+                           max={regresDia || "9999-12-31"}
+                           onChange={(e) => setDataIni(e.target.value)}
                            required
                         />
-                     </div>
-                     <div className="flex flex-col gap-2">
-                        <Label
-                           htmlFor="pnt-data-fim"
-                           className="text-xs font-medium text-gray-700"
-                        >
-                           Data de Fim
-                        </Label>
-                        <TextInput
-                           sizing="sm"
-                           theme={CAMPO_COMPACTO}
-                           id="pnt-data-fim"
+                     </Field>
+                     <Field id="pnt-data-fim" label="Data de fim">
+                        <Input
                            type="date"
                            value={dataFim}
-                           min={afast ? afast.split("T")[0] : ""}
-                           max={regres ? regres.split("T")[0] : ""}
-                           onChange={(e) => {
-                              setDataFim(e.target.value);
-                           }}
+                           min={afastDia || undefined}
+                           max={regresDia || "9999-12-31"}
+                           onChange={(e) => setDataFim(e.target.value)}
                            required
                         />
-                     </div>
+                     </Field>
                   </div>
-               </div>
 
-               {/* Seção de Localidade */}
-               <div className="rounded border border-slate-200 bg-slate-50 p-3">
-                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
-                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-600 text-xs text-white">
-                        2
-                     </span>
-                     Localidade
-                  </h3>
-                  <CampoCidade
-                     aria-label="Localidade"
-                     value={local}
-                     onChange={setLocal}
-                     onOpenChange={setBuscandoCidade}
-                     fetcher={getCidadesPernoite}
-                     queryKey={cidadePernoiteKeys.search}
-                     allowEmpty
-                  />
-               </div>
+                  <div className="space-y-2">
+                     <p aria-hidden className="text-xs font-semibold">
+                        Localidade
+                     </p>
+                     <CampoCidade
+                        aria-label="Localidade"
+                        value={local}
+                        onChange={setLocal}
+                        fetcher={getCidadesPernoite}
+                        queryKey={cidadePernoiteKeys.search}
+                        allowEmpty
+                     />
+                  </div>
 
-               {/* Seção de Opções */}
-               <div className="rounded border border-slate-200 bg-slate-50 p-3">
-                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
-                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-600 text-xs text-white">
-                        3
-                     </span>
-                     Opções Adicionais
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2 sm:gap-4">
-                     <div
-                        className="cursor-pointer rounded border border-slate-200 bg-white p-2.5 hover:border-green-300"
-                        onClick={() => setAcDesloc(!acDesloc)}
-                     >
-                        <div className="flex items-center justify-between gap-2">
-                           <div className="flex min-w-0 flex-col">
-                              <span className="cursor-pointer text-xs font-semibold text-gray-800">
-                                 Acréscimo Deslocamento
-                              </span>
-                              <span className="text-xs text-gray-500">
-                                 + R$ 95,00
-                              </span>
-                           </div>
-                           <Checkbox
-                              checked={acDesloc}
-                              color="green"
-                              onChange={(e) => setAcDesloc(e.target.checked)}
-                           />
-                        </div>
-                     </div>
-
-                     <div
-                        className={clsx(
-                           "cursor-pointer rounded border bg-white p-2.5 hover:border-amber-300",
-                           meiaPendente ? "border-red-300" : "border-slate-200"
-                        )}
-                        onClick={() => setMeiaDiaria(!meiaDiaria)}
-                     >
-                        <div className="flex items-center justify-between gap-2">
-                           <div className="flex min-w-0 flex-col">
-                              <span className="cursor-pointer text-xs font-semibold text-gray-800">
-                                 Meia Diária
-                              </span>
-                              <span className="text-xs text-gray-500">
-                                 50% do valor
-                              </span>
-                           </div>
-                           <Checkbox
-                              checked={meiaDiaria}
-                              color="yellow"
-                              onChange={(e) => setMeiaDiaria(e.target.checked)}
-                              aria-label="Meia Diária"
-                              aria-describedby={
-                                 ajudaMeia ? "pnt-meia-ajuda" : undefined
-                              }
-                              aria-invalid={meiaPendente || undefined}
-                           />
-                        </div>
-                     </div>
+                  <div className="divide-y divide-slate-200 rounded border border-slate-200">
+                     <Label className="flex cursor-pointer items-center gap-3 px-3 py-2.5">
+                        <Checkbox
+                           checked={acDesloc}
+                           onCheckedChange={setAcDesloc}
+                        />
+                        <span className="flex-1">
+                           Acréscimo de deslocamento
+                        </span>
+                        <span className="font-normal text-slate-600 tabular-nums">
+                           + R$ 95,00
+                        </span>
+                     </Label>
+                     <Label className="flex cursor-pointer items-center gap-3 px-3 py-2.5">
+                        <Checkbox
+                           checked={meiaDiaria}
+                           onCheckedChange={setMeiaDiaria}
+                           aria-describedby={
+                              ajudaMeia ? "pnt-meia-ajuda" : undefined
+                           }
+                           aria-invalid={meiaPendente || undefined}
+                           className="aria-invalid:border-red-600"
+                        />
+                        <span className="flex-1">Meia diária</span>
+                        <span className="font-normal text-slate-600">
+                           50% do valor
+                        </span>
+                     </Label>
                   </div>
                   {ajudaMeia && (
-                     <HelperText
+                     <p
                         id="pnt-meia-ajuda"
-                        color={meiaPendente ? "failure" : "gray"}
-                        className="mt-3"
+                        className={clsx(
+                           "text-xs",
+                           meiaPendente ? "text-red-700" : "text-slate-600"
+                        )}
                      >
                         {ajudaMeia}
-                     </HelperText>
+                     </p>
                   )}
-               </div>
-
-               {/* Botões de Ação */}
-               <div className="flex justify-center gap-2 border-t border-slate-200 pt-3 sm:gap-3">
-                  <Button
-                     size="sm"
-                     color="gray"
-                     className="flex-1 px-2 text-xs sm:w-32 sm:flex-none"
-                     onClick={onClose}
-                     type="button"
-                  >
-                     Cancelar
-                  </Button>
-
+               </DialogBody>
+               <DialogFooter>
                   {pnt && (
                      <Button
+                        variant="ghost"
                         size="sm"
                         onClick={onDelete}
-                        className="flex-1 px-2 text-xs sm:w-32 sm:flex-none"
-                        color="red"
-                        type="button"
+                        className="text-red-700 md:mr-auto"
                      >
                         Excluir
                      </Button>
                   )}
-
-                  <Button
-                     size="sm"
-                     color="primary"
-                     className="flex-1 px-2 text-xs sm:w-32 sm:flex-none"
-                     type="submit"
-                     disabled={!isChanged}
-                  >
-                     {pnt ? "Atualizar" : "Salvar"}
+                  <Button variant="outline" size="sm" onClick={onClose}>
+                     Cancelar
                   </Button>
-               </div>
+                  <Button type="submit" size="sm" disabled={!isChanged}>
+                     {pnt ? "Salvar" : "Adicionar"}
+                  </Button>
+               </DialogFooter>
             </form>
-         </ModalBody>
+         </DialogContent>
 
          <ValidationModal
             show={validationErrors.length > 0}
@@ -446,7 +335,7 @@ export function FormPernoite({
                </dl>
             }
          />
-      </Modal>
+      </Dialog>
    );
 }
 

@@ -179,21 +179,17 @@ const gatilho = () =>
    screen.getByRole("button", {
       name: new RegExp(`^${TEXTOS_CUSTO.titulo}:`),
    });
-const popover = () => screen.queryByTestId("flowbite-popover");
-/** O Drawer do painel é o que tem "Memória de cálculo" no nome. */
+/** A mesma janela, em balão (desktop) ou folha (celular). */
+const janela = (slot: "popover" | "dialog") => {
+   const j = screen.queryByRole("dialog", { name: TEXTOS_CUSTO.titulo });
+   return j?.dataset.slot === `${slot}-content` ? j : null;
+};
+const popover = () => janela("popover");
+const folha = () => janela("dialog");
 const painel = () =>
-   screen
-      .getAllByTestId("flowbite-drawer", { exact: true })
-      .find((d) =>
-         d.getAttribute("aria-label")?.startsWith(TEXTOS_CUSTO.memoriaCalculo)
-      )!;
-const folha = () =>
-   screen
-      .queryAllByTestId("flowbite-drawer")
-      .find((d) => d.getAttribute("aria-label") === TEXTOS_CUSTO.titulo);
-const painelAberto = () => !painel().hasAttribute("inert");
+   screen.queryByRole("dialog", { name: /^Memória de cálculo/ });
 /** Nome acessível do painel (o título visível é sempre o curto). */
-const tituloPainel = () => painel().getAttribute("aria-label");
+const tituloPainel = () => painel()?.getAttribute("aria-label");
 
 beforeEach(() => viewport("desktop"));
 afterEach(cleanup);
@@ -206,9 +202,7 @@ describe("CustoMissao (desktop)", () => {
       const p = within(popover()!);
       expect(p.getByText(rs("R$ 3.618,08"))).toBeTruthy();
       expect(p.getByRole("button", { name: /brito/i })).toBeTruthy();
-      expect(painelAberto()).toBe(false);
-      // No desktop não existe folha de baixo.
-      expect(folha()).toBeUndefined();
+      expect(painel()).toBeNull();
    });
 
    it("clicar num militar fecha a prévia e abre o painel no detalhe", async () => {
@@ -217,13 +211,13 @@ describe("CustoMissao (desktop)", () => {
       fireEvent.click(
          within(popover()!).getByRole("button", { name: /brito/i })
       );
-      expect(popover()).toBeNull();
-      await waitFor(() => expect(painelAberto()).toBe(true));
+      await waitFor(() => expect(popover()).toBeNull());
+      await waitFor(() => expect(painel()).not.toBeNull());
       expect(tituloPainel()).toBe("Memória de cálculo de 2S BRITO");
       // O foco fica no painel: o Popover não o rouba de volta ao fechar.
       await waitFor(() =>
          expect(document.activeElement).toBe(
-            within(painel()).getByRole("button", { name: /fechar/i })
+            within(painel()!).getByRole("heading", { level: 2 })
          )
       );
    });
@@ -236,7 +230,7 @@ describe("CustoMissao (desktop)", () => {
             name: new RegExp(TEXTOS_CUSTO.memoriaCompleta),
          })
       );
-      await waitFor(() => expect(painelAberto()).toBe(true));
+      await waitFor(() => expect(painel()).not.toBeNull());
       expect(tituloPainel()).toBe(TEXTOS_CUSTO.memoriaCalculo);
       expect(popover()).toBeNull();
    });
@@ -247,11 +241,11 @@ describe("CustoMissao (desktop)", () => {
       fireEvent.click(
          within(popover()!).getByRole("button", { name: /brito/i })
       );
-      await waitFor(() => expect(painelAberto()).toBe(true));
+      await waitFor(() => expect(painel()).not.toBeNull());
       fireEvent.click(
-         within(painel()).getByRole("button", { name: /fechar/i })
+         within(painel()!).getByRole("button", { name: /fechar/i })
       );
-      expect(painelAberto()).toBe(false);
+      await waitFor(() => expect(painel()).toBeNull());
       expect(popover()).toBeNull();
       await waitFor(() => expect(document.activeElement).toBe(gatilho()));
    });
@@ -270,7 +264,7 @@ describe("CustoMissao (desktop)", () => {
       const { rerender } = render(
          <CustoMissao custos={COM_VALORES} pernoitesMissao={PERNOITES} />
       );
-      expect(gatilho().className).not.toContain("opacity-50");
+      expect(gatilho().classList.contains("opacity-50")).toBe(false);
       rerender(
          <CustoMissao
             custos={COM_VALORES}
@@ -278,32 +272,10 @@ describe("CustoMissao (desktop)", () => {
             atualizando
          />
       );
-      expect(gatilho().className).toContain("opacity-50");
+      expect(gatilho().classList.contains("opacity-50")).toBe(true);
       expect(gatilho().hasAttribute("disabled")).toBe(false);
       fireEvent.click(gatilho());
       expect(popover()).not.toBeNull();
-   });
-
-   it("desmontar com o painel pendente cancela o timer", () => {
-      const limpar = vi.spyOn(window, "clearTimeout");
-      const agendar = vi.spyOn(window, "setTimeout");
-      const { unmount } = render(
-         <CustoMissao custos={COM_VALORES} pernoitesMissao={PERNOITES} />
-      );
-      fireEvent.click(gatilho());
-      agendar.mockClear();
-      fireEvent.click(
-         within(popover()!).getByRole("button", { name: /brito/i })
-      );
-      const timer = agendar.mock.results.find(
-         (_, i) => agendar.mock.calls[i][1] === 0
-      )?.value;
-      expect(timer).toBeDefined();
-      limpar.mockClear();
-      unmount();
-      expect(limpar).toHaveBeenCalledWith(timer);
-      limpar.mockRestore();
-      agendar.mockRestore();
    });
 
    it("a prévia fecha se o breakpoint muda com ela aberta", async () => {
@@ -312,9 +284,8 @@ describe("CustoMissao (desktop)", () => {
       fireEvent.click(gatilho());
       expect(popover()).not.toBeNull();
       mudar("celular");
-      await waitFor(() => expect(folha()).toBeDefined());
-      expect(popover()).toBeNull();
-      expect(folha()!.hasAttribute("inert")).toBe(true);
+      await waitFor(() => expect(popover()).toBeNull());
+      expect(folha()).toBeNull();
       expect(gatilho().getAttribute("aria-expanded")).toBe("false");
    });
 
@@ -337,49 +308,52 @@ describe("CustoMissao (celular)", () => {
 
    it("o gatilho abre a folha de baixo, não o Popover; fechar devolve o foco", async () => {
       render(<CustoMissao custos={COM_VALORES} pernoitesMissao={PERNOITES} />);
-      await waitFor(() => expect(folha()).toBeDefined());
-      expect(folha()!.hasAttribute("inert")).toBe(true);
-
-      fireEvent.click(gatilho());
+      // Guardado antes: a folha é modal e esconde o resto da página.
+      const botao = gatilho();
+      fireEvent.click(botao);
+      await waitFor(() => expect(folha()).not.toBeNull());
       expect(popover()).toBeNull();
-      expect(folha()!.hasAttribute("inert")).toBe(false);
-      // O Popover não abre no celular, mas o gatilho diz que a prévia abriu.
-      expect(gatilho().getAttribute("aria-expanded")).toBe("true");
+      expect(botao.getAttribute("aria-expanded")).toBe("true");
       const fechar = within(folha()!).getByRole("button", { name: /fechar/i });
-      expect(document.activeElement).toBe(fechar);
 
       fireEvent.click(fechar);
-      expect(folha()!.hasAttribute("inert")).toBe(true);
-      expect(document.activeElement).toBe(gatilho());
-      expect(gatilho().getAttribute("aria-expanded")).toBe("false");
+      await waitFor(() => expect(folha()).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(botao));
+      expect(botao.getAttribute("aria-expanded")).toBe("false");
    });
 
    it("a folha fecha se a tela passa a desktop com ela aberta", async () => {
       const mudar = viewport("celular");
       render(<CustoMissao custos={COM_VALORES} pernoitesMissao={PERNOITES} />);
-      await waitFor(() => expect(folha()).toBeDefined());
-      fireEvent.click(gatilho());
-      expect(folha()!.hasAttribute("inert")).toBe(false);
+      const botao = gatilho();
+      fireEvent.click(botao);
+      await waitFor(() => expect(folha()).not.toBeNull());
       mudar("desktop");
-      expect(folha()).toBeUndefined();
+      await waitFor(() => expect(folha()).toBeNull());
       expect(popover()).toBeNull();
-      expect(document.activeElement).toBe(gatilho());
+      await waitFor(() => expect(document.activeElement).toBe(botao));
    });
 
    it("militar na folha fecha a folha e abre o painel no detalhe", async () => {
       render(<CustoMissao custos={COM_VALORES} pernoitesMissao={PERNOITES} />);
-      await waitFor(() => expect(folha()).toBeDefined());
-      fireEvent.click(gatilho());
+      const botao = gatilho();
+      fireEvent.click(botao);
+      await waitFor(() => expect(folha()).not.toBeNull());
       fireEvent.click(within(folha()!).getByRole("button", { name: /brito/i }));
-      expect(folha()!.hasAttribute("inert")).toBe(true);
-      await waitFor(() => expect(painelAberto()).toBe(true));
+      await waitFor(() => expect(folha()).toBeNull());
+      await waitFor(() => expect(painel()).not.toBeNull());
       expect(tituloPainel()).toBe("Memória de cálculo de 2S BRITO");
+      await waitFor(() =>
+         expect(document.activeElement).toBe(
+            within(painel()!).getByRole("heading", { level: 2 })
+         )
+      );
 
       fireEvent.click(
-         within(painel()).getByRole("button", { name: /fechar/i })
+         within(painel()!).getByRole("button", { name: /fechar/i })
       );
-      expect(painelAberto()).toBe(false);
-      expect(document.activeElement).toBe(gatilho());
+      await waitFor(() => expect(painel()).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(botao));
    });
 });
 
@@ -433,7 +407,7 @@ describe("MissionPage: custo no cabeçalho", () => {
             atualizando
          />
       );
-      expect(gatilho().className).toContain("opacity-50");
+      expect(gatilho().classList.contains("opacity-50")).toBe(true);
    });
 
    it("missão sem `custos` fica com o selo, sem gatilho", () => {

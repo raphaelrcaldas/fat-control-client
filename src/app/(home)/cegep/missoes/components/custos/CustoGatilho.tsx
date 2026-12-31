@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import clsx from "clsx";
-import { Button } from "flowbite-react";
+import { Button } from "@/components/ui/button";
 import { HiCheckCircle, HiCurrencyDollar, HiExclamation } from "react-icons/hi";
 import type { MissaoCustos } from "services/routes/cegep/missoes";
 import { textoSituacaoCusto } from "../../../components/SituacaoCustoAviso";
@@ -17,10 +17,7 @@ type CustoGatilhoProps = {
 
 /**
  * Botão "Custo da missão" do cabeçalho: selo da situação do cache + valor
- * compacto. Só o botão — quem o envolve em Popover/Drawer é o `CustoMissao`.
- *
- * `ref` e as demais props (`aria-expanded`, `onClick`…) seguem para o
- * `<Button>`: o Popover do Flowbite clona o filho direto injetando as dele.
+ * compacto. Só o botão: as demais props vão para o `<Button>`.
  *
  * No celular fica só selo + ícone (troca por CSS, sem hook de breakpoint),
  * para o cabeçalho caber numa linha a 360px; o nome acessível vem do
@@ -47,12 +44,12 @@ export function CustoGatilho({
 
    return (
       <Button
-         color="alternative"
+         variant="outline"
          size="xs"
          aria-label={ariaLabel}
          title={title}
          className={clsx(
-            "focus-visible:outline-primary-500 min-h-[24px] shrink-0 gap-1.5 px-2 whitespace-nowrap tabular-nums transition-opacity focus:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:px-3",
+            "px-2 tabular-nums transition-opacity sm:px-3",
             atualizando && "opacity-50",
             className
          )}

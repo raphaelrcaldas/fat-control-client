@@ -1,5 +1,4 @@
-import { CAMPO_COMPACTO } from "@/components/ui/campoCompacto";
-import { TextInput } from "flowbite-react";
+import { Input } from "@/components/ui/input";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
 interface DescricaoSectionProps {
@@ -16,10 +15,8 @@ export function DescricaoSection({
    return (
       <SectionWrapper title="Descrição">
          {editMode ? (
-            <TextInput
-               sizing="sm"
-               theme={CAMPO_COMPACTO}
-               className="w-full"
+            <Input
+               aria-label="Descrição"
                placeholder="OFRAG XXX - APOIO XXX"
                value={desc}
                onChange={(e) => setDesc(e.target.value)}
