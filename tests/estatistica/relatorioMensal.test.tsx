@@ -28,9 +28,24 @@ describe("relatório mensal", () => {
          .map((cell) => cell.textContent);
       const value = (header: string) =>
          cells[headers.indexOf(header)].textContent;
-      expect(headers.slice(0, 2)).toEqual(["Tipo", "Matrícula"]);
-      expect(headers).not.toContain("Bordo");
-      expect(headers).not.toContain("Missão");
+      // Ordem do relatório do SAGEM, para conferir lado a lado; DEP e PSO não
+      // existem lá.
+      expect(headers).toEqual([
+         "Data",
+         "Tipo",
+         "Matrícula",
+         "Origem",
+         "Destino",
+         "Função",
+         "Diurno",
+         "Noturno",
+         "NVG",
+         "Horas",
+         "Pousos",
+         "DEP",
+         "PSO",
+      ]);
+      expect(value("Data")).toContain("10/05/26");
       expect(value("Tipo")).toBe("kc-390");
       expect(value("Matrícula")).toBe("2870");
       expect(value("Origem")).toBe("SBGL");
@@ -39,7 +54,10 @@ describe("relatório mensal", () => {
       expect(value("PSO")).toBe("12:00");
       expect(value("Função")).toBe("AC, IN");
       expect(value("Noturno")).toBe("01:00");
+      expect(value("Diurno")).toBe("01:00");
       expect(value("NVG")).toBe("00:30");
+      expect(value("Horas")).toBe("02:00");
+      expect(value("Pousos")).toBe("2");
       const resumo = screen.getByRole("region", { name: "Resumo do mês" });
       expect(within(resumo).queryByText("Último voo (ANV)")).toBeNull();
       expect(resumo.querySelectorAll("dt")).toHaveLength(2);

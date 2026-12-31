@@ -11,26 +11,28 @@ import { formatTime } from "utils/dateHandler";
 import type { EtapaMensal } from "services/routes/estatistica/relatorioMensal";
 import { DataRelatorio, Tempo } from "./DataRelatorio";
 
+// Mesma ordem do relatório do SAGEM, para conferir um ao lado do outro. DEP e
+// PSO não existem lá e ficam no fim.
 const COLUNAS = [
+   "Data",
    "Tipo",
    "Matrícula",
-   "Função",
-   "Data",
    "Origem",
    "Destino",
-   "DEP",
-   "PSO",
-   "Horas",
+   "Função",
    "Diurno",
    "Noturno",
    "NVG",
+   "Horas",
    "Pousos",
+   "DEP",
+   "PSO",
 ];
 
 /* Colunas fixas da rolagem lateral, opacas sobre o miolo que passa por baixo.
-   Data gruda ao chegar à borda. Horas está no meio da tabela: fica à direita
-   até a posição dela aparecer e, rolada além, para ao lado da Data (`left-20`
-   é a largura da Data). */
+   Data é a primeira e fica sempre à esquerda. Horas está no meio da tabela: fica
+   à direita até a posição dela aparecer e, rolada além, para ao lado da Data
+   (`left-20` é a largura da Data). */
 const FIXAS: Record<string, string> = {
    Data: "sticky left-0 z-10 w-20 min-w-20 max-lg:shadow-[6px_0_6px_-6px_rgb(0_0_0/0.3)]",
    Horas: "sticky right-0 left-20 z-10 max-lg:shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.3),6px_0_6px_-6px_rgb(0_0_0/0.3)]",
@@ -78,29 +80,19 @@ export function EtapasMensais({
             <TableBody className="divide-y-0 [&_td]:border-b [&_td]:border-slate-200 [&_tr:last-child_td]:border-b-0">
                {etapas.map((etapa) => (
                   <TableRow key={etapa.id} className="hover:bg-gray-50">
-                     <TableCell className="uppercase">{etapa.modelo}</TableCell>
-                     <TableCell>{etapa.anv}</TableCell>
-                     <TableCell className="font-semibold uppercase">
-                        {etapa.funcoes
-                           .map((funcao) => funcao.func_bordo)
-                           .join(", ")}
-                     </TableCell>
                      <TableCell className={cn("bg-inherit", FIXAS.Data)}>
                         <DataRelatorio data={etapa.data} />
                      </TableCell>
+                     <TableCell className="uppercase">{etapa.modelo}</TableCell>
+                     <TableCell>{etapa.anv}</TableCell>
                      <TableCell className="uppercase">{etapa.origem}</TableCell>
                      <TableCell className="uppercase">
                         {etapa.destino}
                      </TableCell>
-                     <TableCell>{formatTime(etapa.dep)}</TableCell>
-                     <TableCell>{formatTime(etapa.arr)}</TableCell>
-                     <TableCell
-                        className={cn(
-                           "bg-inherit font-bold text-slate-900",
-                           FIXAS.Horas
-                        )}
-                     >
-                        <Tempo minutos={etapa.tvoo} />
+                     <TableCell className="font-semibold uppercase">
+                        {etapa.funcoes
+                           .map((funcao) => funcao.func_bordo)
+                           .join(", ")}
                      </TableCell>
                      {[etapa.diurno, etapa.noturno, etapa.nvg].map(
                         (valor, i) => (
@@ -109,7 +101,17 @@ export function EtapasMensais({
                            </TableCell>
                         )
                      )}
+                     <TableCell
+                        className={cn(
+                           "bg-inherit font-bold text-slate-900",
+                           FIXAS.Horas
+                        )}
+                     >
+                        <Tempo minutos={etapa.tvoo} />
+                     </TableCell>
                      <TableCell>{etapa.pousos}</TableCell>
+                     <TableCell>{formatTime(etapa.dep)}</TableCell>
+                     <TableCell>{formatTime(etapa.arr)}</TableCell>
                   </TableRow>
                ))}
             </TableBody>
