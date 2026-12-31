@@ -11,6 +11,7 @@ import { QuadsProvider } from "./context/quads";
 import { AuthProvider } from "../context/auth";
 import { getQueryClient } from "@/lib/queryClient";
 import { liberarSaida } from "@/hooks/useUnsavedChangesGuard";
+import { SaudacaoAnoNovo } from "./ano-novo/saudacaoAnoNovo";
 
 interface RootLayoutProps {
    children: React.ReactNode;
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                </div>
             </div>
          </QuadsProvider>
+         <SaudacaoAnoNovo />
       </AuthProvider>
    );
 }

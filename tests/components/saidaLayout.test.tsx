@@ -29,6 +29,9 @@ vi.mock("@/lib/queryClient", () => ({
 vi.mock("@/app/context/auth", () => ({
    AuthProvider: (p: { children: React.ReactNode }) => p.children,
 }));
+vi.mock("@/app/(home)/ano-novo/saudacaoAnoNovo", () => ({
+   SaudacaoAnoNovo: () => null,
+}));
 vi.mock("@/app/(home)/context/quads", () => ({
    QuadsProvider: (p: { children: React.ReactNode }) => p.children,
 }));
