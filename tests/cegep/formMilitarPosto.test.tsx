@@ -74,7 +74,14 @@ const janela = (periodo = PERIODO) =>
    );
 const responder = (resposta: object) =>
    getPostosMissao.mockResolvedValue([
-      { user_id: 1, p_g: "cp", aviso: null, bloqueia: false, ...resposta },
+      {
+         user_id: 1,
+         p_g: "cp",
+         aviso: null,
+         pendencias: [],
+         bloqueia: false,
+         ...resposta,
+      },
    ]);
 const trocarSituacao = (sit: string) =>
    fireEvent.click(screen.getByRole("radio", { name: sit }));
@@ -133,6 +140,9 @@ describe("posto do militar na janela da missão", () => {
             periodo={PERIODO}
          />
       );
+      await waitFor(() =>
+         expect(document.activeElement).toBe(screen.getByRole("combobox"))
+      );
       fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
       expect(screen.getByText("Escolha o militar")).toBeTruthy();
       expect(screen.getByText("Escolha a situação")).toBeTruthy();
@@ -161,6 +171,34 @@ describe("posto do militar na janela da missão", () => {
          MILITAR,
          expect.objectContaining({ user_id: 2, p_g: "cp", sit: "d" }),
       ]);
+   });
+
+   it("outras missões e comissionamento fechado impedem, com link", async () => {
+      responder({
+         bloqueia: true,
+         pendencias: [
+            { texto: "Já está na OM 112.", missao_id: 112, comiss_id: null },
+            {
+               texto: "Já está em missão da 1GT.",
+               missao_id: null,
+               comiss_id: null,
+            },
+            {
+               texto: "Comissionamento fechado.",
+               missao_id: null,
+               comiss_id: 9,
+            },
+         ],
+      });
+      janela();
+      trocarSituacao("Comissionado");
+      expect((await screen.findByRole("alert")).textContent).toContain(
+         "Já está em missão da 1GT."
+      );
+      expect(
+         screen.getAllByRole("link").map((l) => l.getAttribute("href"))
+      ).toEqual(["/cegep/missoes/112", "/cegep/comiss/9"]);
+      expect(salvar()).toHaveProperty("disabled", true);
    });
 
    it("sem o período, pede as datas e não consulta", () => {
@@ -239,7 +277,7 @@ describe("página da missão", () => {
       getPostosMissao.mockRejectedValue(new Error("rede"));
       pagina(true);
       expect((await screen.findByRole("alert")).textContent).toContain(
-         "Não foi possível consultar o posto dos militares"
+         "Não foi possível verificar os militares"
       );
    });
 

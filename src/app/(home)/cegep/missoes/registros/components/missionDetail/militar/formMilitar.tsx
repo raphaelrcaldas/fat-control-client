@@ -1,6 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { HiSwitchHorizontal } from "react-icons/hi";
-import { AvisoPosto } from "@/app/(home)/cegep/missoes/components/AvisoPosto";
+import {
+   AvisoPosto,
+   temAviso,
+} from "@/app/(home)/cegep/missoes/components/AvisoPosto";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { CampoMilitar, nomeDoMilitar } from "@/components/busca/CampoMilitar";
 import { PostoInsignia } from "@/components/posto/PostoInsignia";
@@ -50,7 +53,8 @@ type FormMilitarProps = {
    periodo: PeriodoMissao;
 };
 
-/** Militar da missão: quem é, a situação e o posto que a API calcula. */
+/** Militar da missão: quem é, a situação, o posto que a API calcula e o que
+ *  impediria a gravação. */
 export function FormMilitar({
    show,
    setShow,
@@ -108,7 +112,10 @@ export function FormMilitar({
          // Um toque fora não joga fora o que foi escolhido.
          closeOnOutsideClick={!mudou}
       >
-         <DialogContent>
+         <DialogContent
+            // Sem militar escolhido, o cursor já nasce na busca.
+            initialFocus={() => document.getElementById("militar") ?? true}
+         >
             <DialogHeader>
                <DialogTitle>
                   {userMis ? "Editar militar" : "Adicionar militar"}
@@ -258,12 +265,12 @@ export function FormMilitar({
                   {isError && (
                      <StaleNotice
                         role="alert"
-                        message="Não foi possível consultar o posto do militar"
+                        message="Não foi possível verificar o militar"
                         onRetry={() => refetch()}
                         retrying={isFetching}
                      />
                   )}
-                  {posto?.aviso && (
+                  {posto && temAviso(posto) && (
                      <Alert tone={posto.bloqueia ? "danger" : "warning"}>
                         <AvisoPosto posto={posto} />
                      </Alert>

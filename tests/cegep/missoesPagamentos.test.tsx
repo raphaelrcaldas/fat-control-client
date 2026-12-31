@@ -678,14 +678,14 @@ describe("pagamentos — filtros abaixo de lg", () => {
       const campo = screen.getByLabelText("Afastamento de") as HTMLInputElement;
       await act(async () => {
          campo.focus();
-         fireEvent.change(campo, { target: { value: "2026-11-01" } });
+         fireEvent.change(campo, { target: { value: "2026-10-01" } });
       });
       expect(escritas).toHaveLength(0);
 
       await act(async () => tela(1280));
 
       expect(screen.queryByRole("dialog")).toBeNull();
-      expect(escritas).toEqual(["/cegep/missoes?ini=2026-11-01"]);
+      expect(escritas).toEqual(["/cegep/missoes?ini=2026-10-01"]);
       await act(async () => tela(800));
       expect(screen.queryByRole("dialog")).toBeNull();
    });

@@ -327,7 +327,7 @@ describe("cegep/missoes registros — janela: fechar, redimensionar e Esc", () =
       const campo = screen.getByLabelText("Afastamento") as HTMLInputElement;
       await act(async () => {
          campo.focus();
-         fireEvent.change(campo, { target: { value: "2026-11-01" } });
+         fireEvent.change(campo, { target: { value: "2026-10-01" } });
       });
       expect(escritas).toHaveLength(0);
    };
@@ -338,7 +338,7 @@ describe("cegep/missoes registros — janela: fechar, redimensionar e Esc", () =
       await clicar("Ver 37 missões");
 
       expect(screen.queryByRole("dialog")).toBeNull();
-      expect(escritas).toEqual(["/cegep/missoes?ini=2026-11-01"]);
+      expect(escritas).toEqual(["/cegep/missoes?ini=2026-10-01"]);
    });
 
    it("alargar a tela fecha a janela, que não reabre ao estreitar", async () => {
@@ -358,7 +358,7 @@ describe("cegep/missoes registros — janela: fechar, redimensionar e Esc", () =
 
       await act(async () => tela(true));
 
-      expect(escritas).toEqual(["/cegep/missoes?ini=2026-11-01"]);
+      expect(escritas).toEqual(["/cegep/missoes?ini=2026-10-01"]);
    });
 
    it("Esc com o MultiSelect aberto fecha só a lista", async () => {

@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import type { usePostosMissao } from "@/hooks/queries/useMissoes";
 import { MissionMilitar } from "../../registros/components/missionDetail/militar/missionMilitar";
-import { AvisoPosto } from "../AvisoPosto";
+import { AvisoPosto, temAviso } from "../AvisoPosto";
 import { FormMilitar } from "../../registros/components/missionDetail/militar/formMilitar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
@@ -30,7 +30,9 @@ export function MilitaresSection({
       editMode ? postos?.find((p) => p.user_id === id) : undefined;
    const comAviso = mils.flatMap((m) => {
       const posto = postoDe(m.user_id);
-      return posto?.aviso ? [{ nome: m.user.nome_guerra, ...posto }] : [];
+      return posto && temAviso(posto)
+         ? [{ nome: m.user.nome_guerra, ...posto }]
+         : [];
    });
 
    return (
@@ -61,7 +63,7 @@ export function MilitaresSection({
             <StaleNotice
                role="alert"
                className="mb-2"
-               message="Não foi possível consultar o posto dos militares"
+               message="Não foi possível verificar os militares"
                onRetry={() => refetch()}
                retrying={isFetching}
             />
@@ -71,12 +73,14 @@ export function MilitaresSection({
                tone={comAviso.some((a) => a.bloqueia) ? "danger" : "warning"}
                className="mb-2"
             >
-               {comAviso.map((a) => (
-                  <p key={a.user_id}>
-                     <strong className="uppercase">{a.nome}</strong>:{" "}
-                     <AvisoPosto posto={a} />
-                  </p>
-               ))}
+               <ul className="space-y-3">
+                  {comAviso.map((a) => (
+                     <li key={a.user_id}>
+                        <strong className="uppercase">{a.nome}</strong>
+                        <AvisoPosto posto={a} />
+                     </li>
+                  ))}
+               </ul>
             </Alert>
          )}
 

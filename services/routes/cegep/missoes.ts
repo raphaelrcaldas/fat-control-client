@@ -570,14 +570,23 @@ export interface PostosMissaoRequest extends PeriodoMissao {
 export interface PostoMissao {
    user_id: number;
    p_g: string | null;
+   /** Sobre o posto. */
    aviso: string | null;
-   /** O militar não pode ser lançado neste período; `aviso` diz por quê. */
+   /** Outras missões no período e falta de comissionamento. */
+   pendencias: {
+      texto: string;
+      missao_id: number | null;
+      comiss_id: number | null;
+   }[];
+   /** O militar não pode ser lançado neste período; o motivo está em
+    *  `aviso` ou em `pendencias`. */
    bloqueia: boolean;
    /** Histórico incompleto ou diferente do cadastro do militar. */
    atualizar_historico: boolean;
 }
 
-/** Só leitura, apesar do POST: posto pelo histórico de promoções. */
+/** Só leitura, apesar do POST: o posto, pelo histórico de promoções, e o que
+ *  impediria a gravação. */
 export async function getPostosMissao(
    payload: PostosMissaoRequest,
    signal?: AbortSignal
