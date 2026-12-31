@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { FaBuilding, FaCheck, FaChevronDown } from "react-icons/fa6";
+import {
+   FaBuilding,
+   FaCheck,
+   FaChevronDown,
+   FaShieldHalved,
+} from "react-icons/fa6";
 import { buttonVariants } from "@/components/ui/button";
 import {
    Popover,
@@ -11,6 +16,7 @@ import {
    PopoverTrigger,
 } from "@/components/ui/popover";
 import { useAuth } from "@/app/context/auth";
+import { brasaoUrl } from "@/lib/orgBrasao";
 import { trocarOrg } from "@/lib/trocarOrg";
 import { confirmarSaida } from "@/hooks/useUnsavedChangesGuard";
 import { useToast } from "@/app/context/toast";
@@ -19,6 +25,25 @@ import LoadingOverlay from "./loadingOverlay";
 
 function orgLabel(org: OrgScope): string {
    return org.sigla ? org.sigla.toUpperCase() : "Sistema";
+}
+
+/** Brasão da organização; escudo no Sistema e prédio em quem não tem brasão. */
+function OrgEmblema({ org }: { org: OrgScope }) {
+   const brasao = brasaoUrl(org.organizacao_id);
+   if (brasao) {
+      return (
+         <img src={brasao} alt="" className="size-7 shrink-0 object-contain" />
+      );
+   }
+   const Icone = org.organizacao_id === null ? FaShieldHalved : FaBuilding;
+   return (
+      <span
+         aria-hidden
+         className="grid size-7 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600"
+      >
+         <Icone className="size-3.5" />
+      </span>
+   );
 }
 
 export function OrgSwitcher() {
@@ -80,11 +105,16 @@ export function OrgSwitcher() {
                {orgLabel(current)}
                <FaChevronDown className="size-3 text-slate-500" aria-hidden />
             </PopoverTrigger>
-            <PopoverContent align="end" sideOffset={12} className="w-80">
-               <PopoverTitle className="flex h-10 items-center border-b border-slate-200 px-3 text-slate-900">
+            {/* `rounded-lg` a pedido do usuário: exceção ao raio padrão. */}
+            <PopoverContent
+               align="end"
+               sideOffset={12}
+               className="w-52 rounded-lg p-1"
+            >
+               <PopoverTitle className="px-2 pt-1.5 pb-1 font-medium text-slate-500">
                   Organização ativa
                </PopoverTitle>
-               <ul className="divide-y divide-slate-200">
+               <ul className="space-y-0.5">
                   {orgs.map((org) => {
                      const isActive = org.organizacao_id === activeOrg;
                      return (
@@ -93,12 +123,19 @@ export function OrgSwitcher() {
                               type="button"
                               aria-current={isActive || undefined}
                               onClick={() => handleSwitch(org)}
-                              className="focus-visible:ring-primary flex w-full items-center justify-between gap-4 px-3 py-2.5 text-left outline-hidden transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset"
+                              className={clsx(
+                                 "focus-visible:ring-primary flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-inset",
+                                 isActive
+                                    ? "bg-primary-50"
+                                    : "hover:bg-slate-50"
+                              )}
                            >
-                              <span>
+                              <OrgEmblema org={org} />
+                              <span className="min-w-0 flex-1">
                                  <span
+                                    title={orgLabel(org)}
                                     className={clsx(
-                                       "block font-semibold",
+                                       "block truncate font-semibold",
                                        isActive
                                           ? "text-primary-700"
                                           : "text-slate-900"
@@ -106,14 +143,17 @@ export function OrgSwitcher() {
                                  >
                                     {orgLabel(org)}
                                  </span>
-                                 <span className="block text-slate-500 uppercase">
+                                 <span
+                                    title={org.role.toUpperCase()}
+                                    className="block truncate text-slate-600 uppercase"
+                                 >
                                     {org.role}
                                  </span>
                               </span>
                               {isActive && (
                                  <FaCheck
                                     aria-hidden
-                                    className="text-primary-600 h-3 w-3 shrink-0"
+                                    className="text-primary-600 size-3 shrink-0"
                                  />
                               )}
                            </button>
