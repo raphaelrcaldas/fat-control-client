@@ -6,14 +6,17 @@ import React, {
    useState,
    useCallback,
    useEffect,
+   useLayoutEffect,
+   useRef,
 } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
+import clsx from "clsx";
 import {
-   MdCheckCircle,
-   MdError,
-   MdWarning,
-   MdInfo,
+   MdCheck,
    MdClose,
+   MdInfoOutline,
+   MdPriorityHigh,
+   MdWarningAmber,
 } from "react-icons/md";
 
 type Toast = {
@@ -35,6 +38,11 @@ type Toast = {
 };
 
 const DEFAULT_DURATION = 6000;
+const SAIDA_MS = 300;
+/** Lista com mais linhas (`\n`) que isto nasce recolhida, com "Ver mais". */
+const LINHAS_ABERTAS = 4;
+/** Respiro para atravessar o vão entre dois avisos sem fechar a pilha. */
+const FECHAR_PILHA_MS = 180;
 
 type ToastContextValue = {
    toasts: Toast[];
@@ -45,107 +53,318 @@ type ToastContextValue = {
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const toastConfig = {
-   success: {
-      icon: MdCheckCircle,
-      color: "text-green-600",
-      bg: "bg-green-100",
-      border: "border-green-300",
-      progress: "bg-green-500",
-   },
-   error: {
-      icon: MdError,
-      color: "text-red-600",
-      bg: "bg-red-100",
-      border: "border-red-300",
-      progress: "bg-red-500",
-   },
-   warning: {
-      icon: MdWarning,
-      color: "text-yellow-600",
-      bg: "bg-yellow-100",
-      border: "border-yellow-300",
-      progress: "bg-yellow-500",
-   },
-   info: {
-      icon: MdInfo,
-      color: "text-blue-600",
-      bg: "bg-blue-100",
-      border: "border-blue-300",
-      progress: "bg-blue-500",
-   },
+   success: { icon: MdCheck, cor: "bg-green-100 text-green-700" },
+   error: { icon: MdPriorityHigh, cor: "bg-red-100 text-red-700" },
+   warning: { icon: MdWarningAmber, cor: "bg-amber-100 text-amber-700" },
+   info: { icon: MdInfoOutline, cor: "bg-blue-100 text-blue-700" },
 };
+
+type Medida = { largura: number; altura: number };
 
 function ToastItem({
    toast,
+   pausado,
+   recolhido,
+   oculto,
+   estilo,
+   onMedir,
    onRemove,
 }: {
    toast: Toast;
+   pausado: boolean;
+   /** Atrás do aviso da frente: só a borda aparece. */
+   recolhido: boolean;
+   oculto: boolean;
+   estilo: React.CSSProperties;
+   onMedir: (id: string, medida: Medida) => void;
    onRemove: (id: string) => void;
 }) {
-   const [isExiting, setIsExiting] = useState(false);
-   const config = toastConfig[toast.type || "info"];
-   const Icon = config.icon;
+   const { id, title, message } = toast;
+   const [saindo, setSaindo] = useState(false);
+   const [expandido, setExpandido] = useState(false);
+   const conteudo = useRef<HTMLDivElement>(null);
+   const { icon: Icon, cor } = toastConfig[toast.type || "info"];
    const duration = toast.duration ?? DEFAULT_DURATION;
    const persistent = duration <= 0;
+   const restante = useRef(duration);
+   const longo = message.split("\n").length > LINHAS_ABERTAS;
+   // Erro atrás de um aviso mais novo espera voltar à frente: senão some sem
+   // ninguém ter lido.
+   const erroEscondido = recolhido && toast.type === "error";
+   const parado = pausado || expandido || erroEscondido;
 
-   const handleRemove = () => {
-      setIsExiting(true);
-      setTimeout(() => onRemove(toast.id), 300);
-   };
+   useEffect(() => {
+      if (persistent || parado || saindo) return;
+      const inicio = Date.now();
+      const timer = setTimeout(() => setSaindo(true), restante.current);
+      return () => {
+         clearTimeout(timer);
+         restante.current -= Date.now() - inicio;
+      };
+   }, [persistent, parado, saindo]);
+
+   useEffect(() => {
+      if (!saindo) return;
+      const timer = setTimeout(() => onRemove(id), SAIDA_MS);
+      return () => clearTimeout(timer);
+   }, [saindo, id, onRemove]);
+
+   // A pilha precisa do tamanho de cada aviso para posicionar o seguinte.
+   useLayoutEffect(() => {
+      const el = conteudo.current;
+      if (!el) return;
+      const medir = () =>
+         onMedir(id, { largura: el.offsetWidth, altura: el.offsetHeight });
+      medir();
+      if (typeof ResizeObserver === "undefined") return;
+      const observador = new ResizeObserver(medir);
+      observador.observe(el);
+      return () => observador.disconnect();
+   }, [id, onMedir]);
 
    return (
       <div
-         className={`pointer-events-auto w-full max-w-xs overflow-hidden rounded-lg border ${config.border} ${config.bg} shadow-lg transition-all duration-300 ease-out ${
-            isExiting
-               ? "translate-y-2 scale-95 opacity-0"
-               : "translate-y-0 scale-100 opacity-100"
-         } `}
+         className={clsx(
+            "absolute bottom-0 left-0 box-content overflow-hidden rounded-[22px] border border-slate-300 bg-white shadow-lg transition-[transform,translate,scale,opacity,width,height] duration-300 ease-out",
+            "sm:top-0 sm:bottom-auto [body:has([data-slot=dialog-content])_&]:top-0 [body:has([data-slot=dialog-content])_&]:bottom-auto",
+            "starting:translate-y-4 starting:opacity-0 sm:starting:-translate-y-4",
+            saindo && "scale-95",
+            saindo || oculto
+               ? "pointer-events-none opacity-0"
+               : "pointer-events-auto opacity-100"
+         )}
+         style={estilo}
          role="alert"
          // Tocar no aviso não tira o foco de quem o tinha: caindo no `body`, o
          // Esc seguinte fechava as duas janelas empilhadas de uma vez.
          onMouseDown={(e) => e.preventDefault()}
       >
-         <div className="relative p-3.5">
-            <div className="flex items-start gap-3">
-               <div className={`shrink-0 ${config.color}`}>
-                  <Icon className="h-5 w-5" />
-               </div>
-
-               <div className="min-w-0 flex-1">
-                  {toast.title && (
-                     <h3 className="mb-1 text-xs font-semibold text-gray-900">
-                        {toast.title}
-                     </h3>
-                  )}
-                  {/* Altura limitada: a lista de missões sem valor vigente pode
-                      passar da tela. O conteúdo rola e o X (irmão deste bloco)
-                      fica sempre visível. */}
-                  <p className="max-h-[60vh] overflow-y-auto text-xs break-words whitespace-pre-line text-gray-800">
-                     {toast.message}
-                  </p>
-               </div>
-
-               <button
-                  onClick={handleRemove}
-                  className="inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center self-start rounded-md text-gray-600 transition-colors hover:text-gray-900 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none"
-                  aria-label="Fechar"
-               >
-                  <MdClose className="h-4 w-4" />
-               </button>
+         <div
+            ref={conteudo}
+            inert={recolhido}
+            className={clsx(
+               "relative grid w-max max-w-[min(440px,calc(100vw-30px))] grid-cols-[auto_minmax(0,1fr)_auto] py-2 pr-2 pl-2.5 transition-opacity duration-200 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]",
+               message.includes("\n") ? "items-start" : "items-center",
+               recolhido && "opacity-0"
+            )}
+         >
+            <div
+               className={clsx(
+                  "relative mr-2.5 flex size-[26px] items-center justify-center rounded-full",
+                  cor
+               )}
+            >
+               <Icon aria-hidden className="size-4" />
+               {!persistent && (
+                  <svg
+                     aria-hidden
+                     viewBox="0 0 26 26"
+                     className="absolute inset-0 -rotate-90"
+                  >
+                     <circle
+                        cx="13"
+                        cy="13"
+                        r="12"
+                        pathLength="100"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeDasharray="100"
+                        style={{
+                           animation: `toast-progress ${duration}ms linear forwards`,
+                           animationPlayState: parado ? "paused" : "running",
+                        }}
+                     />
+                  </svg>
+               )}
             </div>
 
-            {/* Progress bar (oculta em toasts persistentes) */}
-            {!persistent && (
-               <div className="absolute right-0 bottom-0 left-0 h-1 bg-gray-200">
-                  <div
-                     className={`h-full ${config.progress} animate-toast-progress`}
-                     style={{
-                        animation: `toast-progress ${duration}ms linear forwards`,
-                     }}
-                  />
-               </div>
+            <div className="min-w-0 py-0.5">
+               {title && (
+                  <h3 className="text-sm font-semibold text-slate-900">
+                     {title}
+                  </h3>
+               )}
+               {/* Altura limitada: a lista de missões sem valor vigente pode
+                   passar da tela. O conteúdo rola e o X (irmão deste bloco)
+                   fica sempre visível. */}
+               <p
+                  className={clsx(
+                     "break-words whitespace-pre-line",
+                     title
+                        ? "text-[13px] text-slate-600"
+                        : "text-sm font-medium text-slate-900",
+                     longo && !expandido
+                        ? "line-clamp-2"
+                        : "max-h-[60vh] overflow-y-auto"
+                  )}
+               >
+                  {message}
+               </p>
+            </div>
+
+            {longo && (
+               <button
+                  type="button"
+                  onClick={() => setExpandido((v) => !v)}
+                  aria-expanded={expandido}
+                  className="col-start-2 row-start-2 mt-1 min-h-7 justify-self-start rounded-full bg-slate-100 px-3 text-[13px] font-medium text-slate-900 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-slate-500 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:ml-2.5"
+               >
+                  {expandido ? "Ocultar" : "Ver mais"}
+               </button>
             )}
+
+            <button
+               type="button"
+               onClick={() => setSaindo(true)}
+               className="col-start-3 row-start-1 ml-1.5 inline-flex size-7 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-500 sm:col-start-4"
+               aria-label="Fechar"
+            >
+               <MdClose aria-hidden className="size-4" />
+            </button>
          </div>
+      </div>
+   );
+}
+
+/**
+ * Separada do provider: abrir a pilha e medir os avisos não pode re-renderizar
+ * toda tela que usa `useToast`.
+ *
+ * No mobile fica embaixo para nao cobrir o cabecalho e o botao de salvar da
+ * pagina; com uma janela aberta vai para o topo, para nao cobrir os botoes do
+ * rodape da janela. `--sentido` é para onde a pilha cresce.
+ */
+function PilhaDeAvisos({
+   toasts,
+   onRemove,
+}: {
+   toasts: Toast[];
+   onRemove: (id: string) => void;
+}) {
+   const [aberta, setAberta] = useState(false);
+   const [medidas, setMedidas] = useState<Record<string, Medida>>({});
+   const pilha = useRef<HTMLDivElement>(null);
+   const fechamento = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+   const medir = useCallback((id: string, medida: Medida) => {
+      setMedidas((m) =>
+         m[id]?.largura === medida.largura && m[id]?.altura === medida.altura
+            ? m
+            : { ...m, [id]: medida }
+      );
+   }, []);
+
+   const cancelarFechamento = () => {
+      clearTimeout(fechamento.current);
+      fechamento.current = undefined;
+   };
+
+   const abrirPilha = () => {
+      cancelarFechamento();
+      setAberta(true);
+   };
+
+   // Fecha pelo ponteiro fora da pilha, e não por `pointerleave`: ele não
+   // dispara quando o aviso sob o ponteiro some, e a contagem dos outros ficava
+   // parada. No toque, a pilha fica aberta até o próximo toque fora dela.
+   useEffect(() => {
+      if (!aberta) return;
+      const agendar = () => {
+         // Sem reagendar: com o ponteiro andando lá fora, o prazo nunca vencia.
+         if (fechamento.current) return;
+         fechamento.current = setTimeout(() => {
+            fechamento.current = undefined;
+            if (!pilha.current?.contains(document.activeElement))
+               setAberta(false);
+         }, FECHAR_PILHA_MS);
+      };
+      const aoMover = (e: Event) => {
+         if (!pilha.current?.contains(e.target as Node)) agendar();
+      };
+      // Levantar o dedo também dispara `pointerleave` na raiz.
+      const aoSair = (e: PointerEvent) => {
+         if (e.pointerType !== "touch") agendar();
+      };
+      const raiz = document.documentElement;
+      document.addEventListener("pointermove", aoMover);
+      document.addEventListener("pointerdown", aoMover);
+      document.addEventListener("focusin", aoMover);
+      raiz.addEventListener("pointerleave", aoSair);
+      return () => {
+         cancelarFechamento();
+         document.removeEventListener("pointermove", aoMover);
+         document.removeEventListener("pointerdown", aoMover);
+         document.removeEventListener("focusin", aoMover);
+         raiz.removeEventListener("pointerleave", aoSair);
+      };
+   }, [aberta]);
+
+   // Aviso fechado leva junto o foco ou o ponteiro que mantinha a pilha aberta.
+   const removerDaPilha = useCallback(
+      (id: string) => {
+         // Síncrono: com o X removido ainda focado, a conferência abaixo achava
+         // que o foco seguia na pilha e ela ficava aberta.
+         flushSync(() => onRemove(id));
+         requestAnimationFrame(() => {
+            const el = pilha.current;
+            if (!el?.matches(":hover") && !el?.contains(document.activeElement))
+               setAberta(false);
+         });
+      },
+      [onRemove]
+   );
+
+   const frente = toasts[0] && medidas[toasts[0].id];
+   const deslocamentos = toasts.map((_, i) =>
+      aberta
+         ? toasts
+              .slice(0, i)
+              .reduce((y, t) => y + (medidas[t.id]?.altura ?? 0) + 10, 0)
+         : Math.min(i, 2) * 9
+   );
+
+   // Avisos que saíram por qualquer caminho (X, prazo, `key`, `remove`).
+   useEffect(() => {
+      setMedidas((m) => {
+         const atuais = Object.entries(m).filter(([id]) =>
+            toasts.some((t) => t.id === id)
+         );
+         return atuais.length === Object.keys(m).length
+            ? m
+            : Object.fromEntries(atuais);
+      });
+   }, [toasts]);
+
+   return (
+      <div
+         ref={pilha}
+         aria-live="assertive"
+         onPointerOver={abrirPilha}
+         onFocus={abrirPilha}
+         className="pointer-events-none fixed bottom-5 left-1/2 z-9999 size-0 [--sentido:-1] sm:top-5 sm:bottom-auto sm:[--sentido:1] [body:has([data-slot=dialog-content])_&]:top-5 [body:has([data-slot=dialog-content])_&]:bottom-auto [body:has([data-slot=dialog-content])_&]:[--sentido:1]"
+      >
+         {toasts.map((toast, i) => {
+            const recolhido = !aberta && i > 0;
+            const medida = recolhido ? frente : medidas[toast.id];
+            return (
+               <ToastItem
+                  key={toast.id}
+                  toast={toast}
+                  pausado={aberta}
+                  recolhido={recolhido}
+                  oculto={recolhido && i > 2}
+                  onMedir={medir}
+                  onRemove={removerDaPilha}
+                  estilo={{
+                     width: medida?.largura,
+                     height: medida?.altura,
+                     zIndex: toasts.length - i,
+                     transform: `translate(-50%, calc(var(--sentido) * ${deslocamentos[i]}px)) scale(${recolhido ? 1 - Math.min(i, 2) * 0.05 : 1})`,
+                  }}
+               />
+            );
+         })}
       </div>
    );
 }
@@ -163,15 +382,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
          toast,
          ...(t.key ? s.filter((x) => x.key !== t.key) : s),
       ]);
-
-      // Auto-remove apos `duration` ms; `0`/negativo = persistente (so fecha
-      // no clique do usuario).
-      const duration = t.duration ?? DEFAULT_DURATION;
-      if (duration > 0) {
-         setTimeout(() => {
-            setToasts((s) => s.filter((x) => x.id !== id));
-         }, duration);
-      }
    }, []);
 
    const remove = useCallback((id: string) => {
@@ -182,26 +392,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <ToastContext.Provider value={{ toasts, push, remove }}>
          {children}
 
-         {/* Toast container */}
-         {/* Largura explicita: ancorado so em `left-1/2`, o container encolhia
-             para a metade direita da tela e o toast ficava com ~185px no mobile
-             (22 caracteres por linha). No mobile fica embaixo para nao cobrir o
-             cabecalho e o botao de salvar da pagina; com uma janela aberta vai
-             para o topo, para nao cobrir os botoes do rodape da janela. */}
          {montado &&
             createPortal(
-               <div
-                  aria-live="assertive"
-                  className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-3.5 py-5 sm:top-0 sm:bottom-auto [body:has([data-slot=dialog-content])_&]:top-0 [body:has([data-slot=dialog-content])_&]:bottom-auto"
-               >
-                  {toasts.map((toast) => (
-                     <ToastItem
-                        key={toast.id}
-                        toast={toast}
-                        onRemove={remove}
-                     />
-                  ))}
-               </div>,
+               <PilhaDeAvisos toasts={toasts} onRemove={remove} />,
                document.body
             )}
 
@@ -209,10 +402,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
          <style jsx global>{`
             @keyframes toast-progress {
                from {
-                  width: 100%;
+                  stroke-dashoffset: 0;
                }
                to {
-                  width: 0%;
+                  stroke-dashoffset: 100;
                }
             }
          `}</style>

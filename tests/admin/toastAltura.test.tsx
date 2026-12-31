@@ -16,7 +16,7 @@ function Disparar({ message }: { message: string }) {
 afterEach(cleanup);
 
 describe("Toast com mensagem longa", () => {
-   it("limita a altura do texto e mantém o botão de fechar fora da área rolável", () => {
+   it("nasce recolhida e, aberta, limita a altura e mantém o botão de fechar fora da área rolável", () => {
       const lista = Array.from(
          { length: 20 },
          (_, i) => `- OS ${i} (11GT) com uma linha bem comprida`
@@ -30,6 +30,10 @@ describe("Toast com mensagem longa", () => {
 
       const texto = document.querySelector("p.whitespace-pre-line");
       expect(texto).not.toBeNull();
+      expect(texto!.className).toContain("line-clamp-2");
+      expect(texto!.textContent).toBe(lista);
+
+      act(() => screen.getByText("Ver mais").click());
       expect(texto!.className).toContain("max-h-[60vh]");
       expect(texto!.className).toContain("overflow-y-auto");
       expect(texto!.textContent).toBe(lista);
