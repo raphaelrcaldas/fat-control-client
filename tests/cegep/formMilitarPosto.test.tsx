@@ -10,7 +10,13 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const { getPostosMissao } = vi.hoisted(() => ({ getPostosMissao: vi.fn() }));
-const FERRAZ = { id: 2, p_g: "cp", nome_guerra: "ferraz", unidade: "11gt" };
+const FERRAZ = {
+   id: 2,
+   p_g: "cp",
+   nome_guerra: "ferraz",
+   unidade: "11gt",
+   antiguidade: 20,
+};
 vi.mock("@/hooks/queries", () => ({
    useUserSearch: (termo: string) => ({
       data: termo ? { items: [MILITAR.user, FERRAZ] } : undefined,
@@ -47,7 +53,13 @@ const MILITAR = {
    user_id: 1,
    p_g: "mj",
    sit: "d",
-   user: { id: 1, p_g: "mj", esp: "av", nome_guerra: "andrade" },
+   user: {
+      id: 1,
+      p_g: "mj",
+      esp: "av",
+      nome_guerra: "andrade",
+      antiguidade: 10,
+   },
 } as UserMission;
 
 const setMils = vi.fn();
@@ -171,6 +183,58 @@ describe("posto do militar na janela da missão", () => {
          MILITAR,
          expect.objectContaining({ user_id: 2, p_g: "cp", sit: "d" }),
       ]);
+   });
+
+   it("trocado ou adicionado, o militar entra na ordem de antiguidade", async () => {
+      const mil = (id: number, antiguidade: number) =>
+         ({
+            ...MILITAR,
+            user_id: id,
+            user: { ...MILITAR.user, id, antiguidade },
+         }) as UserMission;
+      const ids = () =>
+         setMils.mock.lastCall?.[0].map((m: UserMission) => m.user_id);
+      const escolherFerraz = async () => {
+         const campo = await screen.findByRole("combobox", { name: /Militar/ });
+         fireEvent.click(campo);
+         fireEvent.input(campo, {
+            target: { value: "fe" },
+            inputType: "insertText",
+         });
+         fireEvent.click(await screen.findByRole("option", { name: /ferraz/ }));
+      };
+      const abrir = (mils: UserMission[], userMis?: UserMission) =>
+         comQuery(
+            <FormMilitar
+               show
+               setShow={() => {}}
+               userMis={userMis}
+               mils={mils}
+               setMils={setMils}
+               periodo={PERIODO}
+            />
+         );
+      const confirmar = async (nome: string) => {
+         const botao = screen.getByRole("button", { name: nome });
+         await screen.findByText("capitão");
+         await waitFor(() => expect(botao).toHaveProperty("disabled", false));
+         fireEvent.click(botao);
+      };
+      responder({ user_id: 2 });
+
+      abrir([mil(3, 10), mil(4, 30)]);
+      await escolherFerraz();
+      trocarSituacao("Diária");
+      await confirmar("Adicionar");
+      expect(ids()).toEqual([3, 2, 4]);
+      cleanup();
+
+      // Sai o mais antigo (10), entra o Ferraz (20) numa lista com o 15
+      abrir([mil(3, 10), mil(5, 15), mil(4, 30)], mil(3, 10));
+      fireEvent.click(screen.getByRole("button", { name: "Trocar militar" }));
+      await escolherFerraz();
+      await confirmar("Salvar");
+      expect(ids()).toEqual([5, 2, 4]);
    });
 
    it("outras missões e comissionamento fechado impedem, com link", async () => {

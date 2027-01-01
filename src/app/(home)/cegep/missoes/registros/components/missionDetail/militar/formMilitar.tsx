@@ -25,6 +25,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { getPostoByShort } from "@/constants/militar/postos";
 import { usePostosMissao } from "@/hooks/queries/useMissoes";
 import type { PeriodoMissao, UserMission } from "services/routes/cegep/missoes";
+import { sortByAntiguidade } from "utils/sortByAntiguidade";
 
 const SITUACOES = [
    {
@@ -98,9 +99,11 @@ export function FormMilitar({
          user,
       };
       setMils(
-         userMis
-            ? mils.map((m) => (m.user.id === userMis.user.id ? novo : m))
-            : [...mils, novo]
+         sortByAntiguidade(
+            userMis
+               ? mils.map((m) => (m.user.id === userMis.user.id ? novo : m))
+               : [...mils, novo]
+         )
       );
       setShow(false);
    }
