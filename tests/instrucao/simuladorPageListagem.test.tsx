@@ -25,8 +25,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
    useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
    usePathname: () => "/instrucao/simulador",
-   useSearchParams: () =>
-      new URLSearchParams({ ano: "2026", piloto: mocks.piloto }),
+   useSearchParams: () => new URLSearchParams({ piloto: mocks.piloto }),
 }));
 vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    PermBased: ({ children }: { children: React.ReactNode }) => children,
