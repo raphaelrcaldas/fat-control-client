@@ -202,6 +202,11 @@ export function TripulantesSection({
       ];
    }, [assignedTrips, codigos]);
 
+   // Só na exibição: a ordem gravada não muda, e abrir uma etapa antiga não a
+   // marca como alterada.
+   const doGrupo = (func: FuncType) =>
+      assignedTrips.filter((t) => t.func === func).sort(compareByAntiguidade);
+
    // Anúncios do leitor de tela em português (o padrão do dnd-kit é inglês
    // e cita o id interno, "pool-12")
    const announcements = useMemo<Announcements>(() => {
@@ -303,7 +308,7 @@ export function TripulantesSection({
                   <FuncGroupDropZone
                      key={func}
                      func={func}
-                     trips={assignedTrips.filter((t) => t.func === func)}
+                     trips={doGrupo(func)}
                      onFuncBordoChange={updateFuncBordo}
                      onRemoveAll={() => removeAllFromFunc(func)}
                      onRemove={removeFromGroup}
@@ -316,7 +321,7 @@ export function TripulantesSection({
                      key={func}
                      func={func}
                      foraDoCatalogo
-                     trips={assignedTrips.filter((t) => t.func === func)}
+                     trips={doGrupo(func)}
                      onFuncBordoChange={updateFuncBordo}
                      onRemoveAll={() => removeAllFromFunc(func)}
                      onRemove={removeFromGroup}

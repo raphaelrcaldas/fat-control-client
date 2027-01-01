@@ -237,6 +237,37 @@ describe("Pool da Missão", () => {
       expect(atribuidos[1]).toMatchObject({ tripId: 9, antiguidade: 7 });
    });
 
+   it("cada função mostra a tripulação por antiguidade, sem mudar a gravada", () => {
+      const etapas = [
+         etapa("a", [
+            militar(8, "HHH", "pil", "1P"),
+            militar(1, "AAA", "mc", "MC"),
+            militar(3, "CCC", "pil", "2P"),
+         ]),
+      ];
+      montar(<Pool />, draftDe(etapas, "a"));
+      const ordem = () =>
+         screen
+            .getAllByRole("button", { name: /^Mover/ })
+            .map((b) => b.getAttribute("aria-label")?.split(" ")[2]);
+      const gravada = () => atribuidos.map((t) => t.tripId);
+      // Pilotos e depois o mecânico, mesmo sendo ele o mais antigo.
+      expect(ordem()).toEqual(["CCC", "HHH", "AAA"]);
+      expect(gravada()).toEqual([8, 1, 3]);
+
+      act(() =>
+         incluir(
+            {
+               id: 9,
+               trig: "NOV",
+               user: { nome_guerra: "nome nov", p_g: "cp", antiguidade: 5 },
+            },
+            "pil"
+         )
+      );
+      expect(ordem()).toEqual(["CCC", "nov", "HHH", "AAA"]);
+   });
+
    it("função que a unidade não opera só arrasta", () => {
       montar(<Pool />, comPool());
       expect(chip("XXX").title).toContain("arraste para uma função");

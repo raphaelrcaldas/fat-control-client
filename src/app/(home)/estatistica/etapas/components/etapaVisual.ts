@@ -8,6 +8,7 @@ import type {
    OIEtapaItem,
    TripEtapaItem,
 } from "services/routes/estatistica/etapas";
+import { compareByAntiguidade } from "utils/sortByAntiguidade";
 
 // Tons 700/600: os 500 reprovam AA sobre as linhas tingidas.
 export const REGIMES: Record<
@@ -34,7 +35,7 @@ export const corEsfAer = (esfAer: string) =>
         : "text-slate-700";
 
 /** Ordem das funções da unidade (as fora do catálogo no fim) e, na função, a
- *  posição a bordo. */
+ *  posição a bordo; na mesma posição, a antiguidade. */
 export function ordenarTripulantes(
    tripulantes: TripEtapaItem[],
    codigos: string[]
@@ -48,7 +49,8 @@ export function ordenarTripulantes(
          peso(a.func) - peso(b.func) ||
          a.func.localeCompare(b.func) ||
          (FUNC_BORDO_ORDER[a.func_bordo] ?? 50) -
-            (FUNC_BORDO_ORDER[b.func_bordo] ?? 50)
+            (FUNC_BORDO_ORDER[b.func_bordo] ?? 50) ||
+         compareByAntiguidade(a, b)
    );
 }
 
