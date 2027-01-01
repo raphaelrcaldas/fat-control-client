@@ -96,6 +96,7 @@ afterEach(() => {
    cleanup();
    vi.useRealTimers();
    vi.unstubAllGlobals();
+   vi.unstubAllEnvs();
    vi.resetAllMocks();
 });
 
@@ -154,6 +155,50 @@ describe("conteúdo", () => {
    });
 });
 
+describe("ano anterior", () => {
+   it("só tem quem voou: o total não diz de quantas", async () => {
+      api.getHorasAnv.mockImplementation((ano) =>
+         Promise.resolve(
+            ano === ANO ? PADRAO() : frota({ "2854": { 0: [60, 1] } })
+         )
+      );
+      montar();
+      await tabela();
+      trocarAno(ANO - 1);
+      const unidade = await screen.findByText("voaram");
+      expect(unidade.parentElement?.textContent).toBe("1 voaram");
+   });
+
+   it("sem voo nenhum, diz o ano em vez de frota vazia", async () => {
+      api.getHorasAnv.mockImplementation((ano) =>
+         Promise.resolve(ano === ANO ? PADRAO() : frota({}))
+      );
+      montar();
+      await tabela();
+      trocarAno(ANO - 1);
+      await screen.findByText(`Nenhuma aeronave voou em ${ANO - 1}`);
+   });
+
+   it("às 21h de 31/12 em Brasília já abre no ano novo, que é o do dia Zulu", async () => {
+      vi.stubEnv("TZ", "America/Sao_Paulo");
+      vi.setSystemTime(new Date("2027-01-01T00:36:00Z"));
+      expect(new Date().getFullYear()).toBe(2026);
+      montar();
+      const t = await tabela();
+      const ano = screen.getByLabelText("Ano") as HTMLSelectElement;
+      expect(ano.value).toBe("2027");
+      expect([...ano.options].map((o) => o.value)).toEqual(["2027", "2026"]);
+      expect(t.getByRole("columnheader", { name: "jan" }).className).toContain(
+         "bg-primary-50"
+      );
+      screen.getByText("de 3 voaram");
+
+      // 2026, ainda o ano local, já é ano anterior
+      trocarAno(2026);
+      await screen.findByText("voaram");
+   });
+});
+
 describe("carga", () => {
    it("durante a troca de ano, legenda e mês em destaque são do ano em tela", async () => {
       api.getHorasAnv.mockImplementation((ano) =>
@@ -170,6 +215,7 @@ describe("carga", () => {
          "bg-primary-50"
       );
       expect(t.getByRole("table").closest('[aria-busy="true"]')).not.toBeNull();
+      screen.getByText("de 3 voaram");
    });
 
    it("ano passado não destaca mês", async () => {
