@@ -24,6 +24,7 @@ import { HiDocumentText } from "react-icons/hi2";
 import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
 import { getSituacaoConfig, nomeMilitar, SELO } from "./useSituacaoConfig";
 import { useLinhaLink } from "@/hooks/useLinhaLink";
+import { SeloPendente } from "./SeloPendente";
 
 interface TableMissionProps {
    missoes: Missao[];
@@ -73,6 +74,7 @@ const TableMissionRow = memo(function TableMissionRow({
    const { linkRef, abrir } = useLinhaLink();
 
    const etiquetas = missao.etiquetas || [];
+   const pendente = missao.status === "pendente";
    const users = missao.users || [];
    const pernoites = missao.pernoites || [];
 
@@ -175,14 +177,20 @@ const TableMissionRow = memo(function TableMissionRow({
 
          <TableCell>
             <ChipsQueCabem
-               titulo={etiquetas.map((e) => e.nome).join(", ")}
-               chips={etiquetas.map((etiqueta) => (
-                  <EtiquetaChip
-                     etiqueta={etiqueta}
-                     size="sm"
-                     className="h-5 shrink-0 text-xs! whitespace-nowrap"
-                  />
-               ))}
+               titulo={[
+                  ...(pendente ? ["Pendente"] : []),
+                  ...etiquetas.map((e) => e.nome),
+               ].join(", ")}
+               chips={[
+                  ...(pendente ? [<SeloPendente />] : []),
+                  ...etiquetas.map((etiqueta) => (
+                     <EtiquetaChip
+                        etiqueta={etiqueta}
+                        size="sm"
+                        className="h-5 shrink-0 text-xs! whitespace-nowrap"
+                     />
+                  )),
+               ]}
             />
          </TableCell>
       </TableRow>

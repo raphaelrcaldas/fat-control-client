@@ -4,6 +4,7 @@ import { CardMission } from "./components/cardMission";
 import { TableMission } from "./components/tableMission";
 import { RegistrosSkeleton } from "./components/RegistrosSkeleton";
 import { ActiveFiltersBar } from "./components/ActiveFiltersBar";
+import { AvisoPendentes } from "./components/AvisoPendentes";
 import { FiltersPanel } from "./components/FiltersPanel";
 import { useMissoes } from "@/hooks/queries/useMissoes";
 import { usePersistedState } from "@/hooks/usePersistedState";
@@ -146,6 +147,7 @@ export function RegisPage() {
          />
 
          <section>
+            <AvisoPendentes />
             {((isLoading || aguardandoEtiquetas) && !missoes) ||
             alemDoFim ||
             (missoes?.length === 0 && isPlaceholderData) ? (

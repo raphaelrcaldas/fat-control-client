@@ -40,6 +40,7 @@ const missao: Missao = {
    indenizavel: true,
    acrec_desloc: false,
    internacional: false,
+   status: "regular",
    obs: "",
    tipo: "FRAG",
 };

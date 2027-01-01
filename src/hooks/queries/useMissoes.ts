@@ -50,6 +50,18 @@ export function useMissoes(
 }
 
 /**
+ * Missões pendentes, sem os filtros da tela. A chave fica sob as listas, que
+ * salvar e excluir missão já invalidam.
+ */
+export function useMissoesPendentes() {
+   const filters = { status: "pendente", per_page: 100 } as const;
+   return useQuery({
+      queryKey: missaoKeys.list(filters),
+      queryFn: ({ signal }) => getFragMissoes(filters, signal),
+   });
+}
+
+/**
  * Buscar uma missão específica por ID
  */
 export function useMissao(id: number) {

@@ -7,6 +7,7 @@ import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { formatNaiveDateTime, formatDayMonthShort } from "utils/dateHandler";
 import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
 import { useLinhaLink } from "@/hooks/useLinhaLink";
+import { SeloPendente } from "./SeloPendente";
 
 export const CardMission = memo(function CardMission({
    missao,
@@ -16,13 +17,15 @@ export const CardMission = memo(function CardMission({
    const { linkRef, abrir } = useLinhaLink();
    const etiquetas = missao.etiquetas || [];
    const om = missao.tipo_doc === "om";
+   const pendente = missao.status === "pendente";
 
    return (
       // Abaixo de `lg` (uma coluna) o cartão usa a largura toda, e uma faixa
       // separa um do outro.
       <article className="min-w-0 bg-white p-3 max-lg:border-b-8 max-lg:border-slate-100 lg:rounded lg:border lg:border-slate-200">
-         {etiquetas.length > 0 && (
+         {(pendente || etiquetas.length > 0) && (
             <div className="mb-2 flex flex-wrap gap-1.5">
+               {pendente && <SeloPendente />}
                {etiquetas.map((etiqueta) => (
                   <EtiquetaChip
                      key={etiqueta.id}

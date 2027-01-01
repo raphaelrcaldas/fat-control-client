@@ -152,6 +152,8 @@ export function MissionPage({
                      setInd={form.setInd}
                      internacional={form.internacional}
                      setInternacional={form.setInternacional}
+                     status={form.status}
+                     setStatus={form.setStatus}
                      enviando={form.isLoading}
                      editMode={form.editMode}
                   />

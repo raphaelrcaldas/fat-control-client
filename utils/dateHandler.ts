@@ -100,6 +100,18 @@ export function formatDayMonthShort(iso: string | null | undefined): string {
    return `${day.padStart(2, "0")} ${mes}`;
 }
 
+/**
+ * Período curto, com mês abreviado e sem ano: "21 a 23 dez", "30 nov a 2 dez"
+ * e, num dia só, "10 nov". Aceita data ou datetime ISO, lidos como texto.
+ */
+export function formatPeriodoCurto(inicio: string, fim: string): string {
+   const [ini, ate] = [inicio, fim].map((iso) => iso.split("T")[0]);
+   const curto = (iso: string) => formatDayMonthShort(iso).replace(/^0/, "");
+   if (ini === ate) return curto(ini);
+   const mesmoMes = ini.slice(0, 7) === ate.slice(0, 7);
+   return `${mesmoMes ? Number(ini.slice(8)) : curto(ini)} a ${curto(ate)}`;
+}
+
 export function isoDateToShort(isoDate: string): string {
    if (!isoDate) return "";
 

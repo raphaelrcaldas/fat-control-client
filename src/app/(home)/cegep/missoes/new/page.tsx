@@ -36,6 +36,8 @@ export default function NovaMissaoPage() {
          ...cloneSource,
          id: undefined,
          users: [],
+         // A pendência é do registro original: a cópia nasce regular.
+         status: "regular",
          pernoites: (cloneSource.pernoites ?? []).map((p) => ({
             ...p,
             id: undefined,

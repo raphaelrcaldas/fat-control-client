@@ -55,6 +55,12 @@ const resultado = vi.hoisted(() => ({
    },
 }));
 vi.mock("@/hooks/queries/useMissoes", () => ({
+   useMissoesPendentes: () => ({
+      data: undefined,
+      isError: false,
+      isFetching: false,
+      refetch: () => {},
+   }),
    useMissoes: (params: Record<string, unknown>) => {
       consultas.missoes.push(params);
       return resultado.missoes;

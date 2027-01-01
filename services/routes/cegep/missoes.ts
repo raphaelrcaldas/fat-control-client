@@ -9,6 +9,8 @@ import { Cidade } from "../cities";
 const missoesRoute = cegepRoute + "missoes/";
 const etiquetasRoute = missoesRoute + "etiquetas";
 
+export type StatusMissao = "regular" | "pendente";
+
 export interface Etiqueta {
    id?: number;
    nome: string;
@@ -59,6 +61,8 @@ export interface MissaoLogSnapshot {
    acrec_desloc: boolean;
    // Ausente em logs anteriores à coluna `internacional`.
    internacional?: boolean;
+   // Ausente em logs anteriores à coluna `status`.
+   status?: StatusMissao;
    tipo: string;
    obs: string;
    // Ausentes em logs antigos — tratar como lista vazia, nunca quebrar.
@@ -219,6 +223,7 @@ export interface Missao {
    indenizavel: boolean;
    acrec_desloc: boolean;
    internacional: boolean;
+   status: StatusMissao;
    obs: string;
    tipo: string;
    pernoites?: Pernoite[];
@@ -445,6 +450,8 @@ export const MissoesRequestSchema = z.object({
       .optional(),
 
    internacional: z.boolean().optional(),
+
+   status: z.enum(["regular", "pendente"]).optional(),
 
    // Paginação
    page: z

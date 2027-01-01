@@ -5,6 +5,7 @@ import {
    PeriodoMissao,
    UserMission,
    Etiqueta,
+   StatusMissao,
 } from "services/routes/cegep/missoes";
 import {
    useCreateUpdateMissao,
@@ -61,6 +62,7 @@ export function useMissionForm({
          ind: missao ? (missao.indenizavel ? "ind" : "n_ind") : "",
          acrecDesloc: missao ? missao.acrec_desloc : false,
          internacional: missao ? missao.internacional : false,
+         status: missao?.status ?? "regular",
          obs: missao ? missao.obs : "",
          pnts: missao ? (missao.pernoites ?? []) : [],
          mils: missao ? (missao.users ?? []) : [],
@@ -80,6 +82,7 @@ export function useMissionForm({
    const [internacional, setInternacional] = useState(
       defaultValues.internacional
    );
+   const [status, setStatus] = useState<StatusMissao>(defaultValues.status);
    const [ind, setInd] = useState(defaultValues.ind);
    const [obs, setObs] = useState(defaultValues.obs);
    const [pnts, setPnts] = useState<Pernoite[]>(defaultValues.pnts);
@@ -159,6 +162,7 @@ export function useMissionForm({
       regres !== base.regres ||
       acrecDesloc !== base.acrecDesloc ||
       internacional !== base.internacional ||
+      status !== base.status ||
       ind !== base.ind ||
       obs !== base.obs ||
       JSON.stringify(pnts) !== JSON.stringify(base.pnts) ||
@@ -181,6 +185,7 @@ export function useMissionForm({
       setRegres(defaultValues.regres);
       setAcrecDesloc(defaultValues.acrecDesloc);
       setInternacional(defaultValues.internacional);
+      setStatus(defaultValues.status);
       setInd(defaultValues.ind);
       setObs(defaultValues.obs);
       setPnts(defaultValues.pnts);
@@ -316,6 +321,7 @@ export function useMissionForm({
          desc: sanitizeLinha(desc),
          acrec_desloc: acrecDesloc,
          internacional,
+         status,
          tipo,
          afast,
          regres,
@@ -400,6 +406,8 @@ export function useMissionForm({
       setAcrecDesloc,
       internacional,
       setInternacional,
+      status,
+      setStatus,
       ind,
       setInd,
       obs,

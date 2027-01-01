@@ -30,6 +30,8 @@ const secoes = (editMode: boolean) => (
          setInd={nada}
          internacional
          setInternacional={nada}
+         status="pendente"
+         setStatus={nada}
          editMode={editMode}
          enviando={false}
       />
@@ -66,6 +68,7 @@ describe("missão do CEGEP em leitura", () => {
          "Tipo de Missão": "TAL",
          Natureza: "Não indenizável",
          Internacional: "Sim",
+         Status: "Pendente",
          Afastamento: "15/12/26 08:00",
          Regresso: "18/12/26 17:30",
          "Acréscimo de Deslocamento": "Não",

@@ -27,6 +27,12 @@ vi.mock("next/navigation", async () =>
 const consultas = vi.hoisted(() => ({ missoes: vi.fn() }));
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useMissoes: consultas.missoes,
+   useMissoesPendentes: () => ({
+      data: undefined,
+      isError: false,
+      isFetching: false,
+      refetch: () => {},
+   }),
 }));
 vi.mock("@/hooks/queries/useEtiquetasMissoes", () => {
    const resultado = {

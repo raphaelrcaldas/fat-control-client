@@ -268,6 +268,7 @@ describe("cadastro da missão", () => {
          indenizavel: true,
          acrec_desloc: false,
          internacional: false,
+         status: "regular",
          obs: "",
          tipo: "adm",
          pernoites: [pernoite()],

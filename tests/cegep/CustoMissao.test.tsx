@@ -368,6 +368,7 @@ describe("MissionPage: custo no cabeçalho", () => {
       indenizavel: true,
       acrec_desloc: false,
       internacional: false,
+      status: "regular",
       obs: "",
       tipo: "adm",
       pernoites: [],

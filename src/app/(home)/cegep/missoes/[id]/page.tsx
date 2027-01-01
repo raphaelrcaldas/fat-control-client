@@ -20,9 +20,11 @@ import {
 } from "@/components/audit/AuditTimelineItem";
 import { AuditValueDelta } from "@/components/audit/AuditValueDelta";
 import { SITUACAO_CONFIG, SituacaoType } from "@/constants/cegep/situacoes";
+import { STATUS_MISSAO } from "@/constants/cegep/statusMissao";
 import type {
    MissaoLog,
    MissaoLogSnapshot,
+   StatusMissao,
 } from "services/routes/cegep/missoes";
 
 // ─── Formatadores ─────────────────────────────────────────────────────────────
@@ -42,6 +44,7 @@ const FIELD_LABELS: Record<keyof MissaoLogSnapshot, string> = {
    indenizavel: "Indenizável",
    acrec_desloc: "Acréscimo Desloc.",
    internacional: "Internacional",
+   status: "Status",
    tipo: "Tipo de Missão",
    obs: "Observações",
    // Renderizados à parte (listas) — não entram no loop escalar abaixo.
@@ -73,6 +76,8 @@ function formatFieldValue(
       // 10/09/26", como se nada tivesse mudado.
       return formatNaiveDateTime(String(value)) || String(value);
    }
+   if (field === "status")
+      return STATUS_MISSAO[value as StatusMissao] ?? String(value);
    if (field === "tipo_doc") return String(value).toUpperCase();
    if (field === "tipo") return String(value).toUpperCase();
    return String(value);

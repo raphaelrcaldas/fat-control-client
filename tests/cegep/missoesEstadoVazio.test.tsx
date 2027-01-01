@@ -26,6 +26,12 @@ const consultas = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/queries/useMissoes", () => ({
    useMissoes: consultas.missoes,
+   useMissoesPendentes: () => ({
+      data: undefined,
+      isError: false,
+      isFetching: false,
+      refetch: () => {},
+   }),
 }));
 vi.mock("@/hooks/queries/usePagamentos", () => ({
    usePagamentos: consultas.pagamentos,

@@ -2,6 +2,8 @@ import { DataList } from "@/components/detalhe/DetailSection";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { STATUS_MISSAO } from "@/constants/cegep/statusMissao";
+import type { StatusMissao } from "services/routes/cegep/missoes";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 
 interface ClassificacaoSectionProps {
@@ -11,6 +13,8 @@ interface ClassificacaoSectionProps {
    setInd: (value: string) => void;
    internacional: boolean;
    setInternacional: (value: boolean) => void;
+   status: StatusMissao;
+   setStatus: (value: StatusMissao) => void;
    editMode: boolean;
    /** A trava do `fieldset` não alcança o clique no ícone da caixa. */
    enviando: boolean;
@@ -23,6 +27,8 @@ export function ClassificacaoSection({
    setInd,
    internacional,
    setInternacional,
+   status,
+   setStatus,
    editMode,
    enviando,
 }: ClassificacaoSectionProps) {
@@ -41,6 +47,7 @@ export function ClassificacaoSection({
                      label: "Internacional",
                      value: internacional ? "Sim" : "Não",
                   },
+                  { label: "Status", value: STATUS_MISSAO[status] },
                ]}
             />
          </SectionWrapper>
@@ -50,7 +57,7 @@ export function ClassificacaoSection({
    return (
       <SectionWrapper title="Classificação">
          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
                <div className="space-y-1.5">
                   <Label
                      htmlFor="class-tipo-missao"
@@ -84,6 +91,25 @@ export function ClassificacaoSection({
                      <option disabled value=""></option>
                      <option value="n_ind">NÃO INDENIZÁVEL</option>
                      <option value="ind">INDENIZÁVEL</option>
+                  </NativeSelect>
+               </div>
+               <div className="space-y-1.5">
+                  <Label
+                     htmlFor="class-status"
+                     className="block text-xs font-medium text-slate-600"
+                  >
+                     Status
+                  </Label>
+                  <NativeSelect
+                     id="class-status"
+                     value={status}
+                     onChange={(e) => setStatus(e.target.value as StatusMissao)}
+                  >
+                     {Object.entries(STATUS_MISSAO).map(([valor, rotulo]) => (
+                        <option key={valor} value={valor}>
+                           {rotulo}
+                        </option>
+                     ))}
                   </NativeSelect>
                </div>
             </div>

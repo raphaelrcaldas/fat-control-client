@@ -219,6 +219,8 @@
       (ainda não é real) enquanto uma faixa clara varre no sentido do avanço. */
    --animate-sandbox-pulse: sandboxPulse 1.6s ease-in-out infinite;
    --animate-sandbox-sweep: sandboxSweep 1.9s ease-in-out infinite;
+   /* Aviso das missões pendentes: pisca devagar para incomodar até ser aberto. */
+   --animate-aviso-blink: avisoBlink 1.8s ease-in-out infinite;
 
    @keyframes sandboxPulse {
       0%,
@@ -227,6 +229,16 @@
       }
       50% {
          opacity: 0.5;
+      }
+   }
+
+   @keyframes avisoBlink {
+      0%,
+      100% {
+         background-color: var(--color-white);
+      }
+      50% {
+         background-color: var(--color-amber-200);
       }
    }
 
