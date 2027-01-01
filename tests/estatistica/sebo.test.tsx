@@ -83,6 +83,7 @@ afterEach(() => {
    cleanup();
    localStorage.clear();
    vi.useRealTimers();
+   vi.unstubAllEnvs();
    vi.unstubAllGlobals();
    vi.resetAllMocks();
 });
@@ -296,7 +297,12 @@ describe("Sebo — comportamento da página", () => {
       expect([...ano.options].map((o) => o.value)).toEqual(["2027", "2026"]);
       expect(await screen.findByText(/DSV: dias sem voar/)).toBeTruthy();
       expect(mocks.getSebo.mock.calls[0][0]).toMatchObject({ ano: 2027 });
-      vi.unstubAllEnvs();
+
+      // 2026, ainda o ano local, já é ano anterior
+      fireEvent.change(ano, { target: { value: "2026" } });
+      expect(
+         await screen.findByRole("columnheader", { name: "ÚLT. VOO" })
+      ).toBeTruthy();
    });
    it("só troca para o modo de ano anterior quando os dados daquele ano chegam", async () => {
       vi.useFakeTimers({ toFake: ["Date"] });

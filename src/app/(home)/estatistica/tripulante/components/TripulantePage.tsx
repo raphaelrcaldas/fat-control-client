@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HiOutlineSearch, HiOutlineUser } from "react-icons/hi";
 import { MdHail } from "react-icons/md";
 import { ApiError } from "services/Api";
-import { getYearOptions, PRIMEIRO_ANO } from "@/../utils/years";
+import { anoZulu, getYearOptions, PRIMEIRO_ANO } from "@/../utils/years";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import PermDenied from "@/app/components/permDenied";
 import { PageHeader } from "@/components/header/PageHeader";
@@ -51,7 +51,8 @@ export function TripulantePage() {
 }
 
 function Relatorio() {
-   const currentYear = new Date().getFullYear();
+   // Dia Zulu, como o da API: às 21h de 31/12 em Brasília já é o ano novo.
+   const currentYear = anoZulu();
    const { searchParams, setParams } = useSearchParamsUpdater();
    const anoParam = Number(searchParams.get("ano"));
    const ano =
@@ -65,7 +66,7 @@ function Relatorio() {
    const mes =
       Number.isInteger(mesParam) && mesParam >= 1 && mesParam <= 12
          ? mesParam
-         : new Date().getMonth() + 1;
+         : new Date().getUTCMonth() + 1;
    const mensal = searchParams.get("periodo") === "mensal";
 
    const [anoExibido, escolherAno] = useEscolhaDaUrl(ano, (v) =>
@@ -110,7 +111,7 @@ function Relatorio() {
                      value={anoExibido}
                      onChange={(e) => escolherAno(Number(e.target.value))}
                   >
-                     {getYearOptions().map((a) => (
+                     {getYearOptions({ anoAtual: currentYear }).map((a) => (
                         <option key={a} value={a}>
                            {a}
                         </option>

@@ -149,10 +149,27 @@ beforeEach(() => {
 afterEach(() => {
    cleanup();
    vi.useRealTimers();
+   vi.unstubAllEnvs();
    vi.clearAllMocks();
 });
 
 describe("parâmetros da URL", () => {
+   it.each([
+      ["31/12", "2027-01-01T00:36:00Z", 2027, 1],
+      ["31/03", "2027-04-01T00:36:00Z", 2027, 4],
+   ])(
+      "às 21h36 de %s em Brasília abre no ano e no mês do dia Zulu",
+      (_, agora, ano, mes) => {
+         vi.stubEnv("TZ", "America/Sao_Paulo");
+         vi.setSystemTime(new Date(agora));
+         abrir("periodo=mensal");
+         expect(ultimaChamada(useMensal).slice(1, 3)).toEqual([ano, mes]);
+         const select = screen.getByLabelText("Ano") as HTMLSelectElement;
+         expect(select.value).toBe(String(ano));
+         expect(select.options[0].value).toBe(String(ano));
+      }
+   );
+
    it.each(["abc", "2025", "2028", "2026.5", ""])(
       "ano=%j inválido ou fora de PRIMEIRO_ANO..ano atual cai no ano atual",
       (ano) => {
