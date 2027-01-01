@@ -21,10 +21,8 @@ export default function NovaOrdemPage() {
    // com `tripulacao = {}` e o F5 nesta rota crasha (ver ordemFormUtils.ts).
    const funcoes = useFuncoes();
 
-   const handleSaved = () => {
-      // Volta para a lista preservando tab/página/filtros
-      router.push(getOmListUrl());
-   };
+   // Segue na OM criada; `replace`, para o voltar não cair no formulário vazio
+   const handleCreated = (id: number) => router.replace(`/ops/om/${id}`);
 
    // Aprovar OM nova cria o rascunho e depois tenta a transição para
    // aprovada; se a transição falhar, o rascunho já existe no backend — em
@@ -66,7 +64,7 @@ export default function NovaOrdemPage() {
    return (
       <OrdemFormContent
          ordem={null}
-         onSave={handleSaved}
+         onCreated={handleCreated}
          onClose={voltar}
          isNew={true}
          onDraftCreated={handleDraftCreated}

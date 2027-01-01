@@ -33,10 +33,8 @@ export default function ClonarOrdemPage() {
    // com `tripulacao = {}` e crasha (ver ordemFormUtils.ts).
    const funcoes = useFuncoes();
 
-   const handleSaved = () => {
-      // Volta para a lista preservando tab/página/filtros
-      router.push(getOmListUrl());
-   };
+   // Segue na OM criada; `replace`, para o voltar não cair no formulário vazio
+   const handleCreated = (id: number) => router.replace(`/ops/om/${id}`);
 
    // Aprovar o clone cria o rascunho e depois tenta a transição para
    // aprovada; se a transição falhar, o rascunho já existe no backend —
@@ -99,7 +97,7 @@ export default function ClonarOrdemPage() {
    return (
       <OrdemFormContent
          ordem={ordem}
-         onSave={handleSaved}
+         onCreated={handleCreated}
          onClose={voltar}
          isNew={true}
          isCloning={true}

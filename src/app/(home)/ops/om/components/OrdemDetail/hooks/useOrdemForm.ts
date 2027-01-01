@@ -29,7 +29,11 @@ import {
 } from "../utils/ordemValidation";
 import { usePermBased } from "@/app/(home)/hooks/usePermBased";
 import { useCreateOrdem, useFuncoes, useUpdateOrdem } from "@/hooks/queries";
-import { minutesToTime } from "utils/dateHandler";
+import {
+   addMinutesToIsoDatetime,
+   calcularTempoVooMinutos,
+   minutesToTime,
+} from "utils/dateHandler";
 import { compareByAntiguidade } from "utils/sortByAntiguidade";
 import { formatOrdemError } from "../../../ordemErrors";
 
@@ -37,7 +41,8 @@ interface UseOrdemFormProps {
    ordem: OrdemMissaoOut | null;
    isNew: boolean;
    isCloning?: boolean;
-   onSave: () => void;
+   /** OM nova ou clonada foi gravada; a existente continua na tela. */
+   onCreated?: (id: number) => void;
    /**
     * Chamado quando, ao aprovar uma OM nova/clonada, o rascunho já foi criado
     * no backend mas a transição para "aprovada" falhou. Sem isso a tela
@@ -51,7 +56,7 @@ export const useOrdemForm = ({
    ordem,
    isNew,
    isCloning = false,
-   onSave,
+   onCreated,
    onDraftCreated,
 }: UseOrdemFormProps) => {
    // TanStack Query mutations - invalidacao automatica
@@ -233,8 +238,21 @@ export const useOrdemForm = ({
    // Atualizar uma etapa inteira (usado pelo modal de edição)
    const updateEtapa = (index: number, etapa: EtapaOut) => {
       if (!isEditable) return;
-      const updated = [...formData.etapas];
-      updated[index] = etapa;
+      // Pousou mais tarde: as seguintes andam o mesmo tanto, com o mesmo tempo
+      // de solo. Adiantar não puxa as outras.
+      const atraso = calcularTempoVooMinutos(
+         formData.etapas[index].dt_arr,
+         etapa.dt_arr
+      );
+      const updated = formData.etapas.map((e, i) => {
+         if (i === index) return etapa;
+         if (i < index || !atraso) return e;
+         return {
+            ...e,
+            dt_dep: addMinutesToIsoDatetime(e.dt_dep, atraso),
+            dt_arr: addMinutesToIsoDatetime(e.dt_arr, atraso),
+         };
+      });
 
       // O estado mantém as etapas sempre ordenadas por decolagem (tabela,
       // "Etapa N", continuidade e referenceEtapa do modal dependem da ordem
@@ -310,9 +328,9 @@ export const useOrdemForm = ({
    // Descartar volta à `ordem` atual, que pode já ser a versão nova do
    // servidor (aviso `serverChanged`): o baseline e a marca de sincronização
    // acompanham, senão o aviso sobra e o form acusa alteração que não existe.
-   const resetForm = () => {
-      lastSyncedOrdemRef.current = ordem;
-      const next = buildInitialState(ordem, isCloning, codigosFunc);
+   const resetForm = (origem = ordem) => {
+      lastSyncedOrdemRef.current = origem;
+      const next = buildInitialState(origem, isCloning, codigosFunc);
       initialRef.current = next;
       setFormData(next.formData);
       setTripulacao(next.tripulacao);
@@ -323,6 +341,13 @@ export const useOrdemForm = ({
       setError(null);
       setFormValidationErrors([]);
       setRecusa("");
+   };
+
+   // Gravou e continua na tela: o form parte do que o servidor devolveu, sem
+   // acusar alteração pendente nem mudança de outro usuário.
+   const aplicarSalva = (salva: OrdemMissaoOut) => {
+      resetForm(salva);
+      setModoLeitura(salva.status !== "rascunho");
    };
 
    const updateCamposEspeciais = (campos: CampoEspecial[]) => {
@@ -493,22 +518,27 @@ export const useOrdemForm = ({
          const apiData = prepareApiData(false);
 
          if (shouldGenerateNew) {
-            await createOrdemMutation.mutateAsync(apiData as OrdemMissaoCreate);
+            const criada = await createOrdemMutation.mutateAsync(
+               apiData as OrdemMissaoCreate
+            );
+            // Segue travado até a tela da criada abrir: outro clique duplicaria
+            onCreated?.(criada.id);
          } else {
-            await updateOrdemMutation.mutateAsync({
-               id: formData.id,
-               data: apiData as OrdemMissaoUpdate,
-            });
+            aplicarSalva(
+               await updateOrdemMutation.mutateAsync({
+                  id: formData.id,
+                  data: apiData as OrdemMissaoUpdate,
+               })
+            );
+            setIsSaving(false);
          }
 
-         onSave();
          return { success: true };
       } catch (err) {
          console.error("Erro ao salvar ordem:", err);
          setError(formatOrdemError(err, "Erro ao salvar ordem de missão"));
-         return { success: false };
-      } finally {
          setIsSaving(false);
+         return { success: false };
       }
    };
 
@@ -569,21 +599,23 @@ export const useOrdemForm = ({
                );
                return { success: false };
             }
+            onCreated?.(created.id);
          } else {
-            await updateOrdemMutation.mutateAsync({
-               id: formData.id,
-               data: apiData as OrdemMissaoUpdate,
-            });
+            aplicarSalva(
+               await updateOrdemMutation.mutateAsync({
+                  id: formData.id,
+                  data: apiData as OrdemMissaoUpdate,
+               })
+            );
+            setIsApproving(false);
          }
 
-         onSave();
          return { success: true };
       } catch (err) {
          console.error("Erro ao elaborar ordem:", err);
          setError(formatOrdemError(err, "Erro ao elaborar ordem de missão"));
-         return { success: false };
-      } finally {
          setIsApproving(false);
+         return { success: false };
       }
    };
 
@@ -595,12 +627,13 @@ export const useOrdemForm = ({
       setError(null);
 
       try {
-         await updateOrdemMutation.mutateAsync({
-            id: formData.id,
-            data: { status: "cancelada" } as OrdemMissaoUpdate,
-         });
+         aplicarSalva(
+            await updateOrdemMutation.mutateAsync({
+               id: formData.id,
+               data: { status: "cancelada" } as OrdemMissaoUpdate,
+            })
+         );
 
-         onSave();
          return { success: true };
       } catch (err) {
          console.error("Erro ao cancelar ordem:", err);

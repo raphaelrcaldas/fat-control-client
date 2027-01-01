@@ -38,7 +38,8 @@ import { PermBased } from "@/app/(home)/hooks/usePermBased";
 
 interface OrdemFormContentProps {
    ordem: OrdemMissaoOut | null;
-   onSave: () => void;
+   /** OM nova ou clonada foi gravada: quem chama leva à tela dela. */
+   onCreated?: (id: number) => void;
    onClose: () => void;
    isNew: boolean;
    isCloning?: boolean;
@@ -57,7 +58,7 @@ type ConfirmAction =
 
 export function OrdemFormContent({
    ordem,
-   onSave,
+   onCreated,
    onClose,
    isNew,
    isCloning = false,
@@ -100,11 +101,11 @@ export function OrdemFormContent({
       ordem,
       isNew,
       isCloning,
-      // Já gravou: se a volta recarregar a página (depois de um F5), o
-      // navegador não pergunta por alterações pendentes
-      onSave: () => {
+      // Já gravou: se a ida à OM criada recarregar a página (depois de um F5),
+      // o navegador não pergunta por alterações pendentes
+      onCreated: (id) => {
          liberarSaida();
-         onSave();
+         onCreated?.(id);
       },
       onDraftCreated,
    });
@@ -201,9 +202,10 @@ export function OrdemFormContent({
                title: "Sucesso",
                message: "Ordem de Missão salva com sucesso",
             });
+            focarConteudoSePerdido();
          }
       },
-      [handleSubmit, pushToast]
+      [handleSubmit, pushToast, focarConteudoSePerdido]
    );
 
    // Valida antes de pedir confirmação: erros aparecem de imediato,
@@ -222,8 +224,9 @@ export function OrdemFormContent({
             title: "Sucesso",
             message: "Ordem de Missão aprovada com sucesso",
          });
+         focarConteudoSePerdido();
       }
-   }, [handleElaborar, pushToast]);
+   }, [handleElaborar, pushToast, focarConteudoSePerdido]);
 
    const handleCancelSubmit = useCallback(() => {
       setConfirmAction("cancel-om");
@@ -238,8 +241,9 @@ export function OrdemFormContent({
             title: "Sucesso",
             message: "Ordem de Missão cancelada com sucesso",
          });
+         focarConteudoSePerdido();
       }
-   }, [handleCancelar, pushToast]);
+   }, [handleCancelar, pushToast, focarConteudoSePerdido]);
 
    // Conteúdo e ação do modal único de confirmação. Só "aprovar" foge do
    // vermelho padrão do ConfirmModal: é uma transição positiva, não
@@ -390,6 +394,8 @@ export function OrdemFormContent({
                <form
                   onSubmit={handleSaveSubmit}
                   id="ordem-form"
+                  // O que fosse digitado durante o envio se perderia na resposta
+                  inert={isSaving || isApproving}
                   className="space-y-4"
                >
                   {/* Aviso: outro usuário alterou esta OM enquanto havia

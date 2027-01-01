@@ -144,9 +144,9 @@ export function EtapaModal({
       });
 
    // Mudou a data da decolagem: o pouso anda os mesmos dias, com a mesma hora.
-   // `base` é a data da decolagem a que o pouso atual se refere. O campo do
-   // pouso só anda ao sair da data ("30/12" é passagem de "30/11"), mas a
-   // validação e o Salvar já usam o pouso ajustado.
+   // `base` é a data da decolagem a que o pouso atual se refere. A tela, a
+   // validação e o Salvar usam o pouso ajustado na hora; ele só é gravado ao
+   // sair da data ("30/12" é passagem de "30/11").
    const [base, setBase] = useState({
       pouso: formData.dt_arr,
       data: dataDecolagem,
@@ -397,7 +397,7 @@ export function EtapaModal({
                               </Field>
                               <DateTimeField
                                  idPrefix="dt_arr"
-                                 date={dataPouso}
+                                 date={extractDate(ajustada.dt_arr || "")}
                                  time={horaPouso}
                                  minDate={dataDecolagem}
                                  focusClass="focus:border-emerald-500 focus:ring-emerald-500"

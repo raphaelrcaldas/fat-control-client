@@ -218,7 +218,12 @@ beforeEach(() => {
    mocks.perms = TODAS;
    mocks.ordem = makeOrdem();
    mocks.createOrdem.mockResolvedValue({ id: 99 });
-   mocks.updateOrdem.mockResolvedValue({});
+   // A API devolve a OM inteira, já com o que foi gravado
+   mocks.updateOrdem.mockImplementation(async ({ data }) => ({
+      ...(mocks.ordem as OrdemMissaoOut),
+      status: data.status,
+      doc_ref: data.doc_ref ?? null,
+   }));
    Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -655,6 +660,67 @@ describe("tripulação", () => {
       fireEvent.click(remover);
       expect(botao("Remover alfa")).toBeNull();
       expect(document.activeElement).toBe(adicionar());
+   });
+});
+
+describe("salvar continua na tela", () => {
+   it("OM aprovada volta à consulta com o dado gravado, sem sair nem avisar", async () => {
+      montar();
+      fireEvent.click(botao("Editar")!);
+      digitar(campo(/Documento Referência/)!, "OFÍCIO 7");
+      fireEvent.click(botao("Salvar")!);
+      await waitFor(() => expect(botao("Editar")).toBeTruthy());
+      expect(screen.getByText("OFÍCIO 7")).toBeTruthy();
+      expect(screen.queryByText(/alterada por outro usuário/)).toBeNull();
+      expect(mocks.push).not.toHaveBeenCalled();
+      expect(mocks.replace).not.toHaveBeenCalled();
+      await waitFor(() =>
+         expect(document.activeElement).not.toBe(document.body)
+      );
+   });
+
+   it("rascunho segue em edição, sem alteração pendente", async () => {
+      mocks.ordem = makeOrdem({ status: "rascunho" });
+      montar();
+      digitar(campo(/Documento Referência/)!, "OFÍCIO 7");
+      fireEvent.click(botao("Salvar")!);
+      await waitFor(() => expect(botao("Descartar alterações")).toBeNull());
+      expect((campo(/Documento Referência/) as HTMLInputElement).value).toBe(
+         "OFÍCIO 7"
+      );
+      expect((botao("Salvar") as HTMLButtonElement).disabled).toBe(true);
+   });
+
+   it("a criada abre na própria tela", async () => {
+      montar(ClonarPage);
+      fireEvent.click(botao("Salvar")!);
+      await waitFor(() =>
+         expect(mocks.replace).toHaveBeenCalledWith("/ops/om/99")
+      );
+      expect(mocks.push).not.toHaveBeenCalled();
+      // Enquanto a outra tela não abre, um segundo clique não cria outra
+      const salvando = botao(/Salvando/)!;
+      expect(salvando.getAttribute("aria-disabled")).toBe("true");
+      fireEvent.click(salvando);
+      expect(mocks.createOrdem).toHaveBeenCalledTimes(1);
+   });
+
+   it("o formulário trava durante o envio e volta se ele falhar", async () => {
+      mocks.ordem = makeOrdem({ status: "rascunho" });
+      let falhar!: (e: Error) => void;
+      mocks.updateOrdem.mockReturnValue(
+         new Promise((_, rejeitar) => (falhar = rejeitar))
+      );
+      montar();
+      digitar(campo(/Documento Referência/)!, "OFÍCIO 7");
+      const form = document.getElementById("ordem-form")!;
+      fireEvent.click(botao("Salvar")!);
+      await waitFor(() => expect(form.hasAttribute("inert")).toBe(true));
+      falhar(new Error("fora do ar"));
+      await waitFor(() => expect(form.hasAttribute("inert")).toBe(false));
+      expect((campo(/Documento Referência/) as HTMLInputElement).value).toBe(
+         "OFÍCIO 7"
+      );
    });
 });
 

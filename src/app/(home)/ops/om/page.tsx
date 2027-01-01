@@ -14,13 +14,12 @@ import {
 } from "@/hooks/useSearchParamsState";
 import { FiltrosOrdem } from "./types";
 import { FiltrosOrdemComponent } from "./components/FiltrosOrdem";
-import { ListaOrdens } from "./components/ListaOrdens";
-import { ListaOrdensSkeleton } from "./components/ListaOrdensSkeleton";
+import { ListaOrdens, ListaOrdensSkeleton } from "./components/ListaOrdens";
 import { useOrdens, useDeleteOrdem } from "@/hooks/queries";
 import { type OrdemMissaoList } from "services/routes/om/ordens";
 import { useAuth } from "@/app/context/auth";
 import { useToast } from "@/app/context/toast";
-import { dateToIso, formatDateForDisplay } from "utils/dateHandler";
+import { formatDateForDisplay, todayUtcIso } from "utils/dateHandler";
 import { formatSaveError } from "utils/apiErrors";
 import { contar } from "utils/plural";
 import { saveOmListUrl } from "./utils/omListUrl";
@@ -35,18 +34,12 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { focarAba, Tabs } from "@/components/ui/tabs";
 
-// Datas default em fuso local: 1º de janeiro do ano corrente até hoje + 30 dias
-const getDefaultDates = () => {
-   const hoje = new Date();
-   const primeiroDiaAno = new Date(hoje.getFullYear(), 0, 1);
-   const trintaDiasAFrente = new Date();
-   trintaDiasAFrente.setDate(hoje.getDate() + 30);
-
-   return {
-      dataInicio: dateToIso(primeiroDiaAno),
-      dataFim: dateToIso(trintaDiasAFrente),
-   };
-};
+// Período default: dos últimos 30 dias em diante, sem data fim. Dia Zulu, como
+// a decolagem que a API compara.
+const getDefaultDates = () => ({
+   dataInicio: todayUtcIso(-30),
+   dataFim: "",
+});
 
 type TabKey = "aprovadas" | "rascunho";
 

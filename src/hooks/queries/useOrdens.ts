@@ -140,7 +140,9 @@ export function useUpdateOrdem() {
    return useMutation({
       mutationFn: ({ id, data }: { id: number; data: OrdemMissaoUpdate }) =>
          updateOrdem(id, data),
-      onSuccess: (_, { id }) => {
+      onSuccess: (ordem, { id }) => {
+         // A tela da OM segue aberta: já mostra a resposta, sem esperar a releitura
+         queryClient.setQueryData(ordemKeys.detail(id), ordem);
          // Invalida o detalhe especifico e todas as listas
          queryClient.invalidateQueries({ queryKey: ordemKeys.detail(id) });
          queryClient.invalidateQueries({ queryKey: ordemKeys.lists() });

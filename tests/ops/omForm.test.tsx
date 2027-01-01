@@ -50,9 +50,7 @@ describe("useOrdemForm — catálogo de funções vazio ou parcial", () => {
       mocks.principais = [];
 
       expect(() =>
-         renderHook(() =>
-            useOrdemForm({ ordem: null, isNew: true, onSave: vi.fn() })
-         )
+         renderHook(() => useOrdemForm({ ordem: null, isNew: true }))
       ).not.toThrow();
    });
 
@@ -64,7 +62,7 @@ describe("useOrdemForm — catálogo de funções vazio ou parcial", () => {
       mocks.principais = [{ cod: "pil" }, { cod: "mc" }];
 
       const { result } = renderHook(() =>
-         useOrdemForm({ ordem: null, isNew: true, onSave: vi.fn() })
+         useOrdemForm({ ordem: null, isNew: true })
       );
 
       expect(result.current.validationErrors.loadmaster).toBe(false);
@@ -155,7 +153,7 @@ describe("useOrdemForm — detecção de alteração e edição de etapas", () =
       const ordem = makeOrdem({ etiquetas: [etiquetaB, etiquetaA] });
 
       const { result } = renderHook(() =>
-         useOrdemForm({ ordem, isNew: false, onSave: vi.fn() })
+         useOrdemForm({ ordem, isNew: false })
       );
       expect(result.current.hasChanges).toBe(false);
 
@@ -177,7 +175,7 @@ describe("useOrdemForm — detecção de alteração e edição de etapas", () =
       const ordem = makeOrdem();
 
       const { result } = renderHook(() =>
-         useOrdemForm({ ordem, isNew: false, onSave: vi.fn() })
+         useOrdemForm({ ordem, isNew: false })
       );
 
       const etapaB = {
@@ -201,7 +199,7 @@ describe("useOrdemForm — detecção de alteração e edição de etapas", () =
       const ordem = makeOrdem();
 
       const { result } = renderHook(() =>
-         useOrdemForm({ ordem, isNew: false, onSave: vi.fn() })
+         useOrdemForm({ ordem, isNew: false })
       );
 
       const etapaA = { ...result.current.formData.etapas[0], dest: "SBCF" };
@@ -212,6 +210,65 @@ describe("useOrdemForm — detecção de alteração e edição de etapas", () =
       const etapas = result.current.formData.etapas;
       expect(etapas.map((e) => e.id)).toEqual([1, 2]);
       expect(etapas[1].origem).toBe("SBCF");
+   });
+
+   describe("atraso encadeia as etapas seguintes", () => {
+      const tres = () =>
+         makeOrdem({
+            etapas: [
+               ["SBGL", "SBBR", "2026-12-31T10:00:00Z", "2026-12-31T11:00:00Z"],
+               ["SBBR", "SBSP", "2026-12-31T14:00:00Z", "2026-12-31T15:00:00Z"],
+               ["SBSP", "SBGL", "2026-12-31T23:00:00Z", "2027-01-01T00:30:00Z"],
+            ].map(([o, d, dep, arr], i) => makeEtapa(i + 1, o, d, dep, arr)),
+         });
+      const editar = (index: number, dep: string, arr: string) => {
+         mocks.principais = [{ cod: "pil" }];
+         const ordem = tres();
+         const { result } = renderHook(() =>
+            useOrdemForm({ ordem, isNew: false })
+         );
+         act(() =>
+            result.current.updateEtapa(index, {
+               ...result.current.formData.etapas[index],
+               dt_dep: dep,
+               dt_arr: arr,
+            })
+         );
+         return result.current.formData.etapas.map((e) => [
+            e.id,
+            e.dt_dep,
+            e.dt_arr,
+         ]);
+      };
+
+      it("um dia na primeira leva as outras um dia, na mesma ordem", () => {
+         expect(
+            editar(0, "2027-01-01T10:00:00Z", "2027-01-01T11:00:00Z")
+         ).toEqual([
+            [1, "2027-01-01T10:00:00Z", "2027-01-01T11:00:00Z"],
+            [2, "2027-01-01T14:00:00Z", "2027-01-01T15:00:00Z"],
+            [3, "2027-01-01T23:00:00Z", "2027-01-02T00:30:00Z"],
+         ]);
+      });
+
+      it("atraso na do meio não mexe na anterior; só o pouso conta", () => {
+         expect(
+            editar(1, "2026-12-31T14:00:00Z", "2026-12-31T15:40:00Z")
+         ).toEqual([
+            [1, "2026-12-31T10:00:00Z", "2026-12-31T11:00:00Z"],
+            [2, "2026-12-31T14:00:00Z", "2026-12-31T15:40:00Z"],
+            [3, "2026-12-31T23:40:00Z", "2027-01-01T01:10:00Z"],
+         ]);
+      });
+
+      it("adiantar não puxa as outras", () => {
+         expect(
+            editar(0, "2026-12-30T10:00:00Z", "2026-12-30T11:00:00Z").slice(1)
+         ).toEqual([
+            [2, "2026-12-31T14:00:00Z", "2026-12-31T15:00:00Z"],
+            [3, "2026-12-31T23:00:00Z", "2027-01-01T00:30:00Z"],
+         ]);
+      });
    });
 });
 
@@ -228,7 +285,6 @@ describe("useOrdemForm — permissão de edição", () => {
                ordem: p.ordem,
                isNew: props.isNew ?? false,
                isCloning: props.isCloning,
-               onSave: vi.fn(),
             }),
          { initialProps: { ordem: props.isNew ? null : makeOrdem() } }
       ).result;
@@ -265,7 +321,6 @@ describe("useOrdemForm — trava de salvamento", () => {
          useOrdemForm({
             ordem,
             isNew: props.isNew ?? false,
-            onSave: vi.fn(),
          })
       );
       await act(async () => {

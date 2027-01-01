@@ -23,7 +23,7 @@ import { formatNaiveDateTime } from "utils/dateHandler";
 import { HiDocumentText } from "react-icons/hi2";
 import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
 import { getSituacaoConfig, nomeMilitar, SELO } from "./useSituacaoConfig";
-import { useAbrirMissao } from "./useAbrirMissao";
+import { useLinhaLink } from "@/hooks/useLinhaLink";
 
 interface TableMissionProps {
    missoes: Missao[];
@@ -70,7 +70,7 @@ const TableMissionRow = memo(function TableMissionRow({
 }: {
    missao: Missao;
 }) {
-   const { linkRef, abrir } = useAbrirMissao();
+   const { linkRef, abrir } = useLinhaLink();
 
    const etiquetas = missao.etiquetas || [];
    const users = missao.users || [];

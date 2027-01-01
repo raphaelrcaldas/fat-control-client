@@ -20,8 +20,13 @@ import {
 vi.mock("next/navigation", async () =>
    (await import("../helpers/navegacaoPendente")).moduloNavegacao("/ops/om")
 );
+interface ParamsOrdens {
+   status?: string[];
+   data_inicio?: string;
+   data_fim?: string;
+}
 const { etiquetas, aprovadas } = vi.hoisted(() => ({
-   aprovadas: { placeholder: false, total: 0 },
+   aprovadas: { placeholder: false, total: 0, params: {} as ParamsOrdens },
    etiquetas: {
       data: [] as { id: number; nome: string; cor: string }[],
    },
@@ -29,17 +34,20 @@ const { etiquetas, aprovadas } = vi.hoisted(() => ({
 vi.mock("@/hooks/queries", () => ({
    useEtiquetas: () => etiquetas,
    // A consulta das aprovadas segue `aprovadas`; a dos rascunhos, não.
-   useOrdens: (params: { status?: string[] }) => ({
-      data: {
-         items: [],
-         total: params.status?.[0] === "rascunho" ? 0 : aprovadas.total,
-         pages: 0,
-      },
-      isLoading: false,
-      isError: false,
-      isPlaceholderData:
-         params.status?.[0] === "rascunho" ? false : aprovadas.placeholder,
-   }),
+   useOrdens: (params: ParamsOrdens) => {
+      if (params.status?.[0] !== "rascunho") aprovadas.params = params;
+      return {
+         data: {
+            items: [],
+            total: params.status?.[0] === "rascunho" ? 0 : aprovadas.total,
+            pages: 0,
+         },
+         isLoading: false,
+         isError: false,
+         isPlaceholderData:
+            params.status?.[0] === "rascunho" ? false : aprovadas.placeholder,
+      };
+   },
    useDeleteOrdem: () => ({ mutate: vi.fn() }),
 }));
 vi.mock("@/app/context/auth", () => ({ useAuth: () => ({ activeOrg: null }) }));
@@ -49,9 +57,11 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
 }));
 vi.mock("@/app/(home)/ops/om/components/ListaOrdens", () => ({
    ListaOrdens: () => null,
+   ListaOrdensSkeleton: () => <p>Carregando ordens de missão…</p>,
 }));
 
 import OrdensMissao from "@/app/(home)/ops/om/page";
+import { formatDateFull, todayUtcIso } from "utils/dateHandler";
 
 /** Largura da janela: `false` é abaixo de `lg`, com os filtros em painel. */
 let largo = true;
@@ -290,8 +300,8 @@ describe("ops/om — busca de texto e Limpar com a navegação pendente", () => 
       expect(screen.queryByText("Aprovada")).toBeNull();
       // O clique fora fechou o balão.
       await clicar(periodo());
-      expect(inicio().value).toBe(`${new Date().getFullYear()}-01-01`);
-      expect(fim().value).not.toBe("2026-11-20");
+      expect(inicio().value).toBe(todayUtcIso(-30));
+      expect(fim().value).toBe("");
       expect(escritas).toEqual(["/ops/om"]);
 
       await comitarEAguardar();
@@ -329,6 +339,29 @@ describe("ops/om — estado vazio depois do commit do 'Limpar'", () => {
          </QueryClientProvider>
       );
       expect(screen.queryByText("Carregando ordens de missão…")).toBeNull();
+   });
+});
+
+describe("ops/om — período padrão", () => {
+   it("abre nos últimos 30 dias em diante, sem data fim na consulta", () => {
+      montar();
+      const de = todayUtcIso(-30);
+      expect(periodo().textContent).toBe(`A partir de ${formatDateFull(de)}`);
+      expect(aprovadas.params.data_inicio).toBe(de);
+      expect(aprovadas.params.data_fim).toBeUndefined();
+      expect(screen.queryByText("Limpar filtros")).toBeNull();
+   });
+
+   it("esvaziar o 'Até' volta ao período sem fim", async () => {
+      reiniciar("fim=2099-11-20");
+      abrir();
+      await mudar(fim(), "");
+      await comitarEAguardar();
+
+      expect(consulta(escritas.at(-1)!).has("fim")).toBe(false);
+      expect(fim().value).toBe("");
+      expect(aprovadas.params.data_fim).toBeUndefined();
+      expect(inicio().max).toBe("9999-12-31");
    });
 });
 

@@ -81,12 +81,5 @@ export default function OrdemDetailPage() {
       );
    }
 
-   return (
-      <OrdemFormContent
-         ordem={ordem}
-         onSave={voltar}
-         onClose={voltar}
-         isNew={false}
-      />
-   );
+   return <OrdemFormContent ordem={ordem} onClose={voltar} isNew={false} />;
 }

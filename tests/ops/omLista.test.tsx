@@ -56,9 +56,12 @@ const rascunho = {
    etapas: [],
 };
 
+let largo = true;
+
 beforeEach(() => {
+   largo = true;
    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
+      matches: largo,
       addEventListener: () => {},
       removeEventListener: () => {},
    }));
@@ -75,32 +78,66 @@ afterEach(() => {
 });
 
 const botao = (name: string) => screen.getByRole("button", { name });
-/** A linha que só existe abaixo de `md`. */
-const linhaDoCelular = () =>
-   document.querySelector<HTMLElement>(".md\\:hidden");
+describe("ops/om — lista", () => {
+   it.each([
+      ["tabela", true],
+      ["bloco do celular", false],
+   ])(
+      "%s: abre a ordem, clona e mostra a descrição inteira no title",
+      (_, l) => {
+         largo = l;
+         render(<OrdensMissao />);
+         expect(screen.queryAllByRole("table")).toHaveLength(l ? 1 : 0);
+         expect(
+            screen
+               .getByRole("link", {
+                  name: "Abrir ordem de missão AUTO — status Rascunho",
+               })
+               .getAttribute("href")
+         ).toBe("/ops/om/5");
+         expect(
+            screen
+               .getByRole("link", { name: "Clonar ordem AUTO" })
+               .getAttribute("href")
+         ).toBe("/ops/om/5/clonar");
+         expect(screen.getByText("APOIO PROANTAR").title).toBe(
+            "APOIO PROANTAR"
+         );
+         expect(screen.getByText("Alfa")).toBeTruthy();
+      }
+   );
 
-describe("ops/om — cartão", () => {
-   it("no celular, a segunda linha traz a descrição (com title) e as etiquetas", () => {
+   it("a rota traz uma linha por dia, com a data em texto", () => {
+      const etapa = (dia: string, origem: string, dest: string) => ({
+         dt_dep: `2026-12-${dia}T10:00:00Z`,
+         origem,
+         dest,
+      });
+      mocks.dados.items = [
+         {
+            ...rascunho,
+            etapas: [
+               etapa("30", "SBGL", "SBBR"),
+               etapa("30", "SBBR", "SBSP"),
+               etapa("31", "SBSP", "SBGL"),
+            ],
+         },
+      ];
       render(<OrdensMissao />);
-      const linha = within(linhaDoCelular()!);
-      expect(linha.getByText("APOIO PROANTAR").title).toBe("APOIO PROANTAR");
-      expect(linha.getByText("Alfa")).toBeTruthy();
-      expect(
-         screen.getByRole("link", {
-            name: "Abrir ordem de missão AUTO — status Rascunho",
-         })
-      ).toBeTruthy();
-      expect(
-         screen
-            .getByRole("link", { name: "Clonar ordem AUTO" })
-            .getAttribute("href")
-      ).toBe("/ops/om/5/clonar");
+      const dia = (data: string) => screen.getByText(data).parentElement;
+      expect(dia("30/12")?.textContent).toBe("30/12SBGL SBBR SBSP");
+      expect(dia("31/12")?.textContent).toBe("31/12SBSP SBGL");
    });
 
-   it("sem descrição nem etiqueta, não há segunda linha", () => {
-      mocks.dados.items = [{ ...rascunho, tipo: null, etiquetas: [] }];
+   it("clicar na linha segue o link; nos botões, não", () => {
       render(<OrdensMissao />);
-      expect(linhaDoCelular()).toBeNull();
+      const link = screen.getByRole("link", { name: /^Abrir ordem/ });
+      const seguiu = vi.fn((e: Event) => e.preventDefault());
+      link.addEventListener("click", seguiu);
+      fireEvent.click(screen.getByText("APOIO PROANTAR"));
+      expect(seguiu).toHaveBeenCalledTimes(1);
+      fireEvent.click(botao("Excluir rascunho AUTO"));
+      expect(seguiu).toHaveBeenCalledTimes(1);
    });
 
    it("vazio sem filtro oferece criar, só para quem pode", () => {

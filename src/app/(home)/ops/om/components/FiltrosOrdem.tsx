@@ -67,10 +67,11 @@ export function FiltrosOrdemComponent({
       filtros.dataInicio > filtros.dataFim;
 
    // O campo de data só entrega data completa e válida (ver
-   // `DateFilterInput`): "" e anos parciais da digitação nunca chegam à URL,
-   // onde virariam o default.
+   // `DateFilterInput`): anos parciais da digitação nunca chegam à URL.
    const commitData = (campo: "dataInicio" | "dataFim", valor: string) => {
-      if (!isDataIsoValida(valor)) return false;
+      // Só o fim pode ficar vazio: período sem data fim.
+      const semFim = campo === "dataFim" && valor === "";
+      if (!semFim && !isDataIsoValida(valor)) return false;
       onFiltrosChange({ [campo]: valor });
       return true;
    };
@@ -129,8 +130,9 @@ export function FiltrosOrdemComponent({
                   id={id}
                   value={filtros[campo]}
                   min={campo === "dataFim" ? filtros.dataInicio : undefined}
-                  max={campo === "dataInicio" ? filtros.dataFim : undefined}
+                  max={(campo === "dataInicio" && filtros.dataFim) || undefined}
                   invalid={intervaloInvalido}
+                  limpavel={campo === "dataFim"}
                   onCommit={(valor) => commitData(campo, valor)}
                />
             </label>
@@ -154,7 +156,10 @@ export function FiltrosOrdemComponent({
       />
    );
 
-   const periodo = `${formatDateFull(filtros.dataInicio)} a ${formatDateFull(filtros.dataFim)}`;
+   const de = formatDateFull(filtros.dataInicio);
+   const periodo = filtros.dataFim
+      ? `${de} a ${formatDateFull(filtros.dataFim)}`
+      : `A partir de ${de}`;
 
    return (
       <ListFilters

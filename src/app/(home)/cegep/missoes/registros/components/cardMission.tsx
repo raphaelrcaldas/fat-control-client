@@ -6,14 +6,14 @@ import { Missao } from "services/routes/cegep/missoes";
 import { EtiquetaChip } from "@/components/etiqueta/EtiquetaChip";
 import { formatNaiveDateTime, formatDayMonthShort } from "utils/dateHandler";
 import { MissionMilitar } from "./missionDetail/militar/missionMilitar";
-import { useAbrirMissao } from "./useAbrirMissao";
+import { useLinhaLink } from "@/hooks/useLinhaLink";
 
 export const CardMission = memo(function CardMission({
    missao,
 }: {
    missao: Missao;
 }) {
-   const { linkRef, abrir } = useAbrirMissao();
+   const { linkRef, abrir } = useLinhaLink();
    const etiquetas = missao.etiquetas || [];
    const om = missao.tipo_doc === "om";
 

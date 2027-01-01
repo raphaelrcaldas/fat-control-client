@@ -223,12 +223,13 @@ describe("sugestão de rota que chega tarde", () => {
    });
 
    it.each(["blur", "Enter"])(
-      "as datas parciais da digitação não mexem no pouso (%s)",
+      "as datas parciais da digitação não se acumulam no pouso (%s)",
       (saida) => {
          montar(anterior);
          for (const parcial of ["", "0002-10-30", "2026-12-30", "2026-09-30"])
             digitar("dt_dep_date", parcial);
-         expect(campo("dt_arr_date").value).toBe("2026-10-02");
+         // A tela acompanha na hora, sempre a partir da data de origem
+         expect(campo("dt_arr_date").value).toBe("2026-09-30");
          if (saida === "blur") fireEvent.blur(campo("dt_dep_date"));
          else fireEvent.keyDown(campo("dt_dep_date"), { key: "Enter" });
          expect(campo("dt_arr_date").value).toBe("2026-09-30");
@@ -304,7 +305,7 @@ describe("sugestão de rota que chega tarde", () => {
    ])("salvar sem sair da data %s já leva o pouso ajustado", (dep, arr) => {
       const { onSave } = montar(anterior);
       digitar("dt_dep_date", dep);
-      expect(campo("dt_arr_date").value).toBe("2026-10-02");
+      expect(campo("dt_arr_date").value).toBe(arr.slice(0, 10));
       expect(screen.queryByText(/deve ser anterior/)).toBeNull();
       const salvar = screen.getByRole<HTMLButtonElement>("button", {
          name: "Salvar",

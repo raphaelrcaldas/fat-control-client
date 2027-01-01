@@ -147,7 +147,7 @@ beforeEach(() => {
       tripulacao: [],
       etiquetas: [],
    } as unknown as OrdemMissaoOut;
-   mocks.updateOrdem.mockResolvedValue({});
+   mocks.updateOrdem.mockResolvedValue(mocks.ordem);
    mocks.criarEtiqueta.mockResolvedValue({});
    mocks.editarEtiqueta.mockResolvedValue({});
    mocks.excluirEtiqueta.mockResolvedValue({});
@@ -249,6 +249,18 @@ describe("janela da etapa", () => {
          await focoEm("Editar etapa 1");
       }
    );
+
+   it("escolher a data da decolagem leva o pouso na hora, sem sair do campo", () => {
+      montar();
+      fireEvent.click(botao("Editar etapa 1")!);
+      const datas = screen.getAllByLabelText(/^Data/) as HTMLInputElement[];
+      datas[0].focus();
+      fireEvent.change(datas[0], { target: { value: "2026-09-12" } });
+      expect(datas[1].value).toBe("2026-09-12");
+      // Data de passagem não acumula
+      fireEvent.change(datas[0], { target: { value: "2026-09-11" } });
+      expect(datas[1].value).toBe("2026-09-11");
+   });
 
    it("enviar a janela salva a etapa sem enviar a OM", () => {
       montar();
