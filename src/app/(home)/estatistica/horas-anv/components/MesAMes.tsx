@@ -57,8 +57,9 @@ export function MesAMes({
       total_tvoo,
       total_pousos,
    };
+   // Dia Zulu, como a data da etapa.
    const hoje = new Date();
-   const mesAtual = ano_ref === hoje.getFullYear() ? hoje.getMonth() : -1;
+   const mesAtual = ano_ref === hoje.getUTCFullYear() ? hoje.getUTCMonth() : -1;
 
    return (
       <SecaoCard titulo="Mês a mês">

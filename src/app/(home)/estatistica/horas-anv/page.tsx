@@ -18,7 +18,7 @@ import { useHorasAnv } from "@/hooks/queries";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { cn } from "@/lib/utils";
 import { MESES_ABREV, minutesToTime } from "@/../utils/dateHandler";
-import { getYearOptions } from "@/../utils/years";
+import { anoZulu, getYearOptions } from "@/../utils/years";
 import type { AnvHorasResponse } from "services/routes/estatistica/horasAnv";
 import { Resumo, type Total } from "../components/Resumo";
 import { num } from "../utils";
@@ -26,7 +26,7 @@ import { Esqueleto } from "./components/Esqueleto";
 import { MesAMes } from "./components/MesAMes";
 
 /** Totais do ano. Sem `dados`, os itens esperam a carga. */
-function totaisDoAno(dados?: AnvHorasResponse): Total[] {
+function totaisDoAno(dados?: AnvHorasResponse, anoAnterior = false): Total[] {
    const tvoos = dados?.total_meses.map((m) => m.tvoo) ?? [];
    const maior = Math.max(...tvoos, 0);
    const pico = maior ? MESES_ABREV[tvoos.indexOf(maior)] : "";
@@ -49,7 +49,10 @@ function totaisDoAno(dados?: AnvHorasResponse): Total[] {
          icon: TbPlane,
          label: "Aeronaves",
          valor: voaram && num(voaram.length),
-         unidade: dados && `de ${dados.items.length} voaram`,
+         // Num ano anterior a lista só tem quem voou: "de N" repetiria o número.
+         unidade:
+            dados &&
+            (anoAnterior ? "voaram" : `de ${dados.items.length} voaram`),
       },
       {
          icon: TbCalendarStats,
@@ -61,9 +64,11 @@ function totaisDoAno(dados?: AnvHorasResponse): Total[] {
 }
 
 export default function HorasAnvPage() {
-   const [ano, setAno] = useState(() => new Date().getFullYear());
+   const [ano, setAno] = useState(anoZulu);
    const { data, isPending, isFetching, error, refetch } = useHorasAnv(ano);
    const celular = useAbaixoDe("sm");
+   // Segue o ano dos dados EXIBIDOS, não o do seletor.
+   const anoAnterior = (data?.ano_ref ?? ano) < anoZulu();
 
    return (
       <div className="space-y-2">
@@ -82,7 +87,7 @@ export default function HorasAnvPage() {
                      value={ano}
                      onChange={(e) => setAno(Number(e.target.value))}
                   >
-                     {getYearOptions().map((a) => (
+                     {getYearOptions({ anoAtual: anoZulu() }).map((a) => (
                         <option key={a} value={a}>
                            {a}
                         </option>
@@ -120,12 +125,20 @@ export default function HorasAnvPage() {
                {data.items.length === 0 ? (
                   <EmptyState
                      icon={TbPlaneInflight}
-                     title="Nenhuma aeronave na frota"
-                     description="A organização não tem aeronaves ativas para exibir."
+                     title={
+                        anoAnterior
+                           ? `Nenhuma aeronave voou em ${data.ano_ref}`
+                           : "Nenhuma aeronave na frota"
+                     }
+                     description={
+                        anoAnterior
+                           ? "Não há voo com esforço aéreo lançado nesse ano."
+                           : "A organização não tem aeronaves ativas para exibir."
+                     }
                   />
                ) : (
                   <>
-                     <Resumo itens={totaisDoAno(data)} />
+                     <Resumo itens={totaisDoAno(data, anoAnterior)} />
                      <MesAMes dados={data} />
                   </>
                )}
