@@ -4,6 +4,7 @@ import { useFuncoes } from "@/hooks/queries/useFuncoes";
 import { useSebo } from "@/hooks/queries/useSebo";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
+import { anoZulu } from "@/../utils/years";
 import { defaultInfoCols, type InfoColumn } from "../constants";
 
 /** Estado dos filtros (persistido + ano) e a consulta que eles pedem. A API já
@@ -26,7 +27,7 @@ export function useSeboFilters() {
       "estatistica.seboFunc",
       "mc"
    );
-   const [ano, setAno] = useState(() => new Date().getFullYear());
+   const [ano, setAno] = useState(anoZulu);
 
    // Função esporádica não entra no Pau de Sebo. Se a guardada não está entre as
    // principais, vale a primeira; sem catálogo (falha), ela segue valendo.
@@ -87,7 +88,7 @@ export function useSeboFilters() {
    // mostra só o último voo daquele ano e as horas. O modo segue o ano dos
    // dados EXIBIDOS, não o do seletor. O ano corrente é lido no render para
    // acompanhar a virada do ano com a aba aberta.
-   const anoAnterior = (data?.ano ?? ano) < new Date().getFullYear();
+   const anoAnterior = (data?.ano ?? ano) < anoZulu();
 
    const limpar = () => {
       setOpIn(true);

@@ -283,6 +283,21 @@ describe("Sebo — comportamento da página", () => {
       ).not.toBeNull();
       expect(screen.getByRole("group", { name: "Cartões" })).not.toBeNull();
    });
+   it("às 21h de 31/12 em Brasília já abre no ano novo, que é o do dia Zulu", async () => {
+      vi.stubEnv("TZ", "America/Sao_Paulo");
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2027-01-01T00:36:00Z"));
+      expect(new Date().getFullYear()).toBe(2026);
+      mocks.getSebo.mockResolvedValue([trip]);
+      renderPage();
+
+      const ano = (await screen.findByLabelText("Ano")) as HTMLSelectElement;
+      expect(ano.value).toBe("2027");
+      expect([...ano.options].map((o) => o.value)).toEqual(["2027", "2026"]);
+      expect(await screen.findByText(/DSV: dias sem voar/)).toBeTruthy();
+      expect(mocks.getSebo.mock.calls[0][0]).toMatchObject({ ano: 2027 });
+      vi.unstubAllEnvs();
+   });
    it("só troca para o modo de ano anterior quando os dados daquele ano chegam", async () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date(2027, 2, 10, 12));

@@ -9,7 +9,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useAbaixoDe } from "@/hooks/useAbaixoDe";
 import { cn } from "@/lib/utils";
-import { getYearOptions } from "@/../utils/years";
+import { anoZulu, getYearOptions } from "@/../utils/years";
 import { Filtros } from "./components/Filtros";
 import { Estatisticas, SeboChart } from "./components/SeboChart";
 import { SeboSkeleton } from "./components/SeboSkeleton";
@@ -49,7 +49,7 @@ export default function SeboPage() {
                      value={f.ano}
                      onChange={(e) => f.setAno(Number(e.target.value))}
                   >
-                     {getYearOptions().map((ano) => (
+                     {getYearOptions({ anoAtual: anoZulu() }).map((ano) => (
                         <option key={ano} value={ano}>
                            {ano}
                         </option>
