@@ -70,7 +70,7 @@ describe("troca de senha: rede pendurada", () => {
 
       expect(push).toHaveBeenCalledTimes(1);
       expect(push.mock.calls[0][0].message).toBe(
-         "O servidor demorou a responder e a senha pode já ter sido alterada. Salve novamente para confirmar."
+         "O servidor demorou a responder e a senha pode já ter sido alterada. Volte ao login e entre com a nova senha; se não funcionar, use a anterior."
       );
       screen.getByRole("button", { name: "Salvar e entrar" });
       expect(

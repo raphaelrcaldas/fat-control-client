@@ -187,7 +187,7 @@ export function ChangePassword({
             message:
                // Estouro do prazo: o pedido pode ter chegado ao servidor.
                err?.name === "TimeoutError"
-                  ? "O servidor demorou a responder e a senha pode já ter sido alterada. Salve novamente para confirmar."
+                  ? "O servidor demorou a responder e a senha pode já ter sido alterada. Volte ao login e entre com a nova senha; se não funcionar, use a anterior."
                   : err?.message || "Erro ao alterar senha. Tente novamente.",
             type: "error",
          });
