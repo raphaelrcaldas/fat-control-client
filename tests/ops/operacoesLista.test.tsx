@@ -325,6 +325,7 @@ describe("cadastro de operação", () => {
    it("cria com o corpo completo e não envia duas vezes", async () => {
       await abrir();
       await preencher();
+      digitar("Valor para diárias", "1500050");
       await act(async () => {
          fireEvent.click(botao("Criar"));
          fireEvent.click(botao(/Criar|Salvando/));
@@ -340,6 +341,7 @@ describe("cadastro de operação", () => {
          data_fim: "2026-03-12",
          documento_referencia: null,
          obs: null,
+         valor_diarias: 15000.5,
       });
       expect(m.toast).toHaveBeenCalledWith({
          message: "Operação criada",
@@ -373,10 +375,14 @@ describe("cadastro de operação", () => {
       const editing = {
          ...operacao(3, "REVO-CA"),
          obs: "antiga",
+         valor_diarias: 1234.56,
       } as unknown as OperacaoDetail;
       montar(<OperacaoFormModal editing={editing} onClose={() => {}} />);
       expect(screen.getByText("Editar operação Nº 003")).toBeTruthy();
       expect(botao("Salvar").disabled).toBe(true);
+      const valor =
+         screen.getByLabelText<HTMLInputElement>("Valor para diárias");
+      expect(valor.value).toBe("1.234,56");
       digitar("Observações", "");
       digitar("Término", `${ANO}-03-25`);
       await clicar("Salvar");

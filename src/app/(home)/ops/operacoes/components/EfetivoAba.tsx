@@ -107,7 +107,8 @@ export function EfetivoAba({
    onFiltros,
    ordem,
    onOrdenar,
-   podeGravar,
+   podeAssociar,
+   podeEditar,
    podeRemover,
 }: {
    op: OperacaoDetail;
@@ -116,7 +117,8 @@ export function EfetivoAba({
    onFiltros: (filtros: FiltrosEfetivo) => void;
    ordem: SortConfig<SortKey>;
    onOrdenar: (key: SortKey) => void;
-   podeGravar: boolean;
+   podeAssociar: boolean;
+   podeEditar: boolean;
    podeRemover: boolean;
 }) {
    const { data: pessoal, isError, isFetching, error, refetch } = consulta;
@@ -182,13 +184,13 @@ export function EfetivoAba({
       setJanela({ editing });
    };
    const lapis = (p: OperacaoPessoalOut) =>
-      (podeGravar || podeRemover) && (
+      (podeEditar || podeRemover) && (
          <Button
             variant="outline"
             size="xs"
             className="w-8 px-0"
-            title={podeGravar ? "Editar período" : "Abrir período"}
-            aria-label={`${podeGravar ? "Editar" : "Abrir"} ${nomeDoMilitar(p.user)}, ${periodo(p)}`}
+            title={podeEditar ? "Editar período" : "Abrir período"}
+            aria-label={`${podeEditar ? "Editar" : "Abrir"} ${nomeDoMilitar(p.user)}, ${periodo(p)}`}
             onClick={() => abrir(p)}
          >
             <HiPencil aria-hidden />
@@ -246,7 +248,7 @@ export function EfetivoAba({
             onClear={limpar}
             resultado={`Ver ${contar(visiveis, ["militar", "militares"])}`}
             acao={
-               podeGravar && (
+               podeAssociar && (
                   <HeaderAction
                      icon={HiPlus}
                      label="Associar militar"
@@ -476,7 +478,7 @@ export function EfetivoAba({
             <PessoalFormModal
                op={op}
                editing={janela.editing}
-               podeGravar={podeGravar}
+               podeGravar={janela.editing ? podeEditar : podeAssociar}
                podeRemover={podeRemover}
                onRemovido={() => (removeu.current = true)}
                onClose={() => {

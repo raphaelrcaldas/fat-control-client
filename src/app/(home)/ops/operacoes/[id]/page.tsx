@@ -33,11 +33,11 @@ import { OperacaoDetailSkeleton } from "../components/OperacaoDetailSkeleton";
 import { OperacaoFormModal } from "../components/OperacaoFormModal";
 import { STATUS_BADGE, STATUS_LABEL } from "../components/operacaoUi";
 import { agruparPessoal, type SortKey } from "../components/pessoalAgrupado";
+import { RedopAba } from "../components/RedopAba";
 import { ResumoAba } from "../components/ResumoAba";
 import { SeboAba, type FiltrosSebo } from "../components/SeboAba";
 
-const ABAS = ["resumo", "etapas", "efetivo", "sebo"] as const;
-type Aba = (typeof ABAS)[number];
+type Aba = "resumo" | "redop" | "etapas" | "efetivo" | "sebo";
 
 export default function OperacaoDetailPage() {
    const opId = Number(useParams<{ id: string }>().id);
@@ -50,10 +50,17 @@ export default function OperacaoDetailPage() {
       refetch,
    } = useOperacao(opId);
    const etapas = useOperacaoEtapas(opId);
-   const pessoal = usePessoal(opId);
    const excluir = useDeleteOperacao();
    const { push } = useToast();
    const { hasPerm } = usePermBased();
+   const podeVer: Record<Aba, boolean> = {
+      resumo: true,
+      redop: hasPerm("ops.operacoes.redop", "view"),
+      etapas: true,
+      efetivo: hasPerm("ops.operacoes.militar", "view"),
+      sebo: hasPerm("ops.operacoes.sebo", "view"),
+   };
+   const pessoal = usePessoal(opId, podeVer.efetivo);
    const compacto = useAbaixoDe("sm");
 
    const [janela, setJanela] = useState<"editar" | "excluir" | "etapas" | null>(
@@ -76,6 +83,7 @@ export default function OperacaoDetailPage() {
       func: "",
       opersFora: [],
    });
+   const [dataRedop, setDataRedop] = useState<string | null>(null);
    const { sortConfig, requestSort } = useSortConfig<SortKey>({
       key: "militar",
       direction: "asc",
@@ -85,7 +93,7 @@ export default function OperacaoDetailPage() {
    const { searchParams, setParams } = useSearchParamsUpdater();
    const daUrl = searchParams.get("tab") as Aba;
    const [aba, abrirAba] = useEscolhaDaUrl<Aba>(
-      ABAS.includes(daUrl) ? daUrl : "resumo",
+      podeVer[daUrl] === true ? daUrl : "resumo",
       (key) =>
          setParams({ tab: key === "resumo" ? undefined : key }, { push: true })
    );
@@ -115,7 +123,7 @@ export default function OperacaoDetailPage() {
    }
 
    const militares = pessoal.data && agruparPessoal(pessoal.data).length;
-   const podeEditar = hasPerm("ops.operacoes", "create");
+   const podeEditar = hasPerm("ops.operacoes", "update");
 
    const acoes: MenuAction[] = [];
    // No celular o Editar não cabe ao lado do nome.
@@ -231,6 +239,7 @@ export default function OperacaoDetailPage() {
                            )}
                            <ResumoAba
                               op={op}
+                              comEfetivo={podeVer.efetivo}
                               efetivo={militares}
                               efetivoCarregando={pessoal.isLoading}
                               onVerSebo={() => {
@@ -242,6 +251,22 @@ export default function OperacaoDetailPage() {
                         </>
                      ),
                   },
+                  ...(podeVer.redop
+                     ? [
+                          {
+                             key: "redop" as const,
+                             label: "REDOP",
+                             content: (
+                                <RedopAba
+                                   op={op}
+                                   data={dataRedop}
+                                   onData={setDataRedop}
+                                   podeGravarHora={podeEditar}
+                                />
+                             ),
+                          },
+                       ]
+                     : []),
                   {
                      key: "etapas",
                      label: comTotal("Etapas", etapas.data?.length),
@@ -263,39 +288,51 @@ export default function OperacaoDetailPage() {
                         />
                      ),
                   },
-                  {
-                     key: "efetivo",
-                     label: comTotal("Efetivo", militares),
-                     content: (
-                        <EfetivoAba
-                           op={op}
-                           consulta={pessoal}
-                           filtros={filtrosEfetivo}
-                           onFiltros={setFiltrosEfetivo}
-                           ordem={sortConfig}
-                           onOrdenar={requestSort}
-                           podeGravar={hasPerm(
-                              "ops.operacoes.militar",
-                              "create"
-                           )}
-                           podeRemover={hasPerm(
-                              "ops.operacoes.militar",
-                              "delete"
-                           )}
-                        />
-                     ),
-                  },
-                  {
-                     key: "sebo",
-                     label: comTotal("Pau de sebo", op.sebo.length),
-                     content: (
-                        <SeboAba
-                           sebo={op.sebo_funcoes}
-                           filtros={filtrosSebo}
-                           onFiltros={setFiltrosSebo}
-                        />
-                     ),
-                  },
+                  ...(podeVer.efetivo
+                     ? [
+                          {
+                             key: "efetivo" as const,
+                             label: comTotal("Efetivo", militares),
+                             content: (
+                                <EfetivoAba
+                                   op={op}
+                                   consulta={pessoal}
+                                   filtros={filtrosEfetivo}
+                                   onFiltros={setFiltrosEfetivo}
+                                   ordem={sortConfig}
+                                   onOrdenar={requestSort}
+                                   podeAssociar={hasPerm(
+                                      "ops.operacoes.militar",
+                                      "create"
+                                   )}
+                                   podeEditar={hasPerm(
+                                      "ops.operacoes.militar",
+                                      "update"
+                                   )}
+                                   podeRemover={hasPerm(
+                                      "ops.operacoes.militar",
+                                      "delete"
+                                   )}
+                                />
+                             ),
+                          },
+                       ]
+                     : []),
+                  ...(podeVer.sebo
+                     ? [
+                          {
+                             key: "sebo" as const,
+                             label: comTotal("Pau de sebo", op.sebo?.length),
+                             content: (
+                                <SeboAba
+                                   sebo={op.sebo_funcoes ?? []}
+                                   filtros={filtrosSebo}
+                                   onFiltros={setFiltrosSebo}
+                                />
+                             ),
+                          },
+                       ]
+                     : []),
                ]}
             />
          </div>

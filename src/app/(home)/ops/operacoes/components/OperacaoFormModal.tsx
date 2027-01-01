@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { JanelaCadastro } from "@/components/lista/CadastroDialog";
 import { CampoCidade } from "@/components/location/CampoCidade";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -31,6 +32,7 @@ const ROTULOS = {
    data_inicio: "Início",
    data_fim: "Término",
    documento_referencia: "Documento de referência",
+   valor_diarias: "Valor para diárias",
    obs: "Observações",
 };
 
@@ -58,6 +60,10 @@ export function OperacaoFormModal({
               data_fim: editing.data_fim,
               documento_referencia: editing.documento_referencia ?? "",
               obs: editing.obs ?? "",
+              valor_diarias:
+                 editing.valor_diarias == null
+                    ? null
+                    : Math.round(editing.valor_diarias * 100),
            }
          : defaultOperacaoValues,
    });
@@ -67,6 +73,8 @@ export function OperacaoFormModal({
       ...dados,
       documento_referencia: dados.documento_referencia || null,
       obs: dados.obs || null,
+      valor_diarias:
+         dados.valor_diarias === null ? null : dados.valor_diarias / 100,
    });
 
    return (
@@ -140,17 +148,32 @@ export function OperacaoFormModal({
             </Field>
          </div>
 
-         <Field
-            id="oper-documento"
-            label="Documento de referência"
-            error={errors.documento_referencia}
-         >
-            <Input
-               placeholder="Ex.: ICA 55-87"
-               autoComplete="off"
-               {...form.register("documento_referencia")}
+         <div className="grid grid-cols-2 gap-3">
+            <Field
+               id="oper-documento"
+               label="Documento de referência"
+               error={errors.documento_referencia}
+            >
+               <Input
+                  placeholder="Ex.: ICA 55-87"
+                  autoComplete="off"
+                  {...form.register("documento_referencia")}
+               />
+            </Field>
+            <Controller
+               control={form.control}
+               name="valor_diarias"
+               render={({ field }) => (
+                  <Field
+                     id="oper-diarias"
+                     label="Valor para diárias"
+                     error={errors.valor_diarias}
+                  >
+                     <MoneyInput {...field} />
+                  </Field>
+               )}
             />
-         </Field>
+         </div>
 
          <Field id="oper-obs" label="Observações" error={errors.obs}>
             <Textarea

@@ -38,6 +38,8 @@ export const operacaoFormSchema = z
          .max(100, "Máximo de 100 caracteres")
          .nullable(),
       obs: z.string().nullable(),
+      /** Centavos. */
+      valor_diarias: z.number().nullable(),
    })
    .refine((d) => d.data_fim >= d.data_inicio, {
       message: "O término deve ser igual ou posterior ao início",
@@ -70,4 +72,5 @@ export const defaultOperacaoValues: OperacaoFormData = {
    status: "planejada",
    documento_referencia: "",
    obs: "",
+   valor_diarias: null,
 };

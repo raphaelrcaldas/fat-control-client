@@ -13,8 +13,10 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import type { OperacaoDetail } from "services/routes/ops/operacoes";
 import { formatNaiveDate, minutesToTime } from "utils/dateHandler";
+import { realCurrency } from "utils/financeiro";
 import { contar, type Termo } from "utils/plural";
 import { SeboTabela } from "./SeboAba";
 
@@ -37,10 +39,12 @@ const termo = (n: number, t: Termo) => (n > 0 ? contar(n, t) : undefined);
  *  como "Indisponível", porque dizer que não houve seria outra coisa. */
 function Indicadores({
    kpis,
+   comEfetivo,
    efetivo,
    efetivoCarregando,
 }: {
    kpis: OperacaoDetail["kpis"];
+   comEfetivo: boolean;
    efetivo: number | undefined;
    efetivoCarregando: boolean;
 }) {
@@ -65,12 +69,16 @@ function Indicadores({
          valor: kpis.anv,
          apoio: termo(kpis.modelos, ["modelo", "modelos"]),
       },
-      {
-         label: "Efetivo",
-         valor: efetivo,
-         apoio: efetivo === 1 ? "militar" : "militares",
-         carregando: efetivoCarregando,
-      },
+      ...(comEfetivo
+         ? [
+              {
+                 label: "Efetivo",
+                 valor: efetivo,
+                 apoio: efetivo === 1 ? "militar" : "militares",
+                 carregando: efetivoCarregando,
+              },
+           ]
+         : []),
       { label: "Pax transportados", valor: kpis.pax },
       { label: "Carga transportada", valor: kpis.carga, unidade: "kg" },
       { label: "Combustível consumido", valor: kpis.comb, unidade: "L" },
@@ -199,16 +207,20 @@ function Esforco({ esforco }: { esforco: OperacaoDetail["esforco"] }) {
 
 export function ResumoAba({
    op,
+   comEfetivo,
    efetivo,
    efetivoCarregando,
    onVerSebo,
 }: {
    op: OperacaoDetail;
+   /** Pode ver o efetivo. */
+   comEfetivo: boolean;
    /** Militares na operação; ausente se não veio. */
    efetivo: number | undefined;
    efetivoCarregando: boolean;
    onVerSebo: () => void;
 }) {
+   const { sebo } = op;
    const caixa = "overflow-hidden rounded border border-slate-200";
 
    return (
@@ -225,6 +237,12 @@ export function ResumoAba({
                      value: op.cidade && `${op.cidade.nome} - ${op.cidade.uf}`,
                   },
                   { label: "Documento", value: op.documento_referencia },
+                  {
+                     label: "Valor para diárias",
+                     value:
+                        op.valor_diarias != null &&
+                        realCurrency(op.valor_diarias),
+                  },
                   {
                      label: "Aberta em",
                      value: formatNaiveDate(op.created_at),
@@ -243,11 +261,17 @@ export function ResumoAba({
          <DetailSection title="Indicadores">
             <Indicadores
                kpis={op.kpis}
+               comEfetivo={comEfetivo}
                efetivo={efetivo}
                efetivoCarregando={efetivoCarregando}
             />
          </DetailSection>
-         <div className="border-border grid border-t lg:grid-cols-2 lg:items-start lg:[&>section]:border-t-0!">
+         <div
+            className={cn(
+               "border-border grid border-t lg:items-start lg:[&>section]:border-t-0!",
+               sebo && "lg:grid-cols-2"
+            )}
+         >
             <DetailSection
                title="Esforço aéreo"
                description="de onde vieram as horas"
@@ -262,35 +286,37 @@ export function ResumoAba({
                   </div>
                )}
             </DetailSection>
-            <DetailSection
-               title="Pau de sebo"
-               description={
-                  op.sebo.length > 5 ? "5 primeiros" : "por horas voadas"
-               }
-               actions={
-                  op.sebo.length > 0 && (
-                     <Button
-                        variant="ghost"
-                        size="xs"
-                        className="text-primary-700"
-                        onClick={onVerSebo}
-                     >
-                        Ver todos
-                        <HiChevronRight aria-hidden />
-                     </Button>
-                  )
-               }
-            >
-               {op.sebo.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                     Nenhuma tripulação registrada nas etapas associadas.
-                  </p>
-               ) : (
-                  <div className={caixa}>
-                     <SeboTabela rows={op.sebo.slice(0, 5)} comFuncao />
-                  </div>
-               )}
-            </DetailSection>
+            {sebo && (
+               <DetailSection
+                  title="Pau de sebo"
+                  description={
+                     sebo.length > 5 ? "5 primeiros" : "por horas voadas"
+                  }
+                  actions={
+                     sebo.length > 0 && (
+                        <Button
+                           variant="ghost"
+                           size="xs"
+                           className="text-primary-700"
+                           onClick={onVerSebo}
+                        >
+                           Ver todos
+                           <HiChevronRight aria-hidden />
+                        </Button>
+                     )
+                  }
+               >
+                  {sebo.length === 0 ? (
+                     <p className="text-xs text-slate-500">
+                        Nenhuma tripulação registrada nas etapas associadas.
+                     </p>
+                  ) : (
+                     <div className={caixa}>
+                        <SeboTabela rows={sebo.slice(0, 5)} comFuncao />
+                     </div>
+                  )}
+               </DetailSection>
+            )}
          </div>
       </>
    );

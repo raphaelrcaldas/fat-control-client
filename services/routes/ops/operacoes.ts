@@ -114,9 +114,14 @@ export interface OperacaoDetail {
    created_at: string;
    kpis: OperacaoKpis;
    esforco: EsforcoBloco;
-   sebo: SeboRow[];
+   /** Reais; `null` é não informado. */
+   valor_diarias: number | null;
+   /** Hora Zulu (HH:MM:SS) gravada para o REDOP. */
+   redop_referencia: string | null;
+   /** `null`: sem permissão de ver o pau de sebo. */
+   sebo: SeboRow[] | null;
    /** Quem voou em duas funções aparece nas duas. */
-   sebo_funcoes: SeboFuncao[];
+   sebo_funcoes: SeboFuncao[] | null;
 }
 
 export interface OperacaoEtapaRow {
@@ -172,9 +177,12 @@ export interface OperacaoCreate {
    status: OperStatus;
    documento_referencia: string | null;
    obs: string | null;
+   valor_diarias: number | null;
 }
 
-export type OperacaoUpdate = Partial<OperacaoCreate>;
+export type OperacaoUpdate = Partial<OperacaoCreate> & {
+   redop_referencia?: string;
+};
 
 export interface OperacaoPessoalIn {
    user_id: number;

@@ -21,6 +21,7 @@ import {
    OperacaoFetchError,
    type GetOperacoesParams,
    type OperacaoCreate,
+   type OperacaoDetail,
    type OperacaoUpdate,
    type OperacaoPessoalIn,
 } from "services/routes/ops/operacoes";
@@ -78,11 +79,11 @@ export function useCandidatas(id: number) {
    });
 }
 
-export function usePessoal(id: number) {
+export function usePessoal(id: number, podeVer = true) {
    return useQuery({
       queryKey: operacaoKeys.pessoal(id),
       queryFn: ({ signal }) => getPessoal(id, signal),
-      enabled: Number.isFinite(id) && id > 0,
+      enabled: podeVer && Number.isFinite(id) && id > 0,
    });
 }
 
@@ -113,6 +114,32 @@ export function useUpdateOperacao(id: number) {
       onSuccess: reler,
       // Na recusa a janela não espera a releitura.
       onError: () => void reler(),
+   });
+}
+
+/** `onError` vai aqui, e não no `mutate`, que se cala se a aba já fechou. */
+export function useGravarHoraRedop(id: number, onError: () => void) {
+   const queryClient = useQueryClient();
+   return useMutation({
+      // Uma por vez: a última escolhida tem de ser a última gravada.
+      scope: { id: `redop-hora-${id}` },
+      mutationFn: (hora: string) =>
+         exigirOk(
+            updateOperacao(id, { redop_referencia: hora }),
+            "Erro ao gravar a hora do REDOP"
+         ),
+      onError,
+      onSuccess: (_data, hora) => {
+         queryClient.setQueryData<OperacaoDetail>(
+            operacaoKeys.detail(id),
+            (op) => op && { ...op, redop_referencia: hora }
+         );
+         // Uma leitura anterior em curso traria de volta a hora antiga.
+         void queryClient.invalidateQueries({
+            queryKey: operacaoKeys.detail(id),
+            exact: true,
+         });
+      },
    });
 }
 

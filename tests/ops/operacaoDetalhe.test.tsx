@@ -23,11 +23,14 @@ const m = vi.hoisted(() => ({
    atualizar: vi.fn(),
    remover: vi.fn(),
    excluir: vi.fn(),
+   editar: vi.fn(),
    usuarios: vi.fn(),
    toast: vi.fn(),
    perms: null as string[] | null,
    catalogoCarregando: false,
 }));
+
+const VER_EFETIVO = "ops.operacoes.militar:view";
 
 vi.mock("next/navigation", async () => ({
    ...(await import("../helpers/navegacaoPendente")).moduloNavegacao(
@@ -71,6 +74,10 @@ vi.mock("services/routes/ops/operacoes", async (original) => ({
    updatePessoal: m.atualizar,
    removePessoal: m.remover,
    deleteOperacao: m.excluir,
+   updateOperacao: m.editar,
+}));
+vi.mock("services/routes/ops/redop", () => ({
+   getRedop: () => new Promise(() => {}),
 }));
 vi.mock("services/routes/users", async (original) => ({
    ...(await original<object>()),
@@ -114,6 +121,8 @@ const operacao = (extra: object = {}) => ({
    data_fim: "2026-03-10",
    dias: 10,
    obs: null,
+   valor_diarias: null,
+   redop_referencia: null,
    created_at: "2026-03-01T00:00:00",
    kpis,
    esforco: { rows: [], total_etapas: 0, total_horas: 0 },
@@ -342,6 +351,7 @@ describe("abas e URL", () => {
       await waitFor(() => expect(abas()).toContain("Efetivo 2"));
       expect(abas()).toEqual([
          "Resumo",
+         "REDOP",
          "Etapas 2",
          "Efetivo 2",
          "Pau de sebo 3",
@@ -365,7 +375,13 @@ describe("abas e URL", () => {
       m.pessoal.mockRejectedValue(new Error("fora"));
       await abrir("tab=etapas");
       await screen.findByText("Não foi possível carregar as etapas");
-      expect(abas()).toEqual(["Resumo", "Etapas", "Efetivo", "Pau de sebo 3"]);
+      expect(abas()).toEqual([
+         "Resumo",
+         "REDOP",
+         "Etapas",
+         "Efetivo",
+         "Pau de sebo 3",
+      ]);
       expect(screen.queryByText("Nenhuma etapa associada")).toBeNull();
       await irPara(/Efetivo/);
       screen.getByText("Não foi possível carregar o efetivo");
@@ -839,7 +855,7 @@ describe("efetivo", () => {
    });
 
    it("quem só remove abre em consulta e remove", async () => {
-      m.perms = ["ops.operacoes.militar:delete"];
+      m.perms = [VER_EFETIVO, "ops.operacoes.militar:delete"];
       await abrir("tab=efetivo");
       await screen.findByRole("table");
       semBotao("Associar militar");
@@ -860,12 +876,96 @@ describe("efetivo", () => {
    });
 
    it("sem permissão, não há ação nenhuma", async () => {
-      m.perms = [];
+      m.perms = [VER_EFETIVO];
       await abrir("tab=efetivo");
       await screen.findByRole("table");
       semBotao(/CP BETO|Associar militar/);
       semBotao("Mais ações");
       semBotao("Editar");
+   });
+});
+
+describe("permissões", () => {
+   const abas = () =>
+      screen.getAllByRole("tab").map((t) => t.textContent.replace(/ \d+$/, ""));
+
+   it("sem ver efetivo, REDOP nem pau de sebo, as abas e os dados somem", async () => {
+      m.perms = [];
+      m.operacao.mockResolvedValue({
+         ...operacao(),
+         sebo: null,
+         sebo_funcoes: null,
+      });
+      await abrir();
+      expect(abas()).toEqual(["Resumo", "Etapas"]);
+      expect(screen.queryByText("Pau de sebo")).toBeNull();
+      expect(screen.queryByText("Efetivo")).toBeNull();
+      expect(m.pessoal).not.toHaveBeenCalled();
+   });
+
+   it("link para aba sem permissão abre o Resumo", async () => {
+      m.perms = [];
+      await abrir("tab=efetivo");
+      expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+         "Resumo"
+      );
+   });
+
+   it("editar a operação pede update; criar não basta", async () => {
+      m.perms = ["ops.operacoes:create"];
+      await abrir();
+      semBotao("Editar");
+      cleanup();
+      m.perms = ["ops.operacoes:update"];
+      await abrir();
+      expect(botao("Editar")).toBeTruthy();
+   });
+
+   it.each([
+      ["sem editar a operação, a hora do REDOP não grava", false],
+      ["com editar, a hora do REDOP grava", true],
+   ])("%s", async (_nome, pode) => {
+      m.perms = ["ops.operacoes.redop:view"];
+      if (pode) m.perms.push("ops.operacoes:update");
+      m.editar.mockReset().mockResolvedValue({ ok: true });
+      await abrir("tab=redop");
+      const hora = screen.getByLabelText<HTMLInputElement>(
+         "Hora de referência, em Zulu"
+      );
+      fireEvent.change(hora, { target: { value: "12:00" } });
+      fireEvent.blur(hora);
+      await act(async () => {});
+      expect(hora.value).toBe("12:00");
+      expect(m.editar).toHaveBeenCalledTimes(pode ? 1 : 0);
+   });
+
+   it("valor para diárias: zero é zero, nulo é não informado", async () => {
+      const valor = () =>
+         screen.getByText("Valor para diárias").parentElement.textContent;
+      await abrir();
+      expect(valor()).toContain("Não informado");
+      cleanup();
+      m.operacao.mockResolvedValue({ ...operacao(), valor_diarias: 0 });
+      await abrir();
+      expect(valor()).toContain("0,00");
+      await clicar(botao("Editar"));
+      expect(
+         screen.getByLabelText<HTMLInputElement>("Valor para diárias").value
+      ).toBe("0,00");
+   });
+
+   it("quem só edita o período não associa", async () => {
+      m.perms = [VER_EFETIVO, "ops.operacoes.militar:update"];
+      await abrir("tab=efetivo");
+      await screen.findByRole("table");
+      semBotao("Associar militar");
+      await clicar(
+         within(screen.getByRole("table")).getByRole("button", {
+            name: /Editar CP BETO/,
+         })
+      );
+      expect(botao("Salvar")).toBeTruthy();
+      semBotao("Remover");
    });
 });
 
@@ -978,7 +1078,7 @@ describe("associar e editar militar", () => {
    });
 
    it("sem users.view, a busca diz o motivo", async () => {
-      m.perms = ["ops.operacoes.militar:create"];
+      m.perms = [VER_EFETIVO, "ops.operacoes.militar:create"];
       await associar();
       const campo = aberta().getByRole("combobox", { name: "Militar" });
       fireEvent.focus(campo);

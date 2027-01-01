@@ -59,6 +59,7 @@ export function PessoalFormModal({
    op: OperacaoDetail;
    /** Ausente: associar. */
    editing?: OperacaoPessoalOut;
+   /** Associar ou, com `editing`, editar o período. */
    podeGravar: boolean;
    podeRemover: boolean;
    /** A linha que abriu a janela vai sumir. */
