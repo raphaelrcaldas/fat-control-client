@@ -74,6 +74,8 @@ export function AssociarEtapasModal({
    const todas = livres.length > 0 && livres.every((c) => marcadas.has(c.id));
    const horas = minutesToTime(selecao.reduce((s, c) => s + c.tvoo, 0));
    const gravando = associar.isPending;
+   // De todas, não só das visíveis: filtrar não muda as larguras.
+   const temBloqueada = candidatas.some((c) => c.bloqueada);
 
    const marcar = (ids: number[], marcar: boolean) =>
       setMarcadas((atual) => {
@@ -243,34 +245,31 @@ export function AssociarEtapasModal({
                      </div>
                      <Table
                         containerClassName="max-md:hidden overflow-visible"
-                        className="text-slate-700 [--cell-px:--spacing(2.5)]"
+                        // Largura fixa: as colunas de dados dividem o espaço
+                        // por igual, sem depender do título de cada uma.
+                        className="table-fixed text-center text-slate-700 [--cell-px:--spacing(2)]"
                      >
                         <TableHeader className="sticky top-0 z-10">
                            <TableRow>
-                              <TableHead className="w-px">
+                              <TableHead className="w-10 text-left">
                                  {caixaDeTodas}
                               </TableHead>
                               {COLUNAS.map((coluna) => (
-                                 <TableHead
-                                    key={coluna}
-                                    className={
-                                       coluna === "T. voo"
-                                          ? "text-right"
-                                          : undefined
-                                    }
-                                 >
-                                    {coluna}
-                                 </TableHead>
+                                 <TableHead key={coluna}>{coluna}</TableHead>
                               ))}
-                              <TableHead>
-                                 <span className="sr-only">Bloqueio</span>
-                              </TableHead>
+                              {temBloqueada && (
+                                 <TableHead className="w-32">
+                                    <span className="sr-only">Bloqueio</span>
+                                 </TableHead>
+                              )}
                            </TableRow>
                         </TableHeader>
                         <TableBody>
                            {visiveis.map((c) => (
                               <TableRow key={c.id} className="tabular-nums">
-                                 <TableCell>{caixa(c)}</TableCell>
+                                 <TableCell className="text-left">
+                                    {caixa(c)}
+                                 </TableCell>
                                  <TableCell>{isoDateToShort(c.data)}</TableCell>
                                  <TableCell className="font-bold text-slate-900">
                                     {c.origem}
@@ -280,13 +279,15 @@ export function AssociarEtapasModal({
                                  </TableCell>
                                  <TableCell>{formatTime(c.dep)}</TableCell>
                                  <TableCell>{formatTime(c.arr)}</TableCell>
-                                 <TableCell className="text-right font-bold text-slate-900">
+                                 <TableCell className="font-bold text-slate-900">
                                     {minutesToTime(c.tvoo)}
                                  </TableCell>
                                  <TableCell>{c.anv}</TableCell>
-                                 <TableCell>
-                                    {c.bloqueada && <Bloqueada />}
-                                 </TableCell>
+                                 {temBloqueada && (
+                                    <TableCell>
+                                       {c.bloqueada && <Bloqueada />}
+                                    </TableCell>
+                                 )}
                               </TableRow>
                            ))}
                         </TableBody>

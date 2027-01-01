@@ -31,11 +31,7 @@ import { EfetivoAba, type FiltrosEfetivo } from "../components/EfetivoAba";
 import { EtapasAba, type FiltrosEtapas } from "../components/EtapasAba";
 import { OperacaoDetailSkeleton } from "../components/OperacaoDetailSkeleton";
 import { OperacaoFormModal } from "../components/OperacaoFormModal";
-import {
-   STATUS_BADGE,
-   STATUS_LABEL,
-   TIPO_LABEL,
-} from "../components/operacaoUi";
+import { STATUS_BADGE, STATUS_LABEL } from "../components/operacaoUi";
 import { agruparPessoal, type SortKey } from "../components/pessoalAgrupado";
 import { ResumoAba } from "../components/ResumoAba";
 import { SeboAba, type FiltrosSebo } from "../components/SeboAba";
@@ -119,7 +115,6 @@ export default function OperacaoDetailPage() {
    }
 
    const militares = pessoal.data && agruparPessoal(pessoal.data).length;
-   const numero = `Nº ${String(op.numero).padStart(3, "0")}`;
    const podeEditar = hasPerm("ops.operacoes", "create");
 
    const acoes: MenuAction[] = [];
@@ -177,17 +172,12 @@ export default function OperacaoDetailPage() {
             tituloCurto
             subtitle={
                <>
-                  <span className="sm:hidden">
-                     {TIPO_LABEL[op.tipo]} · {numero}
-                  </span>
                   {/* Abaixo de 360px a etiqueta ao lado tomaria o nome. */}
                   <span className="min-[360px]:hidden">
-                     {" · "}
                      {STATUS_LABEL[op.status]}
                   </span>
                   <span className="max-sm:hidden">
                      {[
-                        `${TIPO_LABEL[op.tipo]} ${numero}`,
                         op.cidade && `${op.cidade.nome} - ${op.cidade.uf}`,
                         `${formatNaiveDate(op.data_inicio)} – ${formatNaiveDate(op.data_fim)}`,
                      ]

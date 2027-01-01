@@ -35,8 +35,10 @@ import { RODAPE } from "./operacaoUi";
 
 const COLUNAS = [
    "Data",
-   "Rota",
-   "Dep – Pso",
+   "Origem",
+   "Destino",
+   "Dep",
+   "Pso",
    "T. voo",
    "Anv",
    "Pax",
@@ -299,12 +301,14 @@ export function EtapasAba({
                      {rows.map((e) => (
                         <TableRow key={e.id} className="tabular-nums">
                            <TableCell>{isoDateToShort(e.data)}</TableCell>
-                           <TableCell className="font-bold whitespace-nowrap text-slate-900">
-                              <Rota e={e} />
+                           <TableCell className="font-bold text-slate-900">
+                              {e.origem}
                            </TableCell>
-                           <TableCell className="whitespace-nowrap">
-                              {formatTime(e.dep)} – {formatTime(e.arr)}
+                           <TableCell className="font-bold text-slate-900">
+                              {e.destino}
                            </TableCell>
+                           <TableCell>{formatTime(e.dep)}</TableCell>
+                           <TableCell>{formatTime(e.arr)}</TableCell>
                            <TableCell className="text-right font-bold text-slate-900">
                               {minutesToTime(e.tvoo)}
                            </TableCell>

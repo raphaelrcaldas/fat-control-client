@@ -363,9 +363,12 @@ describe("etapas", () => {
       await screen.findByRole("table");
       expect(linhas()[0]).toContain("SBBR");
       expect(linhas()[1]).toContain("SBGL");
-      const [, , , , , pax, carga] = within(
+      const [, origem, destino, dep, pso, , , pax, carga] = within(
          within(screen.getByRole("table")).getAllByRole("row")[1]
       ).getAllByRole("cell");
+      expect(
+         [origem, destino, dep, pso].map((c) => c.textContent).join(" ")
+      ).toMatch(/^SBBR [A-Z0-9]{4} \d{2}:\d{2} \d{2}:\d{2}$/);
       expect(pax.textContent).toBe("—não informado");
       expect(carga.textContent).toBe("0");
    });
