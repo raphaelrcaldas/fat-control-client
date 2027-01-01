@@ -1,37 +1,14 @@
 "use client";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { ChipFiltro } from "@/components/lista/ChipFiltro";
 import { ListFilters } from "@/components/lista/ListFilters";
-import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
-import { cn } from "@/lib/utils";
+import {
+   corOper,
+   getOperSigla,
+} from "@/constants/tripulantes/operacionalidade";
 import { colunasDaFuncao } from "../constants";
 import type { useSeboFilters } from "../hooks/useSeboFilters";
-import { corOper } from "../utils";
-
-const COR_MARCA =
-   "border-primary-300 bg-primary-50 text-primary-700 hover:bg-primary-100";
-
-function Chip({
-   ativo,
-   cor = COR_MARCA,
-   className,
-   ...props
-}: ComponentProps<typeof Button> & { ativo: boolean; cor?: string }) {
-   return (
-      <Button
-         variant="outline"
-         size="sm"
-         aria-pressed={ativo}
-         className={cn(
-            "h-[34px] min-w-9 px-2 font-semibold",
-            ativo ? cor : "text-slate-600",
-            className
-         )}
-         {...props}
-      />
-   );
-}
 
 /** Grupo de botões: rótulo curto na barra, por extenso no painel. */
 function Grupo({
@@ -95,14 +72,14 @@ export function Filtros({
             </div>
          }
          acao={
-            <Chip
+            <ChipFiltro
                ativo={f.mostrarGrafico}
                aria-controls={temGrafico ? "sebo-grafico" : undefined}
                onClick={() => f.setMostrarGrafico(!f.mostrarGrafico)}
                className="ml-auto hidden xl:inline-flex"
             >
                Gráfico
-            </Chip>
+            </ChipFiltro>
          }
          painelAbaixoDe="xl"
          chips={[]}
@@ -118,21 +95,21 @@ export function Filtros({
          <div className="flex min-w-0 gap-x-4 gap-y-3 max-xl:flex-col xl:flex-1 xl:items-center">
             <Grupo nome="Operacionalidade" curto="Oper.">
                {f.opers.map((oper) => (
-                  <Chip
+                  <ChipFiltro
                      key={oper.id}
                      ativo={oper.ativo}
                      cor={corOper(oper.id)}
                      onClick={() => oper.set(!oper.ativo)}
                   >
                      {getOperSigla(oper.id, f.isPilot)}
-                  </Chip>
+                  </ChipFiltro>
                ))}
             </Grupo>
             {f.isPilot && (
                <Grupo nome="OE">
-                  <Chip ativo={f.soO3} onClick={() => f.setSoO3(!f.soO3)}>
+                  <ChipFiltro ativo={f.soO3} onClick={() => f.setSoO3(!f.soO3)}>
                      O3
-                  </Chip>
+                  </ChipFiltro>
                </Grupo>
             )}
             {/* Validade é estado atual: num ano anterior não há coluna de
@@ -140,7 +117,7 @@ export function Filtros({
             {!f.anoAnterior && (
                <Grupo nome="Cartões" titulo="Cartões à vista">
                   {colunasDaFuncao(f.isPilot).map((col) => (
-                     <Chip
+                     <ChipFiltro
                         key={col.key}
                         ativo={f.infoCols[col.key]}
                         onClick={() =>
@@ -151,7 +128,7 @@ export function Filtros({
                         }
                      >
                         {col.label}
-                     </Chip>
+                     </ChipFiltro>
                   ))}
                </Grupo>
             )}

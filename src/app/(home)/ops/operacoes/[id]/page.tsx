@@ -73,8 +73,8 @@ export default function OperacaoDetailPage() {
       sit: "",
    });
    const [filtrosSebo, setFiltrosSebo] = useState<FiltrosSebo>({
-      busca: "",
       func: "",
+      opersFora: [],
    });
    const { sortConfig, requestSort } = useSortConfig<SortKey>({
       key: "militar",
@@ -290,7 +290,7 @@ export default function OperacaoDetailPage() {
                      label: comTotal("Pau de sebo", op.sebo.length),
                      content: (
                         <SeboAba
-                           sebo={op.sebo}
+                           sebo={op.sebo_funcoes}
                            filtros={filtrosSebo}
                            onFiltros={setFiltrosSebo}
                         />

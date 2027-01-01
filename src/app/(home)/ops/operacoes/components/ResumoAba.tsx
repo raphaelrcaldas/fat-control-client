@@ -287,7 +287,7 @@ export function ResumoAba({
                   </p>
                ) : (
                   <div className={caixa}>
-                     <SeboTabela rows={op.sebo.slice(0, 5)} />
+                     <SeboTabela rows={op.sebo.slice(0, 5)} comFuncao />
                   </div>
                )}
             </DetailSection>

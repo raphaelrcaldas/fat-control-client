@@ -84,3 +84,15 @@ export function getOperSigla(oper: string, isPilot = false): string {
    const sigla = isPilot ? OPER_SIGLA_PILOTO[key] : undefined;
    return sigla ?? oper.toUpperCase();
 }
+
+/* Cor da etiqueta de operacionalidade, a mesma do botão do filtro ligado (a
+   borda só aparece nele). */
+const COR_OPER: Record<string, string> = {
+   in: "border-red-300 bg-red-100 text-red-700 hover:bg-red-100",
+   op: "border-yellow-300 bg-yellow-100 text-yellow-700 hover:bg-yellow-100",
+   ba: "border-orange-300 bg-orange-100 text-orange-700 hover:bg-orange-100",
+   al: "border-green-300 bg-green-100 text-green-700 hover:bg-green-100",
+};
+
+export const corOper = (oper: string) =>
+   COR_OPER[oper.toLowerCase()] ?? "bg-slate-100 text-slate-700";

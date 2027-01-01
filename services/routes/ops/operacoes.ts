@@ -72,12 +72,31 @@ export interface EsforcoBloco {
    total_horas: number;
 }
 
-export interface SeboRow {
+interface SeboMilitar {
    trip_id: number;
-   nome: string;
-   func: string;
+   p_g: string;
+   nome_guerra: string;
+   /** Operacionalidade atual do tripulante. */
+   oper: string;
    etapas: number;
    horas: number;
+}
+
+/** Soma de todas as funções; `func` é a predominante. */
+export interface SeboRow extends SeboMilitar {
+   func: string;
+}
+
+/** O voado numa função. */
+export interface SeboFuncaoRow extends SeboMilitar {
+   antiguidade: number;
+   /** Minutos por posição a bordo; só as posições em que voou. */
+   posicoes: Record<string, number>;
+}
+
+export interface SeboFuncao {
+   func: string;
+   militares: SeboFuncaoRow[];
 }
 
 export interface OperacaoDetail {
@@ -96,6 +115,8 @@ export interface OperacaoDetail {
    kpis: OperacaoKpis;
    esforco: EsforcoBloco;
    sebo: SeboRow[];
+   /** Quem voou em duas funções aparece nas duas. */
+   sebo_funcoes: SeboFuncao[];
 }
 
 export interface OperacaoEtapaRow {

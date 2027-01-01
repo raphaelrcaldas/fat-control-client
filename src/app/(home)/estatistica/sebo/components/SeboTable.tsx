@@ -9,13 +9,15 @@ import {
    TableRow,
 } from "@/components/ui/table";
 import { Tooltip } from "@/components/ui/tooltip";
-import { getOperSigla } from "@/constants/tripulantes/operacionalidade";
+import {
+   corOper,
+   getOperSigla,
+} from "@/constants/tripulantes/operacionalidade";
 import { cn } from "@/lib/utils";
 import { isoDateToString, minutesToTime } from "@/../utils/dateHandler";
 import type { SeboTripItem } from "services/routes/estatistica/sebo";
 import { colunasDaFuncao, type InfoColumn } from "../constants";
 import {
-   corOper,
    getDateBadgeClasses,
    getDateTooltip,
    getDsvBadgeClasses,

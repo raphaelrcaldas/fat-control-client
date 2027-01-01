@@ -19,6 +19,8 @@ export interface FuncColorSet {
    border: string;
    text: string;
    badge: string;
+   /** Botão de filtro ligado; o `hover` segura a cor sob o mouse. */
+   chip: string;
    bar: string;
 }
 
@@ -29,6 +31,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-blue-200",
       text: "text-blue-700",
       badge: "bg-blue-100 text-blue-800 border-blue-500/60",
+      chip: "border-blue-300 bg-blue-100 text-blue-700 hover:bg-blue-100",
       bar: "bg-blue-500",
    },
    amber: {
@@ -37,6 +40,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-amber-200",
       text: "text-amber-700",
       badge: "bg-amber-100 text-amber-800 border-amber-500/60",
+      chip: "border-amber-300 bg-amber-100 text-amber-700 hover:bg-amber-100",
       bar: "bg-amber-500",
    },
    emerald: {
@@ -45,6 +49,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-emerald-200",
       text: "text-emerald-700",
       badge: "bg-emerald-100 text-emerald-800 border-emerald-500/60",
+      chip: "border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-100",
       bar: "bg-emerald-500",
    },
    cyan: {
@@ -53,6 +58,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-cyan-200",
       text: "text-cyan-700",
       badge: "bg-cyan-100 text-cyan-800 border-cyan-500/60",
+      chip: "border-cyan-300 bg-cyan-100 text-cyan-700 hover:bg-cyan-100",
       bar: "bg-cyan-500",
    },
    red: {
@@ -61,6 +67,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-red-200",
       text: "text-red-700",
       badge: "bg-red-100 text-red-800 border-red-500/60",
+      chip: "border-red-300 bg-red-100 text-red-700 hover:bg-red-100",
       bar: "bg-red-500",
    },
    purple: {
@@ -69,6 +76,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-purple-200",
       text: "text-purple-700",
       badge: "bg-purple-100 text-purple-800 border-purple-500/60",
+      chip: "border-purple-300 bg-purple-100 text-purple-700 hover:bg-purple-100",
       bar: "bg-purple-500",
    },
    pink: {
@@ -77,6 +85,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-pink-200",
       text: "text-pink-700",
       badge: "bg-pink-100 text-pink-800 border-pink-500/60",
+      chip: "border-pink-300 bg-pink-100 text-pink-700 hover:bg-pink-100",
       bar: "bg-pink-500",
    },
    gray: {
@@ -85,6 +94,7 @@ export const FUNC_COLORS: Record<string, FuncColorSet> = {
       border: "border-gray-200",
       text: "text-gray-700",
       badge: "bg-gray-100 text-gray-800 border-gray-500/60",
+      chip: "border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-100",
       bar: "bg-gray-500",
    },
 };

@@ -26,6 +26,7 @@ const m = vi.hoisted(() => ({
    usuarios: vi.fn(),
    toast: vi.fn(),
    perms: null as string[] | null,
+   catalogoCarregando: false,
 }));
 
 vi.mock("next/navigation", async () => ({
@@ -46,7 +47,17 @@ vi.mock("@/app/(home)/hooks/usePermBased", () => ({
    }),
 }));
 vi.mock("@/hooks/queries/useFuncoes", () => ({
-   useFuncoes: () => ({ ordem: () => 0 }),
+   useFuncoes: () => ({
+      ordem: (cod: string) => ["pil", "os"].indexOf(cod),
+      label: (cod: string) => cod,
+      colors: (cod: string) => ({ chip: `cor-${cod}`, text: "" }),
+      isLoading: m.catalogoCarregando,
+      posicoes: (cod: string) =>
+         (cod === "pil" ? ["1P", "2P", "IN", "AL"] : ["OS"]).map((p) => ({
+            cod: p,
+            nome: p,
+         })),
+   }),
 }));
 vi.mock("services/routes/ops/operacoes", async (original) => ({
    ...(await original<object>()),
@@ -106,7 +117,78 @@ const operacao = (extra: object = {}) => ({
    created_at: "2026-03-01T00:00:00",
    kpis,
    esforco: { rows: [], total_etapas: 0, total_horas: 0 },
-   sebo: [{ trip_id: 1, nome: "2s bruzzi", func: "os", etapas: 2, horas: 180 }],
+   sebo: [
+      {
+         trip_id: 1,
+         p_g: "2s",
+         nome_guerra: "bruzzi",
+         oper: "op",
+         func: "os",
+         etapas: 2,
+         horas: 180,
+      },
+      {
+         trip_id: 2,
+         p_g: "cp",
+         nome_guerra: "beto",
+         oper: "op",
+         func: "pil",
+         etapas: 2,
+         horas: 120,
+      },
+      {
+         trip_id: 3,
+         p_g: "tn",
+         nome_guerra: "caio",
+         oper: "al",
+         func: "pil",
+         etapas: 1,
+         horas: 60,
+      },
+   ],
+   // Beto, o mais moderno dos pilotos, voou mais; Bruzzi só voou como OS.
+   sebo_funcoes: [
+      {
+         func: "os",
+         militares: [
+            {
+               trip_id: 1,
+               p_g: "2s",
+               nome_guerra: "bruzzi",
+               oper: "op",
+               antiguidade: 9,
+               etapas: 2,
+               horas: 180,
+               posicoes: { OS: 180 },
+            },
+         ],
+      },
+      {
+         func: "pil",
+         militares: [
+            {
+               trip_id: 2,
+               p_g: "cp",
+               nome_guerra: "beto",
+               oper: "op",
+               antiguidade: 5,
+               etapas: 2,
+               horas: 120,
+               posicoes: { XX: 30, "2P": 90 },
+            },
+            {
+               trip_id: 3,
+               p_g: "tn",
+               nome_guerra: "caio",
+               oper: "al",
+               antiguidade: 2,
+               etapas: 1,
+               horas: 60,
+               posicoes: { AL: 15, "1P": 45 },
+            },
+         ],
+      },
+   ],
    ...extra,
 });
 const etapa = (id: number, origem: string, anv: string, tvoo: number) => ({
@@ -166,6 +248,7 @@ const recusa = (message: string) => ({ ok: false, message });
 
 beforeEach(() => {
    m.perms = null;
+   m.catalogoCarregando = false;
    m.operacao.mockReset().mockResolvedValue(operacao());
    m.etapas
       .mockReset()
@@ -261,7 +344,7 @@ describe("abas e URL", () => {
          "Resumo",
          "Etapas 2",
          "Efetivo 2",
-         "Pau de sebo 1",
+         "Pau de sebo 3",
       ]);
       await irPara(/Efetivo/);
       expect(escritas.at(-1)).toBe("/ops/operacoes/8?tab=efetivo");
@@ -274,7 +357,7 @@ describe("abas e URL", () => {
       await clicar(botao("Ver todos"));
       await comitarEAguardar();
       expect(escritas.at(-1)).toBe("/ops/operacoes/8?tab=sebo");
-      screen.getByRole("searchbox", { name: "Buscar tripulante" });
+      screen.getByRole("group", { name: "Operacionalidade" });
    });
 
    it("sem o dado, a aba não mostra número, e cada uma falha sozinha", async () => {
@@ -282,7 +365,7 @@ describe("abas e URL", () => {
       m.pessoal.mockRejectedValue(new Error("fora"));
       await abrir("tab=etapas");
       await screen.findByText("Não foi possível carregar as etapas");
-      expect(abas()).toEqual(["Resumo", "Etapas", "Efetivo", "Pau de sebo 1"]);
+      expect(abas()).toEqual(["Resumo", "Etapas", "Efetivo", "Pau de sebo 3"]);
       expect(screen.queryByText("Nenhuma etapa associada")).toBeNull();
       await irPara(/Efetivo/);
       screen.getByText("Não foi possível carregar o efetivo");
@@ -363,12 +446,21 @@ describe("etapas", () => {
       await screen.findByRole("table");
       expect(linhas()[0]).toContain("SBBR");
       expect(linhas()[1]).toContain("SBGL");
+      expect(
+         within(screen.getByRole("table"))
+            .getAllByRole("columnheader")
+            .slice(0, 5)
+            .map((c) => c.textContent)
+      ).toEqual(["Data", "Origem", "Destino", "Dep", "Pso"]);
       const [, origem, destino, dep, pso, , , pax, carga] = within(
          within(screen.getByRole("table")).getAllByRole("row")[1]
       ).getAllByRole("cell");
-      expect(
-         [origem, destino, dep, pso].map((c) => c.textContent).join(" ")
-      ).toMatch(/^SBBR [A-Z0-9]{4} \d{2}:\d{2} \d{2}:\d{2}$/);
+      expect([origem, destino, dep, pso].map((c) => c.textContent)).toEqual([
+         "SBBR",
+         "SBFL",
+         "10:00",
+         "11:00",
+      ]);
       expect(pax.textContent).toBe("—não informado");
       expect(carga.textContent).toBe("0");
    });
@@ -438,6 +530,99 @@ describe("etapas", () => {
       await screen.findByRole("table");
       semBotao("Associar etapas");
       semBotao(/Desassociar/);
+   });
+});
+
+describe("pau de sebo", () => {
+   const funcao = (name: string) =>
+      screen.getByRole<HTMLInputElement>("radio", { name });
+
+   // Duas tabelas lado a lado: o ranking e as posições a bordo.
+   const tabela = (i: number) =>
+      within(screen.getAllByRole("table")[i])
+         .getAllByRole("row")
+         .map((r) => r.textContent);
+   const linhas = () => tabela(0).slice(1);
+
+   it("uma função por vez, na ordem do catálogo; a operacionalidade recorta", async () => {
+      await abrir("tab=sebo");
+      expect(funcao("PIL").checked).toBe(true);
+      expect(funcao("PIL").parentElement.className).toContain("cor-pil");
+      expect(funcao("OS").parentElement.className).not.toContain("cor-os");
+      expect(linhas()).toHaveLength(2);
+      expect(linhas()[0]).toBe("cpbetoPO202:00");
+      expect(tela()).toContain("2 tripulantesTotal 03:00");
+
+      await clicar(botao("AL"));
+      expect(linhas()).toHaveLength(1);
+      // O filtro vale para as duas tabelas e para o total.
+      expect(tabela(1)).toEqual(["PGNome2PXX", "cpbeto01:3000:30"]);
+      expect(tela()).toContain("1 tripulanteTotal 02:00");
+      await clicar(botao("PO"));
+      screen.getByText("Nenhuma operacionalidade selecionada");
+
+      await clicar(botao("PO"));
+      await clicar(funcao("OS"));
+      expect(linhas()).toEqual(["2sbruzziOP203:00"]);
+      // A sigla de piloto não vale para as outras funções.
+      botao("OP");
+      semBotao("AL");
+
+      // O recorte sobrevive à troca de função e de aba.
+      await irPara(/Resumo/);
+      await irPara(/Pau de sebo/);
+      expect(funcao("OS").checked).toBe(true);
+      await clicar(funcao("PIL"));
+      expect(botao("AL").getAttribute("aria-pressed")).toBe("false");
+      expect(linhas()).toHaveLength(1);
+   });
+
+   it("ao lado, as horas por posição a bordo, do mais antigo ao mais moderno", async () => {
+      await abrir("tab=sebo");
+      // Só as posições voadas (sem IN), na ordem do catálogo; a que saiu dele
+      // fica no fim.
+      expect(tabela(1)).toEqual([
+         "PGNome1P2PALXX",
+         "tncaio00:45–00:15–",
+         "cpbeto–01:30–00:30",
+      ]);
+      await clicar(funcao("OS"));
+      expect(tabela(1)).toEqual(["PGNomeOS", "2sbruzzi03:00"]);
+   });
+
+   it("a função escolhida some dos dados: volta à primeira", async () => {
+      const client = await abrir("tab=sebo");
+      await clicar(funcao("OS"));
+      const atual = operacao();
+      m.operacao.mockResolvedValue({
+         ...atual,
+         sebo_funcoes: atual.sebo_funcoes.filter((s) => s.func !== "os"),
+      });
+      await act(() => client.invalidateQueries());
+      await waitFor(() => expect(funcao("PIL").checked).toBe(true));
+      expect(linhas()).toHaveLength(2);
+   });
+
+   it("espera o catálogo para escolher a função", async () => {
+      m.catalogoCarregando = true;
+      await abrir("tab=sebo");
+      screen.getByText("Carregando o pau de sebo…");
+      expect(screen.queryByRole("radio")).toBeNull();
+   });
+
+   it("no Resumo, as funções se misturam e aparecem na tabela", async () => {
+      await abrir();
+      const resumo = screen.getAllByRole("table").at(-1);
+      expect(
+         within(resumo)
+            .getAllByRole("row")
+            .map((r) => r.textContent)
+      ).toEqual([
+         "PGNomeFuncEtapasHoras",
+         "2sbruzzios203:00",
+         "cpbetopil202:00",
+         "tncaiopil101:00",
+      ]);
    });
 });
 
@@ -642,7 +827,7 @@ describe("efetivo", () => {
       );
    });
 
-   it("a busca ignora acento, no efetivo e no pau de sebo", async () => {
+   it("a busca ignora acento", async () => {
       await abrir("tab=efetivo");
       await screen.findByRole("table");
       const buscar = (nome: string, value: string) =>
@@ -651,10 +836,6 @@ describe("efetivo", () => {
          });
       buscar("Buscar militar", "ÂNA");
       expect(nomes()).toEqual(["ana", "ana"]);
-      await clicar(screen.getByRole("tab", { name: /Pau de sebo/ }));
-      await comitarEAguardar();
-      buscar("Buscar tripulante", "brúzzi");
-      expect(linhas()).toHaveLength(1);
    });
 
    it("quem só remove abre em consulta e remove", async () => {
