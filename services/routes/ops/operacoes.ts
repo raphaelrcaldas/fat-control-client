@@ -192,6 +192,26 @@ export interface OperacaoPessoalIn {
    data_regresso: string;
 }
 
+export interface PessoalFaltante {
+   user_id: number;
+   p_g: string;
+   nome_guerra: string;
+   /** Datas Zulu das etapas. */
+   primeiro_voo: string;
+   ultimo_voo: string;
+}
+
+export interface OperacaoPessoalLote extends Omit<
+   OperacaoPessoalIn,
+   "user_id"
+> {
+   user_ids: number[];
+}
+
+export interface PessoalLoteResult {
+   adicionados: number;
+}
+
 export interface AssociarResult {
    associadas: number;
    bloqueadas: number[];
@@ -302,6 +322,21 @@ export async function getPessoal(
    return json.data ?? [];
 }
 
+export async function getPessoalFaltantes(
+   id: number,
+   signal?: AbortSignal
+): Promise<PessoalFaltante[]> {
+   const response = await request(
+      "GET",
+      `${operacoesRoute}${id}/pessoal/faltantes`,
+      null,
+      null,
+      signal
+   );
+   const json = await readApiData<ApiResponse<PessoalFaltante[]>>(response);
+   return json.data ?? [];
+}
+
 // --------------------------------------------------------------------------- //
 // Escrita
 // --------------------------------------------------------------------------- //
@@ -346,12 +381,12 @@ export async function desassociarEtapa(
    );
 }
 
-export async function addPessoal(
+export async function addPessoalLote(
    id: number,
-   data: OperacaoPessoalIn
-): Promise<ApiResult<OperacaoPessoalOut>> {
-   return parseApiResponse<OperacaoPessoalOut>(
-      await request("POST", `${operacoesRoute}${id}/pessoal`, data)
+   data: OperacaoPessoalLote
+): Promise<ApiResult<PessoalLoteResult>> {
+   return parseApiResponse<PessoalLoteResult>(
+      await request("POST", `${operacoesRoute}${id}/pessoal/lote`, data)
    );
 }
 

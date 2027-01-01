@@ -44,7 +44,7 @@ vi.mock("services/routes/ops/operacoes", async (original) => ({
    deleteOperacao: m.recusa,
    associarEtapas: m.recusa,
    desassociarEtapa: m.recusa,
-   addPessoal: m.recusa,
+   addPessoalLote: m.recusa,
    updatePessoal: m.recusa,
    removePessoal: m.recusa,
 }));
@@ -52,7 +52,7 @@ vi.mock("services/routes/cities", () => ({ getCities: m.cidades }));
 
 import {
    operacaoKeys,
-   useAddPessoal,
+   useAddPessoalLote,
    useAssociarEtapas,
    useDeleteOperacao,
    useDesassociarEtapa,
@@ -421,7 +421,7 @@ describe("recusa da API nas ações da operação", () => {
       ["excluir", () => useDeleteOperacao(), 3, true],
       ["associar etapas", () => useAssociarEtapas(3), [1], true],
       ["desassociar etapa", () => useDesassociarEtapa(3), 1, true],
-      ["incluir militar", () => useAddPessoal(3), {}, false],
+      ["incluir militar", () => useAddPessoalLote(3), {}, false],
       ["alterar militar", () => useUpdatePessoal(3), {}, false],
       ["remover militar", () => useRemovePessoal(3), 1, false],
    ] as const)("%s: relê os dados", async (_nome, usar, dados, detalhe) => {

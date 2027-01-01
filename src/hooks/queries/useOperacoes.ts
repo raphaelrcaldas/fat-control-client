@@ -10,12 +10,13 @@ import {
    getOperacaoEtapas,
    getCandidatas,
    getPessoal,
+   getPessoalFaltantes,
    createOperacao,
    updateOperacao,
    deleteOperacao,
    associarEtapas,
    desassociarEtapa,
-   addPessoal,
+   addPessoalLote,
    updatePessoal,
    removePessoal,
    OperacaoFetchError,
@@ -24,6 +25,7 @@ import {
    type OperacaoDetail,
    type OperacaoUpdate,
    type OperacaoPessoalIn,
+   type OperacaoPessoalLote,
 } from "services/routes/ops/operacoes";
 import { exigirOk } from "services/Api";
 
@@ -84,6 +86,15 @@ export function usePessoal(id: number, podeVer = true) {
       queryKey: operacaoKeys.pessoal(id),
       queryFn: ({ signal }) => getPessoal(id, signal),
       enabled: podeVer && Number.isFinite(id) && id > 0,
+   });
+}
+
+/** Sob a chave do efetivo: o que o invalida também a alcança. */
+export function useFaltantes(id: number, podeAssociar: boolean) {
+   return useQuery({
+      queryKey: [...operacaoKeys.pessoal(id), "faltantes"],
+      queryFn: ({ signal }) => getPessoalFaltantes(id, signal),
+      enabled: podeAssociar && Number.isFinite(id) && id > 0,
    });
 }
 
@@ -184,11 +195,11 @@ export function useDesassociarEtapa(id: number) {
    });
 }
 
-export function useAddPessoal(id: number) {
+export function useAddPessoalLote(id: number) {
    const queryClient = useQueryClient();
    return useMutation({
-      mutationFn: (data: OperacaoPessoalIn) =>
-         exigirOk(addPessoal(id, data), "Erro ao salvar"),
+      mutationFn: (data: OperacaoPessoalLote) =>
+         exigirOk(addPessoalLote(id, data), "Erro ao associar"),
       onSettled: () => {
          queryClient.invalidateQueries({ queryKey: operacaoKeys.pessoal(id) });
       },

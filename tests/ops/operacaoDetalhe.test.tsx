@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
    associar: vi.fn(),
    desassociar: vi.fn(),
    adicionar: vi.fn(),
+   faltantes: vi.fn(),
    atualizar: vi.fn(),
    remover: vi.fn(),
    excluir: vi.fn(),
@@ -70,7 +71,8 @@ vi.mock("services/routes/ops/operacoes", async (original) => ({
    getCandidatas: m.candidatas,
    associarEtapas: m.associar,
    desassociarEtapa: m.desassociar,
-   addPessoal: m.adicionar,
+   addPessoalLote: m.adicionar,
+   getPessoalFaltantes: m.faltantes,
    updatePessoal: m.atualizar,
    removePessoal: m.remover,
    deleteOperacao: m.excluir,
@@ -290,6 +292,7 @@ beforeEach(() => {
       m.excluir,
    ])
       fn.mockReset().mockResolvedValue({ ok: true });
+   m.faltantes.mockReset().mockResolvedValue([]);
    m.usuarios.mockReset().mockResolvedValue({
       items: [
          {
@@ -446,6 +449,19 @@ describe("resumo", () => {
       await waitFor(() =>
          expect(indicador("Efetivo")).toBe("Efetivo2militares")
       );
+   });
+
+   it("sem ver o efetivo, o último indicador fecha a grade", async () => {
+      const ultimo = () =>
+         screen.getByText("Cargas lançadas", { selector: "dt" }).parentElement
+            .className;
+      await abrir();
+      expect(ultimo()).not.toContain("col-span");
+      cleanup();
+      m.perms = [];
+      await abrir();
+      // Sete indicadores: sobra uma célula nas duas larguras.
+      expect(ultimo()).toContain("col-span-2 md:col-span-2");
    });
 
    it("efetivo carregando não é zero nem indisponível", async () => {
@@ -774,9 +790,21 @@ describe("associar etapas", () => {
 });
 
 describe("efetivo", () => {
-   const nomes = () =>
-      linhas().map((t) => (t.includes("ana") ? "ana" : "beto"));
+   const nomes = () => linhas().map((t) => (/ana/i.test(t) ? "ana" : "beto"));
    const ordenar = (coluna: string) => clicar(botao(coluna));
+   const chip = (name: string) => botao(name);
+   const faltante = (
+      user_id: number,
+      nome: string,
+      primeiro = "2026-03-02",
+      ultimo = primeiro
+   ) => ({
+      user_id,
+      p_g: "2s",
+      nome_guerra: nome,
+      primeiro_voo: primeiro,
+      ultimo_voo: ultimo,
+   });
 
    it("uma linha por período, sem intercalar os de um militar", async () => {
       await abrir("tab=efetivo");
@@ -795,29 +823,58 @@ describe("efetivo", () => {
          }
       }
       expect(tela()).toContain("2 períodos · 3 dias fora");
+      expect(linhas().join()).toContain("5 de 6");
       expect(tela()).toContain("2 Intermediários");
       expect(tela()).toContain("2 militares em 3 períodos9 dias-militar");
+      // As datas da operação nas pontas da presença.
+      screen.getByRole("columnheader", {
+         name: /^01\/03\s*Presença\s*10\/03$/,
+      });
    });
 
-   it("função e situação recortam períodos e o rodapé", async () => {
+   it("os botões trazem o total em períodos e desligam o recorte, que sobrevive à aba", async () => {
       await abrir("tab=efetivo");
       await screen.findByRole("table");
-      screen.getByRole("option", { name: "Apoio (1)" });
-      expect(screen.queryByRole("option", { name: /^Manutenção/ })).toBeNull();
-      escolher("Função", "Apoio");
+      expect(screen.queryByRole("searchbox")).toBeNull();
+      expect(screen.queryByRole("combobox")).toBeNull();
+      const doGrupo = (name: string) =>
+         within(screen.getByRole("group", { name }))
+            .getAllByRole("button")
+            .map((b) => [b.textContent, b.getAttribute("aria-pressed")]);
+      // Só o que há nos dados, tudo ligado.
+      expect(doGrupo("Função")).toEqual([
+         ["Tripulante 2", "true"],
+         ["Apoio 1", "true"],
+      ]);
+      expect(doGrupo("Situação")).toEqual([
+         ["Diária 1", "true"],
+         ["Grat Rep 1", "true"],
+         ["Comiss 1", "true"],
+      ]);
+
+      await clicar(chip("Tripulante 2"));
       expect(linhas()).toHaveLength(1);
       // A única linha do recorte traz o nome, mesmo sendo o segundo vínculo.
       expect(linhas()[0]).not.toContain(", período");
+      expect(tela()).toContain("1 Intermediário");
       expect(tela()).toContain("1 militar1 dias-militar");
-      escolher("Situação", "c");
+      // A contagem do botão é do total.
+      expect(chip("Tripulante 2").getAttribute("aria-pressed")).toBe("false");
+
+      await irPara(/Resumo/);
+      await irPara(/Efetivo/);
+      expect(linhas()).toHaveLength(1);
+
+      await clicar(chip("Grat Rep 1"));
       screen.getByText("Nenhum militar neste recorte");
+      await clicar(botao("Limpar filtros"));
+      expect(linhas()).toHaveLength(3);
    });
 
-   it("filtro cuja opção some depois de gravar deixa de valer", async () => {
+   it("remover tira o botão que ficou sem dado e leva o foco à aba", async () => {
       await abrir("tab=efetivo");
       await screen.findByRole("table");
-      escolher("Função", "Apoio");
-      expect(linhas()).toHaveLength(1);
+      await clicar(chip("Tripulante 2"));
       await clicar(
          within(screen.getByRole("table")).getByRole("button", {
             name: /Editar CP ANA/,
@@ -830,12 +887,7 @@ describe("efetivo", () => {
             name: "Remover",
          })
       );
-      await waitFor(() =>
-         expect(screen.queryByRole("option", { name: /^Apoio/ })).toBeNull()
-      );
-      expect(linhas()).toHaveLength(1);
-      semBotao(/Remover filtro/);
-      // A linha que abriu a janela sumiu: o foco não pode ir junto.
+      await waitFor(() => semBotao(/^Apoio/));
       await waitFor(() =>
          expect(document.activeElement).toBe(
             screen.getByRole("tab", { name: /Efetivo/ })
@@ -843,22 +895,11 @@ describe("efetivo", () => {
       );
    });
 
-   it("a busca ignora acento", async () => {
-      await abrir("tab=efetivo");
-      await screen.findByRole("table");
-      const buscar = (nome: string, value: string) =>
-         fireEvent.change(screen.getByRole("searchbox", { name: nome }), {
-            target: { value },
-         });
-      buscar("Buscar militar", "ÂNA");
-      expect(nomes()).toEqual(["ana", "ana"]);
-   });
-
    it("quem só remove abre em consulta e remove", async () => {
       m.perms = [VER_EFETIVO, "ops.operacoes.militar:delete"];
       await abrir("tab=efetivo");
       await screen.findByRole("table");
-      semBotao("Associar militar");
+      semBotao(/Associar/);
       await clicar(
          within(screen.getByRole("table")).getByRole("button", {
             name: /Abrir CP BETO/,
@@ -875,13 +916,322 @@ describe("efetivo", () => {
       await waitFor(() => expect(m.remover).toHaveBeenCalledWith(8, 2));
    });
 
-   it("sem permissão, não há ação nenhuma", async () => {
+   it("sem permissão, não há ação nenhuma, nem consulta de quem voou", async () => {
+      m.perms = [VER_EFETIVO];
+      m.faltantes.mockResolvedValue([faltante(20, "davi")]);
+      await abrir("tab=efetivo");
+      await screen.findByRole("table");
+      semBotao(/CP BETO|Associar|Ver quem/i);
+      semBotao("Mais ações");
+      semBotao("Editar");
+      expect(m.faltantes).not.toHaveBeenCalled();
+   });
+
+   // No celular, a lista; o CSS esconde uma das duas.
+   const cartoes = () => within(screen.getByRole("list"));
+
+   it("no celular, a linha inteira abre a edição", async () => {
+      await abrir("tab=efetivo");
+      await screen.findByRole("table");
+      const [ana, segundo, beto] = cartoes().getAllByRole("button");
+      expect(ana.textContent).toContain("2 períodos · 6 dias · 3 dias fora");
+      expect(segundo.textContent).toContain("2º período");
+      expect(beto.querySelector("button")).toBeNull();
+      await clicar(beto);
+      expect(
+         within(screen.getByRole("dialog")).getByRole("heading").textContent
+      ).toBe("cp beto");
+   });
+
+   it("no celular, para quem só vê, a linha não é botão", async () => {
       m.perms = [VER_EFETIVO];
       await abrir("tab=efetivo");
       await screen.findByRole("table");
-      semBotao(/CP BETO|Associar militar/);
-      semBotao("Mais ações");
-      semBotao("Editar");
+      expect(cartoes().getAllByRole("listitem")).toHaveLength(3);
+      expect(cartoes().queryByRole("button")).toBeNull();
+   });
+
+   it.each([
+      [1, "1 militar voou e não está no efetivo."],
+      [2, "2 militares voaram e não estão no efetivo."],
+   ])("avisa quem voou e não está (%i)", async (n, texto) => {
+      m.faltantes.mockResolvedValue(
+         [faltante(20, "davi"), faltante(21, "eva")].slice(0, n)
+      );
+      await abrir("tab=efetivo");
+      await clicar(await screen.findByRole("button", { name: "Ver quem" }));
+      expect(tela()).toContain(texto);
+      screen.getByRole("dialog");
+   });
+
+   it("ninguém faltando não avisa; consulta com falha avisa e a aba segue", async () => {
+      await abrir("tab=efetivo");
+      await screen.findByRole("table");
+      semBotao("Ver quem");
+      cleanup();
+      m.faltantes.mockReset().mockRejectedValue(new Error("fora"));
+      await abrir("tab=efetivo");
+      await screen.findByRole("table");
+      await screen.findByText("Não foi possível conferir quem voou");
+      semBotao("Ver quem");
+      expect(linhas()).toHaveLength(3);
+      botao("Associar");
+      m.faltantes.mockResolvedValue([faltante(20, "davi")]);
+      await clicar(botao("Tentar novamente"));
+      await screen.findByRole("button", { name: "Ver quem" });
+      expect(
+         screen.queryByText("Não foi possível conferir quem voou")
+      ).toBeNull();
+   });
+
+   it("quem não associa não vê a falha de quem voou", async () => {
+      m.perms = [VER_EFETIVO];
+      m.faltantes.mockRejectedValue(new Error("fora"));
+      await abrir("tab=efetivo");
+      await screen.findByRole("table");
+      await act(async () => {});
+      expect(
+         screen.queryByText("Não foi possível conferir quem voou")
+      ).toBeNull();
+   });
+
+   it("vazio: sem filtros, com quantos voaram e a ação de associar", async () => {
+      m.pessoal.mockResolvedValue([]);
+      m.faltantes.mockResolvedValue([faltante(20, "davi")]);
+      await abrir("tab=efetivo");
+      await screen.findByText("1 militar voou nesta operação.");
+      screen.getByText("Nenhum militar registrado");
+      expect(screen.queryByRole("group", { name: "Função" })).toBeNull();
+      semBotao("Ver quem");
+      await clicar(botao("Associar militares"));
+      screen.getByRole("dialog");
+   });
+
+   it("vazio para quem só vê: só a mensagem", async () => {
+      m.perms = [VER_EFETIVO];
+      m.pessoal.mockResolvedValue([]);
+      await abrir("tab=efetivo");
+      await screen.findByText("Nenhum militar registrado");
+      semBotao(/Associar/);
+   });
+
+   describe("associar militares", () => {
+      const aberta = () => within(screen.getByRole("dialog"));
+      const caixa = (name: string) => aberta().getByRole("checkbox", { name });
+      const marcada = (name: string) =>
+         caixa(name).getAttribute("aria-checked");
+      const radio = (name: string) =>
+         aberta().getByRole<HTMLInputElement>("radio", { name });
+      const enviar = () => botao(/^Associar( \d+)?$/);
+      const janela = async () => {
+         await abrir("tab=efetivo");
+         await clicar(await screen.findByRole("button", { name: "Ver quem" }));
+         await waitFor(() => caixa("2S DAVI"));
+      };
+      const digitar = (value: string) => {
+         const campo = aberta().getByRole("combobox", { name: "Militares" });
+         fireEvent.focus(campo);
+         fireEvent.click(campo);
+         fireEvent.input(campo, {
+            target: { value },
+            inputType: "insertText",
+         });
+         return campo as HTMLInputElement;
+      };
+
+      beforeEach(() => {
+         m.faltantes.mockResolvedValue([
+            faltante(20, "davi", "2026-03-02", "2026-03-05"),
+            faltante(21, "eva"),
+         ]);
+         m.adicionar.mockResolvedValue({
+            ok: true,
+            data: { adicionados: 2 },
+         });
+      });
+
+      it("marca todos; função e situação não vêm preenchidas; associa", async () => {
+         await janela();
+         expect(aberta().getByText("voou 02/03 – 05/03")).toBeTruthy();
+         expect(aberta().getByText("voou 02/03")).toBeTruthy();
+         expect(
+            aberta()
+               .getAllByRole<HTMLInputElement>("radio")
+               .some((r) => r.checked)
+         ).toBe(false);
+         screen.getByText("10 dias para cada um");
+         await clicar(caixa("Marcar todos os que voaram"));
+         expect(enviar().textContent).toBe("Associar 2");
+         expect(enviar().disabled).toBe(true);
+         fireEvent.click(radio("Apoio"));
+         expect(enviar().disabled).toBe(true);
+         fireEvent.click(radio("Grat Rep"));
+         m.faltantes.mockResolvedValue([]);
+         await clicar(enviar());
+         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+         expect(m.adicionar).toHaveBeenCalledWith(8, {
+            user_ids: [20, 21],
+            func: "Apoio",
+            sit: "g",
+            data_ingresso: "2026-03-01",
+            data_regresso: "2026-03-10",
+         });
+         expect(m.toast).toHaveBeenCalledWith({
+            message: "2 militares associados",
+            type: "success",
+         });
+         await waitFor(() => semBotao("Ver quem"));
+         await waitFor(() =>
+            expect(document.activeElement).toBe(
+               screen.getByRole("tab", { name: /Efetivo/ })
+            )
+         );
+      });
+
+      it("erro da API mantém a janela e as marcas; cliques juntos enviam uma vez", async () => {
+         m.adicionar.mockResolvedValue(recusa("2S Eva já tem um período"));
+         await janela();
+         await clicar(caixa("2S EVA"));
+         expect(marcada("Marcar todos os que voaram")).toBe("mixed");
+         fireEvent.click(radio("Apoio"));
+         fireEvent.click(radio("Diária"));
+         await act(async () => {
+            enviar().click();
+            enviar().click();
+         });
+         expect(m.adicionar).toHaveBeenCalledTimes(1);
+         await waitFor(() =>
+            expect(m.toast).toHaveBeenCalledWith({
+               message: "2S Eva já tem um período",
+               type: "error",
+            })
+         );
+         expect(marcada("2S EVA")).toBe("true");
+         expect(radio("Apoio").checked).toBe(true);
+         await waitFor(() => expect(enviar().disabled).toBe(false));
+         await clicar(enviar());
+         expect(m.adicionar).toHaveBeenCalledTimes(2);
+      });
+
+      it("a busca inclui outro militar da unidade, já marcado e desmarcável", async () => {
+         await janela();
+         const campo = digitar("ro");
+         const opcao = await screen.findByRole(
+            "option",
+            { name: /rômulo/ },
+            { timeout: 2000 }
+         );
+         await waitFor(() =>
+            expect(opcao.getAttribute("aria-disabled")).toBeNull()
+         );
+         await clicar(opcao);
+         // O campo fica livre para o próximo.
+         await waitFor(() => expect(campo.value).toBe(""));
+         expect(marcada("MJ RÔMULO")).toBe("true");
+         expect(enviar().textContent).toBe("Associar 1");
+         await clicar(caixa("MJ RÔMULO"));
+         expect(marcada("MJ RÔMULO")).toBe("false");
+         expect(enviar().textContent).toBe("Associar");
+      });
+
+      it("apagado o termo, a lista dele não se escolhe", async () => {
+         await janela();
+         digitar("ro");
+         await screen.findByRole(
+            "option",
+            { name: /rômulo/ },
+            { timeout: 2000 }
+         );
+         digitar("r");
+         expect(screen.queryByRole("option")).toBeNull();
+         screen.getByText("Digite ao menos 2 letras para buscar");
+      });
+
+      it("o botão desabilitado diz o que falta", async () => {
+         await janela();
+         screen.getByText("Marque ao menos um militar");
+         await clicar(caixa("2S EVA"));
+         screen.getByText("Escolha a função");
+         fireEvent.click(radio("Apoio"));
+         screen.getByText("Escolha a situação");
+         fireEvent.click(radio("Diária"));
+         expect(enviar().disabled).toBe(false);
+         expect(screen.queryByText("Escolha a situação")).toBeNull();
+         fireEvent.change(screen.getByLabelText("Regresso"), {
+            target: { value: "" },
+         });
+         screen.getByText("Corrija o período");
+      });
+
+      it("até 200 por vez: com 201 não envia e diz o limite", async () => {
+         m.faltantes.mockResolvedValue(
+            Array.from({ length: 201 }, (_, i) => faltante(100 + i, `m${i}`))
+         );
+         await abrir("tab=efetivo");
+         await clicar(await screen.findByRole("button", { name: "Ver quem" }));
+         await waitFor(() => caixa("2S M0"));
+         await clicar(caixa("Marcar todos os que voaram"));
+         fireEvent.click(radio("Apoio"));
+         fireEvent.click(radio("Diária"));
+         expect(enviar().disabled).toBe(true);
+         screen.getByText("No máximo 200 por vez");
+         await clicar(caixa("2S M0"));
+         expect(enviar().textContent).toBe("Associar 200");
+         expect(enviar().disabled).toBe(false);
+         expect(screen.queryByText("No máximo 200 por vez")).toBeNull();
+      }, 30_000);
+
+      it("sem users.view, só os da lista, com o motivo", async () => {
+         m.perms = [VER_EFETIVO, "ops.operacoes.militar:create"];
+         await janela();
+         digitar("ro");
+         await screen.findByText("Seu perfil não permite buscar militares");
+         expect(m.usuarios).not.toHaveBeenCalled();
+      });
+
+      it("período invertido avisa e não deixa enviar", async () => {
+         await janela();
+         await clicar(caixa("2S EVA"));
+         fireEvent.click(radio("Apoio"));
+         fireEvent.click(radio("Diária"));
+         fireEvent.change(screen.getByLabelText("Regresso"), {
+            target: { value: "2026-02-01" },
+         });
+         const regresso = screen.getByLabelText("Regresso");
+         expect(regresso.getAttribute("aria-invalid")).toBe("true");
+         expect(
+            document.getElementById(regresso.getAttribute("aria-describedby"))
+               .textContent
+         ).toBe("O regresso deve ser igual ou posterior ao ingresso");
+         expect(enviar().disabled).toBe(true);
+      });
+
+      it("com marcas, fechar pergunta antes; no envio, não fecha", async () => {
+         await janela();
+         await clicar(caixa("2S EVA"));
+         await clicar(botao("Cancelar"));
+         screen.getByText("Descartar alterações?");
+         await clicar(botao("Continuar editando"));
+         fireEvent.click(radio("Apoio"));
+         fireEvent.click(radio("Diária"));
+         m.adicionar.mockReturnValue(new Promise(() => {}));
+         await clicar(enviar());
+         await waitFor(() => expect(botao("Cancelar").disabled).toBe(true));
+         fireEvent.keyDown(document.body, { key: "Escape" });
+         screen.getByRole("dialog");
+         expect(screen.queryByText("Descartar alterações?")).toBeNull();
+      });
+
+      it("falha ao carregar quem voou deixa a busca e tenta de novo", async () => {
+         m.faltantes.mockReset().mockRejectedValue(new Error("fora"));
+         await abrir("tab=efetivo");
+         await clicar(await screen.findByRole("button", { name: "Associar" }));
+         await screen.findByText("Não foi possível carregar quem voou");
+         aberta().getByRole("combobox", { name: "Militares" });
+         m.faltantes.mockResolvedValue([faltante(20, "davi")]);
+         await clicar(botao("Tentar novamente"));
+         await waitFor(() => caixa("2S DAVI"));
+      });
    });
 });
 
@@ -939,6 +1289,29 @@ describe("permissões", () => {
       expect(m.editar).toHaveBeenCalledTimes(pode ? 1 : 0);
    });
 
+   it("leitura antiga em curso durante a gravação não traz a hora velha", async () => {
+      const client = await abrir("tab=redop");
+      let responder: (op: unknown) => void;
+      m.operacao
+         .mockReturnValueOnce(new Promise((r) => (responder = r)))
+         // A releitura pedida pela gravação não chega a responder.
+         .mockReturnValue(new Promise(() => {}));
+      act(() => void client.invalidateQueries());
+      m.editar.mockReset().mockResolvedValue({ ok: true });
+      const hora = () =>
+         screen.getByLabelText<HTMLInputElement>("Hora de referência, em Zulu");
+      fireEvent.change(hora(), { target: { value: "12:00" } });
+      fireEvent.blur(hora());
+      await waitFor(() => expect(m.editar).toHaveBeenCalled());
+      await act(async () =>
+         responder(operacao({ redop_referencia: "08:00:00" }))
+      );
+      // A aba remontada lê a hora da operação, e não a escolhida na visita.
+      await irPara(/Resumo/);
+      await irPara(/REDOP/);
+      expect(hora().value).toBe("12:00");
+   });
+
    it("valor para diárias: zero é zero, nulo é não informado", async () => {
       const valor = () =>
          screen.getByText("Valor para diárias").parentElement.textContent;
@@ -958,7 +1331,7 @@ describe("permissões", () => {
       m.perms = [VER_EFETIVO, "ops.operacoes.militar:update"];
       await abrir("tab=efetivo");
       await screen.findByRole("table");
-      semBotao("Associar militar");
+      semBotao(/Associar/);
       await clicar(
          within(screen.getByRole("table")).getByRole("button", {
             name: /Editar CP BETO/,
@@ -969,65 +1342,10 @@ describe("permissões", () => {
    });
 });
 
-describe("associar e editar militar", () => {
+describe("editar militar", () => {
    const aberta = () => within(screen.getByRole("dialog"));
-   const associar = async () => {
-      await abrir("tab=efetivo");
-      await clicar(
-         await screen.findByRole("button", { name: "Associar militar" })
-      );
-   };
-   const escolherMilitar = async () => {
-      const campo = aberta().getByRole("combobox", { name: "Militar" });
-      fireEvent.focus(campo);
-      fireEvent.mouseDown(campo);
-      fireEvent.click(campo);
-      fireEvent.input(campo, {
-         target: { value: "ro" },
-         inputType: "insertText",
-      });
-      const opcao = await screen.findByRole(
-         "option",
-         { name: /rômulo/ },
-         { timeout: 2000 }
-      );
-      await waitFor(() =>
-         expect(opcao.getAttribute("aria-disabled")).toBeNull()
-      );
-      await clicar(opcao);
-      expect((campo as HTMLInputElement).value).toBe("MJ RÔMULO");
-   };
-   const radio = (name: string) =>
-      aberta().getByRole<HTMLInputElement>("radio", { name });
 
-   it("função e situação nascem sem marca e são obrigatórias", async () => {
-      await associar();
-      expect(
-         aberta()
-            .getAllByRole<HTMLInputElement>("radio")
-            .some((r) => r.checked)
-      ).toBe(false);
-      await escolherMilitar();
-      await clicar(botao("Associar"));
-      await screen.findByText("Selecione a função");
-      screen.getByText("Selecione a situação");
-      expect(m.adicionar).not.toHaveBeenCalled();
-
-      fireEvent.click(radio("Apoio"));
-      fireEvent.click(radio("Grat Rep"));
-      await clicar(botao("Associar"));
-      await waitFor(() =>
-         expect(m.adicionar).toHaveBeenCalledWith(8, {
-            user_id: 9,
-            func: "Apoio",
-            sit: "g",
-            data_ingresso: "2026-03-01",
-            data_regresso: "2026-03-10",
-         })
-      );
-   });
-
-   it("editar não troca o militar e envia o corpo completo; 409 mantém a janela", async () => {
+   it("não troca o militar e envia o corpo completo; 409 mantém a janela", async () => {
       m.atualizar.mockResolvedValue(recusa("O militar já tem um período"));
       await abrir("tab=efetivo");
       await screen.findByRole("table");
@@ -1036,6 +1354,8 @@ describe("associar e editar militar", () => {
             name: /Editar CP BETO/,
          })
       );
+      const radio = (name: string) =>
+         aberta().getByRole<HTMLInputElement>("radio", { name });
       expect(aberta().queryByRole("combobox")).toBeNull();
       screen.getByText("3 dias na operação");
       fireEvent.click(radio("Manutenção"));
@@ -1058,37 +1378,6 @@ describe("associar e editar militar", () => {
          )
       );
       expect(radio("Manutenção").checked).toBe(true);
-   });
-
-   it("apagado o termo, a lista dele não se escolhe", async () => {
-      await associar();
-      const campo = aberta().getByRole("combobox", { name: "Militar" });
-      const digitar = (value: string) =>
-         fireEvent.input(campo, {
-            target: { value },
-            inputType: "insertText",
-         });
-      fireEvent.focus(campo);
-      fireEvent.click(campo);
-      digitar("ro");
-      await screen.findByRole("option", { name: /rômulo/ }, { timeout: 2000 });
-      digitar("r");
-      expect(screen.queryByRole("option")).toBeNull();
-      screen.getByText("Digite ao menos 2 letras para buscar");
-   });
-
-   it("sem users.view, a busca diz o motivo", async () => {
-      m.perms = [VER_EFETIVO, "ops.operacoes.militar:create"];
-      await associar();
-      const campo = aberta().getByRole("combobox", { name: "Militar" });
-      fireEvent.focus(campo);
-      fireEvent.click(campo);
-      fireEvent.input(campo, {
-         target: { value: "ro" },
-         inputType: "insertText",
-      });
-      await screen.findByText("Seu perfil não permite buscar militares");
-      expect(m.usuarios).not.toHaveBeenCalled();
    });
 });
 

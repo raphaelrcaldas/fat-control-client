@@ -217,6 +217,7 @@ export function RedopAba({
                      id="redop-data"
                      value={ref.data}
                      min={op.data_inicio}
+                     aoConcluir
                      onCommit={(valor) => {
                         if (!isDataIsoValida(valor) || valor < op.data_inicio)
                            return false;
@@ -251,8 +252,10 @@ export function RedopAba({
             ) : (
                <div role="status" className="space-y-3 p-3">
                   <span className="sr-only">Carregando o REDOP…</span>
-                  <Skeleton className="h-75 w-full" />
-                  <Skeleton className="h-36 w-full" />
+                  <div aria-hidden className="space-y-3">
+                     <Skeleton className="h-75 w-full" />
+                     <Skeleton className="h-36 w-full" />
+                  </div>
                </div>
             )
          ) : (

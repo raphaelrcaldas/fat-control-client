@@ -75,9 +75,8 @@ export default function OperacaoDetailPage() {
       anv: "",
    });
    const [filtrosEfetivo, setFiltrosEfetivo] = useState<FiltrosEfetivo>({
-      busca: "",
-      func: "",
-      sit: "",
+      funcsFora: [],
+      sitsFora: [],
    });
    const [filtrosSebo, setFiltrosSebo] = useState<FiltrosSebo>({
       func: "",

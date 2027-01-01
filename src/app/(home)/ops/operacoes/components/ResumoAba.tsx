@@ -99,6 +99,16 @@ function Indicadores({
       },
    ];
    const zerados = todos.filter((i) => !i.carregando && i.valor === 0);
+   const naGrade = todos.filter((i) => !zerados.includes(i));
+   // Sem o efetivo falta um indicador: o último ocupa o resto da linha.
+   const resto = comEfetivo
+      ? undefined
+      : cn(
+           naGrade.length % 2 === 1 && "col-span-2",
+           ["md:col-span-1", "md:col-span-4", "md:col-span-3", "md:col-span-2"][
+              naGrade.length % 4
+           ]
+        );
 
    return (
       <>
@@ -108,33 +118,34 @@ function Indicadores({
             </span>
          )}
          <dl className="grid grid-cols-2 overflow-hidden rounded border-t border-l border-slate-200 text-xs empty:hidden md:grid-cols-4">
-            {todos
-               .filter((i) => !zerados.includes(i))
-               .map((i) => (
-                  <div
-                     key={i.label}
-                     className="min-w-0 border-r border-b border-slate-200 px-3 py-2"
-                  >
-                     <dt className="text-slate-500">{i.label}</dt>
-                     <dd className="flex flex-wrap items-baseline gap-x-1.5 text-slate-500">
-                        {i.carregando ? (
-                           <Skeleton className="my-1 h-5 w-10" />
-                        ) : i.valor == null ? (
-                           <span className="text-sm leading-7 font-medium text-amber-700">
-                              Indisponível
-                           </span>
-                        ) : (
-                           <>
-                              <b className="text-lg text-slate-900 tabular-nums">
-                                 {i.texto ?? nf.format(i.valor)}
-                                 {i.unidade && ` ${i.unidade}`}
-                              </b>
-                              {i.apoio}
-                           </>
-                        )}
-                     </dd>
-                  </div>
-               ))}
+            {naGrade.map((i, n) => (
+               <div
+                  key={i.label}
+                  className={cn(
+                     "min-w-0 border-r border-b border-slate-200 px-3 py-2",
+                     n === naGrade.length - 1 && resto
+                  )}
+               >
+                  <dt className="text-slate-500">{i.label}</dt>
+                  <dd className="flex flex-wrap items-baseline gap-x-1.5 text-slate-500">
+                     {i.carregando ? (
+                        <Skeleton className="my-1 h-5 w-10" />
+                     ) : i.valor == null ? (
+                        <span className="text-sm leading-7 font-medium text-amber-700">
+                           Indisponível
+                        </span>
+                     ) : (
+                        <>
+                           <b className="text-lg text-slate-900 tabular-nums">
+                              {i.texto ?? nf.format(i.valor)}
+                              {i.unidade && ` ${i.unidade}`}
+                           </b>
+                           {i.apoio}
+                        </>
+                     )}
+                  </dd>
+               </div>
+            ))}
          </dl>
          {zerados.length > 0 && (
             <p className="text-xs text-slate-500">

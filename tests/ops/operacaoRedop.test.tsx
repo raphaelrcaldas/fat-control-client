@@ -231,6 +231,27 @@ describe("hora gravada", () => {
    });
 });
 
+describe("data digitada", () => {
+   it("só vale ao concluir: a recusada não deixa uma data intermediária", async () => {
+      await abrir();
+      const data = screen.getByLabelText<HTMLInputElement>("Referência (Z)");
+      const consultas = m.redop.mock.calls.length;
+      const teclar = (key: string, value: string) => {
+         fireEvent.keyDown(data, { key });
+         fireEvent.change(data, { target: { value } });
+      };
+      fireEvent.focus(data);
+      // Válida no meio da digitação; a pausa não pode gravá-la.
+      teclar("3", "2026-10-30");
+      await new Promise((r) => setTimeout(r, 600));
+      expect(m.redop.mock.calls).toHaveLength(consultas);
+      teclar("0", "2026-10-03");
+      fireEvent.blur(data);
+      await waitFor(() => expect(data.value).toBe("2026-10-28"));
+      expect(m.redop.mock.calls).toHaveLength(consultas);
+   });
+});
+
 describe("REDOP", () => {
    it("mostra o dia ao lado do acumulado e os voos do dia", async () => {
       await abrir();

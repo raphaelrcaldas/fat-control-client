@@ -211,10 +211,12 @@ export function SeboAba({
       return (
          <div role="status" className="space-y-3 p-3">
             <span className="sr-only">Carregando o pau de sebo…</span>
-            <Skeleton aria-hidden className="h-8.5 w-64" />
-            <div aria-hidden className="grid gap-3 lg:grid-cols-2 lg:gap-4">
-               <Skeleton className="h-90" />
-               <Skeleton className="h-90" />
+            <div aria-hidden className="space-y-3">
+               <Skeleton className="h-8.5 w-64" />
+               <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+                  <Skeleton className="h-90" />
+                  <Skeleton className="h-90" />
+               </div>
             </div>
          </div>
       );

@@ -24,6 +24,20 @@ export const SIT_BADGE: Record<SitPessoal, string> = {
    c: "bg-sky-50 text-sky-700",
 };
 
+/** Botão de filtro ligado. */
+export const FUNC_CHIP: Record<FuncPessoal, string> = {
+   Tripulante: "border-blue-300 bg-blue-100 text-blue-700 hover:bg-blue-100",
+   Apoio: "border-slate-400 bg-slate-200 text-slate-700 hover:bg-slate-200",
+   Manutenção:
+      "border-amber-300 bg-amber-100 text-amber-800 hover:bg-amber-100",
+};
+
+export const SIT_CHIP: Record<SitPessoal, string> = {
+   d: "border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
+   g: "border-violet-300 bg-violet-100 text-violet-800 hover:bg-violet-100",
+   c: "border-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-100",
+};
+
 export const TIPO_LABEL: Record<OperTipo, string> = {
    operacao: "Operação",
    manobra: "Manobra",
