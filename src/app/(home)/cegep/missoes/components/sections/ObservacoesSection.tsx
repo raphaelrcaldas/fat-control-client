@@ -12,29 +12,31 @@ export function ObservacoesSection({
    setObs,
    editMode,
 }: ObservacoesSectionProps) {
+   if (!editMode) {
+      return (
+         <SectionWrapper title="Observações">
+            {obs ? (
+               <p className="text-sm wrap-anywhere whitespace-pre-wrap text-slate-900">
+                  {obs}
+               </p>
+            ) : (
+               <p className="text-xs text-slate-500 italic">
+                  Nenhuma observação adicionada.
+               </p>
+            )}
+         </SectionWrapper>
+      );
+   }
+
    return (
       <SectionWrapper title="Observações">
-         {editMode ? (
-            <Textarea
-               aria-label="Observações"
-               value={obs}
-               onChange={(e) => setObs(e.target.value)}
-               placeholder="RETORNO OM XXX"
-               rows={4}
-            />
-         ) : (
-            <div className="min-h-22 rounded border border-slate-200 bg-white px-3.5 py-2.5">
-               {obs ? (
-                  <p className="text-sm whitespace-pre-wrap text-slate-700">
-                     {obs}
-                  </p>
-               ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-400 italic">
-                     Nenhuma observação adicionada
-                  </div>
-               )}
-            </div>
-         )}
+         <Textarea
+            aria-label="Observações"
+            value={obs}
+            onChange={(e) => setObs(e.target.value)}
+            placeholder="RETORNO OM XXX"
+            rows={4}
+         />
       </SectionWrapper>
    );
 }

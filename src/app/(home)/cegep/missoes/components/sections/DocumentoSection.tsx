@@ -1,3 +1,4 @@
+import { DataList } from "@/components/detalhe/DetailSection";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -18,6 +19,20 @@ export function DocumentoSection({
    setNDoc,
    editMode,
 }: DocumentoSectionProps) {
+   if (!editMode) {
+      return (
+         <SectionWrapper title="Documento de Referência">
+            <DataList
+               className="[&_dd]:text-sm"
+               items={[
+                  { label: "Tipo de Ordem", value: tipoDoc.toUpperCase() },
+                  { label: "Nº do Documento", value: nDoc },
+               ]}
+            />
+         </SectionWrapper>
+      );
+   }
+
    return (
       <SectionWrapper title="Documento de Referência">
          <div className="grid grid-cols-2 gap-4 sm:gap-6">
@@ -28,23 +43,15 @@ export function DocumentoSection({
                >
                   Tipo de Ordem
                </Label>
-               {editMode ? (
-                  <NativeSelect
-                     id="doc-tipo-ordem"
-                     value={tipoDoc}
-                     onChange={(e) => setTipoDoc(e.target.value)}
-                  >
-                     <option value=""></option>
-                     <option value="om">Ordem de Missão</option>
-                     <option value="os">Ordem de Serviço</option>
-                  </NativeSelect>
-               ) : (
-                  <div className="rounded border border-slate-200 bg-white px-4 py-2">
-                     <span className="text-sm font-semibold text-slate-800 uppercase">
-                        {tipoDoc}
-                     </span>
-                  </div>
-               )}
+               <NativeSelect
+                  id="doc-tipo-ordem"
+                  value={tipoDoc}
+                  onChange={(e) => setTipoDoc(e.target.value)}
+               >
+                  <option value=""></option>
+                  <option value="om">Ordem de Missão</option>
+                  <option value="os">Ordem de Serviço</option>
+               </NativeSelect>
             </div>
             <div className="space-y-1.5">
                <Label
@@ -53,34 +60,26 @@ export function DocumentoSection({
                >
                   Nº do Documento
                </Label>
-               {editMode ? (
-                  <Input
-                     inputMode="numeric"
-                     id="doc-n-documento"
-                     value={nDoc}
-                     onChange={(e) => setNDoc(e.target.value)}
-                     onKeyDown={(e) => {
-                        if (!(
-                           (e.key >= "0" && e.key <= "9") ||
-                           [
-                              "Backspace",
-                              "Tab",
-                              "Delete",
-                              "ArrowLeft",
-                              "ArrowRight",
-                           ].includes(e.key)
-                        )) {
-                           e.preventDefault();
-                        }
-                     }}
-                  />
-               ) : (
-                  <div className="rounded border border-slate-200 bg-white px-4 py-2">
-                     <span className="text-sm font-semibold text-slate-800">
-                        {nDoc}
-                     </span>
-                  </div>
-               )}
+               <Input
+                  inputMode="numeric"
+                  id="doc-n-documento"
+                  value={nDoc}
+                  onChange={(e) => setNDoc(e.target.value)}
+                  onKeyDown={(e) => {
+                     if (!(
+                        (e.key >= "0" && e.key <= "9") ||
+                        [
+                           "Backspace",
+                           "Tab",
+                           "Delete",
+                           "ArrowLeft",
+                           "ArrowRight",
+                        ].includes(e.key)
+                     )) {
+                        e.preventDefault();
+                     }
+                  }}
+               />
             </div>
          </div>
       </SectionWrapper>

@@ -5,17 +5,18 @@ import { Skeleton } from "@/components/ui/Skeleton";
 // zero layout-shift na troca skeleton → formulário. As ações (Editar/Clonar,
 // Salvar) moram no header, dentro do MissionActionBar — não há barra de rodapé.
 
-// Alturas aproximadas de cada seção empilhada, em ordem de render.
-const SECTION_HEIGHTS = [
-   "h-16", // Etiquetas
-   "h-24", // Documento
-   "h-20", // Descrição
-   "h-28", // Classificação (com a linha Internacional)
-   "h-32", // Período
-   "h-28", // Observações
-   "pernoites", // Pernoites: faixa do período + itens (ver PernoitesSkeleton)
-   "h-24", // Militares
-];
+// Alturas aproximadas de cada seção empilhada, em ordem de render: a leitura é
+// só rótulo e texto; a edição (missão nova e clone) tem os campos.
+const ALTURAS = [
+   { leitura: "h-6", edicao: "h-16" }, // Etiquetas
+   { leitura: "h-9.5", edicao: "h-24" }, // Documento
+   { leitura: "h-5", edicao: "h-20" }, // Descrição
+   { leitura: "h-22 md:h-9.5", edicao: "h-28" }, // Classificação
+   { leitura: "h-22 md:h-9.5", edicao: "h-32" }, // Período
+   { leitura: "h-5", edicao: "h-28" }, // Observações
+   "pernoites", // Faixa do período + itens (ver PernoitesSkeleton)
+   { leitura: "h-7.5", edicao: "h-24" }, // Militares
+] as const;
 
 interface MissionPageSkeletonProps {
    /**
@@ -49,7 +50,7 @@ export function MissionPageSkeleton({
             </span>
             {/* Seções */}
             <div aria-hidden className="space-y-2">
-               {SECTION_HEIGHTS.map((h, i) => (
+               {ALTURAS.map((h, i) => (
                   <div
                      key={i}
                      className="rounded border border-slate-200 bg-white p-3.5 shadow-sm"
@@ -62,7 +63,7 @@ export function MissionPageSkeleton({
                         <PernoitesSkeleton />
                      ) : (
                         <div
-                           className={`w-full animate-pulse rounded bg-slate-100 ${h}`}
+                           className={`w-full animate-pulse rounded bg-slate-100 ${comCusto ? h.leitura : h.edicao}`}
                         />
                      )}
                   </div>
