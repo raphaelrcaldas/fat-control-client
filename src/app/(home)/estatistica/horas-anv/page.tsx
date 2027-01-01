@@ -52,7 +52,11 @@ function totaisDoAno(dados?: AnvHorasResponse, anoAnterior = false): Total[] {
          // Num ano anterior a lista só tem quem voou: "de N" repetiria o número.
          unidade:
             dados &&
-            (anoAnterior ? "voaram" : `de ${dados.items.length} voaram`),
+            (anoAnterior
+               ? voaram?.length === 1
+                  ? "voou"
+                  : "voaram"
+               : `de ${dados.items.length} voaram`),
       },
       {
          icon: TbCalendarStats,

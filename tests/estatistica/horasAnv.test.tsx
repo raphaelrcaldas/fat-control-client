@@ -159,14 +159,29 @@ describe("ano anterior", () => {
    it("só tem quem voou: o total não diz de quantas", async () => {
       api.getHorasAnv.mockImplementation((ano) =>
          Promise.resolve(
-            ano === ANO ? PADRAO() : frota({ "2854": { 0: [60, 1] } })
+            ano === ANO
+               ? PADRAO()
+               : frota({ "2854": { 0: [60, 1] }, "2857": { 1: [90, 1] } })
          )
       );
       montar();
       await tabela();
       trocarAno(ANO - 1);
       const unidade = await screen.findByText("voaram");
-      expect(unidade.parentElement?.textContent).toBe("1 voaram");
+      expect(unidade.parentElement?.textContent).toBe("2 voaram");
+   });
+
+   it("uma aeronave só: voou, no singular", async () => {
+      api.getHorasAnv.mockImplementation((ano) =>
+         Promise.resolve(
+            ano === ANO ? PADRAO() : frota({ "2854": { 0: [60, 1] } })
+         )
+      );
+      montar();
+      await tabela();
+      trocarAno(ANO - 1);
+      const unidade = await screen.findByText("voou");
+      expect(unidade.parentElement?.textContent).toBe("1 voou");
    });
 
    it("sem voo nenhum, diz o ano em vez de frota vazia", async () => {
