@@ -48,11 +48,15 @@ const LINHA = "h-9 hover:bg-gray-50 [&>td]:py-0";
 
 const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
-/** Hoje; da operação que já acabou, o dia seguinte ao último. */
-export function dataInicial(
-   op: Pick<OperacaoDetail, "data_inicio" | "data_fim">
-): string {
-   const fim = dateToIso(addDays(isoStrToDate(op.data_fim), 1));
+type Periodo = Pick<OperacaoDetail, "data_inicio" | "data_fim">;
+
+/** O dia seguinte ao último: às 00:00Z dele o último dia se fecha. */
+const ultimaData = (op: Periodo) =>
+   dateToIso(addDays(isoStrToDate(op.data_fim), 1));
+
+/** Hoje; da operação que já acabou, a última data. */
+export function dataInicial(op: Periodo): string {
+   const fim = ultimaData(op);
    const hoje = todayUtcIso();
    const data = hoje > fim ? fim : hoje;
    return data < op.data_inicio ? op.data_inicio : data;
@@ -188,8 +192,15 @@ export function RedopAba({
       push({ message: "A hora do REDOP não foi gravada", type: "error" })
    );
    const [horaLocal, setHoraLocal] = useState<string | null>(null);
+   const fim = ultimaData(op);
+   const naOperacao = (valor: string) =>
+      isDataIsoValida(valor) && valor >= op.data_inicio && valor <= fim;
    const ref: RedopReferencia = {
-      data: dataEscolhida ?? dataInicial(op),
+      // O período da operação pode mudar depois da escolha.
+      data:
+         dataEscolhida && naOperacao(dataEscolhida)
+            ? dataEscolhida
+            : dataInicial(op),
       hora: horaLocal ?? op.redop_referencia?.slice(0, 5) ?? "00:00",
    };
    const { data, isError, isFetching, isPlaceholderData, error, refetch } =
@@ -217,10 +228,10 @@ export function RedopAba({
                      id="redop-data"
                      value={ref.data}
                      min={op.data_inicio}
+                     max={fim}
                      aoConcluir
                      onCommit={(valor) => {
-                        if (!isDataIsoValida(valor) || valor < op.data_inicio)
-                           return false;
+                        if (!naOperacao(valor)) return false;
                         onData(valor);
                         return true;
                      }}

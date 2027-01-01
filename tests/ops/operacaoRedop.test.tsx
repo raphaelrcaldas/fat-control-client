@@ -78,8 +78,16 @@ const redop = (extra = {}) => ({
    ...extra,
 });
 
-function Tela({ hora, pode }: { hora: string | null; pode: boolean }) {
-   const [data, setData] = useState<string | null>(null);
+function Tela({
+   hora,
+   pode,
+   escolhida,
+}: {
+   hora: string | null;
+   pode: boolean;
+   escolhida: string | null;
+}) {
+   const [data, setData] = useState(escolhida);
    return (
       <RedopAba
          op={{ ...op, redop_referencia: hora }}
@@ -89,13 +97,17 @@ function Tela({ hora, pode }: { hora: string | null; pode: boolean }) {
       />
    );
 }
-const abrir = async ({ hora = null as string | null, pode = true } = {}) => {
+const abrir = async ({
+   hora = null as string | null,
+   pode = true,
+   escolhida = null as string | null,
+} = {}) => {
    const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
    });
    render(
       <QueryClientProvider client={client}>
-         <Tela hora={hora} pode={pode} />
+         <Tela hora={hora} pode={pode} escolhida={escolhida} />
       </QueryClientProvider>
    );
    await waitFor(() => expect(m.redop).toHaveBeenCalled());
@@ -249,6 +261,33 @@ describe("data digitada", () => {
       fireEvent.blur(data);
       await waitFor(() => expect(data.value).toBe("2026-10-28"));
       expect(m.redop.mock.calls).toHaveLength(consultas);
+   });
+
+   it("só da operação, até o dia seguinte ao último, que o fecha", async () => {
+      await abrir();
+      const data = screen.getByLabelText<HTMLInputElement>("Referência (Z)");
+      expect([data.min, data.max]).toEqual(["2026-10-25", "2026-11-10"]);
+      const digitar = (value: string) => {
+         fireEvent.change(data, { target: { value } });
+         fireEvent.blur(data);
+      };
+      for (const aceita of ["2026-10-25", "2026-11-10"]) {
+         digitar(aceita);
+         await waitFor(() =>
+            expect(m.redop.mock.lastCall[1].data).toBe(aceita)
+         );
+      }
+      const consultas = m.redop.mock.calls.length;
+      for (const recusada of ["2026-10-24", "2026-11-11", "2027-10-28"]) {
+         digitar(recusada);
+         await waitFor(() => expect(data.value).toBe("2026-11-10"));
+      }
+      expect(m.redop.mock.calls).toHaveLength(consultas);
+   });
+
+   it("escolhida antes de mudar o período: fora dele, volta à inicial", async () => {
+      await abrir({ escolhida: "2026-11-20" });
+      expect(m.redop.mock.calls[0][1].data).toBe("2026-10-28");
    });
 });
 
